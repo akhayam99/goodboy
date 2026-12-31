@@ -71,6 +71,23 @@ pub(crate) fn replace(from: &Path, to: &Path) -> std::io::Result<()> {
     std::fs::rename(from, to)
 }
 
+#[cfg(test)]
+#[test]
+fn a_file_is_put_in_place_of_another_only_through_here() {
+    let offenders = crate::util::source_scan::production_hits(
+        &["fs::rename("],
+        &[
+            "proc/rename.rs",
+            "worktree/remove.rs",
+            "history/reservation.rs",
+            "query_bridge/mod.rs",
+            "browser/passkey_store.rs",
+        ],
+    );
+
+    assert!(offenders.is_empty(), "{offenders:?}");
+}
+
 #[cfg(all(test, windows))]
 mod tests {
     use std::os::windows::fs::OpenOptionsExt;

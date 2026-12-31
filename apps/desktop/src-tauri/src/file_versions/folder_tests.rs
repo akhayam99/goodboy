@@ -20,6 +20,8 @@ use super::folder_turns::{
 };
 use super::{FileVersionsError, DEFAULT_SIZE_CAP_BYTES};
 
+mod spelling_tests;
+
 const SESSION: &str = "11111111-1111-4111-8111-111111111111";
 const OTHER_SESSION: &str = "55555555-5555-4555-8555-555555555555";
 const RUN_1: &str = "22222222-2222-4222-8222-222222222222";

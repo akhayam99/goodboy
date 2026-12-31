@@ -58,7 +58,7 @@ pub(super) fn write_journal(journal: &Path, text: &str) -> Result<(), WorktreeEr
             panic!("simulated crash before journal rename");
         }
     });
-    std::fs::rename(&pending, journal)?;
+    crate::proc::rename::replace(&pending, journal)?;
     let parent = journal
         .parent()
         .ok_or_else(|| plan_error("the journal has no directory"))?;

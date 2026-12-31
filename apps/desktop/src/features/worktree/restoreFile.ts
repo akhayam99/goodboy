@@ -17,6 +17,7 @@ export type FileVersion = {
 export type RestoredFile = {
   readonly before: FileVersion | null;
   readonly after: FileVersion | null;
+  readonly heldAs?: string;
 };
 
 export type FileRestoreOutcome =

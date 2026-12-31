@@ -121,7 +121,7 @@ decision: allow by allow Read(//home/rowan/repos/**)
 alone: allow by allow Read(//home/rowan/repos/**)
 offer: {"pattern":{"tool":"Read","argsMatcher":"//home/rowan/repos/ledger-core/src/Credentials/**"},"label":"Always allow reads in src/Credentials","sessionPattern":{"tool":"Read","argsMatcher":"//home/rowan/repos/ledger-core/src/Credentials/**"},"sessionLabel":"Allow reads in src/Credentials in this session","isSavable":true,"isDeniable":true}
 once: Read(//home/rowan/repos/ledger-core/src/Credentials/form.ts) for call
-agent: {"kind":"read","fact":"A read outside the mounts is not granted yet, so it was not run: /home/rowan/repos/ledger-core/src/Credentials/form.ts. Continue the agent without it."}
+agent: {"kind":"card"}
 named: Read /home/rowan/repos/ledger-core/src/Credentials/form.ts
 
 # Read {}

@@ -2,6 +2,7 @@ use super::base::{normalized_base, resolve_base};
 use super::error::WorktreeError;
 use super::git::{commit_exists, git};
 use super::snapshot::{dirty_paths, hash_of, SnapshotEntry, SNAPSHOT_FILE_LIMIT};
+use crate::util::path_spelling::is_spelled_so;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -111,7 +112,7 @@ fn counts_of(cwd: &Path, before_head: &str, path: &str) -> (Option<u32>, Option<
 }
 
 fn file_of(cwd: &Path, before_head: &str, path: &str) -> TurnFile {
-    let is_present = cwd.join(path).is_file();
+    let is_present = cwd.join(path).is_file() && is_spelled_so(cwd, path);
     let status = match (is_present, existed_before(cwd, before_head, path)) {
         (false, _) => "deleted",
         (true, false) => "added",

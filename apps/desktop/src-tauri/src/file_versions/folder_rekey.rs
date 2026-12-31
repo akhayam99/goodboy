@@ -8,9 +8,10 @@ use super::FileVersionsError;
 const FOLDER_PATH_KEY: &str = "folderPath";
 
 fn keyed_path(path: &Path) -> PathBuf {
-    if let Ok(found) = crate::util::native_path::canonicalize(path) {
-        return found;
-    }
+    crate::util::native_path::canonicalize(path).unwrap_or_else(|_| path_as_written(path))
+}
+
+fn path_as_written(path: &Path) -> PathBuf {
     match (
         path.parent().map(crate::util::native_path::canonicalize),
         path.file_name(),
@@ -60,8 +61,11 @@ pub(super) fn rekey_folder(
     from: &Path,
     to: &Path,
 ) -> Result<bool, FileVersionsError> {
-    let from_path = keyed_path(from);
     let to_path = keyed_path(to);
+    let from_path = match keyed_path(from) {
+        found if found == to_path => path_as_written(from),
+        found => found,
+    };
     let from_key = folder_key(&from_path);
     let to_key = folder_key(&to_path);
     if from_key == to_key {
@@ -77,7 +81,7 @@ pub(super) fn rekey_folder(
     }
     let lock = folder_lock(&from_key);
     let _guard = lock.lock().unwrap_or_else(PoisonError::into_inner);
-    fs::rename(&source, &target)?;
+    crate::proc::rename::replace(&source, &target)?;
     let from_text = from_path.to_string_lossy().into_owned();
     let to_text = to_path.to_string_lossy().into_owned();
     let mut documents = vec![target.join("index.json")];

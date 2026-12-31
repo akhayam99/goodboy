@@ -29,6 +29,7 @@ mod lead_edit;
 mod left_trash;
 mod link;
 mod merge_state;
+mod new_branch;
 mod orphans;
 mod person_commit;
 mod person_write;

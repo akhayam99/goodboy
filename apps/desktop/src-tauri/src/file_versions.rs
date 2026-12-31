@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
+use crate::util::path_spelling::{give_spelling, is_spelled_so};
 use folder_store::copy_atomic;
 
 pub(crate) mod folder_commands;
@@ -389,7 +390,7 @@ fn finalize_snapshot_with_root(
             crate::attachment::sanitize_segment(file_name)
         );
         let stored = session_store.join(&stored_name);
-        fs::rename(staged, stored)?;
+        crate::proc::rename::replace(&staged, &stored)?;
         let change_kind = match current_hash {
             Some(_) => "modified".to_string(),
             None => "deleted".to_string(),
@@ -425,6 +426,7 @@ fn restore_version_with_root(
     }
     let target = resolve_session_path(&session_root, &args.relative_path, true)?;
     copy_atomic(&source, &target)?;
+    give_spelling(&session_root, args.relative_path.trim())?;
     Ok(())
 }
 
@@ -664,7 +666,7 @@ fn current_file_hash(
     relative_path: &str,
 ) -> Result<Option<String>, FileVersionsError> {
     let path = resolve_session_path(session_root, relative_path, false)?;
-    if !path.exists() {
+    if !path.exists() || !is_spelled_so(session_root, relative_path) {
         return Ok(None);
     }
     let metadata = fs::symlink_metadata(&path)?;

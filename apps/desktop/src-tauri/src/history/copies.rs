@@ -62,7 +62,7 @@ pub(super) fn keep_review(copy: &Path, copy_head: &str) -> Result<u64, WorktreeE
         &staged,
         serde_json::to_vec(&review).map_err(|error| plan_error(&error.to_string()))?,
     )?;
-    std::fs::rename(staged, root.join(REVIEW_FILE))?;
+    crate::proc::rename::replace(&staged, &root.join(REVIEW_FILE))?;
     drop(super::reservation::take_held(&root));
     drop(lock);
     Ok(kept_until)
@@ -137,7 +137,7 @@ pub(super) fn create_copy(
     let recorded = created_admin_dir(copy, &repo).is_some_and(|admin| {
         let staged = guard.root.join(format!("{RESERVATION_FILE}.next"));
         std::fs::write(&staged, owner_text(&repo, Some(&admin))).is_ok()
-            && std::fs::rename(&staged, guard.root.join(RESERVATION_FILE)).is_ok()
+            && crate::proc::rename::replace(&staged, &guard.root.join(RESERVATION_FILE)).is_ok()
             && recorded_admin_dir(&guard.root).as_deref() == Some(admin.as_path())
     });
     if !recorded {

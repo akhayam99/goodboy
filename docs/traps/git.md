@@ -62,6 +62,10 @@ Then `worktree_repo_default_base_branch` returns nothing and the base branch pic
 
 `worktree/create.rs` prefers the remote base, so a stale local `main` never leaks commits, then `origin/master` when the base is `main` and only `master` exists, then the local branch. "origin has no such branch" and "origin could not be reached" are told apart: only the first lets a caller cut the branch itself, because an outage that silently became a fresh branch would diverge from the real one.
 
+### A worktree that fails takes its new branch away
+
+`git worktree add -b` makes the branch before the files, so a file name Windows refuses (`aux`) leaves the branch behind. `NewBranch` (`worktree/new_branch.rs`) deletes it only when this call made it and it still points where it was made.
+
 ### There is one push verb
 
 `pushBranch({ sessionId, mountId, mode })` (github slice) is the only push; a caller never calls `gitPush` or `pushWithLease`. `plain` pushes. `lease` force pushes with lease behind a `confirmed` guard (the commits the confirm listed, re-read from origin) or an `expected` guard (the remote sha the caller saw: the history family, Auto and restore).

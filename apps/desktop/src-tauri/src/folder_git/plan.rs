@@ -2,6 +2,8 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
+use crate::util::disk_name::as_the_disk_reads;
+
 const SECRET_NAMES: &[&str] = &[
     "id_rsa",
     "id_rsa.pub",
@@ -14,12 +16,14 @@ const SECRET_NAMES: &[&str] = &[
     ".npmrc",
     ".pypirc",
     ".netrc",
+    ".pgpass",
+    "credentials",
     "credentials.json",
 ];
 
 const SECRET_EXTENSIONS: &[&str] = &["pem", "key", "p12", "pfx", "jks", "keystore"];
 
-const SYSTEM_NAME: &str = ".DS_Store";
+const ENV_PREFIX: &str = ".env";
 
 const ROOT_SAMPLE: usize = 3;
 
@@ -56,40 +60,50 @@ pub struct PlanEntry {
     pub sample: Vec<String>,
     pub is_left_out: bool,
     pub can_toggle: bool,
-    pub ignore: Option<String>,
+    pub ignore: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Bucket {
     kind: EntryKind,
     key: String,
-    ignore: Option<String>,
+    ignore: Vec<String>,
+}
+
+fn is_secret_reading(name: &str) -> bool {
+    if name.starts_with(ENV_PREFIX) || SECRET_NAMES.contains(&name) {
+        return true;
+    }
+    name.rsplit_once('.')
+        .is_some_and(|(stem, extension)| !stem.is_empty() && SECRET_EXTENSIONS.contains(&extension))
 }
 
 pub(crate) fn is_secret_name(name: &str) -> bool {
-    if name == ".env" || name.starts_with(".env.") {
-        return true;
-    }
-    if SECRET_NAMES.contains(&name) {
-        return true;
-    }
-    let Some((stem, extension)) = name.rsplit_once('.') else {
-        return false;
-    };
-    !stem.is_empty() && SECRET_EXTENSIONS.contains(&extension)
+    is_secret_reading(&as_the_disk_reads(name))
 }
 
-fn secret_pattern(name: &str) -> String {
-    if name == ".env" || name.starts_with(".env.") {
-        return ".env*".to_string();
+fn secret_patterns(name: &str) -> Vec<String> {
+    let reading = as_the_disk_reads(name);
+    if reading.starts_with(ENV_PREFIX) {
+        let written: String = name.chars().take(ENV_PREFIX.len()).collect();
+        return as_written_too(format!("{ENV_PREFIX}*"), format!("{written}*"));
     }
-    if SECRET_NAMES.contains(&name) {
-        return name.to_string();
+    if SECRET_NAMES.contains(&reading.as_str()) {
+        return as_written_too(reading, name.to_string());
     }
-    match name.rsplit_once('.') {
-        Some((_, extension)) => format!("*.{extension}"),
-        None => name.to_string(),
+    match (reading.rsplit_once('.'), name.rsplit_once('.')) {
+        (Some((_, extension)), Some((_, written))) => {
+            as_written_too(format!("*.{extension}"), format!("*.{written}"))
+        }
+        _ => as_written_too(reading, name.to_string()),
     }
+}
+
+fn as_written_too(pattern: String, written: String) -> Vec<String> {
+    if pattern == written {
+        return vec![pattern];
+    }
+    vec![pattern, written]
 }
 
 fn bucket_of(path: &str, has_goodboy_sessions: bool) -> Bucket {
@@ -100,29 +114,29 @@ fn bucket_of(path: &str, has_goodboy_sessions: bool) -> Bucket {
         return Bucket {
             kind: EntryKind::Repository,
             key: path.to_string(),
-            ignore: Some(format!("/{path}")),
+            ignore: vec![format!("/{path}")],
         };
     }
     if first == ".goodboy" && parts.len() > 1 {
         return Bucket {
             kind: EntryKind::Goodboy,
             key: ".goodboy/".to_string(),
-            ignore: Some("/.goodboy".to_string()),
+            ignore: vec!["/.goodboy".to_string()],
         };
     }
     if first == "sessions" && parts.len() > 1 && has_goodboy_sessions {
         return Bucket {
             kind: EntryKind::Goodboy,
             key: "sessions/".to_string(),
-            ignore: Some("/sessions/".to_string()),
+            ignore: vec!["/sessions/".to_string()],
         };
     }
     if is_secret_name(last) {
-        let pattern = secret_pattern(last);
+        let patterns = secret_patterns(last);
         return Bucket {
             kind: EntryKind::Secret,
-            key: pattern.clone(),
-            ignore: Some(pattern),
+            key: patterns[0].clone(),
+            ignore: patterns,
         };
     }
     let folders = &parts[..parts.len().saturating_sub(1)];
@@ -133,34 +147,34 @@ fn bucket_of(path: &str, has_goodboy_sessions: bool) -> Bucket {
         return Bucket {
             kind: EntryKind::Dependencies,
             key: format!("{found}/"),
-            ignore: Some(format!("{found}/")),
+            ignore: vec![format!("{found}/")],
         };
     }
     if parts.len() > 1 && crate::reproducible_dirs::is_output_at_top(first) {
         return Bucket {
             kind: EntryKind::Output,
             key: format!("{first}/"),
-            ignore: Some(format!("/{first}/")),
+            ignore: vec![format!("/{first}/")],
         };
     }
-    if last == SYSTEM_NAME {
+    if let Some(known) = crate::reproducible_dirs::system_file_of(last) {
         return Bucket {
             kind: EntryKind::System,
-            key: SYSTEM_NAME.to_string(),
-            ignore: Some(SYSTEM_NAME.to_string()),
+            key: known.to_string(),
+            ignore: as_written_too(known.to_string(), last.to_string()),
         };
     }
     if parts.len() <= 1 {
         return Bucket {
             kind: EntryKind::Included,
             key: ROOT_KEY.to_string(),
-            ignore: None,
+            ignore: Vec::new(),
         };
     }
     Bucket {
         kind: EntryKind::Included,
         key: format!("{first}/"),
-        ignore: None,
+        ignore: Vec::new(),
     }
 }
 
@@ -177,8 +191,13 @@ pub(crate) fn plan_entries(paths: &[String], has_goodboy_sessions: bool) -> Vec<
                 sample: Vec::new(),
                 is_left_out: bucket.kind.is_left_out(),
                 can_toggle: bucket.kind.can_toggle(),
-                ignore: bucket.ignore.clone(),
+                ignore: Vec::new(),
             });
+        for line in bucket.ignore {
+            if !entry.ignore.contains(&line) {
+                entry.ignore.push(line);
+            }
+        }
         entry.files = entry.files.saturating_add(1);
         if entry.sample.len() < ROOT_SAMPLE {
             entry.sample.push(path.trim_end_matches('/').to_string());

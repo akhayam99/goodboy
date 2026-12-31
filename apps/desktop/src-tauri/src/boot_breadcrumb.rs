@@ -139,10 +139,7 @@ fn write_line_to(path: &Path, line: &str) -> Result<(), std::io::Error> {
     let _guard = WRITE_LOCK.lock().unwrap_or_else(|error| error.into_inner());
     if path.metadata().map(|metadata| metadata.len()).unwrap_or(0) > MAX_FILE_SIZE {
         let rotated = PathBuf::from(format!("{}.1", path.display()));
-        if rotated.exists() {
-            fs::remove_file(&rotated)?;
-        }
-        fs::rename(path, rotated)?;
+        crate::proc::rename::replace(path, &rotated)?;
     }
     let mut options = OpenOptions::new();
     options.create(true).append(true);

@@ -26,7 +26,7 @@ const SILENT_FOLDERS: &[&str] = &[
     ".Spotlight-V100",
     ".fseventsd",
 ];
-const SILENT_FILES: &[&str] = &[".DS_Store", "Icon\r", ".localized"];
+const SILENT_FILES: &[&str] = &["Icon\r", ".localized"];
 
 #[derive(Debug, Clone)]
 pub(super) struct Store {
@@ -373,7 +373,7 @@ pub(super) fn copy_atomic(source: &Path, target: &Path) -> Result<(), FileVersio
         let _ = fs::remove_file(&temp);
         return Err(FileVersionsError::Io(error));
     }
-    if let Err(error) = fs::rename(&temp, target) {
+    if let Err(error) = crate::proc::rename::replace(&temp, target) {
         let _ = fs::remove_file(&temp);
         return Err(FileVersionsError::Io(error));
     }
@@ -393,7 +393,7 @@ fn write_copy(
             CopyMethod::Copy
         }
     };
-    fs::rename(temp, target)?;
+    crate::proc::rename::replace(temp, target)?;
     Ok(method)
 }
 
@@ -512,7 +512,9 @@ pub(super) fn walk_folder_within(
                 subfolders.push(path);
                 continue;
             }
-            if SILENT_FILES.contains(&name.as_str()) {
+            let is_silent = SILENT_FILES.contains(&name.as_str())
+                || crate::reproducible_dirs::system_file_of(&name).is_some();
+            if is_silent {
                 continue;
             }
             if !kind.is_file() {

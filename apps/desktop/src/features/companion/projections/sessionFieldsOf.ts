@@ -45,16 +45,20 @@ type LineParams = {
 const lineOf = ({ scope, sessionId, agent }: LineParams): SessionLine => {
   const { state } = scopeAgentStateOf({ scope, sessionId, agent });
   const isLead = isLeadAgentOf({ scope, sessionId, agent });
-  const summary = stripControlMarkers(agent.outputSummary ?? '');
+  const summary = safeTextOf({
+    text: stripControlMarkers(agent.outputSummary ?? ''),
+    max: LINE_SUMMARY_MAX,
+  });
+  const title = safeTextOf({ text: agent.name, max: LINE_TITLE_MAX });
   return {
     id: agent.id,
     mark: agentMarkOf({ state }),
-    text: summary === '' ? agent.name : `${agent.name}: ${summary}`,
+    text: summary === '' ? title : `${title}: ${summary}`,
     at: agent.completedAt ?? agent.startedAt ?? null,
     role: agentRoleOf({ agent, isLead }),
     target: { kind: 'agent', id: agent.id },
-    title: safeTextOf({ text: agent.name, max: LINE_TITLE_MAX }),
-    ...(summary === '' ? {} : { summary: safeTextOf({ text: summary, max: LINE_SUMMARY_MAX }) }),
+    title,
+    ...(summary === '' ? {} : { summary }),
   };
 };
 

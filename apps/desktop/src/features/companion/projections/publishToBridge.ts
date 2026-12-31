@@ -1,6 +1,7 @@
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { projectionMetaOf } from './projectionMetaOf';
 import type { ProjectionDraft } from './projectionFieldsOf';
+import { withoutRefusedPaths } from './withoutRefusedPaths';
 
 export type PublishReport = {
   readonly rejected: ReadonlyArray<{ readonly key: string; readonly reason: string }>;
@@ -27,7 +28,7 @@ export const publishToBridge = ({
     items: changed.map((draft) => ({
       key: draft.key,
       kind: draft.kind,
-      projection: { ...meta, ...draft.fields },
+      projection: withoutRefusedPaths({ value: { ...meta, ...draft.fields } }),
     })),
     removed,
   });

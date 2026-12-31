@@ -397,7 +397,7 @@ fn ignore_lines(entries: &[PlanEntry], include: &[String], root: &Path) -> Vec<S
         if !is_kept_out {
             continue;
         }
-        if let Some(line) = entry.ignore.as_ref() {
+        for line in &entry.ignore {
             if !lines.contains(line) {
                 lines.push(line.clone());
             }

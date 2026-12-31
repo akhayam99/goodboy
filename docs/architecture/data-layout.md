@@ -108,7 +108,8 @@ Limits:
 
 - **Not versioned:** files over 15 MB, links, the folders of
   `reproducible_dirs` ([rust-modules.md](rust-modules.md)), `.git`,
-  `.DS_Store` and older sessions' `sessions/` folders.
+  the files a system leaves behind (`SYSTEM_FILES`) and older sessions'
+  `sessions/` folders.
 - **Size.** Past 100,000 files or 8 GB, a folder keeps its first files and the
   turn's `skipped` list carries one `folder_limit` entry with `omitted`.
 - **Pruning.** A session's versions drop 30 days after it ends (archived or
