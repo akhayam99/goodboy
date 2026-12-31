@@ -3,6 +3,7 @@ import { Button, ICON_SIZE } from '@goodboy/ui';
 import { useAppStore, sessionPlace } from '../../../../store';
 import type { TerminalTab } from '../../../../shared/types/terminal';
 import type { StorageFolder, StorageFolderStatus } from '../../../../store/slices/storage/types';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { isPlaceAway } from '../../isPlaceAway';
 import { CloseFolderTerminals } from './CloseFolderTerminals';
 
@@ -18,7 +19,12 @@ export const RowPrimaryAction = ({ folder, status, terminals, onEditor, onForget
   const navigate = useAppStore((state) => state.navigate);
   if (isPlaceAway({ folder })) {
     return (
-      <Button variant="secondary" size="sm" onClick={onForget}>
+      <Button
+        intent={actionIntentOf({ verb: 'forget' })}
+        variant="secondary"
+        size="sm"
+        onClick={onForget}
+      >
         Forget worktree
       </Button>
     );
