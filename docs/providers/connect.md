@@ -10,7 +10,9 @@ then pick the provider's tile. An agent connects in three steps, in the same fra
 tool, on its page, in setup and under a run that needs it:
 
 1. **Install it.** The official command is visible, and runs only when you press
-   **Install**. If it goes quiet, its terminal opens so you can answer. A step that is
+   **Install**. While it downloads, the step says so, that it can take a few minutes, and
+   how long it has been going. Its terminal opens when the last line reads like a
+   question, or after five minutes with no output (`armInstallStall`). A step that is
    already true starts as done. A program that is here but doesn't start can be installed
    again
 2. **Sign in with your browser.** Goodboy waits, and offers the page again after four
