@@ -184,9 +184,28 @@ describe('restoreMountFile', () => {
         path: 'pnpm-lock.yaml',
         before: { oid: 'b0', mode: '100644' },
         after: { oid: 'a1', mode: '100644' },
+        heldAs: null,
       },
     });
     expect(useAppStore.getState().mountRestoredFiles[mountId]).toEqual([]);
+  });
+
+  it('hands Undo the name the file had when the restore changed its case', async () => {
+    const putBack = vi.fn(() => RESTORED);
+    stubStoryInvoke({
+      worktree_restore_file: {
+        ...RESTORED,
+        outcome: { ...RESTORED.outcome, heldAs: 'PNPM-lock.yaml' },
+      },
+      worktree_put_back_file: putBack,
+    });
+
+    await useAppStore.getState().restoreMountFile(RESTORE);
+    await useAppStore.getState().undoLastOperation();
+
+    expect(putBack).toHaveBeenCalledWith({
+      args: expect.objectContaining({ path: 'pnpm-lock.yaml', heldAs: 'PNPM-lock.yaml' }),
+    });
   });
 
   it('refuses the Undo when the file changed after the restore, and says why', async () => {

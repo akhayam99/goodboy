@@ -8,6 +8,8 @@ use super::person_commit::{branch_name, is_at, is_mid_operation};
 use super::person_write::{write_in_background, PersonWrite};
 use crate::bootstrap::hash_paths;
 use crate::proc::git::Git;
+use crate::util::disk_name::as_the_disk_reads;
+use crate::util::path_spelling::{give_spelling, is_spelled_so, path_on_disk};
 use crate::worktree_writer::WriterLeases;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -28,6 +30,8 @@ pub enum FileRestoreOutcome {
     Restored {
         before: Option<FileVersion>,
         after: Option<FileVersion>,
+        #[serde(rename = "heldAs", skip_serializing_if = "Option::is_none")]
+        held_as: Option<String>,
     },
     SameAlready,
     ChangedSince,
@@ -54,6 +58,7 @@ pub struct PutBackFileArgs {
     pub path: String,
     pub before: Option<FileVersion>,
     pub after: Option<FileVersion>,
+    pub held_as: Option<String>,
 }
 
 #[tauri::command]
@@ -181,13 +186,38 @@ fn write_version(
     Ok(())
 }
 
+struct Names {
+    held: Option<String>,
+    wanted: String,
+}
+
+impl Names {
+    fn of(root: &Path, rel: &str, wanted: &str) -> Self {
+        Self {
+            held: path_on_disk(root, rel).filter(|held| held != wanted),
+            wanted: wanted.to_string(),
+        }
+    }
+}
+
+fn spelling_in(root: &Path, tree: &str, rel: &str) -> Result<Option<String>, WorktreeError> {
+    let reading = as_the_disk_reads(rel);
+    let listed = git(root, &["ls-tree", "-r", "-z", "--name-only", tree])?;
+    Ok(listed
+        .split('\0')
+        .filter(|name| *name != rel && as_the_disk_reads(name) == reading)
+        .find(|name| path_on_disk(root, name).as_deref() == Some(rel))
+        .map(str::to_string))
+}
+
 fn replace(
     root: &Path,
-    rel: &str,
+    names: Names,
     before: Option<FileVersion>,
     after: Option<FileVersion>,
 ) -> Result<FileRestoreOutcome, WorktreeError> {
-    if is_same_version(root, &before, &after) {
+    let rel = names.wanted.as_str();
+    if names.held.is_none() && is_same_version(root, &before, &after) {
         return Ok(FileRestoreOutcome::SameAlready);
     }
     if let Some(version) = before.as_ref() {
@@ -198,8 +228,15 @@ fn replace(
     if !is_same_version(root, &version_on_disk(root, rel)?, &before) {
         return Ok(FileRestoreOutcome::ChangedSince);
     }
-    write_version(root, rel, after.as_ref())?;
-    Ok(FileRestoreOutcome::Restored { before, after })
+    if !is_same_version(root, &before, &after) {
+        write_version(root, rel, after.as_ref())?;
+    }
+    give_spelling(root, rel)?;
+    Ok(FileRestoreOutcome::Restored {
+        before,
+        after,
+        held_as: names.held,
+    })
 }
 
 pub(super) fn restore_file(args: &RestoreFileArgs) -> Result<FileRestoreOutcome, WorktreeError> {
@@ -218,7 +255,17 @@ pub(super) fn restore_file(args: &RestoreFileArgs) -> Result<FileRestoreOutcome,
     let (_, base) = resolve_base(&root, normalized_base(args.base_branch.as_deref()))
         .ok_or_else(|| refused("no merge base with the base branch"))?;
     let after = version_at(&root, &base, &rel)?;
-    replace(&root, &rel, version_on_disk(&root, &rel)?, after)
+    if after.is_some() {
+        let names = Names::of(&root, &rel, &rel);
+        return replace(&root, names, version_on_disk(&root, &rel)?, after);
+    }
+    if !is_spelled_so(&root, &rel) {
+        return Ok(FileRestoreOutcome::SameAlready);
+    }
+    let wanted = spelling_in(&root, &base, &rel)?.unwrap_or_else(|| rel.clone());
+    let after = version_at(&root, &base, &wanted)?;
+    let names = Names::of(&root, &rel, &wanted);
+    replace(&root, names, version_on_disk(&root, &rel)?, after)
 }
 
 pub(super) fn put_back_file(args: &PutBackFileArgs) -> Result<FileRestoreOutcome, WorktreeError> {
@@ -243,7 +290,15 @@ pub(super) fn put_back_file(args: &PutBackFileArgs) -> Result<FileRestoreOutcome
             return Err(refused("the text from before is no longer kept"));
         }
     }
-    replace(&root, &rel, args.after.clone(), args.before.clone())
+    let held = match args.held_as.as_deref() {
+        Some(held) => confined_path(&root, held)?,
+        None => rel.clone(),
+    };
+    if as_the_disk_reads(&held) != as_the_disk_reads(&rel) {
+        return Err(refused("the name from before is another file"));
+    }
+    let names = Names::of(&root, &rel, &held);
+    replace(&root, names, args.after.clone(), args.before.clone())
 }
 
 #[cfg(test)]

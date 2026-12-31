@@ -481,6 +481,7 @@ fn finalize_locked(
     if !manifest.changes.is_empty() {
         write_json_atomic(&folder.turn_path(session_id, run_id), &manifest)?;
     }
+    planned.sort_by_key(|item| item.source.is_some());
     for item in planned {
         let relative = item.change.relative_path;
         let (Some(source), Some(entry)) = (item.source, item.entry) else {

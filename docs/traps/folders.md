@@ -43,6 +43,10 @@ They stay at `file-versions/<session-id>/<version-id>-<name>` with a `file_versi
 
 Nothing is written inside the user's folder: a restore writes a temporary file beside the target and renames it over. It never removes a folder: when one now sits at the path of the file, the restore refuses with `FolderInTheWay` before it changes anything, forced or not. Startup finishes a staged run only when it is not live and older than a minute, so a second window booting mid-turn never ends that turn early.
 
+### A path that answers may be another name
+
+A Mac and Windows disk opens `readme.md` when the file is `README.md`, so `exists` is no proof that a file has that name. After a rename by case, removing the new name would delete the only file. Ask `util/path_spelling.rs`: `path_on_disk` gives the name the disk holds, `is_spelled_so` checks it and `give_spelling` renames to the wanted one. A restore takes both halves of such a rename together, removes first and then writes. The restore of one file from git does the same and answers `heldAs`, the name Undo gives back.
+
 ### History of a folder is not where an agent may write
 
 `inPlaceFoldersOf` answers where an agent may write now: unmounted projects of kind `folder`. Tracking a folder with git turns it into a repo whose old sessions still own saved turns, so every view of past changes (Changes, the turn card, the turn list load) goes through `historyFoldersOf` and `historyCandidatesOf`. Reading history through the writable selector loses it silently on conversion.

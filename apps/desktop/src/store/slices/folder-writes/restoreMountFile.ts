@@ -52,7 +52,7 @@ export const restoreMountFile = async ({
   if (outcome.kind !== 'restored') {
     throw new Error(REFUSED[outcome.kind]);
   }
-  const { before, after } = outcome;
+  const { before, after, heldAs } = outcome;
   get().undoable({
     title: `${baseNameOf({ path })} is back to ${base}`,
     message: 'Not committed yet.',
@@ -60,7 +60,7 @@ export const restoreMountFile = async ({
       const back = await writeInFolder({
         get,
         ...target,
-        write: () => putBackFile({ worktreePath, branch, path, before, after }),
+        write: () => putBackFile({ worktreePath, branch, path, before, after, heldAs }),
       });
       if (back.kind === 'changedSince' || back.kind === 'sameAlready') {
         throw new Error(CHANGED_AFTER);

@@ -14,7 +14,8 @@ export const putBackFile = ({
   path,
   before,
   after,
+  heldAs,
 }: Params): Promise<PersonWrite<FileRestoreOutcome>> =>
   invokeCommand<PersonWrite<FileRestoreOutcome>>('worktree_put_back_file', {
-    args: { worktreePath, branch, path, before, after },
+    args: { worktreePath, branch, path, before, after, heldAs: heldAs ?? null },
   });

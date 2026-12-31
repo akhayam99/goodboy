@@ -79,6 +79,7 @@ pub(crate) mod limits;
 mod lock;
 pub(crate) mod native_path;
 pub(crate) mod open_guard;
+pub(crate) mod path_spelling;
 pub(crate) mod redact;
 pub(crate) mod scoped_path;
 #[cfg(test)]

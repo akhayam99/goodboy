@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::PoisonError;
@@ -13,6 +14,7 @@ use super::folder_turns::{
     TurnKind, TurnManifest,
 };
 use super::{FileVersionsError, FinalizedVersion};
+use crate::util::path_spelling::{give_spelling, path_on_disk};
 
 const MAX_READ_BYTES: u64 = 2 * 1024 * 1024;
 
@@ -99,27 +101,40 @@ pub struct FolderReadResult {
 struct Current {
     hash: Option<String>,
     size_bytes: Option<u64>,
+    held_as: Option<String>,
 }
 
 fn current_of(root: &Path, relative_path: &str) -> Result<Current, FileVersionsError> {
     let path = super::resolve_session_path(root, relative_path, false)?;
-    let absent = Current {
-        hash: None,
-        size_bytes: None,
+    let held_as = path_on_disk(root, relative_path);
+    let is_spelled_so = held_as.as_deref() == Some(relative_path);
+    let metadata = fs::symlink_metadata(&path)
+        .ok()
+        .filter(|found| is_spelled_so && found.file_type().is_file());
+    let Some(metadata) = metadata else {
+        return Ok(Current {
+            hash: None,
+            size_bytes: None,
+            held_as,
+        });
     };
-    let Ok(metadata) = fs::symlink_metadata(&path) else {
-        return Ok(absent);
-    };
-    if !metadata.file_type().is_file() {
-        return Ok(absent);
-    }
     Ok(Current {
         hash: Some(super::hash_file(&path)?),
         size_bytes: Some(metadata.len()),
+        held_as,
     })
 }
 
+fn are_halves_of_one_rename(root: &Path, left: &TurnChange, right: &TurnChange) -> bool {
+    if left.before_hash.is_some() == right.before_hash.is_some() {
+        return false;
+    }
+    let held = path_on_disk(root, &left.relative_path);
+    held.is_some() && held == path_on_disk(root, &right.relative_path)
+}
+
 fn select<'a>(
+    root: &Path,
     turn: &'a TurnManifest,
     relative_paths: &Option<Vec<String>>,
 ) -> Result<Vec<&'a TurnChange>, FileVersionsError> {
@@ -135,7 +150,16 @@ fn select<'a>(
             .ok_or(FileVersionsError::InvalidRelativePath)?;
         selected.push(change);
     }
-    Ok(selected)
+    Ok(turn
+        .changes
+        .iter()
+        .filter(|change| {
+            paths.contains(&change.relative_path)
+                || selected
+                    .iter()
+                    .any(|chosen| are_halves_of_one_rename(root, chosen, change))
+        })
+        .collect())
 }
 
 fn load_turn(
@@ -157,12 +181,24 @@ fn plan<'a>(
 ) -> Result<(Vec<Pending<'a>>, Vec<String>), FileVersionsError> {
     let mut pending = Vec::new();
     let mut changed_since = Vec::new();
+    let new_names: HashSet<&str> = changes
+        .iter()
+        .filter(|change| change.before_hash.is_none())
+        .map(|change| change.relative_path.as_str())
+        .collect();
     for change in changes {
-        let current = current_of(&folder.root, &change.relative_path)?;
+        let mut current = current_of(&folder.root, &change.relative_path)?;
         if current.hash == change.before_hash {
             continue;
         }
-        if current.hash != change.after_hash {
+        let named_by_hand = current
+            .held_as
+            .clone()
+            .filter(|held| held != &change.relative_path && !new_names.contains(held.as_str()));
+        if let Some(held) = named_by_hand {
+            current = current_of(&folder.root, &held)?;
+        }
+        if current.hash != change.after_hash && current.hash != change.before_hash {
             changed_since.push(change.relative_path.clone());
         }
         pending.push(Pending { change, current });
@@ -178,7 +214,8 @@ pub(super) fn check_folder_restore(
     require_run_id(&args.run_id)?;
     let folder = open_folder(store, &args.folder_path)?;
     let turn = load_turn(&folder, &args.session_id, &args.run_id)?;
-    let (pending, changed_since) = plan(&folder, select(&turn, &args.relative_paths)?)?;
+    let (pending, changed_since) =
+        plan(&folder, select(&folder.root, &turn, &args.relative_paths)?)?;
     Ok(FolderCheckResult {
         changed_since,
         pending: pending
@@ -238,7 +275,8 @@ pub(super) fn restore_folder_turn(
         return Err(FileVersionsError::StagingAlreadyExists);
     }
     let turn = load_turn(&folder, &args.session_id, &args.run_id)?;
-    let (pending, changed_since) = plan(&folder, select(&turn, &args.relative_paths)?)?;
+    let (pending, changed_since) =
+        plan(&folder, select(&folder.root, &turn, &args.relative_paths)?)?;
     if pending.is_empty() {
         return Ok(FolderRestoreResult {
             status: RestoreStatus::NothingToRestore,
@@ -268,17 +306,30 @@ pub(super) fn restore_folder_turn(
     }
     let session_store = store.session_store(&args.session_id);
     let started_at_ms = crate::util::now_ms();
+    let mut kept_copies = Vec::new();
+    for item in &pending {
+        kept_copies.push(keep_current(
+            &folder,
+            &session_store,
+            &args.restore_run_id,
+            item,
+        )?);
+    }
     let mut applied: Vec<TurnChange> = Vec::new();
     let mut failure: Option<FileVersionsError> = None;
-    for (item, source) in pending.iter().zip(sources) {
-        match apply_one(&folder, &session_store, &args.restore_run_id, item, source) {
-            Ok(change) => applied.push(change),
-            Err(error) => {
-                failure = Some(error);
-                break;
-            }
+    let mut written: HashSet<&str> = HashSet::new();
+    for index in in_safe_order(&pending) {
+        let item = &pending[index];
+        if let Err(error) = apply_one(&folder, item, sources[index].as_deref(), &written) {
+            failure = Some(error);
+            break;
         }
+        if sources[index].is_some() {
+            written.insert(&item.change.relative_path);
+        }
+        applied.push(restored_change(item, kept_copies[index].take()));
     }
+    applied.sort_by(|left, right| left.relative_path.cmp(&right.relative_path));
     let manifest = TurnManifest {
         version: turn.version,
         session_id: args.session_id.clone(),
@@ -309,37 +360,89 @@ pub(super) fn restore_folder_turn(
     })
 }
 
-fn apply_one(
+fn in_safe_order(pending: &[Pending<'_>]) -> Vec<usize> {
+    let old_half_of = |index: usize| {
+        let item = &pending[index];
+        if item.change.before_hash.is_some() {
+            return None;
+        }
+        pending.iter().position(|other| {
+            other.change.before_hash.is_some()
+                && other.current.held_as.as_deref() == Some(item.change.relative_path.as_str())
+        })
+    };
+    let mut order: Vec<usize> = (0..pending.len()).collect();
+    order.sort_by_key(|index| match old_half_of(*index) {
+        Some(old) => (old, true),
+        None => (*index, false),
+    });
+    order
+}
+
+struct KeptCopy {
+    version_id: String,
+    stored_name: String,
+}
+
+fn keep_current(
     folder: &FolderPaths,
     session_store: &Path,
     restore_run_id: &str,
     item: &Pending<'_>,
-    source: Option<PathBuf>,
-) -> Result<TurnChange, FileVersionsError> {
+) -> Result<Option<KeptCopy>, FileVersionsError> {
+    let held = item
+        .current
+        .held_as
+        .as_ref()
+        .filter(|_| item.current.hash.is_some());
+    let Some(held) = held else {
+        return Ok(None);
+    };
     let relative = &item.change.relative_path;
-    let target = super::resolve_session_path(&folder.root, relative, source.is_some())?;
-    let mut version_id = None;
-    let mut stored_name = None;
-    if item.current.hash.is_some() {
-        let id = derived_uuid(&[restore_run_id, &folder.key, relative]);
-        let name = stored_name_for(&id, relative)?;
-        copy_file_into(&target, &session_store.join(&name), true)?;
-        version_id = Some(id);
-        stored_name = Some(name);
-    }
-    match &source {
-        Some(path) => {
-            copy_file_into(path, &target, true)?;
+    let version_id = derived_uuid(&[restore_run_id, &folder.key, relative]);
+    let stored_name = stored_name_for(&version_id, relative)?;
+    let source = super::resolve_session_path(&folder.root, held, false)?;
+    copy_file_into(&source, &session_store.join(&stored_name), true)?;
+    Ok(Some(KeptCopy {
+        version_id,
+        stored_name,
+    }))
+}
+
+fn apply_one(
+    folder: &FolderPaths,
+    item: &Pending<'_>,
+    source: Option<&Path>,
+    written: &HashSet<&str>,
+) -> Result<(), FileVersionsError> {
+    let relative = &item.change.relative_path;
+    let Some(source) = source else {
+        let is_put_back = path_on_disk(&folder.root, relative)
+            .is_some_and(|found| written.contains(found.as_str()));
+        if is_put_back {
+            return Ok(());
         }
-        None => remove_if_present(&target)?,
+        let target = super::resolve_session_path(&folder.root, relative, false)?;
+        return remove_if_present(&target);
+    };
+    if let Some((parents, _)) = relative.rsplit_once('/') {
+        give_spelling(&folder.root, parents)?;
     }
+    let target = super::resolve_session_path(&folder.root, relative, true)?;
+    copy_file_into(source, &target, true)?;
+    give_spelling(&folder.root, relative)?;
+    Ok(())
+}
+
+fn restored_change(item: &Pending<'_>, kept: Option<KeptCopy>) -> TurnChange {
     let change = match (&item.current.hash, &item.change.before_hash) {
         (None, Some(_)) => ChangeKind::Added,
         (Some(_), None) => ChangeKind::Deleted,
         _ => ChangeKind::Modified,
     };
-    Ok(TurnChange {
-        relative_path: relative.clone(),
+    let (version_id, stored_name) = kept.map(|kept| (kept.version_id, kept.stored_name)).unzip();
+    TurnChange {
+        relative_path: item.change.relative_path.clone(),
         change,
         before_hash: item.current.hash.clone(),
         after_hash: item.change.before_hash.clone(),
@@ -348,7 +451,7 @@ fn apply_one(
         version_id,
         stored_name,
         is_pruned: false,
-    })
+    }
 }
 
 fn read_source(path: &Path) -> Result<FolderReadResult, FileVersionsError> {

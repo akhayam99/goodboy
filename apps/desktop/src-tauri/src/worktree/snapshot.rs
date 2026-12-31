@@ -1,5 +1,6 @@
 use super::error::WorktreeError;
 use super::git::git;
+use crate::util::path_spelling::is_spelled_so;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
@@ -42,7 +43,7 @@ pub(super) fn dirty_paths(porcelain_z: &str) -> Vec<String> {
 }
 
 pub(super) fn hash_of(cwd: &Path, path: &str) -> String {
-    if !cwd.join(path).is_file() {
+    if !cwd.join(path).is_file() || !is_spelled_so(cwd, path) {
         return DELETED.to_string();
     }
     git(cwd, &["hash-object", "--", path])
@@ -184,6 +185,19 @@ mod tests {
         assert_eq!(first, again);
         assert_ne!(first.entries[0].hash, later.entries[0].hash);
         std::fs::remove_dir_all(&dir).expect("cleanup");
+    }
+
+    #[test]
+    fn the_old_name_of_a_rename_by_case_is_gone() {
+        let root = repo("case-rename");
+        std::fs::write(root.join("ledger.md"), "ledger").unwrap();
+        sh(&root, &["add", "."]);
+        sh(&root, &["commit", "-m", "ledger"]);
+        sh(&root, &["mv", "ledger.md", "Ledger.md"]);
+
+        assert_eq!(hash_of(&root, "ledger.md"), DELETED);
+        assert_ne!(hash_of(&root, "Ledger.md"), DELETED);
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
