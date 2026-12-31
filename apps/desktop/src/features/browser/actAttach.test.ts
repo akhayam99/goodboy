@@ -153,6 +153,16 @@ describe('a file field in the list of controls', () => {
     });
   });
 
+  it('finds that hidden field again by its ref', async () => {
+    const { controls = [] } = await run({ op: 'controls' });
+    const ref = String(controls.find((control) => control.name === 'Statement')?.ref ?? '');
+
+    const answer = await run({ op: 'controls', ref });
+
+    expect(answer.error).toBeUndefined();
+    expect(answer.controls?.[0]).toMatchObject({ ref, type: 'file' });
+  });
+
   it('lists a drop zone once and says what it is', async () => {
     byId({ id: 'zone' }).innerHTML = '<div class="dropzone-text">Drop</div>';
 
