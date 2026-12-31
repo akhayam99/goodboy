@@ -1,6 +1,6 @@
 {
   "version": "0.74.4",
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "summary": "This release keeps the Lead's browser work in the browser beside the chat, and its agents no longer wipe the text they find in a field.",
   "new": [],
   "groups": [
