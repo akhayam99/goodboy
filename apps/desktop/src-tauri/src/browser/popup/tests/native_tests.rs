@@ -1,6 +1,6 @@
 mod gate_tests;
 mod jobs_tests;
-mod upload_site;
+mod upload_site_tests;
 mod upload_tests;
 
 use std::io::{BufRead, BufReader, Write};

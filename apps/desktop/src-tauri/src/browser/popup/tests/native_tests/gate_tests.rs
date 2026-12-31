@@ -2,7 +2,7 @@ use std::cell::RefCell;
 
 use serde_json::{json, Value};
 
-use super::upload_site::{serve, UploadSite};
+use super::upload_site_tests::{serve, UploadSite};
 use super::upload_tests::{lend_wide, two_pictures, NAMES};
 use super::*;
 use crate::browser::act::stillness::print_of;

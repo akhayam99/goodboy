@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use super::files::Picked;
-use crate::util::uuid_v4;
+use crate::util::{system_now, uuid_v4};
 
 const FOLDER: &str = "goodboy-handed-files";
 const KEPT_FOR: Duration = Duration::from_secs(24 * 60 * 60);
@@ -73,7 +73,7 @@ fn root() -> PathBuf {
 }
 
 pub(crate) fn sweep_old_copies() {
-    sweep(&root(), SystemTime::now());
+    sweep(&root(), system_now());
 }
 
 fn copies_under(root: &Path, picked: &[Picked]) -> Option<Copies> {
@@ -94,7 +94,7 @@ fn copies_under(root: &Path, picked: &[Picked]) -> Option<Copies> {
 pub(super) fn copies_of(picked: &[Picked]) -> Option<Copies> {
     let root = root();
     private_folder(&root).ok()?;
-    sweep(&root, SystemTime::now());
+    sweep(&root, system_now());
     copies_under(&root, picked)
 }
 
