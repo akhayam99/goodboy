@@ -179,7 +179,9 @@ through `buildSessionScripts`, so saved and manifest scripts show together.
   the same command of the same workspace. Manifest scripts have no `⋯`.
 - **Run** goes through `startScriptRun`: it opens a shell in the mount's worktree,
   types the command, and records the run in `recordTerminalScriptRun`. A command
-  typed by hand is recorded too (`typedCommandTrackerOf`).
+  typed by hand is recorded too (`typedCommandTrackerOf`). A saved command of several
+  lines is typed whole (`savedInvocationOf`), not only the line the row shows. Several
+  lines report no last result, because the shell's mark carries one line.
 - History is the in-memory `terminalRuns` and `scriptRuns`. It resets when the app
   quits, as the Scripts pane did.
 

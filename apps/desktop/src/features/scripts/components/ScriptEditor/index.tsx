@@ -5,6 +5,7 @@ import type { Project, ProjectId } from '@goodboy/types';
 import { ProjectSelect } from './ProjectSelect';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
 import { isSubmitChord } from '../../../../shared/keyboard/isSubmitChord';
+import { isWindows } from '../../../../shared/platform/isWindows';
 import { NO_DICTATION } from '../../../../shared/dictation/NO_DICTATION';
 
 type Props = {
@@ -21,6 +22,9 @@ type Props = {
   readonly onSave: () => void;
   readonly onCancel: () => void;
 };
+
+const BASH_EXAMPLE = '#!/usr/bin/env bash\nset -euo pipefail\npnpm test';
+const ANY_SHELL_EXAMPLE = 'pnpm install\npnpm test';
 
 export const ScriptEditor = ({
   label,
@@ -80,7 +84,7 @@ export const ScriptEditor = ({
         onChange={(event) => onBodyChange(event.target.value)}
         {...NO_DICTATION}
         aria-label="Script body"
-        placeholder={'#!/usr/bin/env bash\nset -euo pipefail\npnpm test'}
+        placeholder={isWindows() ? ANY_SHELL_EXAMPLE : BASH_EXAMPLE}
         className="w-full text-code"
         autoGrow
         minRows={4}

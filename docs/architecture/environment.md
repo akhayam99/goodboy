@@ -128,6 +128,9 @@ The shells live in `windows_shell.rs`:
   above the last one. The line is cleared with Ctrl+End and Ctrl+Home
   (`clearLineOf`), because Ctrl+E and Ctrl+U print themselves. A profile that
   picks the Emacs keys of PSReadLine may not know these two.
+  A saved command of several lines goes as `bash -c` on a Mac and on Linux, and line by
+  line in PowerShell (`savedInvocationOf`). The example in **Save a command** is Bash on
+  a Mac and on Linux; on Windows it is two lines that Git Bash and PowerShell both run.
   `windows_shell/pty_tests.rs` types all of it into both PowerShells.
 - **A project script** runs as `bash -c <body>` in Git Bash when it is found
   (`git-bash.exe` and `bin\bash.exe` up to three folders above `git.exe`, or
