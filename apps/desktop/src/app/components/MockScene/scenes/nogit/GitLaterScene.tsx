@@ -1,13 +1,30 @@
 import { useCallback, useEffect } from 'react';
-import { brandId, type FolderGitProbe, type Project, type ProjectId } from '@goodboy/types';
+import {
+  brandId,
+  type FirstCommitPlan,
+  type FolderGitProbe,
+  type Project,
+  type ProjectId,
+} from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { sceneClock } from '../../sceneClock';
 import { SETTINGS_WORKSPACE, SETTINGS_WORKSPACE_ID } from '../audit/settingsSeed';
+import { mockSceneIpc } from '../mockSceneIpc';
 import { WorkspaceSectionScene } from '../surfaces/workspace-page/WorkspaceSectionScene';
 import { FIRST_COMMIT_PATH, FIRST_COMMIT_PLAN } from './firstCommitSeed';
+import { useSceneSteps } from './useSceneSteps';
 
-export type GitLaterState = 'none' | 'review' | 'tracked' | 'local' | 'empty' | 'missing';
+export type GitLaterState =
+  | 'none'
+  | 'review'
+  | 'tracked'
+  | 'local'
+  | 'empty'
+  | 'missing'
+  | 'publish'
+  | 'publish-secret'
+  | 'publish-failed';
 
 type Props = {
   readonly theme: 'dark' | 'light';
@@ -27,6 +44,8 @@ const WEB: Project = {
   kind: 'folder',
   baseBranch: null,
   description: 'Marketing site',
+  goodboyIgnore: 'this-mac',
+  goodboyIgnoreCheckedAt: NOW,
   overrides: SETTINGS_WORKSPACE.overrides,
   createdAt: NOW,
   updatedAt: NOW,
@@ -74,11 +93,44 @@ const SEEDS: Readonly<Record<GitLaterState, SceneSeed>> = {
     presence: 'present',
   },
   missing: { kind: 'folder', probe: NO_GIT, presence: 'missing' },
+  publish: { kind: 'folder', probe: NO_GIT, presence: 'present' },
+  'publish-secret': {
+    kind: 'folder',
+    probe: probeOf({ state: 'tracked', commitCount: 12 }),
+    presence: 'present',
+  },
+  'publish-failed': { kind: 'folder', probe: NO_GIT, presence: 'present' },
+};
+
+const NO_STEPS: ReadonlyArray<string> = [];
+const OPEN_PUBLISH: ReadonlyArray<string> = ['Publish'];
+const PRESS_PUBLISH: ReadonlyArray<string> = ['Publish', 'Private', 'Publish'];
+
+const STEPS: Readonly<Record<GitLaterState, ReadonlyArray<string>>> = {
+  none: NO_STEPS,
+  review: NO_STEPS,
+  tracked: NO_STEPS,
+  local: NO_STEPS,
+  empty: NO_STEPS,
+  missing: NO_STEPS,
+  publish: OPEN_PUBLISH,
+  'publish-secret': OPEN_PUBLISH,
+  'publish-failed': PRESS_PUBLISH,
+};
+
+const SECRET_PLAN: FirstCommitPlan = {
+  ...FIRST_COMMIT_PLAN,
+  start: 'changes',
+  secretsInHistory: ['.env'],
 };
 
 export const GitLaterScene = ({ theme, state }: Props) => {
+  useSceneSteps({ isReady: true, labels: STEPS[state] });
   const seed = useCallback(() => {
     applyDocumentTheme({ theme });
+    if (state === 'publish-secret') {
+      mockSceneIpc((command) => (command === 'folder_git_publish_plan' ? SECRET_PLAN : undefined));
+    }
     const { kind, probe, presence } = SEEDS[state];
     useAppStore.setState({
       projects: [{ ...WEB, kind, baseBranch: kind === 'repo' ? 'main' : null }],
@@ -102,6 +154,12 @@ export const GitLaterScene = ({ theme, state }: Props) => {
       loadProjectRootScripts: async () => undefined,
       loadScriptPins: async () => undefined,
       checkGoodboyIgnore: async () => undefined,
+      publishProject: async () => ({
+        kind: 'failed',
+        step: 'push',
+        message: 'Could not resolve host: github.com',
+        remoteUrl: 'https://github.com/dana-reyes/acme-web',
+      }),
       loadTerminalWorkspaceFolder: async () => undefined,
     });
   }, [theme, state]);

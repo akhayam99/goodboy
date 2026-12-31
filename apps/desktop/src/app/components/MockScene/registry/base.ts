@@ -303,6 +303,9 @@ const GIT_LATER_STATES: ReadonlyArray<GitLaterState> = [
   'local',
   'empty',
   'missing',
+  'publish',
+  'publish-secret',
+  'publish-failed',
 ];
 
 const PICK_STATES: ReadonlyArray<PickSceneState> = ['code', 'docs', 'inside', 'big'];

@@ -1299,6 +1299,12 @@ u26-nogit-git-later-missing-dark
 u26-nogit-git-later-missing-light
 u26-nogit-git-later-none-dark
 u26-nogit-git-later-none-light
+u26-nogit-git-later-publish-dark
+u26-nogit-git-later-publish-failed-dark
+u26-nogit-git-later-publish-failed-light
+u26-nogit-git-later-publish-light
+u26-nogit-git-later-publish-secret-dark
+u26-nogit-git-later-publish-secret-light
 u26-nogit-git-later-review-dark
 u26-nogit-git-later-review-light
 u26-nogit-git-later-tracked-dark

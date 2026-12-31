@@ -3,6 +3,7 @@ import type { BootstrapPhase, Project, WorkspaceGitStatus } from '@goodboy/types
 import { useAppStore } from '../../../../../store';
 import { PublishPanel } from '../../../../../features/bootstrap/PublishPanel';
 import { NOW, SESSION, seedWorkflowScene } from '../workflowSeed';
+import { mockSceneIpc } from '../mockSceneIpc';
 import { WorkspaceFrame } from './WorkspaceFrame';
 
 const phaseFor = ({ state }: { readonly state: FirstLapState }): BootstrapPhase => ({
@@ -36,6 +37,7 @@ export const FirstLapFrame = ({ state, isOverview = false }: SceneProps) => {
   const [project, setProject] = useState<Project | null>(null);
 
   useEffect(() => {
+    mockSceneIpc(() => undefined);
     seedWorkflowScene();
     const seeded = useAppStore.getState().projects[0];
     if (seeded === undefined) {
@@ -44,7 +46,7 @@ export const FirstLapFrame = ({ state, isOverview = false }: SceneProps) => {
     const lapProject: Project = {
       ...seeded,
       name: 'cascadia',
-      kind: 'repo',
+      kind: state === 'publish' ? 'folder' : 'repo',
       ...(isOverview && { remoteUrl: 'https://example.invalid/northwind/cascadia.git' }),
     };
     const isOnRemote = state === 'move' || state === 'moving' || state === 'report';

@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Button, FieldError, TruncatedText } from '@goodboy/ui';
+import { Button, FieldError } from '@goodboy/ui';
 import type { Project } from '@goodboy/types';
 import { folderPlaceCopy } from '../../../../../shared/copy/folderPlaceCopy';
 import { useChooseFolder } from '../../../../workspace/chooseFolder';
@@ -14,9 +14,9 @@ export const FolderMissingLine = ({ folder }: Props) => {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <div className="flex min-w-0 items-center gap-default">
-        <TruncatedText className="min-w-0 flex-1 text-code text-danger">
-          {folder.rootPath}
-        </TruncatedText>
+        <span className="min-w-0 flex-1 text-meta text-danger">
+          {folderPlaceCopy.folderMissing}
+        </span>
         <Button variant="secondary" size="xs" isBusy={place.isBusy} onClick={place.choose}>
           {folderPlaceCopy.chooseFolder}
         </Button>

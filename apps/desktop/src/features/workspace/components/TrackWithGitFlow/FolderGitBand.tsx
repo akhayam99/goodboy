@@ -28,9 +28,9 @@ export const FolderGitBand = ({ project, isInitiallyOpen }: Props) => {
       {notice === null ? null : <FolderGitNotice project={project} notice={notice} />}
       {row === 'hidden' ? null : (
         <div className="flex min-h-9 min-w-0 flex-wrap items-center gap-tight">
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="flex min-w-0 items-center gap-tight text-ui text-foreground">
-              Git
+              {row === 'local' ? null : 'Git'}
               <FolderGitChips row={row} branch={probe?.branch ?? null} />
             </span>
             {subline === null ? null : (

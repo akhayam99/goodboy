@@ -74,6 +74,32 @@ describe('the git later scenes', () => {
     within(band).getByRole('button', { name: 'Track with git' });
   });
 
+  it('publish waits for a visibility before it can go', async () => {
+    mount({ state: 'publish' });
+
+    const panel = await screen.findByRole('region', { name: 'Publish acme-web' }, WAIT);
+    await within(panel).findByText(/214 files/, undefined, WAIT);
+    expect(within(panel).queryByRole('button', { name: 'Publish' })).toBeNull();
+  });
+
+  it('publish-secret names the file and offers no way to publish', async () => {
+    mount({ state: 'publish-secret' });
+
+    const panel = await screen.findByRole('region', { name: 'Publish acme-web' }, WAIT);
+    await within(panel).findByText(
+      '.env is in an earlier commit and would go online.',
+      undefined,
+      WAIT,
+    );
+    expect(within(panel).queryByRole('button', { name: 'Publish' })).toBeNull();
+  });
+
+  it('publish-failed offers Retry after a push that did not go', async () => {
+    mount({ state: 'publish-failed' });
+
+    await screen.findByRole('button', { name: 'Retry' }, WAIT);
+  });
+
   it('missing offers to choose the folder', async () => {
     mount({ state: 'missing' });
 
