@@ -3,11 +3,13 @@ use super::candidates::TempIndex;
 use super::disk_modes::DiskModes;
 use super::error::WorktreeError;
 use super::file_sides::confined_path;
-use super::git::{git, resolve_commit};
+use super::git::{git, git_as_written, resolve_commit};
 use super::person_commit::{branch_name, is_at, is_mid_operation};
 use super::person_write::{write_in_background, PersonWrite};
+use super::restored_text::keep_text;
 use crate::bootstrap::hash_paths;
 use crate::proc::git::Git;
+use crate::util::composed_name::is_composed_alike;
 use crate::util::disk_name::as_the_disk_reads;
 use crate::util::path_spelling::{give_spelling, is_spelled_so, path_on_disk};
 use crate::worktree_writer::WriterLeases;
@@ -153,7 +155,7 @@ fn is_object_kept(root: &Path, rel: &str, version: &FileVersion) -> Result<bool,
 }
 
 fn version_at(root: &Path, tree: &str, rel: &str) -> Result<Option<FileVersion>, WorktreeError> {
-    let listed = git(
+    let listed = git_as_written(
         root,
         &["--literal-pathspecs", "ls-tree", "-z", tree, "--", rel],
     )?;
@@ -198,6 +200,12 @@ impl Names {
             wanted: wanted.to_string(),
         }
     }
+
+    fn is_renamed(&self) -> bool {
+        self.held
+            .as_deref()
+            .is_some_and(|held| !is_composed_alike(held, &self.wanted))
+    }
 }
 
 fn spelling_in(root: &Path, tree: &str, rel: &str) -> Result<Option<String>, WorktreeError> {
@@ -206,7 +214,7 @@ fn spelling_in(root: &Path, tree: &str, rel: &str) -> Result<Option<String>, Wor
     Ok(listed
         .split('\0')
         .filter(|name| *name != rel && as_the_disk_reads(name) == reading)
-        .find(|name| path_on_disk(root, name).as_deref() == Some(rel))
+        .find(|name| path_on_disk(root, name).is_some_and(|held| is_composed_alike(&held, rel)))
         .map(str::to_string))
 }
 
@@ -215,9 +223,10 @@ fn replace(
     names: Names,
     before: Option<FileVersion>,
     after: Option<FileVersion>,
+    is_kept_first: bool,
 ) -> Result<FileRestoreOutcome, WorktreeError> {
     let rel = names.wanted.as_str();
-    if names.held.is_none() && is_same_version(root, &before, &after) {
+    if !names.is_renamed() && is_same_version(root, &before, &after) {
         return Ok(FileRestoreOutcome::SameAlready);
     }
     if let Some(version) = before.as_ref() {
@@ -229,6 +238,9 @@ fn replace(
         return Ok(FileRestoreOutcome::ChangedSince);
     }
     if !is_same_version(root, &before, &after) {
+        if let Some(version) = before.as_ref().filter(|_| is_kept_first) {
+            keep_text(root, rel, &version.mode, &version.oid)?;
+        }
         write_version(root, rel, after.as_ref())?;
     }
     give_spelling(root, rel)?;
@@ -257,7 +269,7 @@ pub(super) fn restore_file(args: &RestoreFileArgs) -> Result<FileRestoreOutcome,
     let after = version_at(&root, &base, &rel)?;
     if after.is_some() {
         let names = Names::of(&root, &rel, &rel);
-        return replace(&root, names, version_on_disk(&root, &rel)?, after);
+        return replace(&root, names, version_on_disk(&root, &rel)?, after, true);
     }
     if !is_spelled_so(&root, &rel) {
         return Ok(FileRestoreOutcome::SameAlready);
@@ -265,7 +277,7 @@ pub(super) fn restore_file(args: &RestoreFileArgs) -> Result<FileRestoreOutcome,
     let wanted = spelling_in(&root, &base, &rel)?.unwrap_or_else(|| rel.clone());
     let after = version_at(&root, &base, &wanted)?;
     let names = Names::of(&root, &rel, &wanted);
-    replace(&root, names, version_on_disk(&root, &rel)?, after)
+    replace(&root, names, version_on_disk(&root, &rel)?, after, true)
 }
 
 pub(super) fn put_back_file(args: &PutBackFileArgs) -> Result<FileRestoreOutcome, WorktreeError> {
@@ -298,7 +310,7 @@ pub(super) fn put_back_file(args: &PutBackFileArgs) -> Result<FileRestoreOutcome
         return Err(refused("the name from before is another file"));
     }
     let names = Names::of(&root, &rel, &held);
-    replace(&root, names, args.after.clone(), args.before.clone())
+    replace(&root, names, args.after.clone(), args.before.clone(), false)
 }
 
 #[cfg(test)]

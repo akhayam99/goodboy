@@ -70,6 +70,7 @@ impl From<&str> for MessageError {
 impl_error_serialize!(MessageError);
 
 mod atomic_write;
+pub(crate) mod composed_name;
 #[cfg(windows)]
 pub(crate) mod dir_link;
 pub(crate) mod disk_name;

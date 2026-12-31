@@ -3,6 +3,8 @@ use crate::util::path_spelling::does_the_disk_ignore_case;
 use crate::worktree::git::git;
 use std::path::{Path, PathBuf};
 
+mod accents;
+
 fn git_ok(cwd: &Path, args: &[&str]) -> String {
     git(cwd, args)
         .unwrap_or_else(|err| panic!("git {} failed: {err}", args.join(" ")))
@@ -315,4 +317,25 @@ fn a_rename_by_case_alone_is_not_taken_for_the_same_file() {
     put_back(&root, "ledger.ts", done);
     assert_eq!(names_in(&root), ["Ledger.ts"]);
     std::fs::remove_dir_all(root).unwrap();
+}
+
+fn clean_up_as_git_does(root: &Path) {
+    git_ok(root, &["reflog", "expire", "--expire=now", "--all"]);
+    git_ok(root, &["gc", "--quiet", "--prune=now"]);
+}
+
+#[test]
+fn the_text_a_restore_replaced_outlives_a_clean_up_of_git() {
+    for (name, path) in [("tracked", "ledger.ts"), ("new", "src/notes.md")] {
+        let root = repo(&format!("kept-{name}"));
+        std::fs::create_dir_all(root.join("src")).unwrap();
+        std::fs::write(root.join(path), "only here\n").unwrap();
+
+        let done = restore(&root, path);
+        clean_up_as_git_does(&root);
+
+        put_back(&root, path, done);
+        assert_eq!(read(&root, path), "only here\n", "{name}");
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

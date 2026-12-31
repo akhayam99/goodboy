@@ -278,3 +278,45 @@ fn the_wire_shape_is_camel_case_with_the_hidden_list() {
         }),
     );
 }
+
+#[test]
+fn files_with_their_accent_written_apart_are_edits_and_never_deletions() {
+    let dir = repo("accent");
+    if !crate::util::path_spelling::does_the_disk_join_accents(&dir) {
+        return;
+    }
+    write(&dir, "ore\u{300}.md", "first\n");
+    let as_written = ["-c", "core.precomposeunicode=false", "add", "."];
+    ok(&dir, &as_written);
+    for name in ["Citt\u{e0}.md", "gi\u{e0}.md", "per\u{f2}.md"] {
+        write(&dir, name, "first\n");
+        ok(&dir, &["add", name]);
+    }
+    ok(&dir, &["commit", "-q", "-m", "words"]);
+    let rewrite = |old: &str, new: &str, text: &str| {
+        std::fs::remove_file(dir.join(old)).expect("old");
+        write(&dir, new, text);
+    };
+    rewrite("gi\u{e0}.md", "gia\u{300}.md", "dirty\n");
+    let start = before(&dir);
+
+    rewrite("Citt\u{e0}.md", "Citta\u{300}.md", "first\nsecond\n");
+    rewrite("gi\u{e0}.md", "gia\u{300}.md", "dirty\nagain\n");
+    ok(&dir, &["mv", "per\u{f2}.md", "Per\u{f2}.md"]);
+    rewrite("Per\u{f2}.md", "Pero\u{300}.md", "first\nthird\n");
+    write(&dir, "caffe\u{300}.md", "new\n");
+    write(&dir, "ore\u{300}.md", "first\nfourth\n");
+
+    let turn = files(&dir, start);
+
+    let found = |path: &str| {
+        let file = find(&turn.own, path);
+        (file.status, file.additions, file.deletions)
+    };
+    assert_eq!(found("Citt\u{e0}.md"), ("modified", Some(1), Some(0)));
+    assert_eq!(found("gi\u{e0}.md"), ("modified", Some(2), Some(1)));
+    assert_eq!(found("caff\u{e8}.md"), ("added", Some(1), Some(0)));
+    assert_eq!(found("ore\u{300}.md"), ("modified", Some(1), Some(0)));
+    assert_eq!(find(&turn.own, "Per\u{f2}.md").status, "added");
+    std::fs::remove_dir_all(&dir).expect("cleanup");
+}

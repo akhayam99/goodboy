@@ -197,10 +197,12 @@ its Undo, Restore a file and its Undo. The commands live in
   hook that says no leaves HEAD and the index as they were, with its output.
 - `worktree_undo_commit` moves the branch back one commit and leaves the files as they
   are. It refuses when the commit is not the last one or is on a remote.
-- `worktree_restore_file` (`file_restore.rs`) keeps the text of the file as a git object
-  first, untracked text too, then writes the version of the merge base or deletes the
-  file. `worktree_put_back_file` writes the kept text back, only while the file is still
-  what the restore wrote. A file renamed by case only gets its old name back with its text.
+- `worktree_restore_file` (`file_restore.rs`) keeps the text of the file first, untracked
+  text too, then writes the version of the merge base or deletes the file. The text stays
+  30 days under `refs/goodboy/restored/<time>` (`restored_text.rs`), so a clean up of git
+  never takes it: `git show <ref>:<path>` reads it when Undo is gone. `worktree_put_back_file`
+  writes it back, only while the file is still what the restore wrote. A file renamed by
+  case only gets its old name back with its text.
 - Not every disk keeps the mark of a script or a link: Windows keeps none, and git says so
   in `core.fileMode` and `core.symlinks`. Where a file is compared with its git version,
   here and when work moves to a worktree, `disk_modes.rs` compares only what that disk

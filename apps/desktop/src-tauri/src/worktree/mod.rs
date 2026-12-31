@@ -37,6 +37,7 @@ mod places;
 mod registered_on_disk;
 mod remove;
 mod restore;
+mod restored_text;
 mod root;
 mod scratch;
 mod setup_proposal;

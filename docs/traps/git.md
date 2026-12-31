@@ -116,6 +116,16 @@ If the entry disappears before verification, `find_stash` searches commit object
 
 The writer lease covers cooperating Goodboy writers, not an editor writing during git's capture and reset; it is not a filesystem lock. A cleanup failure keeps the stash rather than restoring again.
 
+### A Mac spells an accent in two ways
+
+A Mac disk keeps the name a program wrote: `Città.md` can hold one letter or a letter and a separate accent. Git on a Mac always answers with the joined form (`core.precomposeunicode`), so an exact comparison takes an edited file for a deleted one.
+
+- `is_spelled_so` answers for a name from git: the accent may differ, the case may not. Snapshot, turn files and Restore ask it.
+- `path_on_disk` and `give_spelling` keep the exact name of the disk. A saved folder version uses them, because there both names come from the disk.
+- `same` and `is_inside` in `native_path` accept both forms on a Mac: git prints the joined path of a worktree on a disk that is away.
+- A repository made elsewhere can hold the separate form. `git_as_written` asks for such a name as it is, else git joins it and finds nothing.
+- Linux and Windows keep two names for the two forms, and `composed_name.rs` leaves them alone there.
+
 ## Dependencies and push fixes
 
 ### An install never goes through a link
