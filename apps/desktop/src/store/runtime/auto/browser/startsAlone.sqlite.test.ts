@@ -4,6 +4,9 @@ import { listAutoDelegations, type AutoDelegation } from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { writeAutoLevel } from '../level/writeAutoLevel';
 import type { SiteAnswer } from '../ports';
+import { coverOf } from './coverOf';
+import { readOwnPages } from './readOwnPages';
+import { readSessionWork } from './readSessionWork';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -142,6 +145,45 @@ describe('when work in the browser starts without the card', () => {
 
 describe('the one save he asked for', () => {
   const text = `Open ${PAGE} and read it. ${SAVE}`;
+
+  it('takes with it the files of that message by their whole path, and no other file', async () => {
+    const world = await setup({ level: 5, text: 'go on', child: { browser: undefined } });
+    const attached = {
+      id: 'att-1',
+      kind: 'file',
+      fileName: 'report.pdf',
+      mimeType: 'application/pdf',
+      relPath: '.goodboy/attachments/att-1-report.pdf',
+    } as const;
+    await world.runtime.say({
+      treeId: world.treeId,
+      text: 'look',
+      images: [{ ...attached, id: 'att-0', dir: '/scratch/old' }],
+    });
+    await world.runtime.say({
+      treeId: world.treeId,
+      text,
+      images: [
+        { ...attached, dir: '/scratch/acme/' },
+        { ...attached, id: 'att-2' },
+      ],
+    });
+
+    const { messages } = await readSessionWork({
+      db: world.state.world.db,
+      sessionId: AUTO_SEED_SESSION,
+    });
+
+    expect(messages.map(({ files }) => files)).toEqual([
+      [],
+      ['/scratch/old/.goodboy/attachments/att-1-report.pdf'],
+      ['/scratch/acme/.goodboy/attachments/att-1-report.pdf'],
+    ]);
+    const address = PAGE;
+    const own = await readOwnPages({ db: world.state.world.db, sessionId: AUTO_SEED_SESSION });
+    const cover = coverOf({ quote: SAVE, address, work: { messages, delegations: [] }, own });
+    expect(cover?.files).toEqual(messages.at(-1)?.files);
+  });
 
   it('goes with the start: his sentence, his message and the page he named', async () => {
     const world = await setup({ level: 5, text, child: { save: SAVE } });

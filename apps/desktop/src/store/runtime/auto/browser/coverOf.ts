@@ -25,7 +25,7 @@ export const coverOf = ({ quote, address, work, own }: Params): BrowserCover | n
     ...asked,
     message: message.id,
     pages: [href],
-    files: [],
+    files: message.files,
     isAgain: work.delegations.some((delegation) => {
       const ask = browserAskOf({ request: delegation.request });
       const wasLent = ask?.cover?.message === message.id && ask.tabId !== null;

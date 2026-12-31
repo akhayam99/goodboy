@@ -9,13 +9,18 @@ import {
 } from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
 import { isOperatorRow } from '../../reach/isOperatorRow';
+import { attachedPathsOf } from './attachedPathsOf';
 
 type Params = {
   readonly db: Database;
   readonly sessionId: SessionId;
 };
 
-export type OwnMessage = Readonly<{ id: string; text: string }>;
+export type OwnMessage = Readonly<{
+  id: string;
+  text: string;
+  files: ReadonlyArray<string>;
+}>;
 
 export type SessionWork = Readonly<{
   messages: ReadonlyArray<OwnMessage>;
@@ -43,6 +48,7 @@ export const readSessionWork = async ({ db, sessionId }: Params): Promise<Sessio
       .map((row) => ({
         id: row.id,
         text: plainWordsOf({ text: storedOwnTextOf({ value: row.payload }) }),
+        files: attachedPathsOf({ row }),
       })),
     delegations: perTree.flatMap(({ delegations }) => delegations),
   };
