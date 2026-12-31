@@ -96,7 +96,7 @@ struct Tab {
     hosts: VecDeque<String>,
     trail_parent: Option<String>,
     place: Option<String>,
-    has_lost_text: bool,
+    has_unasked_change: bool,
 }
 
 impl Tab {
@@ -157,10 +157,10 @@ impl Tabs {
             .get(request.tab_id)
             .and_then(|tab| tab.place.as_deref())
             .is_some_and(|place| place != request.site);
-        let has_lost_text = self
+        let has_unasked_change = self
             .by_id
             .get(request.tab_id)
-            .is_some_and(|tab| tab.has_lost_text);
+            .is_some_and(|tab| tab.has_unasked_change);
         let lend = TabLend {
             tab_id: request.tab_id.to_string(),
             session_id: request.session_id.to_string(),
@@ -176,7 +176,7 @@ impl Tabs {
             pending: None,
             typed: 0,
             cover: None,
-            has_lost_text,
+            has_unasked_change,
         };
         self.lends.insert(request.tab_id.to_string(), lend.clone());
         lend
@@ -499,7 +499,7 @@ impl BrowserRegistry {
                 hosts: VecDeque::new(),
                 trail_parent: tab.opener_id.map(str::to_string),
                 place: None,
-                has_lost_text: false,
+                has_unasked_change: false,
             },
         );
         facts
@@ -859,7 +859,7 @@ impl BrowserRegistry {
     pub(crate) fn mark_navigated(&self, id: &str) {
         if let Some(tab) = lock_or_recover(&self.tabs).by_id.get_mut(id) {
             tab.navigation = tab.navigation.wrapping_add(1);
-            tab.has_lost_text = false;
+            tab.has_unasked_change = false;
         }
     }
 
@@ -1062,13 +1062,13 @@ impl BrowserRegistry {
         })
     }
 
-    pub(crate) fn note_lost_text(&self, tab_id: &str) {
+    pub(crate) fn note_unasked_change(&self, tab_id: &str) {
         let mut tabs = lock_or_recover(&self.tabs);
         if let Some(tab) = tabs.by_id.get_mut(tab_id) {
-            tab.has_lost_text = true;
+            tab.has_unasked_change = true;
         }
         if let Some(lend) = tabs.lends.get_mut(tab_id) {
-            lend.has_lost_text = true;
+            lend.has_unasked_change = true;
         }
     }
 

@@ -124,11 +124,12 @@ export const BROWSER_START_CARDS = {
     goal: 'Put the block in the description of the refunds report',
     cover: {
       message: 'message-refunds',
+      saidAt: 1,
       kind: 'save',
       sentence:
         'Put the block at the end of the description of the refunds report, with the top pages of last week and the two screenshots I attached.',
       pages: [`${SITE}/reports/refunds`],
-      files: [],
+      files: ['/scratch/one.png', '/scratch/two.png'],
       isAgain: false,
     },
   }),

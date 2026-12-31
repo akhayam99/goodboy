@@ -48,6 +48,9 @@ pub(crate) enum StepReason {
     Away,
     Never,
     FileRefused,
+    NoFileField,
+    NoAnswer,
+    Disabled,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -179,14 +182,17 @@ pub(crate) fn reason_of(refusal: &Refusal) -> Option<StepReason> {
         Refusal::Changed => Some(StepReason::Changed),
         Refusal::Moved => Some(StepReason::Moved),
         Refusal::Never(Never::Covered) => Some(StepReason::Covered),
+        Refusal::Never(Never::Disabled) => Some(StepReason::Disabled),
         Refusal::Never(_) => Some(StepReason::Never),
         Refusal::NotTypable | Refusal::NoEnd => Some(StepReason::NotTypable),
         Refusal::FocusMoved => Some(StepReason::FocusMoved),
         Refusal::NoOption | Refusal::NotChoosable => Some(StepReason::NoOption),
         Refusal::PageDidNotAnswer | Refusal::Unreadable => Some(StepReason::Slow),
+        Refusal::NoAnswer => Some(StepReason::NoAnswer),
         Refusal::SignIn => Some(StepReason::SignIn),
         Refusal::SiteLeft => Some(StepReason::Away),
-        Refusal::File(_) | Refusal::NoFileField(_) => Some(StepReason::FileRefused),
+        Refusal::NoFileField(_) => Some(StepReason::NoFileField),
+        Refusal::File(_) => Some(StepReason::FileRefused),
         Refusal::NotLent
         | Refusal::ActOff
         | Refusal::Asleep

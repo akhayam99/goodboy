@@ -98,6 +98,10 @@ impl Bench {
     }
 
     fn cover(&self, page: &str, files: &[PathBuf]) {
+        self.cover_said_at(page, files, crate::util::now_ms() + 1_000);
+    }
+
+    fn cover_said_at(&self, page: &str, files: &[PathBuf], said_at: i64) {
         let lend = self.rig.lend().expect("lent");
         self.rig.registry.note_start(
             &lend,
@@ -111,6 +115,7 @@ impl Bench {
                     .map(|file| file.to_string_lossy().into_owned())
                     .collect(),
                 is_again: false,
+                said_at,
             }),
         );
     }
@@ -142,11 +147,17 @@ fn asks_once_for_all_files_and_names_each_one() {
     bench.asked(&paths);
 
     let ask = bench.rig.lend().expect("lent").act.ask.expect("an ask");
+    let name = bench
+        .folder
+        .file_name()
+        .expect("a name")
+        .to_string_lossy()
+        .into_owned();
     assert_eq!(ask.kind, Verb::Attach);
     assert_eq!(ask.label, "Statement");
     assert_eq!(
         ask.text.as_deref(),
-        Some("report.pdf, 6 bytes\nshot.png, 4 bytes")
+        Some(format!("report.pdf, 6 bytes, in {name}\nshot.png, 4 bytes, in {name}").as_str())
     );
     assert_eq!(bench.sent(), 0);
     assert!(!bench.rig.page.ops().contains(&"stage".to_string()));
@@ -229,6 +240,49 @@ fn a_cover_of_another_page_or_without_every_file_asks() {
     let other = partly.write("shot.png", "shot");
     partly.cover(PAGE, std::slice::from_ref(&named));
     assert!(is_asked(&partly.attach(&[named, other]).expect("asks")));
+}
+
+#[test]
+fn a_file_written_again_after_his_message_asks() {
+    let bench = Bench::new(file_field());
+    let path = bench.write("report.pdf", "report");
+    bench.cover_said_at(
+        PAGE,
+        std::slice::from_ref(&path),
+        crate::util::now_ms() - 60_000,
+    );
+
+    assert!(is_asked(&bench.attach(&[path]).expect("asks")));
+}
+
+#[test]
+fn a_field_that_holds_a_file_asks_and_so_does_the_save_after_it() {
+    let bench = Bench::new(with(file_field(), &[("losesText", json!(true))]));
+    let path = bench.write("report.pdf", "report");
+    bench.cover(PAGE, std::slice::from_ref(&path));
+
+    let ask_id = bench.asked(std::slice::from_ref(&path));
+    bench.say(&ask_id, true);
+
+    assert_eq!(bench.sent(), 1);
+    assert!(bench.rig.lend().expect("lent").has_unasked_change);
+}
+
+#[test]
+fn a_page_with_no_file_field_says_so_in_the_step() {
+    let bench = Bench::new(file_field());
+    let path = bench.write("report.pdf", "report");
+    bench
+        .rig
+        .page
+        .fails
+        .borrow_mut()
+        .push(("fits".into(), "no_file_field".into()));
+
+    assert!(bench.attach(&[path]).is_err());
+
+    let steps = bench.rig.events.steps.borrow();
+    assert_eq!(steps[0].reason, Some(StepReason::NoFileField));
 }
 
 #[test]

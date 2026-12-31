@@ -48,6 +48,22 @@ const HARMLESS_START: Phrases = &[
 ];
 
 const REACHES_FURTHER: Phrases = &[
+    &["share"],
+    &["shared"],
+    &["sharing"],
+    &["invite"],
+    &["condividi"],
+    &["condiviso"],
+    &["invita"],
+    &["teilen"],
+    &["freigeben"],
+    &["einladen"],
+    &["partager"],
+    &["inviter"],
+    &["compartir"],
+    &["invitar"],
+    &["compartilhar"],
+    &["convidar"],
     &["public"],
     &["publicly"],
     &["everyone"],

@@ -49,8 +49,14 @@ describe('the closed line of the steps', () => {
   });
 
   it('says when a save got no answer', () => {
+    expect(lineOf([TYPE, { ...SAVE, outcome: 'failed', reason: 'noAnswer' }])).toBe(
+      '2 steps on acme.test, pressed Save with no answer',
+    );
+  });
+
+  it('says no save when the page was slow before the press', () => {
     expect(lineOf([TYPE, { ...SAVE, outcome: 'failed', reason: 'slow' }])).toBe(
-      '2 steps on acme.test, pressed Save with no answer, 1 failed',
+      '2 steps on acme.test, no save pressed, 1 failed',
     );
   });
 

@@ -21,7 +21,7 @@ pub(crate) struct Planned {
     pub(crate) is_save: bool,
     pub(crate) covered_by: Option<String>,
     pub(crate) loses_text: bool,
-    pub(crate) is_pick: bool,
+    pub(crate) widens_save: bool,
     pub(crate) files: Option<Plan>,
 }
 
@@ -248,7 +248,7 @@ mod tests {
             is_save: false,
             covered_by: None,
             loses_text: false,
-            is_pick: false,
+            widens_save: false,
             files: None,
         }
     }

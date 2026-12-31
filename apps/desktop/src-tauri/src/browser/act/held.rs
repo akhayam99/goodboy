@@ -83,7 +83,7 @@ mod tests {
             pending: None,
             typed: 0,
             cover: None,
-            has_lost_text: false,
+            has_unasked_change: false,
         }
     }
 
@@ -118,7 +118,7 @@ mod tests {
                     is_save: false,
                     covered_by: None,
                     loses_text: false,
-                    is_pick: false,
+                    widens_save: false,
                     files: None,
                 },
             })

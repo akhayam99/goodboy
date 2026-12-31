@@ -1,4 +1,5 @@
 import type { IsoDateTime } from '@goodboy/types';
+import { closeSavesOfQueued } from './closeSavesOfQueued';
 import { persistAgentQueue, readAgentQueue, writeAgentQueue } from './queueStore';
 import type { AgentQueueHold, AgentQueuedTurn, AgentQueuedTurnInput, GetFn, SetFn } from './types';
 
@@ -8,6 +9,7 @@ type Params = Readonly<{
   isDirect?: boolean;
   shouldDropUnsaved?: boolean;
   hold?: AgentQueueHold;
+  isFromApp?: boolean;
 }>;
 
 export const enqueueAgentMessage = (set: SetFn, get: GetFn) => {
@@ -17,6 +19,7 @@ export const enqueueAgentMessage = (set: SetFn, get: GetFn) => {
     isDirect = false,
     shouldDropUnsaved = false,
     hold,
+    isFromApp = false,
   }: Params): Promise<boolean> => {
     const queued: AgentQueuedTurn = {
       ...turn,
@@ -36,6 +39,9 @@ export const enqueueAgentMessage = (set: SetFn, get: GetFn) => {
       agentId: turn.agentId,
       queue: placement === 'first' ? [...sending, queued, ...waiting] : [...current, queued],
     });
+    if (!isFromApp && turn.ownText !== '') {
+      void closeSavesOfQueued({ get, agentId: turn.agentId });
+    }
     const isSaved = await persistAgentQueue({ get, agentId: turn.agentId });
     if (isSaved || !shouldDropUnsaved) {
       return isSaved;

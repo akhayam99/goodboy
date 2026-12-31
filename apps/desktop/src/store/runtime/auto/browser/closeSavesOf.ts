@@ -21,9 +21,16 @@ export const closeSavesOf = async ({ ctx, treeId, origin, ownText }: TreeParams)
   }
   const isHis = origin === undefined || origin === 'operator' || ownText !== undefined;
   const tree = isHis ? await getAutoTree({ db: ctx.db, treeId }) : null;
-  if (tree !== null) {
-    await ctx.ports.closeSaves({ sessionId: tree.sessionId });
+  if (tree === null) {
+    return;
   }
+  await ctx.ports.closeSaves({ sessionId: tree.sessionId });
+  await ctx.db.execute(
+    `UPDATE auto_delegations SET request_json = json_remove(request_json, '$.browser.cover')
+      WHERE tree_id = ? AND state = 'awaiting_confirm'
+        AND json_extract(request_json, '$.browser.cover') IS NOT NULL`,
+    [treeId],
+  );
 };
 
 export const closeSavesOfChild = async ({ ctx, childAgentId }: ChildParams): Promise<void> => {

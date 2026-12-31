@@ -7,7 +7,7 @@ use std::time::SystemTime;
 use sha2::{Digest, Sha256};
 
 use super::secret_files::is_secret_file;
-use super::text::{is_masked, shown, MAX_LINE_CHARS};
+use super::text::{is_masked, shown_in_middle};
 use crate::attachment::{mime_for, ATTACH_SUBDIR};
 use crate::util::native_path::canonicalize;
 use crate::util::scoped_path::open_confined;
@@ -57,6 +57,7 @@ pub(crate) struct Stamp {
     pub(crate) name: String,
     pub(crate) size: u64,
     pub(crate) modified_ms: i64,
+    place: String,
     digest: [u8; 32],
 }
 
@@ -64,6 +65,7 @@ pub(crate) struct Stamp {
 pub(crate) struct Picked {
     pub(crate) stamp: Stamp,
     pub(crate) mime: &'static str,
+    pub(crate) changed_ms: i64,
     pub(crate) bytes: Vec<u8>,
 }
 
@@ -276,6 +278,19 @@ fn modified_ms_of(open: &Metadata) -> i64 {
         .unwrap_or_default()
 }
 
+#[cfg(unix)]
+fn changed_ms_of(open: &Metadata) -> i64 {
+    use std::os::unix::fs::MetadataExt;
+    open.ctime()
+        .saturating_mul(1_000)
+        .saturating_add(open.ctime_nsec() / 1_000_000)
+}
+
+#[cfg(not(unix))]
+fn changed_ms_of(open: &Metadata) -> i64 {
+    modified_ms_of(open)
+}
+
 fn wide_text_of(bytes: &[u8]) -> Option<String> {
     let read: fn([u8; 2]) -> u16 = match bytes {
         [0xff, 0xfe, ..] => u16::from_le_bytes,
@@ -331,6 +346,24 @@ fn open(place: &Place) -> Result<Opened, FileWhy> {
     Ok(Opened { file, meta, path })
 }
 
+fn place_text_of(place: &Place) -> String {
+    if place.is_attachment {
+        return "you attached".to_string();
+    }
+    let root = place.root.file_name().map(Path::new);
+    let parts: Vec<String> = root
+        .into_iter()
+        .chain(place.relative.parent())
+        .flat_map(Path::components)
+        .map(|part| last_part_of(Path::new(part.as_os_str())))
+        .filter(|part| !part.is_empty() && !is_uuid(part))
+        .collect();
+    match parts.is_empty() {
+        true => "of this session".to_string(),
+        false => format!("in {}", parts.join("/")),
+    }
+}
+
 fn pick(roots: &Roots, path: &Path) -> Result<Picked, FileWhy> {
     let place = place_of(roots, path)?;
     let Opened { file, meta, path } = open(&place)?;
@@ -359,16 +392,18 @@ fn pick(roots: &Roots, path: &Path) -> Result<Picked, FileWhy> {
             name: name_of(&path),
             size,
             modified_ms: modified_ms_of(&meta),
+            place: place_text_of(&place),
             digest: Sha256::digest(&bytes).into(),
             path,
         },
+        changed_ms: changed_ms_of(&meta),
         mime: type_of(&place.relative),
         bytes,
     })
 }
 
 pub(crate) fn shown_name_of(path: &Path) -> String {
-    shown(&name_of(path), MAX_LINE_CHARS)
+    shown_in_middle(&name_of(path))
 }
 
 fn refusal_for(path: &Path, why: FileWhy) -> FileRefusal {
@@ -436,9 +471,10 @@ pub(crate) fn question_text_of(stamps: &[Stamp]) -> String {
         .iter()
         .map(|stamp| {
             format!(
-                "{}, {}",
-                shown(&stamp.name, MAX_LINE_CHARS),
-                size_text_of(stamp.size)
+                "{}, {}, {}",
+                shown_in_middle(&stamp.name),
+                size_text_of(stamp.size),
+                shown_in_middle(&stamp.place)
             )
         })
         .collect::<Vec<_>>()

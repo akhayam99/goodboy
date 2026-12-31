@@ -1,6 +1,7 @@
 import type { BrowserStep } from '@goodboy/types';
 import { formatInteger } from '../../../shared/utils/formatInteger';
 import { originTextOf } from '../../browser/lendWords';
+import { isUnsureStepOf } from './isUnsureStepOf';
 import { savesTextOf } from './savesTextOf';
 import { stepRowsOf } from './stepRowsOf';
 
@@ -15,7 +16,9 @@ const sitesTextOf = ({ steps }: Params): string => {
 
 export const closedStepsLineOf = ({ steps }: Params): string => {
   const count = stepRowsOf({ steps, now: null }).length;
-  const failed = steps.filter((step) => step.outcome === 'failed').length;
+  const failed = steps.filter(
+    (step) => step.outcome === 'failed' && !isUnsureStepOf({ step }),
+  ).length;
   const parts = [
     `${formatInteger(count)} ${count === 1 ? 'step' : 'steps'} on ${sitesTextOf({ steps })}`,
     savesTextOf({ steps }),

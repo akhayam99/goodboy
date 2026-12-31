@@ -36,6 +36,7 @@ fn cover(rig: &Rig, message: &str, page: &str) {
             pages: vec![page.into()],
             files: vec![],
             is_again: false,
+            said_at: 5,
         }),
     );
 }
@@ -193,13 +194,55 @@ fn a_tick_closes_the_save_so_it_asks_and_shows_the_fields() {
 }
 
 #[test]
+fn a_tick_from_before_his_message_still_makes_the_save_ask() {
+    let rig = Rig::new(
+        true,
+        with(
+            save("Anyone can edit"),
+            &[("role", json!("switch")), ("isSubmit", json!(false))],
+        ),
+    );
+    assert!(!is_asked(&rig.act(Verb::Click, None).expect("ticks")));
+
+    *rig.page.control.borrow_mut() = Some(save("Save"));
+    cover(&rig, "m2", PAGE);
+
+    assert!(is_asked(&rig.act(Verb::Click, None).expect("asks")));
+}
+
+#[test]
+fn a_text_that_names_people_makes_the_save_ask() {
+    for (key, value) in [
+        ("type", "email"),
+        ("autocomplete", "email"),
+        ("fieldName", "share"),
+        ("name", "Share with"),
+        ("name", "Members"),
+    ] {
+        let rig = Rig::new(
+            true,
+            field(&[("isMultiline", json!(false)), (key, json!(value))]),
+        );
+        cover(&rig, "m1", PAGE);
+        rig.act(Verb::Type, Some("someone")).expect("types");
+
+        *rig.page.control.borrow_mut() = Some(save("Save"));
+
+        assert!(
+            is_asked(&rig.act(Verb::Click, None).expect("asks")),
+            "{key} {value}"
+        );
+    }
+}
+
+#[test]
 fn a_new_message_closes_the_save_of_a_scout_at_work_and_of_a_kept_tab() {
     let rig = Rig::new(true, save("Save"));
     cover(&rig, "m1", PAGE);
 
-    rig.registry.close_saves("s2");
+    rig.registry.close_saves("s2", 9);
     assert!(rig.lend().expect("lent").cover.is_some());
-    rig.registry.close_saves("s1");
+    rig.registry.close_saves("s1", 9);
 
     assert!(is_asked(&rig.act(Verb::Click, None).expect("asks")));
 }
@@ -212,7 +255,7 @@ fn a_new_message_that_lands_under_the_pointer_stops_the_covered_press() {
         fake: &rig.page,
         registry: &rig.registry,
         op: "outline",
-        meanwhile: &|registry| registry.close_saves("s1"),
+        meanwhile: &|registry| registry.close_saves("s1", 9),
     };
 
     let pressed = rig.run_on(&rival, |env| {
@@ -238,7 +281,7 @@ fn a_new_message_that_lands_under_the_pointer_stops_the_covered_press() {
 #[test]
 fn a_tab_that_lost_text_remembers_it_in_the_next_lend_until_the_page_loads_again() {
     let rig = Rig::new(true, field(&[("losesText", json!(true))]));
-    rig.registry.note_lost_text("t1");
+    rig.registry.note_unasked_change("t1");
     let lend_again = || {
         rig.registry.end_lend("t1", EndReason::Taken);
         let begun = rig.registry.begin_site_lend(SiteLend {
@@ -248,7 +291,7 @@ fn a_tab_that_lost_text_remembers_it_in_the_next_lend_until_the_page_loads_again
             can_act: true,
             now_ms: 3,
         });
-        begun.expect("lends").0.has_lost_text
+        begun.expect("lends").0.has_unasked_change
     };
 
     assert!(lend_again());

@@ -117,6 +117,9 @@ describe('agentNewsOf', () => {
     expect(newsOf({ delegation, isStoppedByUser: true })).toBe(
       'You stopped it. What it wrote is kept.',
     );
+    expect(newsOf({ delegation, isStoppedByUser: true, isInBrowser: true })).toBe(
+      'You stopped it.',
+    );
   });
 
   it('says why the Lead closed it', () => {

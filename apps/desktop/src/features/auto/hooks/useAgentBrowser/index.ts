@@ -18,6 +18,9 @@ export type AgentBrowser = Readonly<{
   isOver: boolean;
   isThinking: boolean;
   isShown: boolean;
+  isAtSignIn: boolean;
+  isAsking: boolean;
+  isAtWork: boolean;
 }>;
 
 const NO_STEPS: ReadonlyArray<BrowserStep> = [];
@@ -41,15 +44,20 @@ export const useAgentBrowser = ({ sessionId, delegation }: Params): AgentBrowser
     }
   }, [sessionId, agentId]);
   const isBusy = lend !== null && (lend.now !== null || lend.ask !== null);
-  const canAct = lend !== null && !lend.isAtSignIn && !lend.isAway;
+  const isAtSignIn = lend !== null && lend.isAtSignIn;
+  const canAct = lend !== null && !isAtSignIn && !lend.isAway;
   const isOnScreen = useAppStore(
     (state) => canAct && tabId !== null && selectIsLiveTabOnScreen({ state, sessionId, tabId }),
   );
+  const isShown = steps.length > 0 || isBusy;
   return {
     steps,
     lend,
     isOver,
     isThinking: delegation?.state === 'running' && isOnScreen && !isBusy,
-    isShown: steps.length > 0 || isBusy,
+    isShown,
+    isAtSignIn,
+    isAsking: isAtSignIn || (lend !== null && lend.ask !== null),
+    isAtWork: isShown || lend !== null,
   };
 };

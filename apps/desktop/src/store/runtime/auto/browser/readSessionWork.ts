@@ -18,6 +18,7 @@ type Params = {
 
 export type OwnMessage = Readonly<{
   id: string;
+  saidAt: number;
   text: string;
   files: ReadonlyArray<string>;
 }>;
@@ -47,6 +48,7 @@ export const readSessionWork = async ({ db, sessionId }: Params): Promise<Sessio
       .sort((left, right) => left.createdAt - right.createdAt)
       .map((row) => ({
         id: row.id,
+        saidAt: row.createdAt,
         text: plainWordsOf({ text: storedOwnTextOf({ value: row.payload }) }),
         files: attachedPathsOf({ row }),
       })),

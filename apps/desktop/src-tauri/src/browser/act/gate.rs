@@ -35,6 +35,7 @@ pub(crate) enum Refusal {
     TurnEnded,
     FocusMoved,
     PageDidNotAnswer,
+    NoAnswer,
     File(FileRefusal),
     NoFileField(Vec<String>),
 }
@@ -280,6 +281,9 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
             "the page took the focus away, so nothing was typed. Run controls again."
         }
         Refusal::PageDidNotAnswer => "The page was slow, look again before you repeat it.",
+        Refusal::NoAnswer => {
+            "the page gave no answer, so the act may have gone through. Look at the page before you repeat it."
+        }
         Refusal::NotLent
         | Refusal::SiteLeft
         | Refusal::WentAway
@@ -313,7 +317,7 @@ mod tests {
             pending: None,
             typed: 0,
             cover: None,
-            has_lost_text: false,
+            has_unasked_change: false,
         }
     }
 
@@ -439,7 +443,7 @@ mod tests {
                     is_save: false,
                     covered_by: None,
                     loses_text: false,
-                    is_pick: false,
+                    widens_save: false,
                     files: None,
                 },
             })

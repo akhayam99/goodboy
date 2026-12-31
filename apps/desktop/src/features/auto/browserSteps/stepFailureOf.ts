@@ -26,12 +26,13 @@ export const stepFailureOf = ({ what, reason }: Params): string => {
     case 'covered':
       return `something covered ${thingOf({ what })}`;
     case 'notTypable':
-      return 'it takes no text';
+      return "the text didn't go in";
     case 'focusMoved':
       return 'the page moved to another field';
     case 'noOption':
       return 'that option was not there';
     case 'slow':
+    case 'noAnswer':
       return 'the page was slow';
     case 'signIn':
       return 'the page asked to sign in';
@@ -40,7 +41,11 @@ export const stepFailureOf = ({ what, reason }: Params): string => {
     case 'never':
       return 'only you can do that';
     case 'fileRefused':
-      return 'the file was refused';
+      return "one of the files can't go there";
+    case 'noFileField':
+      return 'this page takes no file here';
+    case 'disabled':
+      return `${thingOf({ what })} was off`;
     default: {
       const exhaustive: never = reason;
       return exhaustive;

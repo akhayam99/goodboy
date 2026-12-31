@@ -180,7 +180,7 @@ afterEach(() => {
 describe('the card of a scout that works in the browser', () => {
   it('opens the page, lends it and starts the scout once the page is ready', async () => {
     renderDock();
-    screen.getByText('Clicks and types, asks before it sends, pays or deletes.');
+    screen.getByText('Clicks and types, asks before what may send, pay or delete.');
     expect(screen.queryByRole('radio')).toBeNull();
 
     await pressOpen();

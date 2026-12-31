@@ -4,18 +4,24 @@ type Params = {
   readonly text: string;
 };
 
-const FENCE = /^\s*(?:```|~~~)/;
+const FENCE = /^(?:`{3,}|~{3,})/;
 
 export const plainWordsOf = ({ text }: Params): string => {
   const kept: string[] = [];
-  let isInside = false;
+  let opened: string | null = null;
   for (const line of ownWordsOf({ text }).split('\n')) {
-    if (FENCE.test(line)) {
-      isInside = !isInside;
+    const written = line.trim();
+    const mark = FENCE.exec(written)?.[0] ?? '';
+    if (opened === null && mark !== '') {
+      opened = mark;
       continue;
     }
-    if (!isInside) {
+    if (opened === null) {
       kept.push(line);
+      continue;
+    }
+    if (mark.startsWith(opened) && written === mark) {
+      opened = null;
     }
   }
   return kept.join('\n').trim();

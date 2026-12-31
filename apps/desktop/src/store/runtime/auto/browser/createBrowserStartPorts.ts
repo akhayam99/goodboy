@@ -1,4 +1,5 @@
 import { invokeCommand } from '../../../../shared/lib/invokeCommand';
+import { closeBrowserSaves } from '../../../slices/browser-lend/closeBrowserSaves';
 import type { AppStore } from '../../../store';
 import type { AutoPorts, SiteAnswer } from '../ports';
 
@@ -25,14 +26,7 @@ export const createBrowserStartPorts = ({
   refuseSite: async ({ sessionId, site }) => {
     await invokeCommand<null>('browser_site_refuse', { args: { sessionId, site } });
   },
-  closeSaves: async ({ sessionId }) => {
-    const start = getState().browserStarts[sessionId];
-    const isNotLentYet = start?.step === 'offered' || start?.step === 'opening';
-    if (isNotLentYet && start.cover !== undefined) {
-      getState().cancelBrowserStart({ sessionId, delegationId: start.delegationId });
-    }
-    await invokeCommand<null>('browser_saves_close', { args: { sessionId } });
-  },
+  closeSaves: ({ sessionId }) => closeBrowserSaves({ get: getState, sessionId }),
   offerBrowserStart: ({ sessionId, delegationId, url, site, by, cover }) => {
     getState().offerBrowserStart({
       sessionId,

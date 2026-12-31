@@ -23,10 +23,11 @@ export const BrowserStepList = ({ browser }: Props) => {
   const ask = lend?.ask ?? null;
   const rows = stepRowsOf({ steps, now: ask === null ? (lend?.now ?? null) : null });
   const lastCount = ask === null && !isThinking ? SHOWN_STEPS : SHOWN_STEPS - 1;
-  const { older, lastFailed, hiddenCount, hiddenFailedCount, recent } = stepFoldOf({
-    rows,
-    shownCount: isOver ? rows.length : lastCount,
-  });
+  const { older, lastFailed, hiddenCount, hiddenFailedCount, olderFailedCount, recent } =
+    stepFoldOf({
+      rows,
+      shownCount: isOver ? rows.length : lastCount,
+    });
   const isFolded = hiddenCount > 0;
   const shown = lastFailed === null || (isOpen && isFolded) ? recent : [lastFailed, ...recent];
   return (
@@ -46,7 +47,10 @@ export const BrowserStepList = ({ browser }: Props) => {
             </ol>
           }
         >
-          {earlierStepsTextOf({ count: hiddenCount, failedCount: hiddenFailedCount })}
+          {earlierStepsTextOf({
+            count: isOpen ? older.length : hiddenCount,
+            failedCount: isOpen ? olderFailedCount : hiddenFailedCount,
+          })}
         </FoldLine>
       ) : null}
       <ol aria-label="Steps in the browser" className={LIST}>

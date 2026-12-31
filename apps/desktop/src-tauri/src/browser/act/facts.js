@@ -499,9 +499,10 @@ const isPicked = (e) => {
 const hasPicksOf = (e) => {
   const { subject } = around(e);
   const form = formOf(subject);
-  if (form) return elementsOf(form).some(isPicked);
-  const box = pathOf(e).find((node) => isElement(node) && matches(node, AROUND)) ?? document;
-  return queryAll(box, 'input,select').some(isPicked);
+  const box =
+    form ?? pathOf(e).find((node) => isElement(node) && matches(node, AROUND)) ?? document;
+  const nested = rootsOf(box).flatMap((r) => queryAll(r, 'input,select'));
+  return [...(form ? elementsOf(form) : []), ...nested].some(isPicked);
 };
 
 const needsClick = (e) => {

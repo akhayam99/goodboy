@@ -26,7 +26,10 @@ export type BrowserStepReason =
   | 'signIn'
   | 'away'
   | 'never'
-  | 'fileRefused';
+  | 'fileRefused'
+  | 'noFileField'
+  | 'noAnswer'
+  | 'disabled';
 
 export type BrowserStepFacts = {
   readonly stepId: string;

@@ -8,7 +8,7 @@ use super::act::cover::Cover;
 use super::commands::{check_owner, refuse_browser_caller};
 use super::lend::TabLend;
 use super::registry::BrowserRegistry;
-use crate::util::MessageError;
+use crate::util::{now_ms, MessageError};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -38,6 +38,7 @@ pub(crate) struct SiteAnswers {
     by_site: HashMap<(String, String), SiteAnswer>,
     spent_by_message: HashMap<(String, String), bool>,
     attached_by_message: HashMap<(String, String), HashSet<PathBuf>>,
+    closed_at: HashMap<String, i64>,
 }
 
 fn key_of(session_id: &str, name: &str) -> (String, String) {
@@ -77,6 +78,10 @@ impl SiteAnswers {
     }
 
     pub(crate) fn admit(&mut self, session_id: &str, cover: Cover) -> Option<Cover> {
+        let closed_at = self.closed_at.get(session_id).copied();
+        if closed_at.is_some_and(|closed_at| cover.said_at < closed_at) {
+            return None;
+        }
         let key = key_of(session_id, &cover.message);
         match self.spent_by_message.get(&key) {
             Some(true) => None,
@@ -122,7 +127,8 @@ impl SiteAnswers {
         true
     }
 
-    pub(crate) fn close_messages(&mut self, session_id: &str) {
+    pub(crate) fn close_messages(&mut self, session_id: &str, now_ms: i64) {
+        self.closed_at.insert(session_id.to_string(), now_ms);
         for ((session, _), is_spent) in &mut self.spent_by_message {
             if session == session_id {
                 *is_spent = true;
@@ -207,14 +213,14 @@ impl BrowserRegistry {
         });
     }
 
-    pub(crate) fn close_saves(&self, session_id: &str) {
+    pub(crate) fn close_saves(&self, session_id: &str, now_ms: i64) {
         self.with_answers(|answers, lends| {
             for lend in lends.values_mut() {
                 if lend.session_id == session_id {
                     lend.cover = None;
                 }
             }
-            answers.close_messages(session_id);
+            answers.close_messages(session_id, now_ms);
         });
     }
 
@@ -271,7 +277,9 @@ pub(super) fn close_saves<R: Runtime>(
     session_id: &str,
 ) -> Result<(), MessageError> {
     refuse_browser_caller(caller)?;
-    caller.state::<BrowserRegistry>().close_saves(session_id);
+    caller
+        .state::<BrowserRegistry>()
+        .close_saves(session_id, now_ms());
     Ok(())
 }
 
@@ -299,6 +307,7 @@ mod tests {
             pages: vec![],
             files: vec![],
             is_again,
+            said_at: 5,
         }
     }
 
@@ -357,12 +366,26 @@ mod tests {
         answers.admit("s1", cover(false));
         answers.admit("s2", cover(false));
 
-        answers.close_messages("s1");
+        answers.close_messages("s1", 9);
 
         assert!(!answers.spend("s1", "m1"));
         assert!(!answers.note_attached("s1", "m1", &[PathBuf::from("report.pdf")]));
         assert!(answers.admit("s1", cover(false)).is_none());
         assert!(answers.spend("s2", "m1"));
+    }
+
+    #[test]
+    fn a_message_from_before_his_last_words_covers_nothing_even_when_it_was_never_seen() {
+        let mut answers = SiteAnswers::default();
+        answers.close_messages("s1", 9);
+
+        assert!(answers.admit("s1", cover(false)).is_none());
+        assert!(answers.admit("s2", cover(false)).is_some());
+        let later = Cover {
+            said_at: 9,
+            ..cover(false)
+        };
+        assert!(answers.admit("s1", later).is_some());
     }
 
     #[test]

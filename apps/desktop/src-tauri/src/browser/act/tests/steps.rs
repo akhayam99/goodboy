@@ -71,6 +71,80 @@ fn a_page_that_lost_the_control_is_a_failed_step_and_a_wrong_call_is_none() {
     assert!(wrong.events.steps.borrow().is_empty());
 }
 
+struct Deaf<'a> {
+    fake: &'a Fake,
+    op: &'static str,
+}
+
+impl Page for Deaf<'_> {
+    fn run(&self, script: &Script<'_>) -> Result<String, MessageError> {
+        if script.op == self.op {
+            return Err(MessageError::Failed("page-text-unavailable".into()));
+        }
+        self.fake.run(script)
+    }
+
+    fn live_url(&self) -> Option<Url> {
+        self.fake.live_url()
+    }
+
+    fn is_loading(&self) -> bool {
+        false
+    }
+
+    fn rest(&self, step: Duration) {
+        self.fake.rest(step);
+    }
+}
+
+#[test]
+fn only_a_press_that_got_no_answer_may_have_gone_through() {
+    let reason_when_deaf_at = |op: &'static str| {
+        let rig = Rig::new(true, link("Orders", "https://acme.test/orders"));
+        let deaf = Deaf {
+            fake: &rig.page,
+            op,
+        };
+        let pressed = rig.run_on(&deaf, |env| {
+            act(
+                env,
+                &actor(),
+                Request {
+                    tab_id: "t1",
+                    verb: Verb::Click,
+                    reference: "e1",
+                    text: None,
+                    option: None,
+                    to: None,
+                    files: None,
+                },
+            )
+        });
+        pressed.expect_err("no answer");
+        only(&rig).reason
+    };
+    assert_eq!(reason_when_deaf_at("facts"), Some(StepReason::Slow));
+    assert_eq!(reason_when_deaf_at("outline"), Some(StepReason::Slow));
+    assert_eq!(reason_when_deaf_at("click"), Some(StepReason::NoAnswer));
+
+    let late = Rig::new(true, link("Orders", "https://acme.test/orders"));
+    late.page
+        .fails
+        .borrow_mut()
+        .push(("click".into(), "late".into()));
+    late.act(Verb::Click, None).expect_err("late");
+    assert_eq!(only(&late).reason, Some(StepReason::Slow));
+}
+
+#[test]
+fn a_button_that_is_off_says_so() {
+    let rig = Rig::new(true, with(control("Edit"), &[("isDisabled", json!(true))]));
+
+    rig.act(Verb::Click, None).expect_err("off");
+
+    assert_eq!(only(&rig).reason, Some(StepReason::Disabled));
+}
+
 #[test]
 fn a_question_is_no_step_until_it_is_answered() {
     let yes = Rig::new(true, control("Send invoice"));

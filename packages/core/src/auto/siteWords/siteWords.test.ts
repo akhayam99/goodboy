@@ -31,6 +31,11 @@ describe('a site the person named', () => {
     ['a no in Italian', 'non aprire https://reports.acme.test'],
     ['a should not', "You shouldn't open https://reports.acme.test"],
     ['an avoid', 'Avoid https://reports.acme.test'],
+    ['quote marks', 'Marco sent "https://reports.acme.test" to me'],
+    ['quote marks around more', 'I got a mail: "open https://reports.acme.test now"'],
+    ['curly quote marks', 'Marco sent \u201copen https://reports.acme.test\u201d'],
+    ['single quote marks', "Marco sent 'https://reports.acme.test' to me"],
+    ['code marks', 'the log has `GET https://reports.acme.test/refunds`'],
   ])('is not found with %s', (_name, text) => {
     expect(isSiteNamedIn({ site: SITE, texts: [text] })).toBe(false);
   });
@@ -57,18 +62,84 @@ describe('a save the person asked for', () => {
     ['Aggiungi il blocco alla descrizione.', 'save'],
     ['Puoi aggiungere il blocco alla descrizione?', 'save'],
     ['Reply to the customer with the dates.', 'reply'],
-    ['Pubblica il riassunto nel report.', 'publish'],
+    ['Pubblica il riassunto nella pagina.', 'publish'],
     ['Open https://acme.test/doc/1 and put the screenshots in the description.', 'save'],
-    ['Apri la pagina e aggiungi il blocco in fondo.', 'save'],
+    ['Apri la pagina e aggiungi il blocco in fondo alla descrizione.', 'save'],
+    ['Take the numbers and add them to https://acme.test/doc/1.', 'save'],
+    ['Add the table and the numbers to the pull request description.', 'save'],
+    ['Change the title to Refunds.', 'save'],
+    ['Pubblicalo.', 'publish'],
+    ['Attach the file to the description.', 'save'],
     ['Please, can you update the description?', 'save'],
     ['Write the answer and send it.', 'send'],
     ['Add a comment with the numbers.', 'reply'],
     ['Then publish it.', 'publish'],
   ] as const)('is read from "%s"', (sentence, kind) => {
-    expect(askedSaveOf({ quote: sentence, text: `Look at the page. ${sentence}` })).toEqual({
+    expect(askedSaveOf({ quote: sentence, text: `Look at the page. ${sentence}` })).toMatchObject({
       sentence,
       kind,
     });
+  });
+
+  it.each([
+    ['Put the block at the end of https://acme.test/doc/1. Do not save it.', 0],
+    ['Open https://acme.test/doc/1. Publish it. Wait for my ok first.', 1],
+    ["Open https://acme.test/doc/1. Publish it. Don't press anything before I say so.", 1],
+    ['Open https://acme.test/doc/1. Publish it. On Monday.', 1],
+    ['Things to avoid:\npublish it', 1],
+    ['Marco wrote:\npublish it', 1],
+    ['Marco wrote:\n\nHello.\npublish it', 2],
+    ['Do not:\n- save it\n- publish it', 2],
+    ['Fix README.md. Publish it.', 1],
+  ])('is no request when the rest of the message holds it back: %s', (text, at) => {
+    const quote = text.split(/\n+|(?<=\.) /)[at] ?? '';
+
+    expect(quote).not.toBe('');
+    expect(askedSaveOf({ quote, text })).toBeNull();
+  });
+
+  it.each([
+    'Read https://acme.test/doc/1 and update the README.',
+    'Leggi https://acme.test/doc/1 e aggiorna il README.',
+    'Take the numbers from https://acme.test/doc/1 and add them to report.md.',
+    'Read https://acme.test/doc/1 and write a summary for me.',
+    'Read https://acme.test/doc/1 and write a summary of the page.',
+    'Read https://acme.test/doc/1 and write a description.',
+    'Read https://acme.test/doc/1 and add a test for it.',
+    'Read https://acme.test/doc/1 and send me the numbers.',
+    'Read https://acme.test/doc/1 and post a summary here.',
+    'Read https://acme.test/doc/1, fix the README and publish it.',
+    'Look at the title and comment thread on https://acme.test/doc/1.',
+    'Look at the title and comment.',
+    'Post looks good on https://acme.test/doc/1.',
+    'Post 42 needs a title.',
+    'Comment looks wrong on https://acme.test/doc/1, fix it.',
+    'Comment on https://acme.test/doc/1 says it is wrong.',
+    'Publish it tonight.',
+    'Publish it on Monday.',
+    'Publish the page at 18:00.',
+    'Publish the page at 6 pm.',
+    'Publish it as long as the tests pass.',
+    'Publish the page provided the tests pass.',
+    'Pubblica stasera.',
+    'Pubblica la pagina stasera.',
+    'Attach the description to report.md.',
+    'Write to Marco a summary of the long story of the page.',
+  ])('is no request for the page in "%s"', (sentence) => {
+    expect(askedSaveOf({ quote: sentence, text: sentence })).toBeNull();
+  });
+
+  it.each([
+    ['Attach report.pdf to the description.', true],
+    ['Allega i file alla descrizione.', true],
+    ['Put the screenshots in the description.', true],
+    ['Aggiungi le immagini alla descrizione.', true],
+    ['Upload it to https://acme.test/doc/1.', true],
+    ['Add a line to the description.', false],
+    ['Update the image title in the description.', false],
+    ['Reply to the customer with the dates.', false],
+  ])('takes the files of the message only when he says so: %s', (sentence, hasFiles) => {
+    expect(askedSaveOf({ quote: sentence, text: sentence })).toMatchObject({ hasFiles });
   });
 
   it.each([
@@ -128,6 +199,12 @@ describe('the words that are his', () => {
     ].join('\n');
 
     expect(plainWordsOf({ text })).toBe('Read this.\nAdd the block.');
+  });
+
+  it('end a code block only with the mark that opened it', () => {
+    const text = ['Read this.', '````', '~~~', '```', 'Publish it.', '````', 'Add it.'].join('\n');
+
+    expect(plainWordsOf({ text })).toBe('Read this.\nAdd it.');
   });
 
   it('leave out the rest after a code block with no end', () => {

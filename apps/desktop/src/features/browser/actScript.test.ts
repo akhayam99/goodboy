@@ -728,6 +728,21 @@ describe('what a save would carry with it', () => {
     expect((await factsOf({ name: 'Save' })).control).toMatchObject({ hasPicks: true });
   });
 
+  it('sees a choice inside a part of the form that the page keeps to itself', async () => {
+    document.body.innerHTML = '<form><div id="own"></div><button>Save</button></form>';
+    const own = document.getElementById('own')?.attachShadow({ mode: 'open' });
+    if (own !== undefined) {
+      own.innerHTML = '<input type="checkbox" aria-label="Anyone">';
+    }
+    expect((await factsOf({ name: 'Save' })).control).toMatchObject({ hasPicks: false });
+
+    const tick = own?.querySelector('input');
+    if (tick != null) {
+      tick.checked = true;
+    }
+    expect((await factsOf({ name: 'Save' })).control).toMatchObject({ hasPicks: true });
+  });
+
   it('says when a button names its own way to send', async () => {
     expect(await picksOf('<button data-method="delete">Save</button>')).toMatchObject({
       hasMethod: true,

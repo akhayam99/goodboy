@@ -29,6 +29,7 @@ import type { AgentTry } from './agentTriesOf';
 import type { ArtifactLinkModel } from './artifactLinksOf';
 import type { DelegationCardModel } from './delegationCardOf';
 import { DelegationClock } from './DelegationClock';
+import { heldNewsOf } from './heldNewsOf';
 import { useAgentLive } from './hooks/useAgentLive';
 import { useAgentRetry } from './hooks/useAgentRetry';
 import { useBrowserStop } from './hooks/useBrowserStop';
@@ -89,9 +90,7 @@ export const AgentRow = ({
   const agentId = card.childAgentId;
   const rowAsks = useRowAsks({ sessionId, agentId, isAskOwner });
   const browser = useAgentBrowser({ sessionId, delegation });
-  const isAtSignIn = browser.lend !== null && browser.lend.isAtSignIn;
-  const isAsking =
-    rowAsks.isAsking || isAtSignIn || (browser.lend !== null && browser.lend.ask !== null);
+  const isAsking = rowAsks.isAsking || browser.isAsking;
   const ownState = shownRowStateOf({ card, isNotOk });
   const state = isAsking ? 'needsYou' : ownState;
   const isRunning = state === 'running';
@@ -105,21 +104,19 @@ export const AgentRow = ({
   const { hiddenTabId, ...live } = useAgentLive({
     sessionId,
     delegation,
-    isRunning,
+    isRunning: isRunning || browser.isAtSignIn,
     hasOwnWords: moreWork !== null || revision !== null,
     hasSteps: browser.isShown,
   });
   const retry = useAgentRetry({ sessionId, agentId, rootAgentId, status: card.status.state });
-  const stop = useBrowserStop({ sessionId, agentId, isInBrowser: browser.lend !== null });
+  const stop = useBrowserStop({ sessionId, agentId, isInBrowser: browser.isAtWork });
   const isStoppedByUser = useAppStore(
     (store) =>
       state === 'stopped' &&
       store.sessionPhaseRuns[sessionId]?.find((agent) => agent.id === agentId)?.stoppedBy === 'you',
   );
   const news = isHeld
-    ? isAtSignIn
-      ? 'Needs you to sign in'
-      : 'Waits for your answer'
+    ? heldNewsOf({ lend: browser.lend })
     : agentNewsOf({
         card,
         lines,
@@ -130,6 +127,7 @@ export const AgentRow = ({
         reason: delegationSentenceOf({ delegation }),
         closed: delegationClosedOf({ delegation }),
         isStoppedByUser,
+        isInBrowser: browser.isShown,
         moreWork,
         ...live,
       });
@@ -159,7 +157,7 @@ export const AgentRow = ({
           <AgentRowBelow
             sessionId={sessionId}
             tries={isTryOpen ? tries : NO_TRIES}
-            browser={browser}
+            browser={stop?.isStopping === true ? { ...browser, isThinking: false } : browser}
             hiddenTabId={hiddenTabId}
             onOpen={onOpen}
           />

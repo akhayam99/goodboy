@@ -65,6 +65,8 @@ describe('the step under way between its end and its row', () => {
 
     rerender({ lend: { ...STEP_LEND, tabId: 'live-other' }, steps: [] });
     expect(result.current?.now).toBeNull();
+    rerender({ lend: { ...STEP_LEND, generation: STEP_LEND.generation + 1 }, steps: [] });
+    expect(result.current?.now).toBeNull();
     rerender({ lend: null, steps: [] });
     expect(result.current).toBeNull();
   });

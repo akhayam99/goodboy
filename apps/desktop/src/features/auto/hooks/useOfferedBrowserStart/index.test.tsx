@@ -34,6 +34,7 @@ const PAGE = `${SITE}/refunds`;
 const SENTENCE = 'Put the block at the end of the description.';
 const COVER = {
   message: 'message-1',
+  saidAt: 1,
   sentence: SENTENCE,
   kind: 'save',
   pages: [PAGE],

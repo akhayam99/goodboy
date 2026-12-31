@@ -136,10 +136,12 @@ const hold = (e) => {
   show(e).isHeld = true;
 };
 
-const isFiling = ['fits', 'point', 'attach'].includes(op);
+const isFiling =
+  ['fits', 'point', 'attach'].includes(op) || (op === 'facts' && option === 'attach');
 
 const isLate = () => Number(deadline) > 0 && Date.now() > Number(deadline);
 const target = ref ? elementOf(ref) : null;
+const judged = target && isFiling ? (goalOf(target).field ?? target) : target;
 let approved = null;
 
 const pageStop = () => {
@@ -148,8 +150,8 @@ const pageStop = () => {
 };
 
 const differenceOf = () => {
-  if (!get(target, 'isConnected')) return 'changed';
-  const now = printOf(target);
+  if (!get(judged, 'isConnected')) return 'changed';
+  const now = printOf(judged);
   if (now.sent !== approved.sent) return 'changed';
   if (now.named !== approved.named) return 'changed';
   return now.own === approved.own ? '' : 'reacted';
@@ -386,15 +388,19 @@ if (op === 'page') return json({ page: pageOf() });
 if (op === 'facts') {
   const page = pageOf();
   if (!target) return json({ page, control: null, bound: '' });
-  const changed = changeOf(target, text, to);
+  const facts = factsOf(judged);
+  const changed = isFiling
+    ? { losesText: fileNamesOf(judged).length > 0 }
+    : changeOf(target, text, to);
   const control = {
     ref,
-    ...factsOf(target),
-    whole: capped(wholeOf(target)),
+    ...facts,
+    name: facts.name || nameOf(target),
+    whole: capped(wholeOf(judged)),
     hasPicks: hasPicksOf(target),
     ...changed,
   };
-  return json({ page, control, bound: keep(printOf(target)) });
+  return json({ page, control, bound: keep(printOf(judged)) });
 }
 
 if (op === 'leave') {

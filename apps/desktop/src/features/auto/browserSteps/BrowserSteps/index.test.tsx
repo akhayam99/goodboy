@@ -215,6 +215,7 @@ describe('the steps under the row of an agent', () => {
 
     fireEvent.click(fold);
 
+    screen.getByRole('button', { name: '4 earlier steps, 1 failed' });
     const earlier = await screen.findByRole('list', { name: 'Earlier steps' });
     expect(
       within(earlier)
@@ -240,7 +241,7 @@ describe('the steps under the row of an agent', () => {
   it('never says it works on a site it cannot work on', async () => {
     show({ state: 'running', steps: browserStepsOf([CLICK]), lend: { isAtSignIn: true } });
     expect(await textsOf()).toEqual(['Pressed Edit']);
-    screen.getByText('Needs you to sign in');
+    screen.getByText('Needs you to sign in to acme.test');
     cleanup();
 
     show({ state: 'running', steps: browserStepsOf([CLICK]), lend: { isAway: true } });
@@ -266,6 +267,18 @@ describe('the steps under the row of an agent', () => {
     await waitFor(() =>
       expect(cancelCurrentTurn).toHaveBeenCalledWith(FIXTURE_SESSION, agentId, 'user'),
     );
+  });
+
+  it('never thinks while it stops', async () => {
+    store.setState({ cancelCurrentTurn: () => new Promise<undefined>(() => undefined) });
+    show({ state: 'running', steps: browserStepsOf([CLICK]), lend: {} });
+    const agentId = aBrowserDelegation({ state: 'running' }).childAgentId;
+    act(() => store.setState({ agentTurnState: { [agentId]: RUNNING_TURN } }));
+    expect(await textsOf()).toEqual(['Pressed Edit', 'Thinking']);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
+
+    await waitFor(() => expect(screen.queryByText('Thinking')).toBeNull());
   });
 
   it('forgets an early failure when the work ended well', async () => {

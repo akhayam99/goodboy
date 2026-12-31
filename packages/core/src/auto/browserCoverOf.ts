@@ -2,9 +2,10 @@ import { isRecord } from '@goodboy/types/helpers';
 import type { AskedSave } from './siteWords/askedSaveOf';
 import type { AskedSaveKind } from './siteWords/saveVerbs';
 
-export type BrowserCover = AskedSave &
+export type BrowserCover = Omit<AskedSave, 'hasFiles'> &
   Readonly<{
     message: string;
+    saidAt: number;
     pages: ReadonlyArray<string>;
     files: ReadonlyArray<string>;
     isAgain: boolean;
@@ -30,6 +31,7 @@ export const browserCoverOf = ({ value }: Params): BrowserCover | null => {
   }
   return {
     message,
+    saidAt: typeof value['saidAt'] === 'number' ? value['saidAt'] : 0,
     sentence,
     kind,
     pages: addressesOf({ value: value['pages'] }),

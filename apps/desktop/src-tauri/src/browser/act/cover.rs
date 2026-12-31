@@ -15,6 +15,8 @@ pub(crate) struct Cover {
     pub(crate) files: Vec<String>,
     #[serde(default)]
     pub(crate) is_again: bool,
+    #[serde(default)]
+    pub(crate) said_at: i64,
 }
 
 pub(crate) struct CoverParams<'a> {
@@ -22,7 +24,7 @@ pub(crate) struct CoverParams<'a> {
     pub(crate) control: &'a Control,
     pub(crate) verb: Verb,
     pub(crate) url: &'a str,
-    pub(crate) has_lost_text: bool,
+    pub(crate) has_unasked_change: bool,
 }
 
 pub(crate) fn save_of(control: &Control) -> Option<SaveKind> {
@@ -77,13 +79,14 @@ pub(crate) fn covers(
         control,
         verb,
         url,
-        has_lost_text,
+        has_unasked_change,
     }: CoverParams<'_>,
 ) -> bool {
     let Some(cover) = cover else {
         return false;
     };
-    if has_lost_text || !matches!(verb, Verb::Click | Verb::Enter) || !is_plain_button(control) {
+    if has_unasked_change || !matches!(verb, Verb::Click | Verb::Enter) || !is_plain_button(control)
+    {
         return false;
     }
     if does_more_than_save(control) {
@@ -106,6 +109,7 @@ mod tests {
             pages: vec![PAGE.into()],
             files: vec![],
             is_again: false,
+            said_at: 5,
         }
     }
 
@@ -125,7 +129,7 @@ mod tests {
             control,
             verb: Verb::Click,
             url,
-            has_lost_text: false,
+            has_unasked_change: false,
         })
     }
 
@@ -168,7 +172,7 @@ mod tests {
                 control: &button("Save"),
                 verb: Verb::Click,
                 url,
-                has_lost_text: false,
+                has_unasked_change: false,
             })
         };
         assert!(!covers_on("https://acme.test", "https://acme.test/"));
@@ -247,7 +251,7 @@ mod tests {
                 control: &button(name),
                 verb: Verb::Click,
                 url: PAGE,
-                has_lost_text: false,
+                has_unasked_change: false,
             })
         };
         assert!(covers_with(SaveKind::Reply, "Comment"));
@@ -266,7 +270,7 @@ mod tests {
             control: &button("Save"),
             verb: Verb::Click,
             url: PAGE,
-            has_lost_text: true,
+            has_unasked_change: true,
         });
         let mut field = button("Save");
         field.is_editable = true;
@@ -285,7 +289,7 @@ mod tests {
                 control: &button("Save"),
                 verb,
                 url: PAGE,
-                has_lost_text: false,
+                has_unasked_change: false,
             }));
         }
     }

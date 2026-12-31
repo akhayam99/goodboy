@@ -10,7 +10,7 @@ use super::facts::{parse, ActOutcome, Control, ControlRead, Verb};
 use super::files::PickParams;
 use super::gate::{self, early, idle, judge, EarlyInput, JudgeInput, Judged, Refusal};
 use super::never::{origin_of_text, Never};
-use super::rule::is_pick;
+use super::rule::widens_a_save;
 use super::sign_in::is_sign_in_page;
 use super::step::{
     is_saving, reason_of, step_of, StepNote, StepNow, StepOutcome, StepParams, StepReason,
@@ -248,7 +248,10 @@ fn read_control(
         op: "facts",
         reference: request.reference,
         text: request.text.unwrap_or_default(),
-        option: "",
+        option: match request.verb {
+            Verb::Attach => "attach",
+            _ => "",
+        },
         to: request.to.unwrap_or_default(),
         expect: "",
         site: &lend.origin,
@@ -291,7 +294,7 @@ fn judged_of(
         option: request.option,
         to: request.to,
         typed_before: lend.typed,
-        is_cover_open: !lend.has_lost_text && is_open_on(lend.cover.as_ref(), &read.page.url),
+        is_cover_open: !lend.has_unasked_change && is_open_on(lend.cover.as_ref(), &read.page.url),
         is_passkey_busy: is_passkey_busy(env, request.tab_id),
     })?;
     let (label, also) = labels_of(read.control.as_ref(), request.verb);
@@ -302,7 +305,7 @@ fn judged_of(
                 control,
                 verb: request.verb,
                 url: &read.page.url,
-                has_lost_text: lend.has_lost_text,
+                has_unasked_change: lend.has_unasked_change,
             })
         });
     let aimed = attach::aim(
@@ -345,10 +348,10 @@ fn judged_of(
             .control
             .as_ref()
             .is_some_and(|control| control.loses_text),
-        is_pick: read
+        widens_save: read
             .control
             .as_ref()
-            .is_some_and(|control| is_pick(control, request.verb)),
+            .is_some_and(|control| widens_a_save(control, request.verb)),
         files: None,
     };
     let file_text = aimed.as_ref().map(Aimed::question_text);
@@ -593,8 +596,15 @@ fn refusal_of(error: &str) -> Refusal {
     }
 }
 
+fn answer_of(env: &Env<'_>, script: &Script<'_>) -> Option<ActOutcome> {
+    parse(&env.page.run(script).ok()?)
+}
+
 pub(super) fn run_checked(env: &Env<'_>, script: &Script<'_>) -> Result<ActOutcome, Refusal> {
-    let outcome: ActOutcome = parse(&run_script(env, script)?).ok_or(Refusal::PageDidNotAnswer)?;
+    checked(answer_of(env, script).ok_or(Refusal::PageDidNotAnswer)?)
+}
+
+fn checked(outcome: ActOutcome) -> Result<ActOutcome, Refusal> {
     match outcome.error.as_deref() {
         Some(error) => {
             Err(attach::refusal_of(&outcome, error).unwrap_or_else(|| refusal_of(error)))
@@ -669,15 +679,13 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
         site: &lend.origin,
         is_asked: ask_id.is_some() || planned.is_as_asked(),
     };
-    let run = |op| {
-        run_checked(env, &script_of(op)).inspect_err(|refusal| {
-            if *refusal == Refusal::SignIn {
-                mark_sign_in(env, &lend, true);
-            }
-        })
+    let note_sign_in = |refusal: &Refusal| {
+        if *refusal == Refusal::SignIn {
+            mark_sign_in(env, &lend, true);
+        }
     };
     if planned.verb != Verb::Scroll {
-        run(planned.verb.outline_op())?;
+        run_checked(env, &script_of(planned.verb.outline_op())).inspect_err(note_sign_in)?;
         still_ours(env, pressing)?;
     }
     if planned.verb == Verb::Type {
@@ -687,10 +695,10 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
             }
         });
     }
-    if planned.loses_text {
-        env.registry.note_lost_text(tab_id);
+    if planned.loses_text || planned.widens_save {
+        env.registry.note_unasked_change(tab_id);
     }
-    if planned.is_pick {
+    if planned.widens_save {
         env.registry.close_cover_of(tab_id);
     }
     if let Some(message) = &planned.covered_by {
@@ -706,9 +714,13 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
         },
     )?;
     let started = env.registry.navigation_of(tab_id);
-    let outcome = run(planned.verb.script_op()).or_else(|refusal| {
+    let answered = answer_of(env, &script_of(planned.verb.script_op()))
+        .ok_or(Refusal::NoAnswer)
+        .and_then(checked)
+        .inspect_err(note_sign_in);
+    let outcome = answered.or_else(|refusal| {
         let has_left = env.registry.navigation_of(tab_id) != started;
-        match refusal == Refusal::PageDidNotAnswer && planned.verb.writes() && has_left {
+        match refusal == Refusal::NoAnswer && planned.verb.writes() && has_left {
             true => Ok(ActOutcome {
                 ok: true,
                 is_changed: true,
@@ -832,7 +844,7 @@ fn end_of(refusal: &Refusal) -> Option<AskEnd> {
         Refusal::Changed => Some(AskEnd::PageChanged),
         Refusal::Gone => Some(AskEnd::ControlGone),
         Refusal::Never(Never::Covered) => Some(AskEnd::Covered),
-        Refusal::PageDidNotAnswer => Some(AskEnd::PageSlow),
+        Refusal::PageDidNotAnswer | Refusal::NoAnswer => Some(AskEnd::PageSlow),
         _ => Some(AskEnd::Failed),
     }
 }

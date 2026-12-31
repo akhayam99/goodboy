@@ -52,7 +52,7 @@ pub(crate) struct TabLend {
     #[serde(skip)]
     pub(crate) cover: Option<Cover>,
     #[serde(skip)]
-    pub(crate) has_lost_text: bool,
+    pub(crate) has_unasked_change: bool,
 }
 
 impl TabLend {
@@ -326,7 +326,7 @@ mod tests {
             pending: None,
             typed: 0,
             cover: None,
-            has_lost_text: false,
+            has_unasked_change: false,
         }
     }
 

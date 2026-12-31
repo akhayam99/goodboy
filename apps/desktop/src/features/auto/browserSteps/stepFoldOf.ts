@@ -14,6 +14,7 @@ export type StepFold = Readonly<{
   lastFailed: StepRow | null;
   hiddenCount: number;
   hiddenFailedCount: number;
+  olderFailedCount: number;
   recent: ReadonlyArray<StepRow>;
 }>;
 
@@ -32,6 +33,7 @@ export const stepFoldOf = ({ rows, shownCount }: Params): StepFold => {
     lastFailed,
     hiddenCount: older.length - keptCount,
     hiddenFailedCount: olderFailed.length - keptCount,
+    olderFailedCount: olderFailed.length,
     recent,
   };
 };

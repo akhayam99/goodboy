@@ -1,6 +1,6 @@
 use crate::folder_git::is_secret_name;
 
-const MORE_SECRET_NAMES: [&str; 11] = [
+const MORE_SECRET_NAMES: [&str; 17] = [
     "*.env",
     "*.ppk",
     "*.keychain*",
@@ -12,6 +12,12 @@ const MORE_SECRET_NAMES: [&str; 11] = [
     "id_ed25519*",
     "credentials*",
     "secrets*",
+    "client_secret*",
+    "passwords*",
+    "kubeconfig*",
+    "*.p8",
+    "*.tfvars*",
+    "*.tfstate*",
 ];
 
 fn is_like(name: &str, pattern: &str) -> bool {
@@ -68,6 +74,16 @@ mod tests {
             "login.keychain-db",
             "vault.kdbx",
             "secrets.yaml",
+            "client_secret.json",
+            "client_secret_42.apps.json",
+            "passwords.csv",
+            "kubeconfig",
+            "kubeconfig.yaml",
+            "AuthKey.p8",
+            "prod.tfvars",
+            "prod.auto.tfvars.json",
+            "terraform.tfstate",
+            "terraform.tfstate.backup",
         ] {
             assert!(is_secret_file(name), "{name}");
         }

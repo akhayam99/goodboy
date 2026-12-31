@@ -1,14 +1,27 @@
-import { isHeldBack } from './isHeldBack';
-import { OPENING_VERBS, SAVE_VERBS, type AskedSaveKind } from './saveVerbs';
+import { LAST_MARKS, WRITTEN_ADDRESS } from './addressMarks';
+import { isWaiting } from './isWaiting';
+import { NAMED_FILE, PAGE_ADDRESS, PLACE_WORDS } from './placeWords';
+import { pointsAtPage } from './pointsAtPage';
+import {
+  ADD_VERBS,
+  ATTACH_VERBS,
+  OPENING_VERBS,
+  SAVE_VERBS,
+  WRITE_VERBS,
+  type AskedSaveKind,
+} from './saveVerbs';
 import { sentencesOf } from './sentencesOf';
+import { wordSetOf } from './wordSetOf';
 import { wordsOf } from './wordsOf';
 
-export type AskedSave = Readonly<{ sentence: string; kind: AskedSaveKind }>;
+export type AskedSave = Readonly<{ sentence: string; kind: AskedSaveKind; hasFiles: boolean }>;
 
 type Params = {
   readonly quote: string;
   readonly text: string;
 };
+
+type TextParams = Pick<Params, 'text'>;
 
 type WordsParams = {
   readonly words: ReadonlyArray<string>;
@@ -16,7 +29,10 @@ type WordsParams = {
 
 type SentenceParams = {
   readonly sentence: string;
+  readonly canBeIt: boolean;
 };
+
+type BeforeParams = TextParams & Pick<SentenceParams, 'sentence'>;
 
 const POLITE_STARTS: ReadonlyArray<ReadonlyArray<string>> = [
   'can you',
@@ -42,43 +58,35 @@ const POLITE_STARTS: ReadonlyArray<ReadonlyArray<string>> = [
   'voce pode',
 ].map((start) => start.split(' '));
 
-const FILLERS: ReadonlySet<string> = new Set(
-  'please now then also and so ok hey per favore ora poi e quindi ahora luego y puis et maintenant bitte jetzt dann und agora depois'.split(
-    ' ',
-  ),
-);
+const FILLERS = wordSetOf({
+  lines: [
+    'please now then also and so ok hey per favore ora poi e quindi ahora luego y puis et',
+    'maintenant bitte jetzt dann und agora depois',
+  ],
+});
 
-const WAITS: ReadonlySet<string> = new Set(
-  [
-    'first once after check let only ok okay myself soon tomorrow',
-    'dopo appena solo soltanto domani despues solo manana apres seulement demain',
-    'nach nachdem nur morgen depois somente amanha',
-  ].flatMap((line) => line.split(' ')),
-);
+const NOUN_ENDS = wordSetOf({
+  lines: ['from by is was of says di del della dello dei degli delle de do da von du des'],
+});
 
-const NOUN_ENDS: ReadonlySet<string> = new Set(
-  'from by is was of says di del della dello dei degli delle de do da von du des'.split(' '),
-);
-
-const ARTICLES: ReadonlySet<string> = new Set(
-  'a an the un una uno il lo la le el una une ein eine einen um uma'.split(' '),
-);
-
-const REPLIES: ReadonlySet<string> = new Set(
-  'comment reply commento risposta comentario respuesta commentaire reponse kommentar antwort resposta'.split(
-    ' ',
-  ),
-);
-
-const NEW_TEXT: ReadonlySet<string> = new Set(
-  'add write put aggiungi aggiungere scrivi scrivere metti mettere agrega anade escribe ajoute ecris mets schreibe schreib adicione escreva'.split(
-    ' ',
-  ),
-);
+const REPLIES = wordSetOf({
+  lines: ['comment reply commento risposta comentario respuesta commentaire reponse kommentar'],
+});
 
 const QUOTED = /["\u201c\u201d\u201e\u00ab\u00bb`]|(?:^|\s)['\u2018]/u;
 const SAID = /:(?:\s|$)/;
 const CLAUSE_BREAK = /[,;]\s|\s(?:and|then|e|poi|y|luego|et|puis|und|dann|depois)\s/iu;
+const FILE_NAME = /(?<![\w./-])[\w-]+\.[a-z][a-z0-9]{0,7}(?![\w/-])/gi;
+
+const { article, elsewhere, thing } = PLACE_WORDS;
+
+const markedTextOf = ({ text }: TextParams): string =>
+  text
+    .replaceAll(
+      WRITTEN_ADDRESS,
+      (address) => `${PAGE_ADDRESS}${LAST_MARKS.exec(address)?.[0] ?? ''}`,
+    )
+    .replaceAll(FILE_NAME, NAMED_FILE);
 
 const withoutStartOf = ({ words }: WordsParams): ReadonlyArray<string> => {
   let rest = words;
@@ -99,8 +107,8 @@ const isPolite = ({ words }: WordsParams): boolean =>
 
 const isNewReply = ({ words }: WordsParams): boolean => {
   const [verb = '', ...rest] = words;
-  const noun = ARTICLES.has(rest[0] ?? '') ? rest[1] : rest[0];
-  return NEW_TEXT.has(verb) && REPLIES.has(noun ?? '');
+  const noun = article.has(rest[0] ?? '') ? rest[1] : rest[0];
+  return (ADD_VERBS.has(verb) || WRITE_VERBS.has(verb)) && REPLIES.has(noun ?? '');
 };
 
 const kindOfClause = ({ words }: WordsParams): AskedSaveKind | null => {
@@ -120,26 +128,55 @@ const kindOfClause = ({ words }: WordsParams): AskedSaveKind | null => {
   return SAVE_VERBS.save.has(verb) ? 'save' : null;
 };
 
-const askedKindOf = ({ sentence }: SentenceParams): AskedSaveKind | null => {
-  const words = wordsOf({ text: sentence });
-  const isOnlyAsking = sentence.endsWith('?') && !isPolite({ words });
-  const isWaiting = isHeldBack({ words }) || words.some((word) => WAITS.has(word));
-  if (isOnlyAsking || isWaiting || QUOTED.test(sentence) || SAID.test(sentence)) {
+const isGivingFiles = ({ words }: WordsParams): boolean => {
+  const [verb = ''] = words;
+  return ATTACH_VERBS.has(verb) || (ADD_VERBS.has(verb) && words.some((word) => thing.has(word)));
+};
+
+const clausesOf = ({ text }: TextParams): ReadonlyArray<ReadonlyArray<string>> => {
+  const clauses: Array<ReadonlyArray<string>> = [];
+  for (const piece of text.split(CLAUSE_BREAK)) {
+    const words = withoutStartOf({ words: wordsOf({ text: piece }) });
+    const last = clauses.at(-1);
+    if (last !== undefined && article.has(words[0] ?? '')) {
+      clauses[clauses.length - 1] = [...last, ...words];
+      continue;
+    }
+    if (words.length > 0) {
+      clauses.push(words);
+    }
+  }
+  return clauses;
+};
+
+const requestIn = ({ sentence, canBeIt }: SentenceParams): Omit<AskedSave, 'sentence'> | null => {
+  const isOnlyAsking = sentence.endsWith('?') && !isPolite({ words: wordsOf({ text: sentence }) });
+  if (isOnlyAsking || QUOTED.test(sentence) || SAID.test(sentence)) {
     return null;
   }
-  const clauses = sentence
-    .split(CLAUSE_BREAK)
-    .map((clause) => withoutStartOf({ words: wordsOf({ text: clause }) }))
-    .filter((clause) => clause.length > 0);
+  const clauses = clausesOf({ text: markedTextOf({ text: sentence }) });
   const [opening] = clauses;
   if (opening === undefined) {
     return null;
   }
   const isRequest =
     OPENING_VERBS.has(opening[0] ?? '') || kindOfClause({ words: opening }) !== null;
-  const kinds = clauses.flatMap((clause) => kindOfClause({ words: clause }) ?? []);
-  return isRequest ? (kinds.filter((kind) => kind !== 'save').at(-1) ?? kinds[0] ?? null) : null;
+  const saves = clauses.filter(
+    (words) => kindOfClause({ words }) !== null && pointsAtPage({ words, canBeIt }),
+  );
+  const kinds = saves.flatMap((words) => kindOfClause({ words }) ?? []);
+  const kind = kinds.filter((found) => found !== 'save').at(-1) ?? kinds[0];
+  if (!isRequest || kind === undefined) {
+    return null;
+  }
+  return { kind, hasFiles: saves.some((words) => isGivingFiles({ words })) };
 };
+
+const isBelowAnotherVoice = ({ text, sentence }: BeforeParams): boolean =>
+  text
+    .slice(0, text.indexOf(sentence))
+    .split('\n')
+    .some((line) => line.trimEnd().endsWith(':'));
 
 export const askedSaveOf = ({ quote, text }: Params): AskedSave | null => {
   const quoted = wordsOf({ text: quote }).join(' ');
@@ -149,6 +186,16 @@ export const askedSaveOf = ({ quote, text }: Params): AskedSave | null => {
   const sentence = sentencesOf({ text }).find(
     (candidate) => wordsOf({ text: candidate }).join(' ') === quoted,
   );
-  const kind = sentence === undefined ? null : askedKindOf({ sentence });
-  return sentence === undefined || kind === null ? null : { sentence, kind };
+  const plain = markedTextOf({ text });
+  if (sentence === undefined || isWaiting({ text: plain })) {
+    return null;
+  }
+  if (isBelowAnotherVoice({ text, sentence })) {
+    return null;
+  }
+  const canBeIt = !wordsOf({ text: plain }).some(
+    (word) => word === NAMED_FILE || elsewhere.has(word),
+  );
+  const asked = requestIn({ sentence, canBeIt });
+  return asked === null ? null : { sentence, ...asked };
 };

@@ -377,11 +377,13 @@ fn a_nested_mount_is_judged_from_its_own_folder() {
 
 #[test]
 fn says_the_name_and_the_size_of_every_file_and_hides_no_letter() {
-    let session = Session::new();
+    let mut session = Session::new();
+    session.attached("report.pdf");
     let paths = [
         session.write("work/a.txt", "x"),
-        session.write("work/b.bin", vec![0; 1_600_000]),
+        session.write("work/out/b.bin", vec![0; 1_600_000]),
         session.write("work/in\u{202e}gnp.exe", "abc"),
+        session.write("scratch/.goodboy/attachments/report.pdf", "abcd"),
     ];
     let stamps: Vec<Stamp> = session
         .pick_these(&paths)
@@ -392,7 +394,7 @@ fn says_the_name_and_the_size_of_every_file_and_hides_no_letter() {
 
     assert_eq!(
         question_text_of(&stamps),
-        "a.txt, 1 byte\nb.bin, 1.5 MB\ningnp.exe, 3 bytes"
+        "a.txt, 1 byte, in work\nb.bin, 1.5 MB, in work/out\ningnp.exe, 3 bytes, in work\nreport.pdf, 4 bytes, you attached"
     );
     assert_eq!(size_text_of(2_048), "2 KB");
 }

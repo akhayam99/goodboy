@@ -4,14 +4,10 @@ import {
   saveAgentQueuedMessages,
   type AgentQueuedMessageRecord,
 } from '@goodboy/db';
-import {
-  PROVIDER_IDS,
-  type AgentId,
-  type SessionId,
-  type TurnProviderOverride,
-} from '@goodboy/types';
+import { PROVIDER_IDS, type AgentId, type TurnProviderOverride } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { createKeyedQueue } from '../../../shared/utils/keyedQueue';
+import { sessionOfAgent } from './sessionOfAgent';
 import type { AgentQueuedTurn, GetFn, QueuedAttachment, SetFn } from './types';
 import { isRecord } from '@goodboy/types/helpers';
 
@@ -96,16 +92,6 @@ const saveQueue = async ({ agentId, messages }: SaveParams): Promise<void> => {
     unchangedIds,
   });
   savedRows.set(agentId, rows);
-};
-
-const sessionOfAgent = ({ get, agentId }: AgentParams): SessionId | undefined => {
-  for (const runs of Object.values(get().sessionPhaseRuns)) {
-    const found = runs.find((agent) => agent.id === agentId);
-    if (found !== undefined) {
-      return found.sessionId;
-    }
-  }
-  return undefined;
 };
 
 export const persistAgentQueue = async ({ get, agentId }: AgentParams): Promise<boolean> => {

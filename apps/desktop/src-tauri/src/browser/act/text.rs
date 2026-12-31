@@ -40,6 +40,20 @@ pub(crate) fn shown(text: &str, cap: usize) -> String {
         .collect()
 }
 
+pub(crate) fn shown_in_middle(text: &str) -> String {
+    let whole: Vec<char> = shown(text, usize::MAX).chars().collect();
+    if whole.len() <= MAX_LINE_CHARS {
+        return whole.into_iter().collect();
+    }
+    let kept = (MAX_LINE_CHARS - 1) / 2;
+    let start = whole.iter().take(kept);
+    let end = whole.iter().skip(whole.len() - kept);
+    start
+        .chain(std::iter::once(&'\u{2026}'))
+        .chain(end)
+        .collect()
+}
+
 pub(crate) fn shown_block(text: &str) -> String {
     redact_text(&seen_text(text))
         .chars()
@@ -195,6 +209,15 @@ mod tests {
         assert_eq!(shown("Save\u{202e}evas\u{7}\u{1b}[2K", 200), "Saveevas[2K");
         assert_eq!(shown("de\u{200b}lete", 200), "delete");
         assert_eq!(shown_block("one\u{2066}\n\ttwo"), "one\n\ttwo");
+    }
+
+    #[test]
+    fn a_long_name_loses_its_middle_and_keeps_its_ending() {
+        let cut = shown_in_middle(&format!("{}.pdf.command", "a".repeat(300)));
+
+        assert_eq!(cut.chars().count(), 199);
+        assert!(cut.ends_with(".pdf.command") && cut.contains('\u{2026}'));
+        assert_eq!(shown_in_middle("report.pdf"), "report.pdf");
     }
 
     #[test]

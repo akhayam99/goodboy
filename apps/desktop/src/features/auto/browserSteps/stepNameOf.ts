@@ -5,7 +5,7 @@ type Params = {
   readonly label: string | null;
 };
 
-const SENTENCE_MARK = /[,;:.!?]\s/;
+const READS_LIKE_THE_APP = /[,;:.!?]\s|\b(?:you|asked)\b/i;
 
 const unnamedOf = ({ what }: Pick<Params, 'what'>): string => {
   if (what === 'click') {
@@ -19,5 +19,5 @@ export const stepNameOf = ({ what, label }: Params): string => {
   if (name === '') {
     return unnamedOf({ what });
   }
-  return SENTENCE_MARK.test(name) ? `"${name.replaceAll('"', '')}"` : name;
+  return READS_LIKE_THE_APP.test(name) ? `"${name.replaceAll('"', '')}"` : name;
 };

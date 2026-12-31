@@ -18,7 +18,8 @@ type PieceParams = {
 };
 
 const SPACE = /\s/;
-const OPENERS = /^[\u0022\u0027\u0060(<[*_]+/;
+const OPENERS = /^[(<[*_]+/;
+const QUOTE_MARK = /["\u201c\u201d\u201e\u00ab\u00bb`]/u;
 const WHOLE = /^(?:https?:\/\/|www\.)/i;
 const OWN_COMPUTER = /^(?:localhost|127\.0\.0\.1):\d/i;
 
@@ -28,6 +29,12 @@ const protocolOf = ({ piece }: PieceParams): string | null => {
   }
   return OWN_COMPUTER.test(piece) ? 'http:' : null;
 };
+
+const outsideQuotesOf = ({ sentence }: Pick<SentenceParams, 'sentence'>): string =>
+  sentence
+    .split(QUOTE_MARK)
+    .filter((_part, at) => at % 2 === 0)
+    .join(' ');
 
 const namesSite = ({ site, sentence }: SentenceParams): boolean =>
   sentence.split(SPACE).some((raw) => {
@@ -52,6 +59,7 @@ const wordsAround = ({ site, sentence }: SentenceParams): ReadonlyArray<string> 
 export const isSiteNamedIn = ({ site, texts }: Params): boolean =>
   texts
     .flatMap((text) => sentencesOf({ text }))
+    .map((sentence) => outsideQuotesOf({ sentence }))
     .some(
       (sentence) =>
         namesSite({ site, sentence }) && !isHeldBack({ words: wordsAround({ site, sentence }) }),

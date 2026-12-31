@@ -832,6 +832,7 @@ fn a_scout_saves_once_when_the_person_asked_for_it(probe: &Probe) {
             pages: vec![format!("{}/draft", probe.sites.site)],
             files: vec![],
             is_again: false,
+            said_at: 5,
         }),
     );
 
@@ -857,7 +858,7 @@ fn a_scout_saves_once_when_the_person_asked_for_it(probe: &Probe) {
     assert_eq!(probe.eval(&scout.tab, "saved.length"), 1);
     println!("ok the save a person asked for is pressed once, and the next one asks");
 
-    probe.registry().close_saves(&lend.session_id);
+    probe.registry().close_saves(&lend.session_id, 9);
     probe.eval(
         &scout.tab,
         "document.body.insertAdjacentHTML('beforeend','<dialog id=box><button type=button>Show more</button></dialog>'),box.showModal(),1",

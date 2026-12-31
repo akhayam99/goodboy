@@ -72,13 +72,25 @@ fn holds_all(cover: &Cover, paths: &[PathBuf]) -> bool {
     paths.iter().all(|path| known.contains(path))
 }
 
-fn covered_by(env: &Env<'_>, lend: &TabLend, url: &str, paths: &[PathBuf]) -> Option<String> {
+fn covered_by(
+    env: &Env<'_>,
+    Aiming { lend, read, .. }: &Aiming<'_>,
+    picked: &[Picked],
+) -> Option<String> {
     let cover = lend.cover.as_ref()?;
-    let is_covered = is_open_on(Some(cover), url)
-        && holds_all(cover, paths)
+    let paths: Vec<PathBuf> = picked.iter().map(|file| file.stamp.path.clone()).collect();
+    let is_replacing = read
+        .control
+        .as_ref()
+        .is_some_and(|control| control.loses_text);
+    let is_covered = !is_replacing
+        && !lend.has_unasked_change
+        && is_open_on(Some(cover), &read.page.url)
+        && holds_all(cover, &paths)
+        && picked.iter().all(|file| file.changed_ms <= cover.said_at)
         && !env
             .registry
-            .has_attached(&lend.session_id, &cover.message, paths);
+            .has_attached(&lend.session_id, &cover.message, &paths);
     is_covered.then(|| cover.message.clone())
 }
 
@@ -86,14 +98,12 @@ fn paths_of(plan: &Plan) -> Vec<PathBuf> {
     plan.stamps.iter().map(|stamp| stamp.path.clone()).collect()
 }
 
-pub(super) fn aim(
-    env: &Env<'_>,
-    Aiming {
+pub(super) fn aim(env: &Env<'_>, aiming: Aiming<'_>) -> Result<Option<Aimed>, Refusal> {
+    let Aiming {
         request,
         lend,
         read,
-    }: Aiming<'_>,
-) -> Result<Option<Aimed>, Refusal> {
+    } = aiming;
     if request.verb != Verb::Attach {
         return Ok(None);
     }
@@ -115,12 +125,11 @@ pub(super) fn aim(
             is_asked: false,
         },
     )?;
-    let mut plan = Plan {
+    let plan = Plan {
         roots: picking.roots.clone(),
+        covered_by: covered_by(env, &aiming, &picked),
         stamps: picked.into_iter().map(|file| file.stamp).collect(),
-        covered_by: None,
     };
-    plan.covered_by = covered_by(env, lend, &read.page.url, &paths_of(&plan));
     Ok(Some(Aimed {
         plan,
         listed,

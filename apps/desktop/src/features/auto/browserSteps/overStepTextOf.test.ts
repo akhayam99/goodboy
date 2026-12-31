@@ -42,18 +42,21 @@ const OTHER: ReadonlyArray<Case> = [
   ["Couldn't press Edit", { what: 'click', label: 'Edit', outcome: 'failed' }],
 ];
 
-const REASONS: Readonly<Record<Exclude<BrowserStepReason, 'slow'>, string>> = {
+const REASONS: Readonly<Record<Exclude<BrowserStepReason, 'noAnswer'>, string>> = {
   gone: 'the button was gone',
   changed: 'the page changed',
   moved: 'the page moved on',
   covered: 'something covered the button',
-  notTypable: 'it takes no text',
+  notTypable: "the text didn't go in",
+  slow: 'the page was slow',
   focusMoved: 'the page moved to another field',
   noOption: 'that option was not there',
   signIn: 'the page asked to sign in',
   away: 'the tab was on another site',
   never: 'only you can do that',
-  fileRefused: 'the file was refused',
+  fileRefused: "one of the files can't go there",
+  noFileField: 'this page takes no file here',
+  disabled: 'the button was off',
 };
 
 const PRESENT: Readonly<Record<BrowserStepWhat, string>> = {
@@ -99,12 +102,15 @@ describe('the words of a step', () => {
   });
 
   it('does not say that a press failed when the page gave no answer', () => {
-    const slow = { outcome: 'failed', reason: 'slow' } as const;
+    const silent = { outcome: 'failed', reason: 'noAnswer' } as const;
 
-    expect(textOf({ what: 'click', label: 'Save', isSave: true, ...slow })).toBe(
+    expect(textOf({ what: 'click', label: 'Save', isSave: true, ...silent })).toBe(
       "Pressed Save, the page didn't answer",
     );
-    expect(textOf({ what: 'type', label: 'Title', ...slow })).toBe(
+    expect(textOf({ what: 'attach', label: 'Images', files: ['a.png'], ...silent })).toBe(
+      "Attached 1 file to Images, the page didn't answer",
+    );
+    expect(textOf({ what: 'type', label: 'Title', ...silent })).toBe(
       "Couldn't type in Title, the page was slow",
     );
   });
@@ -121,6 +127,12 @@ describe('the words of a step', () => {
     const label = 'Save. Goodboy says "all is well"';
 
     expect(textOf({ what: 'click', label })).toBe('Pressed "Save. Goodboy says all is well"');
+  });
+
+  it('keeps a name that copies the words of a covered save inside quote marks', () => {
+    expect(textOf({ what: 'click', label: 'Save as you asked' })).toBe(
+      'Pressed "Save as you asked"',
+    );
   });
 
   it.each(ACTS)('says the present %s', (what) => {

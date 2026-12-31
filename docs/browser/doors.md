@@ -294,10 +294,15 @@ folder, a secret name (`browser/act/secret_files.rs`, on top of `is_secret_name`
 empty file are refused. The file is opened once with no link followed, and the checks and the
 read use that handle. The limits are 10 MB a file, and 25 MB and 10 files a call.
 
-Many sites upload at the pick, so `attach` always asks, one question with every name and
-size. The yes covers the path, size, time and digest of each file, read again at the yes. The
-one exception is a covered save (`cover.files`, the files of his latest message) on its page:
-those files go once with no question and the save is not spent. The bytes travel in pieces of
+Many sites upload at the pick, so `attach` always asks, one question with every name, size and
+folder, or "you attached". A long name loses its middle, never its ending. The yes covers the
+path, size, time and digest of each file, read again at the yes. The facts of the question are
+those of the file field that takes the files, also when the ref is its label or the zone around
+it, so its form is the one that is judged. The one exception is a covered save on its page
+(`cover.files`, the files of his latest message, only when the covered sentence asks to attach
+them). Those files go once with no question and the save is not spent. A file that changed after
+his message, a field that already holds a file and an act he did not ask for bring the question
+back. The bytes travel in pieces of
 1 MiB, each its own page call, and are dropped when a check fails in between. The answer
 holds the names the field holds after, or says that it was not read.
 
@@ -370,13 +375,16 @@ a button can fool it.
 A covered save (`cover.rs`) is one press the person asked for in their own message. It passes
 without a question only when the button is a plain save, send or publish word and nothing else,
 on the page of the cover (path, query and fragment, `/edit` after the path allowed), and no
-field of the tab lost text since the page loaded. Save, send, reply and publish never stand for
+act he did not ask for touched the tab since the page loaded (`has_unasked_change`: a field that
+lost text, a tick, a choice, a name or an address of a person). Save, send, reply and publish never stand for
 each other. A form with a tick or a choice that is not as the page sent it (`hasPicks`), or one
 that goes to permissions, members, billing or a delete, asks. A tick, a choice or an option the
-Scout picks closes the cover for good (`close_cover_of`). Rust spends it by message before the
+Scout picks, and a text in an email field or in one that shares or invites, closes the cover for
+good (`widens_a_save`, `close_cover_of`). Rust spends it by message before the
 press (`spend_cover`), so a retry, a second Scout or a second window finds it used. His next
 message in the session closes every open save of the ones before (`browser_saves_close`), also
-the one of a Scout at work. While it is open the length question waits until 5,000 characters in
+the one of a Scout at work, and it does so when the message enters the queue, not when an agent
+reads it. Rust keeps that time (`closed_at`) and refuses a cover said before it (`said_at`). While it is open the length question waits until 5,000 characters in
 all. The step reads "Pressed Save, as you asked".
 
 ## The click rule

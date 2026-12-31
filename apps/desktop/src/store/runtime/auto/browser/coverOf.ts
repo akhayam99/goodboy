@@ -1,5 +1,5 @@
 import { browserAskOf, browserStartOf, type BrowserCover } from '@goodboy/core/auto';
-import { askedSaveOf } from '@goodboy/core/auto/site-words';
+import { askedSaveOf, isOnlyAddressIn } from '@goodboy/core/auto/site-words';
 import type { OwnPages } from './readOwnPages';
 import type { SessionWork } from './readSessionWork';
 
@@ -21,11 +21,16 @@ export const coverOf = ({ quote, address, work, own }: Params): BrowserCover | n
   if (asked === null || page !== href || href === `${origin}/`) {
     return null;
   }
+  if (!isOnlyAddressIn({ address: href, text: message.text })) {
+    return null;
+  }
   return {
-    ...asked,
+    sentence: asked.sentence,
+    kind: asked.kind,
     message: message.id,
+    saidAt: message.saidAt,
     pages: [href],
-    files: message.files,
+    files: asked.hasFiles ? message.files : [],
     isAgain: work.delegations.some((delegation) => {
       const ask = browserAskOf({ request: delegation.request });
       const wasLent = ask?.cover?.message === message.id && ask.tabId !== null;

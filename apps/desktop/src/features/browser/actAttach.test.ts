@@ -104,13 +104,13 @@ const listed = ({ files }: Pick<FilesParams, 'files'>): string =>
 
 const fit = async ({ id, files }: FilesParams): Promise<Answer> => {
   const ref = await refOf({ id });
-  const { bound = '' } = await run({ op: 'facts', ref, to: '' });
+  const { bound = '' } = await run({ op: 'facts', ref, option: 'attach', to: '' });
   return run({ op: 'fits', ref, expect: bound, text: listed({ files }), to: '' });
 };
 
 const send = async ({ id, files, between }: SendParams): Promise<Answer> => {
   const ref = await refOf({ id });
-  const { bound = '' } = await run({ op: 'facts', ref, to: '' });
+  const { bound = '' } = await run({ op: 'facts', ref, option: 'attach', to: '' });
   const text = listed({ files });
   const { goal = '' } = await run({ op: 'fits', ref, expect: bound, text, to: '' });
   for (const [at, { body }] of files.entries()) {
@@ -245,6 +245,42 @@ describe('a file put into a field', () => {
       between: () => {
         byId({ id: 'one' }).replaceWith(byId({ id: 'one' }).cloneNode(true));
       },
+    });
+
+    expect(answer).toEqual({ error: 'changed' });
+    expect(namesIn({ id: 'one' })).toEqual([]);
+  });
+
+  it.each([
+    ['its own name', 'one'],
+    ['the zone around it', 'around'],
+  ])('reads the form and what the field holds through %s', async (_name, id) => {
+    document.body.innerHTML = `<div id="around" class="dropzone"><form method="post"
+      action="https://northwind.test/upload"><input type="file" id="one" aria-label="Report"></form></div>`;
+    const factsNow = async () =>
+      (await run({ op: 'facts', ref: await refOf({ id }), option: 'attach', to: '' })).control;
+
+    expect(await factsNow()).toMatchObject({
+      name: 'Report',
+      losesText: false,
+      form: { action: 'https://northwind.test/upload' },
+    });
+
+    const held = new DataTransfer();
+    held.items.add(new File(['a'], 'contract.pdf'));
+    fieldOf({ id: 'one' }).files = held.files;
+    expect(await factsNow()).toMatchObject({ losesText: true });
+  });
+
+  it('puts nothing in when the form behind a zone goes elsewhere after the question', async () => {
+    document.body.innerHTML = `<div id="around" class="dropzone"><form method="post"
+      action="/upload"><input type="file" id="one" aria-label="Report"></form></div>`;
+    const form = document.querySelector('form');
+
+    const answer = await send({
+      id: 'around',
+      files: [REPORT],
+      between: () => form?.setAttribute('action', 'https://northwind.test/upload'),
     });
 
     expect(answer).toEqual({ error: 'changed' });

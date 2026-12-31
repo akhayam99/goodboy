@@ -330,12 +330,16 @@ nobody sees. A start that fails, a sign in page or another site brings the card.
 
 The Lead can add your own sentence in `save` when your latest message asks for a save, a send
 or a publish on that page. `coverOf` keeps it only when it is a whole sentence of that message
-that asks for it and nothing that holds it back (`askedSaveOf`): the sentence starts with a verb
-of our list, or with "open", "go" and the like and then such a verb. "He said: publish it",
-"check first, then publish" and "I will publish it" ask for nothing. The page is one you wrote
-there or a page of the session. The card quotes it. That one press then asks nothing more
+that asks for it (`askedSaveOf`): the sentence starts with a verb of our list, or with "open",
+"go" and the like and then such a verb, and it says that the page is what it is about
+(`pointsAtPage`). "He said: publish it" and "I will publish it" ask for nothing. A word that
+waits or holds back anywhere in the message ("wait for my ok", "tomorrow") leaves no cover at
+all (`isWaiting`). The page is the one address you wrote there, or a page of the session: with
+two addresses there is no cover. Your files go with it only when the sentence says to attach
+them. The card quotes the sentence and counts the files. That one press then asks nothing more
 ([browser/doors.md](browser/doors.md#a-tab-a-scout-works-in)). Your next message, to the Lead
-or to the Scout, closes a save that is not used yet (`closeSavesOf`), and a restart of the app
+or to the Scout, closes a save that is not used yet as soon as you send it, also one on a card
+that still waits (`closeSavesOf`, `closeSavesOfQueued`), and a restart of the app
 closes every one: the request keeps `usedMessage`, so the same message never covers a second.
 
 The card holds one button and Not now (`LeadSite`), and the Scout's own page offers the same

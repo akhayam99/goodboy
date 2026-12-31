@@ -94,7 +94,7 @@ describe('the target look scenes', () => {
     );
 
     await user.hover(within(dialog).getByRole('button', { name: /Free to act/ }));
-    within(dialog).getByText(/Asks only before a web button that may send, pay or delete/);
+    within(dialog).getByText(/Asks only about work on a website/);
     expect(within(dialog).queryByText(/After you approve the plan/)).toBeNull();
 
     await user.unhover(within(dialog).getByRole('button', { name: /Free to act/ }));

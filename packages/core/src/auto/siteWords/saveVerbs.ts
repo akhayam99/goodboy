@@ -1,45 +1,58 @@
+import { wordSetOf } from './wordSetOf';
+
 export type AskedSaveKind = 'save' | 'send' | 'reply' | 'publish';
 
-type ListParams = {
-  readonly lines: ReadonlyArray<string>;
-};
+const ATTACH_LINES: ReadonlyArray<string> = [
+  'attach upload allega allegalo allegala allegali allegale allegare carica caricalo caricala',
+  'caricali caricale caricare adjunta adjuntalo adjuntar sube subir joins joindre anexe anexar',
+];
 
-const setOf = ({ lines }: ListParams): ReadonlySet<string> =>
-  new Set(lines.flatMap((line) => line.split(' ')));
+const WRITE_LINES: ReadonlyArray<string> = [
+  'write scrivi scrivilo scrivila scrivere scriva escribe escribelo escribir ecris ecrivez ecrire',
+  'schreibe schreib schreiben escreva escrever',
+];
+
+const ADD_LINES: ReadonlyArray<string> = [
+  'add put insert metti mettilo mettila mettili mettile mettere metta aggiungi aggiungilo',
+  'aggiungila aggiungili aggiungile aggiungere aggiunga inserisci inseriscilo inseriscila inserire',
+  'pon ponlo ponla poner anade anadir agrega agregalo agregala agregar mets mettez mettre ajoute',
+  'ajoutez ajouter fuge setze hange hinzufugen coloque coloca colocar ponha adicione adicionar',
+  'acrescente',
+];
+
+export const ATTACH_VERBS = wordSetOf({ lines: ATTACH_LINES });
+export const WRITE_VERBS = wordSetOf({ lines: WRITE_LINES });
+export const ADD_VERBS = wordSetOf({ lines: ADD_LINES });
 
 export const SAVE_VERBS: Readonly<Record<AskedSaveKind, ReadonlySet<string>>> = {
-  save: setOf({
+  save: wordSetOf({
     lines: [
-      'add put write save update edit change attach insert fill set',
-      'metti mettilo mettila mettili mettile mettere metta aggiungi aggiungilo aggiungila',
-      'aggiungili aggiungile aggiungere aggiunga scrivi scrivilo scrivila scrivere scriva salva',
-      'salvalo salvala salvare aggiorna aggiornalo aggiornala aggiornare modifica modificalo',
-      'modificala modificare allega allegalo allegala allegali allegale allegare inserisci',
-      'inseriscilo inseriscila inserire compila compilalo compilare',
-      'pon ponlo ponla poner anade anadir agrega agregalo agregala agregar escribe escribelo',
-      'escribir guardar guardalo guardala actualiza actualizar adjunta adjuntalo adjuntar',
-      'mets mettez mettre ecris ecrivez ecrire joins joindre ajoute ajoutez ajouter enregistre',
-      'enregistrez enregistrer sauvegarde sauvegarder',
-      'fuge setze hange schreibe schreib schreiben speichere speichern aktualisiere',
-      'aktualisieren bearbeite bearbeiten hinzufugen',
-      'coloque coloca colocar ponha adicione adicionar acrescente escreva escrever salve salvar',
-      'atualize atualizar anexe anexar',
+      ...ATTACH_LINES,
+      ...WRITE_LINES,
+      ...ADD_LINES,
+      'save update edit change fill set',
+      'salva salvalo salvala salvare aggiorna aggiornalo aggiornala aggiornare modifica modificalo',
+      'modificala modificare compila compilalo compilare',
+      'guardar guardalo guardala actualiza actualizar',
+      'enregistre enregistrez enregistrer sauvegarde sauvegarder',
+      'speichere speichern aktualisiere aktualisieren bearbeite bearbeiten',
+      'salve salvar atualize atualizar',
     ],
   }),
-  send: setOf({
+  send: wordSetOf({
     lines: [
       'send invia inviare invialo inviala inviagli manda mandare mandalo mandala',
       'envia enviar envialo enviala enviale envoie envoyez envoyer',
       'sende senden schick schicke envie',
     ],
   }),
-  reply: setOf({
+  reply: wordSetOf({
     lines: [
       'reply comment respond rispondi rispondere commenta commentare responde responder',
       'reponds repondez repondre commente commenter antworte antworten kommentiere responda',
     ],
   }),
-  publish: setOf({
+  publish: wordSetOf({
     lines: [
       'publish post pubblica pubblicare pubblicalo pubblicala publica publicar publicalo',
       'publie publiez publier veroffentliche veroffentlichen publique',
@@ -47,7 +60,7 @@ export const SAVE_VERBS: Readonly<Record<AskedSaveKind, ReadonlySet<string>>> = 
   }),
 };
 
-export const OPENING_VERBS = setOf({
+export const OPENING_VERBS = wordSetOf({
   lines: [
     'open go take look read find copy use pick',
     'apri aprire vai prendi leggi trova copia usa guarda',

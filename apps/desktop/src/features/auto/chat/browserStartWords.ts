@@ -20,7 +20,7 @@ export const RESTARTED = 'Goodboy restarted';
 export const WAITING_SIGN_IN = 'Sign in, or open another page of this site';
 export const STILL_LOADING = 'The page is still loading';
 export const NOT_SECURE = "This page isn't secure, so the agent can't work here.";
-export const ACT_NOTE = 'Clicks and types, asks before it sends, pays or deletes.';
+export const ACT_NOTE = 'Clicks and types, asks before what may send, pay or delete.';
 
 export const openedTextOf = ({ site, place }: OpenedParams): string =>
   `${fullHostOf({ url: site })} opened ${fullHostOf({ url: place })}`;
@@ -41,11 +41,25 @@ export const ALONE_ASKERS = {
   level: 'Named in this session',
 } as const satisfies Readonly<Record<Exclude<StartBy, 'hand'>, string>>;
 
+type CountParams = {
+  readonly count: number;
+};
+
 type NoteParams = {
   readonly cover: BrowserCover | undefined;
 };
 
-export const actNoteOf = ({ cover }: NoteParams): string =>
-  cover === undefined
-    ? ACT_NOTE
-    : `${ACT_NOTE} It can ${cover.kind} once, as you wrote: "${cover.sentence}"`;
+const filesTextOf = ({ count }: CountParams): string => {
+  if (count === 0) {
+    return '';
+  }
+  return count === 1 ? ' with your file' : ` with your ${count} files`;
+};
+
+export const actNoteOf = ({ cover }: NoteParams): string => {
+  if (cover === undefined) {
+    return ACT_NOTE;
+  }
+  const files = filesTextOf({ count: cover.files.length });
+  return `${ACT_NOTE} It can ${cover.kind} once${files}, as you wrote: "${cover.sentence}"`;
+};

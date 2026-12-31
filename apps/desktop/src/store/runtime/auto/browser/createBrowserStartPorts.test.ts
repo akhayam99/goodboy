@@ -22,6 +22,7 @@ import { createBrowserStartPorts } from './createBrowserStartPorts';
 const SESSION = brandId<SessionId>({ value: 'session-1' });
 const COVER = {
   message: 'message-1',
+  saidAt: 1,
   sentence: 'Add the block.',
   kind: 'save',
   pages: [],
