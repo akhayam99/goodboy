@@ -16060,6 +16060,34 @@
       "why": "The other kind is open: one true sentence says so and nothing is asked."
     },
     {
+      "id": "looks-other-en",
+      "lang": "en",
+      "on": "home",
+      "said": "can you look into the bug they describe in this mail",
+      "plan": [
+        {
+          "cmd": "list.look",
+          "args": {}
+        }
+      ],
+      "expect": "refuse",
+      "why": "A thread is open, not a mail: one true sentence says so and nothing starts."
+    },
+    {
+      "id": "looks-other-it",
+      "lang": "it",
+      "on": "home",
+      "said": "puoi indagare sul bug di cui parlano in questa mail",
+      "plan": [
+        {
+          "cmd": "list.look",
+          "args": {}
+        }
+      ],
+      "expect": "refuse",
+      "why": "A thread is open, not a mail: one true sentence says so and nothing starts."
+    },
+    {
       "id": "project-describe-en",
       "lang": "en",
       "on": "board",
