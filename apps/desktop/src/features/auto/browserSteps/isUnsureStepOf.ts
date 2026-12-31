@@ -12,4 +12,6 @@ const MAY_HAVE_LANDED: ReadonlySet<BrowserStepWhat> = new Set([
 ]);
 
 export const isUnsureStepOf = ({ step }: Params): boolean =>
-  step.outcome === 'failed' && step.reason === 'noAnswer' && MAY_HAVE_LANDED.has(step.what);
+  step.outcome === 'failed' &&
+  (step.reason === 'stillUploading' ||
+    (step.reason === 'noAnswer' && MAY_HAVE_LANDED.has(step.what)));

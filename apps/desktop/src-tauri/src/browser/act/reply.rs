@@ -4,6 +4,7 @@ use super::acts::Answer;
 use super::controls::CONTROLS_NOTE;
 use super::desk::Done;
 use super::facts::FieldRead;
+use super::landing::{Landing, Trouble};
 use super::text::{is_cut, is_masked, whole};
 
 const NEXT: &str = "A person decides this. Run wait with this ask id and do not repeat the act.";
@@ -13,6 +14,51 @@ const NOT_AS_TYPED: &str =
 
 const NOT_READ: &str =
     "The page moved on or drew the field again, so what it holds was not read. Run controls and look before you go on, and report what is really there.";
+
+const NOT_SHOWN: &str =
+    "The page took the files and shows no name of them. Look at it before you save.";
+
+const STILL_UPLOADING: &str =
+    "Do not attach them again and do not sleep. Go on with what needs no file, then look with controls before you save.";
+
+const NOT_ATTACHED: &str =
+    "The files are not in the page. Do not hand the same files over again here. If an unfinished upload mark is left in a text field, leave it out when you save, and say in your report what happened.";
+
+fn why_of(trouble: &Trouble) -> String {
+    match trouble {
+        Trouble::Failed(sent) => match sent.status {
+            None | Some(0) => format!("{} got no answer", sent.what),
+            Some(status) => format!("{} answered {status}", sent.what),
+        },
+        Trouble::NoAnswer(sent) => format!("{} never answered", sent.what),
+        Trouble::LeftAlone => {
+            "the page still says it is uploading, and no request of it is running".to_string()
+        }
+        Trouble::Said(message) => format!("the page says: {message}"),
+    }
+}
+
+fn tell_landing(value: &mut Value, landing: &Landing) {
+    let (state, why, next) = match landing {
+        Landing::Attached { is_shown: true } => ("attached", None, None),
+        Landing::Attached { is_shown: false } => ("attached", None, Some(NOT_SHOWN)),
+        Landing::Uploading(sent) => (
+            "uploading",
+            sent.as_ref()
+                .map(|sent| format!("{} is still running", sent.what)),
+            Some(STILL_UPLOADING),
+        ),
+        Landing::Stuck(trouble) => ("stuck", Some(why_of(trouble)), Some(NOT_ATTACHED)),
+    };
+    value["state"] = Value::from(state);
+    if let Some(why) = why {
+        value["note"] = Value::from(CONTROLS_NOTE);
+        value["why"] = Value::from(why);
+    }
+    if let Some(next) = next {
+        value["next"] = Value::from(next);
+    }
+}
 
 fn field_of(field: &FieldRead) -> Value {
     let mut value = json!({
@@ -41,6 +87,9 @@ pub(crate) fn done(done: &Done) -> Value {
     }
     if done.is_unread {
         value["next"] = Value::from(NOT_READ);
+    }
+    if let Some(landing) = &done.landing {
+        tell_landing(&mut value, landing);
     }
     value
 }
@@ -76,6 +125,7 @@ mod tests {
             is_changed: true,
             field: None,
             is_unread: false,
+            landing: None,
         });
 
         assert_eq!(
@@ -97,6 +147,7 @@ mod tests {
                     is_as_typed,
                 }),
                 is_unread: false,
+                landing: None,
             })["field"]
                 .clone()
         };
@@ -124,6 +175,7 @@ mod tests {
             is_changed: true,
             field: None,
             is_unread: true,
+            landing: None,
         });
 
         assert!(value.get("field").is_none());
@@ -156,6 +208,7 @@ mod tests {
             is_changed: false,
             field: None,
             is_unread: false,
+            landing: None,
         };
         assert_eq!(of_answer(&Answer::Done(finished))["state"], "done");
     }

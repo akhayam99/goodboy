@@ -68,9 +68,19 @@ pub(crate) struct Picked {
     pub(crate) bytes: Vec<u8>,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Way {
+    #[default]
+    Field,
+    Chooser,
+    Zone,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Plan {
     pub(crate) roots: Roots,
+    pub(crate) way: Way,
+    pub(crate) is_editor: bool,
     pub(crate) stamps: Vec<Stamp>,
 }
 

@@ -6,6 +6,7 @@ const G = (globalThis[store] ??= {
   scene: null,
   prints: new Map(),
   staged: null,
+  watch: null,
 });
 const MAX_PRINTS = 8;
 const json = JSON.stringify.bind(JSON);
@@ -101,11 +102,23 @@ const PRINTED_FIELDS = `input,textarea,select,[contenteditable],${CUSTOM_FIELDS}
 const elementsOf = (form) => [...get(form, 'elements')];
 const SKIPPED_FIELDS = ['hidden', 'submit', 'button', 'reset', 'image', 'file'];
 
+const frameOf = (node) => {
+  const own = get(node, 'nodeType') === Node.DOCUMENT_NODE ? node : get(node, 'ownerDocument');
+  const view = own === document ? null : get(own, 'defaultView');
+  return view?.frameElement ?? null;
+};
+
+const innerRootOf = (node) => {
+  if (!isTag(node, 'iframe')) return get(node, 'shadowRoot') ?? null;
+  const inner = isSeen(node) ? get(node, 'contentDocument') : null;
+  return inner && get(inner, 'body') ? inner : null;
+};
+
 const rootsOf = (root) => {
   const found = [root];
   for (const node of queryAll(root, '*')) {
-    const shadow = get(node, 'shadowRoot');
-    if (shadow) found.push(...rootsOf(shadow));
+    const inner = innerRootOf(node);
+    if (inner) found.push(...rootsOf(inner));
   }
   return found;
 };
@@ -274,14 +287,17 @@ const fieldsOf = (form, skipped) => {
   };
 };
 
-const baseOf = () => get(document, 'baseURI');
+const baseOf = (e) => get(e, 'baseURI');
 
 const addressOf = (form) => {
   const action = get(form, 'action');
-  return typeof action === 'string' ? action : new URL(attr(form, 'action') ?? '', baseOf()).href;
+  return typeof action === 'string'
+    ? action
+    : new URL(attr(form, 'action') ?? '', baseOf(form)).href;
 };
 
-const baseTargetOf = () => attr(queryAll(document, 'base[target]')[0], 'target') ?? '';
+const baseTargetOf = (e) =>
+  attr(queryAll(get(e, 'ownerDocument'), 'base[target]')[0], 'target') ?? '';
 
 const formOf = (e) => (isTag(e, 'form') ? e : (get(e, 'form') ?? call(e, 'closest', 'form')));
 
@@ -290,7 +306,7 @@ const readForm = (e, skipped = []) => {
   if (!form) return null;
   const { fields, more } = fieldsOf(form, skipped);
   const submit = isSubmitControl(e) ? e : elementsOf(form).find(isSubmitControl);
-  const target = attr(submit, 'formtarget') ?? attr(form, 'target') ?? baseTargetOf();
+  const target = attr(submit, 'formtarget') ?? attr(form, 'target') ?? baseTargetOf(form);
   return {
     form,
     submit,
@@ -329,7 +345,7 @@ const pathOf = (e) => {
     node =
       get(node, 'assignedSlot') ??
       get(node, 'parentNode') ??
-      (get(node, 'nodeType') === Node.DOCUMENT_FRAGMENT_NODE ? get(node, 'host') : null);
+      (get(node, 'nodeType') === Node.DOCUMENT_FRAGMENT_NODE ? get(node, 'host') : frameOf(node));
   }
   return path;
 };
@@ -371,8 +387,8 @@ const isEditable = (e) => {
   return false;
 };
 
-const elementAt = (x, y) => {
-  let hit = call(document, 'elementFromPoint', x, y);
+const elementAt = (x, y, root = document) => {
+  let hit = call(root, 'elementFromPoint', x, y);
   while (hit && get(hit, 'shadowRoot')) {
     const deeper = get(hit, 'shadowRoot').elementFromPoint(x, y);
     if (!deeper || deeper === hit) break;
@@ -381,14 +397,25 @@ const elementAt = (x, y) => {
   return hit;
 };
 
+const isFrameClear = (e, x, y) => {
+  const frame = frameOf(e);
+  if (!frame) return true;
+  const r = call(frame, 'getBoundingClientRect');
+  const outerX = r.left + get(frame, 'clientLeft') + x;
+  const outerY = r.top + get(frame, 'clientTop') + y;
+  const isOnTop = elementAt(outerX, outerY, get(frame, 'ownerDocument')) === frame;
+  return isOnTop && isFrameClear(frame, outerX, outerY);
+};
+
 const hitOf = (e) => {
   call(e, 'scrollIntoView', { block: 'center', inline: 'center', behavior: 'instant' });
   const r = call(e, 'getBoundingClientRect');
   const x = r.left + r.width / 2;
   const y = r.top + r.height / 2;
-  const hit = elementAt(x, y);
+  const hit = elementAt(x, y, get(e, 'ownerDocument'));
   const isClear =
     !!hit &&
+    isFrameClear(e, x, y) &&
     (e === hit ||
       call(e, 'contains', hit) ||
       call(hit, 'contains', e) ||
@@ -414,7 +441,7 @@ const ownFactsOf = (e, s, form) => {
       isMultiline: tag === 'textarea' || (!!get(e, 'isContentEditable') && tag !== 'input'),
       href: hrefOf(e),
       hrefRaw: clean(rawHrefOf(e) ?? ''),
-      target: (attr(e, 'target') ?? baseTargetOf()).trim().toLowerCase(),
+      target: (attr(e, 'target') ?? baseTargetOf(e)).trim().toLowerCase(),
       hasDownload: attr(e, 'download') !== null,
       hasHook: [e, s].some(hasHook),
       hasMethod: [e, s].some(hasMethod),
@@ -581,5 +608,5 @@ const keep = (print) => {
 
 const elementOf = (ref) => {
   const e = G.byRef.get(ref)?.deref();
-  return e && get(e, 'isConnected') ? e : null;
+  return e && get(e, 'isConnected') && get(get(e, 'ownerDocument'), 'defaultView') ? e : null;
 };

@@ -39,6 +39,21 @@ const reflect = Reflect;
 const assign = Object.assign;
 let requestCount = 0;
 const waiting = [];
+const running = [];
+
+const beginRequest = (request) => {
+  running[running.length] = request;
+  if (running.length > MAX_WAITING) {
+    running.shift();
+  }
+};
+
+const endRequest = (request) => {
+  const at = running.indexOf(request);
+  if (at !== -1) {
+    running.splice(at, 1);
+  }
+};
 
 const withoutGrant = (path) => {
   const next = path.indexOf('/', 1);
@@ -340,7 +355,8 @@ const storeRequest = (entry) => {
 
 const isFailed = (status) => status !== null && (status === 0 || status >= 400);
 
-const saveRequest = (request, status, answer) =>
+const saveRequest = (request, status, answer) => {
+  quietly(() => endRequest(request));
   guarded(() => {
     const path = pathOf(request.address);
     storeRequest({
@@ -379,6 +395,7 @@ const saveRequest = (request, status, answer) =>
       request.id,
     );
   });
+};
 
 const statusOf = (value) => (typeof value === 'number' && value >= 0 ? value : 0);
 
@@ -510,6 +527,7 @@ if (typeof originalFetch === 'function' && !isWorkerScope) {
       isSkipped = isUntracked(addressOfInput(input));
       if (!isSkipped) {
         request = fetchRequestOf(input, init);
+        beginRequest(request);
       }
     });
     const answer = originalFetch.apply(this, arguments);
@@ -603,13 +621,19 @@ if (typeof Request === 'function' && Request.prototype != null && !isWorkerScope
           }
           request.start = now();
           awaitPhases(request);
+          beginRequest(request);
           keepRequestBody(request, body);
           xhr.addEventListener('load', () =>
             saveRequest(request, statusOf(xhr.status), xhrAnswerOf(xhr)),
           );
           xhr.addEventListener('error', () => failRequest(request));
           xhr.addEventListener('timeout', () => failRequest(request));
-          xhr.addEventListener('abort', () => quietly(() => retireWaiter(request)));
+          xhr.addEventListener('abort', () =>
+            quietly(() => {
+              retireWaiter(request);
+              endRequest(request);
+            }),
+          );
         });
       }
       return send.apply(this, arguments);

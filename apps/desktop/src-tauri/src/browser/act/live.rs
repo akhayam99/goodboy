@@ -1,3 +1,5 @@
+use std::cell::RefCell;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
@@ -8,20 +10,26 @@ use tauri::{AppHandle, Emitter, EventTarget, Manager, Runtime, Url, Webview};
 use super::acts::{self, Actor, Answer, Answering, Env, Outbox, Page, Request, Script};
 use super::controls::{self, Listing};
 use super::desk::DeskRefusal;
+use super::facts::Verb;
 use super::files::PickParams;
 use super::held::{Held, Paint};
 use super::queue::Queue;
 use super::ready::follow;
 use super::reply;
-use super::step::{read_step, StepNote, StepOutcome, STEP_EVENT};
+use super::settle::settle;
+use super::step::{read_step, StepNote, StepOutcome, StepReason, STEP_EVENT};
+use super::stillness::{print_of, same_page, SAME_ACT};
+use super::traffic::{traffic_of, Traffic};
 use super::wait::{self, Poll};
 use super::words::secret_words_json;
+use crate::browser::console::{read_console, Cursor};
 use crate::browser::guard::{self, AppOrigins};
 use crate::browser::lend::{announce_ends, announce_lend, TabLend};
 use crate::browser::passkey_host::lend_woke;
 use crate::browser::reason::{self, ASK_GONE, PAGE_TEXT_UNAVAILABLE};
 use crate::browser::registry::{Arrival, BrowserRegistry};
-use crate::platform::{web_act, web_url};
+use crate::platform::web_chooser::Chosen;
+use crate::platform::{web_act, web_chooser, web_url};
 use crate::query_bridge::protocol::BridgeError;
 use crate::query_bridge::TurnId;
 use crate::query_bridge::ACTING_ROLE;
@@ -33,6 +41,8 @@ const ACT_SCRIPT: &str = concat!(
     include_str!("facts.js"),
     "\n",
     include_str!("attach.js"),
+    "\n",
+    include_str!("landed.js"),
     "\n",
     include_str!("act.js")
 );
@@ -47,6 +57,16 @@ fn next_ask_id() -> String {
 
 struct LivePage<R: Runtime> {
     webview: Option<Webview<R>>,
+    heard: RefCell<Cursor>,
+}
+
+impl<R: Runtime> LivePage<R> {
+    fn of(app: &AppHandle<R>, tab_id: &str) -> Self {
+        Self {
+            webview: app.get_webview(&guard::label_of(tab_id)),
+            heard: RefCell::new(Cursor::start()),
+        }
+    }
 }
 
 impl<R: Runtime> Page for LivePage<R> {
@@ -93,6 +113,44 @@ impl<R: Runtime> Page for LivePage<R> {
     fn rest(&self, step: Duration) {
         std::thread::sleep(step);
     }
+
+    fn offer_files(&self, paths: Vec<PathBuf>) -> bool {
+        self.webview
+            .as_ref()
+            .is_some_and(|webview| web_chooser::offer(webview, paths))
+    }
+
+    fn hold_back_chooser(&self) {
+        if let Some(webview) = &self.webview {
+            web_chooser::hold_back(webview);
+        }
+    }
+
+    fn chosen(&self) -> Chosen {
+        self.webview
+            .as_ref()
+            .map(web_chooser::chosen)
+            .unwrap_or_default()
+    }
+
+    fn end_offer(&self) {
+        if let Some(webview) = &self.webview {
+            web_chooser::end_offer(webview);
+        }
+    }
+
+    fn traffic(&self) -> Traffic {
+        let cursor = self.heard.borrow().clone();
+        let Some(read) = self
+            .webview
+            .as_ref()
+            .and_then(|webview| read_console(webview, cursor).ok())
+        else {
+            return Traffic::default();
+        };
+        self.heard.replace(read.next_cursor());
+        traffic_of(&read)
+    }
 }
 
 static HELD: LazyLock<Mutex<Held>> = LazyLock::new(|| Mutex::new(Held::default()));
@@ -121,9 +179,7 @@ fn paint<R: Runtime>(
         if is_stale {
             return;
         }
-        let page = LivePage {
-            webview: app.get_webview(&guard::label_of(&tab_id)),
-        };
+        let page = LivePage::of(&app, &tab_id);
         let _ = page.run(&Script {
             op,
             reference: &reference,
@@ -223,34 +279,51 @@ pub(crate) struct ReadDone<'a> {
     pub(crate) tab_id: &'a str,
     pub(crate) role: &'a str,
     pub(crate) run_id: Option<&'a str>,
+    pub(crate) look: Option<Look<'a>>,
 }
 
-pub(crate) fn note_read<R: Runtime>(app: &AppHandle<R>, read: ReadDone<'_>) {
+#[derive(Clone, Copy)]
+pub(crate) struct Look<'a> {
+    pub(crate) kind: &'a str,
+    pub(crate) print: u64,
+}
+
+pub(crate) fn note_read<R: Runtime>(app: &AppHandle<R>, read: ReadDone<'_>) -> Option<String> {
     let registry = app.state::<BrowserRegistry>();
     let lend = registry
         .lend_of(read.tab_id)
         .filter(|lend| lend.session_id == read.session_id && lend.act.can_act);
     let (Some(lend), Some(window_label)) = (lend, registry.window_of(read.tab_id)) else {
-        return;
+        return None;
     };
     if read.role != ACTING_ROLE {
-        return;
+        return None;
     }
     let at = now_ms();
+    let still_since = read.look.and_then(|look| {
+        registry
+            .update_lend(read.tab_id, |held| {
+                (held.generation == lend.generation)
+                    .then(|| held.stillness.look(look.kind, look.print, at))
+                    .flatten()
+            })?
+            .out
+    });
     LiveOutbox { app }.step_over(
         &window_label,
         &StepNote {
-            step: read_step(uuid_v4(), at),
+            step: read_step(uuid_v4(), still_since.unwrap_or(at)),
             session_id: lend.session_id,
             tab_id: lend.tab_id,
             run_id: read.run_id.map(str::to_string),
             site: lend.origin,
             is_save: false,
             outcome: StepOutcome::Done,
-            reason: None,
+            reason: still_since.map(|_| StepReason::NothingNew),
             at,
         },
     );
+    still_since.map(|since| same_page(at - since))
 }
 
 pub(super) fn with_env<R: Runtime, T>(
@@ -260,9 +333,7 @@ pub(super) fn with_env<R: Runtime, T>(
 ) -> T {
     let registry = app.state::<BrowserRegistry>();
     let origins = AppOrigins::of_app(app);
-    let page = LivePage {
-        webview: app.get_webview(&guard::label_of(tab_id)),
-    };
+    let page = LivePage::of(app, tab_id);
     let outbox = LiveOutbox { app };
     let ask_id = next_ask_id;
     run(&Env {
@@ -280,12 +351,50 @@ pub(super) fn with_env<R: Runtime, T>(
 pub(crate) struct ActCall<'a> {
     pub(crate) actor: Actor,
     pub(crate) tab_id: &'a str,
-    pub(crate) verb: super::facts::Verb,
+    pub(crate) verb: Verb,
     pub(crate) reference: &'a str,
     pub(crate) text: Option<&'a str>,
     pub(crate) option: Option<&'a str>,
     pub(crate) to: Option<&'a str>,
     pub(crate) files: Option<PickParams<'a>>,
+}
+
+struct Tried<'a> {
+    tab_id: &'a str,
+    tried: String,
+}
+
+fn tell_same_act(
+    registry: &BrowserRegistry,
+    Tried { tab_id, tried }: Tried<'_>,
+    answer: Result<Value, BridgeError>,
+) -> Result<Value, BridgeError> {
+    let end = match &answer {
+        Ok(value) if value["changed"] == false && value["state"] == "done" => String::new(),
+        Ok(_) => {
+            registry.update_lend(tab_id, |held| held.stillness.news(now_ms()));
+            return answer;
+        }
+        Err(error) => error.message.clone(),
+    };
+    let is_same = registry
+        .update_lend(tab_id, |held| {
+            held.stillness.act(print_of(&format!("{tried} {end}")))
+        })
+        .is_some_and(|update| update.out);
+    if !is_same {
+        return answer;
+    }
+    match answer {
+        Ok(mut value) => {
+            value["next"] = Value::from(SAME_ACT);
+            Ok(value)
+        }
+        Err(error) => Err(BridgeError {
+            message: format!("{} {SAME_ACT}", error.message),
+            ..error
+        }),
+    }
 }
 
 pub(crate) fn act<R: Runtime>(
@@ -301,8 +410,13 @@ pub(crate) fn act<R: Runtime>(
         files,
     }: ActCall<'_>,
 ) -> Result<Value, BridgeError> {
+    let tried = format!(
+        "{verb:?} {reference} {} {}",
+        text.or(option).unwrap_or_default(),
+        to.unwrap_or_default()
+    );
     with_env(app, tab_id, |env| {
-        acts::act(
+        let answer = acts::act(
             env,
             &actor,
             Request {
@@ -315,8 +429,16 @@ pub(crate) fn act<R: Runtime>(
                 files,
             },
         )
-        .map(|answer: Answer| reply::of_answer(&answer))
+        .map(|answer: Answer| reply::of_answer(&answer));
+        match verb {
+            Verb::Scroll => answer,
+            _ => tell_same_act(env.registry, Tried { tab_id, tried }, answer),
+        }
     })
+}
+
+pub(crate) fn wait_for_page<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
+    with_env(app, tab_id, |env| settle(env, tab_id));
 }
 
 pub(crate) struct ListCall<'a> {
@@ -338,6 +460,7 @@ pub(crate) fn list<R: Runtime>(
     }: ListCall<'_>,
 ) -> Result<Value, BridgeError> {
     let answer = with_env(app, tab_id, |env| {
+        settle(env, tab_id);
         controls::controls(
             env,
             Listing {
@@ -348,16 +471,26 @@ pub(crate) fn list<R: Runtime>(
             },
         )
     })?;
-    note_read(
+    let mut value =
+        serde_json::to_value(answer).map_err(|error| BridgeError::from(error.to_string()))?;
+    let kind = format!("controls {}", reference.unwrap_or_default());
+    let next = note_read(
         app,
         ReadDone {
             session_id,
             tab_id,
             role,
             run_id,
+            look: Some(Look {
+                kind: &kind,
+                print: print_of(&value.to_string()),
+            }),
         },
     );
-    serde_json::to_value(answer).map_err(|error| BridgeError::from(error.to_string()))
+    if let Some(next) = next {
+        value["next"] = Value::from(next);
+    }
+    Ok(value)
 }
 
 pub(crate) struct WaitCall<'a> {

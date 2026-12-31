@@ -30,6 +30,7 @@ pub(crate) enum Refusal {
     NoEnd,
     NoOption,
     NotTypable,
+    WrongFormat,
     NotChoosable,
     Changed,
     Moved,
@@ -39,6 +40,8 @@ pub(crate) enum Refusal {
     NoAnswer,
     File(FileRefusal),
     NoFileField(Vec<String>),
+    NoChooser,
+    OpensChooser,
 }
 
 pub(crate) struct EarlyInput<'a> {
@@ -285,7 +288,13 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
             "that field takes no text after what it holds, so nothing was typed. Read it and use --replace with the whole new text."
         }
         Refusal::NoOption => "choose needs --option.",
+        Refusal::OpensChooser => {
+            "that button opens a file chooser, so no file was chosen. Run attach with this ref and the files."
+        }
         Refusal::NotTypable => "that control does not take text.",
+        Refusal::WrongFormat => {
+            "that field takes a date or a time only: 2027-01-31, 09:30, 2027-01-31T09:30, 2027-01 or 2027-W05."
+        }
         Refusal::NotChoosable => "that control is not a select. Click it, then click an option.",
         Refusal::Changed => {
             "the page changed before the act was finished, so it was stopped. Run controls and look before you repeat it."
@@ -301,6 +310,9 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
         Refusal::NoAnswer => {
             "the page gave no answer, so the act may have gone through. Look at the page before you repeat it."
         }
+        Refusal::NoChooser => {
+            "that control was pressed and opened no file field, so no file was handed over. Run controls: if a menu opened, attach to its entry for files."
+        }
         Refusal::NotLent
         | Refusal::SiteLeft
         | Refusal::WentAway
@@ -314,6 +326,7 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::browser::act::stillness::Stillness;
     use crate::browser::act::wire::ActView;
     use crate::query_bridge::protocol::NOT_LENT;
 
@@ -333,6 +346,7 @@ mod tests {
             },
             pending: None,
             typed: 0,
+            stillness: Stillness::default(),
             is_covered: false,
         }
     }

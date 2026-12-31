@@ -66,6 +66,7 @@ mod tests {
     use crate::browser::act::desk::{Opened, Planned};
     use crate::browser::act::facts::Verb;
     use crate::browser::act::step::read_step;
+    use crate::browser::act::stillness::Stillness;
     use crate::browser::act::wire::{ActView, Ask};
 
     fn lend() -> TabLend {
@@ -82,6 +83,7 @@ mod tests {
             },
             pending: None,
             typed: 0,
+            stillness: Stillness::default(),
             is_covered: false,
         }
     }

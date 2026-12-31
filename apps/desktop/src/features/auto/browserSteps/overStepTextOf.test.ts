@@ -41,7 +41,9 @@ const OTHER: ReadonlyArray<Case> = [
   ["Couldn't press Edit", { what: 'click', label: 'Edit', outcome: 'failed' }],
 ];
 
-const REASONS: Readonly<Record<Exclude<BrowserStepReason, 'noAnswer'>, string>> = {
+const REASONS: Readonly<
+  Record<Exclude<BrowserStepReason, 'noAnswer' | 'stillUploading' | 'nothingNew'>, string>
+> = {
   gone: 'the button was gone',
   changed: 'the page changed',
   moved: 'the page moved on',
@@ -58,6 +60,9 @@ const REASONS: Readonly<Record<Exclude<BrowserStepReason, 'noAnswer'>, string>> 
   notFileField: "that isn't the file field",
   oneFileOnly: 'that field takes one file',
   disabled: 'the button was off',
+  uploadFailed: 'the upload failed',
+  uploadUnfinished: 'the upload never finished',
+  fileTurnedDown: 'the page turned down the files',
 };
 
 const PRESENT: Readonly<Record<BrowserStepWhat, string>> = {
@@ -70,7 +75,7 @@ const PRESENT: Readonly<Record<BrowserStepWhat, string>> = {
   enter: 'pressing Enter in Orders',
   scroll: 'scrolling Paid',
   read: 'reading the page',
-  attach: 'attaching 1 file to Orders',
+  attach: 'uploading 1 file to Orders',
 };
 
 const ACTS: ReadonlyArray<BrowserStepWhat> = [
@@ -114,6 +119,28 @@ describe('the words of a step', () => {
     expect(textOf({ what: 'type', label: 'Title', ...silent })).toBe(
       "Couldn't type in Title, the page was slow",
     );
+  });
+
+  it('says why files did not land, and that slow ones are still on their way', () => {
+    const files = ['a.png', 'b.png'];
+    const base = { what: 'attach', label: 'Images', files, outcome: 'failed' } as const;
+
+    expect(textOf({ ...base, reason: 'uploadUnfinished' })).toBe(
+      "Couldn't attach 2 files to Images, the upload never finished",
+    );
+    expect(textOf({ ...base, files: ['a.png'], reason: 'fileTurnedDown' })).toBe(
+      "Couldn't attach 1 file to Images, the page turned down the file",
+    );
+    expect(textOf({ ...base, reason: 'stillUploading' })).toBe(
+      'Attached 2 files to Images, still uploading',
+    );
+  });
+
+  it('says for how long a page showed nothing new', () => {
+    const still = { what: 'read', reason: 'nothingNew', startedAt: 0 } as const;
+
+    expect(textOf({ ...still, at: 70_000 })).toBe('Nothing new on the page for 1 minute');
+    expect(textOf({ ...still, at: 12 * 60_000 })).toBe('Nothing new on the page for 12 minutes');
   });
 
   it('cuts a long name between two words', () => {

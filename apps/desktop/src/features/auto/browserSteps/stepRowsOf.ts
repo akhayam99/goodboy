@@ -21,7 +21,9 @@ export const stepRowsOf = ({ steps, now }: Params): ReadonlyArray<StepRow> => {
   const rows: StepRow[] = [];
   for (const step of steps) {
     const row: StepRow = { kind: 'over', key: step.stepId, step };
-    if (isReadDone({ row }) && isReadDone({ row: rows.at(-1) })) {
+    const last = rows.at(-1);
+    if (last !== undefined && isReadDone({ row }) && isReadDone({ row: last })) {
+      rows[rows.length - 1] = { ...row, key: last.key };
       continue;
     }
     rows.push(row);

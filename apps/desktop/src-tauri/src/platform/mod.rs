@@ -39,6 +39,7 @@ pub(crate) mod public_suffix;
 #[cfg(target_os = "macos")]
 pub(crate) mod quiet_window;
 pub(crate) mod web_act;
+pub(crate) mod web_chooser;
 pub(crate) mod web_corners;
 pub(crate) mod web_history;
 pub(crate) mod web_inspect;
