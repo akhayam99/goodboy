@@ -33,6 +33,7 @@ mod new_branch;
 mod orphans;
 mod person_commit;
 mod person_write;
+mod place_lock;
 mod places;
 mod registered_on_disk;
 mod remove;

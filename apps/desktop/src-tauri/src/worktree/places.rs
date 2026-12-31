@@ -81,6 +81,13 @@ pub(crate) fn is_away(path: &Path) -> bool {
     away_place_of(path).is_some()
 }
 
+pub(super) fn is_in_a_place(path: &Path) -> bool {
+    known_places()
+        .every()
+        .iter()
+        .any(|place| native_path::is_inside(path, place))
+}
+
 pub(crate) fn is_by_rename() -> bool {
     let places = known_places();
     cfg!(windows) || places.is_unread || !places.every().is_empty()

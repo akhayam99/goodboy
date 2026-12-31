@@ -3,6 +3,7 @@ use super::create::branch_checkout_path_with;
 use super::error::WorktreeError;
 use super::git::{git, RunGit};
 use super::inspect::canonical_path;
+use super::place_lock::lock_in_a_place;
 use super::places::{is_away, is_by_rename};
 use super::remove::forget_missing_with;
 use super::root::WorktreeHome;
@@ -96,6 +97,7 @@ pub(crate) fn restore_worktree_folder_with(
             branch,
         ],
     )?;
+    lock_in_a_place(repo_path, &destination, run_git);
     if outside_code::is_branch_outside(repo_path, branch) {
         outside_code::mark_folder(&destination)?;
     }

@@ -1,5 +1,6 @@
 use super::error::WorktreeError;
 use super::git::{git, RunGit};
+use super::place_lock::{lock_of, Lock};
 use super::registered_on_disk::registered_on_disk;
 use super::types::{WorktreeInfo, WorktreeInspection};
 use crate::util::native_path::from_git;
@@ -273,11 +274,12 @@ fn parse_registered_worktrees(stdout: &str) -> Vec<RegisteredWorktree> {
         let Some(path) = path else {
             continue;
         };
+        let is_own = lock_of(lock_reason.as_deref()) == Lock::Own;
         entries.push(RegisteredWorktree {
             path,
             is_main,
-            is_locked,
-            lock_reason,
+            is_locked: is_locked && !is_own,
+            lock_reason: lock_reason.filter(|_| !is_own),
         });
         is_main = false;
     }

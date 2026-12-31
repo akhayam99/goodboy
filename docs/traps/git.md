@@ -66,6 +66,16 @@ Then `worktree_repo_default_base_branch` returns nothing and the base branch pic
 
 `git worktree add -b` makes the branch before the files, so a file name Windows refuses (`aux`) leaves the branch behind. `NewBranch` (`worktree/new_branch.rs`) deletes it only when this call made it and it still points where it was made.
 
+### A worktree in a chosen folder is locked
+
+`git worktree prune` forgets every worktree it can't see, so one run by hand while a disk is unplugged would lose them all. A worktree made or restored in a folder chosen in Settings is locked right after (`place_lock.rs`), and `git worktree list` shows why.
+
+- `lock_of` knows our lock by its reason, word for word. Keep the sentence: another one turns the locks already on disk into locks of a person.
+- Our own lock is no lock for `worktree_inspect` or a removal: `forget_with` takes it off just before git forgets the worktree and puts it back when git refuses. A lock of a person stays and keeps the folder.
+- An older git does not print the lock in `worktree list`, so the reason is read from the record when the list is silent (`lock_on_disk`).
+- A worktree that was there before is left as it is.
+- To delete one in the terminal, run `git worktree unlock <path>` first.
+
 ### There is one push verb
 
 `pushBranch({ sessionId, mountId, mode })` (github slice) is the only push; a caller never calls `gitPush` or `pushWithLease`. `plain` pushes. `lease` force pushes with lease behind a `confirmed` guard (the commits the confirm listed, re-read from origin) or an `expected` guard (the remote sha the caller saw: the history family, Auto and restore).

@@ -17,6 +17,8 @@ use crate::worktree::types::{
 };
 use std::path::{Path, PathBuf};
 
+mod locks;
+
 struct Disk {
     base: PathBuf,
     repo: PathBuf,

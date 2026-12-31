@@ -6,6 +6,7 @@ use super::foreign::{add_remote_backed_worktree, attachable_source, BranchSource
 use super::git::{git, git_english, RunGit};
 use super::inspect::parse_porcelain;
 use super::new_branch::{tip_of, NewBranch};
+use super::place_lock::lock_in_a_place;
 use super::places::{away_place_of, is_by_rename};
 use super::remove::forget_missing_with;
 use super::root::requested_parent;
@@ -283,6 +284,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
         ))?;
     }
 
+    lock_in_a_place(&repo_path, &worktree_path, &mut |cwd, args| git(cwd, args));
     Ok(CreatedWorktree {
         worktree_path: worktree_path.to_string_lossy().to_string(),
         branch_name,
