@@ -2,6 +2,7 @@ use super::error::WorktreeError;
 use super::git::{git, git_english, RunGit};
 use super::ignored::ignored_files_at_risk_with;
 use super::inspect::{common_git_dir_with, inspect_worktree_with};
+use super::places::is_by_rename;
 use super::status::{in_progress_operation, parse_working_tree};
 use super::types::{
     FolderVerdict, GitWorkingTree, WorktreeInspection, WorktreeRemovalMode, WorktreeRemovalReason,
@@ -152,7 +153,7 @@ pub(super) fn forget_missing_with(
 }
 
 pub(crate) fn prune_what_git_left(repo_path: &Path) -> Result<(), WorktreeError> {
-    if cfg!(windows) {
+    if is_by_rename() {
         return Ok(());
     }
     git(repo_path, &["worktree", "prune"]).map(|_| ())
@@ -222,7 +223,7 @@ fn discard_checkout_with(
 }
 
 pub(crate) fn discard_checkout(repo_path: &Path, checkout: &Path) -> Result<(), WorktreeError> {
-    discard_checkout_with(repo_path, checkout, cfg!(windows), &mut |cwd, args| {
+    discard_checkout_with(repo_path, checkout, is_by_rename(), &mut |cwd, args| {
         git(cwd, args)
     })
 }
@@ -248,14 +249,14 @@ fn refuse_another_repository_with(
 }
 
 pub(crate) fn discard_own_worktree(repo_path: &Path, folder: &Path) -> Result<(), WorktreeError> {
-    if cfg!(windows) {
+    if is_by_rename() {
         refuse_another_repository_with(repo_path, folder, &mut |cwd, args| git(cwd, args))?;
     }
     discard_checkout(repo_path, folder)
 }
 
 pub(crate) fn delete_what_git_left(checkout: &Path) -> std::io::Result<()> {
-    if cfg!(windows) || !checkout.exists() {
+    if is_by_rename() || !checkout.exists() {
         return Ok(());
     }
     std::fs::remove_dir_all(checkout)
@@ -393,9 +394,13 @@ fn validate_removal_with(
             reasons: vec![WorktreeRemovalReason::RepositoryUnavailable],
         }),
         WorktreeInspection::Missing { path } => Err(WorktreeRemovalResult::Missing { path }),
+        WorktreeInspection::PlaceAway { path } => Err(WorktreeRemovalResult::Kept {
+            path,
+            reasons: vec![WorktreeRemovalReason::PlaceAway],
+        }),
         WorktreeInspection::ForeignDirectory { path } => {
             let reason =
-                foreign_directory_reason_with(repo_path, worktree_path, cfg!(windows), run_git);
+                foreign_directory_reason_with(repo_path, worktree_path, is_by_rename(), run_git);
             Err(WorktreeRemovalResult::Kept {
                 path,
                 reasons: vec![reason],
@@ -485,7 +490,7 @@ pub(crate) fn remove_worktree_checked_with(
     if is_lease_live(&target) {
         return Ok(leased);
     }
-    if cfg!(windows) {
+    if is_by_rename() {
         return remove_by_rename_with(repo_path, &target, run_git, &mut |run_git| {
             match validate_removal_with(repo_path, &target, mode, run_git) {
                 Ok(_) if is_lease_live(&target) => Some(WorktreeRemovalResult::Kept {

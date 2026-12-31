@@ -30,6 +30,15 @@ pub enum WorktreeError {
     NotLinked { branch: String },
     #[error("{code}")]
     Reason { code: String },
+    #[error("{message}")]
+    PlaceRefused {
+        kind: &'static str,
+        message: &'static str,
+    },
+    #[error(
+        "the folder for worktrees isn't there: {place}. connect its disk, or change the folder in Settings, Storage"
+    )]
+    PlaceAway { place: String },
     #[error(
         "branch {branch} is already checked out at {path}. switch that worktree to another branch, or fork a new one instead"
     )]
@@ -90,6 +99,8 @@ impl WorktreeError {
             WorktreeError::BothMoved { .. } => "both_moved",
             WorktreeError::NotLinked { .. } => "not_linked",
             WorktreeError::Reason { .. } => "reason",
+            WorktreeError::PlaceRefused { kind, .. } => kind,
+            WorktreeError::PlaceAway { .. } => "place_away",
             WorktreeError::BranchInUse { .. } => "branch_in_use",
             WorktreeError::BranchNotFound { .. } => "branch_not_found",
             WorktreeError::LocalBranchDiffers { .. } => "local_branch_differs",

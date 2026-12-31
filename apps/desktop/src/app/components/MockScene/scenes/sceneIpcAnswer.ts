@@ -21,6 +21,7 @@ const EMPTY_ANSWERS: Readonly<Record<string, () => unknown>> = {
   worktree_carry_candidates: () => [],
   cleanup_scan: () => ({ offered: [], kept: [] }),
   overlap_read: () => [],
+  worktree_place: () => ({ path: null, isThere: true, defaultPath: null }),
   worktree_setup_proposal: () => null,
   worktree_deps_check: () => ({
     state: 'not-applicable',

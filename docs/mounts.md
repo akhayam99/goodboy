@@ -37,11 +37,21 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
   instead, so a deep repository stays under the 260 character limit that
   some tools still keep. The eight characters come from the repository's own
   path. The app still asks for `<repo>/.goodboy/worktrees` and Rust moves that
-  request to the short folder (`worktree/root.rs`); the Path row in the mount
-  preview shows the in-repository path until the worktree exists.
+  request to the short folder (`worktree/root.rs`). The Path row in the mount
+  preview asks Rust for the real parent (`worktree_new_parent`).
   Windows keeps names like `aux` and `con` for itself, so a session with one of
   them gets the folder and the branch `aux-` (`folder_name_of`).
-- On Windows a worktree goes by a rename, then a delete, since a folder a program
+- The person can choose another folder for new worktrees, on any system. They go
+  to `<folder>/<8 chars>/gb-<6 chars>`, with the same eight characters. The
+  settings row `worktree.places` holds the chosen folder and every folder ever
+  used, so older worktrees keep working and Storage keeps finding them. Rust
+  holds a copy (`worktree/places.rs`): it reads the row at start and again on
+  `worktree_places_reload`.
+- A chosen folder holds a `.goodboy-worktrees` file. Without it the folder counts
+  as away, since a disk that is not connected can leave an empty folder behind.
+  While it is away nothing is created there or anywhere else, its worktrees read
+  `place-away` and keep their rows, and nothing is removed or forgotten.
+- On Windows, and on any system once a folder was chosen, a worktree goes by a rename, then a delete, since a folder a program
   still uses can't be renamed. While the rename waits, the checks run again
   before each new try, so a file written meanwhile keeps the folder
   (`remove_by_rename_with`). Git then forgets that worktree only, never every
@@ -532,7 +542,8 @@ never blocks a mount or a retained transfer from taking its path: the owner
 replaces it.
 
 Removing an orphan only touches a direct child of `<repo>/.goodboy/worktrees/`
-(on Windows, of the repository's short folder).
+(on Windows, of the repository's short folder) or of the repository's folder in
+a place that was chosen.
 A symlink, a nested path, a folder in any other worktree root and a clone of
 another repository are refused. On Windows the short folder outlives the
 repository, and a second repository at the same place gets the same one. Git's

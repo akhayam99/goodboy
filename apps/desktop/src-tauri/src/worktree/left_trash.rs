@@ -1,5 +1,5 @@
 use super::remove::TRASH_PREFIX;
-use super::root::short_root_under;
+use super::root::is_repo_key;
 use rusqlite::Connection;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -44,12 +44,18 @@ fn recorded_checkouts(conn: &Connection) -> rusqlite::Result<Vec<PathBuf>> {
     .collect()
 }
 
-fn delete_left_trash_in(data_dir: &Path, temp_dir: &Path, recorded: &[PathBuf]) -> usize {
+fn delete_left_trash_in(
+    data_dir: &Path,
+    roots: &[PathBuf],
+    temp_dir: &Path,
+    recorded: &[PathBuf],
+) -> usize {
     let mut deleted = delete_trash_in(temp_dir, &super::scratch::is_scratch_name);
-    let own_parents = std::fs::read_dir(short_root_under(data_dir))
-        .into_iter()
-        .flatten()
-        .flatten();
+    let own_parents = roots
+        .iter()
+        .filter_map(|root| std::fs::read_dir(root).ok())
+        .flat_map(|entries| entries.flatten())
+        .filter(|entry| is_repo_key(&entry.file_name().to_string_lossy()));
     for parent in own_parents {
         deleted += delete_trash_in(&parent.path(), &|_| true);
     }
@@ -81,7 +87,12 @@ pub(crate) fn delete_left_trash(conn: &std::sync::Mutex<Connection>) {
     let Ok(data_dir) = crate::app_paths::data_dir() else {
         return;
     };
-    let deleted = delete_left_trash_in(&data_dir, &std::env::temp_dir(), &recorded);
+    let deleted = delete_left_trash_in(
+        &data_dir,
+        &super::root::shared_roots(),
+        &std::env::temp_dir(),
+        &recorded,
+    );
     if deleted > 0 {
         log::info!("[worktree] deleted {deleted} folders left in the trash");
     }

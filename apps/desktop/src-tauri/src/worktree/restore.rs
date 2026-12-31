@@ -3,6 +3,7 @@ use super::create::branch_checkout_path_with;
 use super::error::WorktreeError;
 use super::git::{git, RunGit};
 use super::inspect::canonical_path;
+use super::places::{is_away, is_by_rename};
 use super::remove::forget_missing_with;
 use super::root::WorktreeHome;
 use super::types::{WorktreeRestoreRefusal, WorktreeRestoreResult};
@@ -27,6 +28,9 @@ fn restore_destination_in(
     home: &WorktreeHome,
     target: &Path,
 ) -> Result<PathBuf, WorktreeRestoreRefusal> {
+    if is_away(target) {
+        return Err(WorktreeRestoreRefusal::PlaceAway);
+    }
     let wanted = home.parent_wanted_by(target);
     std::fs::create_dir_all(&wanted).map_err(|_| WorktreeRestoreRefusal::OutsideWorktreeFolder)?;
     let parent = canonical_path(&wanted)
@@ -77,7 +81,7 @@ pub(crate) fn restore_worktree_folder_with(
     if let Some(reason) = restore_branch_refusal(repo_path, branch, run_git) {
         return Ok(refused(target, reason));
     }
-    let forgotten = match cfg!(windows) {
+    let forgotten = match is_by_rename() {
         true => forget_missing_with(repo_path, &destination, run_git),
         false => run_git(repo_path, &["worktree", "prune"]).map(|_| ()),
     };

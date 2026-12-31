@@ -228,6 +228,9 @@ workspaces` with the machine total.
 - The header holds the filters and `Remove N safe folders · size`
   (`WorktreeRemoveButton`), the idle-days sentence as its help. The folder `...`
   shows on hover and focus. `Prune` is a secondary that confirms.
+- `Folder for new worktrees` (`WorktreePlaceRow`) shows the folder in use, `Change`
+  and, once changed, the reset every setting row has. A refused folder says why
+  under the row and changes nothing. A folder that isn't there says so.
 - `Suggest cleanup after` is the band's last row (`StorageSuggestAfterRow`); a
   failed save keeps the old number.
 - The only bulk action removes clean folders idle past that. A folder with changes,

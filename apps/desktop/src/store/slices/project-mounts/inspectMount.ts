@@ -19,6 +19,7 @@ const diskStateFor = ({
     case 'foreign-directory':
       return 'missing';
     case 'repository-unavailable':
+    case 'place-away':
       return 'unchecked';
     default: {
       const exhaustive: never = inspection;

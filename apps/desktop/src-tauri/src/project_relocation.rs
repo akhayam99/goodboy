@@ -109,28 +109,26 @@ fn prefixed_paths(
 fn folders_that_stay(
     connection: &Connection,
     project_id: &str,
-    short_root: Option<&str>,
+    shared_roots: &[String],
 ) -> Result<usize, ProjectRelocationError> {
-    let Some(short_root) = short_root else {
-        return Ok(0);
-    };
     let mut statement = connection.prepare(
         "SELECT worktree_path FROM session_worktrees WHERE project_id = ? AND worktree_path IS NOT NULL",
     )?;
     let rows = statement.query_map([project_id], |row| row.get::<_, String>(0))?;
     Ok(rows
         .filter_map(Result::ok)
-        .filter(|path| has_prefix(path, short_root))
+        .filter(|path| shared_roots.iter().any(|root| has_prefix(path, root)))
         .count())
 }
 
 fn count_folders_that_stay(db: &Db, project_id: &str) -> usize {
-    let short_root = crate::worktree::short_root().map(|root| root.to_string_lossy().into_owned());
+    let shared_roots: Vec<String> = crate::worktree::shared_roots()
+        .iter()
+        .map(|root| root.to_string_lossy().into_owned())
+        .collect();
     db.0.lock()
         .ok()
-        .and_then(|connection| {
-            folders_that_stay(&connection, project_id, short_root.as_deref()).ok()
-        })
+        .and_then(|connection| folders_that_stay(&connection, project_id, &shared_roots).ok())
         .unwrap_or_default()
 }
 
@@ -806,11 +804,11 @@ mod tests {
             ),
             folder
         );
-        let count = |root: Option<&str>| {
-            folders_that_stay(&connection, "ledger", root).expect("folders count")
+        let count = |roots: &[String]| {
+            folders_that_stay(&connection, "ledger", roots).expect("folders count")
         };
-        assert_eq!(count(Some(short)), 1);
-        assert_eq!(count(None), 0);
+        assert_eq!(count(&[short.to_string()]), 1);
+        assert_eq!(count(&[]), 0);
     }
 
     #[test]

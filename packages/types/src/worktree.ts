@@ -89,7 +89,8 @@ export type WorktreeInspection =
       readonly lockReason: string | null;
     }
   | { readonly kind: 'foreign-directory'; readonly path: string }
-  | { readonly kind: 'repository-unavailable'; readonly path: string };
+  | { readonly kind: 'repository-unavailable'; readonly path: string }
+  | { readonly kind: 'place-away'; readonly path: string };
 
 export type WorktreeRemovalReason =
   | 'repository-unavailable'
@@ -108,7 +109,8 @@ export type WorktreeRemovalReason =
   | 'not-registered'
   | 'outside-worktree-folder'
   | 'unpushed-commits'
-  | 'commits-on-no-branch';
+  | 'commits-on-no-branch'
+  | 'place-away';
 
 export type WorktreeRemovalResult =
   | { readonly kind: 'removed'; readonly path: string }

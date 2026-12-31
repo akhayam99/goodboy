@@ -41,6 +41,9 @@ pub enum WorktreeInspection {
     RepositoryUnavailable {
         path: String,
     },
+    PlaceAway {
+        path: String,
+    },
 }
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
@@ -63,6 +66,7 @@ pub enum WorktreeRemovalReason {
     OutsideWorktreeFolder,
     UnpushedCommits,
     CommitsOnNoBranch,
+    PlaceAway,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
@@ -84,6 +88,7 @@ pub enum WorktreeRestoreRefusal {
     BranchMissing,
     BranchInUse,
     TrashMissing,
+    PlaceAway,
 }
 
 #[derive(Debug, Serialize, PartialEq, Eq)]

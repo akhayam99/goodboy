@@ -820,6 +820,29 @@ describe('project mount lifecycle', () => {
     expect(attached.worktreePath).toBe(legacy);
   });
 
+  it('says the disk is away instead of making the worktree again somewhere else', async () => {
+    const { slice } = makeSlice();
+    const away = '/Volumes/Fast/worktrees/1a2b3c4d/gb-first1';
+    seedMount({ id: 'mount-1', branch: 'ak/first', worktreePath: away, revision: 2 });
+    h.branchNames = ['ak/base', 'ak/first'];
+    h.inspectWorktree.mockResolvedValue({ kind: 'place-away' });
+
+    const failure = await slice
+      .attachMount({ sessionId: SESSION_ID, mountId: MOUNT_ONE })
+      .catch((error: unknown) => error);
+
+    expect(failure).toMatchObject({
+      code: 'place-away',
+      mountId: 'mount-1',
+      message: `The disk that holds this worktree isn't connected: ${away}`,
+    });
+    expect(h.createWorktree).not.toHaveBeenCalled();
+
+    h.inspectWorktree.mockResolvedValue({ kind: 'registered' });
+    const attached = await slice.attachMount({ sessionId: SESSION_ID, mountId: MOUNT_ONE });
+    expect(attached.worktreePath).toBe(away);
+  });
+
   it('names the holding worktree when attaching hits a branch checked out elsewhere', async () => {
     const { slice } = makeSlice();
     seedMount({ id: 'mount-1', branch: 'ak/first', worktreePath: null, revision: 2 });

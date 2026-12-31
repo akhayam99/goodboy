@@ -51,7 +51,7 @@ pub(crate) struct ToolRoots {
     pub claude: Option<PathBuf>,
     pub codex: Option<PathBuf>,
     pub cursor: Option<PathBuf>,
-    pub goodboy: Option<PathBuf>,
+    pub goodboy: Vec<PathBuf>,
     pub home: Option<PathBuf>,
 }
 
@@ -110,23 +110,25 @@ pub(crate) fn encode_claude_project(path: &Path) -> String {
         .collect()
 }
 
-fn is_goodboy_claude_project(name: &str, goodboy_prefix: Option<&str>) -> bool {
+fn is_goodboy_claude_project(name: &str, goodboy_prefixes: &[String]) -> bool {
     if GOODBOY_MARKERS.iter().any(|marker| name.contains(marker)) {
         return true;
     }
-    match goodboy_prefix {
-        Some(prefix) => name == prefix || name.starts_with(&format!("{prefix}-")),
-        None => false,
-    }
+    goodboy_prefixes
+        .iter()
+        .any(|prefix| name == prefix || name.starts_with(&format!("{prefix}-")))
 }
 
 fn scan_claude(
     root: &Path,
-    goodboy: Option<&Path>,
+    goodboy: &[PathBuf],
     is_cancelled: &dyn Fn() -> bool,
 ) -> Option<(u64, u64, u64)> {
     let total = walk_bytes(root, is_cancelled)?.bytes;
-    let prefix = goodboy.map(encode_claude_project);
+    let prefixes: Vec<String> = goodboy
+        .iter()
+        .map(|place| encode_claude_project(place))
+        .collect();
     let mut sessions = 0_u64;
     let mut goodboy_bytes = 0_u64;
     for project in child_dirs(&root.join("projects")) {
@@ -140,7 +142,7 @@ fn scan_claude(
             .flatten()
             .filter(|entry| file_name(&entry.path()).ends_with(".jsonl"))
             .count() as u64;
-        if is_goodboy_claude_project(file_name(&project), prefix.as_deref()) {
+        if is_goodboy_claude_project(file_name(&project), &prefixes) {
             goodboy_bytes += walk_bytes(&project, is_cancelled)?.bytes;
         }
     }
@@ -237,7 +239,7 @@ pub(crate) fn scan_other_tools(
             continue;
         };
         let measured = match id {
-            OtherToolId::ClaudeCode => scan_claude(root, roots.goodboy.as_deref(), is_cancelled),
+            OtherToolId::ClaudeCode => scan_claude(root, &roots.goodboy, is_cancelled),
             OtherToolId::Codex => scan_codex(root, &codex_ids, is_cancelled),
             OtherToolId::Cursor => scan_cursor(root, &cursor_ids, is_cancelled),
         };
@@ -272,7 +274,10 @@ fn live_roots() -> ToolRoots {
         cursor: crate::cursor_config::source_config_dir(),
         goodboy: crate::db::resolve_db_path()
             .ok()
-            .and_then(|path| path.parent().map(Path::to_path_buf)),
+            .and_then(|path| path.parent().map(Path::to_path_buf))
+            .into_iter()
+            .chain(crate::worktree::known_places().every())
+            .collect(),
         home: dirs::home_dir(),
     }
 }

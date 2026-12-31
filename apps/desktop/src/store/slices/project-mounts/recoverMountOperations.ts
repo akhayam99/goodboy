@@ -222,6 +222,14 @@ const recoverRemoval = async ({
     return 'succeeded';
   }
   const inspection = await inspectWorktree({ repoPath: repoRoot, worktreePath }).catch(() => null);
+  if (inspection?.kind === 'place-away') {
+    await markMountOperationUncertain({
+      operation: settled,
+      errorCode: 'place-away',
+      shouldRearmRecovery: false,
+    });
+    return 'uncertain';
+  }
   if (inspection === null || inspection.kind === 'repository-unavailable') {
     await markMountOperationUncertain({
       operation: settled,
@@ -320,6 +328,14 @@ const recoverOperation = async ({
     return true;
   }
   const inspection = await inspectWorktree({ repoPath: repoRoot, worktreePath }).catch(() => null);
+  if (inspection?.kind === 'place-away') {
+    await markMountOperationUncertain({
+      operation,
+      errorCode: 'place-away',
+      shouldRearmRecovery: false,
+    });
+    return false;
+  }
   if (inspection === null || inspection.kind === 'repository-unavailable') {
     await markMountOperationUncertain({
       operation,

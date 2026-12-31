@@ -245,6 +245,13 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     formerNames: ['Download in background', 'Automatic updates'],
   }),
   row({
+    key: 'worktree-place',
+    label: 'Folder for new worktrees',
+    help: 'Worktrees you already have stay where they are.',
+    page: STORAGE,
+    band: 'Worktrees',
+  }),
+  row({
     key: 'suggest-cleanup',
     label: 'Suggest cleanup after',
     help: 'Folders idle this long show up as safe to remove.',

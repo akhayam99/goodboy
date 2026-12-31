@@ -236,6 +236,7 @@ pub fn run() {
     };
     if let Some(database) = &database {
         repo_trust::hydrate(&util::lock_or_recover(&database.0));
+        worktree::hydrate_places(&util::lock_or_recover(&database.0));
     }
     let bridge_state = bridge::BridgeState::new();
     let turn_registry = turn::TurnRegistry::new();
@@ -429,7 +430,7 @@ pub fn run() {
                 );
             }
             std::thread::spawn(history::clean_stale_copies);
-            if cfg!(windows) {
+            if worktree::is_by_rename() {
                 let trash_handle = app.handle().clone();
                 std::thread::spawn(move || {
                     worktree::delete_left_trash(&trash_handle.state::<db::Db>().0);
@@ -637,6 +638,10 @@ pub fn run() {
             goodboy_ignore::goodboy_ignore_status,
             goodboy_ignore::goodboy_ignore_apply,
             worktree::worktree_orphans,
+            worktree::worktree_place,
+            worktree::worktree_place_prepare,
+            worktree::worktree_places_reload,
+            worktree::worktree_new_parent,
             worktree::worktree_carry_candidates,
             worktree::worktree_carry_into,
             worktree::worktree_folder_remove,
