@@ -114,10 +114,10 @@ impl<R: Runtime> Page for LivePage<R> {
         std::thread::sleep(step);
     }
 
-    fn offer_files(&self, paths: Vec<PathBuf>) -> bool {
+    fn offer_files(&self, paths: Vec<PathBuf>, site: &str) -> bool {
         self.webview
             .as_ref()
-            .is_some_and(|webview| web_chooser::offer(webview, paths))
+            .is_some_and(|webview| web_chooser::offer(webview, web_chooser::Lent { paths, site }))
     }
 
     fn hold_back_chooser(&self) {
@@ -133,10 +133,11 @@ impl<R: Runtime> Page for LivePage<R> {
             .unwrap_or_default()
     }
 
-    fn end_offer(&self) {
-        if let Some(webview) = &self.webview {
-            web_chooser::end_offer(webview);
-        }
+    fn end_offer(&self) -> Chosen {
+        self.webview
+            .as_ref()
+            .map(web_chooser::end_offer)
+            .unwrap_or_default()
     }
 
     fn traffic(&self) -> Traffic {

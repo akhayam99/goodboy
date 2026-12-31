@@ -715,13 +715,17 @@ describe('what stands around a control', () => {
     expect((await factsOf({ name: 'Cancel' })).control?.surround).toEqual({
       hasField: true,
       isInDialog: true,
+      isPartlyRead: false,
       says: '',
+      langs: [],
       buttons: ['Cancel', 'Reply'],
     });
     expect((await factsOf({ name: 'Close' })).control?.surround).toEqual({
       hasField: false,
       isInDialog: false,
+      isPartlyRead: false,
       says: '',
+      langs: [],
       buttons: [],
     });
   });
@@ -734,6 +738,65 @@ describe('what stands around a control', () => {
       isInDialog: true,
       says: 'Are you sure? This will delete the request.',
     });
+  });
+
+  it('reads the name of a dialog and the words inside its own elements', async () => {
+    document.body.innerHTML =
+      '<div role="dialog" aria-label="Delete Harborline"><div id="host"></div><button>Yes</button></div>';
+    const host = document.querySelector('#host');
+    if (host === null) {
+      throw new Error('no host');
+    }
+    host.attachShadow({ mode: 'open' }).innerHTML = '<p>All 40 orders go too.</p>';
+
+    expect((await factsOf({ name: 'Yes' })).control?.surround).toMatchObject({
+      isPartlyRead: false,
+      says: 'Delete Harborline All 40 orders go too.',
+    });
+  });
+
+  it('says when a dialog is too long to read whole, or speaks another language', async () => {
+    document.body.innerHTML = `<div role="dialog"><p>${'word '.repeat(1_200)}</p><button>Yes</button></div>`;
+    expect((await factsOf({ name: 'Yes' })).control?.surround).toMatchObject({
+      isPartlyRead: true,
+    });
+
+    document.body.innerHTML =
+      '<div lang="EN" role="dialog"><p lang="ja">Northwind</p><button lang="nl">Yes</button></div>';
+    expect((await factsOf({ name: 'Yes' })).control).toMatchObject({
+      langs: ['nl', 'en'],
+      surround: { langs: ['en', 'ja', 'nl'] },
+    });
+  });
+
+  it('presses nothing once the words of the dialog changed', async () => {
+    document.body.innerHTML =
+      '<div role="dialog"><p>Leave in <b>9</b> seconds?</p><button type="button">Yes</button></div>';
+    const { bound = '', control } = await factsOf({ name: 'Yes' });
+    const outline = () => run({ op: 'click', ref: String(control?.ref), expect: bound });
+    const [count, words] = [document.querySelector('b'), document.querySelector('p')];
+    if (count === null || words === null) {
+      throw new Error('no dialog');
+    }
+    count.textContent = '8';
+    expect(await outline()).not.toEqual({ error: 'changed' });
+
+    words.lang = 'ja';
+    expect(await outline()).toEqual({ error: 'changed' });
+    words.removeAttribute('lang');
+    expect(await outline()).not.toEqual({ error: 'changed' });
+    words.textContent = 'Delete Harborline?';
+    expect(await outline()).toEqual({ error: 'changed' });
+
+    words.textContent = 'Leave this page?';
+    const pressed: Array<string> = [];
+    const yes = document.querySelector('button');
+    yes?.addEventListener('click', () => pressed.push('yes'));
+    yes?.addEventListener('pointerdown', () => {
+      words.textContent = 'Delete Harborline?';
+    });
+    expect(await act({ op: 'click', name: 'Yes' })).toEqual({ error: 'changed' });
+    expect(pressed).toEqual([]);
   });
 
   it('knows a form in a dialog from one on the page', async () => {

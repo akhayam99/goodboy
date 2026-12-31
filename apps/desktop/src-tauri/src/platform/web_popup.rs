@@ -12,7 +12,7 @@ use objc2::{class, define_class, msg_send, AnyThread, DefinedClass};
 use tauri::webview::PlatformWebview;
 use tauri::{Runtime, WebviewBuilder};
 
-use super::web_chooser::{answer_at, PanelAnswer};
+use super::web_chooser::{answer_at, PanelAnswer, PanelAsk};
 use super::web_site_data::text_of;
 
 static DELEGATE_KEY: u8 = 0;
@@ -102,7 +102,13 @@ define_class!(
             on_files: &OnFiles,
         ) {
             let takes_several: Bool = unsafe { msg_send![parameters, allowsMultipleSelection] };
-            match answer_at(view as usize, takes_several.as_bool(), Instant::now()) {
+            let ask = PanelAsk {
+                view: view as usize,
+                site: site_of(frame),
+                takes_several: takes_several.as_bool(),
+                now: Instant::now(),
+            };
+            match answer_at(ask) {
                 PanelAnswer::Files(paths) => {
                     let urls = file_urls_of(&paths);
                     on_files.call((Retained::as_ptr(&urls).cast_mut(),));
@@ -138,6 +144,51 @@ impl PopupDelegate {
         let made = made.set_ivars(Ivars { inner, watch });
         unsafe { msg_send![super(made), init] }
     }
+}
+
+struct Origin {
+    protocol: String,
+    host: String,
+    port: isize,
+}
+
+fn site_named(
+    Origin {
+        protocol,
+        host,
+        port,
+    }: &Origin,
+) -> String {
+    let host = match host.contains(':') && !host.starts_with('[') {
+        true => format!("[{host}]"),
+        false => host.clone(),
+    };
+    let port = match port {
+        0 => String::new(),
+        port => format!(":{port}"),
+    };
+    tauri::Url::parse(&format!("{protocol}://{host}{port}"))
+        .ok()
+        .map(|url| url.origin())
+        .filter(|origin| origin.is_tuple())
+        .map(|origin| origin.ascii_serialization())
+        .unwrap_or_default()
+}
+
+fn site_of(frame: *mut AnyObject) -> String {
+    if frame.is_null() {
+        return String::new();
+    }
+    let origin: *mut AnyObject = unsafe { msg_send![frame, securityOrigin] };
+    if origin.is_null() {
+        return String::new();
+    }
+    let (protocol, host) = unsafe { (msg_send![origin, protocol], msg_send![origin, host]) };
+    site_named(&Origin {
+        protocol: text_of(protocol).unwrap_or_default(),
+        host: text_of(host).unwrap_or_default(),
+        port: unsafe { msg_send![origin, port] },
+    })
 }
 
 fn file_urls_of(paths: &[PathBuf]) -> Retained<AnyObject> {
@@ -237,6 +288,26 @@ mod tests {
         assert!(!responds(&alone, sel!(count)));
         let count: usize = unsafe { msg_send![&*wrapped, count] };
         assert_eq!(count, 1);
+    }
+
+    #[test]
+    fn names_the_site_of_a_frame_like_the_lent_one() {
+        for (protocol, host, port, site) in [
+            ("https", "acme.test", 0, "https://acme.test"),
+            ("https", "acme.test", 443, "https://acme.test"),
+            ("http", "localhost", 1420, "http://localhost:1420"),
+            ("http", "::1", 80, "http://[::1]"),
+            ("", "", 0, ""),
+            ("file", "", 0, ""),
+        ] {
+            let origin = Origin {
+                protocol: protocol.into(),
+                host: host.into(),
+                port,
+            };
+            assert_eq!(site_named(&origin), site);
+        }
+        assert_eq!(site_of(std::ptr::null_mut()), "");
     }
 
     #[test]

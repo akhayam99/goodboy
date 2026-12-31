@@ -241,11 +241,13 @@ fn a_button_that_opens_a_chooser_gets_the_approved_files_and_no_bytes_go_through
     *bench.rig.page.chosen.borrow_mut() = Chosen::Given;
     *bench.rig.page.landed.borrow_mut() = Some(json!({ "isTouched": true, "shown": 1 }));
     let ask_id = bench.asked(&[bench.write("report.pdf", "report")]);
-    assert_eq!(*bench.rig.page.offered.borrow(), 0);
+    assert!(bench.rig.page.offered.borrow().is_empty());
 
     bench.say(&ask_id, true);
 
-    assert_eq!(*bench.rig.page.offered.borrow(), 1);
+    assert_eq!(bench.rig.page.offered.borrow().len(), 1);
+    assert_eq!(*bench.rig.page.offered_to.borrow(), "https://acme.test");
+    assert!(bench.rig.page.offered.borrow()[0].exists());
     assert!(!bench.rig.page.ops().contains(&"stage".to_string()));
     assert_eq!(bench.waited(&ask_id)["state"], "attached");
 }
@@ -260,7 +262,7 @@ fn a_button_of_the_closed_list_is_never_pressed_to_reach_a_file_field() {
         let error = bench.attach(&[path]).expect_err(name);
 
         assert_eq!(error.code.as_deref(), Some("act_refused"), "{name}");
-        assert_eq!(*bench.rig.page.offered.borrow(), 0, "{name}");
+        assert!(bench.rig.page.offered.borrow().is_empty(), "{name}");
         assert_eq!(bench.sent(), 0, "{name}");
     }
 }
@@ -416,4 +418,43 @@ fn a_covered_field_or_one_that_hides_behind_its_label_still_takes_a_file() {
     let path = bench.write("report.pdf", "report");
 
     assert!(is_asked(&bench.attach(&[path]).expect("asks")));
+}
+
+#[test]
+fn copies_that_no_chooser_took_are_removed_at_once() {
+    for (chosen, said) in [
+        (Chosen::NotOpened, "opened no file field"),
+        (Chosen::OneOnly, "one file"),
+        (
+            Chosen::OtherSite("https://northwind.test".into()),
+            "another site, https://northwind.test",
+        ),
+    ] {
+        let bench = Bench::new(chooser_button("Add files"));
+        *bench.rig.page.way.borrow_mut() = "chooser";
+        *bench.rig.page.chosen.borrow_mut() = chosen;
+        let ask_id = bench.asked(&[bench.write("report.pdf", "report")]);
+
+        bench.say(&ask_id, true);
+
+        let offered = bench.rig.page.offered.borrow();
+        assert_eq!(offered.len(), 1);
+        assert!(!offered[0].exists(), "{said}");
+        assert_eq!(bench.sent(), 1, "{said}");
+    }
+}
+
+#[test]
+fn a_button_inside_a_sign_in_frame_is_never_pressed_for_a_file() {
+    let bench = Bench::new(with(
+        chooser_button("Add files"),
+        &[("frames", json!(["https://acme.test/login"]))],
+    ));
+    *bench.rig.page.way.borrow_mut() = "chooser";
+    let path = bench.write("report.pdf", "report");
+
+    let error = bench.attach(&[path]).expect_err("a sign in");
+
+    assert!(error.message.contains("sign in page"), "{}", error.message);
+    assert_eq!(bench.sent(), 0);
 }

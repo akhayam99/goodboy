@@ -218,7 +218,7 @@ pub(crate) fn reason_of(refusal: &Refusal) -> Option<StepReason> {
         Refusal::File(file) if file.why == FileWhy::TooManyForField => {
             Some(StepReason::OneFileOnly)
         }
-        Refusal::File(_) => Some(StepReason::FileRefused),
+        Refusal::File(_) | Refusal::OtherSite(_) => Some(StepReason::FileRefused),
         Refusal::NotLent
         | Refusal::ActOff
         | Refusal::Asleep

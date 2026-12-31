@@ -301,22 +301,28 @@ The page script picks the way (`fits` in `attach.js`), and Rust holds it (`Way` 
    pressed. The act presses that button, and `platform/web_chooser.rs` answers the open panel of
    the page with the approved files, so none is drawn. WebKit reads a chosen file from disk,
    so `act/handed.rs` writes the checked bytes to a private folder in the system's temporary
-   folder. The next such upload removes the folders older than a day. A button that submits, or one of the closed list, is never
-   pressed for this.
+   folder. The folder goes at once when the page took nothing, else a day later, at a start of the
+   app or at the next such upload. A button that submits, one of the closed list, or one that
+   changed since it was judged is never pressed for this. The files go only to a chooser of the
+   lent site: for a frame of another site the answer names that site and nothing is handed over.
 3. `zone`: a `drop`, or a `paste` in an editor, only when the page accepts one. A scripted drop
    has a flaw in WebKit: `webkitGetAsEntry()` gives an entry with a name and no bytes, so a page
-   that reads it gets `NotFoundError`. When a drop in an editor leaves no trace, the act pastes
-   once. The same files never go in twice after the page has shown a sign of them.
+   that reads it gets `NotFoundError`. A drop that leaves no trace is not repeated, because an
+   upload from a worker or a foreign frame is not heard. The answer says to look first, and a
+   second `attach` of the same files to the same editor is a paste.
 
 A click on a file input stays refused. A press of the agent that opens a chooser shows no panel:
-the page gets no file, and the answer says to run `attach` with the same ref.
+the page gets no file, and the answer says to run `attach` with the same ref. A click or a key of
+the person in that tab wins for a second (`platform/person_press.rs`): their panel opens as always
+and gets none of the agent's files.
 
 `attach` ends when the page does. `act/landing.rs` looks at the page and at its running
 requests four times a second, up to 50 seconds, and answers one of three states: `attached`;
 `uploading`, when a request still runs; or `stuck`, with `why`: the request that failed with its
 status, the one that never answered, the mark the page left in the text, or the page's own
-message. `landed.js` reads an upload mark next to the name of the file, a new picture, address or
-name, and a new alert. Take back and Stop are read before every look, so they win in the middle
+message. A failure wins over names that show, after three calm seconds in which the page can try
+again by itself. `landed.js` reads an upload mark next to the name of the file, a new picture, address or
+name, a new alert, and words of failure beside the name of a file. Take back and Stop are read before every look, so they win in the middle
 of an upload. Only `attached` counts as a done step.
 
 A look (`page` or `controls`) first waits for the page (`act/settle.rs`): a quarter of a second
@@ -325,8 +331,9 @@ outlives one wait, like a stream, is not waited for again.
 
 `controls` also lists a box the page made clickable with no role (its own pointer cursor, a name,
 no control inside), and what is inside a frame of the same site. A frame of another site stays
-closed to it. Every rule reads through the frame: the dialog around it, what covers it, a
-password field in it. A page with more than 200 controls gives the first 40 and the 160 from the
+closed to it, also when both pages set `document.domain`. Every rule reads through the frame: the
+words, fields and buttons of the dialog around it, the language, what covers it, a sign in address
+or a password field in it. A page with more than 200 controls gives the first 40 and the 160 from the
 part in sight on, and `next` says to scroll to the last ref and look again. `type` sets a date or
 a time field from `2027-01-31`, `09:30` and the like, and says the format when the page refuses.
 
@@ -335,7 +342,7 @@ kind (`page`, or `controls` with the same ref) find the same text and a minute h
 the last change, the answer carries `next`: nothing new for so many minutes, take the next step
 or end the turn as blocked, which is how the Lead gets the fact. The step keeps the reason
 `nothingNew`, and its row reads **Nothing new on the page for 4 minutes**. An act that ends the
-same way three times in a row is told not to try again. The lend keeps a hash of what was seen
+same way three times in a row, with nothing new on the page in between, is told not to try again. The lend keeps a hash of what was seen
 and tried, never the text. A page with a running clock is always new, so it is not caught.
 
 `browser/act/files.rs` decides which files go. The folders come from the turn's session
@@ -426,11 +433,17 @@ send a message or a mail. The list is read on the seen and the accessible name o
 text included, and on both names of the button a label presses. It is read on a link of at most three
 words, on a longer one that starts like Sign in with, and on one of up to five words that runs a
 script. It is also read on the parts of an address, on the whole text of a picked option, and on the
-box around a bare Yes or Confirm that speaks of a removal. Comment, Post and Reply stay ordinary
+box around a button that speaks of a removal. A bare Yes, OK, Continue or Accept, on a button, a
+link or a plain box, asks unless a dialog around it says in words we know what it agrees to and that
+is not on the list. In a dialog that can be read only in part (a frame of another site, more than
+4,000 characters, another language) all but Cancel and Close ask. The dialog is read again right
+before the press, and new words in it stop the act. Comment, Post and Reply stay ordinary
 work, Send reply asks. Enter asks in a longer box with no form and in a field whose name speaks of a
 message, since it can send one. An unknown or a missing name asks nothing. An act on its way stops
 when the yes gets narrower under it.
-On a page whose language is not one of the six, every button asks. Emptying a field asks nothing, but
+What is in none of the six languages asks, whatever the element is, except a plain link and a click in a
+text field. The language is the strictest one of the page, the frame and the element, and letters
+outside the Latin alphabet count as unread. Emptying a field asks nothing, but
 replacing a picture or a masked secret still does. The never list, the sign in page and the
 checks before each act hold as they are. Goodboy judges by the name and the form, and a page that lies about
 a button can fool it.

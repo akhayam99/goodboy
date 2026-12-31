@@ -29,6 +29,9 @@ fn is_old(path: &Path, now: SystemTime) -> bool {
 }
 
 fn sweep(root: &Path, now: SystemTime) {
+    if !fs::symlink_metadata(root).is_ok_and(|meta| meta.is_dir()) {
+        return;
+    }
     let Ok(entries) = fs::read_dir(root) else {
         return;
     };
@@ -39,8 +42,18 @@ fn sweep(root: &Path, now: SystemTime) {
     }
 }
 
-fn copy_into(root: &Path, picked: &[Picked]) -> std::io::Result<Vec<PathBuf>> {
-    let folder = root.join(uuid_v4());
+pub(super) struct Copies {
+    folder: PathBuf,
+    pub(super) paths: Vec<PathBuf>,
+}
+
+impl Copies {
+    pub(super) fn remove(&self) {
+        let _ = fs::remove_dir_all(&self.folder);
+    }
+}
+
+fn copy_into(folder: &Path, picked: &[Picked]) -> std::io::Result<Vec<PathBuf>> {
     let mut paths = Vec::with_capacity(picked.len());
     for (at, one) in picked.iter().enumerate() {
         let place = folder.join(at.to_string());
@@ -55,11 +68,34 @@ fn copy_into(root: &Path, picked: &[Picked]) -> std::io::Result<Vec<PathBuf>> {
     Ok(paths)
 }
 
-pub(super) fn copies_of(picked: &[Picked]) -> Option<Vec<PathBuf>> {
-    let root = std::env::temp_dir().join(FOLDER);
+fn root() -> PathBuf {
+    std::env::temp_dir().join(FOLDER)
+}
+
+pub(crate) fn sweep_old_copies() {
+    sweep(&root(), SystemTime::now());
+}
+
+fn copies_under(root: &Path, picked: &[Picked]) -> Option<Copies> {
+    let mut copies = Copies {
+        folder: root.join(uuid_v4()),
+        paths: Vec::new(),
+    };
+    match copy_into(&copies.folder, picked) {
+        Ok(paths) => copies.paths = paths,
+        Err(_) => {
+            copies.remove();
+            return None;
+        }
+    }
+    Some(copies)
+}
+
+pub(super) fn copies_of(picked: &[Picked]) -> Option<Copies> {
+    let root = root();
     private_folder(&root).ok()?;
     sweep(&root, SystemTime::now());
-    copy_into(&root, picked).ok()
+    copies_under(&root, picked)
 }
 
 #[cfg(test)]
@@ -80,5 +116,21 @@ mod tests {
         );
         assert!(!root.join("one").exists());
         let _ = fs::remove_dir_all(root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_that_leads_elsewhere_is_never_swept() {
+        let base = std::env::temp_dir().join(format!("goodboy-sweep-{}", uuid_v4()));
+        private_folder(&base.join("real").join("one")).expect("folder");
+        std::os::unix::fs::symlink(base.join("real"), base.join("link")).expect("a link");
+
+        sweep(
+            &base.join("link"),
+            SystemTime::now() + KEPT_FOR + Duration::from_secs(60),
+        );
+
+        assert!(base.join("real").join("one").exists());
+        let _ = fs::remove_dir_all(base);
     }
 }

@@ -108,6 +108,11 @@ const fit = async ({ id, files }: FilesParams): Promise<Answer> => {
   return run({ op: 'fits', ref, expect: bound, text: listed({ files }), to: '' });
 };
 
+const printOf = async ({ ref }: { readonly ref: string }): Promise<string> => {
+  const { bound = '{}' } = await run({ op: 'facts', ref });
+  return String(JSON.parse(bound).print);
+};
+
 const send = async ({ id, files, between }: SendParams): Promise<Answer> => {
   const ref = await refOf({ id });
   const { bound = '' } = await run({ op: 'facts', ref, expect: 'attach', to: '' });
@@ -119,8 +124,9 @@ const send = async ({ id, files, between }: SendParams): Promise<Answer> => {
       await run({ op: 'stage', to: 'k1', option: String(at), text: btoa(piece) });
     }
   }
+  const wayIn = way === 'chooser' ? ` ${await printOf({ ref: goal })}` : '';
   between?.();
-  return run({ op: 'attach', ref, expect: bound, text, option: goal, to: 'k1' });
+  return run({ op: 'attach', ref, expect: bound, text, option: `${goal}${wayIn}`, to: 'k1' });
 };
 
 const putOnTop = ({ id }: { readonly id: string }) => {
@@ -362,6 +368,17 @@ describe('the file field a place owns', () => {
     putOnTop({ id: 'add' });
     expect(await send({ id: 'add', files: [SHOT] })).toMatchObject({ ok: true, way: 'chooser' });
     expect(pressed).toEqual(['add']);
+
+    const renames = () => {
+      byId({ id: 'add' }).textContent = 'Delete all files';
+    };
+    expect(await send({ id: 'add', files: [SHOT], between: renames })).toEqual({
+      error: 'changed',
+    });
+    byId({ id: 'add' }).textContent = 'Add files';
+    byId({ id: 'add' }).addEventListener('pointerdown', renames);
+    expect(await send({ id: 'add', files: [SHOT] })).toEqual({ error: 'changed' });
+    expect(pressed).toEqual(['add']);
   });
 
   it('is never a button that sends the form, and never one of another editor', async () => {
@@ -421,6 +438,26 @@ describe('what the page shows after the files went in', () => {
     expect(await landedNow()).toMatchObject({ message: 'shot.png is too large' });
   });
 
+  it('hears a failure in the words beside the name of a file', async () => {
+    expect(await takeWith({ text: 'shot.png Upload failed. Retry' })).toMatchObject({
+      shown: 1,
+      message: 'shot.png Upload failed. Retry',
+    });
+    expect(await takeWith({ text: 'shot.png Envoi échoué' })).toMatchObject({
+      message: 'shot.png Envoi échoué',
+    });
+    expect(await takeWith({ text: 'shot.png 6 bytes' })).toMatchObject({ message: '' });
+  });
+
+  it('takes no praise for a complaint once every file shows', async () => {
+    await takeWith({ text: 'shot.png' });
+    byId({ id: 'said' }).textContent = 'Your file is ready';
+    expect(await landedNow()).toMatchObject({ shown: 1, message: '' });
+
+    byId({ id: 'said' }).textContent = 'The upload failed';
+    expect(await landedNow()).toMatchObject({ message: 'The upload failed' });
+  });
+
   it('says that a field still holds the files', async () => {
     await send({ id: 'one', files: [REPORT] });
 
@@ -452,6 +489,24 @@ describe('a file handed to a place with no field', () => {
 
     expect(await send({ id: 'note', files: [SHOT] })).toMatchObject({ ok: true });
     expect(got).toEqual(['shot.png']);
+  });
+
+  it('drops once, and pastes only when the same file is attached again', async () => {
+    const note = byId({ id: 'note' });
+    const got: Array<string> = [];
+    note.addEventListener('dragover', (event) => event.preventDefault());
+    note.addEventListener('drop', () => got.push('drop'));
+    note.addEventListener('paste', (event) => {
+      event.preventDefault();
+      got.push('paste');
+    });
+
+    expect(await send({ id: 'note', files: [SHOT] })).toMatchObject({ ok: true, way: 'drop' });
+    expect(got).toEqual(['drop']);
+    await send({ id: 'note', files: [REPORT] });
+    expect(got).toEqual(['drop', 'drop']);
+    expect(await send({ id: 'note', files: [REPORT] })).toMatchObject({ way: 'paste' });
+    expect(await send({ id: 'note', files: [REPORT] })).toMatchObject({ way: 'drop' });
   });
 
   it('says so when a zone or an editor takes no file', async () => {

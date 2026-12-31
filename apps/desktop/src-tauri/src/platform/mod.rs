@@ -33,6 +33,8 @@ pub(crate) mod passkey_enclave;
 #[cfg(target_os = "macos")]
 pub(crate) mod passkey_handler;
 #[cfg(target_os = "macos")]
+pub(crate) mod person_press;
+#[cfg(target_os = "macos")]
 pub(crate) mod process_owner;
 #[cfg(target_os = "macos")]
 pub(crate) mod public_suffix;

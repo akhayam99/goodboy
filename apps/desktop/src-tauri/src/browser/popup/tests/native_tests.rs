@@ -1,3 +1,4 @@
+mod gate_tests;
 mod jobs_tests;
 mod upload_site;
 mod upload_tests;
@@ -1244,6 +1245,10 @@ fn drive(probe: &Probe) {
         upload_tests::drive_uploads(probe);
         return;
     }
+    if std::env::var(PART_ENV).as_deref() == Ok("gate") {
+        gate_tests::drive_gate(probe);
+        return;
+    }
     if std::env::var(PART_ENV).as_deref() == Ok("jobs") {
         jobs_tests::drive_jobs(probe);
         return;
@@ -1391,4 +1396,10 @@ fn an_upload_ends_in_real_webkit() {
 #[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
 fn the_usual_jobs_end_in_real_webkit() {
     run_probe("jobs");
+}
+
+#[test]
+#[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
+fn an_act_is_judged_by_all_it_touches_in_real_webkit() {
+    run_probe("gate");
 }

@@ -7,7 +7,10 @@ const SAYS_UPLOADING =
 const ADDRESSES = /\]\([^)\s]+\)|<(?:img|video|a)\s[^>]*(?:src|href)=/gi;
 const EMPTY_ADDRESS = /^[^\]\n]*\]\(\s*\)/;
 
-const belowOf = (box, selector) => rootsOf(box).flatMap((r) => queryAll(r, selector));
+const FAILS =
+  /(fail|erro|could ?n.?t|could not|unable|too (large|big)|not (supported|allowed|accepted)|rejected|retry|try again|non riuscit|fallit|riprova|troppo grande|rifiutat|fehlgeschlagen|erneut versuchen|zu gross|echec|echoue|reessayer|erreur|trop (grand|lourd|volumineu)|fallo|reintentar|demasiado|rechazad|falhou|falha|tentar novamente|muito grande|mislukt|opnieuw)/i;
+
+const plainOf = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/ß/g, 'ss');
 
 const lookedAt = (box) => {
   const fields = belowOf(box, PRINTED_FIELDS)
@@ -32,8 +35,19 @@ const isMarkAt = (text, at, name) => {
   const after = text.slice(at + name.length, at + name.length + MARK_REACH).split('\n')[0];
   if (before.lastIndexOf('<!--') > before.lastIndexOf('-->')) return true;
   if (before.includes('[') && EMPTY_ADDRESS.test(after)) return true;
-  const plain = `${before} ${after}`.normalize('NFD').replace(/\p{M}/gu, '');
-  return SAYS_UPLOADING.test(plain);
+  return SAYS_UPLOADING.test(plainOf(`${before} ${after}`));
+};
+
+const failureNextTo = (text, names) => {
+  for (const name of names) {
+    for (const at of placesOf(text, name)) {
+      const after = text.slice(at + name.length, at + name.length + MARK_REACH);
+      const ends = names.map((other) => after.indexOf(other)).filter((end) => end !== -1);
+      const said = after.slice(0, Math.min(after.length, ...ends));
+      if (FAILS.test(plainOf(said))) return clean(`${name} ${said}`);
+    }
+  }
+  return '';
 };
 
 const glanceAt = (box, names) => {
@@ -97,7 +111,13 @@ const landed = () => {
     grown(now.addresses, before.addresses),
     grown(now.pictures, before.pictures),
   );
-  const message = complaintsNow().find((text) => !watch.said.has(text)) ?? '';
+  const complaint = complaintsNow().find((text) => !watch.said.has(text)) ?? '';
+  const isAllShown = shown >= watch.names.length;
+  const isComplaint = !isAllShown || FAILS.test(plainOf(complaint));
+  const nextTo = failureNextTo(now.text, watch.names);
+  const isNew = nextTo !== '' && nextTo !== failureNextTo(before.text, watch.names);
+  const isTouched = now.text !== before.text || now.pictures !== before.pictures;
+  if (isTouched || shown > 0) G.dropped = '';
   return {
     ok: true,
     landed: {
@@ -105,8 +125,8 @@ const landed = () => {
       busy: grown(now.spinners, before.spinners),
       shown: Math.min(shown, watch.names.length),
       isHeld: isHeldIn(box, watch.names),
-      isTouched: now.text !== before.text || now.pictures !== before.pictures,
-      message,
+      isTouched,
+      message: (isComplaint ? complaint : '') || (isNew ? nextTo : ''),
       print: `${now.text.length} ${now.names} ${now.addresses} ${now.pictures} ${now.spinners}`,
     },
   };

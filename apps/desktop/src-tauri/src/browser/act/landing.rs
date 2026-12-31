@@ -66,7 +66,11 @@ fn stuck(trouble: Trouble) -> Look {
 
 fn trouble_of(seen: &Seen<'_>) -> Option<Trouble> {
     let message = shown(&seen.sight.message, MAX_LINE_CHARS);
-    match (&seen.ledger.failed, message.is_empty()) {
+    let is_made_good = message.is_empty()
+        && seen.sight.shown >= seen.files
+        && seen.ledger.answered_since_failure >= seen.files;
+    let failed = seen.ledger.failed.as_ref().filter(|_| !is_made_good);
+    match (failed, message.is_empty()) {
         (Some(failed), _) => Some(Trouble::Failed(failed.clone())),
         (None, false) => Some(Trouble::Said(message)),
         (None, true) => None,
@@ -104,16 +108,15 @@ pub(super) fn look_at(seen: &Seen<'_>) -> Look {
     if sight.pending > 0 || sight.busy > 0 || !seen.ledger.running.is_empty() {
         return look_while_it_runs(seen);
     }
-    let trouble = trouble_of(seen);
-    if sight.shown >= seen.files || (sight.is_held && trouble.is_none()) {
-        return match seen.calm >= CALM {
-            true => Look::Over(Landing::Attached { is_shown: true }),
+    if let Some(trouble) = trouble_of(seen) {
+        return match seen.calm >= CALM_AFTER_A_FAILURE || seen.waited >= LONGEST {
+            true => stuck(trouble),
             false => Look::Again,
         };
     }
-    if let Some(trouble) = trouble {
+    if sight.shown >= seen.files || sight.is_held {
         return match seen.calm >= CALM {
-            true => stuck(trouble),
+            true => Look::Over(Landing::Attached { is_shown: true }),
             false => Look::Again,
         };
     }
@@ -222,7 +225,7 @@ mod tests {
             is_heard: true,
             running,
             over,
-            loading: vec![],
+            ..Traffic::default()
         });
         ledger
     }
@@ -273,8 +276,43 @@ mod tests {
         let said = Look::Over(Landing::Stuck(Trouble::Failed(post(Some(503)))));
 
         assert_eq!(look(marked(), &failed, 4, 3), said);
-        assert_eq!(look(shows(0), &failed, 2, 1), said);
+        assert_eq!(look(shows(0), &failed, 4, 3), said);
+        assert_eq!(look(shows(0), &failed, 2, 1), Look::Again);
         assert_eq!(look(marked(), &failed, 2, 1), Look::Again);
+    }
+
+    #[test]
+    fn names_on_the_page_never_hide_a_failed_upload() {
+        let failed = ledger(vec![], vec![post(Some(503))]);
+        let said = Look::Over(Landing::Stuck(Trouble::Failed(post(Some(503)))));
+        assert_eq!(look(shows(2), &failed, 2, 1), Look::Again);
+        assert_eq!(look(shows(2), &failed, 4, 3), said);
+        assert_eq!(look(shows(2), &failed, 50, 0), said);
+
+        let half = ledger(vec![], vec![post(Some(503)), post(Some(204))]);
+        assert_eq!(look(shows(2), &half, 4, 3), said);
+    }
+
+    #[test]
+    fn a_retry_of_the_page_that_went_through_is_attached() {
+        let again = |id: &str| Sent {
+            id: id.into(),
+            ..post(Some(204))
+        };
+        let retried = ledger(vec![], vec![post(Some(503)), again("r3"), again("r4")]);
+
+        assert_eq!(
+            look(shows(2), &retried, 4, 1),
+            Look::Over(Landing::Attached { is_shown: true })
+        );
+        let complaining = Sight {
+            message: "one.png Upload failed".into(),
+            ..shows(2)
+        };
+        assert_eq!(
+            look(complaining, &retried, 4, 3),
+            Look::Over(Landing::Stuck(Trouble::Failed(post(Some(503)))))
+        );
     }
 
     #[test]
@@ -312,7 +350,7 @@ mod tests {
         };
 
         assert_eq!(
-            look(sight, &ledger(vec![], vec![]), 2, 1),
+            look(sight, &ledger(vec![], vec![]), 4, 3),
             Look::Over(Landing::Stuck(Trouble::Said(
                 "That file is too large".into()
             )))

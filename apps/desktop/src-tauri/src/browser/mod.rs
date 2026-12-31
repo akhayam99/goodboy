@@ -49,6 +49,7 @@ pub(crate) mod visit_rows;
 use tauri::ipc::Invoke;
 use tauri::{AppHandle, Manager, Runtime};
 
+pub(crate) use act::handed::sweep_old_copies;
 pub(crate) use favicon::BrowserFavicons;
 pub(crate) use lifecycle::start as start_lifecycle;
 pub(crate) use media::answer_of as capture_answer_of;

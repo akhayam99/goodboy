@@ -10,7 +10,7 @@ mod entry_words;
 pub(crate) mod facts;
 pub(crate) mod files;
 pub(crate) mod gate;
-mod handed;
+pub(crate) mod handed;
 mod held;
 pub(crate) mod landing;
 pub(crate) mod live;

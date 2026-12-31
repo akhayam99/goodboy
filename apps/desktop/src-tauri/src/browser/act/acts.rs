@@ -44,14 +44,16 @@ pub(crate) trait Page {
     fn live_url(&self) -> Option<Url>;
     fn is_loading(&self) -> bool;
     fn rest(&self, step: Duration);
-    fn offer_files(&self, _paths: Vec<PathBuf>) -> bool {
+    fn offer_files(&self, _paths: Vec<PathBuf>, _site: &str) -> bool {
         false
     }
     fn hold_back_chooser(&self) {}
     fn chosen(&self) -> Chosen {
         Chosen::NotOpened
     }
-    fn end_offer(&self) {}
+    fn end_offer(&self) -> Chosen {
+        Chosen::NotOpened
+    }
     fn traffic(&self) -> Traffic {
         Traffic::default()
     }
@@ -740,14 +742,7 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
     if is_press && env.page.chosen() != Chosen::NotOpened {
         return Err(Refusal::OpensChooser);
     }
-    let landing = attach::settle(
-        env,
-        Settling {
-            pressing,
-            staged,
-            outcome: &outcome,
-        },
-    )?;
+    let landing = attach::settle(env, Settling { pressing, staged })?;
     log::info!(
         "{}{}",
         log_line(

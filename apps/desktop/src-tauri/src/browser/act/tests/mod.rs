@@ -8,6 +8,7 @@ use tauri::{LogicalPosition, LogicalSize, Rect, Url};
 use super::acts::{act, Actor, Answer, Env, Outbox, Page, Request, Script};
 use super::facts::Verb;
 use super::step::StepNote;
+use super::traffic::Traffic;
 use crate::browser::guard::AppOrigins;
 use crate::browser::lend::TabLend;
 use crate::browser::profile::ProfileId;
@@ -66,7 +67,10 @@ pub(super) struct Fake {
     pub(super) landed: RefCell<Option<Value>>,
     pub(super) way: RefCell<&'static str>,
     pub(super) chosen: RefCell<Chosen>,
-    pub(super) offered: RefCell<usize>,
+    pub(super) offered: RefCell<Vec<PathBuf>>,
+    pub(super) offered_to: RefCell<String>,
+    pub(super) traffic: RefCell<Traffic>,
+    pub(super) slow_by: Duration,
 }
 
 impl Fake {
@@ -88,7 +92,10 @@ impl Fake {
             landed: RefCell::new(None),
             way: RefCell::new("field"),
             chosen: RefCell::new(Chosen::NotOpened),
-            offered: RefCell::new(0),
+            offered: RefCell::default(),
+            offered_to: RefCell::default(),
+            traffic: RefCell::default(),
+            slow_by: Duration::ZERO,
         }
     }
 
@@ -115,13 +122,23 @@ impl Fake {
 }
 
 impl Page for Fake {
-    fn offer_files(&self, paths: Vec<PathBuf>) -> bool {
-        *self.offered.borrow_mut() += paths.len();
+    fn offer_files(&self, paths: Vec<PathBuf>, site: &str) -> bool {
+        self.offered.borrow_mut().extend(paths);
+        *self.offered_to.borrow_mut() = site.to_string();
         true
     }
 
     fn chosen(&self) -> Chosen {
-        *self.chosen.borrow()
+        self.chosen.borrow().clone()
+    }
+
+    fn end_offer(&self) -> Chosen {
+        self.chosen()
+    }
+
+    fn traffic(&self) -> Traffic {
+        std::thread::sleep(self.slow_by);
+        self.traffic.borrow().clone()
     }
 
     fn run(&self, script: &Script<'_>) -> Result<String, MessageError> {

@@ -12,8 +12,8 @@ use super::files::{
     pick_again, pick_all, question_text_of, shown_name_of, FileRefusal, FileWhy, PickParams,
     Picked, Plan, Way,
 };
-use super::gate::Refusal;
-use super::handed::copies_of;
+use super::gate::{is_in_a_sign_in, Refusal};
+use super::handed::{copies_of, Copies};
 use super::landing::{watch, Landing, Watched, Watching};
 use super::never::{never, NeverParams};
 use super::text::{shown, MAX_LINE_CHARS};
@@ -69,13 +69,16 @@ fn listed_of(picked: &[Picked]) -> String {
     json!(files).to_string()
 }
 
-fn may_press(env: &Env<'_>, lend: &TabLend, chooser: &str) -> bool {
-    let Ok(read) = read_again(env, lend, chooser) else {
-        return false;
-    };
-    let Some(control) = &read.control else {
-        return false;
-    };
+fn print_in(bound: &str) -> String {
+    serde_json::from_str::<serde_json::Value>(bound)
+        .ok()
+        .and_then(|bound| Some(bound["print"].as_str()?.to_string()))
+        .unwrap_or_default()
+}
+
+fn judged_chooser(env: &Env<'_>, lend: &TabLend, chooser: &str) -> Option<String> {
+    let read = read_again(env, lend, chooser).ok()?;
+    let control = read.control.as_ref()?;
     let blocked = never(NeverParams {
         control,
         verb: Verb::Click,
@@ -87,7 +90,8 @@ fn may_press(env: &Env<'_>, lend: &TabLend, chooser: &str) -> bool {
         verb: Verb::Click,
         lang: &read.page.lang,
     });
-    blocked.is_none() && !control.is_submit && !asks
+    let may_press = blocked.is_none() && !control.is_submit && !asks && !is_in_a_sign_in(control);
+    may_press.then(|| print_in(&read.bound))
 }
 
 struct Routing<'a> {
@@ -96,18 +100,32 @@ struct Routing<'a> {
     is_editor: bool,
 }
 
-fn way_of(env: &Env<'_>, routing: &Routing<'_>) -> Result<Way, Refusal> {
+struct Route {
+    way: Way,
+    goal: String,
+}
+
+fn route_of(env: &Env<'_>, routing: &Routing<'_>) -> Result<Route, Refusal> {
     let Routing {
         lend,
         fits,
         is_editor,
     } = routing;
-    match fits.way.as_str() {
-        "chooser" if may_press(env, lend, &fits.goal) => Ok(Way::Chooser),
-        "chooser" if !is_editor => Err(Refusal::NoFileField(Vec::new())),
-        "chooser" | "zone" => Ok(Way::Zone),
-        _ => Ok(Way::Field),
+    let goal = fits.goal.clone();
+    if fits.way == "chooser" {
+        if let Some(print) = judged_chooser(env, lend, &goal) {
+            return Ok(Route {
+                way: Way::Chooser,
+                goal: format!("{goal} {print}"),
+            });
+        }
     }
+    let way = match fits.way.as_str() {
+        "chooser" if !is_editor => return Err(Refusal::NoFileField(Vec::new())),
+        "chooser" | "zone" => Way::Zone,
+        _ => Way::Field,
+    };
+    Ok(Route { way, goal })
 }
 
 pub(super) fn aim(env: &Env<'_>, aiming: Aiming<'_>) -> Result<Option<Aimed>, Refusal> {
@@ -141,7 +159,7 @@ pub(super) fn aim(env: &Env<'_>, aiming: Aiming<'_>) -> Result<Option<Aimed>, Re
         .control
         .as_ref()
         .is_some_and(|control| control.is_editable);
-    let way = way_of(
+    let Route { way, goal } = route_of(
         env,
         &Routing {
             lend,
@@ -155,11 +173,7 @@ pub(super) fn aim(env: &Env<'_>, aiming: Aiming<'_>) -> Result<Option<Aimed>, Re
         roots: picking.roots.clone(),
         stamps: picked.into_iter().map(|file| file.stamp).collect(),
     };
-    Ok(Some(Aimed {
-        plan,
-        listed,
-        goal: fits.goal,
-    }))
+    Ok(Some(Aimed { plan, listed, goal }))
 }
 
 fn refused(why: FileWhy, name: String) -> Refusal {
@@ -185,14 +199,22 @@ pub(super) struct Sending<'a> {
 pub(super) struct Staged<'a> {
     key: Option<&'a str>,
     site: &'a str,
-    is_offered: bool,
+    offered: Option<Copies>,
     ledger: Ledger,
+}
+
+fn close_offer(env: &Env<'_>, copies: &Copies) -> Chosen {
+    let chosen = env.page.end_offer();
+    if chosen != Chosen::Given {
+        copies.remove();
+    }
+    chosen
 }
 
 impl Staged<'_> {
     pub(super) fn drop_from(&self, env: &Env<'_>) {
-        if self.is_offered {
-            env.page.end_offer();
+        if let Some(copies) = &self.offered {
+            close_offer(env, copies);
         }
         let Some(key) = self.key else {
             return;
@@ -247,7 +269,7 @@ pub(super) fn send<'a>(
         return Ok(Staged {
             key: None,
             site,
-            is_offered: false,
+            offered: None,
             ledger: Ledger::default(),
         });
     };
@@ -255,16 +277,17 @@ pub(super) fn send<'a>(
     let mut staged = Staged {
         key: Some(key),
         site,
-        is_offered: false,
+        offered: None,
         ledger: Ledger::starting_from(&env.page.traffic()),
     };
     if plan.way == Way::Chooser {
-        let paths = copies_of(&picked).ok_or(Refusal::PageDidNotAnswer)?;
-        staged.is_offered = env.page.offer_files(paths);
-        return match staged.is_offered {
-            true => Ok(staged),
-            false => Err(Refusal::PageDidNotAnswer),
-        };
+        let copies = copies_of(&picked).ok_or(Refusal::PageDidNotAnswer)?;
+        if !env.page.offer_files(copies.paths.clone(), site) {
+            copies.remove();
+            return Err(Refusal::PageDidNotAnswer);
+        }
+        staged.offered = Some(copies);
+        return Ok(staged);
     }
     let pieces = Pieces {
         picked: &picked,
@@ -280,10 +303,9 @@ pub(super) fn send<'a>(
 struct Handing<'a> {
     pressing: &'a Pressing<'a>,
     site: &'a str,
-    op: &'a str,
 }
 
-fn hand_over(env: &Env<'_>, Handing { pressing, site, op }: &Handing<'_>) -> Result<(), Refusal> {
+fn hand_over(env: &Env<'_>, Handing { pressing, site }: &Handing<'_>) -> Result<(), Refusal> {
     let planned = pressing.planned;
     let (Some(plan), Some(key)) = (&planned.files, planned.to.as_deref()) else {
         return Err(Refusal::PageDidNotAnswer);
@@ -301,7 +323,7 @@ fn hand_over(env: &Env<'_>, Handing { pressing, site, op }: &Handing<'_>) -> Res
     run_checked(
         env,
         &Script {
-            op,
+            op: "hand",
             reference: &planned.reference,
             text: planned.text.as_deref().unwrap_or_default(),
             option: planned.option.as_deref().unwrap_or_default(),
@@ -314,47 +336,40 @@ fn hand_over(env: &Env<'_>, Handing { pressing, site, op }: &Handing<'_>) -> Res
     .map(|_| ())
 }
 
-fn chosen_by(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Chosen, Refusal> {
+fn wait_for_the_chooser(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<(), Refusal> {
     for _ in 0..CHOOSER_LOOKS {
         still_ours(env, pressing)?;
-        let chosen = env.page.chosen();
-        if chosen != Chosen::NotOpened {
-            return Ok(chosen);
+        if env.page.chosen() != Chosen::NotOpened {
+            return Ok(());
         }
         env.page.rest(CHOOSER_STEP);
     }
-    Ok(Chosen::NotOpened)
+    Ok(())
 }
 
 pub(super) struct Settling<'a> {
     pub(super) pressing: &'a Pressing<'a>,
     pub(super) staged: Staged<'a>,
-    pub(super) outcome: &'a ActOutcome,
 }
 
 pub(super) fn settle(
     env: &Env<'_>,
-    Settling {
-        pressing,
-        staged,
-        outcome,
-    }: Settling<'_>,
+    Settling { pressing, staged }: Settling<'_>,
 ) -> Result<Option<Landing>, Refusal> {
     let Some(plan) = &pressing.planned.files else {
         return Ok(None);
     };
     let site = staged.site;
-    let mut can_try_again = plan.is_editor && outcome.way == "drop";
-    if staged.is_offered {
-        let chosen = chosen_by(env, pressing);
-        env.page.end_offer();
-        match chosen? {
+    if let Some(copies) = &staged.offered {
+        let waited = wait_for_the_chooser(env, pressing);
+        let chosen = close_offer(env, copies);
+        waited?;
+        match chosen {
             Chosen::Given => {}
+            Chosen::OtherSite(other) => return Err(Refusal::OtherSite(other)),
             Chosen::OneOnly => return Err(refused(FileWhy::TooManyForField, String::new())),
             Chosen::NotOpened if plan.is_editor => {
-                can_try_again = false;
-                let op = "hand";
-                hand_over(env, &Handing { pressing, site, op })?;
+                hand_over(env, &Handing { pressing, site })?;
             }
             Chosen::NotOpened => return Err(Refusal::NoChooser),
         }
@@ -365,14 +380,7 @@ pub(super) fn settle(
         files: plan.stamps.len(),
         bytes: plan.stamps.iter().map(|stamp| stamp.size).sum(),
     };
-    let mut watched = watch(env, &watching, staged.ledger)?;
-    if can_try_again && matches!(watched, Watched::Nothing) {
-        let op = "paste";
-        let ledger = Ledger::starting_from(&env.page.traffic());
-        hand_over(env, &Handing { pressing, site, op })?;
-        watched = watch(env, &watching, ledger)?;
-    }
-    match watched {
+    match watch(env, &watching, staged.ledger)? {
         Watched::Unseen => Ok(None),
         Watched::Nothing => Err(refused(FileWhy::NotDropped, String::new())),
         Watched::Landed(landing) => Ok(Some(landing)),

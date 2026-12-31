@@ -9,6 +9,7 @@ const NONCE: &str = "aGFyYm9ybGluZQ";
 
 const PAGE: &str = include_str!("upload_page.html");
 const JOBS: &str = include_str!("jobs_page.html");
+const GATE: &str = include_str!("gate_page.html");
 
 #[derive(Clone, Debug)]
 pub(super) struct Heard {
@@ -105,6 +106,11 @@ fn reply_to(asked: &Asked, sites: &UploadSite) -> Option<Reply> {
             "200 OK",
             "text/html",
             JOBS.replace("NONCE", NONCE),
+        )),
+        ("GET", "/gate" | "/login") => Some(Reply::of(
+            "200 OK",
+            "text/html",
+            GATE.replace("STORE", &sites.store),
         )),
         ("GET", "/slow") => {
             std::thread::sleep(Duration::from_millis(1500));

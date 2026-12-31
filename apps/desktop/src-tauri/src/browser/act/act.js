@@ -13,9 +13,11 @@ const rectOnTopOf = (e) => {
   const r = call(e, 'getBoundingClientRect');
   const rect = { left: r.left, top: r.top, width: r.width, height: r.height };
   for (let frame = frameOf(e); frame; frame = frameOf(frame)) {
-    const outer = call(frame, 'getBoundingClientRect');
-    rect.left += outer.left + get(frame, 'clientLeft');
-    rect.top += outer.top + get(frame, 'clientTop');
+    const inside = insideOf(frame);
+    rect.left = inside.left + rect.left * inside.scaleX;
+    rect.top = inside.top + rect.top * inside.scaleY;
+    rect.width *= inside.scaleX;
+    rect.height *= inside.scaleY;
   }
   return rect;
 };
@@ -169,16 +171,20 @@ const differenceOf = () => {
   return now.own === approved.own ? '' : 'reacted';
 };
 
+const hasNewWordsAround = () =>
+  ['click', 'enter'].includes(op) && wordsAround(judged) !== approved.around;
+
 const stopOf = () => {
   const stopped = pageStop();
   if (stopped) return stopped;
   if (differenceOf()) return 'changed';
+  if (hasNewWordsAround()) return 'changed';
   if (isFiling) return '';
   return hitOf(target).isClear ? '' : 'covered';
 };
 
 const reactionOf = () => {
-  const stopped = pageStop() || differenceOf();
+  const stopped = pageStop() || differenceOf() || (hasNewWordsAround() ? 'changed' : '');
   if (stopped) return stopped;
   return hitOf(target).isClear ? '' : 'reacted';
 };
@@ -520,8 +526,7 @@ const doers = {
   enter: () => enter(target),
   scroll: () => scroll(target, to),
   attach: () => attach(target, JSON.parse(text), { key: to, wanted: option }),
-  hand: () => handBy(handOver)(target, JSON.parse(text), { key: to }),
-  paste: () => handBy(pasteInto)(target, JSON.parse(text), { key: to }),
+  hand: () => hand(target, JSON.parse(text), { key: to }),
 };
 const run = await doers[op]?.();
 if (!run) return json({ error: 'op' });

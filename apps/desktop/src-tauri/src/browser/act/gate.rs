@@ -41,6 +41,7 @@ pub(crate) enum Refusal {
     File(FileRefusal),
     NoFileField(Vec<String>),
     NoChooser,
+    OtherSite(String),
     OpensChooser,
 }
 
@@ -108,6 +109,13 @@ pub(crate) struct Judged {
     pub(crate) unasked: usize,
 }
 
+pub(super) fn is_in_a_sign_in(control: &Control) -> bool {
+    control
+        .frames
+        .iter()
+        .any(|address| is_sign_in_page(address, false))
+}
+
 pub(crate) fn judge(
     JudgeInput {
         page,
@@ -122,7 +130,7 @@ pub(crate) fn judge(
         is_passkey_busy,
     }: JudgeInput<'_>,
 ) -> Result<Judged, Refusal> {
-    if is_sign_in_page(&page.url, page.has_password) {
+    if is_sign_in_page(&page.url, page.has_password) || control.is_some_and(is_in_a_sign_in) {
         return Err(Refusal::SignIn);
     }
     let Some(control) = control else {
@@ -234,8 +242,19 @@ pub(crate) fn error_of(refusal: &Refusal) -> BridgeError {
         ),
         Refusal::File(refused) => BridgeError::coded(ACT_REFUSED, message_of(refused)),
         Refusal::NoFileField(refs) => BridgeError::coded(ACT_REFUSED, no_file_field(refs)),
+        Refusal::OtherSite(site) => BridgeError::coded(ACT_REFUSED, other_site(site)),
         other => BridgeError::coded(ACT_REFUSED, refusal_message(other)),
     }
+}
+
+fn other_site(site: &str) -> String {
+    let named = match site.is_empty() {
+        true => "another site".to_string(),
+        false => format!("another site, {site}"),
+    };
+    format!(
+        "that control opened a file field of {named}, so no file was handed over. Only the user can give a file to it: tell them."
+    )
 }
 
 fn no_file_field(refs: &[String]) -> String {
@@ -319,6 +338,7 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
         | Refusal::Asleep
         | Refusal::File(_)
         | Refusal::NoFileField(_)
+        | Refusal::OtherSite(_)
         | Refusal::Busy => "refused.",
     }
 }

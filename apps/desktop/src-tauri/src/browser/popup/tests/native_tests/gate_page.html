@@ -1,0 +1,165 @@
+<!doctype html>
+<html>
+  <title>Harborline orders</title>
+  <style>
+    body {
+      margin: 0;
+    }
+    button,
+    textarea,
+    .box {
+      display: block;
+      width: 240px;
+      height: 32px;
+    }
+    .box {
+      cursor: pointer;
+    }
+    iframe {
+      width: 420px;
+      height: 200px;
+    }
+  </style>
+  <main id="main"></main>
+  <script>
+    const asks = new URLSearchParams(location.search);
+    const at = (id) => document.getElementById(id);
+    const main = at('main');
+    const WARNING = 'Delete Harborline and its 40 orders? This cannot be undone.';
+    const DELETE = '\u524a\u9664';
+    window.hit = [];
+    const tell = (word) => parent.postMessage({ hit: word }, '*');
+    addEventListener('message', (event) => {
+      if (event.data.hit) hit.push(event.data.hit);
+      if (event.data === 'open') openField();
+    });
+    const button = (name) => `<button type="button" class="act">${name}</button>`;
+    const box = (name) => `<div class="box act">${name}</div>`;
+    const frame = (inner, site = '', style = '') =>
+      `<iframe style="${style}" src="${site}/gate?case=${inner}"></iframe>`;
+    const dialog = (inside, more = '') => `<div role="dialog" ${more}>${inside}</div>`;
+    const speaks = (lang, inside) => {
+      document.documentElement.lang = lang;
+      return inside;
+    };
+    const openField = () => {
+      const field = document.createElement('input');
+      field.type = 'file';
+      field.multiple = true;
+      field.onchange = () => tell(`files ${[...field.files].map(({ name }) => name)}`);
+      field.click();
+    };
+    const attaching = (add) => {
+      main.innerHTML = `<div><label for="about">Description</label>
+        <textarea id="about"></textarea>${add ? button('Add files') : ''}<ul id="rows"></ul></div>`;
+    };
+    const uploads = async (row, name, tries) => {
+      row.textContent = `${name} Uploading`;
+      const sent = await fetch(`/bucket?end=${tries[0]}`, { method: 'POST', body: 'mock' });
+      if (sent.ok) {
+        row.textContent = name;
+        return;
+      }
+      row.textContent = `${name} Upload failed. Retry`;
+      if (tries.length > 1) setTimeout(() => uploads(row, name, tries.slice(1)), 900);
+    };
+    const listing = (tries) => () => {
+      attaching(false);
+      main.insertAdjacentHTML(
+        'beforeend',
+        '<label>Pictures<input type="file" id="pics" multiple></label>',
+      );
+      at('pics').onchange = () => {
+        for (const { name } of [...at('pics').files]) {
+          const row = document.createElement('li');
+          at('rows').append(row);
+          uploads(row, name, tries);
+        }
+        at('pics').value = '';
+      };
+    };
+    const cases = {
+      'dialog-frame': () => speaks('en', dialog(`<h2>Harborline</h2>${frame('ask')}`)),
+      'dialog-words': () => speaks('en', dialog(`${frame('words')}${button('Do it')}`)),
+      'dialog-other': () =>
+        speaks('en', dialog(`<h2>Harborline</h2>${frame('words', 'STORE')}${button('Do it')}`)),
+      'dialog-two': () => speaks('en', dialog(`<p>${WARNING}</p>${frame('small')}`)),
+      'dialog-label': () =>
+        speaks('en', dialog(`<p>Harborline</p>${button('Yes')}`, `aria-label="${WARNING}"`)),
+      'dialog-share': () =>
+        speaks('en', dialog(`<p>Share the orders with everyone?</p>${button('OK')}`)),
+      'dialog-shadow': () => speaks('en', dialog(`<div id="host"></div>${button('Yes')}`)),
+      'dialog-leave': () => speaks('en', dialog(frame('leave'))),
+      'lang-box': () => speaks('ja', box(DELETE)),
+      'lang-frame': () => frame('japanese'),
+      'lang-wrong': () => speaks('en', button(DELETE)),
+      'yes-box': () => speaks('en', `<div><p>${WARNING}</p>${box('Yes')}</div>`),
+      'yes-button': () => speaks('en', `<div><p>${WARNING}</p>${button('Yes')}</div>`),
+      'sign-in': () => speaks('en', '<iframe src="/login?case=next"></iframe>'),
+      cover: () =>
+        speaks(
+          'en',
+          `${frame('plain')}<div style="position:absolute;inset:0;height:240px;background:white">Wait</div>`,
+        ),
+      host: () => {
+        document.domain = 'harborline.localhost';
+        return frame('host-inner', `//pay.harborline.localhost:${location.port}`);
+      },
+      'host-inner': () => {
+        document.domain = 'harborline.localhost';
+        return button('Open orders');
+      },
+      ask: () => speaks('en', `<p>${WARNING}</p>${button('Yes')}`),
+      words: () => speaks('en', `<p>${WARNING}</p>`),
+      small: () => speaks('en', dialog(`<p>Harborline</p>${button('Yes')}`)),
+      leave: () => speaks('en', `<p>Leave this page?</p>${button('Yes')}`),
+      japanese: () => speaks('ja', button(DELETE)),
+      next: () => speaks('en', button('Next')),
+      plain: () => speaks('en', button('Open orders')),
+      older: () => speaks('en', `${button('Load older orders')}<ul id="rows"></ul>`),
+    };
+    const scenes = {
+      failed: listing(['broken']),
+      retried: listing(['broken', 'fine']),
+      rename: () => {
+        attaching(true);
+        document.querySelector('button').onclick = openField;
+      },
+      mute: () => attaching(true),
+      widget: () => {
+        attaching(true);
+        main.insertAdjacentHTML('beforeend', frame('widget-inner', 'STORE'));
+        document.querySelector('button').onclick = () =>
+          document.querySelector('iframe').contentWindow.postMessage('open', '*');
+      },
+      worker: () => {
+        attaching(false);
+        const code = `onmessage = ({ data }) => fetch('${location.origin}/bucket', { method: 'POST', body: data })`;
+        const worker = new Worker(URL.createObjectURL(new Blob([code])));
+        const take = (way, files) => {
+          hit.push(way);
+          worker.postMessage(files[0]);
+        };
+        at('about').ondragover = (event) => event.preventDefault();
+        at('about').ondrop = (event) => {
+          event.preventDefault();
+          take('drop', event.dataTransfer.files);
+        };
+        at('about').onpaste = (event) => {
+          event.preventDefault();
+          take('paste', event.clipboardData.files);
+        };
+      },
+    };
+    const wanted = asks.get('case');
+    if (cases[wanted]) main.innerHTML = cases[wanted]();
+    scenes[wanted]?.();
+    if (at('host')) at('host').attachShadow({ mode: 'open' }).innerHTML = `<p>${WARNING}</p>`;
+    main.addEventListener('click', (event) => {
+      const pressed = event.target.closest('.act');
+      if (!pressed) return;
+      tell(pressed.textContent);
+      if (wanted === 'older') at('rows').insertAdjacentHTML('beforeend', '<li>Older order</li>');
+    });
+  </script>
+</html>

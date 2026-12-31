@@ -30,7 +30,7 @@ const hrefOf = (e) => {
   const own = get(e, 'href');
   if (typeof own === 'string') return own;
   try {
-    return new URL(raw, get(document, 'baseURI')).href;
+    return new URL(raw, get(e, 'baseURI')).href;
   } catch {
     return raw || 'about:invalid';
   }

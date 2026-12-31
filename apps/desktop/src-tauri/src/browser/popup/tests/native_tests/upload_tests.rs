@@ -122,7 +122,6 @@ fn an_upload_ends_whatever_the_page_offers(bench: &Bench<'_>) {
         ("hidden", ADD, "field"),
         ("mute", EDITOR, "drop"),
         ("bare", EDITOR, "drop"),
-        ("bare&deaf", EDITOR, "paste"),
     ] {
         let tried = bench.try_it(Try {
             query,
@@ -220,20 +219,23 @@ fn taking_the_tab_back_ends_the_wait(bench: &Bench<'_>) {
     println!("ok taking the tab back in the middle of an upload wins at once");
 }
 
-fn an_entry_of_a_scripted_drop(bench: &Bench<'_>) {
-    let tried = bench.try_it(Try {
-        query: "bare&entry",
-        target: EDITOR,
-        names: &NAMES[..1],
-    });
-    assert!(
-        tried.trail.contains("entry one.png"),
-        "the entry has a name"
-    );
-    assert!(tried.trail.contains("NotFoundError"), "and no bytes");
-    assert_eq!(tried.answer.expect("answers")["state"], "attached");
-    assert_eq!(tried.taken.as_array().map(Vec::len), Some(1));
-    println!("ok a scripted drop names a file it cannot read, and a paste brings it");
+fn a_drop_with_no_effect_is_a_paste_only_when_asked_again(bench: &Bench<'_>) {
+    for query in ["bare&entry", "bare&deaf"] {
+        let scout = bench.lent(query);
+        let reference = scout.ref_of(EDITOR);
+        let hand = || scout.attach(&reference, &bench.folder, &NAMES[..1]);
+
+        let error = hand().expect_err("nothing came of the drop");
+        assert!(error.message.contains("attach it once more"), "{error:?}");
+        assert_eq!(bench.probe.eval(&scout.tab, "taken"), json!([]), "{query}");
+
+        assert_eq!(hand().expect("answers")["state"], "attached", "{query}");
+        let taken = bench.probe.eval(&scout.tab, "taken");
+        assert_eq!(taken.as_array().map(Vec::len), Some(1), "{query}: {taken}");
+        assert_eq!(taken[0][0], "paste", "{query}");
+        bench.probe.end("upload");
+    }
+    println!("ok a drop that did nothing is tried as a paste by a second attach alone");
 }
 
 pub(super) fn two_pictures() -> PathBuf {
@@ -252,7 +254,7 @@ pub(super) fn drive_uploads(probe: &Probe) {
         sites: serve(),
         folder: two_pictures(),
     };
-    an_entry_of_a_scripted_drop(&bench);
+    a_drop_with_no_effect_is_a_paste_only_when_asked_again(&bench);
     an_upload_ends_whatever_the_page_offers(&bench);
     an_upload_that_fails_says_why(&bench);
     a_button_that_opens_no_chooser_says_so(&bench);

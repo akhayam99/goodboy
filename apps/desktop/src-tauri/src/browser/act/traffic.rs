@@ -64,6 +64,7 @@ pub(super) struct Ledger {
     pub(super) is_heard: bool,
     pub(super) running: Vec<Sent>,
     pub(super) failed: Option<Sent>,
+    pub(super) answered_since_failure: usize,
 }
 
 impl Ledger {
@@ -81,9 +82,13 @@ impl Ledger {
         self.running = traffic.running.into_iter().filter(is_new).collect();
         for one in over {
             match one.has_failed() {
-                true => self.failed = Some(one),
+                true => {
+                    self.failed = Some(one);
+                    self.answered_since_failure = 0;
+                }
                 false => {
-                    self.answered.insert(one.id);
+                    let is_first = self.answered.insert(one.id);
+                    self.answered_since_failure += usize::from(is_first);
                 }
             }
         }
@@ -111,7 +116,7 @@ mod tests {
             is_heard: true,
             running,
             over,
-            loading: vec![],
+            ..Traffic::default()
         }
     }
 

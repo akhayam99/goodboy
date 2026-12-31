@@ -198,7 +198,17 @@ const pasteInto = (zone, data) => {
   return isLeft ? { error: 'not_dropped' } : { ok: true, isChanged: true, way: 'paste' };
 };
 
+const dropMarkOf = (zone, data) =>
+  json([refFor(zone), [...data.files].map(({ name, size }) => [name, size])]);
+
 const handOver = (zone, data) => {
+  const mark = dropMarkOf(zone, data);
+  const hadNoEffect = G.dropped === mark;
+  G.dropped = '';
+  if (hadNoEffect) {
+    const pasted = pasteInto(zone, data);
+    if (pasted.ok) return pasted;
+  }
   const { x, y } = middleOf(zone);
   const o = { bubbles: true, cancelable: true, composed: true };
   const drag = (name) =>
@@ -206,16 +216,24 @@ const handOver = (zone, data) => {
   drag('dragenter');
   if (!drag('dragover')) {
     drag('drop');
+    G.dropped = mark;
     return { ok: true, isChanged: true, way: 'drop' };
   }
   drag('dragleave');
   return pasteInto(zone, data);
 };
 
-const openChooser = (e) => {
+const isAsJudged = (e, judged) => {
+  if (!judged || !get(e, 'isConnected')) return false;
+  const now = printOf(e);
+  return now.sent === judged.sent && now.named === judged.named && now.around === judged.around;
+};
+
+const openChooser = (e, judged) => {
+  if (!isAsJudged(e, judged) || printOf(e).own !== judged.own) return { error: 'changed' };
   if (!hitOf(e).isClear) return { error: 'covered' };
   pointAt(e);
-  if (!get(e, 'isConnected')) return { error: 'changed' };
+  if (!isAsJudged(e, judged)) return { error: 'changed' };
   press(e);
   return { ok: true, isChanged: true, way: 'chooser' };
 };
@@ -229,10 +247,11 @@ const carrying = (built) => {
 const attach = (e, files, { key, wanted }) => {
   const goal = fitOf(e, files);
   if (goal.error) return goal;
-  if (refFor(placeOfGoal(goal)) !== wanted) return { error: 'changed' };
+  const [place, wayIn] = wanted.split(' ');
+  if (refFor(placeOfGoal(goal)) !== place) return { error: 'changed' };
   if (goal.chooser) {
     beginWatch(goal.chooser, files);
-    return openChooser(goal.chooser);
+    return openChooser(goal.chooser, G.prints.get(wayIn));
   }
   const built = builtOf(key, files);
   if (!built) return { error: 'changed' };
@@ -241,11 +260,9 @@ const attach = (e, files, { key, wanted }) => {
   return goal.field ? fillField(goal.field, data, files) : handOver(goal.zone, data);
 };
 
-const handBy =
-  (hand) =>
-  (e, files, { key }) => {
-    const built = builtOf(key, files);
-    if (!built) return { error: 'changed' };
-    beginWatch(e, files);
-    return hand(e, carrying(built));
-  };
+const hand = (e, files, { key }) => {
+  const built = builtOf(key, files);
+  if (!built) return { error: 'changed' };
+  beginWatch(e, files);
+  return handOver(e, carrying(built));
+};

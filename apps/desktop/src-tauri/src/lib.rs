@@ -430,6 +430,7 @@ pub fn run() {
                 );
             }
             std::thread::spawn(history::clean_stale_copies);
+            std::thread::spawn(browser::sweep_old_copies);
             if worktree::is_by_rename() {
                 let trash_handle = app.handle().clone();
                 std::thread::spawn(move || {
@@ -453,6 +454,8 @@ pub fn run() {
                 );
             });
             proc::orphan_sweep::start(app.handle().clone());
+            #[cfg(target_os = "macos")]
+            platform::person_press::install();
             #[cfg(target_os = "macos")]
             app_menu::install(app.handle())?;
             #[cfg(desktop)]
