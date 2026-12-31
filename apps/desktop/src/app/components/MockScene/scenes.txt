@@ -269,6 +269,7 @@ browser-pick-dark
 browser-site-data
 browser-site-data-dark
 browser-start
+browser-start-alone
 browser-start-brief
 browser-start-brief-open
 browser-start-failed
