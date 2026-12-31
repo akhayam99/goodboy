@@ -112,7 +112,7 @@ let port: ReturnType<typeof vi.fn<DelegationDecisionPort>>;
 const callsOf = (command: string) =>
   storySpies.tauriInvoke.mock.calls.filter(([name]) => name === command).map(([, args]) => args);
 
-const renderDock = ({ isRestarted = false, task }: AskParams = {}): AutoTreeView => {
+const renderDock = async ({ isRestarted = false, task }: AskParams = {}): Promise<AutoTreeView> => {
   const view = aView({
     phase: 'waiting',
     delegations: [scoutOf({ isRestarted, ...(task !== undefined && { task }) })],
@@ -125,6 +125,7 @@ const renderDock = ({ isRestarted = false, task }: AskParams = {}): AutoTreeView
       onOpenArtifact={vi.fn()}
     />,
   );
+  await screen.findByRole('button', { name: /^(Open|Use) / });
   return view;
 };
 
@@ -151,6 +152,7 @@ beforeEach(async () => {
     sessions: [buildStorySession({ id: FIXTURE_SESSION, workspaceId: WORKSPACE_ID })],
     browserSessionTabs: { [FIXTURE_SESSION]: [] },
     loadAutoTrees: async () => undefined,
+    loadWorkspaceValue: async () => null,
   });
   stubStoryInvoke({
     browser_tab_row_save: ({ args }: SaveArgs) => rowOf({ id: args.id, url: args.url }),
@@ -179,8 +181,8 @@ afterEach(() => {
 
 describe('the card of a scout that works in the browser', () => {
   it('opens the page, lends it and starts the scout once the page is ready', async () => {
-    renderDock();
-    screen.getByText('It can click and type, and asks before it sends or deletes.');
+    await renderDock();
+    screen.getByText('Clicks and types, asks before what may send, pay or delete.');
     expect(screen.queryByRole('radio')).toBeNull();
 
     await pressOpen();
@@ -189,7 +191,15 @@ describe('the card of a scout that works in the browser', () => {
       sessionId: FIXTURE_SESSION,
     });
     expect(callsOf('browser_tab_lend')).toEqual([
-      { args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: SITE } },
+      {
+        args: {
+          tabId: 'live-1',
+          sessionId: FIXTURE_SESSION,
+          site: SITE,
+          start: 'hand',
+          isCovered: false,
+        },
+      },
     ]);
     expect(port).not.toHaveBeenCalled();
 
@@ -206,8 +216,110 @@ describe('the card of a scout that works in the browser', () => {
     await waitFor(() => expect(store.getState().browserStarts).toEqual({}));
   });
 
+  it('says at level 5 what one press covers, and sends the wide yes', async () => {
+    store.setState({
+      workspaceValues: { [WORKSPACE_ID]: { 'auto.level': JSON.stringify({ defaultLevel: 5 }) } },
+    });
+    await renderDock();
+    screen.getByText(
+      'It can click, type, attach files, save and post on analytics.acme.test for this session. It asks before it pays, deletes, merges, shares, signs in or messages people.',
+    );
+
+    await pressOpen();
+    expect(callsOf('browser_tab_lend')).toEqual([
+      {
+        args: {
+          tabId: 'live-1',
+          sessionId: FIXTURE_SESSION,
+          site: SITE,
+          start: 'hand',
+          isCovered: true,
+        },
+      },
+    ]);
+  });
+
+  it('offers no yes while the level could not be read, and says so', async () => {
+    const reportError = vi.fn(async () => undefined);
+    const view = aView({ phase: 'waiting', delegations: [scoutOf()] });
+    store.setState({
+      reportError,
+      loadWorkspaceValue: async () => {
+        throw new Error('database is locked');
+      },
+      autoTreeViews: { [FIXTURE_SESSION]: [view] },
+    });
+    render(
+      <LeadChatUnderTest
+        view={view}
+        rootAgent={anAgent({ id: FIXTURE_ROOT })}
+        onOpenArtifact={vi.fn()}
+      />,
+    );
+
+    await waitFor(() =>
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Couldn't read how far the agent goes in the browser",
+          workspaceId: WORKSPACE_ID,
+        }),
+      ),
+    );
+    screen.getByRole('button', { name: 'Not now' });
+    expect(screen.queryByRole('button', { name: OPEN })).toBeNull();
+  });
+
+  it('sends the narrow yes when the level goes down while the page opens', async () => {
+    const setLevel = (defaultLevel: number): void =>
+      store.setState({
+        workspaceValues: { [WORKSPACE_ID]: { 'auto.level': JSON.stringify({ defaultLevel }) } },
+      });
+    setLevel(5);
+    await renderDock();
+    const button = screen.getByRole('button', { name: OPEN });
+    fireEvent.click(button);
+    act(() => setLevel(3));
+
+    await waitFor(() => expect(callsOf('browser_tab_lend')).toHaveLength(1));
+    expect(callsOf('browser_tab_lend')).toMatchObject([{ args: { isCovered: false } }]);
+  });
+
+  it('tries again with the level of now after a start that failed', async () => {
+    const setLevel = (defaultLevel: number): void =>
+      store.setState({
+        workspaceValues: { [WORKSPACE_ID]: { 'auto.level': JSON.stringify({ defaultLevel }) } },
+      });
+    setLevel(5);
+    port.mockRejectedValueOnce(new Error('database is locked'));
+    await renderDock();
+    await pressOpen();
+    hear({ isReady: true });
+    await screen.findByText(/database is locked/);
+    act(() => setLevel(3));
+    stubStoryInvoke({ browser_tab_lend: () => lendOf({ isReady: true }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(port).toHaveBeenCalledTimes(2));
+    expect(callsOf('browser_tab_lend')).toMatchObject([
+      { args: { isCovered: true } },
+      { args: { isCovered: false } },
+    ]);
+  });
+
+  it('keeps the yes the card showed when the level goes up while the page loads', async () => {
+    await renderDock();
+    await pressOpen();
+    hear({ isAway: true, place: WWW });
+    act(() =>
+      store.setState({
+        workspaceValues: { [WORKSPACE_ID]: { 'auto.level': JSON.stringify({ defaultLevel: 5 }) } },
+      }),
+    );
+    screen.getByText('Clicks and types, asks before what may send, pay or delete.');
+  });
+
   it('shows a goal and short steps of a long brief, and the whole brief on a press', async () => {
-    renderDock({ task: LONG_BRIEF });
+    await renderDock({ task: LONG_BRIEF });
     const card = screen.getByRole('group', { name: 'Open analytics.acme.test?' });
     const limits = /use only the browser commands as offered/;
 
@@ -228,7 +340,7 @@ describe('the card of a scout that works in the browser', () => {
   });
 
   it('opens one page for two clicks', async () => {
-    renderDock();
+    await renderDock();
     const button = screen.getByRole('button', { name: OPEN });
     fireEvent.click(button);
     fireEvent.click(button);
@@ -237,7 +349,7 @@ describe('the card of a scout that works in the browser', () => {
   });
 
   it('starts nothing while signed out and goes on by itself after the sign in', async () => {
-    renderDock();
+    await renderDock();
     await pressOpen();
     hear({ isAway: true, isAtSignIn: true });
 
@@ -253,7 +365,7 @@ describe('the card of a scout that works in the browser', () => {
   });
 
   it('says which site opened instead and uses it only after a click', async () => {
-    renderDock();
+    await renderDock();
     await pressOpen();
     hear({ isAway: true });
     expect(screen.queryByText('Sign in, or open another page of this site')).toBeNull();
@@ -284,7 +396,13 @@ describe('the card of a scout that works in the browser', () => {
     );
     expect(callsOf('browser_tab_lend')).toHaveLength(2);
     expect(callsOf('browser_tab_lend')[1]).toEqual({
-      args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: WWW },
+      args: {
+        tabId: 'live-1',
+        sessionId: FIXTURE_SESSION,
+        site: WWW,
+        start: 'hand',
+        isCovered: false,
+      },
     });
     expect(callsOf('browser_tab_open')).toHaveLength(1);
 
@@ -300,7 +418,7 @@ describe('the card of a scout that works in the browser', () => {
   });
 
   it('uses nothing when the tab moved on after the person read the site', async () => {
-    renderDock();
+    await renderDock();
     await pressOpen();
     hear({ isAway: true, place: 'https://northwind.test' });
     await act(() =>
@@ -315,7 +433,7 @@ describe('the card of a scout that works in the browser', () => {
   });
 
   it('keeps the site the person chose when the start fails and is tried again', async () => {
-    renderDock();
+    await renderDock();
     await pressOpen();
     hear({ isAway: true, place: WWW });
     stubStoryInvoke({
@@ -334,7 +452,7 @@ describe('the card of a scout that works in the browser', () => {
   });
 
   it('says a page is not secure and goes back to the first site on Retry', async () => {
-    renderDock();
+    await renderDock();
     await pressOpen();
     hear({ isAway: true, place: WWW });
     stubStoryInvoke({
@@ -371,7 +489,13 @@ describe('the card of a scout that works in the browser', () => {
     ]);
     expect(callsOf('browser_tab_lend')).toHaveLength(3);
     expect(callsOf('browser_tab_lend')[2]).toEqual({
-      args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: SITE },
+      args: {
+        tabId: 'live-1',
+        sessionId: FIXTURE_SESSION,
+        site: SITE,
+        start: 'hand',
+        isCovered: false,
+      },
     });
     expect(callsOf('browser_tab_open')).toHaveLength(1);
     expect(screen.queryByText(/isn't secure/)).toBeNull();
@@ -383,7 +507,7 @@ describe('the card of a scout that works in the browser', () => {
   });
 
   it('keeps the card with Retry when the way back to the first site fails', async () => {
-    renderDock();
+    await renderDock();
     await pressOpen();
     hear({ isAway: true, isInsecure: true });
     stubStoryInvoke({
@@ -401,7 +525,7 @@ describe('the card of a scout that works in the browser', () => {
   });
 
   it('starts nothing when declined on the way back to the first site', async () => {
-    renderDock();
+    await renderDock();
     await pressOpen();
     hear({ isAway: true, isInsecure: true });
     let land = (): void => undefined;
@@ -423,8 +547,22 @@ describe('the card of a scout that works in the browser', () => {
     expect(port).toHaveBeenCalledWith({ delegationId: 'delegation-scout', decision: 'decline' });
   });
 
+  it('stops the start before it says no, so the no is the last word', async () => {
+    await renderDock();
+    await pressOpen();
+    let startsAtNo: unknown = null;
+    port.mockImplementation(async () => {
+      startsAtNo = store.getState().browserStarts;
+      return 'declined';
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+
+    await waitFor(() => expect(startsAtNo).toEqual({}));
+    expect(callsOf('browser_tab_take_back')).toHaveLength(1);
+  });
+
   it('says the page is still loading after 20 seconds and loads it again on Retry', async () => {
-    renderDock();
+    await renderDock();
     await pressOpen();
     vi.useFakeTimers();
     try {
@@ -455,7 +593,7 @@ describe('the card of a scout that works in the browser', () => {
 
   it('writes a long host whole on the card and on the button', async () => {
     const long = `https://www.${'reports-and-analytics.'.repeat(4)}acme.test`;
-    renderDock();
+    await renderDock();
     await pressOpen();
     hear({ isAway: true, place: long });
     screen.getByText(`analytics.acme.test opened ${new URL(long).host}`);
@@ -468,7 +606,7 @@ describe('the card of a scout that works in the browser', () => {
         throw { kind: 'refused', message: 'tab-gone' };
       },
     });
-    renderDock();
+    await renderDock();
     fireEvent.click(screen.getByRole('button', { name: OPEN }));
 
     await screen.findByRole('button', { name: 'Retry' });
@@ -478,7 +616,7 @@ describe('the card of a scout that works in the browser', () => {
 
   it('keeps the card with Retry when the start fails and retries on the same tab', async () => {
     port.mockRejectedValueOnce(new Error('database is locked'));
-    renderDock();
+    await renderDock();
     await pressOpen();
     hear({ isReady: true });
 
@@ -491,7 +629,7 @@ describe('the card of a scout that works in the browser', () => {
   });
 
   it('puts the first card back when the tab closes or is taken back', async () => {
-    renderDock();
+    await renderDock();
     await pressOpen();
     hear({ state: 'ended', endReason: 'closed' });
     act(() =>
@@ -511,7 +649,7 @@ describe('the card of a scout that works in the browser', () => {
   });
 
   it('drops a late ready of an old lend', async () => {
-    renderDock();
+    await renderDock();
     await pressOpen();
     hear({ isReady: true, generation: 3 });
 
@@ -522,7 +660,7 @@ describe('the card of a scout that works in the browser', () => {
 
   it('gives the tab back when another window started it first', async () => {
     port.mockResolvedValue('lost');
-    renderDock();
+    await renderDock();
     await pressOpen();
     hear({ isReady: true });
 
@@ -545,7 +683,7 @@ describe('the card of a scout that works in the browser', () => {
     stubStoryInvoke({
       browser_tab_lend: () => lendOf({ tabId: 'live-9', isReady: true }),
     });
-    renderDock();
+    await renderDock();
     fireEvent.click(screen.getByRole('button', { name: 'Use the analytics.acme.test tab' }));
 
     await waitFor(() =>
@@ -555,7 +693,7 @@ describe('the card of a scout that works in the browser', () => {
   });
 
   it('declines while it waits and gives the tab back', async () => {
-    renderDock();
+    await renderDock();
     await pressOpen();
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
 
@@ -564,15 +702,15 @@ describe('the card of a scout that works in the browser', () => {
     expect(store.getState().browserStarts).toEqual({});
   });
 
-  it('says Goodboy restarted and offers the page again', () => {
-    renderDock({ isRestarted: true });
+  it('says Goodboy restarted and offers the page again', async () => {
+    await renderDock({ isRestarted: true });
 
     screen.getByText('Goodboy restarted');
     screen.getByRole('button', { name: `${OPEN} again` });
   });
 
   it('drops the wait when the card is retired and frees the tab when the Lead is over', async () => {
-    const view = renderDock();
+    const view = await renderDock();
     await pressOpen();
     store.setState({
       autoTreeViews: {

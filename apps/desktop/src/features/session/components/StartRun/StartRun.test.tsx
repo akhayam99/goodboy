@@ -40,6 +40,7 @@ import {
   openStorySqlite,
   resetStoryStore,
   storySqlite,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { ToastProvider } from '../../../../shared/components/Toast';
@@ -164,6 +165,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  stubStoryInvoke({ browser_cover_end: null });
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace: WORKSPACE });
   await insertSession(db, SESSION);

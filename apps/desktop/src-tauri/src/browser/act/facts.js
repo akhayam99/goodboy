@@ -3,8 +3,9 @@ const G = (globalThis[store] ??= {
   n: 0,
   byRef: new Map(),
   refOf: new WeakMap(),
-  held: null,
+  scene: null,
   prints: new Map(),
+  staged: null,
 });
 const MAX_PRINTS = 8;
 const json = JSON.stringify.bind(JSON);
@@ -15,8 +16,10 @@ const clean = (v, n = 200) =>
     .slice(0, n);
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const SECRET_WORDS = JSON.parse(secrets || '[]');
+const UNSEEN = /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufeff]/g;
 const tokensOf = (text) =>
   String(text ?? '')
+    .replace(UNSEEN, '')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
@@ -70,6 +73,12 @@ const HOOK_ATTRIBUTES = [
 ];
 const HOOK_PREFIXES = ['wire:', 'x-on:', '@'];
 const HX_METHOD = /^(data-)?hx-(get|post|put|patch|delete)$/;
+const METHOD_ATTRIBUTES = [
+  'data-method',
+  'data-turbo-method',
+  'data-confirm',
+  'data-turbo-confirm',
+];
 const SENT_ATTRIBUTES = [
   'href',
   'xlink:href',
@@ -126,6 +135,17 @@ const labelTextOf = (node, isRoot = false) => {
   return [...get(node, 'childNodes')].map((child) => labelTextOf(child)).join(' ');
 };
 
+const seenTextOf = (e) => {
+  const text = clean(get(e, 'innerText'));
+  const slotted = clean(
+    queryAll(e, 'slot')
+      .flatMap((slot) => slot.assignedNodes({ flatten: true }))
+      .map((node) => labelTextOf(node))
+      .join(' '),
+  );
+  return text.includes(slotted) ? text : clean(`${text} ${slotted}`);
+};
+
 const nameOf = (e) => {
   const by = attr(e, 'aria-labelledby');
   if (by) {
@@ -147,7 +167,7 @@ const nameOf = (e) => {
   }
   if (isTag(e, 'input') && ['submit', 'button', 'reset'].includes(e.type))
     return clean(e.value || e.type);
-  const text = matches(e, 'input,textarea,select') ? '' : clean(get(e, 'innerText'));
+  const text = matches(e, 'input,textarea,select') ? '' : seenTextOf(e);
   return (
     text ||
     clean(attr(e, 'title')) ||
@@ -171,8 +191,13 @@ const isSecret = (e) => {
   );
 };
 
+const isFileField = (e) => isTag(e, 'input') && get(e, 'type') === 'file';
+
+const fileNamesOf = (e) => [...(get(e, 'files') ?? [])].map(({ name }) => name);
+
 const valueOf = (e) => {
   if (isSecret(e)) return '';
+  if (isFileField(e)) return clean(fileNamesOf(e).join(', '));
   if (get(e, 'isContentEditable')) return clean(get(e, 'innerText'));
   if (isTag(e, 'select')) return clean(e.selectedOptions[0]?.text);
   if (['checkbox', 'radio'].includes(get(e, 'type'))) return '';
@@ -200,6 +225,22 @@ const capped = (text) => (text.length > MAX_SENT ? [...text].slice(0, MAX_SENT).
 const holdsMore = (e) =>
   !!get(e, 'isContentEditable') &&
   queryAll(e, 'img,svg,video,audio,canvas,table,iframe,hr,[contenteditable=false]').length > 0;
+
+const changeOf = (e, text, to) => {
+  const held = wholeOf(e);
+  if (text === '' && to === '') return {};
+  const [before, after] = [held, text].map((one) => [...clean(one, Infinity)]);
+  if (to !== 'all' || held === '') return { adds: [...text].length };
+  let head = 0;
+  while (head < before.length && before[head] === after[head]) head += 1;
+  let tail = 0;
+  while (
+    tail < Math.min(before.length, after.length) - head &&
+    before[before.length - 1 - tail] === after[after.length - 1 - tail]
+  )
+    tail += 1;
+  return { adds: Math.max(0, after.length - head - tail) };
+};
 
 const isListed = (f) => {
   const type = (attr(f, 'type') ?? '').toLowerCase();
@@ -273,6 +314,11 @@ const isHook = (name) =>
 
 const hasHook = (e) => [...get(e, 'attributes')].some((a) => isHook(a.name));
 
+const hasMethod = (e) =>
+  [...get(e, 'attributes')].some(
+    ({ name }) => METHOD_ATTRIBUTES.includes(name) || HX_METHOD.test(name),
+  );
+
 const isLink = (e) => rawHrefOf(e) !== null;
 
 const pathOf = (e) => {
@@ -314,7 +360,7 @@ const around = (e) => {
 
 const visibleOf = (e) => {
   if (isTag(e, 'input') && ['submit', 'button', 'reset'].includes(e.type)) return clean(e.value);
-  return matches(e, 'input,textarea,select') ? '' : clean(get(e, 'innerText'));
+  return matches(e, 'input,textarea,select') ? '' : seenTextOf(e);
 };
 
 const isEditable = (e) => {
@@ -371,6 +417,7 @@ const ownFactsOf = (e, s, form) => {
       target: (attr(e, 'target') ?? baseTargetOf()).trim().toLowerCase(),
       hasDownload: attr(e, 'download') !== null,
       hasHook: [e, s].some(hasHook),
+      hasMethod: [e, s].some(hasMethod),
       isForwarded: s !== e,
       isSecret: [e, s].some(isSecret),
       autocomplete: (attr(s, 'autocomplete') ?? '').toLowerCase(),
@@ -381,6 +428,7 @@ const ownFactsOf = (e, s, form) => {
     own: {
       name: nameOf(e),
       visible: visibleOf(e),
+      pressed: s === e ? [] : [visibleOf(s), nameOf(s)],
       value: valueOf(e),
       holds: heldBy(e),
       holdsMore: holdsMore(e),
@@ -406,6 +454,8 @@ const factsOf = (e, isListing = false) => {
     ...sent,
     ...own,
     isCovered: isListing ? false : !hitOf(e).isClear,
+    isDropZone: isDropZone(e),
+    surround: surroundOf(e),
     carriers: carriers.map((carrier) => flatFactsOf(carrier, isListing)),
   };
 };
@@ -418,6 +468,30 @@ const placeOf = (href) => {
 const leadsAway = (e) => {
   const [there, here] = [hrefOf(e), location.href].map(placeOf);
   return there !== '' && there !== here;
+};
+
+const DIALOG = 'dialog,[role=dialog],[role=alertdialog]';
+const AROUND = `form,${DIALOG}`;
+const BUTTONS = 'button,input[type=submit],input[type=button],[role=button]';
+const MAX_BUTTONS = 40;
+const MAX_SAYS = 600;
+const surrounds = new Map();
+
+const readSurround = (box) => {
+  const buttons = queryAll(box, BUTTONS).filter(isSeen).slice(0, MAX_BUTTONS).map(nameOf);
+  const hasField = queryAll(box, PRINTED_FIELDS).some(
+    (f) => isEditable(f) && !isSecret(f) && isSeen(f),
+  );
+  const dialog = pathOf(box).find((node) => isElement(node) && matches(node, DIALOG));
+  const says = dialog ? clean(labelTextOf(dialog, true), MAX_SAYS) : '';
+  return { hasField, isInDialog: !!dialog, says, buttons };
+};
+
+const surroundOf = (e) => {
+  const box = pathOf(e).find((node) => isElement(node) && node !== e && matches(node, AROUND));
+  if (!box) return { hasField: false, isInDialog: false, says: '', buttons: [] };
+  if (!surrounds.has(box)) surrounds.set(box, readSurround(box));
+  return surrounds.get(box);
 };
 
 const needsClick = (e) => {

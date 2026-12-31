@@ -57,27 +57,31 @@ export const askBrowserAgain = async ({
         abortWhen: 'noRows',
         abortCode: ABORT_TREE,
       },
-      endAutoAttemptStatement({
-        attemptId: attempt.id,
-        generation: tree.generation,
-        outcome: 'failed',
-        endReason: END_REASON,
-        resultSnapshot: null,
-        nowMs,
-        abortCode: ABORT_ATTEMPT,
-      }),
-      reconcileAutoReservationStatement({
-        treeId: tree.id,
-        ownerKind: 'attempt',
-        ownerId: attempt.id,
-        costUsd: null,
-        nowMs,
-        abortCode: ABORT_RESERVATION,
-      }),
+      ...(attempt.state === 'paused'
+        ? []
+        : [
+            endAutoAttemptStatement({
+              attemptId: attempt.id,
+              generation: tree.generation,
+              outcome: 'failed',
+              endReason: END_REASON,
+              resultSnapshot: null,
+              nowMs,
+              abortCode: ABORT_ATTEMPT,
+            }),
+            reconcileAutoReservationStatement({
+              treeId: tree.id,
+              ownerKind: 'attempt',
+              ownerId: attempt.id,
+              costUsd: null,
+              nowMs,
+              abortCode: ABORT_RESERVATION,
+            }),
+          ]),
       casAutoDelegationStateStatement({
         delegationId: delegation.id,
         generation: tree.generation,
-        from: ['starting', 'running'],
+        from: ['starting', 'running', 'paused'],
         to: 'awaiting_confirm',
         abortCode: ABORT_DELEGATION,
       }),
@@ -86,7 +90,11 @@ export const askBrowserAgain = async ({
         params: [
           JSON.stringify({
             ...delegation.request,
-            browser: { url: ask.url, site: ask.site, isRestarted: true },
+            browser: {
+              url: ask.url,
+              site: ask.site,
+              isRestarted: true,
+            },
             kickoff,
             isStartConfirmed: false,
           }),

@@ -3,6 +3,7 @@ use crate::util::redact::{redact_text, MASK};
 pub(crate) const MAX_LINE_CHARS: usize = 200;
 pub(crate) const MAX_BLOCK_CHARS: usize = 5_000;
 pub(crate) const MAX_WHOLE_CHARS: usize = 60_000;
+const MAX_COVERED_LINE_CHARS: usize = 2_000;
 pub(crate) const AT_END: &str = "end";
 pub(crate) const IN_PLACE_OF_ALL: &str = "all";
 
@@ -13,10 +14,24 @@ pub(crate) enum TextRefusal {
     NotOneLine,
 }
 
-pub(crate) fn checked_text(text: &str, is_multiline: bool) -> Result<String, TextRefusal> {
-    let cap = match is_multiline {
-        true => MAX_BLOCK_CHARS,
-        false => MAX_LINE_CHARS,
+pub(crate) struct TypedText<'a> {
+    pub(crate) text: &'a str,
+    pub(crate) is_multiline: bool,
+    pub(crate) is_covered: bool,
+}
+
+pub(crate) fn checked_text(
+    TypedText {
+        text,
+        is_multiline,
+        is_covered,
+    }: TypedText<'_>,
+) -> Result<String, TextRefusal> {
+    let cap = match (is_multiline, is_covered) {
+        (true, true) => MAX_WHOLE_CHARS,
+        (true, false) => MAX_BLOCK_CHARS,
+        (false, true) => MAX_COVERED_LINE_CHARS,
+        (false, false) => MAX_LINE_CHARS,
     };
     if text.chars().count() > cap {
         return Err(TextRefusal::TooLong);
@@ -31,7 +46,7 @@ pub(crate) fn checked_text(text: &str, is_multiline: bool) -> Result<String, Tex
 }
 
 pub(crate) fn shown(text: &str, cap: usize) -> String {
-    redact_text(text)
+    redact_text(&seen_text(text))
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
@@ -40,25 +55,55 @@ pub(crate) fn shown(text: &str, cap: usize) -> String {
         .collect()
 }
 
+pub(crate) fn shown_in_middle(text: &str) -> String {
+    let whole: Vec<char> = shown(text, usize::MAX).chars().collect();
+    if whole.len() <= MAX_LINE_CHARS {
+        return whole.into_iter().collect();
+    }
+    let kept = (MAX_LINE_CHARS - 1) / 2;
+    let start = whole.iter().take(kept);
+    let end = whole.iter().skip(whole.len() - kept);
+    start
+        .chain(std::iter::once(&'\u{2026}'))
+        .chain(end)
+        .collect()
+}
+
 pub(crate) fn shown_block(text: &str) -> String {
-    redact_text(text).chars().take(MAX_BLOCK_CHARS).collect()
+    redact_text(&seen_text(text))
+        .chars()
+        .take(MAX_BLOCK_CHARS)
+        .collect()
 }
 
 pub(crate) fn whole(text: &str) -> String {
     redact_text(text).chars().take(MAX_WHOLE_CHARS).collect()
 }
 
-fn is_unseen(letter: char) -> bool {
-    letter.is_whitespace()
+fn is_unseen_mark(letter: char) -> bool {
+    (letter.is_control() && !letter.is_whitespace())
         || matches!(
             letter,
             '\u{ad}'
+                | '\u{61c}'
+                | '\u{180e}'
                 | '\u{200b}'..='\u{200f}'
-                | '\u{2060}'..='\u{2064}'
+                | '\u{202a}'..='\u{202e}'
+                | '\u{2060}'..='\u{206f}'
                 | '\u{2800}'
                 | '\u{3164}'
                 | '\u{feff}'
         )
+}
+
+fn is_unseen(letter: char) -> bool {
+    letter.is_whitespace() || is_unseen_mark(letter)
+}
+
+pub(crate) fn seen_text(text: &str) -> String {
+    text.chars()
+        .filter(|letter| !is_unseen_mark(*letter))
+        .collect()
 }
 
 pub(crate) fn is_blank(text: &str) -> bool {
@@ -84,6 +129,35 @@ pub(crate) fn is_cut(text: &str, holds: usize, is_whole: bool) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn checked_text(text: &str, is_multiline: bool) -> Result<String, TextRefusal> {
+        super::checked_text(TypedText {
+            text,
+            is_multiline,
+            is_covered: false,
+        })
+    }
+
+    #[test]
+    fn takes_a_long_text_under_the_wide_yes_and_never_a_secret() {
+        let covered = |text: &str, is_multiline| {
+            super::checked_text(TypedText {
+                text,
+                is_multiline,
+                is_covered: true,
+            })
+        };
+        assert!(covered(&"a".repeat(60_000), true).is_ok());
+        assert!(covered(&"a".repeat(2_000), false).is_ok());
+        assert_eq!(
+            covered(&"a".repeat(60_001), true),
+            Err(TextRefusal::TooLong)
+        );
+        assert_eq!(
+            covered("password: hunter2hunter2", true),
+            Err(TextRefusal::Secret)
+        );
+    }
 
     #[test]
     fn keeps_a_plain_line_as_it_was_typed() {
@@ -172,6 +246,22 @@ mod tests {
             MAX_WHOLE_CHARS + 1,
             true
         ));
+    }
+
+    #[test]
+    fn a_label_never_carries_a_character_that_hides_or_turns_the_words() {
+        assert_eq!(shown("Save\u{202e}evas\u{7}\u{1b}[2K", 200), "Saveevas[2K");
+        assert_eq!(shown("de\u{200b}lete", 200), "delete");
+        assert_eq!(shown_block("one\u{2066}\n\ttwo"), "one\n\ttwo");
+    }
+
+    #[test]
+    fn a_long_name_loses_its_middle_and_keeps_its_ending() {
+        let cut = shown_in_middle(&format!("{}.pdf.command", "a".repeat(300)));
+
+        assert_eq!(cut.chars().count(), 199);
+        assert!(cut.ends_with(".pdf.command") && cut.contains('\u{2026}'));
+        assert_eq!(shown_in_middle("report.pdf"), "report.pdf");
     }
 
     #[test]

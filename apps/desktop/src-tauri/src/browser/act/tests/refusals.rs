@@ -113,6 +113,7 @@ fn an_ask_never_opens_on_a_tab_that_left_the_screen_while_it_was_read() {
                 text: None,
                 option: None,
                 to: None,
+                files: None,
             },
         )
     });

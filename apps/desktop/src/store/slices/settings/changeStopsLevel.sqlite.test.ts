@@ -60,7 +60,7 @@ beforeEach(async () => {
   await openStorySqlite();
   await seedAutoSession({ db: storySqlite() });
   await writeAutoLevel({ db: storySqlite(), target: TARGET, level: 3 });
-  stubStoryInvoke({ patch_workspace_overrides: null });
+  stubStoryInvoke({ patch_workspace_overrides: null, browser_cover_end: null });
   useAppStore.setState({
     workspaceOverrides: {
       [WORKSPACE]: {

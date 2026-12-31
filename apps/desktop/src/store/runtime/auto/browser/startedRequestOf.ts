@@ -19,7 +19,11 @@ export const startedRequestOf = ({
   site,
 }: Params): Readonly<Record<string, unknown>> => ({
   ...request,
-  browser: { url: site === ask.site ? ask.url : `${site}/`, site, tabId },
+  browser: {
+    url: site === ask.site ? ask.url : `${site}/`,
+    site,
+    tabId,
+  },
   kickoff: [
     textFieldOf({ source: request, key: 'kickoff' }) ?? '',
     ...(ask.isRestarted ? [RESTARTED_NOTE] : []),

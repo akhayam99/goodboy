@@ -4,7 +4,7 @@ import { currentDelegationDecisionPort } from '../../../features/auto/delegation
 import { LEAD_NOT_READY } from '../../../features/auto/LEAD_NOT_READY';
 import type { SliceDeps } from '../../slice-types';
 import { startWrites } from './startWrites';
-import type { BrowserStart, BrowserWorkParams } from './types';
+import type { BrowserLend, BrowserStart, BrowserWorkParams } from './types';
 
 export const settleStart = ({ set, get }: SliceDeps) => {
   const writes = startWrites({ set });
@@ -33,6 +33,22 @@ export const settleStart = ({ set, get }: SliceDeps) => {
         await get().takeBackBrowserTab({ tabId, sessionId });
       }
     };
+    const noteOpened = ({ generation }: Pick<BrowserLend, 'generation'>): void => {
+      const agentId = (get().autoTreeViews[sessionId] ?? [])
+        .flatMap((view) => view.delegations)
+        .find((delegation) => delegation.id === delegationId)?.childAgentId;
+      if (agentId === undefined) {
+        return;
+      }
+      void get().noteBrowserOpened({
+        sessionId,
+        agentId,
+        tabId,
+        generation,
+        site: start.site,
+        at: Date.now(),
+      });
+    };
     const lend = get().browserLends[sessionId]?.[tabId];
     if (lend === undefined || lend.generation !== start.generation) {
       drop();
@@ -54,6 +70,9 @@ export const settleStart = ({ set, get }: SliceDeps) => {
         return;
       }
       drop();
+      if (result === 'confirmed') {
+        noteOpened({ generation: lend.generation });
+      }
       if (result === 'lost') {
         await takeBackOwn();
       }

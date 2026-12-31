@@ -16,7 +16,7 @@ use crate::proc::tree::Watch;
 const MAX_ANCESTRY: usize = 64;
 
 pub(crate) const READING_ROLES: [&str; 2] = ["scout", "reviewer"];
-const ACTING_ROLE: &str = "scout";
+pub(crate) const ACTING_ROLE: &str = "scout";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TurnKind {
@@ -75,25 +75,10 @@ pub(crate) struct TurnProcess {
     pid: u32,
 }
 
-type EndHook = Box<dyn Fn(u32) + Send + Sync>;
-
-fn end_hook() -> &'static OnceLock<EndHook> {
-    static HOOK: OnceLock<EndHook> = OnceLock::new();
-    &HOOK
-}
-
-pub(crate) fn on_turn_end(hook: impl Fn(u32) + Send + Sync + 'static) {
-    let _ = end_hook().set(Box::new(hook));
-}
-
 impl TurnId {
     #[cfg(test)]
     pub(crate) fn of_test(pid: u32) -> Self {
         Self { pid, start: None }
-    }
-
-    pub(crate) fn pid(self) -> u32 {
-        self.pid
     }
 
     pub(crate) fn is_live(self) -> bool {
@@ -127,9 +112,6 @@ impl TurnProcess {
 impl Drop for TurnProcess {
     fn drop(&mut self) {
         lock().remove(&self.pid);
-        if let Some(hook) = end_hook().get() {
-            hook(self.pid);
-        }
     }
 }
 

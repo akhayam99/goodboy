@@ -15,6 +15,22 @@ pub(super) fn required_text(args: &Args, key: &str) -> Result<String, BridgeErro
     optional_text(args, key).ok_or_else(|| format!("--{} must not be empty", key).into())
 }
 
+pub(super) fn required_texts(args: &Args, key: &str) -> Result<Vec<String>, BridgeError> {
+    let given: Vec<String> = args
+        .get(key)
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|value| !value.trim().is_empty())
+        .map(str::to_string)
+        .collect();
+    match given.is_empty() {
+        true => Err(format!("--{} must not be empty", key).into()),
+        false => Ok(given),
+    }
+}
+
 pub(super) fn is_flagged(args: &Args, key: &str) -> bool {
     args.get(key).and_then(Value::as_bool).unwrap_or_default()
 }
@@ -47,6 +63,19 @@ mod tests {
     fn required_text_names_a_missing_key() {
         let error = required_text(&args(&[]), "reason").expect_err("missing reason");
         assert_eq!(error.message, "--reason must not be empty");
+    }
+
+    #[test]
+    fn required_texts_keeps_every_value_in_order_and_refuses_none() {
+        let given = args(&[("file", serde_json::json!(["/a/one.png", "/a/two.png"]))]);
+        assert_eq!(
+            required_texts(&given, "file").expect("files"),
+            vec!["/a/one.png", "/a/two.png"]
+        );
+        for none in [serde_json::json!([]), serde_json::json!([" "])] {
+            assert!(required_texts(&args(&[("file", none)]), "file").is_err());
+        }
+        assert!(required_texts(&args(&[]), "file").is_err());
     }
 
     #[test]

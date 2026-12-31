@@ -1,17 +1,23 @@
+use std::path::PathBuf;
+
 use serde_json::Value;
 use tauri::AppHandle;
 
-use super::args::{is_flagged, required_text};
+use super::args::{is_flagged, required_text, required_texts};
 use super::auto_child::{acting_role_of, Caller, Peer};
 use super::browser::{session_of, Reader};
 use super::dispatch::Args;
 use super::protocol::{BridgeError, CALLER_UNKNOWN};
+use super::session_files::roots_of;
 use crate::browser::act::acts::Actor;
 use crate::browser::act::facts::Verb;
+use crate::browser::act::files::PickParams;
 use crate::browser::act::live::{self, ActCall, ListCall, WaitCall};
 use crate::browser::act::text::{AT_END, IN_PLACE_OF_ALL};
 
-const ACT_VERBS: [&str; 6] = ["click", "type", "choose", "enter", "scroll", "wait"];
+const ACT_VERBS: [&str; 7] = [
+    "click", "type", "choose", "enter", "scroll", "attach", "wait",
+];
 const READ_LOST: &str =
     "the act did not finish. Run controls and look at the page before you try again.";
 
@@ -60,6 +66,7 @@ pub(super) struct Aim {
     pub(super) text: Option<String>,
     pub(super) option: Option<String>,
     pub(super) to: Option<String>,
+    pub(super) files: Vec<PathBuf>,
 }
 
 pub(super) fn aim_of(verb: &str, args: &Args) -> Result<Aim, BridgeError> {
@@ -70,6 +77,7 @@ pub(super) fn aim_of(verb: &str, args: &Args) -> Result<Aim, BridgeError> {
         text: None,
         option: None,
         to: None,
+        files: Vec::new(),
     };
     match word {
         Verb::Scroll => match required_text(args, "to")?.as_str() {
@@ -85,6 +93,13 @@ pub(super) fn aim_of(verb: &str, args: &Args) -> Result<Aim, BridgeError> {
             aim.reference = required_text(args, "ref")?;
             aim.option = Some(required_text(args, "option")?);
         }
+        Verb::Attach => {
+            aim.reference = required_text(args, "ref")?;
+            aim.files = required_texts(args, "file")?
+                .into_iter()
+                .map(PathBuf::from)
+                .collect();
+        }
         Verb::Click | Verb::Enter => aim.reference = required_text(args, "ref")?,
     }
     Ok(aim)
@@ -94,13 +109,15 @@ pub(super) async fn controls(
     app: &AppHandle,
     reader: &Reader,
     tab: &str,
+    run_id: Option<&str>,
     reference: Option<String>,
 ) -> Result<Value, BridgeError> {
-    let (app, tab, session, role) = (
+    let (app, tab, session, role, run_id) = (
         app.clone(),
         tab.to_string(),
         reader.session.clone(),
         reader.role.clone(),
+        run_id.map(str::to_string),
     );
     tauri::async_runtime::spawn_blocking(move || {
         live::list(
@@ -109,6 +126,7 @@ pub(super) async fn controls(
                 tab_id: &tab,
                 session_id: &session,
                 role: &role,
+                run_id: run_id.as_deref(),
                 reference: reference.as_deref(),
             },
         )
@@ -138,8 +156,12 @@ pub(super) async fn dispatch(
         .await;
     }
     let aim = aim_of(&request.verb, &request.args)?;
-    let app = app.clone();
+    let (app, peer) = (app.clone(), peer.clone());
     tauri::async_runtime::spawn_blocking(move || {
+        let roots = match aim.verb {
+            Verb::Attach => Some(roots_of(&app, &peer)?),
+            _ => None,
+        };
         live::act(
             &app,
             ActCall {
@@ -150,6 +172,10 @@ pub(super) async fn dispatch(
                 text: aim.text.as_deref(),
                 option: aim.option.as_deref(),
                 to: aim.to.as_deref(),
+                files: roots.as_ref().map(|roots| PickParams {
+                    roots,
+                    paths: &aim.files,
+                }),
             },
         )
     })
@@ -160,7 +186,7 @@ pub(super) async fn dispatch(
 #[cfg(test)]
 mod tests {
     use super::super::auto_child::{TurnKind, TurnScope};
-    use super::super::protocol::{ROLE_REFUSED, SCOPE_MISMATCH};
+    use super::super::protocol::{spec_for, ROLE_REFUSED, SCOPE_MISMATCH};
     use super::*;
 
     fn peer(kind: TurnKind, role: Option<&str>, session: Option<&str>) -> Peer {
@@ -279,6 +305,24 @@ mod tests {
     }
 
     #[test]
+    fn attach_reads_a_control_and_every_file_it_is_given() {
+        let mut given = args(&[("ref", "e5")]);
+        assert!(aim_of("attach", &given).is_err());
+        given.insert(
+            "file".to_string(),
+            serde_json::json!(["/work/a.png", "/work/b.png"]),
+        );
+
+        let aim = aim_of("attach", &given).expect("attach");
+
+        assert_eq!((aim.verb, aim.reference.as_str()), (Verb::Attach, "e5"));
+        assert_eq!(
+            aim.files,
+            vec![PathBuf::from("/work/a.png"), PathBuf::from("/work/b.png")]
+        );
+    }
+
+    #[test]
     fn reads_whether_typing_adds_or_replaces_and_never_both() {
         let typing = |flags: &[&str]| {
             let mut given = args(&[("ref", "e2"), ("text", "Northwind")]);
@@ -307,15 +351,13 @@ mod tests {
     }
 
     #[test]
-    fn has_no_verb_that_takes_a_path_or_an_address() {
+    fn has_no_verb_that_takes_an_address_and_only_attach_takes_a_path() {
         for verb in ACT_VERBS {
-            let source = include_str!("protocol.rs");
-            let spec = source
-                .find(&format!("verb: \"{verb}\""))
-                .expect("a catalog entry");
-            let entry = &source[spec..spec + 200];
-            assert!(!entry.contains("req(\"path\")"), "{verb}");
-            assert!(!entry.contains("req(\"url\")"), "{verb}");
+            let spec = spec_for("browser", verb).expect("a catalog entry");
+            let names: Vec<&str> = spec.params.iter().map(|param| param.name).collect();
+            assert!(!names.contains(&"url"), "{verb}");
+            assert!(!names.contains(&"path"), "{verb}");
+            assert_eq!(names.contains(&"file"), verb == "attach", "{verb}");
         }
         assert!(Verb::from_word("go").is_none());
     }

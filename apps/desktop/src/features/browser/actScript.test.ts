@@ -673,6 +673,179 @@ describe('a page on another site', () => {
     for (const op of ['controls', 'facts', 'page', 'outline', 'click', 'type', 'scroll', 'hold']) {
       expect(await run({ op, site }), op).toEqual({ error: 'away' });
     }
+    expect((await run({ op: 'leave', site })).error).toBeUndefined();
     expect((await run({ op: 'release', site })).error).toBeUndefined();
+  });
+});
+
+describe('what typing would change', () => {
+  const changeOf = async (text: string, to: string): Promise<Answer['control']> => {
+    document.body.innerHTML = '<textarea id="about" aria-label="About">one two three</textarea>';
+    const ref = await refOf({ name: 'About' });
+    return (await run({ op: 'facts', ref, text, to })).control;
+  };
+
+  it('counts only the characters the field did not hold', async () => {
+    expect(await changeOf('one two four three', 'all')).toMatchObject({ adds: 5 });
+    expect(await changeOf(' and four', 'end')).toMatchObject({ adds: 9 });
+  });
+});
+
+describe('a button that names its own way to send', () => {
+  const saveOf = async (html: string): Promise<unknown> => {
+    document.body.innerHTML = html;
+    return (await factsOf({ name: 'Save' })).control;
+  };
+
+  it('is told apart from a plain one', async () => {
+    expect(await saveOf('<button data-method="delete">Save</button>')).toMatchObject({
+      hasMethod: true,
+    });
+    expect(await saveOf('<button onclick="go()">Save</button>')).toMatchObject({
+      hasMethod: false,
+    });
+  });
+});
+
+describe('what stands around a control', () => {
+  it('names the buttons and says whether a text field is beside it', async () => {
+    document.body.innerHTML =
+      '<div role="dialog"><textarea aria-label="Reply text"></textarea><button type="button">Cancel</button><button type="button">Reply</button></div><button>Close</button>';
+
+    expect((await factsOf({ name: 'Cancel' })).control?.surround).toEqual({
+      hasField: true,
+      isInDialog: true,
+      says: '',
+      buttons: ['Cancel', 'Reply'],
+    });
+    expect((await factsOf({ name: 'Close' })).control?.surround).toEqual({
+      hasField: false,
+      isInDialog: false,
+      says: '',
+      buttons: [],
+    });
+  });
+
+  it('reads what a dialog says, without the names of its buttons', async () => {
+    document.body.innerHTML =
+      '<div role="dialog"><h2>Are you sure?</h2><p>This will delete the request.</p><button type="button">Yes</button></div>';
+
+    expect((await factsOf({ name: 'Yes' })).control?.surround).toMatchObject({
+      isInDialog: true,
+      says: 'Are you sure? This will delete the request.',
+    });
+  });
+
+  it('knows a form in a dialog from one on the page', async () => {
+    const form =
+      '<form><textarea aria-label="Reply text"></textarea><button type="button">Close</button></form>';
+    document.body.innerHTML = form;
+    expect((await factsOf({ name: 'Close' })).control?.surround).toMatchObject({
+      hasField: true,
+      isInDialog: false,
+    });
+
+    document.body.innerHTML = `<div role="dialog">${form}</div>`;
+    expect((await factsOf({ name: 'Close' })).control?.surround).toMatchObject({
+      hasField: true,
+      isInDialog: true,
+    });
+  });
+
+  it('counts no password as a text field', async () => {
+    document.body.innerHTML =
+      '<form><input id="otp" aria-label="Digits"><button type="button">Cancel</button></form>';
+
+    expect((await factsOf({ name: 'Cancel' })).control?.surround).toMatchObject({
+      hasField: false,
+    });
+  });
+});
+
+describe('the pointer over the page', () => {
+  const drawn = (): ReadonlyArray<HTMLElement> => [
+    ...document.querySelectorAll<HTMLElement>('html > div[aria-hidden=true]'),
+  ];
+  const store = 'store-pointer';
+  const point = async (name: string): Promise<void> => {
+    const { controls = [] } = await run({ op: 'controls', store });
+    const ref = String(controls.find((control) => control.name === name)?.ref);
+    const { bound = '' } = await run({ op: 'facts', ref, store });
+    expect(await run({ op: 'outline', ref, expect: bound, store })).toEqual({ ok: true });
+  };
+
+  afterEach(async () => {
+    await run({ op: 'leave', store });
+  });
+
+  it('stays on what was pressed, out of the way of the mouse, and leaves when told', async () => {
+    await point('Orders');
+
+    const [arrow, ...others] = drawn();
+    expect(others).toEqual([]);
+    expect(arrow?.style.pointerEvents).toBe('none');
+    expect(arrow?.style.transform).toBe('translate(50px,14px)');
+
+    await run({ op: 'leave', store });
+    expect(drawn()).toEqual([]);
+  });
+
+  it('sets off again from where it was, also after it left', async () => {
+    await point('Orders');
+    await run({ op: 'leave', store });
+    const moves: string[] = [];
+    const append = Element.prototype.append;
+    vi.spyOn(document.documentElement, 'append').mockImplementation((...nodes) => {
+      moves.push(
+        ...nodes.flatMap((node) => (node instanceof HTMLElement ? node.style.transform : [])),
+      );
+      append.apply(document.documentElement, nodes);
+    });
+
+    await point('Note');
+
+    expect(moves).toContain('translate(50px,14px)');
+  });
+
+  it('rises over a dialog of the page', async () => {
+    const show = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+      value: show,
+      configurable: true,
+    });
+
+    await point('Note');
+
+    expect(show).toHaveBeenCalledTimes(2);
+    expect(drawn().map((host) => host.getAttribute('popover'))).toEqual(['manual', 'manual']);
+    Reflect.deleteProperty(HTMLElement.prototype, 'showPopover');
+  });
+
+  it('keeps a mark on the field it types in and has one pointer at most', async () => {
+    await point('Orders');
+    await point('Note');
+
+    expect(drawn()).toHaveLength(2);
+  });
+
+  it('does not travel for a person who asked for less motion', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+
+    await point('Orders');
+
+    expect(drawn()[0]?.style.transition).toBe('none');
+  });
+
+  it('fades by itself when nothing happens', async () => {
+    const wait = globalThis.setTimeout.bind(globalThis);
+    vi.stubGlobal('setTimeout', (run: () => void, ms: number) => wait(run, ms === 5000 ? 20 : ms));
+
+    await point('Orders');
+    expect(drawn()).toHaveLength(1);
+    await new Promise<void>((done) => {
+      wait(() => done(), 60);
+    });
+
+    expect(drawn()).toEqual([]);
   });
 });

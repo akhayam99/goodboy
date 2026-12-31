@@ -1,6 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { Agent, AgentId, IsoDateTime, SessionId, TurnEvent } from '@goodboy/types';
+import type {
+  Agent,
+  AgentId,
+  IsoDateTime,
+  ProviderRunId,
+  SessionId,
+  TurnEvent,
+} from '@goodboy/types';
 import { artifactEvidenceAgents } from './artifactEvidenceAgents';
 
 const SESSION_ID = 'session-1' as SessionId;
@@ -22,7 +29,7 @@ const makeAgent = ({ id, status }: MakeAgentParams): Agent => ({
 type SaidParams = Readonly<{ text: string }>;
 
 const said = ({ text }: SaidParams): ReadonlyArray<TurnEvent> => [
-  { kind: 'assistant_text', runId: 'turn-1' as TurnEvent['runId'], at: NOW, delta: text },
+  { kind: 'assistant_text', runId: 'turn-1' as ProviderRunId, at: NOW, delta: text },
 ];
 
 describe('artifactEvidenceAgents', () => {

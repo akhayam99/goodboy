@@ -1,9 +1,8 @@
 use serde_json::json;
 
 use super::*;
-use crate::browser::act::acts::{act, answer, Actor, Answering, Request};
+use crate::browser::act::acts::{act, answer, Answering, Request};
 use crate::browser::act::facts::Verb;
-use crate::browser::act::wait::{poll_once, Poll, Polled};
 use crate::browser::act::wire::AskEnd;
 use crate::query_bridge::protocol::{ACT_REFUSED, NOT_LENT};
 
@@ -43,6 +42,7 @@ fn take_back_during_the_outline_presses_nothing() {
                 text: None,
                 option: None,
                 to: None,
+                files: None,
             },
         )
     });
@@ -96,6 +96,7 @@ fn a_lend_made_again_or_an_act_right_taken_back_during_the_outline_presses_nothi
                     text: None,
                     option: None,
                     to: None,
+                    files: None,
                 },
             )
         });
@@ -286,44 +287,6 @@ fn a_submit_that_sends_to_the_page_own_path_names_no_address() {
     rig.act(Verb::Click, None).expect("asks");
 
     assert_eq!(rig.lend().expect("lent").act.ask.expect("an ask").to, None);
-}
-
-#[test]
-fn a_waiter_that_sees_the_turn_dead_first_announces_the_lend() {
-    let rig = Rig::new(true, control("Send invoice"));
-    let (turn, process) = crate::query_bridge::TurnProcess::of_test(4_000_002);
-    rig.run(|env| {
-        act(
-            env,
-            &Actor {
-                turn: Some(turn),
-                ..actor()
-            },
-            Request {
-                tab_id: "t1",
-                verb: Verb::Click,
-                reference: "e1",
-                text: None,
-                option: None,
-                to: None,
-            },
-        )
-    })
-    .expect("asks");
-    drop(process);
-    let before = *rig.events.changed.borrow();
-
-    let polled = poll_once(Poll {
-        registry: &rig.registry,
-        tab_id: "t1",
-        session_id: "s1",
-        ask_id: "ask-1",
-        turn: Some(turn),
-        outbox: &rig.events,
-    });
-
-    assert!(matches!(polled, Polled::Settled(_)));
-    assert!(*rig.events.changed.borrow() > before);
 }
 
 #[test]

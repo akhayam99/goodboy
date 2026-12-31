@@ -1,4 +1,4 @@
-import { substepLinkOf } from '@goodboy/core/auto';
+import { browserAskOf, substepLinkOf } from '@goodboy/core/auto';
 import {
   AUTO_OWNER_GUARD_SQL,
   autoOwnerGuardParams,
@@ -258,6 +258,15 @@ export const stopTree = async ({ ctx, treeId }: StopTreeParams): Promise<StopTre
   if (tree.activeRunId !== null) {
     rest.push({ agentId: tree.rootAgentId, sessionId: tree.sessionId });
   }
+  const parked = delegations.flatMap(({ state, request }) => {
+    const browser = state === 'paused' ? browserAskOf({ request }) : null;
+    return browser?.tabId == null ? [] : [{ site: browser.site, tabId: browser.tabId }];
+  });
+  await Promise.all(
+    parked.map(({ site, tabId }) =>
+      ctx.ports.dropBrowserAsk({ sessionId: tree.sessionId, site, tabId }),
+    ),
+  );
   const substepStuck = await cancelAll({
     ctx,
     entries: live.filter((item) => item.isSubstep).map((item) => item.entry),

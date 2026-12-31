@@ -269,6 +269,7 @@ browser-pick-dark
 browser-site-data
 browser-site-data-dark
 browser-start
+browser-start-alone
 browser-start-brief
 browser-start-brief-open
 browser-start-failed
@@ -277,6 +278,16 @@ browser-start-moved
 browser-start-old-brief
 browser-start-one-block
 browser-start-signin
+browser-start-wide
+browser-steps
+browser-steps-ask
+browser-steps-ask-narrow
+browser-steps-closed
+browser-steps-closed-failed
+browser-steps-failed
+browser-steps-many
+browser-steps-many-narrow
+browser-steps-old
 browser-width-phone
 browser-width-tablet
 browser-workspace

@@ -1,6 +1,7 @@
 use serde::Serialize;
 
 use super::facts::Verb;
+use super::step::StepNow;
 use crate::browser::registry::ReadyNote;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -37,7 +38,6 @@ pub(crate) struct Ask {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum AskEnd {
-    TurnEnded,
     PageMoved,
     PageChanged,
     ControlGone,
@@ -52,6 +52,7 @@ pub(crate) struct ActView {
     pub(crate) can_act: bool,
     pub(crate) is_act_supported: bool,
     pub(crate) last_act: Option<LastAct>,
+    pub(crate) now: Option<StepNow>,
     pub(crate) ask: Option<Ask>,
     pub(crate) is_at_sign_in: bool,
     pub(crate) is_away: bool,
@@ -104,6 +105,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+    use crate::browser::act::step::StepWhat;
     use crate::util::wire_shape::assert_wire_value;
 
     #[test]
@@ -116,6 +118,16 @@ mod tests {
                 kind: Verb::Type,
                 label: "Customer".into(),
                 text: Some("Northwind 42".into()),
+            }),
+            now: Some(StepNow {
+                step_id: "st-1".into(),
+                what: StepWhat::Type,
+                label: Some("Customer".into()),
+                option: None,
+                characters: Some(12),
+                lines: Some(1),
+                files: vec![],
+                started_at: 1_500,
             }),
             ask: Some(Ask {
                 id: "ask-1".into(),
@@ -137,7 +149,7 @@ mod tests {
             place: Some("https://www.acme.test".into()),
             is_insecure: false,
             is_ready: true,
-            ask_end: Some(AskEnd::TurnEnded),
+            ask_end: Some(AskEnd::PageMoved),
         };
 
         assert_wire_value(
@@ -146,6 +158,10 @@ mod tests {
                 "canAct": true,
                 "isActSupported": true,
                 "lastAct": { "at": 1000, "kind": "type", "label": "Customer", "text": "Northwind 42" },
+                "now": {
+                    "stepId": "st-1", "what": "type", "label": "Customer", "option": null,
+                    "characters": 12, "lines": 1, "files": [], "startedAt": 1500
+                },
                 "ask": {
                     "id": "ask-1", "kind": "click", "label": "Send invoice", "text": null,
                     "askedAt": 2000, "also": "Submit", "to": "/billing", "fields": [{ "label": "Customer", "value": "Acme" }],
@@ -156,7 +172,7 @@ mod tests {
                 "place": "https://www.acme.test",
                 "isInsecure": false,
                 "isReady": true,
-                "askEnd": "turnEnded",
+                "askEnd": "pageMoved",
             }),
         );
     }
@@ -169,6 +185,7 @@ mod tests {
                 "canAct": false,
                 "isActSupported": cfg!(target_os = "macos"),
                 "lastAct": null,
+                "now": null,
                 "ask": null,
                 "isAtSignIn": false,
                 "isAway": false,
@@ -188,6 +205,7 @@ mod tests {
             (Verb::Choose, "choose"),
             (Verb::Enter, "enter"),
             (Verb::Scroll, "scroll"),
+            (Verb::Attach, "attach"),
         ] {
             assert_eq!(serde_json::to_value(verb).expect("encodes"), json!(word));
         }

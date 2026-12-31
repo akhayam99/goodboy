@@ -113,7 +113,7 @@ export const DECISION_SAMPLES: ReadonlyArray<DecisionSample> = [
     asker: 'The Lead proposes',
     question: 'Open analytics.acme.test and read last week?',
     short: 'A site waits for you',
-    detail: 'A Scout clicks and types there. It asks before it sends or deletes.',
+    detail: 'A Scout clicks and types there. It asks before a button that may send, pay or delete.',
     main: mainOf({ label: 'Open the site' }),
     quiet: [quietOf({ label: 'Not now' })],
     isKeyAllowed: true,

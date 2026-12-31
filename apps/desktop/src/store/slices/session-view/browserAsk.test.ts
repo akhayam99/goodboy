@@ -94,6 +94,17 @@ describe('a browser ask in the attention registry', () => {
     });
   });
 
+  it('stays in Needs you while no run is live, for as long as the question is open', () => {
+    const session = seeded({ session: sessionOf({ goal: 'Invoice Northwind' }) });
+    useAppStore.setState({ agentTurnState: {}, autoTreeViews: {} });
+    putLend({ session, lend: lendOf({ session, patch: {} }) });
+
+    const info = stageInfoOf(useAppStore.getState(), session);
+
+    expect(blockingReasonsOf({ info })).toEqual(['browser-ask']);
+    expect(attentionCountOf({ items: [{ id: session.id, info }] }).count).toBe(1);
+  });
+
   it('counts the session in Needs you through the same function as every other ask', () => {
     const session = seeded({ session: sessionOf({ goal: 'Invoice Northwind' }) });
     putLend({ session, lend: lendOf({ session, patch: {} }) });

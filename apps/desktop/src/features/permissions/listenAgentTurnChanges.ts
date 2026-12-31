@@ -4,10 +4,14 @@ import { useAppStore } from '../../store';
 export const listenAgentTurnChanges = (): Promise<() => void> =>
   listenDataChanged({
     onChange: ({ kind, sessionId, agentId }) => {
+      const state = useAppStore.getState();
+      if (kind === 'browser-step' && state.browserSteps[agentId] !== undefined) {
+        void state.loadBrowserSteps({ sessionId, agentId });
+        return;
+      }
       if (kind !== 'agent-turn') {
         return;
       }
-      const state = useAppStore.getState();
       if (state.sessionPhaseRuns[sessionId] !== undefined) {
         void state.refreshRunState({ sessionId });
       }

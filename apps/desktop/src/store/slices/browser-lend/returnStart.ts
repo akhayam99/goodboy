@@ -9,7 +9,8 @@ type PutParams = Pick<BrowserStart, 'step' | 'tabId' | 'error'>;
 
 export const returnStart = ({ set, get }: SliceDeps) => {
   return async (params: StartWorkParams): Promise<void> => {
-    const { sessionId, delegationId, url, site, openTab } = params;
+    const { sessionId, openTab, ...shared } = params;
+    const { delegationId, url, site } = shared;
     const start = get().browserStarts[sessionId];
     if (start?.delegationId !== delegationId || start.step !== 'waiting' || start.tabId === null) {
       return;
@@ -24,7 +25,7 @@ export const returnStart = ({ set, get }: SliceDeps) => {
     const put = ({ step, tabId, error }: PutParams): void =>
       startWrites({ set }).put({
         sessionId,
-        start: { delegationId, url, site, step, tabId, generation: null, error },
+        start: { ...shared, step, tabId, generation: null, error },
       });
     put({ step: 'opening', tabId: start.tabId, error: null });
     await get().takeBackBrowserTab({ tabId: start.tabId, sessionId });
@@ -43,6 +44,6 @@ export const returnStart = ({ set, get }: SliceDeps) => {
     if (!claimed.isCurrent()) {
       return;
     }
-    await lendStart({ set, get })({ sessionId, delegationId, url, site, tabId, claimed });
+    await lendStart({ set, get })({ ...shared, sessionId, tabId, claimed });
   };
 };

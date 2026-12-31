@@ -17,6 +17,7 @@ export const LEND_ACT_BROWSER_VERBS = [
   'type',
   'choose',
   'enter',
+  'attach',
   'scroll',
   'wait',
 ] as const;

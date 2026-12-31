@@ -119,7 +119,9 @@ A run's initiative is one level from 1 to 5: how much the Lead or a workflow doe
 - **2 Asks before risky steps**: edits on its own, and asks before commands that write and before new agents.
 - **3 Works on its own**: after you approve the plan, it edits, fixes checks and pushes. After a rebase it force pushes too, when your files stayed the same.
 - **4 Asks only when unclear**: approves its own plan, changes dependencies and edits protected files.
-- **5 Free to act**: never asks inside the goal, and closes the work. An agent that knows the product settles doubts.
+- **5 Free to act**: asks once for each website or where a rule says so, and closes the work. An agent that knows the product settles doubts.
+
+In the browser, level 5 asks once for each site before the job starts. After that it asks only before it pays, deletes, merges, shares, signs in, invites or messages people. The levels below ask before every save too.
 
 A higher level never asks for more than a lower one.
 

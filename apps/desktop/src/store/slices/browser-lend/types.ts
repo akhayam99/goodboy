@@ -1,4 +1,4 @@
-import type { SessionId } from '@goodboy/types';
+import type { BrowserStepFacts, SessionId } from '@goodboy/types';
 
 export type BrowserLendRead = {
   readonly at: number;
@@ -8,12 +8,12 @@ export type BrowserLendRead = {
 
 export type BrowserLendEndReason = 'taken' | 'closed' | 'session' | 'window';
 
-export type BrowserActKind = 'click' | 'type' | 'choose' | 'enter' | 'scroll';
+export type BrowserActKind = 'click' | 'type' | 'choose' | 'enter' | 'attach' | 'scroll';
 
-export type BrowserAskKind = 'click' | 'type' | 'choose' | 'enter';
+export type BrowserAskKind = 'click' | 'type' | 'choose' | 'enter' | 'attach';
 
 export type BrowserAskEnd =
-  'turnEnded' | 'pageMoved' | 'pageChanged' | 'controlGone' | 'covered' | 'pageSlow' | 'failed';
+  'pageMoved' | 'pageChanged' | 'controlGone' | 'covered' | 'pageSlow' | 'failed';
 
 export type BrowserLendLastAct = {
   readonly at: number;
@@ -21,6 +21,11 @@ export type BrowserLendLastAct = {
   readonly label: string;
   readonly text: string | null;
 };
+
+export type BrowserStepNow = Pick<
+  BrowserStepFacts,
+  'stepId' | 'what' | 'label' | 'option' | 'characters' | 'lines' | 'files' | 'startedAt'
+>;
 
 export type BrowserAskField = {
   readonly label: string;
@@ -42,8 +47,10 @@ export type BrowserLendAsk = {
 
 export type BrowserLendActFacts = {
   readonly canAct: boolean;
+  readonly isCovered: boolean;
   readonly isActSupported: boolean;
   readonly lastAct: BrowserLendLastAct | null;
+  readonly now: BrowserStepNow | null;
   readonly ask: BrowserLendAsk | null;
   readonly isAtSignIn: boolean;
   readonly isAway: boolean;
@@ -85,15 +92,25 @@ export type LendTabParams = {
   readonly sessionId: SessionId;
 };
 
+export type StartBy = 'hand' | 'earlier';
+
 export type LendSiteParams = LendTabParams & {
   readonly site: string;
+  readonly start: StartBy;
+  readonly isCovered: boolean;
+};
+
+export type TakeBackParams = LendTabParams & {
+  readonly isByHand?: boolean;
 };
 
 export type BrowserStart = {
   readonly delegationId: string;
   readonly url: string;
   readonly site: string;
-  readonly step: 'opening' | 'waiting' | 'starting' | 'failed';
+  readonly step: 'offered' | 'opening' | 'waiting' | 'starting' | 'failed';
+  readonly by: StartBy;
+  readonly isCovered: boolean;
   readonly tabId: string | null;
   readonly generation: number | null;
   readonly error: string | null;
@@ -107,7 +124,13 @@ export type OpenTabParams = {
 
 export type StartWorkParams = OpenTabParams & {
   readonly delegationId: string;
+  readonly by: StartBy;
+  readonly isCovered: boolean;
   readonly openTab: (params: OpenTabParams) => Promise<string>;
+};
+
+export type OfferStartParams = Pick<BrowserStart, 'delegationId' | 'url' | 'site' | 'isCovered'> & {
+  readonly sessionId: SessionId;
 };
 
 export type CancelStartParams = {

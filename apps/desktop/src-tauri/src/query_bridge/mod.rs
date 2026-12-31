@@ -17,6 +17,7 @@ mod program;
 pub mod project;
 pub mod protocol;
 mod series;
+mod session_files;
 mod slack;
 pub mod tool_need;
 mod untrusted;
@@ -32,7 +33,7 @@ use protocol::{
 };
 
 pub(crate) use auto_child::{
-    spawn_turn, SpawnTurnParams, TurnId, TurnKind, TurnProcess, TurnScope,
+    spawn_turn, SpawnTurnParams, TurnId, TurnKind, TurnProcess, TurnScope, ACTING_ROLE,
 };
 pub(crate) use cli::dispatch as run_cli;
 #[cfg(feature = "query-program")]
@@ -289,17 +290,10 @@ fn prepare_socket_dir_racing(dir: &Path, between: &dyn Fn()) -> std::io::Result<
     Ok(())
 }
 
-fn watch_turn_ends(app: &tauri::AppHandle) {
-    let app = app.clone();
-    auto_child::on_turn_end(move |pid| crate::browser::act::turn_ended(&app, pid));
-}
-
 #[cfg(unix)]
 pub(crate) fn start(app: tauri::AppHandle) {
     use std::os::unix::fs::PermissionsExt;
     use tokio::net::UnixListener;
-
-    watch_turn_ends(&app);
 
     let Some(path) = socket_path() else {
         return;
@@ -358,8 +352,6 @@ pub(crate) fn start(app: tauri::AppHandle) {
 
 #[cfg(windows)]
 pub(crate) fn start(app: tauri::AppHandle) {
-    watch_turn_ends(&app);
-
     let Some(name) = socket_path().map(|path| path.as_os_str().to_os_string()) else {
         return;
     };
@@ -408,9 +400,7 @@ where
 }
 
 #[cfg(not(any(unix, windows)))]
-pub(crate) fn start(app: tauri::AppHandle) {
-    watch_turn_ends(&app);
-}
+pub(crate) fn start(_app: tauri::AppHandle) {}
 
 pub(crate) fn shutdown() {
     LISTENING.store(false, Ordering::SeqCst);

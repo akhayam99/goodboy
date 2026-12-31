@@ -135,6 +135,7 @@ export const resolveDelegateChild = async ({
     retry,
     busyWith: browserBusyWith,
     isUserAsked: continueWith?.from === 'user',
+    isAsked: isProposal || given.shouldConfirm,
   });
   if (browser.kind === 'refused') {
     return refuse({ slot, code: browser.code, message: browser.message });
@@ -369,11 +370,23 @@ export const resolveDelegateChild = async ({
       substep !== null || (retry !== null && substepLinkOf({ request: retry.request }) !== null),
   });
   const nowMs = ctx.now();
+  const delegationId = brandId<AutoDelegationId>({ value: ctx.ports.newId() });
+  const browserOffer =
+    browser.kind === 'ready' && browser.isStartingAlone
+      ? {
+          sessionId: grant.sessionId,
+          delegationId,
+          url: browser.ask.url,
+          site: browser.ask.site,
+          isCovered: browser.isCovered,
+        }
+      : null;
   return {
     kind: 'ok',
     notes,
+    browserOffer,
     input: {
-      delegationId: brandId<AutoDelegationId>({ value: ctx.ports.newId() }),
+      delegationId,
       childAgentId,
       attemptId: brandId<AutoAttemptId>({ value: ctx.ports.newId() }),
       role,

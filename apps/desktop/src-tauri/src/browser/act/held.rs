@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::desk::Stage;
 use crate::browser::lend::TabLend;
@@ -12,10 +12,14 @@ pub(crate) enum Paint {
 #[derive(Default)]
 pub(crate) struct Held {
     asks: BTreeMap<String, String>,
+    pointed: BTreeSet<String>,
 }
 
 impl Held {
     pub(crate) fn step(&mut self, lend: &TabLend) -> Option<Paint> {
+        if lend.act.now.is_some() || lend.act.ask.is_some() {
+            self.pointed.insert(lend.tab_id.clone());
+        }
         let waiting = lend
             .pending
             .as_ref()
@@ -42,6 +46,15 @@ impl Held {
         self.asks.contains_key(tab_id)
     }
 
+    pub(crate) fn pointed(&self) -> Vec<String> {
+        self.pointed.iter().cloned().collect()
+    }
+
+    pub(crate) fn leaves(&mut self, tab_id: &str) -> bool {
+        self.asks.remove(tab_id);
+        self.pointed.remove(tab_id)
+    }
+
     pub(crate) fn tabs(&self) -> Vec<String> {
         self.asks.keys().cloned().collect()
     }
@@ -52,6 +65,7 @@ mod tests {
     use super::*;
     use crate::browser::act::desk::{Opened, Planned};
     use crate::browser::act::facts::Verb;
+    use crate::browser::act::step::read_step;
     use crate::browser::act::wire::{ActView, Ask};
 
     fn lend() -> TabLend {
@@ -68,6 +82,7 @@ mod tests {
             },
             pending: None,
             typed: 0,
+            is_covered: false,
         }
     }
 
@@ -98,6 +113,10 @@ mod tests {
                     to: None,
                     label: "Send".into(),
                     run_id: None,
+                    step: read_step("st-1".into(), 1),
+                    is_save: false,
+                    is_covered: false,
+                    files: None,
                 },
             })
             .expect("opens");
@@ -145,6 +164,23 @@ mod tests {
         assert_eq!(held.tabs(), vec!["t1".to_string()]);
         assert!(held.gone("t1"));
         assert!(!held.gone("t1"));
+    }
+
+    #[test]
+    fn the_pointer_leaves_a_tab_once_whatever_was_shown_there() {
+        let mut held = Held::default();
+        let mut lend = lend();
+        held.step(&lend);
+        assert_eq!(held.pointed(), Vec::<String>::new());
+
+        lend.act.now = Some(read_step("st-1".into(), 1));
+        held.step(&lend);
+        lend.act.now = None;
+        held.step(&lend);
+
+        assert_eq!(held.pointed(), vec!["t1".to_string()]);
+        assert!(held.leaves("t1"));
+        assert!(!held.leaves("t1"));
     }
 
     #[test]

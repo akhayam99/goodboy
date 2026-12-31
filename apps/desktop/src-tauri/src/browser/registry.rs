@@ -13,6 +13,7 @@ use super::page_read::place_of;
 use super::passkey_offer::PasskeyOffer;
 use super::profile::ProfileId;
 use super::reason::{self, PROFILE_BUSY, SESSION_CLOSING, TAB_GONE};
+use super::site_answers::{SiteAnswers, StartAs};
 use crate::util::{lock_or_recover, MessageError};
 
 const TRAIL_HOSTS: usize = 20;
@@ -131,6 +132,7 @@ struct Tabs {
     lends: HashMap<String, TabLend>,
     ended_lends: Vec<(String, LendChange)>,
     lend_generation: u64,
+    answers: SiteAnswers,
 }
 
 impl Tabs {
@@ -168,6 +170,7 @@ impl Tabs {
             },
             pending: None,
             typed: 0,
+            is_covered: false,
         };
         self.lends.insert(request.tab_id.to_string(), lend.clone());
         lend
@@ -293,6 +296,7 @@ pub(crate) enum LendRefusal {
     OtherSession,
     NotLive,
     Moved,
+    SiteRefused,
 }
 
 pub(crate) struct LendRequest<'a> {
@@ -390,6 +394,7 @@ impl BrowserRegistry {
     pub(crate) fn close_session(&self, session_id: &str, window_labels: &[String]) -> Vec<String> {
         let mut tabs = lock_or_recover(&self.tabs);
         tabs.end_lends_where(EndReason::Session, |tab| tab.facts.session_id == session_id);
+        tabs.answers.forget_session(session_id);
         let mut labels: Vec<String> = window_labels.to_vec();
         labels.extend(
             tabs.by_id
@@ -958,6 +963,7 @@ impl BrowserRegistry {
     pub(crate) fn begin_site_lend(
         &self,
         request: SiteLend<'_>,
+        asked: StartAs,
     ) -> Result<(TabLend, bool), LendRefusal> {
         let mut tabs = lock_or_recover(&self.tabs);
         let tab = tabs.by_id.get(request.tab_id).ok_or(LendRefusal::Gone)?;
@@ -965,18 +971,34 @@ impl BrowserRegistry {
             return Err(LendRefusal::OtherSession);
         }
         let state = tab.facts.state;
-        let same = tabs
-            .lends
-            .get(request.tab_id)
+        let Tabs { answers, lends, .. } = &mut *tabs;
+        if !answers.may_start(request.session_id, request.site, asked) {
+            return Err(LendRefusal::SiteRefused);
+        }
+        let same = lends
+            .get_mut(request.tab_id)
             .filter(|lend| lend.origin == request.site && lend.act.can_act == request.can_act);
         if let Some(lend) = same {
+            answers.begin(lend, asked);
             return Ok((lend.clone(), false));
         }
         if state != TabState::Live {
             return Err(LendRefusal::NotLive);
         }
         tabs.end_lend(request.tab_id, EndReason::Taken);
-        Ok((tabs.add_lend(request), true))
+        let mut lend = tabs.add_lend(request);
+        tabs.answers.begin(&mut lend, asked);
+        tabs.lends.insert(lend.tab_id.clone(), lend.clone());
+        Ok((lend, true))
+    }
+
+    pub(super) fn with_answers<T>(
+        &self,
+        run: impl FnOnce(&mut SiteAnswers, &mut HashMap<String, TabLend>) -> T,
+    ) -> T {
+        let mut tabs = lock_or_recover(&self.tabs);
+        let Tabs { answers, lends, .. } = &mut *tabs;
+        run(answers, lends)
     }
 
     pub(crate) fn lend_of(&self, id: &str) -> Option<TabLend> {
@@ -1108,28 +1130,6 @@ impl BrowserRegistry {
             lend: lend.clone(),
             out,
         })
-    }
-
-    pub(crate) fn update_each_lend(
-        &self,
-        mut change: impl FnMut(&mut TabLend) -> bool,
-    ) -> Vec<(String, TabLend)> {
-        let mut tabs = lock_or_recover(&self.tabs);
-        let ids: Vec<String> = tabs.lends.keys().cloned().collect();
-        let mut changed = Vec::new();
-        for id in ids {
-            let window_label = tabs
-                .by_id
-                .get(&id)
-                .map(|tab| tab.window_label.clone())
-                .unwrap_or_default();
-            if let Some(lend) = tabs.lends.get_mut(&id) {
-                if change(lend) {
-                    changed.push((window_label, lend.clone()));
-                }
-            }
-        }
-        changed
     }
 
     pub(crate) fn take_lend_ends(&self) -> Vec<(String, LendChange)> {

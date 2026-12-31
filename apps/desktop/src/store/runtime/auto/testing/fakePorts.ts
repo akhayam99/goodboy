@@ -16,12 +16,17 @@ import type {
   AgentGrant,
   AskToSignInParams,
   NoteAgentMovedParams,
+  OfferBrowserStartParams,
+  ReadLentTabParams,
+  SiteAnswer,
   ReportProviderFailureParams,
   ApplyLeadEditOutcome,
   ApplyLeadEditParams,
   NoteLeadEditParams,
   AutoCheckScript,
   AutoPorts,
+  BrowserAskRead,
+  BrowserTabParams,
   CancelRunOutcome,
   CancelRunParams,
   QueueChildMessageParams,
@@ -78,6 +83,9 @@ type SetBrowserParams = Readonly<{
   canWork?: boolean;
   lent?: Readonly<Record<string, string>>;
   lastActAt?: number | null;
+  isCovered?: boolean;
+  answers?: ReadonlyArray<SiteAnswer> | null;
+  ask?: BrowserAskRead;
 }>;
 
 type SetAvailabilityParams = Readonly<{
@@ -214,6 +222,9 @@ export type FakePorts = AutoPorts &
     agentMoves: Array<NoteAgentMovedParams>;
     setProviderAvailability: (params: SetAvailabilityParams) => void;
     setBrowser: (params: SetBrowserParams) => void;
+    browserStarts: Array<OfferBrowserStartParams>;
+    refusedSites: Array<ReadLentTabParams>;
+    droppedAsks: Array<BrowserTabParams>;
     setPlanApproval: (isRequired: boolean) => void;
     setAutoTurnOutcome: (outcome: TurnStartOutcome | null) => void;
     setAutoTurnFailure: (error: Error | null) => void;
@@ -296,7 +307,17 @@ export const makeFakePorts = ({
   const signInAsks: Array<AskToSignInParams> = [];
   const agentMoves: Array<NoteAgentMovedParams> = [];
   const availability = new Map<string, ProviderAvailabilityState>();
-  let browser: Required<SetBrowserParams> = { canWork: true, lent: {}, lastActAt: null };
+  let browser: Required<SetBrowserParams> = {
+    canWork: true,
+    lent: {},
+    lastActAt: null,
+    isCovered: false,
+    answers: [],
+    ask: { kind: 'none' },
+  };
+  const droppedAsks: Array<BrowserTabParams> = [];
+  const browserStarts: Array<OfferBrowserStartParams> = [];
+  const refusedSites: Array<ReadLentTabParams> = [];
   let isApprovalRequired = true;
   let forcedOutcome: TurnStartOutcome | null = null;
   let forcedChildOutcome: ChildStartOutcome | null = null;
@@ -429,7 +450,23 @@ export const makeFakePorts = ({
     canWorkInBrowser: () => browser.canWork,
     readLentTab: ({ site }) => {
       const tabId = browser.lent[site];
-      return tabId === undefined ? null : { tabId, lastActAt: browser.lastActAt };
+      return tabId === undefined
+        ? null
+        : { tabId, lastActAt: browser.lastActAt, isCovered: browser.isCovered };
+    },
+    browserStarts,
+    refusedSites,
+    droppedAsks,
+    readBrowserAsk: async () => browser.ask,
+    dropBrowserAsk: async (params) => {
+      droppedAsks.push(params);
+    },
+    readSiteAnswers: async () => browser.answers,
+    refuseSite: async (params) => {
+      refusedSites.push(params);
+    },
+    offerBrowserStart: (params) => {
+      browserStarts.push(params);
     },
     setPlanApproval: (isRequired) => {
       isApprovalRequired = isRequired;

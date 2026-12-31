@@ -24,7 +24,7 @@ export const LEVEL_COPY = {
   },
   5: {
     name: 'Free to act',
-    help: 'Never asks inside the goal. An agent that knows the product settles doubts.',
+    help: 'One yes per website, then it clicks, types and saves there.',
   },
 } as const satisfies Readonly<Record<AutoLevel, LevelCopy>>;
 

@@ -1,8 +1,12 @@
 use tauri::Url;
 
 use super::carried::pressed_through;
+use super::cover_words::is_heavy_label;
 use super::facts::{Control, Verb};
 use super::never::origin_of_text;
+use super::press_words::{
+    acts_by_name, cancels, closes, is_harmless_name, opens_to_all, sends_a_text,
+};
 use super::words::{is_risky, is_risky_entry, is_risky_path};
 
 pub(crate) struct AskParams<'a> {
@@ -20,7 +24,7 @@ fn has_submit_form(control: &Control) -> bool {
     control.form.as_ref().is_some_and(|form| form.has_submit)
 }
 
-fn is_search(control: &Control) -> bool {
+pub(super) fn is_search(control: &Control) -> bool {
     control.kind == "search" || control.role == "searchbox"
 }
 
@@ -56,15 +60,24 @@ fn entry_asks(control: &Control, lang: &str) -> bool {
     !is_harmless || is_risky_entry(&control.name) || is_lang_without_words(lang)
 }
 
+fn shows(control: &Control, is_known: impl Fn(&str) -> bool) -> bool {
+    is_known(&control.name) || is_known(&control.visible)
+}
+
+fn does_what_it_says(control: &Control) -> bool {
+    shows(control, is_risky) || shows(control, acts_by_name)
+}
+
 fn opener_asks(control: &Control, lang: &str) -> bool {
-    is_risky(&control.name)
+    does_what_it_says(control)
+        || (control.role == "tab" && shows(control, opens_to_all))
         || (is_in_link(control) && control.has_hook)
         || (is_menu_entry(control) && entry_asks(control, lang))
 }
 
 const LANGS_WITH_WORDS: [&str; 6] = ["en", "it", "de", "fr", "es", "pt"];
 
-fn is_lang_without_words(lang: &str) -> bool {
+pub(super) fn is_lang_without_words(lang: &str) -> bool {
     let primary = lang
         .split(['-', '_'])
         .next()
@@ -78,13 +91,13 @@ fn is_odd_target(control: &Control) -> bool {
     !matches!(control.target.as_str(), "" | "_self" | "_blank" | "blank")
 }
 
-fn is_odd_href(control: &Control) -> bool {
+pub(super) fn is_odd_href(control: &Control) -> bool {
     let raw = control.href_raw.trim().to_lowercase();
     let is_fragment = raw.starts_with('#') && !raw.starts_with("#/");
     raw.is_empty() || is_fragment || raw.starts_with("javascript:")
 }
 
-fn is_tick(control: &Control) -> bool {
+pub(super) fn is_tick(control: &Control) -> bool {
     matches!(control.kind.as_str(), "checkbox" | "radio")
         || matches!(control.role.as_str(), "checkbox" | "switch" | "radio")
 }
@@ -102,10 +115,6 @@ fn target_of(href: &str) -> String {
         .unwrap_or_default()
 }
 
-fn is_risky_link(control: &Control) -> bool {
-    is_risky(&control.name) || is_risky_path(&target_of(&control.href))
-}
-
 fn is_gentle_get(control: &Control, origin: &str) -> bool {
     control.form.as_ref().is_some_and(|form| {
         form.method == "get"
@@ -114,8 +123,49 @@ fn is_gentle_get(control: &Control, origin: &str) -> bool {
     })
 }
 
+pub(super) fn is_button(control: &Control) -> bool {
+    control.tag == "button"
+        || (control.tag == "input" && control.kind == "button")
+        || matches!(control.role.as_str(), "button" | "menuitem")
+}
+
+fn says(control: &Control, is_known: impl Fn(&str) -> bool) -> bool {
+    is_known(&control.name) && (control.visible.trim().is_empty() || is_known(&control.visible))
+}
+
+const CUT_AT: usize = 200;
+
+fn has_cut_name(control: &Control) -> bool {
+    [&control.name, &control.visible]
+        .iter()
+        .any(|text| text.encode_utf16().count() >= CUT_AT)
+}
+
+fn is_harmless_button(control: &Control, lang: &str) -> bool {
+    if !is_button(control) || control.is_forwarded || control.has_method || is_tick(control) {
+        return false;
+    }
+    if is_lang_without_words(lang) {
+        return false;
+    }
+    says(control, is_harmless_name)
+        || (control.surround.has_field && says(control, cancels))
+        || (control.surround.has_field && control.surround.is_in_dialog && says(control, closes))
+}
+
+pub(super) fn is_text_field(control: &Control) -> bool {
+    control.is_editable
+        && !is_tick(control)
+        && !is_button(control)
+        && !has_opener_shape(control)
+        && matches!(
+            control.role.as_str(),
+            "" | "textbox" | "searchbox" | "combobox"
+        )
+}
+
 fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
-    if !has_name(control) || control.is_submit {
+    if control.is_submit {
         return true;
     }
     if is_link(control) {
@@ -124,9 +174,22 @@ fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
             || is_odd_href(control)
             || is_odd_target(control)
             || control.has_hook
-            || is_lang_without_words(lang)
-            || is_risky_link(control)
+            || is_heavy_label(&control.name)
+            || is_heavy_label(&control.visible)
+            || is_risky_path(&target_of(&control.href))
             || (is_menu_entry(control) && is_risky_entry(&control.name));
+    }
+    if !has_name(control) {
+        return true;
+    }
+    if is_text_field(control) {
+        return false;
+    }
+    if has_cut_name(control) {
+        return true;
+    }
+    if is_harmless_button(control, lang) {
+        return false;
     }
     if is_opener(control) {
         return opener_asks(control, lang);
@@ -145,6 +208,11 @@ fn type_asks(control: &Control) -> bool {
         return false;
     }
     !has_submit_form(control)
+        && !control
+            .surround
+            .buttons
+            .iter()
+            .any(|name| sends_a_text(name))
 }
 
 const MAX_UNASKED_CHARS: usize = 200;
@@ -157,7 +225,7 @@ fn is_search_box(control: &Control) -> bool {
 pub(crate) fn unasked_chars(control: &Control, text: &str) -> usize {
     match is_search_box(control) {
         true => 0,
-        false => text.chars().count(),
+        false => control.adds.unwrap_or(usize::MAX).min(text.chars().count()),
     }
 }
 
@@ -165,7 +233,19 @@ fn is_over_the_lend(chars: usize, typed_before: usize) -> bool {
     chars > 0 && typed_before.saturating_add(chars) > MAX_UNASKED_CHARS_IN_LEND
 }
 
-pub(crate) fn is_long_typing(control: &Control, text: &str, typed_before: usize) -> bool {
+pub(crate) struct Typing<'a> {
+    pub(crate) control: &'a Control,
+    pub(crate) text: &'a str,
+    pub(crate) typed_before: usize,
+}
+
+pub(crate) fn is_long_typing(
+    Typing {
+        control,
+        text,
+        typed_before,
+    }: Typing<'_>,
+) -> bool {
     let chars = unasked_chars(control, text);
     chars > MAX_UNASKED_CHARS || is_over_the_lend(chars, typed_before)
 }
@@ -183,11 +263,11 @@ fn choose_asks(control: &Control) -> bool {
 }
 
 fn enter_asks(control: &Control, origin: &str, lang: &str) -> bool {
-    if !has_name(control) {
-        return true;
-    }
     if !control.is_editable {
         return click_asks(control, origin, lang);
+    }
+    if !has_name(control) {
+        return true;
     }
     match (&control.form, is_search(control)) {
         (None, is_search) => !is_search,
@@ -209,6 +289,7 @@ pub(crate) fn needs_ask(
         Verb::Type => type_asks(control),
         Verb::Choose => choose_asks(control),
         Verb::Enter => enter_asks(control, origin, lang),
+        Verb::Attach => true,
     };
     own || pressed_through(control, verb)
         .iter()

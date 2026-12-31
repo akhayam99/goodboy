@@ -147,6 +147,25 @@ What line two says:
 | Failed, Lead at work  | The reason, then "The Lead is on it." and no button                                                        |
 | Stopped or closed     | Who stopped it, or `closedSentenceOf`                                                                      |
 
+- An agent that works in the browser lists its steps under line two (`BrowserSteps`,
+  rows from `stepRowsOf`, words from `overStepTextOf` and `stepActOf`). Line two then
+  says only "Working on acme.test" (`lendPlaceTextOf`), so an act is not written twice.
+  At a sign in page the row waits for you, and without the tab line two is the live tool.
+  The last five steps show and older ones fold (`stepFoldOf`), but the last failed one
+  stays. Reads in a row are one step. The present step is `lend.now`, and between two acts
+  it says "Thinking". A question on the page is the last step, with its answers
+  (`BrowserStepAsk`), and the row then waits for you. **Stop** sits at the end of line two
+  while the turn runs (`useBrowserStop`).
+- A press the page didn't answer may have landed, so it is never "Couldn't press"
+  (`isUnsureStepOf`).
+- When the delegation rests, the steps are one line that opens again
+  (`closedStepsLineOf`). An agent with no step kept has no list. The page of the agent
+  draws the same component (`AgentPageSteps`).
+- A step is the turn event `browser_step`, read only by `listBrowserSteps` into
+  `browserSteps` (`browser-steps` slice). Its names are text of a web page, so the
+  readers of transcripts drop it (`transcriptEventOf`) and it never reaches a model.
+  It belongs to the agent of its run (`agentOfAutoRun`), and to the one that holds the
+  tab only when the run is unknown.
 - After the news come a push or a pull request (`agentRowFactLinesOf`), a link for each
   artifact (`AgentArtifactLink`; a plan has its own line in the chat) and
   the count of tries.

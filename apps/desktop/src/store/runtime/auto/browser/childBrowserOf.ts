@@ -7,10 +7,14 @@ import {
   type DelegateChildSpec,
 } from '@goodboy/core/auto';
 import { listOpenAutoDelegations, type AutoDelegation, type AutoTree } from '@goodboy/db';
+import { readAdmissionPermissions } from '../admission/readAdmissionPermissions';
 import { latestUserTextOf } from '../resolveChild/latestUserTextOf';
 import type { AgentVerbContext } from '../verbContext';
 import { browserLabelOf } from './browserLabelOf';
+import { canStartAlone } from './canStartAlone';
+import { isCoveredLevel } from './isCoveredLevel';
 import { keptTabOf } from './keptTabOf';
+import { readOwnPages } from './readOwnPages';
 
 type Params = Readonly<{
   ctx: AgentVerbContext;
@@ -20,11 +24,12 @@ type Params = Readonly<{
   retry: AutoDelegation | null;
   busyWith: string | null;
   isUserAsked: boolean;
+  isAsked: boolean;
 }>;
 
 export type ChildBrowser =
   | Readonly<{ kind: 'none' }>
-  | Readonly<{ kind: 'ready'; ask: BrowserAsk }>
+  | Readonly<{ kind: 'ready'; ask: BrowserAsk; isStartingAlone: boolean; isCovered: boolean }>
   | Readonly<{ kind: 'refused'; code: AutoRefusalCode; message: string }>;
 
 export const childBrowserOf = async ({
@@ -35,6 +40,7 @@ export const childBrowserOf = async ({
   retry,
   busyWith,
   isUserAsked,
+  isAsked,
 }: Params): Promise<ChildBrowser> => {
   if (child.browser === undefined) {
     return { kind: 'none' };
@@ -53,8 +59,11 @@ export const childBrowserOf = async ({
       message: 'working in the browser is not available on this computer. Say so to the user',
     };
   }
+  const { sessionId } = tree;
   const open = await listOpenAutoDelegations({ db: ctx.db, treeId: tree.id });
-  const working = open.find((row) => browserAskOf({ request: row.request }) !== null);
+  const working = open.find(
+    (row) => row.state !== 'awaiting_confirm' && browserAskOf({ request: row.request }) !== null,
+  );
   const busy =
     working === undefined ? busyWith : browserLabelOf({ id: working.id, request: working.request });
   if (busy !== null) {
@@ -71,15 +80,30 @@ export const childBrowserOf = async ({
       : browserStartOf({
           address: child.browser,
           userText: await latestUserTextOf({ ctx, tree }),
+          ownPages: await readOwnPages({ db: ctx.db, sessionId }),
         });
-  const tabId =
+  const { level } = await readAdmissionPermissions({ db: ctx.db, treeId: tree.id });
+  const isCovered = isCoveredLevel({ level });
+  const isStartingAlone = canStartAlone({
+    level,
+    site: start.site,
+    isAsked,
+    answers: await ctx.ports.readSiteAnswers({ sessionId }),
+  });
+  const keptTabId =
     earlier === null || retry === null
       ? null
       : keptTabOf({
-          lent: ctx.ports.readLentTab({ sessionId: tree.sessionId, site: start.site }),
+          lent: ctx.ports.readLentTab({ sessionId, site: start.site }),
           earlier: retry,
+          isCovered,
           isUserAsked,
           nowMs: ctx.now(),
         });
-  return { kind: 'ready', ask: { ...start, tabId, isRestarted: false } };
+  return {
+    kind: 'ready',
+    ask: { ...start, tabId: keptTabId, isRestarted: false },
+    isStartingAlone: keptTabId === null && isStartingAlone,
+    isCovered,
+  };
 };

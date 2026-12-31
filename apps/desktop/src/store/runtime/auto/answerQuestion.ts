@@ -27,6 +27,7 @@ import {
   type AutoReservationId,
 } from '@goodboy/types';
 import { resumeOf } from './attemptBaseline';
+import { browserAskQuestion } from './browser/browserAskQuestion';
 import { delegationRoleOf } from './attemptEnvelope';
 import type { AgentCommand, BridgeOutcome } from './ports';
 import { readAdmissionSnapshot } from './admission/readAdmissionSnapshot';
@@ -43,6 +44,8 @@ const ABORT_ATTEMPT = 'answer_attempt';
 const ABORT_DELEGATION = 'answer_delegation';
 const ANSWER_CHARS = 8_000;
 const ANSWERED_REASON = 'answered';
+const ON_PAGE_MESSAGE =
+  'Only the person can answer that, on their screen. The agent goes on by itself when they do.';
 
 type QuestionTextParams = {
   readonly attempt: AutoAttempt;
@@ -159,6 +162,9 @@ export const answerQuestion = async ({
       code: 'spec_invalid',
       message: 'answer needs --delegation, --question and --text',
     });
+  }
+  if (browserAskQuestion.askIdOf({ questionId }) !== null) {
+    return refuseOutcome({ code: 'not_paused', message: ON_PAGE_MESSAGE });
   }
   const isOwner = await ctx.scheduler.claim({ treeId: grant.treeId });
   if (!isOwner) {

@@ -1,3 +1,4 @@
+import { browserAskQuestion } from '../browser/browserAskQuestion';
 import {
   isAutoNoteCode,
   isRefusalPayload,
@@ -113,7 +114,11 @@ export const runLedgerBlockOf = async ({
             ? snapshot.question
             : null;
         return typeof question === 'string' && question !== ''
-          ? [`${delegation.id} asks: ${question}`]
+          ? [
+              browserAskQuestion.askIdOf({ questionId: asking?.questionId ?? null }) === null
+                ? `${delegation.id} asks: ${question}`
+                : `${delegation.id} waits for the person's yes on their screen: ${question}`,
+            ]
           : [];
       }),
     )

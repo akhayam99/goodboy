@@ -87,6 +87,7 @@ function applyTurnEvent(state: TurnState, turn: TurnEvent): TurnState {
     case 'lead_edit':
     case 'artifact_capture_failed':
     case 'processes_stopped':
+    case 'browser_step':
     case 'unknown_payload':
     case 'provider_session_init':
       return state;

@@ -17,6 +17,7 @@ const QUIET_KINDS: ReadonlySet<string> = new Set([
   'usage',
   'tool_call_end',
   'provider_session_init',
+  'browser_step',
 ]);
 
 export const leadSpeechOf = ({ events, missing }: Params): LeadSpeech => {

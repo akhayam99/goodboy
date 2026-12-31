@@ -1,5 +1,6 @@
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -14,9 +15,11 @@ use tauri::{
 
 use crate::browser::act::acts::Actor;
 use crate::browser::act::facts::Verb;
+use crate::browser::act::files::{PickParams, Roots};
 use crate::browser::act::live::{self, ActCall as LiveAct, AnswerCall, ListCall};
 use crate::browser::guard::label_of;
 use crate::browser::host::{close_session, close_tab, open_tab, OpenTab, TabBounds};
+use crate::browser::lend::{announce_ends, EndReason};
 use crate::browser::lifecycle::{hide_tab, show_tab};
 use crate::browser::page_keys::PageKeys;
 use crate::browser::popup::{
@@ -24,6 +27,7 @@ use crate::browser::popup::{
 };
 use crate::browser::profile::ProfileId;
 use crate::browser::registry::{BrowserRegistry, SiteLend, TabFacts};
+use crate::browser::site_answers::{LendStart, StartAs};
 use crate::browser::BrowserProfiles;
 use crate::platform::web_act::{run_act, ActCall};
 use crate::query_bridge::protocol::BridgeError;
@@ -104,6 +108,14 @@ Second line</textarea>
 <button style="width:100px;height:30px">Save</button><div id=host></div></form>
 <script>host.attachShadow({mode:'open'}).innerHTML='<form method=post><div contenteditable=true role=textbox aria-label="Inner reply" style="width:300px;height:40px"></div><button>Keep</button></form>'</script>"#;
 
+const DRAFT: &str = r#"<!doctype html><html lang=en><title>Harborline draft</title>
+<form id=draft><label for=about>Description</label>
+<textarea id=about style="display:block;width:300px;height:80px">First line</textarea>
+<button type=button id=look style="width:100px;height:30px">Preview</button>
+<button style="width:140px;height:30px">Save changes</button></form>
+<script>window.saved=[];window.looked=0;look.onclick=()=>{looked+=1};
+draft.onsubmit=(e)=>{e.preventDefault();saved.push(about.value)}</script>"#;
+
 const ORDER: &str = "<!doctype html><html lang=en><title>Order 42</title><p>Northwind</p>";
 
 const ISSUES: &str = r#"<!doctype html><html lang=en><title>Acme issues</title>
@@ -114,6 +126,51 @@ const issue=()=>{app.innerHTML=`<div id=name contenteditable=true role=textbox a
 app.querySelector('#create').onclick=()=>{made.push(app.querySelector('#name').innerText)}};
 app.innerHTML=`<a id=row href="/issue-7" ${size}>Issue 7</a>`;
 app.querySelector('#row').onclick=(e)=>{e.preventDefault();history.pushState({},'','/issue-7');document.title='Issue 7';issue()}</script>"#;
+
+const FILES: &str = r#"<!doctype html><html lang=en><title>Harborline files</title>
+<form action="/files" method=post>
+<label for=one>Statement</label><input type=file id=one style="display:block;width:300px;height:30px">
+<label for=many>Pictures</label><input type=file id=many multiple accept="image/*" style="display:block;width:300px;height:30px">
+<label for=hid style="display:block;width:200px;height:30px">Signed copy</label><input type=file id=hid style="display:none"></form>
+<div id=zone class=dropzone aria-label="Drop files here" style="width:300px;height:60px">Drop</div>
+<div id=note contenteditable=true role=textbox aria-label="Note" style="width:300px;height:60px"></div>
+<script>window.got=[];
+const keep=async(where,files)=>{for(const f of [...files]){const b=new Uint8Array(await f.arrayBuffer());
+got.push([where,f.name,f.type,f.size,b[0],b[b.length-1]])}};
+for(const e of [one,many,hid])e.onchange=()=>{keep(e.id,e.files)};
+zone.ondragover=(e)=>e.preventDefault();zone.ondrop=(e)=>{e.preventDefault();keep('zone',e.dataTransfer.files)};
+note.onpaste=(e)=>{e.preventDefault();keep('note',e.clipboardData.files)}</script>"#;
+
+const REQUEST: &str = r#"<!doctype html><html lang=en><title>Request 42</title>
+<header><a href="/orders">Orders</a><button type=button id=dots style="width:140px;height:30px">Delete request</button>
+<select id=place aria-label="Place" style="width:140px;height:30px"><option>Team<option>attach<option>Public to all</select>
+<label for=hid role=menuitem style="display:inline-block;width:140px;height:30px">Next step</label>
+<button type=button id=hid style="width:140px;height:30px">Delete account</button>
+<x-slotted style="display:inline-block">Erase rows</x-slotted></header>
+<div id=app></div>
+<script>window.kept='First line of the request.\n'+'It explains one thing at length. '.repeat(40);window.removed=0;window.uploads=0;
+const at=(id)=>app.querySelector('#'+id);const size='style="display:block;width:200px;height:30px"';
+dots.onclick=hid.onclick=()=>{removed+=1};
+const slotted=document.querySelector('x-slotted').attachShadow({mode:'open'});
+slotted.innerHTML='<button type=button style="width:140px;height:30px"><slot></slot></button>';
+slotted.firstChild.onclick=()=>{removed+=1};
+const show=()=>{app.innerHTML=`<p id=said style="white-space:pre-wrap"></p><button type=button id=edit ${size}>Edit description</button>`;
+at('said').textContent=kept;at('edit').onclick=form};
+const form=()=>{app.innerHTML=`<form id=change action="/request-42" method=post><label for=about>Description</label>
+<textarea id=about name=about style="display:block;width:400px;height:120px"></textarea>
+<label for=pics>Add pictures</label><input type=file id=pics multiple accept="image/*" ${size}>
+<button type=button id=back ${size}>Cancel</button><button id=save ${size}>Save changes</button></form>`;
+at('about').value=kept;at('back').onclick=show;
+at('pics').onchange=(e)=>{for(const f of [...e.target.files]){uploads+=1;at('save').disabled=true;
+setTimeout(()=>{at('about').value+=`\n![${f.name}](/uploads/${f.name})`;uploads-=1;at('save').disabled=uploads>0},400*uploads)}};
+at('change').onsubmit=(e)=>{e.preventDefault();kept=at('about').value;show()}};
+show()</script>"#;
+
+const CLIPS: &str = r#"<!doctype html><html lang=en><title>Clips</title>
+<div id=list><a href="/clip-1" title="Northwind in one minute">Northwind in one minute</a>
+<a id=second href="/order-42" title="Delete old rows, pay less and send more: every trick of ledger-core">Delete old rows, pay less and send more: every trick of ledger-core</a></div>
+<style>a{display:block;width:500px;height:40px}</style>
+<script>second.onclick=(e)=>{e.preventDefault();history.pushState({},'','/order-42');document.title='Second clip'}</script>"#;
 
 const NATIVE_CLOSE: &str = "<!doctype html><title>Alone</title><p>alone</p>";
 
@@ -138,8 +195,12 @@ fn body_of(path: &str) -> Option<(&'static str, &'static str)> {
         "/alone" => (NATIVE_CLOSE, ""),
         "/orders" => (ORDERS, ""),
         "/notes" => (NOTES, ""),
+        "/draft" => (DRAFT, ""),
         "/order-42" => (ORDER, ""),
         "/issues" => (ISSUES, ""),
+        "/files" => (FILES, ""),
+        "/request-42" => (REQUEST, ""),
+        "/clips" => (CLIPS, ""),
         _ => return None,
     };
     Some(found)
@@ -525,6 +586,7 @@ impl Scout<'_> {
                 tab_id: &self.tab,
                 session_id: self.session,
                 role: "scout",
+                run_id: None,
                 reference: None,
             },
         )
@@ -567,6 +629,60 @@ impl Scout<'_> {
                 text,
                 option: None,
                 to,
+                files: None,
+            },
+        )
+    }
+
+    fn choose(&self, reference: &str, option: &str) -> Result<serde_json::Value, BridgeError> {
+        live::act(
+            &self.probe.app,
+            LiveAct {
+                actor: Actor {
+                    session_id: self.session.to_string(),
+                    turn: None,
+                    run_id: None,
+                },
+                tab_id: &self.tab,
+                verb: Verb::Choose,
+                reference,
+                text: None,
+                option: Some(option),
+                to: None,
+                files: None,
+            },
+        )
+    }
+
+    fn attach(
+        &self,
+        reference: &str,
+        folder: &Path,
+        names: &[&str],
+    ) -> Result<serde_json::Value, BridgeError> {
+        let roots = Roots {
+            folders: vec![folder.to_path_buf()],
+            ..Roots::default()
+        };
+        let paths: Vec<PathBuf> = names.iter().map(|name| folder.join(name)).collect();
+        live::act(
+            &self.probe.app,
+            LiveAct {
+                actor: Actor {
+                    session_id: self.session.to_string(),
+                    turn: None,
+                    run_id: None,
+                },
+                tab_id: &self.tab,
+                verb: Verb::Attach,
+                reference,
+                text: None,
+                option: None,
+                to: None,
+                files: Some(PickParams {
+                    roots: &roots,
+                    paths: &paths,
+                }),
             },
         )
     }
@@ -600,18 +716,28 @@ impl Scout<'_> {
     }
 }
 
+fn begin(probe: &Probe, (session, tab): (&str, &str), asked: StartAs) {
+    let request = SiteLend {
+        tab_id: tab,
+        session_id: session,
+        site: &probe.sites.site,
+        can_act: true,
+        now_ms: now_ms(),
+    };
+    let (lend, _) = probe
+        .registry()
+        .begin_site_lend(request, asked)
+        .expect("lent");
+    assert_eq!(lend.is_covered, asked.is_covered);
+}
+
 fn lent<'a>(probe: &'a Probe, session: &'static str, path: &str) -> Scout<'a> {
     let tab = probe.open(session, &format!("{}{path}", probe.sites.site));
-    probe
-        .registry()
-        .begin_site_lend(SiteLend {
-            tab_id: &tab,
-            session_id: session,
-            site: &probe.sites.site,
-            can_act: true,
-            now_ms: now_ms(),
-        })
-        .expect("lent");
+    let plain = StartAs {
+        start: None,
+        is_covered: false,
+    };
+    begin(probe, (session, &tab), plain);
     Scout {
         probe,
         tab,
@@ -715,8 +841,8 @@ fn a_scout_never_wipes_a_field(probe: &Probe) {
     assert_eq!(reply["field"]["isAsTyped"], true, "{reply}");
     let inner = scout
         .write("Inner reply", "On it", None)
-        .expect("asks for a field in a shadow root");
-    scout.answered(&inner, true);
+        .expect("types in a field in a shadow root");
+    assert_eq!(inner["state"], "done", "{inner}");
     assert_eq!(
         probe.eval(
             &scout.tab,
@@ -754,6 +880,48 @@ fn a_scout_never_wipes_a_field(probe: &Probe) {
     probe.end("notes");
 }
 
+fn a_scout_shows_where_it_presses_and_every_save_asks(probe: &Probe) {
+    let scout = lent(probe, "draft", "/draft");
+    let drawn = "document.querySelectorAll('html > div[aria-hidden=true]').length";
+    let looked = scout
+        .click(&scout.ref_of("Preview"))
+        .expect("a harmless press");
+    assert_eq!(looked["state"], "done");
+    assert_eq!(probe.eval(&scout.tab, "looked"), 1);
+    assert_eq!(probe.eval(&scout.tab, drawn), 1);
+    let save = scout.ref_of("Save changes");
+    let first = scout.click(&save).expect("asks");
+    assert_eq!(first["state"], "asked", "{first}");
+    assert_eq!(probe.eval(&scout.tab, "saved.length"), 0);
+    scout.answered(&first, true);
+    assert_eq!(probe.eval(&scout.tab, "saved.length"), 1);
+    let again = scout.click(&save).expect("asks again");
+    assert_eq!(again["state"], "asked", "{again}");
+    assert_eq!(probe.eval(&scout.tab, "saved.length"), 1);
+    println!("ok every save asks, also the second one");
+
+    probe.eval(
+        &scout.tab,
+        "document.body.insertAdjacentHTML('beforeend','<dialog id=box><button type=button>Show more</button></dialog>'),box.showModal(),1",
+    );
+    scout.answered(&again, false);
+    scout
+        .click(&scout.ref_of("Show more"))
+        .expect("a harmless press in a dialog");
+    let risen = "[...document.querySelectorAll('html > div[aria-hidden=true]')].filter(host=>host.matches(':popover-open')).length";
+    assert_eq!(probe.eval(&scout.tab, risen), 1);
+    probe.eval(&scout.tab, "box.close(),1");
+    println!("ok the pointer rises over a dialog of the page");
+
+    probe.registry().end_lend(&scout.tab, EndReason::Taken);
+    announce_ends(&probe.app);
+    wait_for("the pointer to leave", || {
+        (probe.eval(&scout.tab, drawn) == 0).then_some(())
+    });
+    println!("ok the pointer shows while the Scout works and leaves with the lend");
+    probe.end("draft");
+}
+
 fn a_scout_presses_what_a_person_allowed(probe: &Probe) {
     let scout = lent(probe, "asks", "/issues");
     let opened = scout.click(&scout.ref_of("Issue 7")).expect("a link");
@@ -780,6 +948,182 @@ fn a_scout_presses_what_a_person_allowed(probe: &Probe) {
     );
     println!("ok a yes types and presses once, a no presses nothing");
     probe.end("asks");
+}
+
+fn a_scout_attaches_what_a_person_allowed(probe: &Probe) {
+    let scout = lent(probe, "files", "/files");
+    let folder = std::env::temp_dir().join(format!("goodboy-probe-{}", uuid_v4()));
+    std::fs::create_dir_all(&folder).expect("folder");
+    let mut large = vec![7_u8; 10 * 1024 * 1024];
+    large.push(0);
+    large.remove(0);
+    for (name, body) in [
+        ("report.pdf", large.as_slice()),
+        ("one.png", b"1a".as_slice()),
+        ("two.png", b"2b".as_slice()),
+    ] {
+        std::fs::write(folder.join(name), body).expect("file");
+    }
+    let put = |name: &str, files: &[&str]| {
+        let asked = scout
+            .attach(&scout.ref_of(name), &folder, files)
+            .expect("asks");
+        assert_eq!(probe.eval(&scout.tab, "got"), serde_json::json!([]));
+        scout.answered(&asked, true);
+        let got = wait_for("the files", || {
+            let got = probe.try_eval(&scout.tab, "got")?;
+            (got.as_array()?.len() == files.len()).then_some(got)
+        });
+        probe.eval(&scout.tab, "got=[],1");
+        got
+    };
+
+    let size = 10 * 1024 * 1024;
+    assert_eq!(
+        put("Statement", &["report.pdf"]),
+        serde_json::json!([["one", "report.pdf", "application/pdf", size, 7, 0]])
+    );
+    assert_eq!(
+        put("Pictures", &["one.png", "two.png"]),
+        serde_json::json!([
+            ["many", "one.png", "image/png", 2, 49, 97],
+            ["many", "two.png", "image/png", 2, 50, 98]
+        ])
+    );
+    assert_eq!(
+        put("Signed copy", &["one.png"]),
+        serde_json::json!([["hid", "one.png", "image/png", 2, 49, 97]])
+    );
+    println!("ok a yes puts files in one field, in many and in one behind its label");
+    assert_eq!(
+        put("Drop files here", &["one.png"]),
+        serde_json::json!([["zone", "one.png", "image/png", 2, 49, 97]])
+    );
+    assert_eq!(
+        put("Note", &["one.png"]),
+        serde_json::json!([["note", "one.png", "image/png", 2, 49, 97]])
+    );
+    println!("ok a yes drops files on a zone and pastes them in an editor");
+
+    let field = scout.ref_of("Statement");
+    let several = scout
+        .attach(&field, &folder, &["one.png", "two.png"])
+        .expect_err("one file only");
+    assert!(several.message.contains("one file"), "{}", several.message);
+    let kind = scout
+        .attach(&scout.ref_of("Pictures"), &folder, &["report.pdf"])
+        .expect_err("pictures only");
+    assert!(kind.message.contains("kind of file"), "{}", kind.message);
+    let clicked = scout.click(&field).expect_err("never clicked");
+    assert!(clicked.message.contains("attach"), "{}", clicked.message);
+    println!("ok a field refuses what it does not take, and is never clicked");
+    let _ = std::fs::remove_dir_all(folder);
+    probe.end("files");
+}
+
+fn begin_covered(probe: &Probe, tab: &str) {
+    let session = probe.registry().lend_of(tab).expect("lent").session_id;
+    let wide = StartAs {
+        start: Some(LendStart::Hand),
+        is_covered: true,
+    };
+    begin(probe, (&session, tab), wide);
+}
+
+fn done(answer: Result<serde_json::Value, BridgeError>) {
+    let answer = answer.expect("a step");
+    assert_eq!(answer["state"], "done", "{answer}");
+}
+
+fn a_covered_scout_edits_a_request_from_start_to_end_with_no_question(probe: &Probe) {
+    let scout = lent(probe, "request", "/request-42");
+    begin_covered(probe, &scout.tab);
+    let names = ["one.png", "two.png", "three.png", "four.png"];
+    let folder = std::env::temp_dir().join(format!("goodboy-probe-{}", uuid_v4()));
+    std::fs::create_dir_all(&folder).expect("folder");
+    for name in names {
+        std::fs::write(folder.join(name), name).expect("file");
+    }
+
+    done(scout.click(&scout.ref_of("Edit description")));
+    done(scout.click(&scout.ref_of("Description")));
+    done(scout.click(&scout.ref_of("Cancel")));
+    done(scout.click(&scout.ref_of("Edit description")));
+    done(scout.attach(&scout.ref_of("Add pictures"), &folder, &names));
+    wait_for("the uploads", || {
+        (probe.try_eval(&scout.tab, "uploads")? == 0).then_some(())
+    });
+    let held = probe.eval(&scout.tab, "at('about').value");
+    let held = held.as_str().expect("text");
+    let rows: Vec<String> = names
+        .iter()
+        .map(|name| format!("| {name} | ![{name}](/uploads/{name}) |"))
+        .collect();
+    assert!(names
+        .iter()
+        .all(|name| held.contains(&format!("/uploads/{name}"))));
+    let longer = format!(
+        "{}\n{}",
+        "A new and longer text. ".repeat(60),
+        rows.join("\n")
+    );
+    done(scout.write("Description", &longer, Some("all")));
+    done(scout.click(&scout.ref_of("Save changes")));
+    assert_eq!(
+        probe.eval(&scout.tab, "at('said').textContent"),
+        longer.as_str()
+    );
+    assert!(!scout.ref_of("Edit description").is_empty());
+    println!("ok a covered Scout edits, attaches four pictures, saves and reads back, no question");
+
+    let removal = scout.ref_of("Delete request");
+    let asked = scout.click(&removal).expect("asks");
+    assert_eq!(asked["state"], "asked", "{asked}");
+    assert_eq!(probe.eval(&scout.tab, "removed"), 0);
+    scout.answered(&asked, false);
+    assert_eq!(probe.eval(&scout.tab, "removed"), 0);
+    println!("ok a removal still asks a covered Scout");
+
+    let asked = scout
+        .click(&scout.ref_of("Erase rows"))
+        .expect("asks by a slotted name");
+    assert_eq!(asked["state"], "asked", "{asked}");
+    scout.answered(&asked, false);
+    let asked = scout
+        .click(&scout.ref_of("Next step"))
+        .expect("asks by the button behind the label");
+    assert_eq!(asked["state"], "asked", "{asked}");
+    scout.answered(&asked, false);
+    let place = scout.ref_of("Place");
+    let asked = scout.choose(&place, "ublic").expect("asks");
+    assert_eq!(asked["state"], "asked", "{asked}");
+    let shown = probe.registry().lend_of(&scout.tab).expect("lent").act.ask;
+    assert_eq!(
+        shown.expect("a question").text.as_deref(),
+        Some("Public to all")
+    );
+    scout.answered(&asked, false);
+    assert_eq!(probe.eval(&scout.tab, "place.value"), "Team");
+    done(scout.choose(&scout.ref_of("Place"), "attach"));
+    assert_eq!(probe.eval(&scout.tab, "place.value"), "attach");
+    assert_eq!(probe.eval(&scout.tab, "removed"), 0);
+    println!("ok a slotted name and the whole text of a choice are what is read");
+    let _ = std::fs::remove_dir_all(folder);
+    probe.end("request");
+}
+
+fn a_scout_opens_the_second_item_of_a_list_with_no_question(probe: &Probe) {
+    let second = "Delete old rows, pay less and send more: every trick of ledger-core";
+    for (session, is_wide) in [("clips", true), ("clips-narrow", false)] {
+        let scout = lent(probe, session, "/clips");
+        if is_wide {
+            begin_covered(probe, &scout.tab);
+        }
+        done(scout.click(&scout.ref_of(second)));
+        assert_eq!(probe.eval(&scout.tab, "document.title"), "Second clip");
+        probe.end(session);
+    }
+    println!("ok the second item of a list opens with no question, covered or not");
 }
 
 fn refusals(probe: &Probe) {
@@ -902,7 +1246,11 @@ fn drive(probe: &Probe) {
     an_agent_press(probe);
     a_scout_works_in_a_lent_tab(probe);
     a_scout_never_wipes_a_field(probe);
+    a_scout_shows_where_it_presses_and_every_save_asks(probe);
     a_scout_presses_what_a_person_allowed(probe);
+    a_scout_attaches_what_a_person_allowed(probe);
+    a_covered_scout_edits_a_request_from_start_to_end_with_no_question(probe);
+    a_scout_opens_the_second_item_of_a_list_with_no_question(probe);
     refusals(probe);
     guards_of_a_popup(probe);
     a_plain_tab_does_not_close_itself(probe);

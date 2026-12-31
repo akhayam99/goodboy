@@ -1,6 +1,6 @@
 use tauri::{AppHandle, Manager, Runtime};
 
-use super::act::note_sign_in;
+use super::act::{note_read, note_sign_in, ReadDone};
 use super::console;
 use super::guard::{self, AppOrigins};
 use super::lend::{announce_ends, announce_read, LendWhat, TabLend};
@@ -87,6 +87,15 @@ fn finish<R: Runtime>(
         })
         .ok_or_else(lend_read::not_lent)?;
     announce_read(app, Some(noted));
+    note_read(
+        app,
+        ReadDone {
+            session_id: call.session_id,
+            tab_id: call.tab_id,
+            role: call.role,
+            run_id: call.run_id,
+        },
+    );
     log::info!("{}", read_line(call, &lend.origin, chars));
     Ok(())
 }

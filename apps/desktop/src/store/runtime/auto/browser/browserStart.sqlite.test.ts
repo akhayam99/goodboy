@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { listAutoAttemptsOfDelegation, listAutoDelegations } from '@goodboy/db';
+import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
+import { writeAutoLevel } from '../level/writeAutoLevel';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -199,6 +201,32 @@ describe('the click that starts a scout in the browser', () => {
     expect(world.errors).toEqual([]);
   });
 
+  it.each([
+    ['asks once more at level 5 when the tab was lent with the narrow yes', 5, false, 1],
+    ['goes on at level 5 when the tab was lent with the wide yes', 5, true, 2],
+    ['starts again below level 5 when the tab still has the wide yes', 3, true, 1],
+  ] as const)('%s', async (_name, level, isCovered, turns) => {
+    const world = await setup();
+    const { row } = await startWith({ world, tabId: 'live-7' });
+    await doneWith({ world, index: 0 });
+    await autoTurnEnds({ world });
+    await writeAutoLevel({
+      db: world.state.world.db,
+      target: { sessionId: AUTO_SEED_SESSION },
+      level,
+    });
+    world.state.ports.setBrowser({ lent: { [SITE]: 'live-7' }, isCovered });
+    await world.runtime.continueChild({
+      childAgentId: row.childAgentId,
+      text: 'open the pages report too',
+      from: 'user',
+    });
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(turns);
+    expect(world.errors).toEqual([]);
+  });
+
   it('goes on at once a minute after the work ended, however old the last act is', async () => {
     const world = await setup();
     const { row } = await startWith({ world, tabId: 'live-7' });
@@ -262,15 +290,52 @@ describe('the click that starts a scout in the browser', () => {
     expect(restarted.errors).toEqual([]);
   });
 
-  it('is retired by the next message to the Lead', async () => {
+  it('outlives a message to the Lead, who reads it at once', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const world = await setup();
-    await world.runtime.say({ treeId: world.treeId, text: 'leave it, read the repo instead' });
+    await world.runtime.say({ treeId: world.treeId, text: 'the report is for last week' });
     await world.runtime.settled();
 
-    expect(await rowsOf({ world })).toMatchObject([
-      { state: 'settled', outcome: 'stopped', reason: 'new_message' },
-    ]);
-    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('read the repo instead');
+    expect((await waitingOf({ world })).state).toBe('awaiting_confirm');
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('the report is for last week');
+    warn.mockRestore();
+  });
+
+  it('gives way to the next work in the browser, and only once that is accepted', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const world = await setup();
+    const first = await waitingOf({ world });
+    await world.runtime.say({ treeId: world.treeId, text: 'read the orders instead' });
+    await world.runtime.settled();
+    await autoDelegates({
+      world,
+      requestId: 'request-refused',
+      spec: [{ job: 'scout', brief: '', browser: 'https://orders.acme.test' }],
+    });
+    expect((await waitingOf({ world })).id).toBe(first.id);
+
+    await autoDelegates({
+      world,
+      requestId: 'request-orders',
+      spec: [{ job: 'scout', brief: 'read the orders', browser: 'https://orders.acme.test' }],
+    });
+
+    expect((await waitingOf({ world })).id).not.toBe(first.id);
+    expect((await rowsOf({ world })).find(({ id }) => id === first.id)).toMatchObject({
+      state: 'settled',
+      outcome: 'stopped',
+      reason: 'replaced_ask',
+    });
+    expect(world.state.ports.refusedSites).toEqual([]);
+    warn.mockRestore();
+  });
+
+  it('remembers a Not now as a no for that site', async () => {
+    const world = await setup();
+    const row = await waitingOf({ world });
+    await world.runtime.confirm({ delegationId: row.id, decision: 'decline' });
+
+    expect(world.state.ports.refusedSites).toEqual([{ sessionId: expect.any(String), site: SITE }]);
   });
 
   it('keeps the card when the app itself writes to the Lead', async () => {

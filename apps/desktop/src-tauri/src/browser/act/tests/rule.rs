@@ -76,12 +76,6 @@ fn a_link_with_a_risky_name_in_any_of_six_languages_asks() {
         "Supprimer",
         "Eliminar",
         "Excluir",
-        "Sign out",
-        "Esci",
-        "Abmelden",
-        "Déconnexion",
-        "Cerrar sesión",
-        "Sair",
         "Pay",
         "Paga",
         "Bezahlen",
@@ -143,8 +137,16 @@ fn a_bare_or_empty_link_counts_as_a_button_and_asks() {
 }
 
 #[test]
-fn a_link_with_no_name_asks() {
-    assert!(asks(&link("", "https://acme.test/orders"), Verb::Click));
+fn a_plain_link_opens_with_no_name_and_with_any_long_title() {
+    for title in [
+        "",
+        "How to delete old branches in five minutes",
+        "Pay less, send more: the whole story of ledger-core",
+    ] {
+        let item = link(title, "https://acme.test/watch?v=42");
+        assert!(!asks(&item, Verb::Click), "{title}");
+        assert!(!asks_in(&item, Verb::Click, "ja"), "{title}");
+    }
 }
 
 #[test]
@@ -401,12 +403,9 @@ fn a_link_that_is_only_a_fragment_or_a_script_asks() {
 }
 
 #[test]
-fn every_link_asks_on_a_page_in_a_language_we_have_no_words_for() {
+fn a_plain_link_opens_on_a_page_in_any_language() {
     let plain = link("Orders", "https://acme.test/orders");
-    for lang in ["nl", "ja", "pl-PL"] {
-        assert!(asks_in(&plain, Verb::Click, lang), "{lang}");
-    }
-    for lang in ["", "en", "it-IT", "de", "fr-CA", "es_MX", "pt-BR"] {
+    for lang in ["", "en", "it-IT", "pt-BR", "nl", "ja", "pl-PL"] {
         assert!(!asks_in(&plain, Verb::Click, lang), "{lang}");
     }
 }
@@ -480,4 +479,201 @@ fn an_opener_inside_a_label_of_a_submit_control_asks() {
         ..button("Show more")
     };
     assert!(asks(&inside, Verb::Click));
+}
+
+#[test]
+fn a_harmless_name_acts_at_once_only_when_eye_and_reader_see_it() {
+    for name in [
+        "Preview",
+        "Back",
+        "Edit",
+        "Edit description",
+        "Show more",
+        "Bearbeiten",
+    ] {
+        assert!(!asks(&button(name), Verb::Click), "{name}");
+    }
+    let menu = Control {
+        tag: "div".into(),
+        role: "menuitem".into(),
+        ..button("Edit")
+    };
+    assert!(!asks(&menu, Verb::Click));
+    let disguised = Control {
+        visible: "Delete".into(),
+        ..button("Edit")
+    };
+    let submit = Control {
+        is_submit: true,
+        ..button("Preview")
+    };
+    let away = link("Edit", "https://northwind.test/edit");
+    for control in [&disguised, &submit, &away] {
+        assert!(asks(control, Verb::Click), "{control:?}");
+    }
+    for name in ["Edit and send", "Show and delete", "Continue", "Next", "OK"] {
+        assert!(asks(&button(name), Verb::Click), "{name}");
+    }
+    assert!(asks_in(&button("Edit"), Verb::Click, "nl"));
+}
+
+#[test]
+fn a_click_in_a_text_field_acts_at_once() {
+    assert!(!asks(&input("text", "Customer"), Verb::Click));
+    assert!(asks(&input("text", ""), Verb::Click));
+}
+
+fn beside(control: Control, has_field: bool, buttons: &[&str]) -> Control {
+    Control {
+        surround: crate::browser::act::facts::Surround {
+            has_field,
+            is_in_dialog: false,
+            says: String::new(),
+            buttons: buttons.iter().map(|name| (*name).to_string()).collect(),
+        },
+        ..control
+    }
+}
+
+#[test]
+fn cancel_acts_at_once_only_beside_a_text_field() {
+    for name in ["Cancel", "Annulla"] {
+        assert!(asks(&button(name), Verb::Click), "{name}");
+        assert!(
+            !asks(&beside(button(name), true, &[]), Verb::Click),
+            "{name}"
+        );
+    }
+    let order = beside(button("Cancel order"), true, &[]);
+    assert!(asks(&order, Verb::Click));
+}
+
+#[test]
+fn close_acts_at_once_only_in_a_dialog_with_a_text_field() {
+    let beside_a_comment = beside(button("Close"), true, &[]);
+    let mut in_a_dialog = beside_a_comment.clone();
+    in_a_dialog.surround.is_in_dialog = true;
+
+    assert!(asks(&beside_a_comment, Verb::Click));
+    assert!(!asks(&in_a_dialog, Verb::Click));
+}
+
+#[test]
+fn a_tab_or_an_opener_that_says_it_saves_or_signs_in_asks() {
+    for name in [
+        "Save",
+        "Post",
+        "Submit",
+        "Update",
+        "Merge",
+        "Sign in with SSO",
+    ] {
+        let tab = Control {
+            role: "tab".into(),
+            ..button(name)
+        };
+        let opener = Control {
+            has_popup: true,
+            ..button(name)
+        };
+        for control in [&tab, &opener] {
+            assert!(asks(control, Verb::Click), "{control:?}");
+            assert!(asks(control, Verb::Enter), "{control:?}");
+        }
+    }
+    for name in [
+        "Reports",
+        "Orders",
+        "Members",
+        "Merge requests",
+        "Latest post",
+    ] {
+        assert!(
+            !asks(&link(name, "https://acme.test/x"), Verb::Click),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn a_control_drawn_inside_a_rich_field_is_no_field() {
+    let inside = |role: &str, name: &str| Control {
+        tag: "span".into(),
+        role: role.into(),
+        is_editable: true,
+        ..button(name)
+    };
+    let menu = Control {
+        has_popup: true,
+        ..inside("", "Delete")
+    };
+    for control in [
+        &inside("link", "Publish"),
+        &inside("option", "Archive"),
+        &menu,
+    ] {
+        assert!(asks(control, Verb::Click), "{control:?}");
+    }
+    assert!(!asks(&inside("", "First line"), Verb::Click));
+}
+
+#[test]
+fn typing_beside_a_button_that_sends_the_text_acts_at_once() {
+    let area = Control {
+        is_multiline: true,
+        ..input("", "Comment")
+    };
+
+    assert!(!asks(
+        &beside(area.clone(), true, &["Bold", "Comment"]),
+        Verb::Type
+    ));
+    assert!(asks(&beside(area, true, &["Bold", "Close"]), Verb::Type));
+}
+
+#[test]
+fn a_button_that_takes_text_or_names_its_own_method_or_has_a_cut_name_asks() {
+    let typed = Control {
+        is_editable: true,
+        role: "button".into(),
+        ..button("Pay now")
+    };
+    let hooked = Control {
+        has_method: true,
+        ..button("Edit")
+    };
+    let cut = button(&format!("Show {}", "a".repeat(195)));
+    let opener = Control {
+        role: "tab".into(),
+        ..button(&"a".repeat(200))
+    };
+    for control in [&typed, &hooked, &cut, &opener] {
+        assert!(asks(control, Verb::Click), "{control:?}");
+    }
+}
+
+#[test]
+fn a_tab_that_opens_the_page_to_everyone_asks() {
+    let tab = |name: &str| Control {
+        role: "tab".into(),
+        ..button(name)
+    };
+    for name in [
+        "Public",
+        "Anyone with the link",
+        "Pubblico",
+        "\u{d6}ffentlich",
+        "Visibile a tutti",
+        "Tout le monde",
+    ] {
+        assert!(asks(&tab(name), Verb::Click), "{name}");
+    }
+    let seen = Control {
+        visible: "Public".into(),
+        ..tab("Visibility")
+    };
+    assert!(asks(&seen, Verb::Click));
+    for name in ["All", "Members", "Details", "Tutti"] {
+        assert!(!asks(&tab(name), Verb::Click), "{name}");
+    }
 }

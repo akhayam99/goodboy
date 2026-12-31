@@ -8,33 +8,35 @@ import { NAMES } from '../../../shared/utils/names';
 import { ObjectMenuArea } from '../../actions/ObjectMenuArea';
 import { agentKindPalette } from '../../session/agent-kind';
 import { WorkTimeContext } from '../../workTreeModel/workTimeSource';
+import { useAgentBrowser } from '../hooks/useAgentBrowser';
 import { delegationClosedOf } from '../delegationClosedOf';
 import { delegationSentenceOf } from '../delegationSentenceOf';
 import { displayPlacesOf } from '../displayPlacesOf';
 import { addressLabelOf } from '../graph/addressLabelOf';
 import { AgentAsks } from './AgentAsks';
-import { AgentBrowserLine } from './AgentBrowserLine';
 import { agentCardOf } from './agentCardOf';
 import { agentNewsOf } from './agentNewsOf';
 import { agentRingOf } from './agentRingOf';
 import { agentRowFactLinesOf } from './agentRowFactLinesOf';
+import { AgentRowBelow } from './AgentRowBelow';
 import { AgentRowFrame } from './AgentRowFrame';
 import { AgentRowHead } from './AgentRowHead';
 import { AgentRowNews } from './AgentRowNews';
 import { AgentRowNode } from './AgentRowNode';
-import { agentRowStateOf, type AgentRowState } from './agentRowStateOf';
 import { agentRunFractionOf } from './agentRunFractionOf';
 import { AgentsCardModel } from './AgentsCardModel';
 import type { AgentTry } from './agentTriesOf';
-import { AgentTryLines } from './AgentTryLines';
 import type { ArtifactLinkModel } from './artifactLinksOf';
 import type { DelegationCardModel } from './delegationCardOf';
 import { DelegationClock } from './DelegationClock';
+import { heldNewsOf } from './heldNewsOf';
 import { useAgentLive } from './hooks/useAgentLive';
 import { useAgentRetry } from './hooks/useAgentRetry';
+import { useBrowserStop } from './hooks/useBrowserStop';
 import { useRowAsks } from './hooks/useRowAsks';
 import { leadCard } from './leadCard';
 import { shortPathsOf } from './shortPathsOf';
+import { shownRowStateOf } from './shownRowStateOf';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -60,17 +62,7 @@ type Props = {
   readonly onOpenArtifact: (artifactId: string) => void;
 };
 
-type ShownParams = {
-  readonly card: DelegationCardModel;
-  readonly isNotOk: boolean;
-};
-
 const NO_TRIES: ReadonlyArray<AgentTry> = [];
-
-const shownStateOf = ({ card, isNotOk }: ShownParams): AgentRowState => {
-  const state = agentRowStateOf({ card });
-  return state === 'done' && isNotOk ? 'failed' : state;
-};
 
 export const AgentRow = ({
   sessionId,
@@ -96,12 +88,14 @@ export const AgentRow = ({
   onOpenArtifact,
 }: Props) => {
   const agentId = card.childAgentId;
-  const { asks, isAsking } = useRowAsks({ sessionId, agentId, isAskOwner });
-  const ownState = shownStateOf({ card, isNotOk });
+  const rowAsks = useRowAsks({ sessionId, agentId, isAskOwner });
+  const browser = useAgentBrowser({ sessionId, delegation });
+  const isAsking = rowAsks.isAsking || browser.isAsking;
+  const ownState = shownRowStateOf({ card, isNotOk });
   const state = isAsking ? 'needsYou' : ownState;
   const isRunning = state === 'running';
   const isWaiting = state === 'queued';
-  const isHeld = isAsking && ownState === 'running';
+  const isHeld = isAsking && (ownState === 'running' || browser.isAsking);
   const lines = agentCardOf({ card });
   const source = useContext(WorkTimeContext);
   const [isTryOpen, setIsTryOpen] = useState(() =>
@@ -110,17 +104,19 @@ export const AgentRow = ({
   const { hiddenTabId, ...live } = useAgentLive({
     sessionId,
     delegation,
-    isRunning,
+    isRunning: isRunning || browser.isAtSignIn,
     hasOwnWords: moreWork !== null || revision !== null,
+    hasSteps: browser.isShown,
   });
   const retry = useAgentRetry({ sessionId, agentId, rootAgentId, status: card.status.state });
+  const stop = useBrowserStop({ sessionId, agentId, isInBrowser: browser.isAtWork });
   const isStoppedByUser = useAppStore(
     (store) =>
       state === 'stopped' &&
       store.sessionPhaseRuns[sessionId]?.find((agent) => agent.id === agentId)?.stoppedBy === 'you',
   );
   const news = isHeld
-    ? 'Waits for your answer'
+    ? heldNewsOf({ lend: browser.lend })
     : agentNewsOf({
         card,
         lines,
@@ -131,6 +127,7 @@ export const AgentRow = ({
         reason: delegationSentenceOf({ delegation }),
         closed: delegationClosedOf({ delegation }),
         isStoppedByUser,
+        isInBrowser: browser.isShown,
         moreWork,
         ...live,
       });
@@ -147,7 +144,6 @@ export const AgentRow = ({
     fraction: isRunning ? agentRunFractionOf({ agentId, estimateKey, source }) : null,
   });
   const Icon = agentKindPalette({ kind: card.role }).icon;
-  const isTryShown = isTryOpen && tries.length > 0;
   return (
     <AgentRowFrame
       mark={
@@ -157,13 +153,14 @@ export const AgentRow = ({
       }
       dataAttributes={{ 'data-agent-frame': delegation.id }}
       below={
-        isTryShown || hiddenTabId !== null ? (
-          <>
-            {isTryShown ? <AgentTryLines tries={tries} onOpen={onOpen} /> : null}
-            {hiddenTabId === null ? null : (
-              <AgentBrowserLine sessionId={sessionId} tabId={hiddenTabId} />
-            )}
-          </>
+        (isTryOpen && tries.length > 0) || hiddenTabId !== null || browser.isShown ? (
+          <AgentRowBelow
+            sessionId={sessionId}
+            tries={isTryOpen ? tries : NO_TRIES}
+            browser={stop?.isStopping === true ? { ...browser, isThinking: false } : browser}
+            hiddenTabId={hiddenTabId}
+            onOpen={onOpen}
+          />
         ) : null
       }
       asks={
@@ -173,7 +170,7 @@ export const AgentRow = ({
               <AgentAsks
                 sessionId={sessionId}
                 agentId={agentId}
-                asks={asks}
+                asks={rowAsks.asks}
                 isAnswerShown={card.isOpen}
               />
             ) : null}
@@ -243,6 +240,7 @@ export const AgentRow = ({
           triesCount={tries.length}
           isTryOpen={isTryOpen}
           retry={retry}
+          stop={stop}
           onToggleTries={() => setIsTryOpen((wasOpen) => !wasOpen)}
           onOpenArtifact={onOpenArtifact}
         />

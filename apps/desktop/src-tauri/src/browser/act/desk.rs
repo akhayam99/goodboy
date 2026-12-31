@@ -1,4 +1,6 @@
 use super::facts::{FieldRead, Verb};
+use super::files::Plan;
+use super::step::StepNow;
 use super::wire::{ActView, Ask, AskEnd, LastAct};
 use crate::query_bridge::TurnId;
 
@@ -15,6 +17,10 @@ pub(crate) struct Planned {
     pub(crate) to: Option<String>,
     pub(crate) label: String,
     pub(crate) run_id: Option<String>,
+    pub(crate) step: StepNow,
+    pub(crate) is_save: bool,
+    pub(crate) is_covered: bool,
+    pub(crate) files: Option<Plan>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -124,14 +130,13 @@ impl DeskRef<'_> {
             .as_mut()
             .filter(|pending| pending.id == ask_id && pending.stage == Stage::Waiting)
             .ok_or(DeskRefusal::Gone)?;
-        if pending.planned.is_turn_over() {
-            self.drop_for_ended_turn();
-            return Err(DeskRefusal::TurnEnded);
-        }
         self.view.ask = None;
         if !is_allowed {
             pending.stage = Stage::Resolved(Resolution::Refused);
             return Ok(None);
+        }
+        if pending.planned.is_turn_over() {
+            pending.planned.turn = None;
         }
         pending.stage = Stage::Pressing;
         Ok(Some(pending.planned.clone()))
@@ -189,29 +194,12 @@ impl DeskRef<'_> {
     pub(crate) fn note_end(&mut self, end: AskEnd) {
         self.view.ask_end = Some(end);
     }
-
-    pub(crate) fn end_for_turn(&mut self, pid: u32) -> bool {
-        let is_theirs = self.pending.as_ref().is_some_and(|pending| {
-            pending.stage == Stage::Waiting
-                && pending.planned.turn.is_some_and(|turn| turn.pid() == pid)
-        });
-        if !is_theirs {
-            return false;
-        }
-        self.drop_for_ended_turn();
-        true
-    }
-
-    fn drop_for_ended_turn(&mut self) {
-        *self.pending = None;
-        self.view.ask = None;
-        self.view.ask_end = Some(AskEnd::TurnEnded);
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::browser::act::step::read_step;
     use crate::query_bridge::TurnProcess;
 
     fn planned() -> Planned {
@@ -227,6 +215,10 @@ mod tests {
             to: None,
             label: "Send invoice".into(),
             run_id: Some("run-7".into()),
+            step: read_step("st-1".into(), 5),
+            is_save: false,
+            is_covered: false,
+            files: None,
         }
     }
 
@@ -384,9 +376,9 @@ mod tests {
     }
 
     #[test]
-    fn the_next_act_clears_the_turn_ended_note() {
+    fn the_next_act_clears_the_note_of_an_ended_ask() {
         let mut held = Held::new();
-        held.view.ask_end = Some(AskEnd::TurnEnded);
+        held.view.ask_end = Some(AskEnd::PageMoved);
 
         held.desk().note_act(LastAct {
             at: 9,
@@ -400,9 +392,9 @@ mod tests {
     }
 
     #[test]
-    fn the_next_ask_clears_the_turn_ended_note() {
+    fn the_next_ask_clears_the_note_of_an_ended_ask() {
         let mut held = Held::new();
-        held.view.ask_end = Some(AskEnd::TurnEnded);
+        held.view.ask_end = Some(AskEnd::PageMoved);
 
         held.desk().open(opened("a1")).expect("opens");
 
@@ -410,32 +402,36 @@ mod tests {
     }
 
     #[test]
-    fn a_turn_ending_takes_its_own_waiting_ask_off_the_line_and_says_so() {
+    fn an_ask_outlives_the_turn_that_asked_and_a_yes_still_hands_the_plan_back() {
         let mut held = Held::new();
-        let (turn, _process) = TurnProcess::of_test(4_200_077);
+        let (turn, process) = TurnProcess::of_test(4_200_077);
         let mut mine = opened("a1");
         mine.planned.turn = Some(turn);
         held.desk().open(mine).expect("opens");
+        drop(process);
 
-        assert!(!held.desk().end_for_turn(4_200_078));
+        assert_eq!(held.desk().watch("a1"), Watched::Waiting);
         assert!(held.view.ask.is_some());
-        assert!(held.desk().end_for_turn(4_200_077));
+        let plan = held.desk().answer("a1", true).expect("answers");
 
-        assert_eq!(held.view.ask, None);
-        assert_eq!(held.view.ask_end, Some(AskEnd::TurnEnded));
-        assert_eq!(held.desk().watch("a1"), Watched::Gone);
+        assert_eq!(plan, Some(planned()));
+        assert_eq!(held.view.ask_end, None);
     }
 
     #[test]
-    fn a_turn_ending_leaves_a_press_under_way_alone() {
+    fn a_no_to_an_ask_of_a_turn_that_is_over_presses_nothing() {
         let mut held = Held::new();
-        let (turn, _process) = TurnProcess::of_test(4_200_079);
+        let (turn, process) = TurnProcess::of_test(4_200_079);
         let mut mine = opened("a1");
         mine.planned.turn = Some(turn);
         held.desk().open(mine).expect("opens");
-        held.desk().answer("a1", true).expect("answers");
+        drop(process);
 
-        assert!(!held.desk().end_for_turn(4_200_079));
+        assert_eq!(held.desk().answer("a1", false), Ok(None));
+        assert_eq!(
+            held.desk().watch("a1"),
+            Watched::Resolved(Resolution::Refused)
+        );
     }
 
     #[test]
@@ -451,15 +447,5 @@ mod tests {
 
         assert_eq!(held.view.ask, None);
         assert_eq!(held.pending, None);
-    }
-
-    #[test]
-    fn an_ask_of_a_turn_that_never_registered_is_not_ended_by_a_turn_ending() {
-        let mut held = Held::new();
-        held.desk().open(opened("a1")).expect("opens");
-
-        assert!(!held.desk().end_for_turn(4242));
-        assert_eq!(held.view.ask_end, None);
-        assert!(held.view.ask.is_some());
     }
 }

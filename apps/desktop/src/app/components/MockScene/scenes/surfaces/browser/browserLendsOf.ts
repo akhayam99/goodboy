@@ -62,6 +62,7 @@ const WORKING: TabLend = {
   lastRead: null,
   canAct: true,
   isActSupported: true,
+  isCovered: false,
   lastAct: null,
   ask: null,
   isAtSignIn: false,
@@ -71,6 +72,7 @@ const WORKING: TabLend = {
   isReady: true,
   generation: 1,
   askEnd: null,
+  now: null,
 };
 
 const LEND_OF: Readonly<Record<BrowserLendSceneState, TabLend>> = {

@@ -68,6 +68,7 @@ export const BROWSER_TAKE_BACK: AnyVoiceCommand = commandFromStoreWrite<BrowserA
       const outcome = await state.takeBackBrowserTab({
         tabId: target.liveId,
         sessionId: found.ownerSessionId,
+        isByHand: true,
       });
       if (outcome.kind === 'done') {
         return { isOk: true, touched: [{ kind: 'session', id: args.session }] };

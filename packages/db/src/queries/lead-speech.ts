@@ -57,7 +57,7 @@ export const listLeadSpeech = async ({
          json_extract(payload, '$.delta') AS delta
        FROM turn_events
        WHERE agent_id IN (${agentIds.map(() => '?').join(', ')})
-         AND ${KIND} NOT IN ('usage', 'tool_call_end', 'provider_session_init')
+         AND ${KIND} NOT IN ('usage', 'tool_call_end', 'provider_session_init', 'browser_step')
      ), cut AS (
        SELECT *, (kind <> 'assistant_text' OR LAG(kind) OVER said IS NOT 'assistant_text'
          OR LAG(run_id) OVER said IS NOT run_id) AS is_start

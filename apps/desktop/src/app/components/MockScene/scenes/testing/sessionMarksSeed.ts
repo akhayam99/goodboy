@@ -409,6 +409,7 @@ const BROWSER_LEND: BrowserLend = {
   origin: 'https://northwind.test',
   canAct: true,
   isActSupported: true,
+  isCovered: false,
   lastAct: null,
   isAtSignIn: false,
   isAway: false,
@@ -417,6 +418,7 @@ const BROWSER_LEND: BrowserLend = {
   isReady: true,
   generation: 1,
   askEnd: null,
+  now: null,
   ask: {
     id: 'mock-marks-ask-browser',
     kind: 'click',

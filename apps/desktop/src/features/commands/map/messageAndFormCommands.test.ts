@@ -17,6 +17,7 @@ import {
   type ArtifactComment,
   type ArtifactId,
   type IsoDateTime,
+  type ProviderRunId,
   type TurnEvent,
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
@@ -48,7 +49,7 @@ const REVIEWER: Agent = {
 const REPLY: ReadonlyArray<TurnEvent> = [
   {
     kind: 'assistant_text',
-    runId: brandId<TurnEvent['runId']>({ value: 'turn-1' }),
+    runId: brandId<ProviderRunId>({ value: 'turn-1' }),
     at: AT,
     delta: 'The guard runs before the transaction opens.',
   },

@@ -22,6 +22,7 @@ use super::reason::{
     OTHER_WINDOW, PAGE_MOVED, PAGE_TEXT_UNAVAILABLE, PROFILE_SHARED, TAB_CLOSED, TAB_GONE,
 };
 use super::registry::{BrowserRegistry, TabFacts, TabState};
+use super::site_answers::{self, AnsweredSite, LendStart, RefuseSiteArgs, TakeBackArgs};
 use super::site_data::{self, DataCleared, DataScope, RecordsCleared, SiteRecord};
 use super::snapshot;
 use crate::platform::web_history::{HistoryState, HistoryStep};
@@ -180,12 +181,22 @@ pub(crate) struct TabLendArgs {
     session_id: String,
     #[serde(default)]
     site: Option<String>,
+    #[serde(default)]
+    start: Option<LendStart>,
+    #[serde(default)]
+    is_covered: bool,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SessionArgs {
     session_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SessionsArgs {
+    session_ids: Vec<String>,
 }
 
 pub(super) fn refuse_browser_caller<R: Runtime>(caller: &Webview<R>) -> Result<(), MessageError> {
@@ -783,14 +794,41 @@ pub async fn browser_tab_lend(
             tab_id: &args.tab_id,
             session_id: &args.session_id,
             site: args.site.as_deref(),
+            start: args.start,
+            is_covered: args.is_covered,
             is_serving: crate::query_bridge::is_serving(),
         },
     )
 }
 
 #[tauri::command]
-pub async fn browser_tab_take_back(webview: Webview, args: TabArgs) -> Result<(), MessageError> {
+pub async fn browser_tab_take_back(
+    webview: Webview,
+    args: TakeBackArgs,
+) -> Result<(), MessageError> {
+    site_answers::note_take_back(&webview, &args)?;
     lend::take_back(&webview, &args.tab_id)
+}
+
+#[tauri::command]
+pub async fn browser_site_refuse(
+    webview: Webview,
+    args: RefuseSiteArgs,
+) -> Result<(), MessageError> {
+    site_answers::refuse_site(&webview, &args)
+}
+
+#[tauri::command]
+pub async fn browser_cover_end(webview: Webview, args: SessionsArgs) -> Result<(), MessageError> {
+    site_answers::end_cover(&webview, &args.session_ids)
+}
+
+#[tauri::command]
+pub async fn browser_site_answers(
+    webview: Webview,
+    args: SessionArgs,
+) -> Result<Vec<AnsweredSite>, MessageError> {
+    site_answers::answers_of(&webview, &args.session_id)
 }
 
 #[tauri::command]

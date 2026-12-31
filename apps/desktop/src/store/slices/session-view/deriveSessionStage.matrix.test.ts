@@ -793,7 +793,7 @@ describe('deriveSessionStage on a settled branch, one case per reason', () => {
     {
       reason: 'browser-ask',
       params: { hasBrowserAsk: true },
-      isDroppedAtRest: true,
+      isDroppedAtRest: false,
       isDroppedWhileLive: false,
     },
     {

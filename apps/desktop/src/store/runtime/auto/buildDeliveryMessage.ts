@@ -36,6 +36,7 @@ import {
   type Database,
 } from '@goodboy/db';
 import type { AgentId } from '@goodboy/types';
+import { browserAskQuestion } from './browser/browserAskQuestion';
 import { autoChildLabelsOf } from '../../../features/auto/autoChildLabelsOf';
 import { folderHolderOf } from '../../../features/auto/folderHolderOf';
 import { readAttachmentLedger } from './attachments/readAttachmentLedger';
@@ -133,6 +134,9 @@ const digestDelegations = async ({
         question: {
           questionId: paused.questionId,
           text: questionTextOf({ snapshot: paused.resultSnapshot }),
+          ...(browserAskQuestion.askIdOf({ questionId: paused.questionId }) !== null && {
+            isOnPage: true,
+          }),
           ...(needs === null ? {} : { needs }),
         },
       };

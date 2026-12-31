@@ -14,6 +14,8 @@ const SHORT_TASK = 'Read last week of visits and add a chart of the top pages';
 type CardParams = {
   readonly key: string;
   readonly step: BrowserStart['step'] | null;
+  readonly by?: BrowserStart['by'];
+  readonly isCovered?: boolean;
   readonly lend?: Partial<TabLend>;
   readonly error?: string;
   readonly site?: string;
@@ -32,6 +34,8 @@ type BrowserStartCard = Readonly<{
 const cardOf = ({
   key,
   step,
+  by = 'hand',
+  isCovered = false,
   lend,
   error,
   site = SITE,
@@ -56,12 +60,27 @@ const cardOf = ({
         fallback: 'Scout',
       }),
       choices: [],
-      browser: { url, site, tabId: null, isRestarted: false },
+      browser: {
+        url,
+        site,
+        tabId: null,
+        isRestarted: false,
+      },
     },
     start:
       step === null
         ? null
-        : { delegationId, url, site, step, tabId, generation: 1, error: error ?? null },
+        : {
+            delegationId,
+            url,
+            site,
+            by,
+            isCovered,
+            step,
+            tabId,
+            generation: 1,
+            error: error ?? null,
+          },
     lend:
       lend === undefined
         ? null
@@ -69,6 +88,7 @@ const cardOf = ({
             tabId,
             sessionId,
             origin: site,
+            isCovered,
             lentAt: STARTED_AT,
             lastRead: null,
             canAct: true,
@@ -82,6 +102,7 @@ const cardOf = ({
             isReady: false,
             generation: 1,
             askEnd: null,
+            now: null,
             ...lend,
           },
   };
@@ -104,7 +125,14 @@ export const BROWSER_START_CARDS = {
   oneBlock: cardOf({ key: 'one-block', step: null, site: LONG_SITE, task: ONE_BLOCK_BRIEF }),
   signin: cardOf({ key: 'signin', step: 'waiting', lend: { isAtSignIn: true } }),
   moved: cardOf({ key: 'moved', step: 'waiting', lend: { place: LONG_SITE } }),
+  wide: cardOf({ key: 'wide', step: 'waiting', isCovered: true, lend: { place: LONG_SITE } }),
   insecure: cardOf({ key: 'insecure', step: 'waiting', lend: { isInsecure: true } }),
+  alone: cardOf({
+    key: 'alone',
+    step: 'opening',
+    by: 'earlier',
+    goal: 'Put the block in the description of the refunds report',
+  }),
   failed: cardOf({
     key: 'failed',
     step: 'failed',

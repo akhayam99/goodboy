@@ -4,7 +4,7 @@ providers:
   project (1 commands)
   mount (9 commands)
   series (3 commands)
-  browser (10 commands)
+  browser (11 commands)
   linear (5 commands)
   sentry (3 commands)
   github (17 commands)
@@ -77,6 +77,8 @@ name the mount a verb acts on with --mount <id>, from `mount list`
       press Enter on a control of a lent tab the user let you use
   "$GOODBOY_BIN" query browser scroll --tab <tab> --to <to>
       scroll a lent tab: --to up, down or the ref of a control
+  "$GOODBOY_BIN" query browser attach --tab <tab> --ref <ref> --file <file> [--file <file> ...]
+      put files of this session into a file field of a lent tab the user let you use: up to 10 files, 10 MB each and 25 MB in all, from a mount, a saved artifact or what the user attached. Never a hidden file or one that holds a secret. It may answer asked: then run wait and never repeat the attach
   "$GOODBOY_BIN" query browser wait --tab <tab> --ask <ask>
       wait up to 60 seconds for the user to answer an ask. Answers done, asked (run it again), refused or ended
 

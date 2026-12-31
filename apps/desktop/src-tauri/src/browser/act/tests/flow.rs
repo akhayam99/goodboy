@@ -79,7 +79,6 @@ fn a_yes_presses_what_was_asked_and_the_waiter_hears_done_once() {
         session_id: "s1",
         ask_id: "ask-1",
         turn: None,
-        outbox: &rig.events,
     });
     assert!(matches!(polled, Polled::Settled(ref value) if value["state"] == "done"));
     assert_eq!(rig.lend().expect("lent").act.ask, None);
@@ -114,7 +113,6 @@ fn a_no_presses_nothing_and_the_waiter_hears_refused() {
         session_id: "s1",
         ask_id: "ask-1",
         turn: None,
-        outbox: &rig.events,
     });
     assert_eq!(polled, Polled::Settled(json!({ "state": "refused" })));
 }
@@ -146,7 +144,6 @@ fn a_yes_after_the_page_changed_presses_nothing_and_ends_the_ask() {
         session_id: "s1",
         ask_id: "ask-1",
         turn: None,
-        outbox: &rig.events,
     });
     assert_eq!(polled, Polled::Settled(json!({ "state": "ended" })));
 }
@@ -311,6 +308,7 @@ fn scroll_acts_at_once_without_a_control_and_is_noted_on_the_line() {
                     text: None,
                     option: None,
                     to: Some("down"),
+                    files: None,
                 },
             )
         })
@@ -621,6 +619,7 @@ fn a_page_that_moves_on_while_it_is_written_is_done_and_not_slow() {
                     text: Some("Northwind 42"),
                     option: None,
                     to: None,
+                    files: None,
                 },
             )
         })
@@ -644,6 +643,84 @@ impl Page for LostAnswer<'_> {
         }
         self.1.mark_navigated("t1");
         Err(MessageError::Failed("page-text-unavailable".into()))
+    }
+
+    fn live_url(&self) -> Option<Url> {
+        self.0.live_url()
+    }
+
+    fn is_loading(&self) -> bool {
+        self.0.is_loading()
+    }
+
+    fn rest(&self, step: Duration) {
+        self.0.rest(step);
+    }
+}
+
+#[test]
+fn only_the_characters_a_field_did_not_hold_count_as_long() {
+    let long = "a".repeat(2_000);
+    let long_field = |adds: usize| {
+        with(
+            field_in_a_form("textarea", "", true),
+            &[
+                ("holds", json!(1_950)),
+                ("whole", json!("a".repeat(1_950))),
+                ("adds", json!(adds)),
+            ],
+        )
+    };
+    let is_asked = |adds: usize| {
+        let rig = Rig::new(true, long_field(adds));
+        let answer = rig.act_at(Verb::Type, Some(&long), Some("all"));
+        matches!(answer.expect("types or asks"), Answer::Asked(_))
+    };
+
+    assert!(!is_asked(50));
+    assert!(is_asked(2_000));
+}
+
+#[test]
+fn an_act_on_its_way_stops_when_the_cover_ends_under_it() {
+    let rig = Rig::new(true, control("Save changes"));
+    rig.registry
+        .update_lend("t1", |lend| lend.is_covered = true);
+    let lowered = CoverEnds(&rig.page, &rig.registry);
+
+    let answer = rig.run_on(&lowered, |env| {
+        act(
+            env,
+            &actor(),
+            Request {
+                tab_id: "t1",
+                verb: Verb::Click,
+                reference: "e1",
+                text: None,
+                option: None,
+                to: None,
+                files: None,
+            },
+        )
+    });
+
+    assert!(answer.is_err());
+    assert!(!rig.page.pressed());
+    assert_eq!(
+        rig.act(Verb::Click, None).expect("asks"),
+        Answer::Asked("ask-1".into())
+    );
+}
+
+struct CoverEnds<'a>(&'a Fake, &'a BrowserRegistry);
+
+impl Page for CoverEnds<'_> {
+    fn run(&self, script: &Script<'_>) -> Result<String, MessageError> {
+        let answer = self.0.run(script);
+        if script.op == "outline" {
+            self.1.end_cover_of(&["s1".to_string()]);
+        }
+        answer
     }
 
     fn live_url(&self) -> Option<Url> {

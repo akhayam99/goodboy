@@ -1,11 +1,12 @@
 use std::cell::RefCell;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 use tauri::{LogicalPosition, LogicalSize, Rect, Url};
 
 use super::acts::{act, Actor, Answer, Env, Outbox, Page, Request, Script};
 use super::facts::Verb;
+use super::step::StepNote;
 use crate::browser::guard::AppOrigins;
 use crate::browser::lend::TabLend;
 use crate::browser::profile::ProfileId;
@@ -93,7 +94,7 @@ impl Fake {
         self.ops().iter().any(|op| {
             !matches!(
                 op.as_str(),
-                "facts" | "controls" | "page" | "outline" | "hold" | "release"
+                "facts" | "controls" | "page" | "outline" | "point" | "fits" | "hold" | "release"
             )
         })
     }
@@ -116,7 +117,7 @@ impl Page for Fake {
         if let Some((_, error)) = self.fails.borrow().iter().find(|(op, _)| op == script.op) {
             return Ok(json!({ "error": error }).to_string());
         }
-        if matches!(script.op, "hold" | "release") {
+        if matches!(script.op, "hold" | "release" | "stage" | "unstage") {
             return Ok(json!({ "ok": true }).to_string());
         }
         if script.op == "page" {
@@ -139,7 +140,7 @@ impl Page for Fake {
             return Ok(json!({ "error": "changed" }).to_string());
         }
         let moved = self.live_after_act.borrow().clone();
-        if let Some(next) = moved.filter(|_| script.op != "outline") {
+        if let Some(next) = moved.filter(|_| !matches!(script.op, "outline" | "point" | "fits")) {
             *self.live.borrow_mut() = next;
         }
         Ok(json!({
@@ -172,11 +173,16 @@ impl Page for Fake {
 #[derive(Default)]
 pub(super) struct Events {
     pub(super) changed: RefCell<usize>,
+    pub(super) steps: RefCell<Vec<StepNote>>,
 }
 
 impl Outbox for Events {
     fn lend_changed(&self, _window_label: &str, _lend: &TabLend) {
         *self.changed.borrow_mut() += 1;
+    }
+
+    fn step_over(&self, _window_label: &str, note: &StepNote) {
+        self.steps.borrow_mut().push(note.clone());
     }
 }
 
@@ -250,6 +256,8 @@ impl Rig {
             outbox: &self.events,
             now_ms: 1_000,
             ask_id: &ask_id,
+            step_id: &|| "step".to_string(),
+            begun: Instant::now(),
         })
     }
 
@@ -278,6 +286,7 @@ impl Rig {
                     text,
                     option: None,
                     to,
+                    files: None,
                 },
             )
         })
@@ -327,9 +336,11 @@ pub(super) fn code_of(
 }
 
 mod app_pages;
+mod attach;
 mod carried;
 mod flow;
 mod lifetime;
 mod press;
 mod ready;
 mod refusals;
+mod steps;

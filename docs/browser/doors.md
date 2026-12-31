@@ -77,9 +77,9 @@ never calls this command; it is walled like every other.
 
 ## A tab a Scout works in
 
-The Lead never reads or presses in a tab. It asks for a Scout in the browser, and one click
-on that card opens the site, lends the tab and starts the Scout
-([auto.md](../auto.md#a-lent-browser-tab)). No menu row and no voice command lends a tab.
+The Lead never reads or presses in a tab. It asks for a Scout in the browser. One click on that
+card, or a yes you gave before, opens the site, lends the tab and starts the Scout
+([auto.md](../auto.md#a-lent-browser-tab) has the table). No menu row and no voice command lends a tab.
 `browser.takeBack` takes the shown tab back by voice or from the command field.
 
 While a tab is lent, one line sits under the address (`BrowserLendLine`), also while you
@@ -105,14 +105,14 @@ lent tab. The tab carries a dot in the Lead's colour, its name says the same tur
 another tab shows, and the all tabs list marks it too. When the lend ends the line and the
 dot go, with no toast.
 
-The row of the Scout in the chat says the last act with the same function
-(`AgentBrowserLine`). While the tab is not on screen no act can land, so the row reads
+The row of the Scout in the chat lists its steps ([../auto/chat.md](../auto/chat.md)). While the tab is not on screen no act can land, so the row reads
 "Paused: the tab isn't on screen" with **Show the tab** (`selectIsLiveTabOnScreen`,
-`openLiveTab`).
+`openLiveTab`, `AgentBrowserLine`).
 
 `answerBrowserAsk` calls `browser_act_answer` and clears the ask only after the host
 answers; a refusal such as `ask-gone` keeps it and shows why (`browserActFailureText`).
-There is no second place to say yes, and no voice command for the yes of an ask. A
+The row of the Scout and its page hold the same answers (`BrowserStepAsk`), and one answer
+clears every place. There is no voice command for the yes of an ask. A
 pending ask is the `browser-ask` attention reason: `needsYouOf` counts it with the other
 asks, and `useBrowserAskWatch` loads the lends of the workspace's sessions so it shows for
 a session that is not open. The store keeps `browserLends` by session and tab
@@ -202,9 +202,9 @@ no act can run. When the lend wakes, an open system prompt ends with no answer
 (`lend_woke`) and the next request is refused.
 
 The Scout of an Auto tree acts through `browser click`, `type`, `choose`,
-`enter` and `scroll`, and reads `controls`. Rust joins `dom.js` (reads that a form
-cannot hide behind the name of a field), `facts.js` (what the page holds) and `act.js`
-(what it does) into one script, runs it in the content
+`enter`, `attach` and `scroll`, and reads `controls`. Rust joins `dom.js` (reads that a form
+cannot hide behind the name of a field), `facts.js` (what the page holds), `attach.js` (how
+files get into a page) and `act.js` (what it does) into one script, runs it in the content
 world `goodboyAct` (`platform/web_act.rs`), reads the facts of the control,
 decides in `browser/act/` (`never.rs`, `rule.rs`, `sign_in.rs`, `gate.rs`).
 A yes covers a fingerprint made in the page: the address, the facts of the control,
@@ -243,15 +243,16 @@ is `gone`. Refs and fingerprints sit under a random name Rust makes for each run
 lend ends, changes or goes away. `scroll` up or down moves the box that scrolls under
 the centre of the page, then the one around it, then the window. Type refuses unless the active element, through shadow roots, is the
 field. An ask is kept on the lend (`desk.rs`), one per tab. Its plan carries the
-generation of the lend it was read under and the turn that asked: under a newer lend, or
-once the turn is over, it neither opens nor presses. `controls` drops what it read when
+generation of the lend it was read under: under a newer lend it neither opens nor presses. It
+outlives the turn that asked, so a yes that comes later still presses
+([../auto.md](../auto.md#a-lent-browser-tab)).
+A turn that is over opens no new one. `controls` drops what it read when
 the lend, the site or the page changed during the read. While an ask waits,
 `browser/act/held.rs` keeps the control outlined in the page (`hold`) and removes it
 (`release`) when the ask ends or when the control leaves the page. Both run in order on
 one queue (`browser/act/queue.rs`), and a `hold` that comes after its ask ended is dropped, so
 the release wins. `wait` polls the lend without holding a lock and
-ends on the answer, the end of the turn (`TurnProcess` drop) or the end of the
-lend; `poll_once` announces the lend whenever it changed it.
+ends on the answer or the end of the lend; `poll_once` announces the lend whenever it changed it.
 
 A control's name is the visible text of its label or `aria-labelledby`
 without the text of any control nested in it. When the accessible name
@@ -265,8 +266,14 @@ browser does not forward.
 A press also reaches every control around the one it lands on, so `carriers` holds each
 link (drawn ones too), button, summary and listed control on the way up, through shadow
 roots and slots. For a click and for Enter, `carried.rs` hands them to the never list and
-the ask rule, and the strictest answer wins. A tab, a `summary` and a control that opens
-something act at once unless the name is risky. A `menuitem` acts at once only when it opens
+the ask rule, and the strictest answer wins. A link, a tab, a `summary` and a control that opens
+something act at once unless their name says that they act. A link to a page of the site opens
+whatever its title says, however long it is and in any language. It asks when its whole name is a
+short label of the closed list below (Delete, Sign in, Merge) or its address is a risky one. A
+tab, a `summary` and an opener ask on a risky word or on one that acts (`acts_by_name`: it
+starts or ends with a word like Save, Post, Submit or Merge, or holds Sign in).
+"Merge requests" and "Latest post" lead somewhere and ask nothing. A tab that opens a page to
+everyone asks too. A `menuitem` acts at once only when it opens
 something (`aria-expanded`, or an `aria-haspopup` that is not empty and not `false`) or is a link
 inside the site. An `option` acts at once only in a form with a submit button and when it carries
 none of the hook attributes listed below. A listener the page adds by script is not seen, so a form that saves
@@ -279,6 +286,28 @@ around it, so there the carriers do not count. The ask names the button
 or link around it when its name says more, and shows the form it sends. The carriers are
 in the fingerprint, and a different element in their place is `changed`. A shadow root
 the page made closed cannot be read, so a link inside one is not seen.
+
+`attach` puts files of the session into a file field, with no system panel. `controls` lists
+a file input, also a hidden one behind its label, with the kind `file`, and a drop zone with
+the kind `dropzone`. A label or a button stands for the one file input of its form. With none
+or several the answer names the refs of the file fields. Where there is no input, the page
+gets a `drop`, or a `paste` in an editor, and only when it accepts one. A click on a file
+input stays refused.
+
+`browser/act/files.rs` decides which files go. The folders come from the turn's session
+(`query_bridge/session_files.rs`): its mounts, its artifacts and the files attached to its
+messages. A link anywhere below the folder, a file with a second hard link, a hidden file or
+folder, a secret name (`browser/act/secret_files.rs`, on top of `is_secret_name`), a text `redact_text` changes, a folder and an
+empty file are refused. The file is opened once with no link followed, and the checks and the
+read use that handle. The limits are 10 MB a file, and 25 MB and 10 files a call.
+
+Many sites upload at the pick, so without the wide yes `attach` always asks, one question with every name, size and
+folder, or "you attached". A long name loses its middle, never its ending. The yes covers the
+path, size, time and digest of each file, read again at the yes. The facts of the question are
+those of the file field that takes the files, also when the ref is its label or the zone around
+it, so its form is the one that is judged. The bytes travel in pieces of
+1 MiB, each its own page call, and are dropped when a check fails in between. The answer
+holds the names the field holds after, or says that it was not read.
 
 A secret field matches the words of `words.rs` (token,
 secret, api key, iban, pin, totp, ssn, seed phrase, recovery code, private key and
@@ -300,8 +329,7 @@ path, query or fragment carries a risky whole word (`/pay` asks, `/payments` doe
 inline `onclick`, `onchange`, `data-action` or a `wire:`, `x-on:` or `@` attribute, or a named target other than `_self` or `_blank`, or when its
 `href` is empty, only a fragment or `javascript:`. A `#/` route counts as an address, not
 as a fragment. The ask for a link names where it goes (`to`: path, query and route) when
-that is not the page it is on. On a page whose language is
-set and is not one of the six we have words for, every link asks. Enter in a
+that is not the page it is on. Enter in a
 same origin GET form asks when the form's action carries a risky whole word. A
 select or a tick with any of those hooks asks even inside a form with a submit
 control.
@@ -329,12 +357,42 @@ and replacing such a text asks. A secret field gives no text and a count of zero
 `popup::tests::native_tests` proves it in real WebKit, on a text area and on a rich field.
 
 Typing into a named field of a form with a submit button acts at once, because nothing is
-sent yet. A page can still read each letter as it lands, so length asks too
+sent yet. A page can still read each letter as it lands, so without the wide yes length asks too
 (`is_long_typing` in `rule.rs`): more than 200 characters in one act, or more than 1,000 in
-one lend that nobody was asked about. A yes to that second question starts the count again,
+one lend that nobody was asked about. Only characters the field did not hold count. A yes to that second question starts the count again,
 and a yes to any other question leaves it. A single line search box never asks for length
 and never counts; a long field that calls itself a search box does. The question names the
 count and the field, with the whole text under it (`writingTextOf`).
+
+These ask nothing even without the wide yes (`press_words.rs`), because they send, buy and delete nothing:
+a click in a text field that is not secret, a button whose whole name is Preview, Back, Show
+all, Show more, Show less, Show details or Expand all, one of up to five words that starts with
+Edit or Expand, Cancel in a form or dialog with a text field, and Close in such a dialog. "Show"
+alone or with any other word asks, since "Show on website" publishes, and so does Close beside a
+comment box, which can close a ticket. A control drawn inside a rich field is judged by what it is. The seen name and the accessible name must both
+pass, in Latin letters only, with no digit, no risky word and no word for people or money
+(everyone, public, access, billing). A button with `data-method`, `data-confirm` or an `hx-`
+method asks whatever its name, and so does a name of 200 characters, the length where it is
+cut. Every other button that opens nothing asks.
+
+Under the wide yes (`is_covered` on the lend, `cover.rs`) the rule is turned round: every act on
+that origin runs, and only a closed list asks (`cover_words.rs`, six languages). It holds words
+that pay or buy, remove, sign in or give access, merge, change who can see something, invite, and
+send a message or a mail. The list is read on the seen and the accessible name of a button, slotted
+text included, and on both names of the button a label presses. It is read on a link of at most three
+words, on a longer one that starts like Sign in with, and on one of up to five words that runs a
+script. It is also read on the parts of an address, on the whole text of a picked option, and on the
+box around a bare Yes or Confirm that speaks of a removal. Comment, Post and Reply stay ordinary
+work, Send reply asks. Enter asks in a longer box with no form and in a field whose name speaks of a
+message, since it can send one. An unknown or a missing name asks nothing. An act on its way stops
+when the yes gets narrower under it.
+On a page whose language is not one of the six, every button asks. Emptying a field asks nothing, but
+replacing a picture or a masked secret still does. The never list, the sign in page and the
+checks before each act hold as they are. Goodboy judges by the name and the form, and a page that lies about
+a button can fool it.
+
+No sentence of yours stands for a yes here. An app that reads "save it" out of a message also
+reads it out of "I'll save it", so only a card or a question you press allows anything.
 
 ## The click rule
 
@@ -428,6 +486,7 @@ open resolves. Retry is the click; there is no undo, close the tab.
   (`terminal/hooks/useTerminalWebLinks`).
 - Lend: `store/slices/browser-lend/`, `components/BrowserPane/BrowserLendLine.tsx`,
   `BrowserLentDot.tsx`, `lendWords.ts`, `browserWorkerOf.ts`,
+  `browserDelegationOf.ts`, `store/slices/browser-steps/`, `features/auto/browserSteps/`,
   `features/auto/chat/AgentBrowserLine/`, `store/slices/turn/lend/lendGuard.ts`; tests
   `BrowserPane/lend.test.tsx`, `BrowserPane/lendAct.test.tsx`,
   `browser-lend/index.test.ts`, `turn/lend/lendGuard.test.ts`.

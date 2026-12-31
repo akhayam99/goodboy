@@ -26,6 +26,8 @@ type AskParams = {
   readonly ask: BrowserLendAsk;
 };
 
+type AskedParams = LendParams & AskParams;
+
 type AskKindParams = {
   readonly kind: BrowserAskKind;
 };
@@ -61,12 +63,12 @@ const ASK_VERBS: Readonly<Record<BrowserAskKind, AskVerbs>> = {
   enter: { allow: 'Let it press', deny: "Don't press" },
   type: { allow: 'Let it write', deny: "Don't write" },
   choose: { allow: 'Let it pick', deny: "Don't pick" },
+  attach: { allow: 'Let it attach', deny: "Don't attach" },
 };
 
 export const askVerbsOf = ({ kind }: AskKindParams): AskVerbs => ASK_VERBS[kind];
 
 const ASK_END_LINES: Readonly<Record<BrowserAskEnd, string>> = {
-  turnEnded: 'The Scout stopped waiting. Nothing was pressed.',
   pageMoved: 'The page moved on. Nothing was pressed.',
   pageChanged: 'The page changed, so the Scout stopped. Look at it before you ask again.',
   controlGone: 'The control is gone. Nothing was pressed.',
@@ -106,8 +108,17 @@ const writingTextOf = ({ ask }: AskParams): string => {
     : `write ${amount} in ${target}`;
 };
 
-const askQuestionOf = ({ ask }: AskParams): string => {
+const attachingTextOf = ({ ask }: AskParams): string => {
+  const count = (ask.text ?? '').split('\n').length;
+  const files = count === 1 ? 'a file' : `${formatInteger(count)} files`;
+  return `attach ${files} to ${nameTextOf({ ask })}`;
+};
+
+const askQuestionOf = ({ lend, ask }: AskedParams): string => {
   const target = nameTextOf({ ask });
+  if (ask.kind === 'attach') {
+    return `let the Scout ${attachingTextOf({ ask })} on ${originTextOf({ origin: lend.origin })}?`;
+  }
   if (ask.kind === 'click') {
     return `let the Scout press ${target}${leadsToOf({ ask })}?`;
   }
@@ -136,6 +147,9 @@ export const lendWaitingTextOf = ({ lend }: LendParams): string => {
   if (ask.kind === 'choose') {
     return `The Scout asks to pick an option in ${target} on ${host}`;
   }
+  if (ask.kind === 'attach') {
+    return `The Scout asks to ${attachingTextOf({ ask })} on ${host}`;
+  }
   return `The Scout asks to ${writingTextOf({ ask })} on ${host}`;
 };
 
@@ -159,6 +173,9 @@ export const actTextOf = ({ act }: ActParams): string => {
   if (act.kind === 'enter') {
     return `Pressed Enter in ${field}`;
   }
+  if (act.kind === 'attach') {
+    return `Attached to ${field}`;
+  }
   return `Pressed ${act.label === '' ? NO_BUTTON_NAME : act.label}`;
 };
 
@@ -172,6 +189,11 @@ const placeTextOf = ({ lend }: LendParams): string | null => {
   const place = originTextOf({ origin: lend.place });
   return `${place}, not ${originTextOf({ origin: lend.origin })}`;
 };
+
+export const lendPlaceTextOf = ({ lend }: LendParams): string =>
+  lend.isAway
+    ? 'The tab is on another site'
+    : `Working on ${originTextOf({ origin: lend.origin })}`;
 
 const awayTextOf = ({ lend, worker }: LineParams): string => {
   const place = placeTextOf({ lend });
@@ -192,7 +214,7 @@ export const turnTextOf = ({ lend, worker }: LineParams): string => {
   const who = worker?.label ?? UNNAMED_WORKER;
   const isStarting = worker?.step === 'starting';
   if (lend.ask !== null) {
-    return `Your turn: ${askQuestionOf({ ask: lend.ask })}`;
+    return `Your turn: ${askQuestionOf({ lend, ask: lend.ask })}`;
   }
   if (lend.isAtSignIn) {
     return isStarting ? `${YOUR_SIGN_IN}. ${who} starts by itself.` : YOUR_SIGN_IN;

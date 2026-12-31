@@ -17,7 +17,7 @@ const finishedDurations = ({
 }: Pick<Params, 'events' | 'runningRunId'>): ReadonlyArray<number> => {
   const spans = new Map<string, Span>();
   for (const event of events) {
-    if (!('runId' in event) || event.runId === runningRunId) {
+    if (event.runId === null || event.runId === runningRunId) {
       continue;
     }
     const at = Date.parse(event.at);

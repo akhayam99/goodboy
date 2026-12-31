@@ -48,6 +48,7 @@ import {
   type MakeBranchFactsReadersParams,
 } from './makeBranchFactsReaders';
 import { readBranchFactsOf } from './branchFacts/readBranchFactsOf';
+import { createBrowserStartPorts } from './browser/createBrowserStartPorts';
 import { resolveChildRouting } from './childRouting/resolveChildRouting';
 import { runAutoCheckScript } from './runAutoCheckScript';
 import { createHistoryBackup } from '../../../features/history/historyEngine';
@@ -215,8 +216,11 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
       const lend = Object.values(deps.getState().browserLends[sessionId] ?? {}).find(
         (entry) => entry.canAct && entry.origin === site,
       );
-      return lend === undefined ? null : { tabId: lend.tabId, lastActAt: lend.lastAct?.at ?? null };
+      return lend === undefined
+        ? null
+        : { tabId: lend.tabId, lastActAt: lend.lastAct?.at ?? null, isCovered: lend.isCovered };
     },
+    ...createBrowserStartPorts({ getState: deps.getState }),
     reportProviderFailure: ({ provider, failure }) => {
       deps.getState().markProviderFailure({ providerId: provider, failure });
     },

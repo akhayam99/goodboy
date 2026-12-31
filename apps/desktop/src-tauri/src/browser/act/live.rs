@@ -1,17 +1,19 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::Value;
-use tauri::{AppHandle, Manager, Runtime, Url, Webview};
+use tauri::{AppHandle, Emitter, EventTarget, Manager, Runtime, Url, Webview};
 
 use super::acts::{self, Actor, Answer, Answering, Env, Outbox, Page, Request, Script};
 use super::controls::{self, Listing};
 use super::desk::DeskRefusal;
+use super::files::PickParams;
 use super::held::{Held, Paint};
 use super::queue::Queue;
 use super::ready::follow;
 use super::reply;
+use super::step::{read_step, StepNote, StepOutcome, STEP_EVENT};
 use super::wait::{self, Poll};
 use super::words::secret_words_json;
 use crate::browser::guard::{self, AppOrigins};
@@ -22,12 +24,15 @@ use crate::browser::registry::{Arrival, BrowserRegistry};
 use crate::platform::{web_act, web_url};
 use crate::query_bridge::protocol::BridgeError;
 use crate::query_bridge::TurnId;
+use crate::query_bridge::ACTING_ROLE;
 use crate::util::{now_ms, uuid_v4, MessageError};
 
 const ACT_SCRIPT: &str = concat!(
     include_str!("dom.js"),
     "\n",
     include_str!("facts.js"),
+    "\n",
+    include_str!("attach.js"),
     "\n",
     include_str!("act.js")
 );
@@ -177,6 +182,19 @@ pub(crate) fn release_lost<R: Runtime>(app: &AppHandle<R>) {
             );
         }
     }
+    for tab_id in held.pointed() {
+        if registry.lend_of(&tab_id).is_none() && held.leaves(&tab_id) {
+            paint(
+                app,
+                Painting {
+                    tab_id,
+                    op: "leave",
+                    reference: String::new(),
+                    site: String::new(),
+                },
+            );
+        }
+    }
 }
 
 struct LiveOutbox<'a, R: Runtime> {
@@ -192,6 +210,47 @@ impl<R: Runtime> Outbox for LiveOutbox<'_, R> {
         paint_after(self.app, lend);
         follow(self.app, lend);
     }
+
+    fn step_over(&self, window_label: &str, note: &StepNote) {
+        let _ = self
+            .app
+            .emit_to(EventTarget::webview_window(window_label), STEP_EVENT, note);
+    }
+}
+
+pub(crate) struct ReadDone<'a> {
+    pub(crate) session_id: &'a str,
+    pub(crate) tab_id: &'a str,
+    pub(crate) role: &'a str,
+    pub(crate) run_id: Option<&'a str>,
+}
+
+pub(crate) fn note_read<R: Runtime>(app: &AppHandle<R>, read: ReadDone<'_>) {
+    let registry = app.state::<BrowserRegistry>();
+    let lend = registry
+        .lend_of(read.tab_id)
+        .filter(|lend| lend.session_id == read.session_id && lend.act.can_act);
+    let (Some(lend), Some(window_label)) = (lend, registry.window_of(read.tab_id)) else {
+        return;
+    };
+    if read.role != ACTING_ROLE {
+        return;
+    }
+    let at = now_ms();
+    LiveOutbox { app }.step_over(
+        &window_label,
+        &StepNote {
+            step: read_step(uuid_v4(), at),
+            session_id: lend.session_id,
+            tab_id: lend.tab_id,
+            run_id: read.run_id.map(str::to_string),
+            site: lend.origin,
+            is_save: false,
+            outcome: StepOutcome::Done,
+            reason: None,
+            at,
+        },
+    );
 }
 
 pub(super) fn with_env<R: Runtime, T>(
@@ -213,6 +272,8 @@ pub(super) fn with_env<R: Runtime, T>(
         outbox: &outbox,
         now_ms: now_ms(),
         ask_id: &ask_id,
+        step_id: &uuid_v4,
+        begun: Instant::now(),
     })
 }
 
@@ -224,6 +285,7 @@ pub(crate) struct ActCall<'a> {
     pub(crate) text: Option<&'a str>,
     pub(crate) option: Option<&'a str>,
     pub(crate) to: Option<&'a str>,
+    pub(crate) files: Option<PickParams<'a>>,
 }
 
 pub(crate) fn act<R: Runtime>(
@@ -236,6 +298,7 @@ pub(crate) fn act<R: Runtime>(
         text,
         option,
         to,
+        files,
     }: ActCall<'_>,
 ) -> Result<Value, BridgeError> {
     with_env(app, tab_id, |env| {
@@ -249,6 +312,7 @@ pub(crate) fn act<R: Runtime>(
                 text,
                 option,
                 to,
+                files,
             },
         )
         .map(|answer: Answer| reply::of_answer(&answer))
@@ -259,6 +323,7 @@ pub(crate) struct ListCall<'a> {
     pub(crate) tab_id: &'a str,
     pub(crate) session_id: &'a str,
     pub(crate) role: &'a str,
+    pub(crate) run_id: Option<&'a str>,
     pub(crate) reference: Option<&'a str>,
 }
 
@@ -268,10 +333,11 @@ pub(crate) fn list<R: Runtime>(
         tab_id,
         session_id,
         role,
+        run_id,
         reference,
     }: ListCall<'_>,
 ) -> Result<Value, BridgeError> {
-    with_env(app, tab_id, |env| {
+    let answer = with_env(app, tab_id, |env| {
         controls::controls(
             env,
             Listing {
@@ -281,10 +347,17 @@ pub(crate) fn list<R: Runtime>(
                 reference,
             },
         )
-    })
-    .and_then(|answer| {
-        serde_json::to_value(answer).map_err(|error| BridgeError::from(error.to_string()))
-    })
+    })?;
+    note_read(
+        app,
+        ReadDone {
+            session_id,
+            tab_id,
+            role,
+            run_id,
+        },
+    );
+    serde_json::to_value(answer).map_err(|error| BridgeError::from(error.to_string()))
 }
 
 pub(crate) struct WaitCall<'a> {
@@ -305,14 +378,12 @@ pub(crate) async fn wait<R: Runtime>(
 ) -> Result<Value, BridgeError> {
     let polled = wait::wait_loop(wait::WAIT_LIMIT, wait::WAIT_STEP, || {
         let registry = app.state::<BrowserRegistry>();
-        let outbox = LiveOutbox { app };
         let polled = wait::poll_once(Poll {
             registry: &registry,
             tab_id,
             session_id,
             ask_id,
             turn,
-            outbox: &outbox,
         });
         announce_ends(app);
         polled
@@ -359,16 +430,6 @@ pub(crate) fn note_sign_in<R: Runtime>(app: &AppHandle<R>, lend: &TabLend, is_at
     with_env(app, &lend.tab_id, |env| {
         acts::mark_sign_in(env, lend, is_at_sign_in)
     });
-}
-
-pub(crate) fn turn_ended<R: Runtime>(app: &AppHandle<R>, pid: u32) {
-    let Some(registry) = app.try_state::<BrowserRegistry>() else {
-        return;
-    };
-    let outbox = LiveOutbox { app };
-    for (window_label, lend) in registry.update_each_lend(|lend| lend.desk().end_for_turn(pid)) {
-        outbox.lend_changed(&window_label, &lend);
-    }
 }
 
 pub(crate) fn after_landing<R: Runtime>(app: &AppHandle<R>, arrival: Arrival<'_>) {

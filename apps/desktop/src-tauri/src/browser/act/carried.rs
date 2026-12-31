@@ -5,7 +5,7 @@ pub(crate) fn pressed_through(control: &Control, verb: Verb) -> &[Control] {
     match verb {
         Verb::Enter if control.is_editable => &[],
         Verb::Click | Verb::Enter => &control.carriers,
-        Verb::Type | Verb::Choose | Verb::Scroll => &[],
+        Verb::Type | Verb::Choose | Verb::Scroll | Verb::Attach => &[],
     }
 }
 
@@ -26,6 +26,14 @@ fn words_of(text: &str) -> Vec<String> {
 fn own_labels_of(control: &Control) -> (String, Option<String>) {
     let name = shown(&control.name, MAX_LINE_CHARS);
     let visible = shown(&control.visible, MAX_LINE_CHARS);
+    let pressed = control
+        .pressed
+        .iter()
+        .map(|text| shown(text, MAX_LINE_CHARS))
+        .find(|text| !text.is_empty() && words_of(text) != words_of(&name));
+    if let Some(pressed) = pressed {
+        return (pressed, (!name.is_empty()).then_some(name));
+    }
     if visible.is_empty() || words_of(&visible) == words_of(&name) {
         return (name, None);
     }

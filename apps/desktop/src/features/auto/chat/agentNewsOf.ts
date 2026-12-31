@@ -19,6 +19,7 @@ type Params = {
   readonly reason: string | null;
   readonly closed: AutoClosedMark | null;
   readonly isStoppedByUser: boolean;
+  readonly isInBrowser?: boolean;
   readonly phrase: string | null;
   readonly moreWork: string | null;
   readonly helperCount: number;
@@ -108,6 +109,7 @@ export const agentNewsOf = ({
   reason,
   closed,
   isStoppedByUser,
+  isInBrowser = false,
   phrase,
   moreWork,
   helperCount,
@@ -122,6 +124,7 @@ export const agentNewsOf = ({
   }
   const said = saidOf({ card, lines, places, reason });
   const red = redChecksOf({ card });
+  const kept = isInBrowser ? null : WORK_KEPT;
   switch (state) {
     case 'queued':
       return card.status.word;
@@ -144,7 +147,7 @@ export const agentNewsOf = ({
       return newsLineOf({
         parts: [
           isStoppedByUser ? 'You stopped it' : 'It was stopped',
-          said === null || said === PLAIN_STOP ? WORK_KEPT : said,
+          said === null || said === PLAIN_STOP ? kept : said,
         ],
       });
     default: {

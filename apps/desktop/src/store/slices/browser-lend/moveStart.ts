@@ -10,7 +10,7 @@ export const moveStart = ({ set, get }: SliceDeps) => {
     if (start?.delegationId !== delegationId || start.step !== 'waiting' || start.tabId === null) {
       return;
     }
-    const { tabId } = start;
+    const { tabId, isCovered } = start;
     const lend = get().browserLends[sessionId]?.[tabId];
     if (lend?.generation !== start.generation || lend?.place !== site) {
       return;
@@ -21,8 +21,27 @@ export const moveStart = ({ set, get }: SliceDeps) => {
     const url = `${site}/`;
     startWrites({ set }).put({
       sessionId,
-      start: { delegationId, url, site, step: 'opening', tabId, generation: null, error: null },
+      start: {
+        delegationId,
+        url,
+        site,
+        by: 'hand',
+        isCovered,
+        step: 'opening',
+        tabId,
+        generation: null,
+        error: null,
+      },
     });
-    await lendStart({ set, get })({ sessionId, delegationId, url, site, tabId, claimed });
+    await lendStart({ set, get })({
+      sessionId,
+      delegationId,
+      url,
+      site,
+      by: 'hand',
+      isCovered,
+      tabId,
+      claimed,
+    });
   };
 };

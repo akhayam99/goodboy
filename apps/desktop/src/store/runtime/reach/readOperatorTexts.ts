@@ -1,35 +1,18 @@
-import {
-  markedOwnTextOf,
-  pullRequestOfResult,
-  storedOwnTextOf,
-  storedUserOriginOf,
-} from '@goodboy/core/auto';
+import { pullRequestOfResult, storedOwnTextOf } from '@goodboy/core/auto';
 import {
   listAutoDelegations,
   listAutoOutbox,
   listAutoTreesOfSession,
-  type AutoOutboxRow,
   type Database,
 } from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
+import { isOperatorRow } from './isOperatorRow';
 
 export const OPERATOR_TEXT_WINDOW = 5;
 
 type Params = {
   readonly db: Database;
   readonly sessionId: SessionId;
-};
-
-type RowParams = {
-  readonly row: AutoOutboxRow;
-};
-
-const isOperatorRow = ({ row }: RowParams): boolean => {
-  const origin = storedUserOriginOf({ value: row.payload });
-  return (
-    row.kind === 'user' &&
-    (origin === null || origin === 'operator' || markedOwnTextOf({ value: row.payload }) !== null)
-  );
 };
 
 export const readOperatorTexts = async ({

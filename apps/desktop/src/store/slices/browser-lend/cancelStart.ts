@@ -5,6 +5,9 @@ import type { CancelStartParams } from './types';
 
 export const cancelStart = ({ set, get }: SliceDeps) => {
   return ({ sessionId, delegationId }: CancelStartParams): void => {
+    browserLendWrites.works.cancel({
+      key: browserLendWrites.workKey({ sessionId, delegationId }),
+    });
     const start = get().browserStarts[sessionId];
     if (start?.delegationId !== delegationId) {
       return;

@@ -464,6 +464,8 @@ fn lending_the_tab_ends_the_touch_and_a_lent_tab_asks_for_none() {
             tab_id: &id,
             session_id: SESSION,
             site: None,
+            start: None,
+            is_covered: false,
             is_serving: true,
         },
     )
@@ -493,6 +495,8 @@ fn lend_for_the_site(bench: &Bench, tab_id: &str) {
             tab_id,
             session_id: SESSION,
             site: Some(LENT_SITE),
+            start: None,
+            is_covered: false,
             is_serving: true,
         },
     )
@@ -580,6 +584,8 @@ fn a_notice_goodboy_cannot_serve_stays_while_the_lend_changes() {
             tab_id: &id,
             session_id: SESSION,
             site: Some(LENT_SITE),
+            start: None,
+            is_covered: false,
             is_serving: true,
         },
     )

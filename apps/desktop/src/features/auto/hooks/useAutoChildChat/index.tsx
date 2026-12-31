@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { browserAskOf } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, Session } from '@goodboy/types';
 import { useAppStore, useTranscript } from '../../../../store';
@@ -8,6 +9,7 @@ import { classifyAgent } from '../../../session/agent-kind';
 import { agentPageTitleOf } from '../../../session/agentPageTitleOf';
 import { agentTaskLabelOf } from '../../agentTaskLabelOf';
 import type { AutoTreeOfAgent } from '../../autoTreeOfAgent';
+import { AgentPageSteps } from '../../browserSteps/AgentPageSteps';
 import { delegationCardOf } from '../../chat/delegationCardOf';
 import { isAutoDelegationReplaced } from '../../isAutoDelegationReplaced';
 import { isAutoLeadActiveOf } from '../../isAutoLeadActiveOf';
@@ -59,6 +61,7 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
     const isReplaced = isAutoDelegationReplaced({ delegation, delegations });
     const isLeadActive = phase !== null && isAutoLeadActiveOf({ phase });
     const card = delegationCardOf({ delegation, childAgent: agent, isReplaced, isLeadActive });
+    const hasTab = (browserAskOf({ request: delegation.request })?.tabId ?? null) !== null;
     const headTitle = agentPageTitleOf({
       name: agent.name,
       kind: classifyAgent({ agent, override: kindOverride }),
@@ -81,6 +84,15 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
             />
           ),
         },
+        ...(hasTab
+          ? [
+              {
+                key: `auto-child-steps-${agent.id}`,
+                beforeMs: endSlot,
+                node: <AgentPageSteps sessionId={session.id} delegation={delegation} />,
+              },
+            ]
+          : []),
         {
           key: `auto-child-end-${agent.id}`,
           beforeMs: endSlot,

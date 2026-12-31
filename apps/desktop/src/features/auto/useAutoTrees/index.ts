@@ -6,6 +6,7 @@ import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { classifyAgent } from '../../session/agent-kind';
 import { isAutoTreeActive } from '../autoTreePhases';
 import { useAutoTreeViews } from '../useAutoTreeViews';
+import { useOfferedBrowserStart } from '../hooks/useOfferedBrowserStart';
 import { startSharedPoll } from './sharedPoll';
 
 const LIVE_STATUSES: ReadonlySet<AgentStatus> = new Set<AgentStatus>([
@@ -20,6 +21,7 @@ type Params = {
 
 export const useAutoTrees = ({ sessionId }: Params): ReadonlyArray<AutoTreeView> => {
   const views = useAutoTreeViews({ sessionId });
+  useOfferedBrowserStart({ sessionId, views });
   const loadAutoTrees = useAppStore((state) => state.loadAutoTrees);
   const reportError = useAppStore((state) => state.reportError);
   const hasLiveAutoAgent = useAppStore((state) =>

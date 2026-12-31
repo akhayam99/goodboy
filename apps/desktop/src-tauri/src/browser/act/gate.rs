@@ -1,9 +1,11 @@
+use super::cover::{asks_under_cover, CoverParams};
 use super::facts::{Control, PageFacts, Verb};
+use super::files::{message_of, FileRefusal};
 use super::never::{never, Never, NeverParams};
-use super::rule::{is_long_typing, needs_ask, unasked_chars, AskParams};
+use super::rule::{is_long_typing, needs_ask, unasked_chars, AskParams, Typing};
 use super::sign_in::is_sign_in_page;
 use super::text::{
-    checked_text, has_mask, is_blank, is_cut, is_masked, TextRefusal, IN_PLACE_OF_ALL,
+    checked_text, has_mask, is_blank, is_cut, is_masked, TextRefusal, TypedText, IN_PLACE_OF_ALL,
 };
 use crate::browser::lend::TabLend;
 use crate::browser::registry::TabState;
@@ -34,6 +36,9 @@ pub(crate) enum Refusal {
     TurnEnded,
     FocusMoved,
     PageDidNotAnswer,
+    NoAnswer,
+    File(FileRefusal),
+    NoFileField(Vec<String>),
 }
 
 pub(crate) struct EarlyInput<'a> {
@@ -89,6 +94,7 @@ pub(crate) struct JudgeInput<'a> {
     pub(crate) option: Option<&'a str>,
     pub(crate) to: Option<&'a str>,
     pub(crate) typed_before: usize,
+    pub(crate) is_covered: bool,
     pub(crate) is_passkey_busy: bool,
 }
 
@@ -109,6 +115,7 @@ pub(crate) fn judge(
         option,
         to,
         typed_before,
+        is_covered,
         is_passkey_busy,
     }: JudgeInput<'_>,
 ) -> Result<Judged, Refusal> {
@@ -152,7 +159,14 @@ pub(crate) fn judge(
             }
             match is_blank(text) {
                 true => Some(String::new()),
-                false => Some(checked_text(text, control.is_multiline).map_err(Refusal::Text)?),
+                false => Some(
+                    checked_text(TypedText {
+                        text,
+                        is_multiline: control.is_multiline,
+                        is_covered,
+                    })
+                    .map_err(Refusal::Text)?,
+                ),
             }
         }
         _ => None,
@@ -170,14 +184,28 @@ pub(crate) fn judge(
         && (control.holds_more
             || is_masked(&control.whole)
             || is_cut(&control.whole, control.holds, true));
-    let is_ask = needs_ask(AskParams {
-        control,
-        verb,
-        origin,
-        lang: &page.lang,
-    }) || is_clearing
-        || is_losing_more
-        || is_long_typing(control, written, typed_before);
+    let own = match is_covered {
+        true => asks_under_cover(CoverParams {
+            control,
+            verb,
+            lang: &page.lang,
+        }),
+        false => {
+            is_clearing
+                || needs_ask(AskParams {
+                    control,
+                    verb,
+                    origin,
+                    lang: &page.lang,
+                })
+                || is_long_typing(Typing {
+                    control,
+                    text: written,
+                    typed_before,
+                })
+        }
+    };
+    let is_ask = own || is_losing_more;
     Ok(Judged {
         is_ask,
         unasked: unasked_chars(control, written),
@@ -201,14 +229,26 @@ pub(crate) fn error_of(refusal: &Refusal) -> BridgeError {
             ASK_PENDING,
             "an ask is waiting on this tab. Run wait with its id, and do not repeat the act.",
         ),
+        Refusal::File(refused) => BridgeError::coded(ACT_REFUSED, message_of(refused)),
+        Refusal::NoFileField(refs) => BridgeError::coded(ACT_REFUSED, no_file_field(refs)),
         other => BridgeError::coded(ACT_REFUSED, refusal_message(other)),
+    }
+}
+
+fn no_file_field(refs: &[String]) -> String {
+    match refs.is_empty() {
+        true => "that control takes no file, and this page shows no file field.".to_string(),
+        false => format!(
+            "that control is not one file field. The file fields of this page: {}. Attach to one of them.",
+            refs.join(", ")
+        ),
     }
 }
 
 fn refusal_message(refusal: &Refusal) -> &'static str {
     match refusal {
         Refusal::ActOff => {
-            "this tab is lent to read only, so nothing can click or type in it. Read it, and tell the user what to press."
+            "this tab is lent to read only, so nothing can click or type in it. Read it, and say in your report that it was lent to read only."
         }
         Refusal::Unreadable => "the tab did not answer. Try again in a moment.",
         Refusal::SignIn => {
@@ -218,7 +258,7 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
         Refusal::Never(Never::Secret) => {
             "a password, card or one time code field is never touched."
         }
-        Refusal::Never(Never::FileInput) => "a file input is never touched.",
+        Refusal::Never(Never::FileInput) => "a file input is never clicked or typed in. Use attach to put a file of this session into it.",
         Refusal::Never(Never::LeavesOrigin) => {
             "a link or a form to another site, a new tab and a download are never followed."
         }
@@ -226,7 +266,7 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
         Refusal::Never(Never::Disabled) => "that control is disabled.",
         Refusal::Never(Never::Covered) => "that control is covered by something else. Scroll or close what covers it.",
         Refusal::Text(TextRefusal::TooLong) => {
-            "that text is too long: 200 characters in a single line field, 5,000 in a longer one."
+            "that text is too long for one go. Type it in parts, each one after the first with --add."
         }
         Refusal::Text(TextRefusal::Secret) => {
             "that text looks like a secret, so it was not typed. Never type keys, tokens or passwords."
@@ -239,7 +279,7 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
             "that field already holds text or a picture, so nothing was typed. Read it all with controls --ref. Then use --add to write after it, or --replace to write in place of all of it."
         }
         Refusal::Masked => {
-            "that field holds something that looks like a secret, shown to you as ***. Writing *** back would lose it, so nothing was typed. Use --add, or tell the user what to change by hand."
+            "that field holds something that looks like a secret, shown to you as ***. Writing *** back would lose it, so nothing was typed. Use --add to write after it."
         }
         Refusal::NoEnd => {
             "that field takes no text after what it holds, so nothing was typed. Read it and use --replace with the whole new text."
@@ -258,10 +298,15 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
             "the page took the focus away, so nothing was typed. Run controls again."
         }
         Refusal::PageDidNotAnswer => "The page was slow, look again before you repeat it.",
+        Refusal::NoAnswer => {
+            "the page gave no answer, so the act may have gone through. Look at the page before you repeat it."
+        }
         Refusal::NotLent
         | Refusal::SiteLeft
         | Refusal::WentAway
         | Refusal::Asleep
+        | Refusal::File(_)
+        | Refusal::NoFileField(_)
         | Refusal::Busy => "refused.",
     }
 }
@@ -288,6 +333,7 @@ mod tests {
             },
             pending: None,
             typed: 0,
+            is_covered: false,
         }
     }
 
@@ -380,6 +426,7 @@ mod tests {
     #[test]
     fn refuses_a_second_act_while_an_ask_waits_once_the_tab_checks_pass() {
         use crate::browser::act::desk::{Opened, Planned};
+        use crate::browser::act::step::read_step;
         use crate::browser::act::wire::Ask;
         let mut held = lend(true);
         held.desk()
@@ -408,6 +455,10 @@ mod tests {
                     to: None,
                     label: "Send".into(),
                     run_id: None,
+                    step: read_step("st-1".into(), 1),
+                    is_save: false,
+                    is_covered: false,
+                    files: None,
                 },
             })
             .expect("opens");
@@ -453,6 +504,7 @@ mod tests {
             option: None,
             to: None,
             typed_before: 0,
+            is_covered: false,
             is_passkey_busy: false,
         })
     }
@@ -564,6 +616,7 @@ mod tests {
             option: None,
             to: None,
             typed_before: 0,
+            is_covered: false,
             is_passkey_busy: false,
         });
         let wrong = judge(JudgeInput {
@@ -575,6 +628,7 @@ mod tests {
             option: Some("Paid"),
             to: None,
             typed_before: 0,
+            is_covered: false,
             is_passkey_busy: false,
         });
         assert_eq!(none, Err(Refusal::NoOption));

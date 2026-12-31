@@ -1,48 +1,147 @@
-const drawOutline = (e) => {
-  const [host, box] = ['div', 'div'].map((tag) => call(document, 'createElement', tag));
-  box.style.cssText =
-    'position:absolute;inset:-2px;outline:2px solid #1a73e8;border-radius:4px;box-sizing:border-box';
-  host.attachShadow({ mode: 'closed' }).append(box);
+const BLUE = 'oklch(0.52 0.2 259)';
+const POINTER_IDLE_MS = 5000;
+const MOVE_MS = 420;
+const OVER_PAGE = 'all:initial;position:fixed;pointer-events:none;z-index:2147483647;';
+const ARROW = 'M2 1.5 L2 17.5 L6.4 13.6 L9.3 20 L12.2 18.7 L9.4 12.5 L15 12.2 Z';
+
+const ARROW_BOX = { width: 18, height: 22 };
+const TIP_INSET = 6;
+
+const isCalm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+const layerOf = (child) => {
+  const host = call(document, 'createElement', 'div');
+  call(host, 'setAttribute', 'aria-hidden', 'true');
+  call(host, 'setAttribute', 'popover', 'manual');
+  host.attachShadow({ mode: 'closed' }).append(child);
+  return host;
+};
+
+const drawMark = (e) => {
+  const box = call(document, 'createElement', 'div');
+  box.style.cssText = `position:absolute;inset:-2px;outline:2px solid ${BLUE};border-radius:4px;box-sizing:border-box`;
+  const host = layerOf(box);
   const place = () => {
     const r = call(e, 'getBoundingClientRect');
-    host.style.cssText = `all:initial;position:fixed;pointer-events:none;z-index:2147483647;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    host.style.cssText = `${OVER_PAGE}left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
   };
-  place();
-  get(document, 'documentElement').append(host);
   return { host, place };
 };
 
-const outline = async (e) => {
-  const { host } = drawOutline(e);
-  await sleep(600);
-  host.remove();
+const drawArrow = () => {
+  const [svg, path] = ['svg', 'path'].map((tag) =>
+    call(document, 'createElementNS', 'http://www.w3.org/2000/svg', tag),
+  );
+  const drawn = { d: ARROW, fill: BLUE, stroke: 'white', 'stroke-width': '1.5' };
+  Object.entries(drawn).forEach(([name, value]) => call(path, 'setAttribute', name, value));
+  Object.entries({ ...ARROW_BOX, viewBox: '0 0 18 22' }).forEach(([name, value]) =>
+    call(svg, 'setAttribute', name, String(value)),
+  );
+  svg.append(path);
+  const host = layerOf(svg);
+  const place = ({ x, y }, ms) => {
+    const move = ms > 0 ? `transform ${ms}ms cubic-bezier(0.2,0,0,1)` : 'none';
+    host.style.cssText = `${OVER_PAGE}left:0;top:0;transition:${move};transform:translate(${x}px,${y}px)`;
+  };
+  return { host, place };
 };
 
-const release = () => {
-  G.held?.stop();
-  G.held = null;
+const raise = (host) => {
+  try {
+    call(host, 'showPopover');
+  } catch {
+    host.removeAttribute('popover');
+  }
 };
 
-const hold = (e) => {
-  release();
-  const { host, place } = drawOutline(e);
-  addEventListener('scroll', place, true);
-  addEventListener('resize', place);
-  const watch = setInterval(() => {
-    if (!get(e, 'isConnected')) release();
-  }, 250);
-  G.held = {
-    stop: () => {
-      clearInterval(watch);
-      removeEventListener('scroll', place, true);
-      removeEventListener('resize', place);
-      host.remove();
-    },
+const middleOf = (e) => {
+  const r = call(e, 'getBoundingClientRect');
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+};
+
+const within = (value, most) => Math.max(0, Math.min(value, most));
+
+const tipOf = (e) => {
+  const r = call(e, 'getBoundingClientRect');
+  return {
+    x: within(r.left + r.width / 2, innerWidth - ARROW_BOX.width),
+    y: within(r.bottom - Math.min(TIP_INSET, r.height / 2), innerHeight - ARROW_BOX.height),
   };
 };
 
+const leave = () => {
+  G.at = G.scene?.at ?? G.at;
+  G.scene?.stop();
+  G.scene = null;
+};
+
+const idle = (scene) => {
+  clearTimeout(scene.timer);
+  scene.timer = setTimeout(() => {
+    if (G.scene === scene) leave();
+  }, POINTER_IDLE_MS);
+};
+
+const show = (e) => {
+  const from = G.scene?.at ?? G.at ?? { x: innerWidth / 2, y: innerHeight };
+  leave();
+  const [mark, arrow] = [drawMark(e), drawArrow()];
+  const scene = { at: tipOf(e), isHeld: false, timer: 0 };
+  const follow = () => {
+    if (!get(e, 'isConnected')) return;
+    mark.place();
+    scene.at = tipOf(e);
+    arrow.place(scene.at, 0);
+  };
+  const watch = setInterval(() => {
+    if (get(e, 'isConnected')) return;
+    if (scene.isHeld) leave();
+    mark.host.remove();
+  }, 250);
+  scene.dropMark = () => mark.host.remove();
+  scene.stop = () => {
+    clearInterval(watch);
+    clearTimeout(scene.timer);
+    removeEventListener('scroll', follow, true);
+    removeEventListener('resize', follow);
+    [mark, arrow].forEach(({ host }) => host.remove());
+  };
+  mark.place();
+  arrow.place(from, 0);
+  get(document, 'documentElement').append(mark.host, arrow.host);
+  [mark, arrow].forEach(({ host }) => raise(host));
+  call(arrow.host, 'getBoundingClientRect');
+  arrow.place(scene.at, isCalm() ? 0 : MOVE_MS);
+  addEventListener('scroll', follow, true);
+  addEventListener('resize', follow);
+  G.scene = scene;
+  return scene;
+};
+
+const outline = async (e) => {
+  const scene = show(e);
+  await sleep(600);
+  if (!isEditable(e)) scene.dropMark();
+  idle(scene);
+};
+
+const release = () => {
+  if (!G.scene?.isHeld) return;
+  G.scene.isHeld = false;
+  G.scene.dropMark();
+  idle(G.scene);
+};
+
+const hold = (e) => {
+  show(e).isHeld = true;
+};
+
+const isFiling =
+  ['fits', 'point', 'attach'].includes(op) || (op === 'facts' && expect === 'attach');
+
 const isLate = () => Number(deadline) > 0 && Date.now() > Number(deadline);
 const target = ref ? elementOf(ref) : null;
+const judged = target && isFiling ? (goalOf(target).field ?? target) : target;
 let approved = null;
 
 const pageStop = () => {
@@ -51,8 +150,8 @@ const pageStop = () => {
 };
 
 const differenceOf = () => {
-  if (!get(target, 'isConnected')) return 'changed';
-  const now = printOf(target);
+  if (!get(judged, 'isConnected')) return 'changed';
+  const now = printOf(judged);
   if (now.sent !== approved.sent) return 'changed';
   if (now.named !== approved.named) return 'changed';
   return now.own === approved.own ? '' : 'reacted';
@@ -62,6 +161,7 @@ const stopOf = () => {
   const stopped = pageStop();
   if (stopped) return stopped;
   if (differenceOf()) return 'changed';
+  if (isFiling) return '';
   return hitOf(target).isClear ? '' : 'covered';
 };
 
@@ -188,13 +288,19 @@ const type = async (e, text, to) => {
   return readBack(e, to === 'end' ? `${held}${text}` : text, wholeOf, sameFor(e, to));
 };
 
+const optionOf = (e, option) => {
+  const wanted = clean(option).toLowerCase();
+  if (!isTag(e, 'select') || wanted === '') return null;
+  const named = [...e.options].map((o) => ({ o, text: clean(o.text).toLowerCase() }));
+  const hit =
+    named.find(({ text }) => text === wanted) ?? named.find(({ text }) => text.includes(wanted));
+  return hit?.o ?? null;
+};
+
 const choose = (e, option) => {
   if (!isTag(e, 'select')) return { error: 'not_choosable' };
-  const wanted = clean(option).toLowerCase();
-  const hit =
-    [...e.options].find((o) => clean(o.text).toLowerCase() === wanted) ??
-    [...e.options].find((o) => clean(o.text).toLowerCase().includes(wanted));
-  if (!hit || wanted === '') return { error: 'no_option' };
+  const hit = optionOf(e, option);
+  if (!hit) return { error: 'no_option' };
   focusOn(e);
   const stopped = strictReactionOf();
   if (stopped) return { error: stopped };
@@ -265,10 +371,11 @@ const scroll = (e, to) => {
   return { ok: true };
 };
 
-if (op !== 'release' && location.origin !== site) return json({ error: 'away' });
+if (!['release', 'leave', 'unstage'].includes(op) && location.origin !== site)
+  return json({ error: 'away' });
 
 if (op === 'controls' && ref) {
-  if (!target || !isSeen(target)) return json({ page: pageOf(), error: 'gone' });
+  if (!target || !isListable(target)) return json({ page: pageOf(), error: 'gone' });
   const facts = { ref, ...factsOf(target, true) };
   const value = capped(wholeOf(target)) || facts.value;
   return json({ page: pageOf(), controls: [{ ...facts, value }] });
@@ -276,8 +383,8 @@ if (op === 'controls' && ref) {
 
 if (op === 'controls') {
   const seen = rootsOf(document)
-    .flatMap((r) => queryAll(r, SELECTOR))
-    .filter(isSeen);
+    .flatMap((r) => queryAll(r, LISTED))
+    .filter(isListable);
   const kept = seen.slice(0, 200).map((e) => ({ ref: refFor(e), ...factsOf(e, true) }));
   return json({ page: pageOf(), controls: kept, isCut: seen.length > kept.length });
 }
@@ -287,8 +394,22 @@ if (op === 'page') return json({ page: pageOf() });
 if (op === 'facts') {
   const page = pageOf();
   if (!target) return json({ page, control: null, bound: '' });
-  const control = { ref, ...factsOf(target), whole: capped(wholeOf(target)) };
-  return json({ page, control, bound: keep(printOf(target)) });
+  const facts = factsOf(judged);
+  const changed = isFiling ? {} : changeOf(target, text, to);
+  const control = {
+    ref,
+    ...facts,
+    name: facts.name || nameOf(target),
+    whole: capped(wholeOf(judged)),
+    picks: clean(optionOf(target, option)?.text),
+    ...changed,
+  };
+  return json({ page, control, bound: keep(printOf(judged)) });
+}
+
+if (op === 'leave') {
+  leave();
+  return json({ ok: true });
 }
 
 if (op === 'release') {
@@ -296,15 +417,25 @@ if (op === 'release') {
   return json({ ok: true });
 }
 
+if (op === 'unstage') {
+  unstage(to);
+  return json({ ok: true });
+}
+
 if (ref && !target) return json({ error: 'gone' });
 
 if (op === 'hold') {
-  hold(target);
+  hold(markOf(target));
   return json({ ok: true });
 }
 
 const blocked = pageStop();
 if (blocked) return json({ error: blocked });
+
+if (op === 'stage') {
+  stage(to, option, text);
+  return json({ ok: true });
+}
 
 if (op !== 'scroll') {
   if (!target) return json({ error: 'gone' });
@@ -321,6 +452,15 @@ if (op === 'outline') {
   return json({ ok: true });
 }
 
+if (op === 'point') {
+  const mark = markOf(target);
+  call(mark, 'scrollIntoView', { block: 'center', inline: 'center', behavior: 'instant' });
+  await outline(mark);
+  return json({ ok: true });
+}
+
+if (op === 'fits') return json(fits(target, JSON.parse(text)));
+
 const before = pageOf();
 const doers = {
   click: () => click(target),
@@ -328,6 +468,7 @@ const doers = {
   choose: () => choose(target, option),
   enter: () => enter(target),
   scroll: () => scroll(target, to),
+  attach: () => attach(target, JSON.parse(text), { key: to, wanted: option }),
 };
 const run = await doers[op]?.();
 if (!run) return json({ error: 'op' });
