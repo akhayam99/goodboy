@@ -244,6 +244,7 @@ export {
   type DelegateChildSpec,
   type DelegateRevise,
   type DelegateSpecOutcome,
+  delegateCardWordsOf,
 } from './delegateSpec';
 
 export { composeBriefDecisions, decisionNumberOf, type BriefDecisionRow } from './briefDecisions';

@@ -269,9 +269,13 @@ browser-pick-dark
 browser-site-data
 browser-site-data-dark
 browser-start
+browser-start-brief
+browser-start-brief-open
 browser-start-failed
 browser-start-insecure
 browser-start-moved
+browser-start-old-brief
+browser-start-one-block
 browser-start-signin
 browser-width-phone
 browser-width-tablet

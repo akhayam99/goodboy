@@ -106,6 +106,9 @@ branch can come before the delegate block that uses it. `hold` is the last block
   works in the browser at a time: a second one is refused `browser_busy` with the name of
   the first (`childBrowserOf`). A continue keeps the address and starts at once while its
   tab is still lent.
+- `goal` and `outline` are for you, never for the agent: one sentence, and a list of short
+  steps (`DELEGATE_OUTLINE_MAX`). The card shows them (`proposalWordsOf`) and the kickoff
+  leaves them out. Both are optional on any child; the prompt asks for them with `browser`.
 - `branch` gives a writer a folder of its own
   ([projects.md](projects.md#a-branch-of-its-own)). `title` is in [children.md](children.md#names); `replaces` and `decisions` in
   [returns.md](returns.md); `facts` in

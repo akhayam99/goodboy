@@ -64,6 +64,36 @@ describe('nextActionOf', () => {
     expect(action.choices).toHaveLength(1);
   });
 
+  it('shows the new instructions of a continued agent before its first task', () => {
+    const base = aDelegation({ key: 'scout', role: 'scout', state: 'awaiting_confirm' });
+    const action = actionOf({
+      delegation: {
+        ...base,
+        request: {
+          ...base.request,
+          task: 'Read the visits',
+          continueWith: { from: 'auto', text: 'Add the chart too' },
+        },
+      },
+    });
+
+    expect(action.words.goal).toBe('Add the chart too');
+    expect(action.words.brief).toContain('Before: Read the visits');
+  });
+
+  it('reads the goal and the outline of the Lead, and drops what is no text', () => {
+    const base = aDelegation({ key: 'scout', role: 'scout', state: 'awaiting_confirm' });
+    const action = actionOf({
+      delegation: {
+        ...base,
+        request: { ...base.request, goal: 'Fill the report', outline: ['Open it', 7, 'Save it'] },
+      },
+    });
+
+    expect(action.words.goal).toBe('Fill the report');
+    expect(action.words.steps).toEqual(['Open it', 'Save it']);
+  });
+
   it('names the plan and version a revision would change', () => {
     const delegation = aDelegation({
       key: 'planner-2',

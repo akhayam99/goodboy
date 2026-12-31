@@ -82,6 +82,9 @@ there.
 0.74.2 is a patch. The routing of an agent can now hold the word `no-browser`, for a provider left
 out of browser work. 0.74.1 opens it and shows "not a candidate for this step" there.
 
+0.74.3 is a patch. The request of an agent can now hold a `goal` and an `outline`, the words its card
+shows. 0.74.2 opens it, leaves them out and shows the whole brief on the card.
+
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
 quit. See [architecture.md](architecture.md) → Database migrations.

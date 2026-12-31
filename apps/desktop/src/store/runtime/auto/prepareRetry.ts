@@ -3,6 +3,7 @@ import {
   AUTO_TREE_LIMITS,
   browserAskOf,
   isSecondNotOk,
+  delegateCardWordsOf,
   parseAutoDelegationRole,
   publishOfRequest,
   type DelegateChildSpec,
@@ -295,6 +296,7 @@ export const prepareRetry = async ({
   const synthetic: DelegateChildSpec = {
     role: revises === null ? role : null,
     title: textFieldOf({ source: original.request, key: 'title' }),
+    ...delegateCardWordsOf({ raw: child.task === '' ? original.request : child }),
     task: textFieldOf({ source: original.request, key: 'task' }) ?? '',
     reason: child.reason,
     roleReason: null,

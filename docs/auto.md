@@ -284,7 +284,9 @@ turn prompt says it can work in the browser: it starts a Scout with `browser` se
 address ([auto/blocks.md](auto/blocks.md#child-spec-fields)) and you click once. On any
 other system the prompt says this is not available. The prompt also names the open tabs of
 the session by id and host. It never carries a title or a path: only a Scout or a Reviewer
-sees text a page wrote.
+sees text a page wrote. It also names what no agent can do there (attach, upload or download a
+file, type a password, a code or card data, follow a link to another site), so the Lead says
+so first and starts no Scout for that part (`LEAD_LINE` in `lendGuard.ts`).
 
 Only a Scout or a Reviewer holds the verbs `query browser tabs`, `page`, `console` and
 `controls` (`roleToolFlagsOf`); every other role is denied them. Only a Scout also holds
@@ -296,7 +298,9 @@ ends with `needs="browser"` and the address. An agent with no Lead is told that 
 goes to the Lead (`buildLendGuard`).
 
 A Scout with `browser` waits for your click at every level. The card holds one button and
-Decline (`LeadSite`), and the Scout's own page offers the same button.
+Decline (`LeadSite`), and the Scout's own page offers the same button. It says the goal, the
+steps and the site, with the whole brief folded
+([auto/workflows-and-plans.md](auto/workflows-and-plans.md#confirming)).
 
 1. The button opens the site beside the chat, or uses the tab of that site when one is open,
    without a reload (`openSiteTab`). It lends the tab for that site (`startBrowserWork`).

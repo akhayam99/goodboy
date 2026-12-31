@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { anAgent, nextWorkspaceId } from '@goodboy/types/testing';
 import type { AutoDelegation } from '@goodboy/db';
 import {
@@ -21,6 +21,7 @@ import {
   type DelegationDecisionPort,
 } from '../delegationDecisionPort';
 import { aDelegation, aView, FIXTURE_ROOT, FIXTURE_SESSION } from '../testing/autoViewFixtures';
+import { LONG_BRIEF } from '../../../app/components/MockScene/scenes/surfaces/browser-start/longBriefs';
 import { LeadChatUnderTest } from '../testing/LeadChatUnderTest';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -40,14 +41,16 @@ const WORKSPACE_ID = nextWorkspaceId();
 
 type AskParams = {
   readonly isRestarted?: boolean;
+  readonly task?: string;
 };
 
-const scoutOf = ({ isRestarted = false }: AskParams = {}): AutoDelegation => {
+const scoutOf = ({ isRestarted = false, task }: AskParams = {}): AutoDelegation => {
   const base = aDelegation({ key: 'scout', role: 'scout', state: 'awaiting_confirm' });
   return {
     ...base,
     request: {
       ...base.request,
+      ...(task !== undefined && { task }),
       browser: { url: `${SITE}/`, site: SITE, ...(isRestarted && { isRestarted }) },
     },
   };
@@ -109,8 +112,11 @@ let port: ReturnType<typeof vi.fn<DelegationDecisionPort>>;
 const callsOf = (command: string) =>
   storySpies.tauriInvoke.mock.calls.filter(([name]) => name === command).map(([, args]) => args);
 
-const renderDock = ({ isRestarted = false }: AskParams = {}): AutoTreeView => {
-  const view = aView({ phase: 'waiting', delegations: [scoutOf({ isRestarted })] });
+const renderDock = ({ isRestarted = false, task }: AskParams = {}): AutoTreeView => {
+  const view = aView({
+    phase: 'waiting',
+    delegations: [scoutOf({ isRestarted, ...(task !== undefined && { task }) })],
+  });
   store.setState({ autoTreeViews: { [FIXTURE_SESSION]: [view] } });
   render(
     <LeadChatUnderTest
@@ -198,6 +204,27 @@ describe('the card of a scout that works in the browser', () => {
     );
     expect(port).toHaveBeenCalledOnce();
     await waitFor(() => expect(store.getState().browserStarts).toEqual({}));
+  });
+
+  it('shows a goal and short steps of a long brief, and the whole brief on a press', async () => {
+    renderDock({ task: LONG_BRIEF });
+    const card = screen.getByRole('group', { name: 'Open analytics.acme.test?' });
+    const limits = /use only the browser commands as offered/;
+
+    within(card).getByText(
+      'Add the top pages of last week to the description of the refunds report',
+    );
+    expect(within(card).getAllByRole('listitem')).toHaveLength(5);
+    expect(card.textContent).not.toMatch(limits);
+
+    fireEvent.click(within(card).getByRole('button', { name: 'Show the full brief' }));
+    expect(card.textContent).toMatch(limits);
+    within(card).getByRole('button', { name: OPEN });
+    within(card).getByRole('button', { name: 'Not now' });
+    expect(port).not.toHaveBeenCalled();
+
+    fireEvent.click(within(card).getByRole('button', { name: 'Hide the full brief' }));
+    await waitFor(() => expect(card.textContent).not.toMatch(limits));
   });
 
   it('opens one page for two clicks', async () => {

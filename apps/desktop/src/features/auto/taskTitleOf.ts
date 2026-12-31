@@ -1,4 +1,6 @@
 import { DELEGATE_TITLE_WORDS } from '@goodboy/core/auto';
+import { cutAtWordOf } from './cutAtWordOf';
+import { openingSentenceOf } from './openingSentenceOf';
 import { withoutRawIdsOf } from './withoutRawIdsOf';
 
 type Params = {
@@ -10,7 +12,6 @@ type TextParams = {
 };
 
 const TITLE_CHARS = 60;
-const SENTENCE_ENDS = ['. ', '? ', '! '];
 const LEAD_MARKS = new Set(['#', '-', '*', '>', ' ']);
 
 const isHeadingLine = ({ text }: TextParams): boolean => {
@@ -30,23 +31,6 @@ const taskLineOf = ({ text }: TextParams): string =>
       return line.slice(start).trim();
     })
     .find((line) => line !== '') ?? '';
-
-const firstSentenceOf = ({ text }: TextParams): string => {
-  const ends = SENTENCE_ENDS.map((end) => text.indexOf(end)).filter((index) => index >= 0);
-  const sentence = ends.length === 0 ? text : text.slice(0, Math.min(...ends));
-  const last = sentence.at(-1);
-  return last === '.' || last === '?' || last === '!' ? sentence.slice(0, -1) : sentence;
-};
-
-const cutAtWordOf = ({ text }: TextParams): string => {
-  if (text.length <= TITLE_CHARS) {
-    return text;
-  }
-  const head = text.slice(0, TITLE_CHARS + 1);
-  const space = head.lastIndexOf(' ');
-  const cut = space > 0 ? head.slice(0, space) : text.slice(0, TITLE_CHARS);
-  return `${cut.trimEnd()}…`;
-};
 
 const wordsOf = ({ text }: TextParams): string =>
   text
@@ -68,6 +52,6 @@ export const taskTitleOf = ({ request }: Params): string | null => {
     return null;
   }
   const line = withoutRawIdsOf({ text: taskLineOf({ text: task }) });
-  const sentence = firstSentenceOf({ text: line }).trim();
-  return sentence === '' ? null : cutAtWordOf({ text: sentence });
+  const sentence = openingSentenceOf({ text: line }).trim();
+  return sentence === '' ? null : cutAtWordOf({ text: sentence, max: TITLE_CHARS });
 };

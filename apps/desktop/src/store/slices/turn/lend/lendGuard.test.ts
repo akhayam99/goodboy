@@ -33,6 +33,23 @@ describe('what the Lead reads about the browser', () => {
     expect(guardOf()).toContain('else name the page in the brief.');
   });
 
+  it('asks for a goal and an outline written for the person', () => {
+    const text = guardOf();
+
+    expect(text).toContain('"goal":"');
+    expect(text).toContain('"outline":[');
+    expect(text).toContain('They read `goal` and `outline`, so write both in their language.');
+  });
+
+  it('says before any scout starts that no file can be attached there', () => {
+    const text = guardOf();
+
+    expect(text).toContain('No agent can attach, upload or download a file there');
+    expect(text).toContain(
+      'say so first, with what they do by hand, and start no scout for that part',
+    );
+  });
+
   it('names the open tabs by id and host only', () => {
     const text = guardOf({
       open: [

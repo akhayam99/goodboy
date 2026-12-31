@@ -12,6 +12,15 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.74.3
+
+This release makes the card of the Lead's next step readable: what it wants to do, in one sentence and a few short steps.
+
+### Fixed
+
+- Fixed the Lead's card showing its whole brief as one block of text. It now says a goal and short steps, and **Show the full brief** opens the rest. <!-- gb area=agents pr=3026 -->
+- Fixed the Lead sending an agent to attach a file in the browser, which no agent can do. It says so first, with what is left for you. <!-- gb area=agents pr=3026 -->
+
 ## Goodboy v0.74.2
 
 This release fixes the Lead's work in the browser: its agents can now click and type in the page you open for them.

@@ -205,6 +205,15 @@ alternatives as tiles 2 and 3, and an optional hint field. The button reads
 in the card; Enter in the hint runs it. The card has the question colour
 (`AUTO_STATE_TONE.waitingOnYou`) with an inner tone bar, not a side border.
 
+The text of this card and of the browser card is `ProposalText`, from `proposalWordsOf`: a goal
+of one sentence, at most five steps with the count of the others, and the whole brief behind
+**Show the full brief**, which opens in place. The words are the `goal` and `outline` of the
+Lead ([blocks.md](blocks.md#child-spec-fields)). Without them, as on a stored card, the goal is
+the first sentence of the brief and the steps are its numbered ones (`briefStepsOf`), also when
+the brief is one block. A text shortened on the card is whole in the brief, and a brief of one
+short line shows as it is with nothing to open. A continue shows the new instructions, and the
+first brief of that agent under **Before**.
+
 - **The primary** confirms through `registerDelegationDecisionPort` with the
   hint; no model turn runs.
 - **An alternative** declines the primary, then sends the root one message:

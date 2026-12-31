@@ -66,6 +66,23 @@ describe('a child that works in the browser', () => {
     expect(plain.hash).not.toBe(asked.hash);
   });
 
+  it('reads the goal and the outline the person sees, apart from the brief', () => {
+    const words = { goal: ' Fill the report ', outline: ['Open it', 'Open it', '', 'Save it'] };
+    const given = parsed({ browser: 'https://acme.test', extra: words });
+    const plain = parsed({ browser: 'https://acme.test' });
+    if (plain.kind !== 'ok' || given.kind !== 'ok') {
+      throw new Error('expected two children');
+    }
+    expect(given.children[0]).toMatchObject({
+      goal: 'Fill the report',
+      outline: ['Open it', 'Save it'],
+      task: 'read why the traffic fell',
+    });
+    expect(plain.children[0]).not.toHaveProperty('goal');
+    expect(plain.children[0]).not.toHaveProperty('outline');
+    expect(given.hash).not.toBe(plain.hash);
+  });
+
   it('carries an address on a continue', () => {
     expect(
       parseDelegateSpec({

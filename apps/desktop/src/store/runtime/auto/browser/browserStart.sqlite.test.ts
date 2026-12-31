@@ -96,6 +96,32 @@ describe('the click that starts a scout in the browser', () => {
     expect(world.errors).toEqual([]);
   });
 
+  it('keeps the goal and the outline for the card and gives the agent the brief alone', async () => {
+    const world = await makeRuntimeWorld();
+    await userSays({ world, id: 'outbox-acme', text: 'why did the traffic fall' });
+    await autoDelegates({
+      world,
+      spec: [
+        {
+          job: 'scout',
+          brief: 'read why the traffic fell',
+          browser: SITE,
+          goal: 'Find the reason for the fall',
+          outline: ['Open the report', 'Compare two weeks'],
+        },
+      ],
+    });
+    await autoTurnEnds({ world });
+
+    expect((await waitingOf({ world })).request).toMatchObject({
+      goal: 'Find the reason for the fall',
+      outline: ['Open the report', 'Compare two weeks'],
+    });
+    await startWith({ world, tabId: 'live-7' });
+    expect(world.state.ports.childTurns[0]?.text).toContain('read why the traffic fell');
+    expect(world.state.ports.childTurns[0]?.text).not.toContain('Find the reason for the fall');
+  });
+
   it('refuses a yes that brings no tab and keeps the card', async () => {
     const world = await setup();
     const row = await waitingOf({ world });
