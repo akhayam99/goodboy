@@ -7,6 +7,9 @@ import { teamLaunchSpecOf } from '../session/teamLaunchSpecOf';
 import { threadMessageOf } from '../work/testing/threadMessageOf';
 import { THREAD_WORDS } from '../work/testing/THREAD_WORDS';
 import { aBugFinding } from './testing/aBugFinding';
+import { pinTimeZone } from '../../../test/pinTimeZone';
+
+pinTimeZone({ timeZone: 'UTC' });
 
 describe('the analysis in a task or a goal', () => {
   it('has its own heading, the file with its last change, and no name of a person', () => {
