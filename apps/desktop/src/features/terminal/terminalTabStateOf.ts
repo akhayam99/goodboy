@@ -1,6 +1,7 @@
 import type { DotState } from '@goodboy/ui';
 import type { TerminalTab } from '../../shared/types/terminal';
 import type { TerminalRun } from '../../store/slices/terminal/state';
+import { isStopExitCode } from '../scripts/isStopExitCode';
 import type { TerminalExit } from './TerminalExit';
 
 type Params = {
@@ -25,7 +26,10 @@ export const terminalTabStateOf = ({ tab, isBusy, exit, run }: Params): Terminal
   if (isBusy) {
     return run?.phase === 'quiet' ? 'needsYou' : 'running';
   }
-  return exit !== undefined && exit.code !== 0 ? 'failed' : 'idle';
+  if (exit === undefined || exit.code === 0 || isStopExitCode({ exitCode: exit.code })) {
+    return 'idle';
+  }
+  return 'failed';
 };
 
 type WordsParams = Omit<Params, 'isBusy' | 'run'> & {

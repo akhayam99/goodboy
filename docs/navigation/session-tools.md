@@ -141,8 +141,10 @@ through `buildSessionScripts`, so saved and manifest scripts show together.
   folder (`package.json`, `Makefile`, `justfile`, `Cargo.toml`, `pyproject.toml`,
   `composer.json`, **Saved commands**). A script shows once: pinned ones leave their
   source group.
-- A row shows a state glyph (running, passed, failed), the name, the invocation, and
-  the last result in words (`describeLastRun`). **Run** or **Stop**, and **Pin** or
+- A row shows a state glyph (running, passed, stopped, failed), the name, the
+  invocation, and the last result in words (`describeLastRun`). A run you stopped is
+  never red: `isStopExitCode` knows the codes of Ctrl-C and of a polite stop on every
+  system (130, 143 and Windows' `0xC000013A`). A crash or a forced kill stays red. **Run** or **Stop**, and **Pin** or
   **Unpin**, sit on its right edge. A service that runs shows **Stop**, which sends
   Ctrl-C to its terminal (`stopTerminalRun`).
 - A running row shows its port as a link (`TerminalRun.url`, opened through

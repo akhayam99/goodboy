@@ -165,7 +165,7 @@ fn exit_code_of(status: &portable_pty::ExitStatus) -> i32 {
 
 #[cfg(not(unix))]
 fn exit_code_of(status: &portable_pty::ExitStatus) -> i32 {
-    i32::try_from(status.exit_code()).unwrap_or(1)
+    status.exit_code() as i32
 }
 
 #[cfg_attr(windows, allow(dead_code))]
