@@ -132,39 +132,42 @@ describe('a permission answer continues the child that asked', () => {
     expect(world.state.ports.childTurns).toHaveLength(1);
   });
 
-  it('closes the ask of a child that settled without a return', async () => {
+  it('leaves the ask of a child that settled without a return to the person', async () => {
     const world = await makeRuntimeWorld();
     await userSays({ world, id: 'outbox-user-1', text: 'add the hook' });
     await autoDelegates({ world, spec: { children: [NOTIFY] } });
     await autoTurnEnds({ world });
     const id = world.state.ports.childTurns[0]?.childAgentId ?? '';
+    world.state.ports.openAsks[id] = ['pnpm install'];
     await childTurnEnds({
       world,
       index: 0,
       text: `Added the notify hook.\n<<step-done id="${id}">>`,
     });
-    await autoTurnEnds({ world, text: 'The hook is in.' });
+    await userSays({ world, id: 'outbox-user-2', text: 'how is it going?' });
+    await autoTurnEnds({ world, text: 'The hook waits for your answer.' });
 
-    expect(closedAsksOf({ world }).map((retired) => retired.agentId)).toContain(id);
+    expect(closedAsksOf({ world })).toEqual([]);
+    expect(await allow(world)).toMatchObject({ kind: 'continued' });
   });
 
   it('tells the Lead the exact command of an ask that was denied, with the job that asked', async () => {
-    const world = await makeRuntimeWorld();
-    await userSays({ world, id: 'outbox-user-1', text: 'add the hook' });
-    await autoDelegates({ world, spec: { children: [NOTIFY] } });
-    await autoTurnEnds({ world });
-    const id = world.state.ports.childTurns[0]?.childAgentId ?? '';
-    await childTurnEnds({
-      world,
-      index: 0,
-      text: `Added the notify hook.\n<<step-done id="${id}">>`,
+    const world = await blockedChild();
+    const id = await childOf(world);
+    const [returned] = await listAutoDelegations({
+      db: world.state.world.db,
+      treeId: world.treeId,
     });
+    await userSays({ world, id: 'outbox-user-2', text: 'leave it' });
     world.state.ports.deniedAsks.push({
       runId: 'run-notify-1',
       toolUseId: 'toolu-force-push',
       call: 'git push --force origin ak/notify-hook',
     });
-    await autoTurnEnds({ world, text: 'The hook is in.' });
+    await autoTurnEndsWithBlock({
+      world,
+      block: { action: 'release', delegation: returned?.id, reason: 'The user left it.' },
+    });
 
     expect(closedAsksOf({ world }).find((retired) => retired.agentId === id)?.job).toBe(
       'implementer',

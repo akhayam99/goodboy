@@ -55,6 +55,7 @@ export type BuildDeliveryMessageParams = Readonly<{
   branchLines?: string;
   pullRequests?: ReadonlyArray<MountPullRequestFact>;
   finishedIds?: ReadonlyArray<string>;
+  askCalls?: ReadonlyMap<string, string>;
   userActsLine?: string;
   nowMs: number;
 }>;
@@ -72,6 +73,7 @@ const isRestartPayload = ({ payload }: RestartMarkParams): boolean =>
 type DigestParams = {
   readonly db: Database;
   readonly delegations: ReadonlyArray<AutoDelegation>;
+  readonly askCalls: ReadonlyMap<string, string>;
   readonly nowMs: number;
 };
 
@@ -98,11 +100,13 @@ const LIVE_ATTEMPT_STATES: ReadonlyArray<string> = ['starting', 'running'];
 const digestDelegations = async ({
   db,
   delegations,
+  askCalls,
 }: DigestParams): Promise<ReadonlyArray<DigestDelegation>> =>
   Promise.all(
     delegations.map(async (delegation): Promise<DigestDelegation> => {
       const task = delegation.request['task'];
       const link = substepLinkOf({ request: delegation.request });
+      const askCall = askCalls.get(delegation.id);
       const base = {
         id: delegation.id,
         role: delegation.role,
@@ -110,6 +114,7 @@ const digestDelegations = async ({
         outcome: delegation.outcome,
         task: typeof task === 'string' ? task : '',
         createdAt: delegation.createdAt,
+        ...(askCall !== undefined && { askCall }),
         ...(link === null ? {} : { parentId: link.delegationId }),
       };
       const holder = folderHolderOf({ delegation, delegations });
@@ -341,6 +346,7 @@ export const buildDeliveryMessage = async ({
   branchLines = '',
   pullRequests = [],
   finishedIds = [],
+  askCalls = new Map(),
   userActsLine = '',
   nowMs,
 }: BuildDeliveryMessageParams): Promise<ReadonlyArray<LeadDeliveryPart>> => {
@@ -351,9 +357,9 @@ export const buildDeliveryMessage = async ({
     turnReservedUsd: AUTO_TURN_CEILING_USD,
   });
   const delegations = await listAutoDelegations({ db, treeId: tree.id });
-  const digest = await digestDelegations({ db, delegations, nowMs });
+  const digest = await digestDelegations({ db, delegations, askCalls, nowMs });
   const bodies = await artifactBodies({ db, tree, rows });
-  const waiting = await waitingReturnsOf({ db, tree });
+  const waiting = await waitingReturnsOf({ db, tree, askCalls });
   const exchanges = await leadExchangesOf({ db, tree, rows });
   const attachments = await readAttachmentLedger({ db, tree, extraRows: rows });
   return buildDeliveryParts({

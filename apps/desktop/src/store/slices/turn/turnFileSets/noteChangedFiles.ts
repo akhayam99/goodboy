@@ -1,8 +1,8 @@
 import { listContextSlotsForSession, upsertContextSlot } from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
-import { worktreeChangedFiles } from '../../../features/worktree/worktree';
-import { tauriDatabase } from '../../../shared/lib/db';
-import type { SetFn } from './types';
+import { worktreeChangedFiles } from '../../../../features/worktree/worktree';
+import { tauriDatabase } from '../../../../shared/lib/db';
+import type { SetFn } from '../types';
 
 const FILES_TOUCHED_NUMSTAT_SLOT = 'files_touched_numstat';
 

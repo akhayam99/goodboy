@@ -6,6 +6,7 @@ import {
 } from '@goodboy/core/auto';
 import { userActsLineOf, type UserActsScope } from '@goodboy/core/auto/user-acts';
 import type { AutoOutboxRow, AutoTree } from '@goodboy/db';
+import { askCallsOf } from '../asks/askCallsOf';
 import { buildDeliveryMessage } from '../buildDeliveryMessage';
 import { finishedMountsOf } from './finishedMountsOf';
 import { isMergedWaivedOf } from './isMergedWaivedOf';
@@ -75,6 +76,7 @@ export const deliveryPartsOf = async ({
     branchLines,
     pullRequests: known.flat(),
     finishedIds,
+    askCalls: await askCallsOf({ ctx, tree }),
     userActsLine: userActsLineOf({ acts, isWaived, scope: actsScopeOf({ mounts, finishedIds }) }),
     nowMs,
   });

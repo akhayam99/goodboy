@@ -195,6 +195,7 @@ export type FakePorts = AutoPorts &
     retiredAsks: Array<RetireAsksParams>;
     deniedCallsByRun: Record<string, ReadonlyArray<string>>;
     deniedAsks: Array<DeniedAsk>;
+    openAsks: Record<string, ReadonlyArray<string>>;
     leadEditCalls: Array<ApplyLeadEditParams>;
     leadEditNotes: Array<NoteLeadEditParams>;
     setLeadEditOutcome: (outcome: ApplyLeadEditOutcome) => void;
@@ -365,6 +366,7 @@ export const makeFakePorts = ({
   const retiredAsks: Array<RetireAsksParams> = [];
   const deniedCallsByRun: Record<string, ReadonlyArray<string>> = {};
   const deniedAsks: Array<DeniedAsk> = [];
+  const openAsks: Record<string, ReadonlyArray<string>> = {};
   const leadEditCalls: Array<ApplyLeadEditParams> = [];
   const leadEditNotes: Array<NoteLeadEditParams> = [];
   let leadEditOutcome: ApplyLeadEditOutcome = {
@@ -406,6 +408,7 @@ export const makeFakePorts = ({
     retiredAsks,
     deniedCallsByRun,
     deniedAsks,
+    openAsks,
     leadEditCalls,
     leadEditNotes,
     mountProjectCalls,
@@ -563,6 +566,7 @@ export const makeFakePorts = ({
       retiredAsks.push(params);
       return deniedAsks.splice(0);
     },
+    readRunAsks: async ({ agentId }) => openAsks[agentId] ?? [],
     readDeniedCalls: ({ runId }) => deniedCallsByRun[runId] ?? [],
     applyLeadEdit: async (params) => {
       leadEditCalls.push(params);

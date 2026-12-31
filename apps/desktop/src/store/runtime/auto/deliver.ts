@@ -35,6 +35,7 @@ import {
 import { brandId, type AutoReservationId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { closeOrphanTree, isSessionGone } from './close/closeOrphanTree';
+import { holdForAsks } from './asks/holdForAsks';
 import { deliveryPartsOf } from './branchFacts/deliveryPartsOf';
 import type { OwnTurns } from './createOwnTurns';
 import { chooseDeliveryRows } from './deliveryRows';
@@ -315,8 +316,12 @@ export const deliverNext = async ({
     await closeOrphanTree({ ctx, tree });
     return { kind: 'idle', reason: 'stopped' };
   }
-  const pending = await listAutoOutbox({ db: ctx.db, treeId, states: ['pending'] });
-  const isIdle = await hasNoRunningChild({ ctx, tree, pending });
+  const { free: pending, held } = await holdForAsks({
+    ctx,
+    tree,
+    pending: await listAutoOutbox({ db: ctx.db, treeId, states: ['pending'] }),
+  });
+  const isIdle = held.length === 0 && (await hasNoRunningChild({ ctx, tree, pending }));
   const isAtOnce = isMessageAtOnce({ tree, pending });
   const rows = chooseDeliveryRows({
     phase: tree.phase,

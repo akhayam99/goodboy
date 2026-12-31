@@ -491,6 +491,13 @@ export type RetireAsksParams = Readonly<{
   isHopelessOnly?: boolean;
 }>;
 
+export type ReadRunAsksParams = Readonly<{
+  sessionId: SessionId;
+  agentId: AgentId;
+  runId: string;
+  job?: AutoJobName | null;
+}>;
+
 export type DeniedAsk = Readonly<{
   runId: string;
   toolUseId: string;
@@ -613,6 +620,7 @@ export type AutoPorts = Readonly<{
   refreshSessionArtifacts: (params: RefreshSessionArtifactsParams) => Promise<void>;
   noteApproval: (params: NoteApprovalParams) => void;
   retireAsks: (params: RetireAsksParams) => ReadonlyArray<DeniedAsk>;
+  readRunAsks: (params: ReadRunAsksParams) => Promise<ReadonlyArray<string>>;
   applyLeadEdit: (params: ApplyLeadEditParams) => Promise<ApplyLeadEditOutcome>;
   noteLeadEdit: (params: NoteLeadEditParams) => void;
   loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;

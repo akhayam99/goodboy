@@ -4,18 +4,15 @@ import {
   autoOwnerGuardParams,
   casAutoDelegationStateStatement,
   getAutoDelegation,
-  releaseAutoReservationStatement,
-  settleAutoDelegationStatement,
   type Statement,
 } from '@goodboy/db';
-import type { ArtifactId, AutoDelegationId } from '@goodboy/types';
-import { brandId } from '@goodboy/types';
+import type { AutoDelegationId } from '@goodboy/types';
 import { readPlanApprovalGuards } from './admission/readPlanApprovalGuards';
 import { writerInputRefsOf } from './admission/writerInputRefsOf';
-import { attemptEnvelope } from './attemptEnvelope';
 import { declineReasonOf } from './browser/declineReasonOf';
 import { nextAttemptStatementsOf } from './browser/nextAttemptStatementsOf';
 import { startedRequestOf } from './browser/startedRequestOf';
+import { declineStatementsOf } from './proposals/declineStatementsOf';
 import type { AgentVerbContext } from './verbContext';
 
 export type ConfirmDelegationParams = Readonly<{
@@ -141,57 +138,11 @@ export const confirmDelegation = async ({
     }
     return outcome.status === 'committed' ? 'confirmed' : 'lost';
   }
-  const artifactId = delegation.reviseOf;
   const reason = declineReasonOf({ request: delegation.request, isRetired });
-  const declined = {
-    ...attemptEnvelope({
-      delegation,
-      attempt: { id: delegation.firstAttemptId },
-      generation: delegation.generation,
-      exit: 'cancelled',
-      closing: null,
-      artifactPersistence: 'not_applicable',
-      costUsd: null,
-      turns: 0,
-    }),
-    reason,
-  };
   const outcome = await ctx.db.transaction({
     statements: [
       guard,
-      {
-        sql: `SELECT 1 FROM auto_delegations
-          WHERE id = ? AND generation = ? AND state = 'awaiting_confirm'`,
-        params: [delegationId, delegation.generation],
-        abortWhen: 'noRows',
-        abortCode: ABORT_STATE,
-      },
-      settleAutoDelegationStatement({
-        delegationId,
-        generation: delegation.generation,
-        outcome: 'stopped',
-        reason,
-        result: declined,
-        nowMs,
-        abortCode: ABORT_STATE,
-      }),
-      releaseAutoReservationStatement({
-        treeId: delegation.treeId,
-        ownerKind: 'attempt',
-        ownerId: delegation.firstAttemptId,
-        reason,
-        nowMs,
-      }),
-      ...(artifactId === null
-        ? []
-        : [
-            {
-              sql: `UPDATE auto_artifacts
-                SET approval_state = 'needs_approval', open_revise_delegation_id = NULL, rev = rev + 1
-                WHERE artifact_id = ? AND open_revise_delegation_id = ?`,
-              params: [brandId<ArtifactId>({ value: artifactId }), delegationId],
-            },
-          ]),
+      ...declineStatementsOf({ delegation, reason, nowMs, abortCode: ABORT_STATE }),
       {
         sql: 'UPDATE auto_trees SET phase_rev = phase_rev + 1, updated_at = ? WHERE id = ?',
         params: [nowMs, delegation.treeId],

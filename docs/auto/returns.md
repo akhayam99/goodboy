@@ -112,7 +112,7 @@ at most twice for one return. Both turns count as no progress.
 
 A person's continue that answers a permission (`isPermissionRetry` in
 `request_json`) is one counted retry: `prepareRetry` applies `returnsPerDelegation`
-to it like to a Lead's `retryOf`, and a wake it causes never resets the no
+to it like to a Lead's `retryOf`, except when it answers an ask that is really open, and a wake it causes never resets the no
 progress streak. When such a retry returns with the same outcome, reason and
 blocker as the last return the Lead heard in that lineage (`isFoldedReturn`),
 `joinReady` settles it and writes its row as `dropped` (`same_return`), so the

@@ -1,4 +1,5 @@
 import { deniedCallsOf } from './asks/deniedCallsOf';
+import { readRunAsks } from './asks/readRunAsks';
 import { refreshClosedAsks } from './asks/refreshClosedAsks';
 import { retireOpenAsks } from './asks/retireOpenAsks';
 import { isUsableMount, pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
@@ -247,6 +248,20 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
       }
       return closed;
     },
+    readRunAsks: ({ sessionId, agentId, runId, job }) =>
+      readRunAsks({
+        db: deps.db,
+        agentId,
+        runId,
+        ...(job != null && {
+          answerable: {
+            job,
+            mountRoots: (deps.getState().sessionMounts[sessionId] ?? []).flatMap(
+              ({ worktreePath }) => worktreePath ?? [],
+            ),
+          },
+        }),
+      }),
     noteApproval: ({ sessionId, agentId, runId, message }) => {
       deps.getState().appendTurnEvent(agentId, sessionId, {
         kind: 'decision_note',

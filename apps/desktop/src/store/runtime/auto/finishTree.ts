@@ -1,4 +1,10 @@
-import { listAutoDelegations, listAutoOutbox, listOpenAutoDelegations } from '@goodboy/db';
+import {
+  getAutoTree,
+  listAutoDelegations,
+  listAutoOutbox,
+  listOpenAutoDelegations,
+} from '@goodboy/db';
+import { holdForAsks } from './asks/holdForAsks';
 import { openMergeNumberOf } from './asks/openMergeNumberOf';
 import type { AgentCommand, BridgeOutcome } from './ports';
 import { refuseOutcome } from './refuseOutcome';
@@ -22,6 +28,15 @@ export const finishTree = async ({ ctx, command }: FinishTreeParams): Promise<Br
     treeId: command.grant.treeId,
     states: ['pending'],
   });
+  const tree = await getAutoTree({ db: ctx.db, treeId: command.grant.treeId });
+  const held = tree === null ? [] : (await holdForAsks({ ctx, tree, pending })).held;
+  if (held.length > 0) {
+    return refuseOutcome({
+      code: 'tree_busy',
+      message:
+        'The user has not answered a permission request of one of your agents. Tell them it waits, end your turn, and finish after the answer.',
+    });
+  }
   const waiting = pending.filter((row) => row.kind !== 'user');
   if (waiting.length > 0) {
     return refuseOutcome({

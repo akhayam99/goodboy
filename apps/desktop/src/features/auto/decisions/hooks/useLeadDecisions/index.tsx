@@ -61,6 +61,8 @@ export const useLeadDecisions = ({
           askedAtMs: decision.askedAtMs,
         }),
         isBlocking: decision.isBlocking,
+        isRetry: decision.kind === 'breaker' || (decision.kind === 'blocked' && decision.canRetry),
+        isAgentAsk: decision.kind === 'grant',
         node: leadDecisionNodeOf({
           decision,
           sessionId,

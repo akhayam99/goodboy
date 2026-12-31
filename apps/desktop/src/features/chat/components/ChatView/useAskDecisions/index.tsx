@@ -88,6 +88,7 @@ export const useAskDecisions = ({
           id: `permission:${ask.item.toolUseId}`,
           askedAtMs: Date.parse(ask.item.at),
           isBlocking: false,
+          isAgentAsk: true,
           node: isInRowOf({ askerId: ask.agentId }) ? null : (
             <PermissionRequestCard
               key={ask.item.toolUseId}
@@ -104,6 +105,7 @@ export const useAskDecisions = ({
         id: `question:${question.id}`,
         askedAtMs: Date.parse(question.createdAt),
         isBlocking: false,
+        isAgentAsk: true,
         isSending: sendingIds.includes(question.id),
         node: isInRowOf({ askerId: question.createdByAgentId }) ? null : (
           <OpenQuestionRow question={question} sessionId={sessionId} isDocked />

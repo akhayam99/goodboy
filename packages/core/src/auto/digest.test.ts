@@ -46,6 +46,20 @@ describe('buildStateDigest', () => {
     );
   });
 
+  it('lists an agent that waits for a permission as open, with the command', () => {
+    const text = buildStateDigest({
+      delegations: [
+        delegation({ state: 'settled', outcome: 'blocked', askCall: 'pnpm install --offline' }),
+      ],
+      nowMs: NOW,
+    });
+
+    expect(text).toContain(
+      '- d1 scout, waiting for the user to allow or refuse `pnpm install --offline`. It goes on by itself after the answer, so do not give its work to another agent: Find the retry limit.',
+    );
+    expect(text).not.toContain('No agent is open');
+  });
+
   it('lists settled agents by outcome and caps them', () => {
     const settled = Array.from({ length: AUTO_DIGEST_SETTLED_MAX + 2 }, (_, index) =>
       delegation({ id: `s${index}`, state: 'settled', outcome: 'completed' }),

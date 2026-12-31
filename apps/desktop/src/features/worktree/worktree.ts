@@ -312,13 +312,13 @@ export const gitCommonDirectory = async ({
   return invokeCommand<string | null>('worktree_git_common_dir', { repoPath });
 };
 
-type WorktreeGitDirectoryParams = {
+type FolderParams = {
   readonly worktreePath: string;
 };
 
 export const worktreeGitDirectory = async ({
   worktreePath,
-}: WorktreeGitDirectoryParams): Promise<string | null> => {
+}: FolderParams): Promise<string | null> => {
   return invokeCommand<string | null>('worktree_git_dir', { worktreePath });
 };
 
@@ -574,13 +574,9 @@ export type WorktreeSnapshot = {
   readonly isPartial: boolean;
 };
 
-type WorktreeSnapshotParams = {
-  readonly worktreePath: string;
-};
-
 export const worktreeSnapshot = async ({
   worktreePath,
-}: WorktreeSnapshotParams): Promise<WorktreeSnapshot> => {
+}: FolderParams): Promise<WorktreeSnapshot> => {
   return invokeCommand<WorktreeSnapshot>('worktree_snapshot', { worktreePath });
 };
 
@@ -638,11 +634,7 @@ export const worktreeIsAncestor = async ({
   return invokeCommand<boolean>('worktree_is_ancestor', { worktreePath, sha, head });
 };
 
-type AbortRebaseParams = {
-  readonly worktreePath: string;
-};
-
-export const worktreeAbortRebase = async ({ worktreePath }: AbortRebaseParams): Promise<void> => {
+export const worktreeAbortRebase = async ({ worktreePath }: FolderParams): Promise<void> => {
   await invokeCommand<void>('worktree_abort_rebase', { worktreePath });
 };
 
@@ -661,9 +653,7 @@ export const worktreeStartRebase = async ({
 }: StartRebaseParams): Promise<RebaseStep> =>
   invokeCommand<RebaseStep>('worktree_start_rebase', { worktreePath, onto, branch });
 
-export const worktreeContinueRebase = async ({
-  worktreePath,
-}: AbortRebaseParams): Promise<RebaseStep> =>
+export const worktreeContinueRebase = async ({ worktreePath }: FolderParams): Promise<RebaseStep> =>
   invokeCommand<RebaseStep>('worktree_continue_rebase', { worktreePath });
 
 export type RebaseConflictFile = {
@@ -674,7 +664,7 @@ export type RebaseConflictFile = {
 
 export const worktreeRebaseConflicts = async ({
   worktreePath,
-}: AbortRebaseParams): Promise<ReadonlyArray<RebaseConflictFile>> =>
+}: FolderParams): Promise<ReadonlyArray<RebaseConflictFile>> =>
   invokeCommand<ReadonlyArray<RebaseConflictFile>>('worktree_rebase_conflicts', { worktreePath });
 
 export type CommitRangeParams = {
@@ -897,11 +887,7 @@ export const worktreeStatus = async ({
   });
 };
 
-type WorktreeBranchParams = {
-  readonly worktreePath: string;
-};
-
-export const worktreeBranch = ({ worktreePath }: WorktreeBranchParams): Promise<string | null> =>
+export const worktreeBranch = ({ worktreePath }: FolderParams): Promise<string | null> =>
   invokeCommand<string | null>('worktree_branch', { worktreePath });
 
 export type LocalBranchInfo = {

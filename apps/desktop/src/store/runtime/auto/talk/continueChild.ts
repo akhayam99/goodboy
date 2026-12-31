@@ -32,7 +32,6 @@ import {
   type AutoReservationId,
   type AutoTreeId,
 } from '@goodboy/types';
-import { isAutoReturnDecided } from '../../../../features/auto/isAutoReturnDecided';
 import type { AutoContinueSource } from '../../../../features/auto/delegationContinueOf';
 import { browserJobOf } from '../browser/browserJobOf';
 import { takeOverBrowser } from '../browser/takeOverBrowser';
@@ -40,7 +39,13 @@ import { textFieldOf } from '../../../../shared/utils/textFieldOf';
 import { admissionStateOf } from '../admission/admissionStateOf';
 import { inputArtifactStatementsOf } from '../admission/inputArtifactStatementsOf';
 import { readAdmissionSnapshot } from '../admission/readAdmissionSnapshot';
+import { dropHeldRowsStatements } from '../asks/dropHeldRowsStatements';
+import { isAskTakenOver } from '../asks/isAskTakenOver';
+import { openAsksOf } from '../asks/openAsksOf';
+import { proposalsOver } from '../asks/proposalsOver';
+import { retryBlockedTree } from '../blocked/retryBlockedTree';
 import { prepareRetry } from '../prepareRetry';
+import { declineStatementsOf } from '../proposals/declineStatementsOf';
 import type { RestorableMount } from '../mount/restoreRefusalOf';
 import { resolveDelegateChild } from '../resolveDelegateChild';
 import type { SleepParams } from '../startDeliveredTurn';
@@ -75,6 +80,8 @@ export type ContinueChildOutcome =
 const SETTLE_WAIT_MS = 30_000;
 const SETTLE_POLL_MS = 250;
 const ABORT_DELEGATION = 'continue_delegation';
+const ABORT_PROPOSAL = 'continue_proposal';
+const DECLINED_REASON = 'declined';
 const ABORT_ARTIFACT = autoAdmissionArtifactAbort({ slot: 0 });
 
 const PLAIN: ContinueChildOutcome = { kind: 'plain' };
@@ -131,11 +138,54 @@ const continueRefused = ({ code, message, restore }: RefusedParams): ContinueChi
   ...(restore === undefined ? {} : { restore }),
 });
 
+type LatestParams = {
+  readonly ctx: AgentVerbContext;
+  readonly childAgentId: AgentId;
+  readonly isPermissionAnswer: boolean;
+};
+
+const latestDelegationOf = async ({
+  ctx,
+  childAgentId,
+  isPermissionAnswer,
+}: LatestParams): Promise<AutoDelegation | null> => {
+  const latest = await getLatestAutoDelegationOfChild({ db: ctx.db, childAgentId });
+  if (latest === null || !isPermissionAnswer || latest.state !== 'awaiting_confirm') {
+    return latest;
+  }
+  const rows = await listAutoDelegations({ db: ctx.db, treeId: latest.treeId });
+  return (
+    rows
+      .filter((row) => row.childAgentId === childAgentId && row.state !== 'awaiting_confirm')
+      .at(-1) ?? latest
+  );
+};
+
+type OwnerParams = {
+  readonly ctx: AgentVerbContext;
+  readonly tree: AutoTree;
+  readonly isPermissionAnswer: boolean;
+};
+
+const actingOwnerOf = async ({
+  ctx,
+  tree,
+  isPermissionAnswer,
+}: OwnerParams): Promise<string | null> => {
+  if (await ctx.scheduler.claim({ treeId: tree.id })) {
+    return ctx.scheduler.ownerId;
+  }
+  return isPermissionAnswer
+    ? ((await getAutoTree({ db: ctx.db, treeId: tree.id }))?.schedulerOwner ?? null)
+    : null;
+};
+
 type SettledParams = {
   readonly ctx: AgentVerbContext;
   readonly childAgentId: AgentId;
   readonly sleep: (params: SleepParams) => Promise<void>;
   readonly waitMs: number;
+  readonly isPermissionAnswer: boolean;
 };
 
 const settledDelegationOf = async ({
@@ -143,15 +193,16 @@ const settledDelegationOf = async ({
   childAgentId,
   sleep,
   waitMs,
+  isPermissionAnswer,
 }: SettledParams): Promise<AutoDelegation | null> => {
   const deadline = ctx.now() + waitMs;
-  let latest = await getLatestAutoDelegationOfChild({ db: ctx.db, childAgentId });
+  let latest = await latestDelegationOf({ ctx, childAgentId, isPermissionAnswer });
   while (latest !== null && latest.state !== 'settled' && latest.state !== 'paused') {
     if (ctx.now() >= deadline) {
       return latest;
     }
     await sleep({ ms: SETTLE_POLL_MS });
-    latest = await getLatestAutoDelegationOfChild({ db: ctx.db, childAgentId });
+    latest = await latestDelegationOf({ ctx, childAgentId, isPermissionAnswer });
   }
   return latest;
 };
@@ -258,6 +309,7 @@ export const continueChild = async ({
     childAgentId,
     sleep,
     waitMs: isBusy ? 0 : settleWaitMs,
+    isPermissionAnswer,
   });
   if (delegation === null) {
     return PLAIN;
@@ -265,22 +317,25 @@ export const continueChild = async ({
   if (from === 'auto-message' && isEndedByStop({ delegation })) {
     return PLAIN;
   }
-  const tree = await getAutoTree({ db: ctx.db, treeId: delegation.treeId });
+  const found = await getAutoTree({ db: ctx.db, treeId: delegation.treeId });
   if (
     isPermissionAnswer &&
-    tree !== null &&
-    (tree.stopState !== 'none' || LIVE_PHASES_OFF.includes(tree.phase))
+    found !== null &&
+    (found.stopState !== 'none' || LIVE_PHASES_OFF.includes(found.phase))
   ) {
-    ctx.ports.retireAsks({ sessionId: tree.sessionId, agentId: childAgentId });
+    ctx.ports.retireAsks({ sessionId: found.sessionId, agentId: childAgentId });
     return continueRefused({ code: 'tree_over', message: OVER_MESSAGE });
   }
-  if (isPermissionAnswer && tree !== null) {
-    const rows = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
-    if (isAutoReturnDecided({ delegation, delegations: rows })) {
-      ctx.ports.retireAsks({ sessionId: tree.sessionId, agentId: childAgentId });
-      return continueRefused({ code: 'superseded', message: SUPERSEDED_MESSAGE });
-    }
+  const rows = await listAutoDelegations({ db: ctx.db, treeId: delegation.treeId });
+  if (isPermissionAnswer && found !== null && isAskTakenOver({ delegation, delegations: rows })) {
+    ctx.ports.retireAsks({ sessionId: found.sessionId, agentId: childAgentId });
+    return continueRefused({ code: 'superseded', message: SUPERSEDED_MESSAGE });
   }
+  const isUnblocking = isPermissionAnswer && found?.phase === 'blocked';
+  if (isUnblocking) {
+    await retryBlockedTree({ ctx, treeId: delegation.treeId });
+  }
+  const tree = isUnblocking ? await getAutoTree({ db: ctx.db, treeId: delegation.treeId }) : found;
   if (
     tree === null ||
     tree.stopState !== 'none' ||
@@ -308,13 +363,20 @@ export const continueChild = async ({
   if (delegation.reviseOf !== null) {
     return continueRefused({ code: 'artifact_busy', message: REVISE_MESSAGE });
   }
-  const isOwner = await ctx.scheduler.claim({ treeId: tree.id });
-  if (!isOwner) {
+  const asks = await openAsksOf({ ctx, tree, delegation, delegations: rows });
+  if (from === 'auto-message' && asks.length > 0) {
+    return { kind: 'working', delegationId: delegation.id };
+  }
+  const ownerId = await actingOwnerOf({ ctx, tree, isPermissionAnswer });
+  if (ownerId === null) {
     return continueRefused({
       code: 'not_owner',
       message: autoRefusalUserReason({ code: 'not_owner' }),
     });
   }
+  const proposals = isPermissionAnswer
+    ? proposalsOver({ asking: delegation, delegations: rows })
+    : [];
   const prepared = await prepareRetry({
     ctx,
     tree,
@@ -324,7 +386,8 @@ export const continueChild = async ({
     batchRebriefs: [],
     isConfirmGated: false,
     from,
-    isPermissionRetry: isPermissionAnswer,
+    isPermissionRetry: isPermissionAnswer && asks.length === 0,
+    declinedIds: new Set(proposals.map(({ id }) => id)),
   });
   if (prepared.kind !== 'resolve') {
     const code = prepared.kind === 'refused' ? prepared.refusal.code : 'retry_unavailable';
@@ -371,7 +434,7 @@ export const continueChild = async ({
   const snapshot = await readAdmissionSnapshot({
     db: ctx.db,
     treeId: tree.id,
-    ownerId: ctx.scheduler.ownerId,
+    ownerId,
     nowMs: ctx.now(),
     callerAgentId: tree.rootAgentId,
     expectedGeneration: tree.generation,
@@ -392,13 +455,26 @@ export const continueChild = async ({
   const nowMs = ctx.now();
   const treeStatement = autoContinueTreeStatement({
     treeId: tree.id,
-    ownerId: ctx.scheduler.ownerId,
+    ownerId,
     nowMs,
     generation: tree.generation,
   });
+  const dropped =
+    isPermissionAnswer || asks.length > 0
+      ? await dropHeldRowsStatements({ db: ctx.db, delegation })
+      : [];
   const outcome = await ctx.db.transaction({
     statements: [
       treeStatement,
+      ...proposals.flatMap((proposal) =>
+        declineStatementsOf({
+          delegation: proposal,
+          reason: DECLINED_REASON,
+          nowMs,
+          abortCode: ABORT_PROPOSAL,
+        }),
+      ),
+      ...dropped,
       {
         sql: `SELECT 1 FROM auto_delegations
           WHERE id = ? AND state = 'settled'
@@ -482,7 +558,7 @@ export const continueChild = async ({
         message: isSpent ? BUSY_MESSAGE : RETRY_MESSAGE,
       });
     }
-    if (outcome.abortCode === ABORT_DELEGATION) {
+    if (outcome.abortCode === ABORT_DELEGATION || outcome.abortCode === ABORT_PROPOSAL) {
       return { kind: 'working', delegationId: delegation.id };
     }
     if (outcome.abortCode === ABORT_ARTIFACT) {

@@ -16,6 +16,7 @@ import {
   type AutoPhase,
   type AutoTree,
 } from '@goodboy/db';
+import { holdForAsks } from './asks/holdForAsks';
 import { retireAsks } from './asks/retireAsks';
 import { applyAutoBlock } from './applyAutoBlock';
 import { canSettleEnding } from './close/canSettleEnding';
@@ -195,19 +196,27 @@ const settleOnce = async ({
     });
   }
   const open = await listOpenAutoDelegations({ db: ctx.db, treeId: tree.id });
-  const pending = rowsOfSettledStep({
+  const { free, held } = await holdForAsks({
+    ctx,
+    tree,
     pending: await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['pending'] }),
-    isRunning: isStepRunning({
-      open,
-      next: await readNextToStart({ db: ctx.db, treeId: tree.id, open }),
-    }),
+  });
+  const openCount = open.length + held.length;
+  const pending = rowsOfSettledStep({
+    pending: free,
+    isRunning:
+      held.length > 0 ||
+      isStepRunning({
+        open,
+        next: await readNextToStart({ db: ctx.db, treeId: tree.id, open }),
+      }),
   });
   const deliveredRefusals =
-    open.length > 0
+    openCount > 0
       ? await deliveredRefusalsOf({ ctx, treeId: tree.id, generation: tree.generation })
       : [];
   const streak =
-    isRefused && open.length === 0 && !pending.some((row) => row.kind === 'user')
+    isRefused && openCount === 0 && !pending.some((row) => row.kind === 'user')
       ? refusalStreakOf({
           rows: await listAutoOutbox({ db: ctx.db, treeId: tree.id }),
           generation: tree.generation,
@@ -237,7 +246,7 @@ const settleOnce = async ({
                   isRefusalOfRun({ row, runId: ended.runId }) &&
                   !isRepeatedRefusal({ row, delivered: deliveredRefusals })),
             ).length,
-            openCount: open.length,
+            openCount,
             hasDelegations: all.length > 0,
           }),
           isClosing,
