@@ -25,6 +25,7 @@ pub(crate) mod named_pipe;
 #[cfg(windows)]
 pub(crate) mod native_binary;
 pub(crate) mod open;
+pub(crate) mod ownership;
 #[cfg(test)]
 pub(crate) mod play;
 pub(crate) mod probe;
