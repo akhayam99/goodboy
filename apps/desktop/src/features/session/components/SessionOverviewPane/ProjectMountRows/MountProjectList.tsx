@@ -239,6 +239,11 @@ export const MountProjectList = ({
         <ConnectProjectRow
           workspaceId={workspaceId}
           onConnected={(project) => {
+            if (project.kind !== 'repo') {
+              showToast({ kind: 'info', message: `${project.name} is in the workspace.` });
+              onDone();
+              return;
+            }
             setAddedId(project.id);
             void mountProject({ project, isAdded: true, isOneStep: true });
           }}

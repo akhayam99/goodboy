@@ -4,8 +4,7 @@ import type {
   FolderGitNotice,
 } from '../../../../store/slices/folder-purpose/state';
 
-export type FolderGitRow =
-  'hidden' | 'no-git' | 'no-commits' | 'found' | 'in-place' | 'inside' | 'local';
+export type FolderGitRow = 'hidden' | 'no-git' | 'no-commits' | 'in-place' | 'inside' | 'local';
 
 type Params = {
   readonly project: Project;
@@ -16,24 +15,6 @@ type Params = {
   readonly isFirstLap: boolean;
 };
 
-type FolderParams = Pick<Params, 'purpose' | 'probe' | 'choice' | 'notice'>;
-
-const folderRowOf = ({ purpose, probe, choice, notice }: FolderParams): FolderGitRow => {
-  if (purpose === 'documents' && notice === null) {
-    return 'hidden';
-  }
-  if (probe?.state === 'above') {
-    return choice === 'in-place' || notice !== null ? 'inside' : 'hidden';
-  }
-  if (probe?.state === 'tracked') {
-    return choice === 'in-place' ? 'in-place' : 'found';
-  }
-  if (purpose === 'documents') {
-    return 'hidden';
-  }
-  return probe?.state === 'empty' ? 'no-commits' : 'no-git';
-};
-
 export const folderGitRowOf = ({
   project,
   purpose,
@@ -42,14 +23,21 @@ export const folderGitRowOf = ({
   notice,
   isFirstLap,
 }: Params): FolderGitRow => {
-  if (project.disconnectedAt != null) {
+  if (project.disconnectedAt != null || probe === null) {
     return 'hidden';
   }
-  if (project.kind === 'folder') {
-    return folderRowOf({ purpose, probe, choice, notice });
+  if (project.kind === 'repo') {
+    return isFirstLap || probe.state !== 'tracked' || probe.hasRemoteBranch ? 'hidden' : 'local';
   }
-  if (isFirstLap || probe === null || probe.state !== 'tracked' || probe.remoteUrl !== null) {
+  if (probe.state === 'above') {
+    const isQuiet = purpose === 'documents' && notice === null;
+    return !isQuiet && (choice === 'in-place' || notice !== null) ? 'inside' : 'hidden';
+  }
+  if (purpose === 'documents') {
     return 'hidden';
   }
-  return 'local';
+  if (probe.state === 'tracked') {
+    return 'in-place';
+  }
+  return probe.state === 'empty' ? 'no-commits' : 'no-git';
 };

@@ -10,13 +10,17 @@ import {
   describeProjectAdoption,
   findProjectByRootPath,
   getWorkspaceById,
-  insertProject,
+  insertWorkspaceWithProjects,
   reconnectProject,
   updateProjectIdentity,
 } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { repoIdentity, validateGitRepo } from '../../../shared/lib/repo';
 import { prepareLinkedFolder } from '../file-versions/prepareLinkedFolder';
+import { readStartingPlace } from '../folder-purpose/readStartingPlace';
+import type { StartingPlace } from '../folder-purpose/startingPlaceOf';
+import { startingValuesOf } from '../folder-purpose/startingValuesOf';
+import { storeStartingValues } from '../folder-purpose/storeStartingValues';
 import type { GetFn, SetFn } from './types';
 import { baseNameOf } from '../../../shared/utils/nativePath/baseNameOf';
 import { folderRefusalLineOf } from '../../../shared/lib/folderRefusalLineOf';
@@ -58,6 +62,8 @@ const EMPTY_OVERRIDES: OverrideSettings = {
   afterMerge: null,
   defaultBranchTemplate: null,
 };
+
+const PLAIN_FOLDER: StartingPlace = { kind: 'folder', gitChoice: null };
 
 type BuildConflictParams = {
   readonly get: GetFn;
@@ -150,6 +156,8 @@ export const addProject = (set: SetFn, get: GetFn) => {
       }
       throw new Error(`${existing.name} is already linked to this workspace`);
     }
+    const place = isRepo ? await readStartingPlace({ path: resolvedRoot }) : PLAIN_FOLDER;
+    const purpose = isRepo && place.kind === 'folder' ? 'code' : null;
     const projectName = name?.trim() || baseNameOf({ path: resolvedRoot }) || 'project';
     const now = new Date().toISOString() as IsoDateTime;
     const project: Project = {
@@ -157,7 +165,7 @@ export const addProject = (set: SetFn, get: GetFn) => {
       workspaceId,
       name: projectName,
       rootPath: resolvedRoot,
-      kind: isRepo ? 'repo' : 'folder',
+      kind: place.kind,
       baseBranch: null,
       overrides: EMPTY_OVERRIDES,
       createdAt: now,
@@ -169,8 +177,16 @@ export const addProject = (set: SetFn, get: GetFn) => {
         : { remoteUrl: identity.remoteUrl }),
       ...(identity === null ? {} : { identityCheckedAt: now }),
     };
-    await insertProject({ db: tauriDatabase, project });
+    const values = { projectId: project.id, gitChoice: place.gitChoice, purpose } as const;
+    await insertWorkspaceWithProjects({
+      db: tauriDatabase,
+      workspace: null,
+      projects: [project],
+      settings: [],
+      projectValues: startingValuesOf(values),
+    });
     set((state) => ({ projects: [...state.projects, project] }));
+    storeStartingValues({ set, ...values });
     prepareLinkedFolder({ get, project });
     return { kind: 'linked', project };
   };

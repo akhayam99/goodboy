@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { brandId, type AgentId, type ProjectId, type ProviderRunId } from '@goodboy/types';
 import { aProject, aWorkspace, TEST_NOW } from '@goodboy/types/testing';
 import {
@@ -17,6 +17,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import type { FolderPresence } from '../../../file-versions/readFolderPresence';
 import { useFolderGitProbe } from './index';
 
 let useAppStore: StoryStore;
@@ -40,6 +41,7 @@ const LEDGER = aProject({
 const WRITER = brandId<AgentId>({ value: 'agent-writing' });
 
 const probe = vi.fn(async () => null);
+const presence = vi.fn(async (): Promise<FolderPresence> => 'present');
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -48,17 +50,19 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   probe.mockClear();
+  presence.mockReset().mockResolvedValue('present');
   useAppStore.setState({
     workspaces: [WORKSPACE],
     projects: [WEB, LEDGER],
     probeFolderGit: probe,
+    checkFolderPresence: presence,
   });
 });
 
 afterEach(cleanup);
 
 describe('useFolderGitProbe', () => {
-  it('probes plain folders when the workspace opens and again when a turn ends', () => {
+  it('probes plain folders when the workspace opens and again when a turn ends', async () => {
     useAppStore.setState({
       agentTurnState: {
         [WRITER]: {
@@ -72,7 +76,7 @@ describe('useFolderGitProbe', () => {
       useFolderGitProbe({ workspaceId: WORKSPACE.id, isIncludingLocalRepos: false }),
     );
 
-    expect(probe).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(probe).toHaveBeenCalledTimes(1));
     expect(probe).toHaveBeenCalledWith({ projectId: WEB.id });
 
     act(() => {
@@ -81,10 +85,10 @@ describe('useFolderGitProbe', () => {
       });
     });
 
-    expect(probe).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(probe).toHaveBeenCalledTimes(2));
   });
 
-  it('probes again when the window gets focus', () => {
+  it('probes again when the window gets focus', async () => {
     renderHook(() =>
       useFolderGitProbe({ workspaceId: WORKSPACE.id, isIncludingLocalRepos: false }),
     );
@@ -93,6 +97,15 @@ describe('useFolderGitProbe', () => {
       window.dispatchEvent(new Event('focus'));
     });
 
-    expect(probe).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(probe).toHaveBeenCalledTimes(2));
+  });
+
+  it('never asks git about a folder that is missing', async () => {
+    presence.mockResolvedValue('missing');
+    renderHook(() => useFolderGitProbe({ workspaceId: WORKSPACE.id, isIncludingLocalRepos: true }));
+
+    await waitFor(() => expect(probe).toHaveBeenCalledWith({ projectId: LEDGER.id }));
+    expect(presence).toHaveBeenCalledWith({ projectId: WEB.id });
+    expect(probe).toHaveBeenCalledTimes(1);
   });
 });

@@ -172,7 +172,7 @@ const pathOf = (args: unknown): string =>
 let useAppStore: StoryStore;
 const createWorkspaceWithFolders = vi.fn();
 const openWorkspace = vi.fn();
-const ensureFirstLapSession = vi.fn();
+const openSessionDraft = vi.fn();
 const addWorkspace = vi.fn();
 const onCreated = vi.fn();
 const onCancel = vi.fn();
@@ -207,7 +207,7 @@ beforeEach(async () => {
       movedSessionCount: 0,
     }));
   openWorkspace.mockReset().mockResolvedValue({ kind: 'here' });
-  ensureFirstLapSession.mockReset().mockResolvedValue({ id: 'session-first-lap' });
+  openSessionDraft.mockReset();
   addWorkspace.mockReset().mockResolvedValue(NORTHWIND);
   onCreated.mockReset();
   onCancel.mockReset();
@@ -216,7 +216,7 @@ beforeEach(async () => {
     projects: [],
     createWorkspaceWithFolders,
     openWorkspace,
-    ensureFirstLapSession,
+    openSessionDraft,
     addWorkspace,
   });
 });
@@ -628,7 +628,7 @@ describe('NewWorkspaceForm', () => {
       { kind: 'scratch', parentPath: '/mock/Code', name: 'acme-api' },
     ]);
     expect(openWorkspace).not.toHaveBeenCalled();
-    expect(ensureFirstLapSession).not.toHaveBeenCalled();
+    expect(openSessionDraft).not.toHaveBeenCalled();
   });
 
   it('offers to reconnect a disconnected workspace found at the picked folder', async () => {

@@ -68,11 +68,11 @@ export const ScratchFields = ({ scratch, isBusy }: Props) => {
       </div>
       <p className="text-meta text-faint-foreground">
         {created === null ? (
-          'A new folder with git on main and a first commit.'
+          'A new, empty folder.'
         ) : (
           <>
-            Creates <span className="text-code text-muted-foreground">{created}</span> with git on
-            main, and a workspace called {nameFromFolder({ path: created })}.
+            Creates <span className="text-code text-muted-foreground">{created}</span> and a
+            workspace called {nameFromFolder({ path: created })}.
           </>
         )}
       </p>

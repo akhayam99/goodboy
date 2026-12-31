@@ -404,6 +404,14 @@ fn destination_verified(
     }
 }
 
+fn way_back_verified(restored: &str, expected: &Expected) -> Result<(), ProjectRelocationError> {
+    let is_gone = !std::path::Path::new(restored).exists();
+    match expected {
+        Expected::AnyFolder if is_gone => Ok(()),
+        _ => destination_verified(restored, expected),
+    }
+}
+
 fn relocate_with_connection(
     connection: &mut Connection,
     args: &ProjectRelocateArgs,
@@ -547,7 +555,7 @@ fn undo_blocking(
         return Err(ProjectRelocationError::WriterActive);
     }
     let result = expectation_of(db, &project_id)
-        .and_then(|expected| destination_verified(&restored_root, &expected))
+        .and_then(|expected| way_back_verified(&restored_root, &expected))
         .and_then(|()| {
             db.0.lock()
                 .map_err(|_| ProjectRelocationError::DatabaseUnavailable)
@@ -1367,6 +1375,24 @@ mod tests {
         for path in [repo, other, plain] {
             std::fs::remove_dir_all(path).expect("test root removes");
         }
+    }
+
+    #[test]
+    fn a_wrong_pick_goes_back_to_a_folder_that_is_still_gone() {
+        let gone = "/does/not/exist/harborline";
+        let file = test_root("way-back").join("harborline");
+        std::fs::write(&file, "a file").expect("file writes");
+
+        assert!(way_back_verified(gone, &Expected::AnyFolder).is_ok());
+        assert!(matches!(
+            way_back_verified(gone, &Expected::RepoWithRootCommit("abc".to_string())),
+            Err(ProjectRelocationError::DestinationMissing)
+        ));
+        assert!(matches!(
+            way_back_verified(&file.to_string_lossy(), &Expected::AnyFolder),
+            Err(ProjectRelocationError::DestinationMissing)
+        ));
+        std::fs::remove_dir_all(file.parent().expect("file has a parent")).expect("removes");
     }
 
     #[test]

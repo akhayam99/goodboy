@@ -78,6 +78,7 @@ type CreateArgs = { readonly args?: { readonly branchName?: string } } | undefin
 let store: StoryStore;
 let startAutoRuntime: typeof import('../../../store/runtime/auto/startAutoRuntime').startAutoRuntime;
 let stopRuntime: () => void = () => undefined;
+let branchOnDisk = 'goodboy/first';
 
 beforeAll(async () => {
   store = await importStore();
@@ -120,6 +121,15 @@ beforeEach(async () => {
       error: null,
       errorKind: null,
     }),
+    folder_git_probe: (args: PathArgs) => ({
+      path: args?.path ?? null,
+      state: 'tracked',
+      rootPath: args?.path ?? null,
+      branch: 'main',
+      commitCount: 12,
+      remoteUrl: null,
+      hasRemoteBranch: true,
+    }),
     repo_identity: { rootCommits: [], remoteUrl: null },
     budget_rule_list: [],
     budget_alerts_list: [],
@@ -138,12 +148,16 @@ beforeEach(async () => {
       outside: [],
     },
     gh_run: { stdout: '', stderr: '', exitCode: 1 },
-    worktree_create: (payload: CreateArgs) => ({
-      worktreePath: WORKTREE,
-      branchName: payload?.args?.branchName ?? 'goodboy/first',
-      slug: 'gb-first',
-      reused: false,
-    }),
+    worktree_create: (payload: CreateArgs) => {
+      branchOnDisk = payload?.args?.branchName ?? 'goodboy/first';
+      return {
+        worktreePath: WORKTREE,
+        branchName: branchOnDisk,
+        slug: 'gb-first',
+        reused: false,
+      };
+    },
+    worktree_branch: () => branchOnDisk,
     worktree_inspect: {
       kind: 'registered',
       path: WORKTREE,

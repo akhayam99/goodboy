@@ -8,7 +8,6 @@ import { useRecentProjectIds } from '../../../../../shared/components/ProjectPic
 
 import { NAMES } from '../../../../../shared/utils/names';
 import { lazyNamed } from '../../../../../shared/lib/lazyNamed';
-import { isProjectInFirstLap } from '../../../../../store/slices/bootstrap/firstLap';
 
 const MountProjectList = lazyNamed({
   load: () => import('./MountProjectList'),
@@ -33,7 +32,7 @@ export const MountProjectAction = ({ sessionId, workspaceId }: Props) => {
       return state.projects.filter(
         (project) =>
           project.workspaceId === workspaceId &&
-          !isProjectInFirstLap({ state, projectId: project.id }) &&
+          project.kind === 'repo' &&
           mounts.every((mount) => mount.projectId !== project.id),
       );
     }),
@@ -45,7 +44,9 @@ export const MountProjectAction = ({ sessionId, workspaceId }: Props) => {
     [events],
   );
   const hasWorkspaceProjects = useAppStore((state) =>
-    state.projects.some((project) => project.workspaceId === workspaceId),
+    state.projects.some(
+      (project) => project.workspaceId === workspaceId && project.kind === 'repo',
+    ),
   );
   const toggle = () => {
     setIsComplete(false);

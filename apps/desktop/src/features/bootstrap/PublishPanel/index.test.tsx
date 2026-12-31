@@ -12,29 +12,31 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { insertProject, insertWorkspace } from '@goodboy/db';
 import { aProject, aWorkspace } from '@goodboy/types/testing';
-import type { LinkedRemote, PublishOutcome, RemoteProbe } from '@goodboy/types';
+import type { FirstCommitEntry, FirstCommitPlan } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
-  openStorySqlite,
   resetStoryStore,
-  rowsOf,
   stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
-import type { PublishFirstLapResult } from '../../../store/slices/bootstrap/publishFirstLap';
+import type {
+  PublishProjectParams,
+  PublishResult,
+} from '../../../store/slices/bootstrap/publishProject/publishTypes';
+import { ToastProvider } from '../../../shared/components/Toast';
 import { PublishPanel } from './index';
 
-const workspace = aWorkspace({ name: 'Cascadia', slug: 'cascadia' });
+const workspace = aWorkspace({ name: 'Harborline', slug: 'harborline' });
 const project = aProject({
   workspaceId: workspace.id,
-  name: 'cascadia',
-  kind: 'repo',
-  rootPath: '/games/cascadia',
+  name: 'harborline',
+  kind: 'folder',
+  rootPath: '/work/harborline',
 });
-const REPO_URL = 'https://github.com/dana-reyes/cascadia';
+const REPO_URL = 'https://github.com/dana-reyes/harborline';
+const ADDRESS = 'git@gitlab.example.com:dana/harborline.git';
 
 const connected = {
   available: true,
@@ -44,16 +46,40 @@ const connected = {
   scoped: false,
 } as const;
 
-const PUBLISHED: PublishOutcome = { kind: 'published', branch: 'main', sha: 'abc1234' };
+type EntryParams = Partial<FirstCommitEntry> & Pick<FirstCommitEntry, 'key'>;
 
-type Wire = {
-  readonly ghRuns: Array<ReadonlyArray<string>>;
-  readonly linked: string[];
-  publishOutcomes: PublishOutcome[];
+const entryOf = ({ key, ...rest }: EntryParams): FirstCommitEntry => ({
+  key,
+  kind: 'included',
+  files: 1,
+  sample: [key],
+  isLeftOut: false,
+  canToggle: true,
+  isChanged: false,
+  ignore: [],
+  ...rest,
+});
+
+const PLAN: FirstCommitPlan = {
+  rootPath: project.rootPath,
+  start: 'no_git',
+  branch: 'main',
+  author: { name: 'Dana Reyes', email: 'dana@example.com', isFallback: false },
+  entries: [
+    entryOf({ key: 'src/', files: 22 }),
+    entryOf({ key: 'notes.txt' }),
+    entryOf({ key: '.env', kind: 'secret', isLeftOut: true, canToggle: false }),
+    entryOf({ key: 'node_modules/', kind: 'dependencies', files: 900, isLeftOut: true }),
+  ],
+  hasIgnoreFile: false,
+  secretsInHistory: [],
+  nested: ['app'],
 };
 
 let useAppStore: StoryStore;
-let wire: Wire;
+let plan: FirstCommitPlan;
+let answers: PublishResult[];
+let asked: PublishProjectParams[];
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -61,53 +87,22 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  wire = {
-    ghRuns: [],
-    linked: [],
-    publishOutcomes: [PUBLISHED],
-  };
-  stubStoryInvoke({
-    gh_run: ({ args }: { readonly args: ReadonlyArray<string> }) => {
-      wire.ghRuns.push(args);
-      const isPrivate = wire.ghRuns.some((run) => run.includes('--private'));
-      return args[1] === 'create'
-        ? { stdout: `${REPO_URL}\n`, stderr: '', exitCode: 0 }
-        : {
-            stdout: JSON.stringify({
-              nameWithOwner: 'dana-reyes/cascadia',
-              url: REPO_URL,
-              sshUrl: 'git@github.com:dana-reyes/cascadia.git',
-              isPrivate,
-            }),
-            stderr: '',
-            exitCode: 0,
-          };
-    },
-    project_link_remote: ({ remoteUrl }: { readonly remoteUrl: string }): LinkedRemote => {
-      wire.linked.push(remoteUrl);
-      return { remoteUrl, added: true, previousUrl: null };
-    },
-    project_publish_main: (): PublishOutcome =>
-      (wire.publishOutcomes.length > 1 ? wire.publishOutcomes.shift() : wire.publishOutcomes[0]) ??
-      PUBLISHED,
-    project_remote_probe: (): RemoteProbe => ({ kind: 'main-present', branch: 'main', sha: 'abc' }),
-    project_git_status: {
-      state: 'missing',
-      branch: null,
-      headSubject: null,
-      upstreamDistance: { kind: 'unknown', reason: 'rev-list-failed' },
-      workingTree: { kind: 'unknown', reason: 'status-read-failed' },
-      upstream: null,
-      inProgress: null,
-    },
-  });
-  const db = await openStorySqlite();
-  await insertWorkspace({ db, workspace });
-  await insertProject({ db, project });
+  plan = PLAN;
+  answers = [{ kind: 'published', remoteUrl: REPO_URL }];
+  asked = [];
+  stubStoryInvoke({ folder_git_publish_plan: () => plan });
   useAppStore.setState({
     workspaces: [workspace],
     projects: [project],
     githubStatus: connected,
+    publishProject: async (params) => {
+      asked.push(params);
+      const answer = answers.shift();
+      if (answer === undefined) {
+        throw new Error('no answer left for this publish');
+      }
+      return answer;
+    },
   });
 });
 
@@ -116,82 +111,242 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const renderPanel = (props: { primaryLabel?: string } = {}) => {
-  const published: PublishFirstLapResult[] = [];
-  const onCancel = vi.fn();
+const renderPanel = () => {
+  const onPublished = vi.fn();
   render(
-    <PublishPanel
-      project={project}
-      onPublished={(result) => published.push(result)}
-      onCancel={onCancel}
-      {...props}
-    />,
+    <ToastProvider>
+      <PublishPanel project={project} onPublished={onPublished} onCancel={vi.fn()} />
+    </ToastProvider>,
   );
-  return { published, onCancel };
+  return { onPublished };
 };
 
-const storedRemote = async () => {
-  const rows = await rowsOf<{ remote_url: string | null }>({
-    sql: 'SELECT remote_url FROM projects WHERE id = ?',
-    params: [project.id],
-  });
-  expect(useAppStore.getState().projects.find((p) => p.id === project.id)?.remoteUrl).toBe(
-    rows[0]?.remote_url,
-  );
-  return rows[0]?.remote_url;
+const FILES_LINE = '23 files go online. 2 left out: .env, node_modules';
+
+const pickPrivate = async () => {
+  await screen.findByText(FILES_LINE);
+  fireEvent.click(screen.getByRole('tab', { name: 'Private' }));
 };
 
-describe('PublishPanel on GitHub', () => {
-  it('needs an explicit visibility before it can publish, then creates the repository and links it', async () => {
-    const { published } = renderPanel();
-    screen.getByText('Connected as dana-reyes');
-    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
-    screen.getByRole('button', { name: 'Cancel' });
+const publish = () => fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+
+const useAddress = async (address = ADDRESS) => {
+  await screen.findByText(FILES_LINE);
+  fireEvent.click(screen.getByRole('tab', { name: 'Use an existing repository' }));
+  fireEvent.change(screen.getByLabelText('Repository address'), { target: { value: address } });
+};
+
+describe('PublishPanel', () => {
+  it('shows what goes online and waits for a visibility before it can publish', async () => {
+    const { onPublished } = renderPanel();
+
+    screen.getByRole('region', { name: 'Publish harborline' });
+    await screen.findByText(FILES_LINE);
+    screen.getByText('app has its own git and stays here');
     screen.getByText('Pick who can see the repository.');
-
-    fireEvent.click(screen.getByRole('radio', { name: 'Private' }));
-    const publish = screen.getByRole('button', { name: 'Publish' });
-    expect(publish).toHaveProperty('disabled', false);
-    fireEvent.click(publish);
-
-    await waitFor(() => expect(published).toHaveLength(1));
-    expect(published[0]).toEqual({ kind: 'published', branch: 'main', remoteUrl: REPO_URL });
-    expect(wire.ghRuns[0]).toEqual(['repo', 'create', 'cascadia', '--private']);
-    expect(await storedRemote()).toBe(REPO_URL);
-  });
-
-  it('creates a public repository when public is picked', async () => {
-    const { published } = renderPanel();
-    fireEvent.click(screen.getByRole('radio', { name: 'Public' }));
-
-    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
-
-    await waitFor(() => expect(published).toHaveLength(1));
-    expect(wire.ghRuns[0]).toEqual(['repo', 'create', 'cascadia', '--public']);
-  });
-
-  it('shows a name problem and takes the button away until the name is valid', () => {
-    renderPanel();
-    fireEvent.click(screen.getByRole('radio', { name: 'Public' }));
-
-    fireEvent.change(screen.getByLabelText('Repository name'), { target: { value: 'my game' } });
-
-    screen.getByRole('alert');
     expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
-    fireEvent.change(screen.getByLabelText('Repository name'), { target: { value: 'my-game' } });
+
+    await pickPrivate();
+    publish();
+
+    await waitFor(() => expect(onPublished).toHaveBeenCalledOnce());
+    expect(asked).toEqual([
+      {
+        projectId: project.id,
+        remote: {
+          kind: 'github',
+          name: 'harborline',
+          visibility: 'private',
+          owner: 'dana-reyes',
+        },
+        plan: PLAN,
+        include: [],
+        leaveOut: [],
+      },
+    ]);
+    await screen.findByText('harborline is published.');
+    screen.getByText('New sessions work on their own branch.');
+    screen.getByRole('button', { name: 'Open on GitHub' });
+  });
+
+  it('lists the files, left out first, and lets only new ones be changed', async () => {
+    renderPanel();
+    await pickPrivate();
+    fireEvent.click(screen.getByRole('button', { name: 'Show files' }));
+
+    const rows = [...screen.getByRole('list', { name: 'What goes online' }).children];
+    expect(rows.map((row) => row.textContent)).toEqual([
+      '.envlooks like secrets, always left out',
+      'node_modules/900 files, left out',
+      'src/22 files',
+      'notes.txt1 file',
+    ]);
+    expect(screen.queryByRole('checkbox', { name: 'Commit .env' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Commit notes.txt' }));
+    screen.getByText('22 files go online. 3 left out: .env, node_modules and 1 more');
+    publish();
+
+    await waitFor(() => expect(asked).toHaveLength(1));
+    expect(asked[0]?.leaveOut).toEqual(['notes.txt']);
+  });
+
+  it('goes on from the address after a failed push, with one button', async () => {
+    answers = [
+      { kind: 'failed', step: 'push', message: 'Permission denied', remoteUrl: REPO_URL },
+      { kind: 'published', remoteUrl: REPO_URL },
+    ];
+    const { onPublished } = renderPanel();
+    await pickPrivate();
+    publish();
+
+    await screen.findByText('Publishing main failed');
+    expect(screen.getByLabelText('Repository address')).toHaveProperty('value', REPO_URL);
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(onPublished).toHaveBeenCalledOnce());
+    expect(asked[1]).toMatchObject({ remote: { kind: 'address', url: REPO_URL } });
+    expect(asked[1]?.from).toBeUndefined();
+  });
+
+  it('retries only the last write when main is already online', async () => {
+    answers = [
+      { kind: 'failed', step: 'finish', message: 'disk full', remoteUrl: REPO_URL },
+      { kind: 'published', remoteUrl: REPO_URL },
+    ];
+    renderPanel();
+    await pickPrivate();
+    publish();
+
+    await screen.findByText('harborline is online. Press Retry to finish.');
+    expect(screen.getByLabelText('Repository address')).toHaveProperty('disabled', true);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(asked).toHaveLength(2));
+    expect(asked[1]?.from).toBe('finish');
+  });
+
+  it('offers no Retry for a repository that has files, and publishes to another one', async () => {
+    const message = 'This repository already has files. Pick an empty one.';
+    answers = [
+      { kind: 'failed', step: 'check', message, remoteUrl: null },
+      { kind: 'published', remoteUrl: ADDRESS },
+    ];
+    renderPanel();
+    await useAddress('git@gitlab.example.com:dana/full.git');
+    publish();
+
+    await screen.findByText(message);
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+
+    await useAddress(` ${ADDRESS} `);
+    publish();
+
+    await screen.findByRole('button', { name: 'Open repository' });
+    expect(asked[1]).toMatchObject({ remote: { kind: 'address', url: ADDRESS } });
+  });
+
+  it('shows the new list when the files changed since the person looked', async () => {
+    const changed = { ...PLAN, entries: [entryOf({ key: 'src/', files: 30 })] };
+    answers = [{ kind: 'changed', plan: changed }];
+    renderPanel();
+    await pickPrivate();
+    publish();
+
+    await screen.findByText(
+      'The files changed since you looked. Check the list, then press Publish.',
+    );
+    screen.getByText('30 files go online.');
+    screen.getByRole('list', { name: 'What goes online' });
     screen.getByRole('button', { name: 'Publish' });
   });
 
-  it('shows the visible heading Publish this folder over the form', () => {
+  it('cannot publish a secret that is in an earlier commit', async () => {
+    plan = { ...PLAN, start: 'changes', secretsInHistory: ['.env'] };
     renderPanel();
 
-    expect(screen.getByRole('heading', { name: 'Publish this folder' })).toBeDefined();
-    expect(screen.getByRole('region', { name: 'Publish this folder' })).toBeDefined();
+    await screen.findByText('.env is in an earlier commit and would go online.');
+    fireEvent.click(screen.getByRole('tab', { name: 'Private' }));
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 
+  it('asks for a name and an email only when git has none', async () => {
+    plan = { ...PLAN, author: { ...PLAN.author, isFallback: true } };
+    renderPanel();
+    await pickPrivate();
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Mara Quint' } });
+    fireEvent.change(screen.getByLabelText('Your email'), {
+      target: { value: 'mara@example.com' },
+    });
+    publish();
+
+    await waitFor(() => expect(asked).toHaveLength(1));
+    expect(asked[0]?.author).toEqual({ name: 'Mara Quint', email: 'mara@example.com' });
+  });
+
+  it('fills in an address the folder already has', async () => {
+    useAppStore.setState({
+      folderGit: {
+        [project.id]: {
+          path: project.rootPath,
+          state: 'tracked',
+          rootPath: project.rootPath,
+          branch: 'main',
+          commitCount: 3,
+          remoteUrl: ADDRESS,
+          hasRemoteBranch: false,
+        },
+      },
+    });
+    renderPanel();
+
+    expect(await screen.findByLabelText('Repository address')).toHaveProperty('value', ADDRESS);
+  });
+
+  it('says why the files could not be read and reads them again', async () => {
+    let isBroken = true;
+    stubStoryInvoke({
+      folder_git_publish_plan: () => {
+        if (isBroken) {
+          throw new Error('git could not read this folder');
+        }
+        return PLAN;
+      },
+    });
+    renderPanel();
+
+    await screen.findByText('git could not read this folder');
+    isBroken = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await screen.findByText(FILES_LINE);
+  });
+
+  it('shows a name problem and takes the button away until the name is valid', async () => {
+    renderPanel();
+    await pickPrivate();
+
+    fireEvent.change(screen.getByLabelText('Repository name'), { target: { value: 'my game' } });
+    screen.getByRole('alert');
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Repository name'), { target: { value: 'my-game' } });
+    screen.getByRole('button', { name: 'Publish' });
+  });
+});
+
+describe('PublishPanel without GitHub', () => {
+  const absent = { available: true, mode: 'absent', scopes: [], scoped: false } as const;
+  const missing = { available: false, mode: 'absent', scopes: [], scoped: false } as const;
+
   it('offers the sign in of GitHub in place when nobody is signed in', async () => {
-    const absent = { available: true, mode: 'absent', scopes: [], scoped: false } as const;
-    stubStoryInvoke({ gh_status: absent });
+    stubStoryInvoke({ folder_git_publish_plan: () => plan, gh_status: absent });
     useAppStore.setState({ githubStatus: absent });
     renderPanel();
 
@@ -199,130 +354,42 @@ describe('PublishPanel on GitHub', () => {
     expect(screen.queryByLabelText('Repository name')).toBeNull();
   });
 
-  it('starts on the existing repository when the command line tool is missing', () => {
-    useAppStore.setState({
-      githubStatus: { available: false, mode: 'absent', scopes: [], scoped: false },
-    });
+  it('starts on the existing repository when the command line tool is missing', async () => {
+    useAppStore.setState({ githubStatus: missing });
     renderPanel();
 
-    expect(
-      screen.getByRole('tab', { name: 'Use an existing repository' }).getAttribute('aria-selected'),
-    ).toBe('true');
+    await screen.findByText(FILES_LINE);
     screen.getByLabelText('Repository address');
     expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
-    screen.getByRole('button', { name: 'Cancel' });
   });
-
-  it('starts on GitHub when the command line tool is there', () => {
-    renderPanel();
-
-    expect(
-      screen.getByRole('tab', { name: 'Create on GitHub' }).getAttribute('aria-selected'),
-    ).toBe('true');
-  });
-});
-
-describe('PublishPanel without the GitHub command line tool', () => {
-  const missing = () =>
-    useAppStore.setState({
-      githubStatus: { available: false, mode: 'absent', scopes: [], scoped: false },
-    });
-
-  const pickGithub = () => fireEvent.click(screen.getByRole('tab', { name: 'Create on GitHub' }));
 
   it('offers to install it in place, and the form follows once GitHub is signed in', async () => {
-    let status: unknown = { available: false, mode: 'absent', scopes: [], scoped: false };
-    stubStoryInvoke({ gh_status: () => status, gh_install_way: 'homebrew' });
-    missing();
+    let status: unknown = missing;
+    stubStoryInvoke({
+      folder_git_publish_plan: () => plan,
+      gh_status: () => status,
+      gh_install_way: 'homebrew',
+    });
+    useAppStore.setState({ githubStatus: missing });
     renderPanel();
-    pickGithub();
+    fireEvent.click(screen.getByRole('tab', { name: 'Create on GitHub' }));
 
     await screen.findByText('brew install gh');
-    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
     status = connected;
     fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
 
     await screen.findByText('Connected as dana-reyes');
     screen.getByLabelText('Repository name');
   });
-});
 
-describe('PublishPanel status loading', () => {
   it('reads the status when it is not known yet', async () => {
     stubStoryInvoke({
+      folder_git_publish_plan: () => plan,
       gh_status: { ...connected, user: 'mara-quint' },
     });
     useAppStore.setState({ githubStatus: null });
     renderPanel();
 
     await screen.findByText('Connected as mara-quint');
-    expect(useAppStore.getState().githubStatus?.user).toBe('mara-quint');
-  });
-
-  it('labels the primary action when the work will move too', () => {
-    renderPanel({ primaryLabel: 'Publish and move my work' });
-    fireEvent.click(screen.getByRole('radio', { name: 'Private' }));
-
-    screen.getByRole('button', { name: 'Publish and move my work' });
-  });
-});
-
-describe('PublishPanel with an address', () => {
-  const openAddress = () => {
-    const rendered = renderPanel();
-    fireEvent.click(screen.getByRole('tab', { name: 'Use an existing repository' }));
-    return rendered;
-  };
-
-  it('publishes to the trimmed address', async () => {
-    const { published } = openAddress();
-    fireEvent.change(screen.getByLabelText('Repository address'), {
-      target: { value: ' git@gitlab.example.com:dana/cascadia.git ' },
-    });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
-
-    await waitFor(() => expect(published).toHaveLength(1));
-    expect(wire.linked).toEqual(['git@gitlab.example.com:dana/cascadia.git']);
-    expect(await storedRemote()).toBe('git@gitlab.example.com:dana/cascadia.git');
-    expect(wire.ghRuns).toEqual([]);
-  });
-
-  it('names the failed step, keeps the repository address and publishes again from it', async () => {
-    wire.publishOutcomes = [
-      { kind: 'failed', step: 'push', message: 'remote: Permission denied' },
-      { kind: 'published', branch: 'main', sha: 'abc1234' },
-    ];
-    const { published } = renderPanel();
-    fireEvent.click(screen.getByRole('radio', { name: 'Private' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
-
-    await screen.findByText('Publishing main failed');
-    screen.getByText(
-      /The repository exists at https:\/\/github.com\/dana-reyes\/cascadia and was not removed/,
-    );
-    expect(screen.queryByText('remote: Permission denied')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
-    screen.getByText('remote: Permission denied');
-    expect(published).toEqual([]);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    await waitFor(() => expect(published).toHaveLength(1));
-    expect(published[0]).toEqual({ kind: 'published', branch: 'main', remoteUrl: REPO_URL });
-    expect(wire.linked).toEqual([REPO_URL, REPO_URL]);
-    expect(wire.ghRuns.filter((args) => args[1] === 'create')).toHaveLength(1);
-  });
-
-  it('says nothing was pushed when the remote already has main', async () => {
-    wire.publishOutcomes = [{ kind: 'remote-has-main', branch: 'main' }];
-    const { published } = openAddress();
-    fireEvent.change(screen.getByLabelText('Repository address'), {
-      target: { value: REPO_URL },
-    });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
-
-    await screen.findByText('That repository already has main');
-    expect(published).toEqual([{ kind: 'remote-has-main', branch: 'main', remoteUrl: REPO_URL }]);
   });
 });

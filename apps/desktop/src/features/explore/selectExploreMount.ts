@@ -25,7 +25,7 @@ type Params = {
   readonly views: ReadonlyArray<SessionMountView>;
   readonly fallback: SessionProjectMount | null;
   readonly projects: ReadonlyArray<Project>;
-  readonly firstLapProject: Project | null;
+  readonly folder: Project | null;
   readonly scratchPath: string | null;
 };
 
@@ -56,7 +56,7 @@ export const selectExploreMount = ({
   views,
   fallback,
   projects,
-  firstLapProject,
+  folder,
   scratchPath,
 }: Params): ExploreTarget => {
   const asked = requestedPath === null || requestedPath === '' ? null : requestedPath;
@@ -85,12 +85,12 @@ export const selectExploreMount = ({
         : projectNameOf({ projects, projectId: mount.projectId, mountName: mount.mountName }),
     scratchPath,
     root:
-      firstLapProject === null
+      folder === null
         ? null
         : {
-            projectId: firstLapProject.id,
-            projectName: firstLapProject.name,
-            path: firstLapProject.rootPath,
+            projectId: folder.id,
+            projectName: folder.name,
+            path: folder.rootPath,
             branch: '',
           },
   });

@@ -5,7 +5,6 @@
   "apps/desktop/src-tauri/src/codex_app_server.rs": 2,
   "apps/desktop/src-tauri/src/ended_work.rs": 1,
   "apps/desktop/src-tauri/src/external_terminal.rs": 1,
-  "apps/desktop/src-tauri/src/folder_git.rs": 3,
   "apps/desktop/src-tauri/src/folder_signals.rs": 1,
   "apps/desktop/src-tauri/src/github.rs": 1,
   "apps/desktop/src-tauri/src/history_graph.rs": 2,

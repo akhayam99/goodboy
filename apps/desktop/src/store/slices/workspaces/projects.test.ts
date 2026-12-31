@@ -17,8 +17,7 @@ const h = vi.hoisted(() => ({
   repoIdentity: vi.fn(async () => null),
   findProjectByRootPath: vi.fn(),
   getWorkspaceById: vi.fn(),
-  insertProject: vi.fn(async () => undefined),
-  insertWorkspace: vi.fn(async () => undefined),
+  insertWorkspaceWithProjects: vi.fn(async () => undefined),
   listAllProjectsForWorkspace: vi.fn(async (): Promise<Project[]> => []),
   reconnectProject: vi.fn(async () => undefined),
   reconnectWorkspace: vi.fn(async () => undefined),
@@ -37,8 +36,7 @@ vi.mock('@goodboy/db', async () =>
   (await import('../../../test/dbMock')).createDbMock({
     findProjectByRootPath: h.findProjectByRootPath,
     getWorkspaceById: h.getWorkspaceById,
-    insertProject: h.insertProject,
-    insertWorkspace: h.insertWorkspace,
+    insertWorkspaceWithProjects: h.insertWorkspaceWithProjects,
     listAllProjectsForWorkspace: h.listAllProjectsForWorkspace,
     reconnectProject: h.reconnectProject,
     reconnectWorkspace: h.reconnectWorkspace,
@@ -168,21 +166,6 @@ beforeEach(() => {
 });
 
 describe('workspace and project slices', () => {
-  it('creates one container and one leaf project with distinct identifiers', async () => {
-    const store = harness({});
-
-    await addWorkspace(store.set, store.get)({ rootPath: '/repos/api' });
-
-    expect(h.insertWorkspace).toHaveBeenCalledOnce();
-    expect(h.insertProject).toHaveBeenCalledOnce();
-    const insertedWorkspace = store.state.workspaces[0]!;
-    const insertedProject = store.state.projects[0]!;
-    expect(String(insertedWorkspace.id)).not.toBe(String(insertedProject.id));
-    expect(insertedProject.workspaceId).toBe(insertedWorkspace.id);
-    expect(store.state.workspaces).toEqual([insertedWorkspace]);
-    expect(store.state.projects).toEqual([insertedProject]);
-  });
-
   it('reconnects a disconnected project into its existing container', async () => {
     const disconnected = project({ disconnectedAt: NOW });
     h.findProjectByRootPath.mockResolvedValueOnce(disconnected);
@@ -197,7 +180,7 @@ describe('workspace and project slices', () => {
     });
 
     expect(h.reconnectProject).toHaveBeenCalledOnce();
-    expect(h.insertProject).not.toHaveBeenCalled();
+    expect(h.insertWorkspaceWithProjects).not.toHaveBeenCalled();
     expect(result.kind).toBe('linked');
     if (result.kind !== 'linked') {
       throw new Error('expected linked result');
@@ -219,7 +202,7 @@ describe('workspace and project slices', () => {
     expect(h.reconnectWorkspaceAndProjects).toHaveBeenCalledWith(
       expect.objectContaining({ id: WORKSPACE_ID, projectIds: [PROJECT_ID] }),
     );
-    expect(h.insertWorkspace).not.toHaveBeenCalled();
+    expect(h.insertWorkspaceWithProjects).not.toHaveBeenCalled();
     expect(result.disconnectedAt).toBeUndefined();
     expect(store.state.workspaces).toEqual([result]);
     expect(store.state.projects.map((entry) => entry.disconnectedAt)).toEqual([undefined]);
@@ -337,7 +320,7 @@ describe('workspace and project slices', () => {
     expect(result.conflict.sourceWorkspace).toEqual(otherWorkspace);
     expect(result.conflict.sessionCount).toBe(4);
     expect(result.conflict.isShell).toBe(true);
-    expect(h.insertProject).not.toHaveBeenCalled();
+    expect(h.insertWorkspaceWithProjects).not.toHaveBeenCalled();
     expect(store.state.projects).toEqual([]);
   });
 
@@ -390,7 +373,7 @@ describe('workspace and project slices', () => {
       }),
     ).rejects.toThrow('api is already linked to this workspace');
 
-    expect(h.insertProject).not.toHaveBeenCalled();
+    expect(h.insertWorkspaceWithProjects).not.toHaveBeenCalled();
   });
 
   it('refuses a non-repo folder when the caller requires a repository', async () => {
@@ -413,32 +396,8 @@ describe('workspace and project slices', () => {
       }),
     ).rejects.toThrow(/No git repository/);
 
-    expect(h.insertProject).not.toHaveBeenCalled();
+    expect(h.insertWorkspaceWithProjects).not.toHaveBeenCalled();
     expect(store.state.projects).toEqual([]);
-  });
-
-  it('links every selected child repository through the single-project flow', async () => {
-    h.validateGitRepo.mockImplementation(async (path: string) => ({
-      isRepo: true,
-      rootPath: path,
-      resolvedPath: path,
-      error: null,
-    }));
-    const store = harness({ workspaces: [workspace()] });
-
-    const result = await addProjects(
-      store.set,
-      store.get,
-    )({
-      workspaceId: WORKSPACE_ID,
-      rootPaths: ['/repos/api', '/repos/web'],
-    });
-
-    expect(result.linked.map((created) => created.rootPath)).toEqual(['/repos/api', '/repos/web']);
-    expect(result.linked.every((created) => created.kind === 'repo')).toBe(true);
-    expect(result.conflicts).toEqual([]);
-    expect(h.insertProject).toHaveBeenCalledTimes(2);
-    expect(store.state.projects.length).toBe(2);
   });
 
   it('refuses a selected child that is not a repository', async () => {
@@ -460,34 +419,7 @@ describe('workspace and project slices', () => {
       }),
     ).rejects.toThrow(/No git repository/);
 
-    expect(h.insertProject).not.toHaveBeenCalled();
-  });
-
-  it('still links a plain folder when a repository is not required', async () => {
-    h.validateGitRepo.mockResolvedValueOnce({
-      isRepo: false,
-      rootPath: null,
-      resolvedPath: '/repos/plain',
-      error: 'not a git repository',
-    });
-    const prepareFolderVersions = vi.fn(async () => undefined);
-    const store = harness({ workspaces: [workspace()], prepareFolderVersions });
-
-    const created = await addProject(
-      store.set,
-      store.get,
-    )({
-      workspaceId: WORKSPACE_ID,
-      rootPath: '/repos/plain',
-    });
-
-    expect(created.kind).toBe('linked');
-    if (created.kind !== 'linked') {
-      throw new Error('expected linked result');
-    }
-    expect(created.project.kind).toBe('folder');
-    expect(h.insertProject).toHaveBeenCalledOnce();
-    expect(prepareFolderVersions).toHaveBeenCalledWith({ folder: created.project });
+    expect(h.insertWorkspaceWithProjects).not.toHaveBeenCalled();
   });
 
   it('persists a container profile and updates the cached workspace', async () => {

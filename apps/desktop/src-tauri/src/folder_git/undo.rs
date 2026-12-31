@@ -25,7 +25,7 @@ impl SavedFile {
         };
         restored
             .err()
-            .map(|error| format!("could not restore {}: {error}", self.label))
+            .map(|error| format!("restoring {} failed: {error}", self.label))
     }
 }
 
@@ -110,7 +110,7 @@ impl Undo {
         };
         restored
             .err()
-            .map(|error| format!("could not take the commit back: {error}"))
+            .map(|error| format!("taking the commit back failed: {error}"))
     }
 
     pub(super) fn apply(&self, root: &Path, cause: FolderGitError) -> FolderGitError {
@@ -118,7 +118,7 @@ impl Undo {
         if self.created_git {
             if let Err(error) = std::fs::remove_dir_all(root.join(".git")) {
                 if error.kind() != std::io::ErrorKind::NotFound {
-                    failures.push(format!("could not remove .git: {error}"));
+                    failures.push(format!("removing .git failed: {error}"));
                 }
             }
         }

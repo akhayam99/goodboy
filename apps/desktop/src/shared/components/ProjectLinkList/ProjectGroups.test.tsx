@@ -10,6 +10,7 @@ vi.mock('../../../store', () => ({
   useAppStore: <T,>(selector: (s: Record<string, unknown>) => T) =>
     selector({
       settings: {},
+      folderPresence: {},
       reportError: vi.fn(async () => undefined),
       setProjectStarred: vi.fn(async () => undefined),
       updateProjectBaseBranch: vi.fn(async () => undefined),

@@ -38,7 +38,7 @@ export const InsideRepositoryChoice = ({ folder, snappedFrom, draft, isBusy }: P
           {
             value: 'repository',
             label: 'The whole repository',
-            hint: `${folder.name}, on its own branch per session. Pull requests when you push.`,
+            hint: `${folder.name}, with its branches and pull requests once it is online.`,
           },
           {
             value: 'folder',

@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { WorkspaceId } from '@goodboy/types';
+import type { FolderGitProbe, WorkspaceId } from '@goodboy/types';
 import {
   importStore,
   openStorySqlite,
@@ -56,6 +56,16 @@ const repoAt = ({ path }: RepoAtParams) => ({
   errorKind: null,
 });
 
+const onlineProbe = ({ path }: { readonly path: string }): FolderGitProbe => ({
+  path,
+  state: 'tracked',
+  rootPath: path,
+  branch: 'main',
+  commitCount: 12,
+  remoteUrl: 'https://example.com/acme/web.git',
+  hasRemoteBranch: true,
+});
+
 type StoredModesParams = {
   readonly workspaceId: WorkspaceId;
 };
@@ -78,6 +88,7 @@ beforeEach(async () => {
   stubStoryInvoke({
     validate_git_repo: ({ path }: RepoAtParams) => repoAt({ path }),
     repo_identity: { rootCommits: [], remoteUrl: null },
+    folder_git_probe: onlineProbe,
   });
 });
 
@@ -134,6 +145,53 @@ describe('addWorkspace names the workspace after the picked folder', () => {
     expect(reconnected.id).toBe(workspace.id);
     expect(reconnected.defaultPermissionMode).toBe('default');
     expect(await storedModes({ workspaceId: workspace.id })).toEqual(['default']);
+  });
+});
+
+describe('addWorkspace picks the place of a repository', () => {
+  const rootPath = '/Users/me/Code/ledger-core';
+
+  it('keeps a local repository in its folder and an online one on branches', async () => {
+    stubStoryInvoke({
+      validate_git_repo: ({ path }: RepoAtParams) => repoAt({ path }),
+      repo_identity: { rootCommits: ['a1b2c3d'], remoteUrl: null },
+      folder_git_probe: { ...onlineProbe({ path: rootPath }), hasRemoteBranch: false },
+      file_versions_folder_prepare: { isReady: true },
+    });
+    const local = await useAppStore.getState().addWorkspace({ rootPath });
+
+    const project = useAppStore.getState().projects.find((entry) => entry.workspaceId === local.id);
+    if (project === undefined) {
+      throw new Error('expected the ledger-core project');
+    }
+    expect(project.kind).toBe('folder');
+    expect(useAppStore.getState().folderGitChoice[project.id]).toBe('in-place');
+    expect(
+      await rowsOf({
+        sql: 'SELECT key, value FROM project_values WHERE project_id = ? ORDER BY key',
+        params: [project.id],
+      }),
+    ).toEqual([
+      { key: 'folder.git', value: 'in-place' },
+      { key: 'folder.purpose', value: 'code' },
+    ]);
+  });
+
+  it('adds nothing when git cannot be read', async () => {
+    stubStoryInvoke({
+      validate_git_repo: ({ path }: RepoAtParams) => repoAt({ path }),
+      repo_identity: { rootCommits: [], remoteUrl: null },
+      folder_git_probe: () => {
+        throw new Error('git could not read this folder');
+      },
+    });
+
+    await expect(useAppStore.getState().addWorkspace({ rootPath })).rejects.toThrow(
+      'git could not read this folder',
+    );
+
+    expect(await rowsOf({ sql: 'SELECT id FROM projects' })).toEqual([]);
+    expect(useAppStore.getState().workspaces).toEqual([]);
   });
 });
 

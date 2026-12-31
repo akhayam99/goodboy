@@ -4,6 +4,7 @@ import type { GoodboyIgnoreMode, WorkspaceId } from '@goodboy/types';
 import { Button, Notice, formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { GOODBOY_IGNORE_CHOICES } from '../goodboyIgnoreChoices';
+import { isGitProject } from '../../../../shared/lib/isGitProject';
 import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Props = {
@@ -18,7 +19,7 @@ export const GoodboyIgnoreCard = ({ workspaceId }: Props) => {
       state.projects.filter(
         (project) =>
           project.workspaceId === workspaceId &&
-          project.kind === 'repo' &&
+          isGitProject({ project, probe: state.folderGit[project.id] }) &&
           project.disconnectedAt === undefined &&
           project.goodboyIgnoreCheckedAt !== undefined &&
           project.goodboyIgnore === undefined,

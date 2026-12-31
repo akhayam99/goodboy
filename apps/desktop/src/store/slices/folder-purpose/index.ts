@@ -11,6 +11,7 @@ import { scanFolderSignals } from './scanFolderSignals';
 import { setFolderPurpose } from './setFolderPurpose';
 import { folderPurposeInitialState } from './state';
 import { switchFolderToRepo } from './switchFolderToRepo';
+import { workOnBranches } from './workOnBranches';
 import type { FolderPurposeSlice } from './types';
 import type { SliceDeps } from '../../slice-types';
 
@@ -28,6 +29,7 @@ export const createFolderPurposeSlice = ({ set, get }: SliceDeps): FolderPurpose
     loadFirstCommitPlan: loadFirstCommitPlan({ set, get, latest }),
     keepFolderInPlace: keepFolderInPlace({ set, get }),
     switchFolderToRepo: switchFolderToRepo({ set, get }),
+    workOnBranches: workOnBranches({ set, get }),
     dismissFolderGitNotice: dismissFolderGitNotice({ set, get }),
   };
 };

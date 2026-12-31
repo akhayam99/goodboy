@@ -5,6 +5,7 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { projectGitStatus, repoIdentity } from '../../../shared/lib/repo';
 import type { GetFn, SetFn } from './types';
 import { projectById } from './projectIndex';
+import { settleUnbornRepo } from './settleUnbornRepo';
 
 type Input = {
   readonly projectId: ProjectId;
@@ -30,6 +31,10 @@ export const loadProjectGitStatus = (set: SetFn, get: GetFn) => {
       () => UNREACHABLE,
     );
     set((state) => ({ projectGitStatus: { ...state.projectGitStatus, [projectId]: status } }));
+    if (status.state === 'unborn') {
+      await settleUnbornRepo({ set, get, project });
+      return;
+    }
     if (status.state !== 'ready' || project.identityCheckedAt !== undefined) {
       return;
     }

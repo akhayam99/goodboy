@@ -16,6 +16,7 @@ import { exportOlderRuns } from './exportOlderRuns';
 import { runEachOnIdle } from './runEachOnIdle';
 import { firstWorkspacePaint } from './firstWorkspacePaint';
 import { waitForIdle } from '../search-index/scheduleIdle';
+import { convertFirstLaps } from '../bootstrap/convertFirstLaps';
 import {
   SETTING_CHAT_IMAGES,
   SETTING_CONTEXT_LEARNINGS,
@@ -312,6 +313,7 @@ export const hydrate = (set: SetFn, get: GetFn) => {
           isShellReady: false,
         });
         await runDbMigrations();
+        await convertFirstLaps({ get });
         countBootStep({ step: 'migrations' });
         recordBootBreadcrumb({
           phase: 'migrating',

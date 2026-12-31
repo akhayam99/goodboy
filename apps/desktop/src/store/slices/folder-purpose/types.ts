@@ -5,7 +5,7 @@ import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import type { FolderPurposeState, FolderSignalsRead } from './state';
 import type { GetFn, SetFn } from '../../slice-types';
 
-export type { SetFn } from '../../slice-types';
+export type { GetFn, SetFn } from '../../slice-types';
 
 export type FolderPurposeDeps = {
   readonly set: SetFn;
@@ -53,5 +53,6 @@ export type FolderPurposeSlice = FolderPurposeState & {
   loadFirstCommitPlan(params: FolderGitTargetParams): Promise<FirstCommitPlan | null>;
   keepFolderInPlace(params: FolderGitTargetParams): Promise<void>;
   switchFolderToRepo(params: FolderGitTargetParams): Promise<void>;
+  workOnBranches(params: FolderGitTargetParams): Promise<void>;
   dismissFolderGitNotice(params: FolderGitTargetParams): void;
 };

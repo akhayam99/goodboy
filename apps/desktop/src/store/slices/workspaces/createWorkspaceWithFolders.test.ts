@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getWorkspaceById, insertProject, insertWorkspace } from '@goodboy/db';
-import { brandId, type ProjectId, type WorkspaceId } from '@goodboy/types';
+import { brandId, type FolderGitProbe, type ProjectId, type WorkspaceId } from '@goodboy/types';
 import {
   buildStoryProject,
   buildStoryWorkspace,
@@ -83,6 +83,16 @@ type PrepareArgs = {
   readonly args: { readonly folderPath: string; readonly folderId?: string };
 };
 
+const onlineProbe = ({ path }: { readonly path: string }): FolderGitProbe => ({
+  path,
+  state: 'tracked',
+  rootPath: path,
+  branch: 'main',
+  commitCount: 12,
+  remoteUrl: 'https://example.com/acme/web.git',
+  hasRemoteBranch: true,
+});
+
 const readyStatus = ({ args }: PrepareArgs) => ({
   folderPath: args.folderPath,
   isReady: true,
@@ -95,6 +105,13 @@ const readyStatus = ({ args }: PrepareArgs) => ({
 
 const acmeRows = () =>
   countOf({ sql: 'SELECT COUNT(*) AS count FROM workspaces WHERE id = ?', params: [ACME] });
+
+const storedValuesOf = () =>
+  rowsOf<{ readonly key: string; readonly value: string }>({
+    sql: `SELECT key, value FROM project_values
+      WHERE project_id IN (SELECT id FROM projects WHERE workspace_id = ?) ORDER BY key`,
+    params: [ACME],
+  });
 
 type StoredModeParams = {
   readonly workspaceId: WorkspaceId;
@@ -139,12 +156,16 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  stubStoryInvoke({ folder_git_probe: onlineProbe });
   await seedNorthwind();
 });
 
 describe('createWorkspaceWithFolders', () => {
   it('writes the workspace and its folders once, with the default branch, then shows them', async () => {
-    stubStoryInvoke({ file_versions_folder_prepare: readyStatus });
+    stubStoryInvoke({
+      file_versions_folder_prepare: readyStatus,
+      folder_git_probe: onlineProbe,
+    });
     const created = await useAppStore.getState().createWorkspaceWithFolders({
       workspaceId: ACME,
       name: 'Acme web',
@@ -175,7 +196,10 @@ describe('createWorkspaceWithFolders', () => {
   });
 
   it('starts with the profile, length and language of the workspace used last, never its instructions', async () => {
-    stubStoryInvoke({ file_versions_folder_prepare: readyStatus });
+    stubStoryInvoke({
+      file_versions_folder_prepare: readyStatus,
+      folder_git_probe: onlineProbe,
+    });
     useAppStore.setState({ workspaces: [northwind] });
     const store = useAppStore.getState();
     await store.updateWorkspaceProfile({
@@ -268,6 +292,7 @@ describe('createWorkspaceWithFolders', () => {
   it('starts the first copy of a plain folder after Create, never of a repository', async () => {
     const prepared: string[] = [];
     stubStoryInvoke({
+      folder_git_probe: onlineProbe,
       file_versions_folder_prepare: (params: PrepareArgs) => {
         prepared.push(params.args.folderPath);
         return readyStatus(params);
@@ -383,6 +408,7 @@ describe('createWorkspaceWithFolders', () => {
     const seen: number[] = [];
     const included: Array<ReadonlyArray<string>> = [];
     stubStoryInvoke({
+      file_versions_folder_prepare: readyStatus,
       folder_git_make_first_commit: async ({ args }: FirstCommitArgs) => {
         seen.push(await acmeRows());
         included.push(args.include);
@@ -400,9 +426,12 @@ describe('createWorkspaceWithFolders', () => {
     expect(seen).toEqual([0]);
     expect(included).toEqual([[]]);
     expect(await acmeRows()).toBe(1);
-    expect(
-      useAppStore.getState().projects.find((project) => project.workspaceId === ACME)?.kind,
-    ).toBe('repo');
+    const project = useAppStore.getState().projects.find((entry) => entry.workspaceId === ACME);
+    expect(project?.kind).toBe('folder');
+    expect(await storedValuesOf()).toEqual([
+      { key: 'folder.git', value: 'in-place' },
+      { key: 'folder.purpose', value: 'code' },
+    ]);
   });
 
   it("shows git's own message and writes nothing when git init fails", async () => {
@@ -423,48 +452,76 @@ describe('createWorkspaceWithFolders', () => {
     expect(await acmeRows()).toBe(0);
   });
 
-  it('starts from scratch: creates the folder, records the first lap, and resumes on Retry', async () => {
+  it('a new project is a folder without git', async () => {
     const rootPath = '/Users/me/Code/cascadia';
-    let isCreated = false;
+    stubStoryInvoke({
+      project_folder_create: { rootPath },
+      file_versions_folder_prepare: readyStatus,
+    });
+
+    const created = await useAppStore.getState().createWorkspaceWithFolders({
+      workspaceId: ACME,
+      name: 'Cascadia',
+      folders: [{ kind: 'scratch', parentPath: '/Users/me/Code', name: ' cascadia ' }],
+      moves: [],
+    });
+
+    const project = created.projects[0];
+    expect(project).toMatchObject({ kind: 'folder', rootPath, baseBranch: null });
+    expect(await storedValuesOf()).toEqual([{ key: 'folder.purpose', value: 'code' }]);
+    expect(useAppStore.getState().bootstrapPhase).toEqual({});
+    expect(await rowsOf({ sql: "SELECT key FROM settings WHERE key LIKE 'bootstrap.%'" })).toEqual(
+      [],
+    );
+  });
+
+  it('a failed write removes only an empty folder', async () => {
+    const rootPath = '/Users/me/Code/cascadia';
+    const removed: string[] = [];
+    let isThere = false;
     stubStoryInvoke({
       project_folder_create: () => {
-        if (isCreated) {
+        if (isThere) {
           throw commandFailure({ kind: 'already_exists', message: `${rootPath} already exists` });
         }
-        isCreated = true;
-        return { rootPath, remoteUrl: '', branch: 'main' };
+        isThere = true;
+        return { rootPath };
       },
-      validate_git_repo: {
-        isRepo: true,
-        rootPath,
-        resolvedPath: rootPath,
-        defaultBranch: 'main',
-        error: null,
-        errorKind: null,
+      project_folder_remove_empty: ({ path }: { readonly path: string }) => {
+        removed.push(path);
+        isThere = false;
+        return null;
       },
+      folder_git_probe: onlineProbe,
+      file_versions_folder_prepare: readyStatus,
     });
     const params: CreateWorkspaceWithFoldersParams = {
       workspaceId: ACME,
       name: 'Cascadia',
-      folders: [{ kind: 'scratch', parentPath: '/Users/me/Code', name: 'cascadia' }],
+      folders: [
+        { kind: 'scratch', parentPath: '/Users/me/Code', name: 'cascadia' },
+        { kind: 'repository', rootPath: '/Users/me/Code/acme-web', defaultBranch: 'main' },
+      ],
       moves: [],
     };
     injectDbFault({ match: /INSERT INTO workspaces/, message: 'database is locked' });
 
     await expect(useAppStore.getState().createWorkspaceWithFolders(params)).rejects.toThrow();
-    const created = await useAppStore.getState().createWorkspaceWithFolders(params);
+    expect(removed).toEqual([rootPath]);
+    expect(await acmeRows()).toBe(0);
 
-    const projectId = created.projects[0]?.id;
-    expect(projectId).toBeDefined();
-    expect(
-      await countOf({
-        sql: 'SELECT COUNT(*) AS count FROM settings WHERE key = ?',
-        params: [`bootstrap.phase.${projectId ?? ''}`],
+    await useAppStore.getState().createWorkspaceWithFolders(params);
+    expect(removed).toEqual([rootPath]);
+    expect(await acmeRows()).toBe(1);
+
+    await expect(
+      useAppStore.getState().createWorkspaceWithFolders({
+        ...params,
+        workspaceId: brandId<WorkspaceId>({ value: 'workspace-second' }),
+        folders: params.folders.slice(0, 1),
       }),
-    ).toBe(1);
-    expect(
-      projectId === undefined ? null : useAppStore.getState().bootstrapPhase[projectId]?.stage,
-    ).toBe('first-lap');
+    ).rejects.toThrow('cascadia already exists in /Users/me/Code. Pick another name.');
+    expect(removed).toEqual([rootPath]);
   });
 
   it('moves the folder and its sessions here after the workspace exists', async () => {

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
-import { selectFirstLapProject } from '../../../../store/slices/bootstrap/firstLap';
+import { inPlaceFoldersOf } from '../../../../store/slices/project-mounts/inPlaceFoldersOf';
 import { findMountById } from '../../../../store/slices/project-mounts/findMountById';
 import { recoverSoleMount } from '../../../../store/slices/project-mounts/recoverSoleMount';
 import { selectAutomaticTurnMount } from '../../../../store/slices/project-mounts/selectAutomaticTurnMount';
@@ -41,7 +42,7 @@ export const useExploreRoot = ({ sessionId, pinnedPath, onPick }: Params): Explo
   const projectMounts = useAppStore((state) => state.sessionProjectMounts?.[sessionId]);
   const activeMountId = useAppStore((state) => selectSelectedMountId({ state, sessionId }));
   const projects = useAppStore((state) => state.projects);
-  const firstLapProject = useAppStore((state) => selectFirstLapProject({ state, sessionId }));
+  const folders = useAppStore(useShallow((state) => inPlaceFoldersOf({ state, sessionId })));
   const setExploreMountPath = useAppStore((state) => state.setExploreMountPath);
 
   const mountState = useMemo(
@@ -63,7 +64,11 @@ export const useExploreRoot = ({ sessionId, pinnedPath, onPick }: Params): Explo
     [mounts, activeMountId, mountState, sessionId],
   );
 
-  const shouldPrepareScratch = mounts.length === 0 && firstLapProject === null;
+  const folder =
+    mounts.length > 0
+      ? null
+      : (folders.find((candidate) => candidate.rootPath === requestedPath) ?? folders[0] ?? null);
+  const shouldPrepareScratch = mounts.length === 0 && folder === null;
   const [scratch, setScratch] = useState<Scratch | null>(null);
   useEffect(() => {
     if (!shouldPrepareScratch) {
@@ -95,10 +100,10 @@ export const useExploreRoot = ({ sessionId, pinnedPath, onPick }: Params): Explo
         views: views ?? EMPTY_ARRAY,
         fallback,
         projects,
-        firstLapProject,
+        folder,
         scratchPath: scratchOfSession?.path ?? null,
       }),
-    [requestedPath, mounts, views, fallback, projects, firstLapProject, scratchOfSession],
+    [requestedPath, mounts, views, fallback, projects, folder, scratchOfSession],
   );
 
   const pick = useCallback(
@@ -116,17 +121,18 @@ export const useExploreRoot = ({ sessionId, pinnedPath, onPick }: Params): Explo
     () =>
       exploreGroupsOf({
         mounts,
-        currentPath: target.kind === 'mount' ? target.path : null,
-        onSelect: (mount) => pick({ mountPath: mount.worktreePath }),
+        folders: mounts.length > 0 ? EMPTY_ARRAY : folders,
+        currentPath: target.kind === 'mount' || target.kind === 'root' ? target.path : null,
+        onSelect: ({ path }) => pick({ mountPath: path }),
       }),
-    [mounts, target, pick],
+    [folders, mounts, target, pick],
   );
 
   return {
     target,
     isResolving: shouldPrepareScratch && scratchOfSession === null,
     groups,
-    rowCount: mounts.length,
+    rowCount: mounts.length > 0 ? mounts.length : folders.length,
     pick,
   };
 };

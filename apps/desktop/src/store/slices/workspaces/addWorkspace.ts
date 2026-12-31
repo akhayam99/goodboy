@@ -13,8 +13,7 @@ import { seedWorkflowLibrary } from '@goodboy/core/workflows';
 import {
   findProjectByRootPath,
   getWorkspaceById,
-  insertProject,
-  insertWorkspace,
+  insertWorkspaceWithProjects,
   listAllProjectsForWorkspace,
   reconnectWorkspaceAndProjects,
   updateProjectIdentity,
@@ -23,6 +22,10 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { repoIdentity, validateGitRepo } from '../../../shared/lib/repo';
 import { invokeWorkflowList } from '../../../features/workflows/workflows';
 import { nameFromFolder } from '../../../shared/utils/nameFromFolder';
+import { readStartingPlace } from '../folder-purpose/readStartingPlace';
+import type { StartingPlace } from '../folder-purpose/startingPlaceOf';
+import { startingValuesOf } from '../folder-purpose/startingValuesOf';
+import { storeStartingValues } from '../folder-purpose/storeStartingValues';
 import { folderName } from '../terminal/terminalOwner';
 import { carryAnswers } from './carryAnswers';
 import { lastUsedWorkspaceOf } from './lastUsedWorkspaceOf';
@@ -55,6 +58,8 @@ const EMPTY_OVERRIDES: OverrideSettings = {
   afterMerge: null,
   defaultBranchTemplate: null,
 };
+
+const PLAIN_FOLDER: StartingPlace = { kind: 'folder', gitChoice: null };
 
 export const addWorkspace = (set: SetFn, get: GetFn) => {
   return async ({
@@ -144,6 +149,7 @@ export const addWorkspace = (set: SetFn, get: GetFn) => {
       return workspace;
     }
 
+    const place = isRepo ? await readStartingPlace({ path: resolvedRoot }) : PLAIN_FOLDER;
     const lastUsed = lastUsedWorkspaceOf({ workspaces: get().workspaces });
     const typedName = name?.trim() ?? '';
     const workspaceName = typedName === '' ? nameFromFolder({ path: resolvedRoot }) : typedName;
@@ -165,7 +171,7 @@ export const addWorkspace = (set: SetFn, get: GetFn) => {
       workspaceId,
       name: projectName,
       rootPath: resolvedRoot,
-      kind: isRepo ? 'repo' : 'folder',
+      kind: place.kind,
       overrides: EMPTY_OVERRIDES,
       createdAt: now,
       updatedAt: now,
@@ -176,9 +182,19 @@ export const addWorkspace = (set: SetFn, get: GetFn) => {
         : { remoteUrl: identity.remoteUrl }),
       ...(identity === null ? {} : { identityCheckedAt: now }),
     };
+    const values = {
+      projectId: project.id,
+      gitChoice: place.gitChoice,
+      purpose: isRepo && place.kind === 'folder' ? 'code' : null,
+    } as const;
     try {
-      await insertWorkspace({ db: tauriDatabase, workspace });
-      await insertProject({ db: tauriDatabase, project });
+      await insertWorkspaceWithProjects({
+        db: tauriDatabase,
+        workspace,
+        projects: [project],
+        settings: [],
+        projectValues: startingValuesOf(values),
+      });
     } catch (error) {
       const message = formatError(error);
       if (message.toLowerCase().includes('unique')) {
@@ -190,6 +206,7 @@ export const addWorkspace = (set: SetFn, get: GetFn) => {
       workspaces: [workspace, ...state.workspaces],
       projects: [project, ...state.projects],
     }));
+    storeStartingValues({ set, ...values });
     await carryAnswers({ get, from: lastUsed, to: workspace.id });
 
     await seedWorkflowLibrary({ db: tauriDatabase }, workspace.id).catch(() => undefined);

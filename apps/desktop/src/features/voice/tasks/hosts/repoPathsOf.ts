@@ -19,7 +19,7 @@ export const repoPathsOf = async ({
 }: Params): Promise<ReadonlyArray<string>> => {
   const remotes = await Promise.allSettled(
     projects
-      .filter((project) => project.kind === 'repo')
+      .filter((project) => project.kind === 'repo' || project.remoteUrl !== undefined)
       .map(async (project) => project.remoteUrl ?? (await worktreeRemoteUrl(project.rootPath))),
   );
   const urls = remotes.flatMap((read) => (read.status === 'fulfilled' ? [read.value] : []));

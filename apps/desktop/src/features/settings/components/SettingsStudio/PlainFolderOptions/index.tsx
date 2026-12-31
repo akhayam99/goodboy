@@ -4,6 +4,7 @@ import { FieldError, fieldErrorAriaOf, formatError, SegmentedTabs } from '@goodb
 import { useAppStore } from '../../../../../store';
 import { FOLDER_FACE_COPY } from '../../../../workspace/folderFaceCopy';
 import { FolderGitCard } from '../../../../workspace/folderGitCard';
+import { FolderMissingLine } from './FolderMissingLine';
 import { SavedVersionsLine } from './SavedVersionsLine';
 
 type ChooseParams = {
@@ -17,6 +18,7 @@ type Props = {
 
 export const PlainFolderOptions = ({ folder, isGitInitiallyOpen }: Props) => {
   const purpose = useAppStore((state) => state.folderPurpose[folder.id] ?? null);
+  const isMissing = useAppStore((state) => state.folderPresence[folder.id] === 'missing');
   const setFolderPurpose = useAppStore((state) => state.setFolderPurpose);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +66,11 @@ export const PlainFolderOptions = ({ folder, isGitInitiallyOpen }: Props) => {
         </p>
         <FieldError id={errorId} error={error} />
       </div>
-      <FolderGitCard projectId={folder.id} isInitiallyOpen={isGitInitiallyOpen} isEmbedded />
+      {isMissing ? (
+        <FolderMissingLine folder={folder} />
+      ) : (
+        <FolderGitCard projectId={folder.id} isInitiallyOpen={isGitInitiallyOpen} />
+      )}
       <SavedVersionsLine folder={folder} />
     </div>
   );

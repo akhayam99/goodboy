@@ -57,6 +57,7 @@ const { state, repoMocks } = vi.hoisted(() => {
       loadFolderHistorySize: vi.fn(async () => undefined),
       prepareFolderVersions: vi.fn(async () => undefined),
       folderGit: {},
+      folderPresence: {},
       repoDivergence: {},
       repoCheckInFlight: {},
       repoCheckedAt: {},
@@ -483,7 +484,7 @@ describe('WorkspaceProjectsSection', () => {
     state.projectGitStatus = { 'proj-ledger': { state: 'missing' } };
     render(<WorkspaceProjectsSection workspaceId={WORKSPACE_ID} />);
 
-    expect(screen.getByText('Folder not found')).toBeDefined();
+    expect(screen.getByText('Folder missing')).toBeDefined();
   });
 
   it('shows the first 8 projects and reveals the rest on Show more', () => {
