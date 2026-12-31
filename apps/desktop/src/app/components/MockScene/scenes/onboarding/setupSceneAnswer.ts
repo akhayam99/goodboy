@@ -1,5 +1,5 @@
 import type { InvokeArgs } from '@tauri-apps/api/core';
-import type { CodeFolderSearch, GitRepoCheck } from '@goodboy/types';
+import type { CodeFolderSearch, FolderGitProbe, GitRepoCheck } from '@goodboy/types';
 import { sceneClock } from '../../sceneClock';
 
 const HOME = '/mock';
@@ -147,6 +147,20 @@ const pathOf = ({ payload }: PayloadParams): string => {
   return typeof path === 'string' ? path : '';
 };
 
+type ProbeParams = {
+  readonly path: string;
+};
+
+const onlineProbeOf = ({ path }: ProbeParams): FolderGitProbe => ({
+  path,
+  state: 'tracked',
+  rootPath: path,
+  branch: 'main',
+  commitCount: 128,
+  remoteUrl: null,
+  hasRemoteBranch: true,
+});
+
 const COMMITTED = { rowsAffected: 1, rows: [] };
 
 const statementsOf = ({ payload }: PayloadParams): ReadonlyArray<unknown> => {
@@ -178,6 +192,8 @@ export const setupSceneAnswer = ({ command, payload }: AnswerParams): unknown =>
             defaultBranch: repo.branch,
           }))
         : [];
+    case 'folder_git_probe':
+      return onlineProbeOf({ path: pathOf({ payload }) });
     case 'repo_identity':
       return { rootCommits: [], remoteUrl: null };
     case 'db_transaction':

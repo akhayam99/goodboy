@@ -4,6 +4,7 @@ import {
   brandId,
   type Agent,
   type AgentId,
+  type FolderGitProbe,
   type IsoDateTime,
   type Project,
   type ProjectId,
@@ -30,7 +31,8 @@ import {
 } from './changesSeed';
 import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
-type ChangesSceneView = 'list' | 'conflict' | 'restored' | 'added' | 'overview' | 'chat';
+type ChangesSceneView =
+  'list' | 'conflict' | 'restored' | 'added' | 'overview' | 'code' | 'missing' | 'chat';
 
 type Props = {
   readonly theme: 'dark' | 'light';
@@ -88,6 +90,16 @@ const NOTES: Project = {
   overrides: OVERRIDES,
   createdAt: at({ minutesAgo: 90 }),
   updatedAt: at({ minutesAgo: 2 }),
+};
+
+const TRACKED: FolderGitProbe = {
+  path: CHANGES_NOTES_PATH,
+  state: 'tracked',
+  rootPath: CHANGES_NOTES_PATH,
+  branch: 'main',
+  commitCount: 3,
+  remoteUrl: null,
+  hasRemoteBranch: false,
 };
 
 type SessionParams = Readonly<{ id: SessionId; goal: string; minutesAgo: number }>;
@@ -186,6 +198,8 @@ const STEPS: Readonly<Record<ChangesSceneView, ReadonlyArray<Step>>> = {
   restored: [{ label: 'Restore to before reply 3' }, { label: 'Restore anyway' }],
   added: [{ label: 'interviews/summary.md, reply 2' }],
   overview: [],
+  code: [],
+  missing: [],
   chat: [],
 };
 
@@ -195,6 +209,8 @@ const LENS_OF = {
   restored: 'files',
   added: 'files',
   overview: null,
+  code: null,
+  missing: null,
   chat: 'workflows',
 } as const satisfies Record<ChangesSceneView, LensKind | null>;
 
@@ -256,7 +272,9 @@ export const ChangesScene = ({ theme, view }: Props) => {
       workspaces: [WORKSPACE],
       currentWorkspaceId: WORKSPACE_ID,
       projects: [NOTES],
-      folderPurpose: { [NOTES_ID]: 'documents' },
+      folderPurpose: { [NOTES_ID]: view === 'code' ? 'code' : 'documents' },
+      folderPresence: { [NOTES_ID]: view === 'missing' ? 'missing' : 'present' },
+      folderGit: view === 'code' ? { [NOTES_ID]: TRACKED } : {},
     });
     seedShellChrome({
       session: MEMO,

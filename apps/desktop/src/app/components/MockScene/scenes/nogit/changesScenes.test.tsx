@@ -97,8 +97,22 @@ describe('the Changes scenes of acme-notes', () => {
   it('shows the folder on the overview with the changes so far', async () => {
     await mount({ name: 'u26-nogit-session-overview-light' });
 
-    screen.getByText(/^Agents write in the folder itself, one session at a time\./);
     screen.getByText('4 files over 3 replies');
+    screen.getByRole('button', { name: 'Open folder acme-notes' });
+  });
+
+  it('shows the branch of a code folder, and its menu', async () => {
+    await mount({ name: 'u26-nogit-session-code-light' });
+
+    expect(screen.getAllByText('main').length).toBeGreaterThan(0);
+    screen.getByRole('button', { name: 'More for acme-notes' });
+  });
+
+  it('says the folder is missing and offers to choose it', async () => {
+    await mount({ name: 'u26-nogit-session-missing-light' });
+
+    screen.getByText('Folder missing');
+    screen.getByRole('button', { name: 'Choose folder' });
   });
 
   it('ends each writing turn in the chat with what it changed', async () => {

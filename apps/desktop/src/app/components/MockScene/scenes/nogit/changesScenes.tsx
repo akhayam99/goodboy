@@ -11,6 +11,10 @@ export const NOGIT_CHANGES_SCENES = {
   'u26-nogit-changes-added-light': () => <ChangesScene theme="light" view="added" />,
   'u26-nogit-session-overview-dark': () => <ChangesScene theme="dark" view="overview" />,
   'u26-nogit-session-overview-light': () => <ChangesScene theme="light" view="overview" />,
+  'u26-nogit-session-code-dark': () => <ChangesScene theme="dark" view="code" />,
+  'u26-nogit-session-code-light': () => <ChangesScene theme="light" view="code" />,
+  'u26-nogit-session-missing-dark': () => <ChangesScene theme="dark" view="missing" />,
+  'u26-nogit-session-missing-light': () => <ChangesScene theme="light" view="missing" />,
   'u26-nogit-session-chat-dark': () => <ChangesScene theme="dark" view="chat" />,
   'u26-nogit-session-chat-light': () => <ChangesScene theme="light" view="chat" />,
 };
