@@ -91,7 +91,7 @@ written as before. The row stays in the database, also when you disconnect Slack
 0.75.0 finds the note again after you update.
 
 0.75.1 is a patch. A line in the bell about an analysis has the action `open-team-look`. 0.75.0
-doesn't know it, so it shows the line without its button.
+doesn't know it, so it shows the line without its button and marks it as read.
 
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
