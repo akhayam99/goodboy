@@ -149,6 +149,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'mail.refresh': 'Read the mailboxes again now.',
   'list.ask':
     'Ask about the Slack thread or mail open now. Only when told to ask (chiedi se), never of the Lead.',
+  'list.look':
+    'Look for the cause of a bug, in the code, from the Slack thread open now. Only reads.',
   'team.draftReply':
     'Write a draft reply in a Slack thread from what they want to say; it shows in the thread and is never sent.',
   'pullRequest.markReady': 'Mark a draft pull request as ready for review.',

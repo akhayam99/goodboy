@@ -7,6 +7,7 @@ import { useAppStore } from '../../../../store';
 import { NO_TEAM_ASIDE } from '../../../../store/slices/team/NO_TEAM_ASIDE';
 import { teamThreadKeyOf } from '../../../../store/slices/team/teamThreadKeyOf';
 import { mailReaderOf } from '../../../mail/work/mailReaderOf';
+import { stopThreadLook } from '../../bug/stopThreadLook';
 import { checkThreadInCode } from '../../work/checkThreadInCode';
 import { pressThreadQuestion } from '../../work/pressThreadQuestion';
 import { stopThreadCodeCheck } from '../../work/stopThreadCodeCheck';
@@ -73,6 +74,7 @@ export const useThreadQuestions = ({
       });
     },
     clear: () => {
+      turns.forEach(({ id }) => void stopThreadLook({ ...place, turnId: id }));
       void stopThreadQuestion(place);
       turns.forEach(({ id }) => void stopThreadCodeCheck({ ...place, turnId: id }));
       useAppStore.getState().clearTeamChat(place);

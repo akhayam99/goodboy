@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useAppStore } from '../../../../../store';
 import { teamThreadKeyOf } from '../../../../../store/slices/team/teamThreadKeyOf';
 import type { TaskShareParams } from '../../../../tracker-create/trackerCreateTypes';
+import { isThreadBusy } from '../../../bug/isThreadBusy';
 import { useAnswersSeen } from '../../../hooks/useAnswersSeen';
 import { useAsideScroll } from '../../../hooks/useAsideScroll';
 import { useThreadQuestions } from '../../../hooks/useThreadQuestions';
@@ -12,22 +13,31 @@ import { NO_THREAD_READER } from '../../../work/NO_THREAD_READER';
 import type { TeamThreadText } from '../../../work/teamChatTypes';
 import { TeamAsideField } from './TeamAsideField';
 import { TeamAsideHead } from './TeamAsideHead';
+import { TeamAsideLook } from './TeamAsideLook';
 import { TeamAsideMore } from './TeamAsideMore';
 import { TeamAsideSheet } from './TeamAsideSheet';
 import { TeamAsideTurn } from './TeamAsideTurn';
 import { TeamAsideVerbs } from './TeamAsideVerbs';
-import type { TeamSheet } from './teamSheetTypes';
+import type { TeamSheet, TeamVerbKey } from './teamSheetTypes';
 
 type DraftParams = { readonly turnId: string };
 
-type SheetParams = { readonly sheet: TeamSheet | null };
+type SheetParams = {
+  readonly sheet: TeamSheet | null;
+  readonly turnId?: string | null;
+};
+
+type PickParams = { readonly verb: TeamVerbKey };
 
 type Props = TeamThreadText & {
   readonly spot: TeamSpot;
   readonly isShown: boolean;
   readonly isWholeRead: boolean;
+  readonly canLook: boolean;
   readonly sheet: TeamSheet | null;
+  readonly sheetTurnId: string | null;
   readonly onSheet: (params: SheetParams) => void;
+  readonly onLook: () => void;
   readonly onMade: () => void;
   readonly onClose: () => void;
   readonly onDraft: (params: DraftParams) => void;
@@ -42,8 +52,11 @@ export const TeamAside = ({
   spot,
   isShown,
   isWholeRead,
+  canLook,
   sheet: askedSheet,
+  sheetTurnId,
   onSheet,
+  onLook,
   onMade,
   onClose,
   onDraft,
@@ -77,13 +90,16 @@ export const TeamAside = ({
     }
   });
 
-  const sheets: ReadonlyArray<TeamSheet> = isWholeRead
+  const verbs: ReadonlyArray<TeamVerbKey> = isWholeRead
     ? [
+        ...(canLook && canAsk ? (['look'] as const) : []),
         'task',
         ...(spot.isTalk || isUnlinked ? (['session'] as const) : []),
         ...(isUnlinked && hasSessions ? (['link'] as const) : []),
       ]
     : [];
+  const pick = ({ verb }: PickParams): void =>
+    verb === 'look' ? onLook() : onSheet({ sheet: verb });
   const isEmpty = turns.length === 0;
   const newest = turns.at(-1);
   const isAnswered = newest?.status === 'done' && newest.check?.status !== 'running';
@@ -112,32 +128,50 @@ export const TeamAside = ({
               aria-label="Questions about this thread"
               className="flex min-w-0 flex-col gap-section"
             >
-              {turns.map((turn) => (
-                <TeamAsideTurn
-                  key={turn.id}
-                  workspaceId={workspaceId}
-                  turn={turn}
-                  canDraft={isWholeRead && reader !== null && !isReplyHeld}
-                  canRetry={canAsk}
-                  onRetry={() => chat.ask({ asked: turn.question })}
-                  onStop={chat.stop}
-                  onCheck={() => chat.checkCode({ turnId: turn.id })}
-                  onStopCheck={() => chat.stopCheck({ turnId: turn.id })}
-                  onDraft={() => onDraft({ turnId: turn.id })}
-                />
-              ))}
+              {turns.map((turn) =>
+                turn.look === null ? (
+                  <TeamAsideTurn
+                    key={turn.id}
+                    workspaceId={workspaceId}
+                    turn={turn}
+                    canDraft={isWholeRead && reader !== null && !isReplyHeld}
+                    canRetry={canAsk}
+                    onRetry={() => chat.ask({ asked: turn.question })}
+                    onStop={chat.stop}
+                    onCheck={() => chat.checkCode({ turnId: turn.id })}
+                    onStopCheck={() => chat.stopCheck({ turnId: turn.id })}
+                    onDraft={() => onDraft({ turnId: turn.id })}
+                  />
+                ) : (
+                  <TeamAsideLook
+                    key={turn.id}
+                    workspaceId={workspaceId}
+                    thread={thread}
+                    turn={turn}
+                    look={turn.look}
+                    isPublic={spot.kind === 'public'}
+                    canDraft={isWholeRead && reader !== null && !isReplyHeld}
+                    canStart={canAsk && !isThreadBusy({ turns })}
+                    canOpenSheet={isWholeRead && sheet === null}
+                    onLook={onLook}
+                    onSheet={onSheet}
+                    onDraft={() => onDraft({ turnId: turn.id })}
+                  />
+                ),
+              )}
             </ol>
           )}
-          {isEmpty && sheet === null ? <TeamAsideVerbs sheets={sheets} onPick={onSheet} /> : null}
+          {isEmpty && sheet === null ? <TeamAsideVerbs verbs={verbs} onPick={pick} /> : null}
           {sheet === null ? null : (
             <div ref={formRef} onFocus={onFormFocus} className="flex min-w-0 flex-col">
               <TeamAsideSheet
-                key={sheet}
+                key={`${sheet}:${sheetTurnId}`}
                 workspaceId={workspaceId}
                 thread={thread}
                 messages={messages}
                 words={words}
                 sheet={sheet}
+                turnId={sheetTurnId}
                 spot={spot}
                 onMade={onMade}
                 onClose={() => onSheet({ sheet: null })}
@@ -155,7 +189,7 @@ export const TeamAside = ({
             <TeamAsideField
               question={question}
               canAsk={canAsk}
-              more={isEmpty ? null : <TeamAsideMore sheets={sheets} onPick={onSheet} />}
+              more={isEmpty ? null : <TeamAsideMore verbs={verbs} onPick={pick} />}
               onWrite={chat.write}
               onAsk={() => chat.ask({ asked: question })}
             />

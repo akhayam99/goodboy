@@ -415,6 +415,14 @@ describe('draftThreadReply', () => {
     expect(await draft()).toMatchObject({ isOk: true });
   });
 
+  it('refuses a path of this computer, but not one of the repository', async () => {
+    answerOf = () => replied('It is in `/etc/ledger/refund.conf`, I will look.');
+    expect((await draft()).isOk).toBe(false);
+
+    answerOf = () => replied('It is in `src/refund/splitRefund.ts`, I will look.');
+    expect(await draft()).toMatchObject({ isOk: true });
+  });
+
   describe('from an answer that read a task or the code', () => {
     const PRIVATE_REASON =
       'A private detail got in the draft. Ask for it again or write it by hand.';

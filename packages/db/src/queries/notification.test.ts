@@ -538,6 +538,32 @@ describe('notification queries', () => {
       });
     });
 
+    describe('open-team-look', () => {
+      it('ends with the app that held its analysis, and stays while that app runs', async () => {
+        const db = await seed({});
+        await insertNotification(
+          db,
+          buildNotification({
+            id: 'look',
+            ts: FAILED_AT,
+            coalesceKey: 'look',
+            action: {
+              kind: 'open-team-look',
+              workspaceId: WS_A,
+              channelId: 'C1',
+              threadTs: '1.1',
+            },
+          }),
+        );
+
+        await settle(db, FAILED_MS - 60_000);
+        expect(await unreadIds(db)).toEqual(['look']);
+
+        await settle(db, FAILED_MS + 60_000);
+        expect(await unreadIds(db)).toEqual([]);
+      });
+    });
+
     describe('retry-action', () => {
       const retryRow = (id: string, ts: IsoDateTime, key: string = id) =>
         buildNotification({

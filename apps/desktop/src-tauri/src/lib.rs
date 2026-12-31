@@ -21,6 +21,7 @@ mod changelog_images;
 mod chat;
 mod chat_images;
 mod code_folders;
+mod code_lines;
 mod codex_app_server;
 mod codex_connectors;
 mod codex_mcp;
@@ -782,6 +783,7 @@ pub fn run() {
             chat::chat_turn,
             chat::chat_cancel,
             chat::chat_confined_provider,
+            code_lines::code_lines_read,
             chat::ask_turn,
             chat_images::chat_attachment_write,
             chat_images::chat_attachment_read,

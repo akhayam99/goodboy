@@ -7,6 +7,6 @@ type Props = {
 };
 
 export const TeamAnswerDot = ({ mark }: Props) => {
-  const { tone, label } = TEAM_ANSWER_MARKS[mark];
-  return <StatusDot tone={tone} size="sm" pulsing={mark === 'running'} ariaLabel={label} />;
+  const { tone, label, isRunning } = TEAM_ANSWER_MARKS[mark];
+  return <StatusDot tone={tone} size="sm" pulsing={isRunning} ariaLabel={label} />;
 };

@@ -21,4 +21,5 @@ export const newThreadTurn = ({ id, question }: Params): TeamChatTurn => ({
   hasMeeting: false,
   error: null,
   check: null,
+  look: null,
 });

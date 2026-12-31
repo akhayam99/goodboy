@@ -1,32 +1,26 @@
 import { Button, SkeletonText, useEscapeLayer } from '@goodboy/ui';
 import { useMemo, useState } from 'react';
-import { slackGetPermalink } from '../../../../integrations/slack/client';
 import { TaskSheet } from '../../../../tracker-create/TaskSheet';
 import { ReadFailed } from '../../../../../shared/components/ReadFailed';
-import { useKeyedRead } from '../../../../../shared/hooks/useKeyedRead';
 import type {
   TaskMadeParams,
   TaskShareParams,
 } from '../../../../tracker-create/trackerCreateTypes';
-import { TEAM_TALK } from '../../../rows/TEAM_TALK';
+import { useThreadPermalink } from '../../../hooks/useThreadPermalink';
 import type { TeamThreadText } from '../../../work/teamChatTypes';
 import { threadTaskSourceOf } from '../../../work/threadTaskSourceOf';
 
 type Props = TeamThreadText & {
+  readonly analysis?: string | null;
   readonly onClose: () => void;
   readonly onMade: (params: TaskMadeParams) => void;
   readonly onShare: (params: TaskShareParams) => void;
 };
 
-export const TeamTaskSheet = ({ onClose, onMade, onShare, ...text }: Props) => {
-  const [opened] = useState(text);
+export const TeamTaskSheet = ({ analysis = null, onClose, onMade, onShare, ...text }: Props) => {
+  const [opened] = useState({ ...text, analysis });
   const { workspaceId, thread, messages } = opened;
-  const { channelId, threadTs } = thread;
-  const messageTs = threadTs === TEAM_TALK ? (messages.at(-1)?.ts ?? '') : threadTs;
-  const link = useKeyedRead({
-    key: [workspaceId, channelId, messageTs].join('|'),
-    run: () => slackGetPermalink({ workspaceId, channelId, messageTs }),
-  });
+  const link = useThreadPermalink({ workspaceId, thread, messages });
   const permalink = link.value;
   const source = useMemo(
     () => (permalink === null ? null : threadTaskSourceOf({ ...opened, permalink })),

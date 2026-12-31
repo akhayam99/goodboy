@@ -19,6 +19,8 @@ const ADDRESS = String.raw`[\p{L}\p{N}_.+-]{1,64}@[\p{L}\p{N}_-]{1,63}(?:\.[\p{L
 const BARE_DOMAIN = String.raw`(?<![\p{L}\p{N}@._-])(?:[\p{L}\p{N}-]{1,63}\.){1,8}(?:\p{Ll}{2,24}|\p{Lu}{2,24}|\p{Lo}{2,24}|xn--[a-z0-9-]{2,59})(?![\p{L}\p{N}_-])`;
 const LINK_OR_ADDRESS = new RegExp(`${SCHEMED}|${ADDRESS}|${BARE_DOMAIN}`, 'gu');
 const HAS_SIGN = /^www\.|[:@]/i;
+const VERSION =
+  /@v?\d{1,6}(?:\.\d{1,6}){1,2}(?:-(?:alpha|beta|canary|dev|next|pre|rc)(?:\.?\d{1,6}){0,3})?$/;
 const GOES_ON = /^(?::\d{1,5})?[/?#]/;
 const MAX_GOES_ON = 7;
 const IN_FOLDER = /[\p{L}\p{N}_-]\/$/u;
@@ -34,7 +36,7 @@ const linkOnlyOf = ({ found }: FoundParams): string => {
 };
 
 const isNameInCode = ({ link, before, after }: NameParams): boolean =>
-  !HAS_SIGN.test(link) &&
+  (!HAS_SIGN.test(link) || VERSION.test(link)) &&
   (!GOES_ON.test(after) || (after.startsWith('/') && IN_FOLDER.test(before)));
 
 export const hasForeignLink = ({ text, allowed, isAboutCode = false }: Params): boolean => {

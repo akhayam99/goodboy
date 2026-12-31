@@ -11,16 +11,16 @@ type Params = {
   readonly evalCase: EvalCase;
 };
 
-const CASE_PREFIX = 'asks-';
+const CASE_PREFIX = /^(?:asks|looks)-/;
 const MAIL_PREFIX = 'asks-mail-';
-const NOTHING_PREFIX = 'asks-nothing-';
+const NOTHING_PREFIX = /^(?:asks|looks)-nothing-/;
 const PLAIN_PREFIX = 'asks-plain-';
 const ON_SCREEN = { channelId: 'C1', threadTs: tsAt({ at: 100 }) };
 const MAIL_HASH = 'mail-dana';
 
 export const askSeenWorld = ({ fx, evalCase }: Params): CaseWorld | null => {
   const { id } = evalCase;
-  if (!id.startsWith(CASE_PREFIX)) {
+  if (!CASE_PREFIX.test(id)) {
     return null;
   }
   const workspaceId = fx.workspace.id;
@@ -44,7 +44,7 @@ export const askSeenWorld = ({ fx, evalCase }: Params): CaseWorld | null => {
       id: id.startsWith(PLAIN_PREFIX) ? 'threads-named-' : 'threads-found-',
     },
   });
-  if (threads === null || id.startsWith(NOTHING_PREFIX)) {
+  if (threads === null || NOTHING_PREFIX.test(id)) {
     return threads;
   }
   return {

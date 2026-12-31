@@ -21,6 +21,8 @@ const TASK_VARIANTS: ReadonlySet<TeamSceneVariant> = new Set([
   'task-made',
   'task-share',
   'ask-task',
+  'bug-task',
+  'bug-session',
   'ask-linked',
 ]);
 

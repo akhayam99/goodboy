@@ -7,12 +7,17 @@ import type { TaskShareParams } from '../../../../tracker-create/trackerCreateTy
 import { teamLaunchSpecOf } from '../../../session/teamLaunchSpecOf';
 import type { TeamSpot } from '../../../view/teamSpotOf';
 import type { TeamThreadText } from '../../../work/teamChatTypes';
+import { teamThreadKeyOf } from '../../../../../store/slices/team/teamThreadKeyOf';
+import { bugAnalysisOf } from '../../../bug/bugAnalysisOf';
+import { changeLookTurn } from '../../../bug/changeLookTurn';
 import { LazyTeamTaskSheet } from '../LazyTeamTaskSheet';
 import type { TeamSheet } from './teamSheetTypes';
+import { TeamLookSession } from './TeamLookSession';
 import { TEAM_VERBS } from './TEAM_VERBS';
 
 type Props = TeamThreadText & {
   readonly sheet: TeamSheet;
+  readonly turnId: string | null;
   readonly spot: TeamSpot;
   readonly onMade: () => void;
   readonly onClose: () => void;
@@ -27,11 +32,20 @@ export const TeamAsideSheet = ({
   messages,
   words,
   sheet,
+  turnId,
   spot,
   onMade,
   onClose,
   onShare,
 }: Props) => {
+  const { channelId, threadTs } = thread;
+  const finding = useAppStore(
+    (state) =>
+      state.teamChats[teamThreadKeyOf({ workspaceId, channelId, threadTs })]?.find(
+        ({ id }) => id === turnId,
+      )?.look?.finding ?? null,
+  );
+  const analysis = finding === null ? null : bugAnalysisOf({ finding });
   const spec = useMemo(
     () => teamLaunchSpecOf({ thread, spot, messages, words }),
     [thread, spot, messages, words],
@@ -42,8 +56,7 @@ export const TeamAsideSheet = ({
       window.dispatchEvent(new Event(OPEN_LINK_EVENT));
     }
   }, [sheet]);
-  const { channelId, threadTs } = thread;
-  const title = TEAM_VERBS.find((verb) => verb.sheet === sheet)?.label ?? '';
+  const title = TEAM_VERBS.find(({ verb }) => verb === sheet)?.label ?? '';
 
   return (
     <section
@@ -59,9 +72,13 @@ export const TeamAsideSheet = ({
             thread={thread}
             messages={messages}
             words={words}
+            analysis={analysis}
             onClose={onClose}
             onMade={({ task, isFormOver }) => {
               void useAppStore.getState().noteTeamTask({ workspaceId, channelId, threadTs, task });
+              if (turnId !== null) {
+                changeLookTurn({ workspaceId, channelId, threadTs, turnId, look: { task } });
+              }
               if (isFormOver) {
                 onMade();
               }
@@ -70,7 +87,23 @@ export const TeamAsideSheet = ({
           />
         </Suspense>
       ) : null}
-      {sheet === 'session' ? (
+      {sheet === 'session' && analysis !== null ? (
+        <TeamLookSession
+          workspaceId={workspaceId}
+          thread={thread}
+          messages={messages}
+          spec={spec}
+          analysis={analysis}
+          label={title}
+          onClose={onClose}
+          onStarted={({ sessionId }) => {
+            if (turnId !== null) {
+              changeLookTurn({ workspaceId, channelId, threadTs, turnId, look: { sessionId } });
+            }
+          }}
+        />
+      ) : null}
+      {sheet === 'session' && analysis === null ? (
         <LaunchSessionForm workspaceId={workspaceId} spec={spec} label={title} onClose={onClose} />
       ) : null}
       {sheet === 'link' ? (

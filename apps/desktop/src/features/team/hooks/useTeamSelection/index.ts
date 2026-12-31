@@ -15,6 +15,7 @@ type Picked = TeamThreadKey & {
   readonly heldTs: ReadonlyMap<string, string>;
   readonly replyAsks: number;
   readonly askAsks: number;
+  readonly lookAsks: number;
 };
 
 export type TeamSelection = {
@@ -24,6 +25,7 @@ export type TeamSelection = {
   readonly heldTs: ReadonlyMap<string, string>;
   readonly replyAsks: number;
   readonly askAsks: number;
+  readonly lookAsks: number;
   readonly leftKey: string | null;
   readonly open: TeamOpen;
   readonly leave: () => void;
@@ -46,6 +48,7 @@ const pickedOf = ({ asked }: AskedParams): Picked | null =>
         heldTs: NOTHING_HELD,
         replyAsks: 0,
         askAsks: 0,
+        lookAsks: 0,
       };
 
 export const useTeamSelection = ({ rows, asked }: Params): TeamSelection => {
@@ -74,7 +77,13 @@ export const useTeamSelection = ({ rows, asked }: Params): TeamSelection => {
   }
 
   const open = useCallback<TeamOpen>(
-    ({ row: { channelId, threadTs }, group, isReplying = false, isAsking = false }) =>
+    ({
+      row: { channelId, threadTs },
+      group,
+      isReplying = false,
+      isAsking = false,
+      isLooking = false,
+    }) =>
       setPicked((current) => ({
         channelId,
         threadTs,
@@ -82,6 +91,7 @@ export const useTeamSelection = ({ rows, asked }: Params): TeamSelection => {
         heldTs: current?.group === group ? current.heldTs : NOTHING_HELD,
         replyAsks: isReplying ? (current?.replyAsks ?? 0) + 1 : 0,
         askAsks: isAsking ? (current?.askAsks ?? 0) + 1 : 0,
+        lookAsks: isLooking ? (current?.lookAsks ?? 0) + 1 : 0,
       })),
     [],
   );
@@ -97,7 +107,7 @@ export const useTeamSelection = ({ rows, asked }: Params): TeamSelection => {
         return null;
       }
       const { channelId, threadTs } = next;
-      return { ...current, channelId, threadTs, replyAsks: 0, askAsks: 0 };
+      return { ...current, channelId, threadTs, replyAsks: 0, askAsks: 0, lookAsks: 0 };
     });
   }, [listed, openKey]);
 
@@ -113,6 +123,7 @@ export const useTeamSelection = ({ rows, asked }: Params): TeamSelection => {
     heldTs,
     replyAsks: picked?.replyAsks ?? 0,
     askAsks: picked?.askAsks ?? 0,
+    lookAsks: picked?.lookAsks ?? 0,
     leftKey,
     open,
     leave,

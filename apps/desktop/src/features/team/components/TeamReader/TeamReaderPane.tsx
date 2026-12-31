@@ -1,6 +1,6 @@
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
-import { cn, DrawerParkedContext, PageColumn, ScrollFade, SkeletonText } from '@goodboy/ui';
-import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
+import { cn, PageColumn, ScrollFade, SkeletonText } from '@goodboy/ui';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useAppStore } from '../../../../store';
 import { teamThreadKeyOf } from '../../../../store/slices/team/teamThreadKeyOf';
 import type { TeamReactionRefusedParams } from '../../../../store/slices/team/types';
@@ -10,6 +10,7 @@ import type { TeamAsideDoor } from '../../hooks/useTeamAside';
 import { useTeamColumn } from '../../hooks/useTeamColumn';
 import { useTeamSeen } from '../../hooks/useTeamSeen';
 import { useTeamThread } from '../../hooks/useTeamThread';
+import { useThreadLook } from '../../hooks/useThreadLook';
 import { useThreadOpenAsk } from '../../hooks/useThreadOpenAsk';
 import { newestTsOf } from '../../rows/newestTsOf';
 import type { TeamRow } from '../../rows/teamRowTypes';
@@ -18,6 +19,7 @@ import { teamBlocksOf } from '../../view/teamBlocksOf';
 import { teamSpotOf } from '../../view/teamSpotOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
 import { LazyTeamAside } from './LazyTeamAside';
+import { TeamAsideFrame } from './TeamAsideFrame';
 import { TeamPlace } from './TeamPlace';
 import { TeamReaderBar } from './TeamReaderBar';
 import { TeamStaleLine } from './TeamStaleLine';
@@ -32,6 +34,7 @@ type Props = {
   readonly now: number;
   readonly replyAsks: number;
   readonly askAsks: number;
+  readonly lookAsks: number;
   readonly aside: TeamAsideDoor;
   readonly isNarrow: boolean | null;
   readonly actions: TeamActions;
@@ -54,6 +57,7 @@ export const TeamReaderPane = ({
   now,
   replyAsks,
   askAsks,
+  lookAsks,
   aside,
   isNarrow,
   actions,
@@ -117,6 +121,14 @@ export const TeamReaderPane = ({
   });
   const text = { workspaceId, thread, messages, words };
   useThreadOpenAsk({ ...text, isWholeRead, canAsk, aside, column });
+  const { canLook, isHeld, look } = useThreadLook({
+    ...text,
+    isWholeRead,
+    isReading: failure === null && isReadingReplies,
+    lookAsks,
+    aside,
+    column,
+  });
   const isWholeTalk = thread.threadTs === TEAM_TALK;
 
   return (
@@ -135,7 +147,10 @@ export const TeamReaderPane = ({
           spot={spot}
           peopleCount={people.size}
           isAsideOpen={aside.isOpen}
+          isLookShown={canLook}
+          isLookBusy={isHeld}
           actions={actions}
+          onLook={look}
           onLeave={onLeave}
           onBack={onBack}
         />
@@ -199,41 +214,26 @@ export const TeamReaderPane = ({
         )}
       </div>
       {aside.isOpen || column.sheet !== null ? (
-        <DrawerParkedContext value={!aside.isOpen}>
-          <aside
-            ref={column.columnRef}
-            tabIndex={-1}
-            aria-label="Only you see this"
-            className={cn(
-              '@container min-h-0 outline-none w-90 shrink-0 flex-col border-l border-border-soft bg-elevated @max-[720px]/team:w-full @max-[720px]/team:border-l-0',
-              aside.isOpen ? 'flex' : 'hidden',
-            )}
-          >
-            <Suspense
-              fallback={
-                <div className="p-default">
-                  <SkeletonText lines={3} label="Opening your questions" />
-                </div>
-              }
-            >
-              <LazyTeamAside
-                workspaceId={workspaceId}
-                thread={thread}
-                spot={spot}
-                messages={messages}
-                words={words}
-                isShown={aside.isOpen}
-                isWholeRead={isWholeRead}
-                sheet={column.sheet}
-                onSheet={column.putSheet}
-                onMade={column.noteMade}
-                onClose={column.close}
-                onDraft={column.draftFrom}
-                onShare={column.share}
-              />
-            </Suspense>
-          </aside>
-        </DrawerParkedContext>
+        <TeamAsideFrame frameRef={column.columnRef} isOpen={aside.isOpen}>
+          <LazyTeamAside
+            workspaceId={workspaceId}
+            thread={thread}
+            spot={spot}
+            messages={messages}
+            words={words}
+            isShown={aside.isOpen}
+            isWholeRead={isWholeRead}
+            canLook={canLook}
+            sheet={column.sheet}
+            sheetTurnId={column.sheetTurnId}
+            onSheet={column.putSheet}
+            onLook={look}
+            onMade={column.noteMade}
+            onClose={column.close}
+            onDraft={column.draftFrom}
+            onShare={column.share}
+          />
+        </TeamAsideFrame>
       ) : null}
     </>
   );

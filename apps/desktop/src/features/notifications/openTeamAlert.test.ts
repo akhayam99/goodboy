@@ -9,6 +9,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../store/storyHarness';
+import { teamThreadKeyOf } from '../../store/slices/team/teamThreadKeyOf';
 import { openTeamAlert } from './openTeamAlert';
 
 const HERE = brandId<WorkspaceId>({ value: 'ws-harborline' });
@@ -52,6 +53,16 @@ describe('a line of Team in the bell', () => {
 
     expect(placeIn({ workspaceId: HERE })).toContain('"team"');
     expect(placeIn({ workspaceId: HERE })).toContain(THREAD.threadTs);
+  });
+
+  it('opens the thread of an analysis with the column beside it', () => {
+    const action = { kind: 'open-team-look', workspaceId: HERE, ...THREAD } as const;
+
+    expect(openTeamAlert({ notification: { action } })).toBe(true);
+
+    expect(placeIn({ workspaceId: HERE })).toContain(THREAD.threadTs);
+    const { teamAsides } = useAppStore.getState();
+    expect(teamAsides[teamThreadKeyOf({ workspaceId: HERE, ...THREAD })]?.isOpen).toBe(true);
   });
 
   it('opens its own workspace first', async () => {

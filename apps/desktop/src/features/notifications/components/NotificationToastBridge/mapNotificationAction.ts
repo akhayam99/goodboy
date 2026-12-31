@@ -141,7 +141,7 @@ export const mapNotificationAction = ({
       },
     };
   }
-  if (action.kind === 'open-team-thread') {
+  if (action.kind === 'open-team-thread' || action.kind === 'open-team-look') {
     return { label: 'Open thread', onClick: () => openTeamAlert({ notification }) };
   }
   if (action.kind === 'open-lens') {

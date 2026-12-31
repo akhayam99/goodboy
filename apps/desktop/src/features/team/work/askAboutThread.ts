@@ -1,6 +1,7 @@
 import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { teamThreadKeyOf } from '../../../store/slices/team/teamThreadKeyOf';
+import { isTurnTold } from './isTurnTold';
 import { newThreadTurn } from './newThreadTurn';
 import { threadAnswerOf } from './threadAnswerOf';
 import type { TeamChatTurn, TeamThreadText } from './teamChatTypes';
@@ -17,7 +18,7 @@ export const askAboutThread = async ({ question, ...text }: Params): Promise<voi
   const key = teamThreadKeyOf(chat);
   const { teamChats, beginTeamTurn, settleTeamTurn } = useAppStore.getState();
   const asked = question.trim();
-  const turns = (teamChats[key] ?? []).filter(({ status }) => status === 'done');
+  const turns = (teamChats[key] ?? []).filter((turn) => isTurnTold({ turn }));
   const turn = newThreadTurn({ id: crypto.randomUUID(), question: asked });
   if (asked === '' || !beginTeamTurn({ ...chat, turn })) {
     return;

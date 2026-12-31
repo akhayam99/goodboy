@@ -20,22 +20,28 @@ import type { RunChatTurnParams } from '../../workspace-chat/runChatTurn';
 import type { ChatRouting } from '../../conversation/chatRouting';
 import { defaultRoutingOfWorkspace } from '../../workspace-chat/defaultRoutingOfWorkspace';
 import type { MailCodeCheck } from './mailChatTypes';
-import { mailCodeFindingOf } from './mailCodeFindingOf';
 import { NOT_TOLD } from './NOT_TOLD';
 import { sumSpendOf } from './sumSpendOf';
 import { usageSpendOf, type UsageSpend } from './usageSpendOf';
 
-export type CodeRead = Pick<MailCodeCheck, 'found' | 'readBy'> & {
+export type CodeRead<T = string> = Pick<MailCodeCheck, 'readBy'> & {
+  readonly found: T | null;
   readonly spend: UsageSpend;
   readonly paths: ReadonlyArray<string>;
   readonly isUnconfined?: true;
 };
 
-type Params = {
+type FindingParams = { readonly answer: string };
+
+type PathParams = { readonly path: string };
+
+type Params<T> = {
   readonly workspaceId: WorkspaceId;
   readonly runId: ProviderRunId;
   readonly title: string;
   readonly prompt: string;
+  readonly findingOf: (params: FindingParams) => T | null;
+  readonly onPath?: (params: PathParams) => void;
   readonly isWanted: () => boolean;
   readonly routing?: ChatRouting;
   readonly isConfinedOnly?: boolean;
@@ -45,6 +51,7 @@ type AnswerParams = {
   readonly chat: Chat;
   readonly runId: ProviderRunId;
   readonly question: string;
+  readonly onPath: (params: PathParams) => void;
   readonly isConfinedOnly: boolean;
   readonly isWanted: () => boolean;
 };
@@ -58,7 +65,7 @@ type Answer = {
 
 type SaidParams = { readonly said: Array<string> };
 
-type PathsParams = {
+type PathsParams = Pick<AnswerParams, 'onPath'> & {
   readonly paths: Set<string>;
   readonly workingDir: string;
 };
@@ -74,9 +81,11 @@ const textInto =
   };
 
 const pathInto =
-  ({ paths, workingDir }: PathsParams): RunChatTurnParams['onRead'] =>
+  ({ paths, workingDir, onPath }: PathsParams): RunChatTurnParams['onRead'] =>
   (path) => {
-    paths.add(isAbsolutePath({ path }) ? path : joinPath({ base: workingDir, parts: [path] }));
+    const whole = isAbsolutePath({ path }) ? path : joinPath({ base: workingDir, parts: [path] });
+    paths.add(whole);
+    onPath({ path: whole });
   };
 
 const usageInto =
@@ -89,6 +98,7 @@ const answerOf = async ({
   chat,
   runId,
   question,
+  onPath,
   isConfinedOnly,
   isWanted,
 }: AnswerParams): Promise<Answer> => {
@@ -112,7 +122,7 @@ const answerOf = async ({
   const outcome: ChatTurnOutcome = await activeChatBackend.runTurn({
     request: { ...plan.request, ...(isConfinedOnly && { isConfinedOnly: true }) },
     onText: textInto({ said }),
-    onRead: pathInto({ paths, workingDir: plan.request.workingDir }),
+    onRead: pathInto({ paths, workingDir: plan.request.workingDir, onPath }),
     onUsage: usageInto({ usages }),
     onStarted: () => {
       if (!isWanted()) {
@@ -158,15 +168,17 @@ const clearChat = async ({ chatId }: ClearParams): Promise<void> => {
   }
 };
 
-export const askCodeOnce = async ({
+export const askCodeOnce = async <T>({
   workspaceId,
   runId,
   title,
   prompt,
+  findingOf,
+  onPath = () => undefined,
   isWanted,
   routing,
   isConfinedOnly = false,
-}: Params): Promise<CodeRead> => {
+}: Params<T>): Promise<CodeRead<T>> => {
   const { provider, model, effort } =
     routing ?? (await defaultRoutingOfWorkspace({ state: useAppStore.getState(), workspaceId }));
   const now = isoNow();
@@ -189,11 +201,12 @@ export const askCodeOnce = async ({
       chat,
       runId,
       question: prompt,
+      onPath,
       isConfinedOnly,
       isWanted,
     });
     return {
-      found: mailCodeFindingOf({ answer: answer.text }),
+      found: findingOf({ answer: answer.text }),
       readBy: { providerId: provider, label: PROVIDER_LABEL[provider] },
       spend: answer.spend,
       paths: answer.paths,

@@ -95,6 +95,12 @@ export type NotificationAction =
       readonly threadTs: string;
       readonly reasonTs: string;
     }
+  | {
+      readonly kind: 'open-team-look';
+      readonly workspaceId: WorkspaceId;
+      readonly channelId: string;
+      readonly threadTs: string;
+    }
   | { readonly kind: 'retry-push'; readonly sessionId: SessionId; readonly mountId: MountId }
   | { readonly kind: 'retry-action'; readonly retryId: string; readonly label?: string };
 
@@ -150,6 +156,7 @@ const NOTIFICATION_ACTION_KINDS = {
   'open-settings': true,
   'reveal-path': true,
   'open-team-thread': true,
+  'open-team-look': true,
   'retry-push': true,
   'retry-action': true,
 } satisfies Record<NotificationAction['kind'], true>;
@@ -473,15 +480,15 @@ const CONTINUE_AGENT_DONE: Clause = {
   params: [],
 };
 
-type DeadRetryParams = {
+type EndedAppParams = {
   readonly launchStampMs: number | null;
 };
 
-const deadRetryClause = ({ launchStampMs }: DeadRetryParams): Clause =>
+const endedAppClause = ({ launchStampMs }: EndedAppParams): Clause =>
   launchStampMs === null
     ? { sql: '0', params: [] }
     : {
-        sql: `(json_extract(action, '$.kind') = 'retry-action' AND ts < ?)`,
+        sql: `(json_extract(action, '$.kind') IN ('retry-action', 'open-team-look') AND ts < ?)`,
         params: [launchStampMs],
       };
 
@@ -539,7 +546,7 @@ export const settleStaleNotifications = async ({
       STEP_SUMMARY_DEGRADED,
       ORCHESTRATOR_NOTICE,
       CONTINUE_AGENT_DONE,
-      deadRetryClause({ launchStampMs }),
+      endedAppClause({ launchStampMs }),
       ENDED_SESSION,
       NEWER_DUPLICATE,
     ],

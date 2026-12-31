@@ -50,6 +50,7 @@ export const LOCAL_SHORTCUTS = {
   'list.openInTool': { file: LIST_KEYS, mentions: 'list.openInTool' },
   'list.reply': { file: LIST_KEYS, mentions: 'list.reply' },
   'list.ask': { file: LIST_KEYS, mentions: 'list.ask' },
+  'list.look': { file: LIST_KEYS, mentions: 'list.look' },
   'list.star': { file: LIST_KEYS, mentions: 'list.star' },
   'list.dismiss': { file: LIST_KEYS, mentions: 'list.dismiss' },
   'list.later': { file: LIST_KEYS, mentions: 'list.later' },

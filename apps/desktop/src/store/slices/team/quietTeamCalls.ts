@@ -29,6 +29,9 @@ export const quietTeamCalls = async ({
     (get().teamFeeds[workspaceId]?.rows ?? []).map((row) => [teamRowKeyOf(row), row]),
   );
   const isOver = ({ alert: { action } }: AlertParams): boolean => {
+    if (action?.kind === 'open-team-look') {
+      return false;
+    }
     if (!isTold || action?.kind !== 'open-team-thread') {
       return true;
     }

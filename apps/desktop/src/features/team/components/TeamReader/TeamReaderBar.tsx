@@ -11,9 +11,11 @@ import { teamThreadKeyOf } from '../../../../store/slices/team/teamThreadKeyOf';
 import type { TeamActions } from '../../hooks/useTeamActions';
 import { useOpenInSlack } from '../../hooks/useOpenInSlack';
 import type { TeamRow } from '../../rows/teamRowTypes';
+import { isBugChannel } from '../../view/isBugChannel';
 import type { TeamSpot } from '../../view/teamSpotOf';
 import { TeamSpotIcon } from '../TeamSpotIcon';
 import { TeamLinkedSessions } from './TeamLinkedSessions';
+import { TeamLookButton } from './TeamLookButton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -22,7 +24,10 @@ type Props = {
   readonly spot: TeamSpot;
   readonly peopleCount: number;
   readonly isAsideOpen: boolean;
+  readonly isLookShown: boolean;
+  readonly isLookBusy: boolean;
   readonly actions: TeamActions;
+  readonly onLook: () => void;
   readonly onLeave: () => void;
   readonly onBack: () => void;
 };
@@ -38,7 +43,10 @@ export const TeamReaderBar = ({
   spot,
   peopleCount,
   isAsideOpen,
+  isLookShown,
+  isLookBusy,
   actions,
+  onLook,
   onLeave,
   onBack,
 }: Props) => {
@@ -89,6 +97,13 @@ export const TeamReaderBar = ({
           )}
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
+          {isLookShown ? (
+            <TeamLookButton
+              isFirst={isBugChannel({ spot })}
+              isDisabled={isLookBusy}
+              onLook={onLook}
+            />
+          ) : null}
           <IconButton
             icon={SquareArrowOutUpRight}
             label="Open in Slack"

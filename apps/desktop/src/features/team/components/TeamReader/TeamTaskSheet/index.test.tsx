@@ -86,6 +86,7 @@ const partsOf = ({ threadTs = tsAt({ at: 0 }), replyAsks = 0 }) => (
       now={0}
       replyAsks={replyAsks}
       askAsks={0}
+      lookAsks={0}
       aside={{ isOpen: true, open: () => undefined, close: () => undefined }}
       isNarrow={false}
       actions={{

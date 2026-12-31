@@ -73,6 +73,7 @@ export const useTeamKeys = ({
   );
   const selected = entryOf({ key: selectedKey });
   const target = thread ?? selected?.row ?? null;
+  const reached = thread === null || group === null ? selected : { row: thread, group };
   const openInSlack = useOpenInSlack({ workspaceId, thread: target ?? NO_THREAD });
 
   const press = async ({ task }: PressParams): Promise<void> => {
@@ -118,9 +119,13 @@ export const useTeamKeys = ({
       }
     },
     onAsk: () => {
-      const asked = thread === null || group === null ? selected : { row: thread, group };
-      if (asked !== undefined) {
-        open({ ...asked, isAsking: true });
+      if (reached !== undefined) {
+        open({ ...reached, isAsking: true });
+      }
+    },
+    onLook: () => {
+      if (reached !== undefined) {
+        open({ ...reached, isLooking: true });
       }
     },
     onOpenInTool: () => {

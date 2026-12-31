@@ -25,6 +25,13 @@ export const LIST_SHORTCUTS = {
   },
   'list.reply': { combo: 'KeyR', label: 'Reply', plane: 'pane', group: 'lists', scope: 'list' },
   'list.ask': { combo: 'KeyA', label: 'Ask', plane: 'pane', group: 'lists', scope: 'list' },
+  'list.look': {
+    combo: 'KeyI',
+    label: 'Look into it',
+    plane: 'pane',
+    group: 'lists',
+    scope: 'list',
+  },
   'list.star': {
     combo: 'KeyS',
     label: 'Star or unstar',
