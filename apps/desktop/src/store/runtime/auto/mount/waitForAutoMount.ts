@@ -3,6 +3,7 @@ import { mountReadiness } from '../../../slices/project-mounts/prepareNewWorktre
 import { readMountSetupFact } from '../../../slices/project-mounts/prepareNewWorktree/readMountSetupFact';
 import type { GetFn } from '../../../slice-types';
 import type { WaitForMountParams } from '../ports';
+import { isPlaceMount } from './isPlaceMount';
 
 type Params = {
   readonly get: GetFn;
@@ -10,6 +11,9 @@ type Params = {
 };
 
 export const waitForAutoMount = async ({ get, params }: Params): Promise<string | null> => {
+  if (isPlaceMount({ mount: { id: params.mountId } })) {
+    return null;
+  }
   const mountId = brandId<MountId>({ value: params.mountId });
   await mountReadiness.wait({ mountId });
   return readMountSetupFact({ get, mountId });

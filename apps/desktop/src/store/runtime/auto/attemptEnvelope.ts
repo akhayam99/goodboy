@@ -10,6 +10,7 @@ import {
   type ResultPublish,
   type ResultArtifact,
   type ResultChangedFile,
+  type ResultChangedTotals,
   type ResultQuestion,
   type ResultRemote,
   type ResultSetAside,
@@ -24,7 +25,9 @@ export type AttemptEnvelopeParams = Readonly<{
   isTimedOut?: boolean;
   closing: ChildClosing | null;
   changedFiles?: ReadonlyArray<ResultChangedFile>;
+  changedTotals?: ResultChangedTotals | null;
   changedLines?: number | null;
+  isChangeListUnsaved?: boolean;
   remote?: ResultRemote | null;
   verification?: ChecksVerdict | null;
   publish?: ResultPublish | null;
@@ -78,7 +81,9 @@ export const attemptEnvelope = ({
   isTimedOut = false,
   closing,
   changedFiles = [],
+  changedTotals = null,
   changedLines = null,
+  isChangeListUnsaved = false,
   remote = null,
   verification = null,
   publish = null,
@@ -116,7 +121,9 @@ export const attemptEnvelope = ({
     summary,
     summarySource: summary === null ? 'child' : 'summarizer',
     changedFiles,
+    changedTotals,
     changedLines,
+    isChangeListUnsaved,
     checks: verification?.checks ?? [],
     checksRun: verification?.run ?? null,
     publish,

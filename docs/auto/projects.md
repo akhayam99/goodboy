@@ -36,6 +36,8 @@ or ambiguous project falls back to the folder list.
   block names. No folder is switched.
 - A branch git holds in a folder outside the session cannot be opened twice: code
   `mount_elsewhere`, with the path of that folder.
+- A project that works in its folder has nothing to attach. The answer has the code
+  `mounted` too: "harborline works in its folder, at <path>. Go on there."
 
 `openProjectBranch` owns the way to a branch, for the block and for the card. The
 first folder of a project goes through `ensureProjectMounted`. Every other one goes
@@ -104,6 +106,31 @@ again only when the Lead delegates again.
 A close that says it committed while the app attributes no changed file to a
 writer's attempt carries a line saying so in the result the Lead reads
 (`renderDelegationResult`).
+
+### A project that works in its folder
+
+`folderPlacesOf` lists the `folder` projects of the workspace that have no mount in the
+session. Each one is a place with the id `folder:<projectId>` (`folderPlaceIdOf`), no branch
+and no row in `session_worktrees`. The `loadMounts` port returns the mounts, then the places,
+and the MOUNTS line names both. `pickTaskFolder` runs before anything is mounted:
+
+| Workspace                | A writer that names nothing                                    | A reader that names nothing |
+| ------------------------ | -------------------------------------------------------------- | --------------------------- |
+| One folder               | That folder, no question                                       | The same                    |
+| Several folders          | The folder its task names, else the question                   | The first                   |
+| Folders and repositories | The mounts, then a repository its task names, then such folder | The primary mount           |
+
+- A `branch` in a folder, and a `git` or `scribe` agent there, go back to the Lead with
+  `spec_invalid`: no card asks the user about something the Lead got wrong. `publish` and
+  `merge` are dropped with a note.
+- At the start `launchPlaceOf` reads the place again. A folder that is gone, or a project that
+  works on branches now, ends the attempt `blocked` with a sentence (`PLACE_LOST_REASON`). A
+  folder that moved starts at its new path.
+- The turn gets `folderTarget`, never `mountTarget`. No snapshot, remote head or branch line is
+  read.
+- A start that took too long is cancelled first (`cancelStart` in `startDeliveredTurn`), then
+  answers `lease_busy`. One that got through meanwhile counts as started.
+- A reviewer reads the files this session changed there in its brief (`readSessionChanges`).
 
 ### A branch of its own
 

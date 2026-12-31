@@ -23,6 +23,7 @@ import { isMergedWaivedOf } from './branchFacts/isMergedWaivedOf';
 import { liftRunHoldStatement } from '../runGuide/liftRunHoldStatement';
 import { isArtifactReferenced } from './ambiguity/isArtifactReferenced';
 import { readSessionReach } from './level/readSessionReach';
+import { isPlaceMount } from './mount/isPlaceMount';
 import { treeArtifacts } from './treeArtifacts';
 import type { AgentVerbContext } from './verbContext';
 
@@ -62,8 +63,8 @@ const endHeldOf = async ({ ctx, tree, origin }: HeldParams): Promise<HeldEnd | n
   if (origin !== undefined && origin !== 'operator') {
     return null;
   }
-  const mounts = (await ctx.ports.loadMounts({ sessionId: tree.sessionId })).filter((mount) =>
-    isUsableMount({ mount }),
+  const mounts = (await ctx.ports.loadMounts({ sessionId: tree.sessionId })).filter(
+    (mount) => isUsableMount({ mount }) && !isPlaceMount({ mount }),
   );
   if (mounts.length === 0) {
     return null;

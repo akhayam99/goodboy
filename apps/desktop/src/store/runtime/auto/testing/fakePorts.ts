@@ -1,6 +1,12 @@
 import type { AutoMergeNow } from '@goodboy/core/review-source';
 import type { RangeCommit } from '../../../../features/worktree/rangeCommit';
-import { isPullRequestLive } from '@goodboy/core/auto';
+import type {
+  ReadRunChangesParams,
+  RunChanges,
+  SessionChanges,
+  TaskPlaces,
+} from '../mount/placePorts';
+import { folderPlaceIdOf, isPullRequestLive } from '@goodboy/core/auto';
 import type {
   CheckReport,
   HostActionOutcome,
@@ -10,7 +16,7 @@ import type {
   RemoteRead,
 } from '@goodboy/core/auto';
 import type { ProviderAvailabilityState, ProviderFailureClass } from '@goodboy/core/providers';
-import type { ProviderId } from '@goodboy/types';
+import { brandId, type ProjectId, type ProviderId } from '@goodboy/types';
 import { AUTO_SEED_ROOT, AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import type {
   AgentGrant,
@@ -104,6 +110,18 @@ export const LEDGER_MOUNT: PickableMount = {
   revision: 3,
   isAttached: true,
   diskState: 'present',
+};
+
+export const HARBORLINE_PLACE: PickableMount = {
+  id: folderPlaceIdOf({ projectId: brandId<ProjectId>({ value: 'project-harborline' }) }),
+  mountName: 'harborline',
+  branch: '',
+  projectId: 'project-harborline',
+  worktreePath: '/work/harborline-site',
+  revision: 0,
+  isAttached: true,
+  diskState: 'present',
+  setupFact: null,
 };
 
 export const NOTIFY_MOUNT: PickableMount = {
@@ -201,6 +219,10 @@ export type FakePorts = AutoPorts &
     setLeadEditOutcome: (outcome: ApplyLeadEditOutcome) => void;
     mountProjectCalls: Array<MountProjectParams>;
     taskFolderCalls: Array<MountTaskFoldersParams>;
+    setTaskPlaces: (next: TaskPlaces) => void;
+    runChangeReads: Array<ReadRunChangesParams>;
+    setRunChanges: (next: RunChanges) => void;
+    setSessionChanges: (next: SessionChanges) => void;
     attachMountCalls: Array<AttachMountParams>;
     setAttachMountOutcome: (outcome: AttachMountOutcome) => void;
     setMountProjectOutcome: (outcome: MountProjectOutcome) => void;
@@ -328,6 +350,14 @@ export const makeFakePorts = ({
   let mountProjectOutcome: MountProjectOutcome = { kind: 'unknown' };
   const mountProjectCalls: Array<MountProjectParams> = [];
   const taskFolderCalls: Array<MountTaskFoldersParams> = [];
+  const runChangeReads: Array<ReadRunChangesParams> = [];
+  let runChanges: RunChanges = { kind: 'saved', files: [], patch: null };
+  let sessionChanges: SessionChanges = { kind: 'read', files: [] };
+  let taskPlaces: TaskPlaces = {
+    namedPlaceIds: [],
+    isRepositoryNamed: false,
+    hasRepositories: true,
+  };
   const forkBranchCalls: Array<ForkBranchParams> = [];
   let forkBranchOutcome: Exclude<ForkBranchOutcome, { kind: 'forked' }> | null = null;
   let mountWait: Promise<string | null> = Promise.resolve(null);
@@ -413,6 +443,7 @@ export const makeFakePorts = ({
     leadEditNotes,
     mountProjectCalls,
     taskFolderCalls,
+    runChangeReads,
     forkBranchCalls,
     attachMountCalls,
     cancels,
@@ -579,6 +610,21 @@ export const makeFakePorts = ({
       leadEditOutcome = next;
     },
     loadMounts: async () => mounts,
+    readRunChanges: async (params) => {
+      runChangeReads.push(params);
+      return runChanges;
+    },
+    setRunChanges: (next) => {
+      runChanges = next;
+    },
+    readSessionChanges: async () => sessionChanges,
+    setSessionChanges: (next) => {
+      sessionChanges = next;
+    },
+    readTaskPlaces: () => taskPlaces,
+    setTaskPlaces: (next) => {
+      taskPlaces = next;
+    },
     mountTaskFolders: async (params) => {
       taskFolderCalls.push(params);
       return { mounted: [], asked: [], failed: [] };

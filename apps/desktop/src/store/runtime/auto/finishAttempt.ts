@@ -207,6 +207,8 @@ const finishedRevise = async (params: ReviseParams): Promise<FinishAttemptOutcom
     exit: ended.exit,
     closing,
     changedFiles: attribution.changedFiles,
+    changedTotals: attribution.changedTotals ?? null,
+    isChangeListUnsaved: attribution.isChangeListUnsaved === true,
     artifacts,
     artifactPersistence: parsed.kind === 'ok' || isReturned ? 'ok' : 'failed',
     costUsd: ended.costUsd,
@@ -314,7 +316,9 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
     exit: ended.exit,
     closing,
     changedFiles: attribution.changedFiles,
+    changedTotals: attribution.changedTotals ?? null,
     changedLines: attribution.changedLines,
+    isChangeListUnsaved: attribution.isChangeListUnsaved === true,
     remote: attribution.remote,
     verification,
     artifacts,
@@ -442,7 +446,7 @@ export const finishAttempt = async ({
     return { kind: 'failover' };
   }
   await refuseHopelessAsks({ ctx, tree, delegation });
-  const attribution = await attributionOf({ ctx, delegation, attempt });
+  const attribution = await attributionOf({ ctx, delegation, attempt, ended });
   return delegation.reviseOf === null
     ? finishedPlain({ ...context, attribution })
     : finishedRevise({ ...context, attribution });

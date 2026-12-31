@@ -1,3 +1,4 @@
+import { folderPlaceRefusalOf } from './folderPlaceRefusalOf';
 import { isFolderPlace } from './isFolderPlace';
 import { placeLabelOf } from './placeLabelOf';
 import { isAutoWriterRole, type AutoDelegationRole } from './roles';
@@ -136,6 +137,10 @@ export const pickAutoMount = ({
         message: `More than one mount is called ${requested}. Name one by its id.`,
         mounts: matches,
       });
+    }
+    const placeRefusal = folderPlaceRefusalOf({ role, mount: first });
+    if (placeRefusal !== null) {
+      return { kind: 'refused', code: 'spec_invalid', message: placeRefusal, allowed: [] };
     }
     if (!isUsableMount({ mount: first })) {
       return mountRefusalOf({

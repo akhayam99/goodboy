@@ -2,7 +2,12 @@ import { deniedCallsOf } from './asks/deniedCallsOf';
 import { readRunAsks } from './asks/readRunAsks';
 import { refreshClosedAsks } from './asks/refreshClosedAsks';
 import { retireOpenAsks } from './asks/retireOpenAsks';
-import { isUsableMount, pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
+import {
+  isUsableMount,
+  pathsOfPatch,
+  projectIdOfPlace,
+  type PickableMount,
+} from '@goodboy/core/auto';
 import { readRunCostUsd, readRunLedgerOutcome, type Database } from '@goodboy/db';
 import {
   brandId,
@@ -42,8 +47,12 @@ import { attachAutoMount } from './mount/attachAutoMount';
 import { forkAutoBranch } from './mount/forkAutoBranch';
 import { mountAutoProject } from './mount/mountAutoProject';
 import { readMountSetupFact } from '../../slices/project-mounts/prepareNewWorktree/readMountSetupFact';
+import { isPlaceMount } from './mount/isPlaceMount';
 import { waitForAutoMount } from './mount/waitForAutoMount';
 import { mountAutoTaskFolders } from './mountAutoTaskFolders';
+import { readTaskPlaces } from './mount/readTaskPlaces';
+import { folderPlacesOf } from '../../slices/project-mounts/folderPlaces/folderPlacesOf';
+import { askRootsOf } from './asks/askRootsOf';
 import {
   makeBranchFactsReaders,
   type MakeBranchFactsReadersParams,
@@ -71,7 +80,14 @@ import { readOwnPatch } from './launchGuard/readOwnPatch';
 import { readReviewPatch } from './launchGuard/readReviewPatch';
 import { readRemoteHead, type BranchOfParams, type RemoteHeadReaders } from './readRemoteHead';
 import { makeStartAutoTurn } from './startAutoTurn';
-import { startDeliveredTurn, type ReadRunCostParams, type SleepParams } from './startDeliveredTurn';
+import { readRunChanges } from './finish/readRunChanges';
+import { readSessionChanges } from './finish/readSessionChanges';
+import {
+  startDeliveredTurn,
+  type CancelStartParams,
+  type ReadRunCostParams,
+  type SleepParams,
+} from './startDeliveredTurn';
 
 const CHILD_TURN_ACCEPT_TIMEOUT_MS = 31 * 60 * 1000;
 const CHILD_TURN_CLOSE_WAIT_MS = 30_000;
@@ -146,13 +162,21 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     sleep: deps.sleep,
     nowMs: deps.nowMs,
   };
+  const cancelStart = async ({ sessionId, agentId }: CancelStartParams): Promise<boolean> => {
+    if (deps.getState().cancelWriterWait({ agentId })) {
+      return true;
+    }
+    await deps.cancelTurnConfirmed({ sessionId, agentId, reason: 'auto' });
+    return false;
+  };
   const startChildTurn = async (params: StartChildTurnParams): Promise<ChildStartOutcome> => {
     await waitTurnSettledFor({ agentId: params.childAgentId, ms: CHILD_TURN_CLOSE_WAIT_MS });
     if (!(await params.isStillLive())) {
       return { kind: 'refused', reason: 'kickoff_failed', message: 'The work was stopped.' };
     }
+    const projectId = projectIdOfPlace({ placeId: params.mountTarget.mountId });
     const outcome = await startDeliveredTurn({
-      deps: deliveredDeps,
+      deps: { ...deliveredDeps, cancelStart },
       input: {
         sessionId: params.sessionId,
         agentId: params.childAgentId,
@@ -171,11 +195,15 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
             explicit: true,
           },
         }),
-        mountTarget: {
-          mountId: brandId<MountId>({ value: params.mountTarget.mountId }),
-          mountRevision: params.mountTarget.mountRevision,
-          worktreePath: params.mountTarget.worktreePath,
-        },
+        ...(projectId === null
+          ? {
+              mountTarget: {
+                mountId: brandId<MountId>({ value: params.mountTarget.mountId }),
+                mountRevision: params.mountTarget.mountRevision,
+                worktreePath: params.mountTarget.worktreePath,
+              },
+            }
+          : { folderTarget: { projectId, path: params.mountTarget.worktreePath } }),
         captureMode: params.captureMode,
         ...(params.briefVersion !== undefined && { briefVersion: params.briefVersion }),
       },
@@ -189,6 +217,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
           delegationId: params.delegationId,
           attemptId: params.attemptId,
           runId: params.runId,
+          earlierRunIds: ended.earlierRunIds,
           childAgentId: params.childAgentId,
           sessionId: params.sessionId,
           assistantText: ended.assistantText,
@@ -256,9 +285,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         ...(job != null && {
           answerable: {
             job,
-            mountRoots: (deps.getState().sessionMounts[sessionId] ?? []).flatMap(
-              ({ worktreePath }) => worktreePath ?? [],
-            ),
+            mountRoots: askRootsOf({ state: deps.getState(), sessionId }),
           },
         }),
       }),
@@ -312,27 +339,39 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         at: brandId<IsoDateTime>({ value: new Date(deps.nowMs()).toISOString() }),
       });
     },
-    loadMounts: async ({ sessionId }) =>
-      Promise.all(
-        (await deps.loadSessionMounts({ sessionId })).map(async (view) =>
-          pickableOf({
-            view,
-            diskBranch: await diskBranchOf({ view, readBranch: deps.worktreeBranch }),
-            setupFact: await readMountSetupFact({ get: deps.getState, mountId: view.id }),
-          }),
+    loadMounts: async ({ sessionId }) => {
+      const views = await deps.loadSessionMounts({ sessionId });
+      const [mounts, places] = await Promise.all([
+        Promise.all(
+          views.map(async (view) =>
+            pickableOf({
+              view,
+              diskBranch: await diskBranchOf({ view, readBranch: deps.worktreeBranch }),
+              setupFact: await readMountSetupFact({ get: deps.getState, mountId: view.id }),
+            }),
+          ),
         ),
-      ),
+        folderPlacesOf({ state: deps.getState(), sessionId }),
+      ]);
+      return [...mounts, ...places];
+    },
     readDeniedCalls: ({ agentId, runId }) =>
       deniedCallsOf({ events: deps.getState().transcripts[agentId] ?? [], runId }),
     readBranchLines: async ({ sessionId, mounts }) =>
       (await import('./mount/branchLinesOf')).branchLinesOf({
-        mounts: mounts.filter((mount) => isUsableMount({ mount })),
+        mounts: mounts.filter((mount) => isUsableMount({ mount }) && !isPlaceMount({ mount })),
         readStatus: async ({ worktreePath }) =>
           deps.worktreeStatus({
             worktreePath,
             baseBranch: await baseBranchOf({ sessionId, worktreePath }),
           }),
       }),
+    readRunChanges: ({ sessionId, placeId, runIds }) =>
+      readRunChanges({ get: deps.getState, sessionId, placeId, runIds }),
+    readSessionChanges: ({ sessionId, placeId }) =>
+      readSessionChanges({ get: deps.getState, sessionId, placeId }),
+    readTaskPlaces: ({ sessionId, text }) =>
+      readTaskPlaces({ get: deps.getState, sessionId, text }),
     mountTaskFolders: (params) => mountAutoTaskFolders({ get: deps.getState, params }),
     attachMount: ({ sessionId, mountId }) =>
       attachAutoMount({ get: deps.getState, params: { sessionId, mountId } }),

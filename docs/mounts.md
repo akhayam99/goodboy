@@ -145,6 +145,8 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
   and the guard keeps every write inside it ([turns.md](turns.md#where-a-turn-writes)).
   `ensureProjectMounted` answers `in-place` for a folder project and
   `createProjectMount` refuses one, so no path cuts a `sessions/` folder.
+  A Lead sends its agents there as a place
+  ([auto/projects.md](auto/projects.md#a-project-that-works-in-its-folder)).
 - A session an older build gave a folder mount at
   `<project-root>/sessions/<name>` keeps it and keeps writing there: moving an
   agent's earlier output into the user's files would be a write nobody asked
@@ -177,7 +179,8 @@ folders the task needs, and it is the one rule for this: `createSession` runs it
   spend one of the two.
 - **A failure keeps the session.** A folder that cannot be mounted leaves the session on the
   workspace and reports "Couldn't add <folder> to this session"; the agent can still ask for it
-  later. A project in its first lap is never picked.
+  later. A project in its first lap is never picked, and neither is a `folder` project: it has
+  nothing to mount.
 - The first-lap session and a blank session (`startBlankSession`) do not pass
   `shouldPickFolders` and start with nothing mounted.
 

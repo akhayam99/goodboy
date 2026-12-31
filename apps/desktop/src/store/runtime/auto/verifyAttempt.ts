@@ -6,6 +6,7 @@ import {
 } from '@goodboy/core/auto';
 import type { AutoDelegation, AutoTree } from '@goodboy/db';
 import { delegationRoleOf } from './attemptEnvelope';
+import { isPlaceMount } from './mount/isPlaceMount';
 import { runAutoChecks } from './runAutoChecks';
 import type { ChildTurnEnded } from './ports';
 import type { AgentVerbContext } from './verbContext';
@@ -34,6 +35,9 @@ export const verifyAttempt = async ({
   const mountId = delegation.target['mountId'];
   const worktreePath = delegation.target['worktreePath'];
   if (typeof mountId !== 'string' || typeof worktreePath !== 'string') {
+    return null;
+  }
+  if (isPlaceMount({ mount: { id: mountId } })) {
     return null;
   }
   if (endHead === null) {

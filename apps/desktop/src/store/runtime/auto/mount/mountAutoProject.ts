@@ -22,7 +22,7 @@ export const mountAutoProject = async ({ get, params }: Params): Promise<MountPr
   const matches = state.projects.filter(
     (project) =>
       project.workspaceId === session.workspaceId &&
-      project.kind === 'repo' &&
+      project.disconnectedAt === undefined &&
       project.name.toLowerCase() === wanted,
   );
   const project = matches[0];
@@ -31,6 +31,9 @@ export const mountAutoProject = async ({ get, params }: Params): Promise<MountPr
   }
   if (matches.length > 1) {
     return { kind: 'ambiguous' };
+  }
+  if (project.kind === 'folder') {
+    return { kind: 'in-folder', name: project.name, path: project.rootPath };
   }
   const existing = mountOnBranchOf({
     mounts: state.sessionProjectMounts[sessionId] ?? [],

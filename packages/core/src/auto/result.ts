@@ -41,9 +41,12 @@ export type ResultQuestion = Readonly<{
   text: string;
 }>;
 
+export type ResultChangeKind = 'added' | 'modified' | 'deleted';
+
 export type ResultChangedFile = Readonly<{
   path: string;
   ownership: FileOwnership;
+  change?: ResultChangeKind;
   added?: number;
   removed?: number;
 }>;
@@ -106,6 +109,7 @@ export type DelegationResultV1 = Readonly<{
     changedFiles: ReadonlyArray<ResultChangedFile>;
     changedTotals?: ResultChangedTotals;
     changedLines?: number;
+    isChangeListUnsaved?: boolean;
     checks: ReadonlyArray<ResultCheck>;
     remote?: ResultRemote;
     checksRun?: ResultChecksRun;
@@ -236,7 +240,9 @@ export type BuildResultParams = Readonly<{
   summary: string | null;
   summarySource: 'child' | 'summarizer' | 'none';
   changedFiles: ReadonlyArray<ResultChangedFile>;
+  changedTotals?: ResultChangedTotals | null;
   changedLines?: number | null;
+  isChangeListUnsaved?: boolean;
   checks: ReadonlyArray<ResultCheck>;
   remote?: ResultRemote | null;
   checksRun?: ResultChecksRun | null;
@@ -302,9 +308,12 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
       params.closing?.returned != null && { returned: params.closing.returned }),
     verified: {
       changedFiles: params.changedFiles,
-      ...(attempted.length > 0 && { changedTotals: totalsOf({ files: attempted }) }),
+      ...(attempted.length > 0 && {
+        changedTotals: params.changedTotals ?? totalsOf({ files: attempted }),
+      }),
       ...(params.changedLines !== undefined &&
         params.changedLines !== null && { changedLines: params.changedLines }),
+      ...(params.isChangeListUnsaved === true && { isChangeListUnsaved: true }),
       checks: params.checks,
       ...(params.remote !== undefined && params.remote !== null && { remote: params.remote }),
       ...(params.checksRun !== undefined &&
@@ -475,6 +484,29 @@ const setAsideLineOf = ({ setAside }: SetAsideLineParams): string => {
   return `  it changed ${setAside.paths.length} file${setAside.paths.length === 1 ? '' : 's'} outside its job: ${paths}. ${fate}. ${setAside.handover.note}`;
 };
 
+const CHANGE_LIST_UNSAVED_TEXT = 'The list of changes could not be saved';
+
+type FileTextParams = {
+  readonly file: ResultChangedFile;
+};
+
+const changedFileTextOf = ({ file }: FileTextParams): string => {
+  const kind = file.change === undefined ? '' : `, ${file.change}`;
+  const size = file.added === undefined ? '' : `, +${file.added} -${file.removed ?? 0}`;
+  return `${file.path} (${file.ownership}${kind}${size})`;
+};
+
+type FilesLineParams = {
+  readonly verified: DelegationResultV1['verified'];
+};
+
+const changedFilesLineOf = ({ verified }: FilesLineParams): string => {
+  const own = verified.changedFiles.filter((file) => file.ownership === 'attempt').length;
+  const rest = (verified.changedTotals?.files ?? own) - own;
+  const listed = verified.changedFiles.map((file) => changedFileTextOf({ file })).join(', ');
+  return `  changed files: ${listed}${rest > 0 ? ` and ${rest} more` : ''}`;
+};
+
 const COMMIT_CLAIM = /\bcommit(?:ted|s)?\b/i;
 
 const NO_FILES_FOR_COMMIT_LINE =
@@ -542,14 +574,11 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
     lines.push('  it did not close its work with the closing line');
   }
   if (result.verified.changedFiles.length > 0) {
-    lines.push(
-      `  changed files: ${result.verified.changedFiles
-        .map(
-          (file) =>
-            `${file.path} (${file.ownership}${file.added === undefined ? '' : `, +${file.added} -${file.removed ?? 0}`})`,
-        )
-        .join(', ')}`,
-    );
+    lines.push(changedFilesLineOf({ verified: result.verified }));
+  }
+  const isUnsaved = result.verified.isChangeListUnsaved === true;
+  if (isUnsaved) {
+    lines.push(`  ${CHANGE_LIST_UNSAVED_TEXT}: look at the files before you say what changed`);
   }
   const claimText = [
     result.declared.summary,
@@ -557,6 +586,7 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
     ...(envelope?.notes ?? []),
   ].join(' ');
   if (
+    !isUnsaved &&
     COMMIT_CLAIM.test(claimText) &&
     result.verified.changedFiles.length === 0 &&
     isAutoWriterRole({ role: result.role })

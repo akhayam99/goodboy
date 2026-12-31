@@ -8,6 +8,7 @@ import {
 } from '@goodboy/db/test-helpers/auto-seeds';
 import { aDelegation } from '../../../features/auto/testing/autoViewFixtures';
 import { createAutoChild } from './createAutoChild';
+import { HARBORLINE_PLACE } from './testing/fakePorts';
 
 type TargetParams = {
   readonly target: Readonly<Record<string, unknown>>;
@@ -41,6 +42,15 @@ describe('createAutoChild', () => {
 
   it('records no mount when the target names a mount that is gone', async () => {
     const child = await childOn({ target: { mountId: 'mount-gone' } });
+
+    expect(child).not.toBeNull();
+    expect(child?.mountId).toBeUndefined();
+  });
+
+  it('a folder child stores null', async () => {
+    const child = await childOn({
+      target: { mountId: HARBORLINE_PLACE.id },
+    });
 
     expect(child).not.toBeNull();
     expect(child?.mountId).toBeUndefined();

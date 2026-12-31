@@ -1,6 +1,7 @@
 import type {
   ChildClosing,
   ResultChangedFile,
+  ResultChangedTotals,
   ResultRemote,
   ResultSetAside,
 } from '@goodboy/core/auto';
@@ -20,7 +21,9 @@ export type Context = {
 
 export type Attribution = Readonly<{
   changedFiles: ReadonlyArray<ResultChangedFile>;
+  changedTotals?: ResultChangedTotals | null;
   changedLines: number | null;
+  isChangeListUnsaved?: boolean;
   setAside: ResultSetAside | null;
   remote: ResultRemote | null;
   endHead: string | null;

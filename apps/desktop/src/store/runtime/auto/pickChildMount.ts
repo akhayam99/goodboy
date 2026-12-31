@@ -8,7 +8,9 @@ import {
   type PickableMount,
 } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
+import { isPlaceMount } from './mount/isPlaceMount';
 import { pickBranchMount } from './mount/pickBranchMount';
+import { pickTaskFolder } from './mount/pickTaskFolder';
 import type { AutoPorts } from './ports';
 
 const ASK_FIRST =
@@ -34,7 +36,7 @@ const goneMountOf = ({ requested, mounts }: GoneParams): PickableMount | null =>
   if (matches.length !== 1 || only === undefined || only.projectId === null) {
     return null;
   }
-  return isUsableMount({ mount: only }) ? null : only;
+  return isUsableMount({ mount: only }) || isPlaceMount({ mount: only }) ? null : only;
 };
 
 type Params = {
@@ -77,11 +79,15 @@ export const pickChildMount = async ({
     const fresh = await ports.loadMounts({ sessionId });
     return pickAutoMount({ role, requested, mounts: fresh, primaryMountId });
   }
-  if (
-    first.kind === 'picked' ||
-    first.code !== 'mount_missing' ||
-    (requested === null && !isAutoWriterRole({ role }))
-  ) {
+  if (first.kind === 'picked' || first.code !== 'mount_missing') {
+    return first;
+  }
+  const folder =
+    requested === null ? pickTaskFolder({ ports, sessionId, role, task, mounts }) : null;
+  if (folder !== null) {
+    return folder;
+  }
+  if (requested === null && !isAutoWriterRole({ role })) {
     return first;
   }
   if (addProject === 'ask') {

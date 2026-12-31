@@ -2,6 +2,7 @@ import { getAgentById, insertAgent, type AutoDelegation, type Database } from '@
 import { brandId, type Agent, type AgentId, type MountId, type SessionId } from '@goodboy/types';
 import { autoChildRoutingOf } from '../../../features/auto/autoChildRoutingOf';
 import { delegationMountIdOf } from '../../../features/auto/delegationMountIdOf';
+import { isPlaceMount } from './mount/isPlaceMount';
 
 export type CreateAutoChildParams = Readonly<{
   db: Database;
@@ -42,7 +43,8 @@ export const createAutoChild = async ({
   if (existing !== null) {
     return { kind: 'exists', agent: existing };
   }
-  const mountId = delegationMountIdOf({ delegation });
+  const target = delegationMountIdOf({ delegation });
+  const mountId = target !== null && isPlaceMount({ mount: { id: target } }) ? null : target;
   try {
     const agent = await insertAgent(db, {
       id: delegation.childAgentId,

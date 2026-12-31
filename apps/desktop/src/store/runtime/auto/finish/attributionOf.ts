@@ -7,15 +7,19 @@ import {
 } from '@goodboy/core/auto';
 import type { AutoAttempt, AutoDelegation } from '@goodboy/db';
 import { brandId, type SessionId } from '@goodboy/types';
+import { delegationMountIdOf } from '../../../../features/auto/delegationMountIdOf';
 import { remoteOf, snapshotOf } from '../attemptBaseline';
 import { placeOfDelegation } from '../asks/mergeHold/placeOfDelegation';
 import { withMergeHeld } from '../asks/mergeHold/withMergeHeld';
 import { delegationRoleOf } from '../attemptEnvelope';
 import { landingRefusalOf } from '../launchGuard/landingRefusalOf';
 import { readCommittedPatchOf } from '../launchGuard/readCommittedPatchOf';
+import { isPlaceMount } from '../mount/isPlaceMount';
+import type { ChildTurnEnded } from '../ports';
 import { readCommittedFilesOf } from '../readCommittedFiles';
 import { readSnapshot } from '../readSnapshot';
 import type { AgentVerbContext } from '../verbContext';
+import { folderAttributionOf } from './folderAttributionOf';
 import type { Attribution } from './reviseParams';
 import { scopeOutcomeOf } from './scopeOutcomeOf';
 
@@ -23,6 +27,7 @@ type AttributionParams = {
   readonly ctx: AgentVerbContext;
   readonly delegation: AutoDelegation;
   readonly attempt: AutoAttempt;
+  readonly ended: ChildTurnEnded;
 };
 
 type RemoteWatchParams = {
@@ -73,7 +78,12 @@ export const attributionOf = async ({
   ctx,
   delegation,
   attempt,
+  ended,
 }: AttributionParams): Promise<Attribution> => {
+  const mountId = delegationMountIdOf({ delegation });
+  if (mountId !== null && isPlaceMount({ mount: { id: mountId } })) {
+    return folderAttributionOf({ ctx, delegation, attempt, ended, placeId: mountId });
+  }
   const worktreePath = delegation.target['worktreePath'];
   if (typeof worktreePath !== 'string') {
     return {
@@ -98,7 +108,7 @@ export const attributionOf = async ({
   const attributed = attributeChanges({ baseline, result, isWriter, committedPaths, patch });
   const setAside = scopeOutcomeOf({
     role: delegationRoleOf({ delegation }),
-    baseline,
+    isBaselineKnown: baseline !== null,
     changedPaths: attributed.isComplete ? attributed.changedPaths : null,
   });
   const refusal = await landingRefusalOf({

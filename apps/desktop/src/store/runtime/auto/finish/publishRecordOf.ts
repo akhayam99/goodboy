@@ -10,6 +10,7 @@ import { readChangeRules } from '../launchGuard/readChangeRules';
 import { readIsForceRemembered } from '../level/readIsForceRemembered';
 import { readIsOwnBranch } from '../level/readIsOwnBranch';
 import { readPublishPermissions } from '../level/readPublishPermissions';
+import { isPlaceMount } from '../mount/isPlaceMount';
 import { planPublish } from '../planPublish';
 import type { ReviseParams } from './reviseParams';
 
@@ -34,6 +35,9 @@ export const publishRecordOf = async ({
     isAutoWriterRole({ role: delegationRoleOf({ delegation }) }) &&
     delegationRoleOf({ delegation }) !== 'scribe';
   if (!isPublisher || typeof mountId !== 'string' || typeof worktreePath !== 'string') {
+    return null;
+  }
+  if (isPlaceMount({ mount: { id: mountId } })) {
     return null;
   }
   const { push, forcePush } = await readPublishPermissions({

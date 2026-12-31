@@ -225,6 +225,31 @@ describe('a folder place next to the mounts', () => {
     }
   });
 
+  it('sends a missing folder back to the Lead with what the user has to do', () => {
+    expect(
+      pickAutoMount({
+        role: 'implementer',
+        requested: 'acme-notes',
+        mounts: [{ ...notes, diskState: 'missing' }],
+        primaryMountId: null,
+      }),
+    ).toMatchObject({
+      kind: 'refused',
+      code: 'spec_invalid',
+      message: 'The folder of acme-notes is gone. The user has to choose it again.',
+    });
+  });
+
+  it.each(['git', 'scribe'] as const)('has nothing for a %s to do', (role) => {
+    expect(
+      pickAutoMount({ role, requested: notes.id, mounts: [notes], primaryMountId: null }),
+    ).toMatchObject({
+      kind: 'refused',
+      code: 'spec_invalid',
+      message: 'acme-notes is not online, so there is no pull request or branch to change.',
+    });
+  });
+
   it('is never the primary mount of a tree, which is a row of the session worktrees', () => {
     expect(primaryMountIdOf({ agentMountId: notes.id, mounts: [notes] })).toBeNull();
     expect(primaryMountIdOf({ agentMountId: null, mounts: [notes, ledger] })).toBe('mount-ledger');

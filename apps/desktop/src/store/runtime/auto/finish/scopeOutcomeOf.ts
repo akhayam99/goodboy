@@ -5,14 +5,13 @@ import {
   scopeVerdictOf,
   type AutoDelegationRole,
   type AutoJobName,
-  type MountSnapshot,
   type OutsidePath,
   type ResultSetAside,
 } from '@goodboy/core/auto';
 
 type ScopeParams = {
   readonly role: AutoDelegationRole;
-  readonly baseline: MountSnapshot | null;
+  readonly isBaselineKnown: boolean;
   readonly changedPaths: ReadonlyArray<string> | null;
 };
 
@@ -30,11 +29,11 @@ const handoverNoteOf = ({ outside, owners }: NoteParams): string => {
 
 export const scopeOutcomeOf = ({
   role,
-  baseline,
+  isBaselineKnown,
   changedPaths,
 }: ScopeParams): ResultSetAside | null => {
   const job = autoJobOf({ role });
-  if (scopeActionOf({ job }) === 'none' || changedPaths === null || baseline === null) {
+  if (scopeActionOf({ job }) === 'none' || changedPaths === null || !isBaselineKnown) {
     return null;
   }
   const verdict = scopeVerdictOf({ job, changedPaths, kindOf });

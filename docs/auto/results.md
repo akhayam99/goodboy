@@ -31,6 +31,21 @@ both sides of a rename).
   when the diff cannot be read. The Reviewer floor sums it
   ([roles.md](roles.md#reviewer-floor)).
 
+### In a folder
+
+An agent in a folder ([projects.md](projects.md#a-project-that-works-in-its-folder)) has no
+branch to compare, so `folderAttributionOf` reads the saved turn of each of its runs
+(`readRunChanges`, store action `readFolderTurnOfRun`), with git in the folder or without.
+
+- Several runs count as one change per file, from the first text to the last
+  (`netFolderChangesOf`). Files that were already changed before the run are not in it.
+- Lines are counted with `textChangesOf`, the function Changes uses. `changedTotals` covers
+  every file, also past the 50 of the list.
+- The list reaches the file rules (`landingRefusalOf`) and [Outside the job](#outside-the-job).
+- One run that was not saved makes the list unknown: `isChangeListUnsaved` is true and the Lead
+  reads "The list of changes could not be saved", never that nothing changed.
+- No check runs, `remote` is empty and there is no end head.
+
 ## Outside the job
 
 After each attempt the app sorts the changed paths by file kind (`kindOf`: code,

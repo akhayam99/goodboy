@@ -1,6 +1,7 @@
 import type { AutoDelegation } from '@goodboy/db';
 import type { PickableMount } from '@goodboy/core/auto';
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
+import { isPlaceMount } from './isPlaceMount';
 
 type Params = {
   readonly slot: number;
@@ -11,7 +12,7 @@ type Params = {
 export const movedMountRefusalOf = ({ slot, retry, mount }: Params) => {
   const capturedPath =
     retry === null ? null : textFieldOf({ source: retry.target, key: 'worktreePath' });
-  if (capturedPath === null || mount.worktreePath === capturedPath) {
+  if (capturedPath === null || mount.worktreePath === capturedPath || isPlaceMount({ mount })) {
     return null;
   }
   return {

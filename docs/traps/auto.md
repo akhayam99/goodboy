@@ -31,6 +31,10 @@ It never reads the session's `selectedAgentId`, which in an Auto session is ofte
 
 "MOUNTS: none. No agent that changes files can start" made Auto never delegate: no refusal, no "Where should the Implementer work?" card, only prose. State the fact and the way forward (`NO_MOUNTS_LINE`, `describeMounts`), and test that the line has no "cannot".
 
+### A folder place is not a mount id
+
+`delegation.target.mountId` can hold `folder:<projectId>`. `agents.mount_id` and `auto_trees.primary_mount_id` are foreign keys to `session_worktrees`, so a place written there fails the whole write: `createAutoChild` stores null and `primaryMountIdOf` never returns a place. A new reader of a target's mount id asks `isPlaceMount` before it reads a branch, a snapshot or a remote.
+
 ## Plans and artifacts
 
 ### Approval is read through `effectiveApproval`

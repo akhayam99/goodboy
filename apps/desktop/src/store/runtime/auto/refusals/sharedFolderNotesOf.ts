@@ -2,6 +2,7 @@ import type { AutoDelegation } from '@goodboy/db';
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
 import { folderPathOf } from '../../../../features/auto/folderPathOf';
 import type { AdmitChildInput } from '../admit';
+import { isPlaceMount } from '../mount/isPlaceMount';
 
 type Params = {
   readonly children: ReadonlyArray<AdmitChildInput>;
@@ -11,6 +12,7 @@ type Params = {
 
 type Folder = {
   readonly label: string;
+  readonly isPlace: boolean;
   readonly writers: ReadonlyArray<string>;
 };
 
@@ -24,8 +26,11 @@ export const sharedFolderNotesOf = ({ children, slots, open }: Params): Readonly
     const known = folders.get(path);
     const name = textFieldOf({ source: child.target, key: 'mountName' }) ?? 'one folder';
     const branch = textFieldOf({ source: child.target, key: 'branch' }) ?? 'one branch';
+    const mountId = textFieldOf({ source: child.target, key: 'mountId' });
+    const isPlace = mountId !== null && isPlaceMount({ mount: { id: mountId } });
     folders.set(path, {
-      label: `${name} on branch ${branch}`,
+      isPlace,
+      label: isPlace ? name : `${name} on branch ${branch}`,
       writers: [...(known?.writers ?? []), `child ${(slots[index] ?? index) + 1}`],
     });
   }
@@ -34,6 +39,11 @@ export const sharedFolderNotesOf = ({ children, slots, open }: Params): Readonly
       .filter((delegation) => folderPathOf({ delegation }) === path)
       .map((delegation) => delegation.id);
     const writers = [...earlier, ...folder.writers];
+    if (writers.length > 1 && folder.isPlace) {
+      return [
+        `${writers.join(', ')}: They write in the same folder, ${folder.label}, so they work one after another.`,
+      ];
+    }
     return writers.length < 2
       ? []
       : [

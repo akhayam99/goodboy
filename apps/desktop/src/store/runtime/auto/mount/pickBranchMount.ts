@@ -1,4 +1,5 @@
 import {
+  folderHasNoBranchesLineOf,
   isAutoWriterRole,
   isUsableMount,
   mountRefusalOf,
@@ -11,6 +12,7 @@ import {
 import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
 import type { AutoPorts } from '../ports';
 import { isOnNamedBranch } from './isOnNamedBranch';
+import { isPlaceMount } from './isPlaceMount';
 
 const ASK_FIRST =
   'New folders ask the user first at this initiative, so no folder was made. Without folders of their own the agents work one after another on the branch that is there: say so, or ask the user.';
@@ -88,10 +90,19 @@ export const pickBranchMount = async ({
   reason,
 }: Params): Promise<MountPickOutcome> => {
   const mounts = await ports.loadMounts({ sessionId });
+  const inArea = mountsOfArea({ requested, mounts });
+  const onBranches = inArea.filter((mount) => !isPlaceMount({ mount }));
+  const [place] = inArea;
+  if (onBranches.length === 0 && place !== undefined) {
+    return {
+      kind: 'refused',
+      code: 'spec_invalid',
+      message: folderHasNoBranchesLineOf({ name: place.mountName ?? 'This project' }),
+      allowed: [],
+    };
+  }
   const projectIds = new Set(
-    mountsOfArea({ requested, mounts }).flatMap((mount) =>
-      mount.projectId === null ? [] : [mount.projectId],
-    ),
+    onBranches.flatMap((mount) => (mount.projectId === null ? [] : [mount.projectId])),
   );
   const [projectId] = projectIds;
   if (projectIds.size > 1) {
