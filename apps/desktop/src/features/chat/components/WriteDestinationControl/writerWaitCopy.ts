@@ -1,15 +1,17 @@
+import { clip } from '../../../../shared/utils/clip';
+import { formatInteger } from '../../../../shared/utils/formatInteger';
 import type { WriterWaitView } from './useWriterWait';
 
 type WriterWaitCopy = Readonly<{
   title: string;
-  body: string;
+  body: string | null;
 }>;
 
 type Params = Readonly<{ view: WriterWaitView }>;
 
-const ONE_WRITER = 'One session writes in a folder at a time.';
-const MEANWHILE = 'Until then, agents here can read and answer.';
 const OTHER_AGENT = 'Another agent is writing in this folder.';
+
+const TITLE_MAX = 60;
 
 const whenLine = ({ minutes }: Pick<WriterWaitView, 'minutes'>): string => {
   if (minutes === null) {
@@ -21,7 +23,7 @@ const whenLine = ({ minutes }: Pick<WriterWaitView, 'minutes'>): string => {
 
 const writerName = ({ writer }: Pick<WriterWaitView, 'writer'>): string => {
   if (writer.kind === 'session') {
-    return writer.sessionTitle;
+    return `"${clip({ text: writer.sessionTitle, limit: TITLE_MAX })}"`;
   }
   if (writer.kind === 'this-session') {
     return 'Another agent in this session';
@@ -30,6 +32,16 @@ const writerName = ({ writer }: Pick<WriterWaitView, 'writer'>): string => {
 };
 
 export const writerWaitCopy = ({ view }: Params): WriterWaitCopy => {
+  if (view.firstCopy !== undefined) {
+    const { firstCopy } = view;
+    return {
+      title: `Saving ${view.folderName ?? 'the folder'} before the first reply.`,
+      body:
+        firstCopy === null
+          ? null
+          : `${formatInteger(firstCopy.savedCount)} of ${formatInteger(firstCopy.totalCount)} files.`,
+    };
+  }
   const when = whenLine({ minutes: view.minutes });
   if (view.partName !== undefined) {
     return {
@@ -38,10 +50,10 @@ export const writerWaitCopy = ({ view }: Params): WriterWaitCopy => {
     };
   }
   if (view.folderName === null) {
-    const lines = [OTHER_AGENT, when, MEANWHILE];
-    return { title: 'Waiting for the writer.', body: lines.join(' ') };
+    return { title: 'Waiting for the writer.', body: `${OTHER_AGENT} ${when}` };
   }
-  const writing = `${writerName({ writer: view.writer })} is writing there now.`;
-  const lines = [writing, ONE_WRITER, when, MEANWHILE];
-  return { title: `Waiting to write in ${view.folderName}.`, body: lines.join(' ') };
+  return {
+    title: `Waiting to write in ${view.folderName}.`,
+    body: `${writerName({ writer: view.writer })} is writing there now. ${when}`,
+  };
 };

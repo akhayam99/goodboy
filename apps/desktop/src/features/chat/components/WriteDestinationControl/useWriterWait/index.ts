@@ -1,5 +1,6 @@
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
+import type { FirstCopyProgress } from '../../../../../store/slices/turn/inPlaceSnapshot';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import { isSamePlace } from '../../../../../shared/utils/nativePath/isSamePlace';
 import { useNow } from '../../../../../shared/hooks/useNow';
@@ -18,6 +19,7 @@ type WaitingWriter =
 export type WriterWaitView = Readonly<{
   folderName: string | null;
   partName?: string;
+  firstCopy?: FirstCopyProgress | null;
   writer: WaitingWriter;
   minutes: number | null;
 }>;
@@ -85,6 +87,7 @@ export const useWriterWait = ({ sessionId, agentId }: Params): WriterWaitView | 
   return {
     folderName,
     ...(wait.blockedPart !== undefined && { partName: wait.blockedPart }),
+    ...(wait.firstCopy !== undefined && { firstCopy: wait.firstCopy }),
     writer,
     minutes,
   };

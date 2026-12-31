@@ -33,7 +33,10 @@ export const AgentFollowUpChild = ({ entry, sessionId }: Props) => {
   const terminalLabel = TERMINAL_STATUSES.includes(child.status)
     ? agentStatusWord({ status: child.status })
     : null;
-  const isWaitingForWriter = useAppStore((state) => state.agentWriterWait[agent.id] !== undefined);
+  const isWaitingForWriter = useAppStore((state) => {
+    const wait = state.agentWriterWait[agent.id];
+    return wait !== undefined && wait.firstCopy === undefined;
+  });
   const live = agentNowState({ agent, turnState, transcript, isWaitingForWriter });
   const label = hasQuestion
     ? 'question'
