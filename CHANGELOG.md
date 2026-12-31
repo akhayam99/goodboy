@@ -12,6 +12,40 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.76.0
+
+This release shows each step of the Lead's work in the browser, and asks you less while it works there.
+
+### New
+
+#### Each step in the browser, in the chat
+<!-- gb area=agents pr=0 -->
+
+While an agent works in the browser, its row in the chat lists what it does in plain words, with the step it's on and any that failed. **Stop** is on the row. When the work is over the list closes to one line, and a press opens it again. The page of the agent shows the same list.
+
+#### A pointer in the page
+<!-- gb area=agents pr=0 -->
+
+A pointer moves over the page to what the agent is about to press, and a mark shows the field it types in. Neither one touches your mouse, and both go away when the work ends.
+
+#### Files into a page
+<!-- gb area=agents pr=0 -->
+
+On macOS an agent can put files into a page's file field without a system window. It takes only files of the session or files you attached, never a hidden or a secret one. It asks you first, with the name and the folder of each file.
+
+### Improved
+
+#### Fewer questions in the browser
+<!-- gb area=agents pr=0 -->
+
+Your yes to a site holds until the session ends, also for the next agent. At level 5 a site you named in the session opens by itself.
+
+At every level it still asks before it saves, sends, publishes, pays, deletes or signs in. **Take back** and **Stop** work at once.
+
+### Fixed
+
+- Fixed an agent asking before it pressed plain buttons such as Edit, Cancel or Back. <!-- gb area=agents pr=0 -->
+
 ## Goodboy v0.75.1
 
 This release looks for the cause of a bug in your code, starting from its Slack thread.
