@@ -11,12 +11,12 @@ use crate::db::Db;
 use crate::proc::git::Git;
 use crate::util::scoped_path::{open_file_within, resolve_within};
 use crate::util::MessageError;
-use crate::worktree::{current_branch_name, default_base_name};
+use crate::worktree::{read_branch_name, read_default_base};
 
 const MAX_PLACES: usize = 20;
 const MAX_FILE_BYTES: u64 = 8 * 1024 * 1024;
 const BLAME_TIMEOUT: Duration = Duration::from_secs(10);
-const BLAMES_TIMEOUT: Duration = Duration::from_secs(20);
+const CHANGES_TIMEOUT: Duration = Duration::from_secs(20);
 const NO_COMMIT: char = '0';
 
 #[derive(Debug, Clone, Deserialize)]
@@ -110,21 +110,27 @@ fn parse_blame(raw: &str) -> Option<LineChange> {
     })
 }
 
-fn change_of(file: &Path, line: u32, until: Instant) -> Option<LineChange> {
+fn left_until(until: Instant) -> Option<Duration> {
     let left = until.saturating_duration_since(Instant::now());
-    if left.is_zero() {
-        return None;
-    }
-    let range = format!("{line},{line}");
-    let output = Git::new()
-        .cwd(file.parent()?)
-        .args(["blame", "--porcelain", "-L", range.as_str(), "--"])
-        .arg(file.file_name()?)
+    (!left.is_zero()).then_some(left)
+}
+
+fn local_git(cwd: &Path, timeout: Duration) -> Git {
+    Git::new()
+        .cwd(cwd)
         .batch_auth()
         .english()
         .env("GIT_NO_LAZY_FETCH", "1")
         .env("GIT_ALLOW_PROTOCOL", "")
-        .timeout(left.min(BLAME_TIMEOUT))
+        .timeout(timeout)
+}
+
+fn change_of(file: &Path, line: u32, until: Instant) -> Option<LineChange> {
+    let timeout = left_until(until)?.min(BLAME_TIMEOUT);
+    let range = format!("{line},{line}");
+    let output = local_git(file.parent()?, timeout)
+        .args(["blame", "--porcelain", "-L", range.as_str(), "--"])
+        .arg(file.file_name()?)
         .output()
         .ok()?;
     if !output.success() {
@@ -138,33 +144,34 @@ fn place_is_there(root: &Path, path: &Path, line: Option<u32>) -> bool {
         .is_some_and(|count| line.is_none_or(|line| line > 0 && line as usize <= count))
 }
 
-fn other_branch_of(root: &Path) -> Option<String> {
-    let main = default_base_name(root, true)?;
-    match current_branch_name(root) {
+fn other_branch_of(root: &Path, until: Instant) -> Option<String> {
+    let read = |args: &[&str]| local_git(root, left_until(until)?).args(args).stdout().ok();
+    let main = read_default_base(&read, true)?;
+    match read_branch_name(&read) {
         Some(branch) => (branch != main).then_some(branch),
-        None => Git::new()
-            .cwd(root)
-            .args(["rev-parse", "--short", "HEAD"])
-            .stdout()
-            .ok()
-            .map(|sha| format!("commit {}", sha.trim())),
+        None => read(&["rev-parse", "--short", "HEAD"]).map(|sha| format!("commit {}", sha.trim())),
     }
 }
 
 fn read_changes(places: &mut [(CodePlaceRead, Option<PathBuf>, &CodePlace)], until: Instant) {
-    let mut branches: HashMap<PathBuf, Option<String>> = HashMap::new();
     for (read, root, place) in places.iter_mut() {
+        let Some(root) = root.as_ref().filter(|_| read.is_there) else {
+            continue;
+        };
+        read.change = place.line.and_then(|line| {
+            let file = resolve_within(root, Path::new(&place.path)).ok()?;
+            change_of(&file, line, until)
+        });
+    }
+    let mut branches: HashMap<PathBuf, Option<String>> = HashMap::new();
+    for (read, root, _) in places.iter_mut() {
         let Some(root) = root.as_ref().filter(|_| read.is_there) else {
             continue;
         };
         read.branch = branches
             .entry(root.clone())
-            .or_insert_with(|| other_branch_of(root))
+            .or_insert_with(|| other_branch_of(root, until))
             .clone();
-        read.change = place.line.and_then(|line| {
-            let file = resolve_within(root, Path::new(&place.path)).ok()?;
-            change_of(&file, line, until)
-        });
     }
 }
 
@@ -204,7 +211,7 @@ fn read_places(
         })
         .collect();
     if is_change_read {
-        read_changes(&mut reads, Instant::now() + BLAMES_TIMEOUT);
+        read_changes(&mut reads, Instant::now() + CHANGES_TIMEOUT);
     }
     Ok(reads.into_iter().map(|(read, ..)| read).collect())
 }
@@ -271,7 +278,7 @@ mod tests {
         }
 
         fn read(&self, path: &str, line: Option<u32>) -> CodePlaceRead {
-            self.read_until(path, line, Instant::now() + BLAMES_TIMEOUT)
+            self.read_until(path, line, Instant::now() + CHANGES_TIMEOUT)
         }
 
         fn read_until(&self, path: &str, line: Option<u32>, until: Instant) -> CodePlaceRead {
@@ -333,14 +340,16 @@ mod tests {
     }
 
     #[test]
-    fn a_change_that_comes_too_late_is_left_out() {
+    fn a_change_and_a_branch_that_come_too_late_are_left_out() {
         let fixture = Fixture::new();
         fixture.commit("First");
+        fixture.git(&["switch", "-c", "ada/refund-parts"]);
 
         let read = fixture.read_until("src/refund.ts", Some(2), Instant::now());
 
         assert!(read.is_there);
         assert_eq!(read.change, None);
+        assert_eq!(read.branch, None);
     }
 
     #[test]

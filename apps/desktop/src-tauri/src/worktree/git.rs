@@ -10,17 +10,24 @@ pub(super) fn is_ancestor(cwd: &Path, ancestor: &str, descendant: &str) -> bool 
         || git(cwd, &["merge-base", "--is-ancestor", ancestor, descendant]).is_ok()
 }
 
+pub(crate) type GitRead<'a> = dyn Fn(&[&str]) -> Option<String> + 'a;
+
+pub(super) fn read_in(cwd: &Path) -> impl Fn(&[&str]) -> Option<String> + '_ {
+    move |args| git(cwd, args).ok()
+}
+
 pub(super) fn commit_ref_exists(cwd: &Path, reference: &str) -> bool {
-    git(
-        cwd,
-        &[
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            &format!("{reference}^{{commit}}"),
-        ],
-    )
-    .is_ok_and(|raw| !raw.trim().is_empty())
+    is_commit_ref(&read_in(cwd), reference)
+}
+
+pub(super) fn is_commit_ref(read: &GitRead, reference: &str) -> bool {
+    read(&[
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        &format!("{reference}^{{commit}}"),
+    ])
+    .is_some_and(|raw| !raw.trim().is_empty())
 }
 
 pub(super) fn commit_exists(cwd: &Path, sha: &str) -> bool {
