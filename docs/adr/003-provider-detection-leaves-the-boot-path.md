@@ -50,8 +50,8 @@ wipe them all.
   turns a focus during boot into two detections.
 - **A first read is never a transition.** A comparison of a previously
   detected value with a fresh one acts only when the previous value exists:
-  the Max Mode clear in `refreshProviders.ts` runs only once `authResults`
-  was already populated.
+  the Max Mode clear in `refreshProviders.ts` runs only once Cursor's own
+  answer was already in `authResults`.
 - **The phase keeps its name.** `detecting-cli` stays in `BootPhase` and in
   the breadcrumb allowlist, though it now wraps one SQLite read, so
   breadcrumb files from before and after the move stay comparable.

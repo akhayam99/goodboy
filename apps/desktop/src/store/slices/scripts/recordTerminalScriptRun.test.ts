@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { brandId, type MountId } from '@goodboy/types';
 import { nextSessionId } from '@goodboy/types/testing';
+import { describeLastRun } from '../../../features/scripts/describeLastRun';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -46,6 +47,16 @@ describe('recordTerminalScriptRun', () => {
     const run = useAppStore.getState().scriptRuns[SESSION_ID]?.['script-db-migrate'];
     expect(run?.status).toBe('error');
     expect(run?.result?.exitCode).toBe(3);
+  });
+
+  it.each([130, 143, -1_073_741_510])('writes a stopped run for exit code %i', (exitCode) => {
+    record({ exitCode });
+    const run = useAppStore.getState().scriptRuns[SESSION_ID]?.['script-db-migrate'] ?? null;
+    expect(run?.status).toBe('cancelled');
+    expect(describeLastRun({ record: run, now: Date.now() })).toMatchObject({
+      glyph: 'stopped',
+      word: 'Stopped',
+    });
   });
 
   it('leaves a run that is still going alone', () => {

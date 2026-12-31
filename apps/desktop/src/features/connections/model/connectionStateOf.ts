@@ -3,6 +3,7 @@ import { isProviderId } from '@goodboy/types/helpers';
 import type { IntegrationKeyCheck } from '../../../store/slices/integrations/state';
 import { formatLimitReset } from '../../providers/limits/formatLimitReset';
 import { providerRailStatus } from '../../providers/providerRailStatus';
+import { statusOfInfo } from '../../providers/statusOfInfo';
 import type { ProviderDisplayInfo } from '../../providers/providers';
 import type { ConnectionState } from './connectionState';
 import { providerSetupVerb } from './providerSetupVerb';
@@ -58,6 +59,12 @@ const CHECKING: ConnectionState = {
   isChecking: true,
 };
 
+const UNANSWERED: ConnectionState = {
+  ...BASE,
+  word: "Can't check",
+  tone: null,
+};
+
 const notSetUp = ({ verb }: VerbParams): ConnectionState => ({
   ...BASE,
   word: 'Not set up',
@@ -102,7 +109,9 @@ const providerStateOf = ({ subject }: ProviderParams): ConnectionState => {
     return notSetUp({ verb });
   }
   if (provider.connection === 'unknown') {
-    return CHECKING;
+    return isProviderId(provider.id) && statusOfInfo({ id: provider.id, info: provider }) !== null
+      ? { ...UNANSWERED, reason: provider.error }
+      : CHECKING;
   }
   const status = providerRailStatus({ provider, state, nowMs, isLimitIgnored: true });
   if (status.subtitle !== undefined) {

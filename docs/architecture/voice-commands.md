@@ -548,6 +548,9 @@ A private read changes four more things, all from `privateReadOf`:
 - `plainAnswerOf` makes the answer plain, with no link label and no image.
 - `mail.draftReply` and `team.draftReply` run without a yes only when `isSaid` finds
   the goal in the words of the person. The confirm shows a goal that is not theirs.
+  After a read of text from outside in the same phrase, `team.draftReply` asks
+  whatever the words are (`isHeldAfterOutsideText`): a thread can hold the very
+  words that the person said.
   `list.ask` does the same with the question. It is done when the question is asked,
   and its answer never comes back to Fido.
 

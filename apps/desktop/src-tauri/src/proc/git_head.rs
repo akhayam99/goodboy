@@ -58,7 +58,7 @@ fn git_dirs(path: &Path) -> Option<GitDirs> {
     })
 }
 
-fn is_plain_branch_name(name: &str) -> bool {
+pub(crate) fn is_plain_branch_name(name: &str) -> bool {
     !name.is_empty()
         && !name.starts_with('/')
         && name
@@ -76,7 +76,7 @@ pub(crate) fn branch_at(path: &Path) -> Option<String> {
     Some(name)
 }
 
-fn has_ref(common_dir: &Path, name: &str) -> bool {
+pub(crate) fn has_ref(common_dir: &Path, name: &str) -> bool {
     if !is_plain_branch_name(name) {
         return false;
     }

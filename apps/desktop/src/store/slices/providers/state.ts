@@ -27,6 +27,7 @@ export type ProvidersState = CustomProvidersState &
     readonly providerAvailability: Partial<Readonly<Record<ProviderId, ProviderAvailability>>>;
     readonly providerConnectionTests: Partial<Readonly<Record<ProviderId, ConnectionTestState>>>;
     readonly providerProbeSeq: number;
+    readonly providerProbeSeqs: Partial<Readonly<Record<ProviderId, number>>>;
     readonly providerLifecycle: ProviderLifecycleMap;
     readonly providerConnect: ProviderConnectMap;
     readonly cliRequirements: ReadonlyArray<CliRequirement>;
@@ -59,6 +60,7 @@ export const providersInitialState: ProvidersState = {
   providerHealth: INITIAL_HEALTH_MAP,
   providerAvailability: {},
   providerProbeSeq: 0,
+  providerProbeSeqs: {},
   providerConnectionTests: {},
   providerLifecycle: INITIAL_LIFECYCLE_MAP,
   providerConnect: INITIAL_CONNECT_MAP,

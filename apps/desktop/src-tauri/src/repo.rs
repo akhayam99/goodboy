@@ -5,6 +5,11 @@ use crate::worktree::{GitDistance, GitOperation, GitUnknownReason, GitWorkingTre
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+mod child_repos;
+mod on_disk;
+
+use child_repos::scan_child_repos_blocking;
+
 use crate::ignore_file::GOODBOY_IGNORE_ENTRY;
 use crate::util::native_path::{from_git, is_folder_here, refusal_of, FolderRefusal};
 const CONVERSION_IGNORE_ENTRIES: [&str; 2] = [GOODBOY_IGNORE_ENTRY, "/sessions/"];
@@ -202,7 +207,10 @@ fn access_problem(error: &std::io::Error, path: &str) -> (GitRepoErrorKind, Stri
     }
 }
 
-pub(crate) fn local_default_branch(root: &Path) -> Option<String> {
+fn local_default_branch(root: &Path) -> Option<String> {
+    if let Some(found) = on_disk::read(root) {
+        return found.default_branch;
+    }
     crate::worktree::resolve_origin_head(root)
         .or_else(|| crate::worktree::current_branch_name(root))
 }
@@ -380,7 +388,7 @@ fn candidate_directories(parent: &Path) -> Vec<PathBuf> {
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.is_dir() && is_repo_root(&path) {
+        if path.join(".git").exists() && is_repo_root(&path) {
             candidates.push(path);
         }
     }
@@ -467,39 +475,6 @@ pub async fn scan_child_repos(path: String) -> Vec<ChildRepo> {
         .unwrap_or_default()
 }
 
-fn scan_child_repos_blocking(path: String) -> Vec<ChildRepo> {
-    let parent = Path::new(path.trim());
-    if refusal_of(parent).is_some() {
-        return Vec::new();
-    }
-    let Ok(entries) = std::fs::read_dir(parent) else {
-        return Vec::new();
-    };
-    let mut repos: Vec<ChildRepo> = Vec::new();
-    for entry in entries.flatten() {
-        let name = entry.file_name().to_string_lossy().into_owned();
-        if name.starts_with('.') {
-            continue;
-        }
-        let Ok(resolved) = crate::util::native_path::canonicalize(entry.path()) else {
-            continue;
-        };
-        if !resolved.is_dir() || !resolved.join(".git").exists() {
-            continue;
-        }
-        if !is_repo_root(&resolved) {
-            continue;
-        }
-        repos.push(ChildRepo {
-            name,
-            default_branch: local_default_branch(&resolved),
-            path: resolved.to_string_lossy().into_owned(),
-        });
-    }
-    repos.sort();
-    repos
-}
-
 #[tauri::command]
 pub async fn project_git_status(project_path: String) -> WorkspaceGitStatus {
     tauri::async_runtime::spawn_blocking(move || project_git_status_blocking(project_path))
@@ -512,12 +487,17 @@ fn project_git_status_blocking(project_path: String) -> WorkspaceGitStatus {
     if !is_folder_here(root) {
         return blank_status("missing");
     }
-    if !is_repo_root(root) {
+    let on_disk = on_disk::read(root);
+    if on_disk.is_none() && !is_repo_root(root) {
         return blank_status("absent");
     }
     let working_tree = crate::worktree::read_working_tree(root);
-    let branch = crate::worktree::current_branch_name(root);
-    if !has_commit(root) {
+    let is_born = on_disk.as_ref().is_some_and(|found| found.has_commit) || has_commit(root);
+    let branch = match on_disk {
+        Some(found) => found.branch,
+        None => crate::worktree::current_branch_name(root),
+    };
+    if !is_born {
         return WorkspaceGitStatus {
             state: "unborn",
             branch,
@@ -613,7 +593,14 @@ fn blank_status(state: &'static str) -> WorkspaceGitStatus {
 }
 
 pub(crate) fn is_repo_root(root: &Path) -> bool {
-    let check = check_folder(&root.to_string_lossy());
+    let path = root.to_string_lossy();
+    if folder_problem(root, &path).is_some() {
+        return false;
+    }
+    if on_disk::read(root).is_some() {
+        return true;
+    }
+    let check = check_folder(&path);
     let Some(toplevel) = check.root_path.filter(|found| !found.is_empty()) else {
         return false;
     };

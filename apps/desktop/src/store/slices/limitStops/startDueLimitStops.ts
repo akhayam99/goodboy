@@ -63,8 +63,8 @@ export const startDueLimitStops = ({ set, get }: LimitStopsDeps) => {
   const sweepUntilQuiet = async (): Promise<void> => {
     do {
       isAskedAgain = false;
-      const { limitStopsWorkspaceId: workspaceId, authResults } = get();
-      if (workspaceId === null || authResults === null) {
+      const { limitStopsWorkspaceId: workspaceId, providerProbeSeq } = get();
+      if (workspaceId === null || providerProbeSeq === 0) {
         return;
       }
       const isDueHere = await sweep({ set, get, workspaceId }).catch((error: unknown) => {

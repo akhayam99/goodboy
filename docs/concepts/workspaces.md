@@ -29,7 +29,11 @@ workspace in place.
 ### Detection is read only
 
 `validate_git_repo` and `scan_child_repos` (`src-tauri/src/repo.rs`) write
-nothing. A failed check says why in `errorKind`: `not_found`,
+nothing. The list of folders starts no process for an ordinary checkout or a linked
+worktree: `repo/on_disk.rs` reads `HEAD`, the refs and the config, and answers only
+when git would say the same. A submodule, a git folder kept elsewhere, a config that
+moves the tree or includes a file, or a folder of another user goes to git, four at
+a time (`repo/child_repos.rs`). A failed check says why in `errorKind`: `not_found`,
 `permission_denied` (macOS will not let Goodboy open it), `not_a_directory`,
 `not_a_repository` or `git_failed`. Each repository reports its `defaultBranch`,
 read on disk only (where `origin/HEAD` points, else the current branch, else

@@ -274,6 +274,18 @@ describe('the Run menu', () => {
 });
 
 describe('the saved commands of the Run menu, from useSavedCommands', () => {
+  it('types every line of a saved command, not only the first', async () => {
+    const body = '#!/usr/bin/env bash\nset -euo pipefail\npnpm install\npnpm test';
+    store.setState({ projectScripts: { [harborline.id]: [{ ...savedScript, body }] } });
+    await openMenu();
+
+    stepTo({ name: 'copy env' });
+    pressKey({ key: 'Enter' });
+
+    const [tab] = Object.values(store.getState().terminalTabs).flat();
+    expect(tab?.prefill).toBe(`\u001B[200~bash -c '${body}'\u001B[201~\r`);
+  });
+
   const openRowMenu = async () => {
     await openMenu();
     fireEvent.click(screen.getByRole('button', { name: 'More actions for copy env' }));

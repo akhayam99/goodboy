@@ -44,6 +44,18 @@ const renderEditor = ({ projects, onSave = vi.fn(), onCancel = vi.fn() }: Render
 afterEach(cleanup);
 
 describe('ScriptEditor', () => {
+  it('suggests a bash script, and on Windows lines that every shell runs', () => {
+    renderEditor({ projects: [LEDGER] });
+    const body = () => screen.getByRole('textbox', { name: 'Script body' });
+    expect(body().getAttribute('placeholder')).toContain('#!/usr/bin/env bash');
+
+    cleanup();
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+    renderEditor({ projects: [LEDGER] });
+    expect(body().getAttribute('placeholder')).toBe('pnpm install\npnpm test');
+    vi.unstubAllGlobals();
+  });
+
   it('names the only project instead of offering a select', () => {
     renderEditor({ projects: [LEDGER] });
 

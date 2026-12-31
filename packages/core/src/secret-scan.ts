@@ -47,7 +47,8 @@ const PATTERN_RULES: ReadonlyArray<PatternRule> = [
   { kind: 'private-key', pattern: /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/g },
   {
     kind: 'jwt',
-    pattern: /(?<![A-Za-z0-9]_?)eyJ[A-Za-z0-9_-]{5,}\.eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\b/g,
+    pattern:
+      /(?<![A-Za-z0-9_-])(?=[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\b)[A-Za-z0-9_-]*?(?<![A-Za-z0-9]_?)(eyJ[A-Za-z0-9_-]{5,}\.eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\b)/g,
   },
   {
     kind: 'generic-secret',
@@ -68,8 +69,8 @@ export const findSecretMatches = ({
   const matches: Array<SecretMatch> = [];
   for (const rule of PATTERN_RULES) {
     for (const match of text.matchAll(rule.pattern)) {
-      const value = rule.kind === 'generic-secret' ? match[1] : match[0];
-      if (value === undefined || value.length === 0) {
+      const value = match[1] ?? match[0];
+      if (value.length === 0) {
         continue;
       }
       matches.push({ kind: rule.kind, value });

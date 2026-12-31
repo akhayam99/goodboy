@@ -1,10 +1,16 @@
 use std::io;
+use std::os::windows::ffi::OsStrExt;
 use std::os::windows::io::{AsHandle, AsRawHandle, FromRawHandle, OwnedHandle};
+use std::path::Path;
 use std::sync::OnceLock;
 
-use windows_sys::Win32::Security::Authorization::ConvertSidToStringSidW;
+use windows_sys::Win32::Foundation::ERROR_SUCCESS;
+use windows_sys::Win32::Security::Authorization::{
+    ConvertSidToStringSidW, GetNamedSecurityInfoW, SE_FILE_OBJECT,
+};
 use windows_sys::Win32::Security::{
-    GetTokenInformation, TokenUser, PSID, SECURITY_MAX_SID_SIZE, TOKEN_QUERY, TOKEN_USER,
+    GetTokenInformation, TokenUser, OWNER_SECURITY_INFORMATION, PSID, SECURITY_MAX_SID_SIZE,
+    TOKEN_QUERY, TOKEN_USER,
 };
 use windows_sys::Win32::System::Threading::OpenProcessToken;
 
@@ -61,6 +67,30 @@ fn written_out(sid: PSID) -> io::Result<String> {
     Ok(String::from_utf16_lossy(&units))
 }
 
+pub(crate) fn owner_of(path: &Path) -> io::Result<String> {
+    let name: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+    let mut owner: PSID = std::ptr::null_mut();
+    let mut descriptor = std::ptr::null_mut();
+    let status = unsafe {
+        GetNamedSecurityInfoW(
+            name.as_ptr(),
+            SE_FILE_OBJECT,
+            OWNER_SECURITY_INFORMATION,
+            &mut owner,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            &mut descriptor,
+        )
+    };
+    if status != ERROR_SUCCESS {
+        return Err(io::Error::from_raw_os_error(status as i32));
+    }
+    let _descriptor = unsafe { SystemMemory::owned(descriptor) }
+        .ok_or_else(|| io::Error::other("the file has no written owner"))?;
+    written_out(owner)
+}
+
 fn sid_of(pid: u32) -> io::Result<String> {
     Token::of(&ProcessHandle::open(pid, Reach::Watch)?)?.user()
 }
@@ -87,5 +117,13 @@ mod tests {
         assert!(sid.starts_with("S-1-"), "{sid}");
         assert!(is_same_user(std::process::id()));
         assert!(!is_same_user(0x7fff_fffe));
+    }
+
+    #[test]
+    fn a_folder_on_disk_has_a_written_owner_and_a_missing_one_has_none() {
+        let folder = std::env::temp_dir();
+
+        assert!(owner_of(&folder).expect("an owner").starts_with("S-1-"));
+        assert!(owner_of(&folder.join("goodboy-no-such-file")).is_err());
     }
 }

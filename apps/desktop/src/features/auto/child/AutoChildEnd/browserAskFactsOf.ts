@@ -22,7 +22,7 @@ export const browserAskFactsOf = ({ ask, model }: Params): TailFacts => {
           {
             ...TAIL_ACTION.confirmDelegation,
             label: model.label,
-            ...(model.isStarting ? { isBusy: true as const } : {}),
+            ...(model.isStarting || model.isReadingAgain ? { isBusy: true as const } : {}),
           },
         ];
   return {

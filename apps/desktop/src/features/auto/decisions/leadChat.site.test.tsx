@@ -239,14 +239,13 @@ describe('the card of a scout that works in the browser', () => {
     ]);
   });
 
-  it('offers no yes while the level could not be read, and says so', async () => {
-    const reportError = vi.fn(async () => undefined);
+  it('offers Retry in place of the yes while the level could not be read', async () => {
     const view = aView({ phase: 'waiting', delegations: [scoutOf()] });
+    let answer: () => Promise<string | null> = async () => {
+      throw new Error('database is locked');
+    };
     store.setState({
-      reportError,
-      loadWorkspaceValue: async () => {
-        throw new Error('database is locked');
-      },
+      loadWorkspaceValue: () => answer(),
       autoTreeViews: { [FIXTURE_SESSION]: [view] },
     });
     render(
@@ -257,16 +256,46 @@ describe('the card of a scout that works in the browser', () => {
       />,
     );
 
-    await waitFor(() =>
-      expect(reportError).toHaveBeenCalledWith(
-        expect.objectContaining({
-          title: "Couldn't read how far the agent goes in the browser",
-          workspaceId: WORKSPACE_ID,
-        }),
-      ),
-    );
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    screen.getByText("Couldn't read how far the agent goes in the browser. database is locked");
     screen.getByRole('button', { name: 'Not now' });
     expect(screen.queryByRole('button', { name: OPEN })).toBeNull();
+
+    let release: () => void = () => undefined;
+    answer = () =>
+      new Promise((resolve) => {
+        release = () => resolve(null);
+      });
+    fireEvent.click(retry);
+    await screen.findByRole('button', { name: 'Retrying' });
+    expect(callsOf('browser_tab_open')).toEqual([]);
+
+    await act(async () => release());
+    await screen.findByRole('button', { name: OPEN });
+    expect(screen.queryByText(/^Couldn't read/)).toBeNull();
+
+    await pressOpen();
+    expect(callsOf('browser_tab_lend')).toMatchObject([{ args: { isCovered: false } }]);
+  });
+
+  it('keeps Retry when the level still could not be read', async () => {
+    const loadWorkspaceValue = vi.fn(async () => {
+      throw new Error('database is locked');
+    });
+    const view = aView({ phase: 'waiting', delegations: [scoutOf()] });
+    store.setState({ loadWorkspaceValue, autoTreeViews: { [FIXTURE_SESSION]: [view] } });
+    render(
+      <LeadChatUnderTest
+        view={view}
+        rootAgent={anAgent({ id: FIXTURE_ROOT })}
+        onOpenArtifact={vi.fn()}
+      />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(loadWorkspaceValue).toHaveBeenCalledTimes(2));
+    await screen.findByRole('button', { name: 'Retry' });
+    expect(callsOf('browser_tab_lend')).toEqual([]);
   });
 
   it('sends the narrow yes when the level goes down while the page opens', async () => {

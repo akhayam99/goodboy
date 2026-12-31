@@ -116,7 +116,7 @@ export const testProviderConnection =
             [providerId]: { isTesting: false, result },
           },
           providerHealth: health,
-          providerProbeSeq: takeProbeSeq(),
+          providerProbeSeqs: { ...state.providerProbeSeqs, [providerId]: takeProbeSeq() },
           providers: overlayProviderHealth({ providers: state.providers, health }),
         });
         logProviderStanding({ providerId, event });

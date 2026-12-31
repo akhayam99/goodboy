@@ -1,6 +1,6 @@
-export type WorkOutcome = 'ok' | 'error' | 'cancelled' | 'unfinished';
+import { isStopExitCode } from './isStopExitCode';
 
-const STOP_EXIT_CODES: ReadonlyArray<number> = [130, 137, 143];
+export type WorkOutcome = 'ok' | 'error' | 'cancelled' | 'unfinished';
 
 type Params = {
   readonly endedAt: number | null;
@@ -14,5 +14,5 @@ export const workOutcomeOf = ({ endedAt, exitCode }: Params): WorkOutcome => {
   if (exitCode === 0) {
     return 'ok';
   }
-  return STOP_EXIT_CODES.includes(exitCode) ? 'cancelled' : 'error';
+  return isStopExitCode({ exitCode }) ? 'cancelled' : 'error';
 };

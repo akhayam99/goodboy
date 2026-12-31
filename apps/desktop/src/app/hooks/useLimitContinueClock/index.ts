@@ -8,7 +8,7 @@ const CHECK_EVERY_MS = 30_000;
 export const useLimitContinueClock = (): void => {
   const startDueLimitStops = useAppStore((state) => state.startDueLimitStops);
   const isOn = useAppStore((state) => isLimitClockOn({ state }));
-  const hasSignIns = useAppStore((state) => state.authResults !== null);
+  const hasSignIns = useAppStore((state) => state.providerProbeSeq > 0);
   const check = (): void => {
     void startDueLimitStops();
   };
