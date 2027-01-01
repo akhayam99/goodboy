@@ -302,8 +302,6 @@ export const GUIDE_CONTROLS: Readonly<
       Initiative: 'features/workspace/rulesSection.ts',
       Limits: 'features/workspace/rulesSection.ts',
       Instructions: 'features/workspace/rulesSection.ts',
-      Branches: 'features/workspace/rulesSection.ts',
-      'Review replies': 'features/workspace/rulesSection.ts',
     },
     'Secrets and trust': {
       Initiative: 'features/workspace/rulesSection.ts',

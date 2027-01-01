@@ -232,7 +232,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.rules,
-        desc: 'Initiative says how far agents go and holds the permission rules. Limits stops the spending. Instructions is one text every agent here follows. Branches and Review replies come after.',
+        desc: 'Initiative says how far agents go and holds the permission rules. Limits stops the spending. Instructions is one text every agent here follows.',
       },
       {
         term: 'Secrets and trust',
