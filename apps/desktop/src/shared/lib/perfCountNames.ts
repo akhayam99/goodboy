@@ -5,5 +5,6 @@ export const PERF_COUNT_NAMES = {
   stageDerivations: 'stage-derivations',
   stageReadsCompared: 'stage-reads-compared',
   browserTabCount: 'browser-tab-count',
+  selectorsWoken: 'selectors-woken',
   chatRowDrawn: 'chat-row-drawn',
 } as const;
