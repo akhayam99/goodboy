@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   DESKTOP_SHARDS,
   MAX_RELATED_PATHS,
+  NEAR_STEPS,
   isBaselineFalling,
   isInertPath,
   lintPartsOf,
@@ -313,6 +314,36 @@ describe('isBaselineFalling', () => {
   });
 });
 
+describe('quickPlanOf on a file that much of the app imports', () => {
+  const source = (index) => `apps/desktop/src/shared/step${index}.ts`;
+  const chain = Array.from({ length: NEAR_STEPS + 2 }, (_, index) => index);
+  const graph = fakeGraph({
+    sources: Object.fromEntries(
+      chain.flatMap((index) => [
+        [source(index), 'export const step = 1;'],
+        [source(index).replace('.ts', '.test.ts'), 'step;'],
+      ]),
+    ),
+    edges: chain.flatMap((index) => [
+      [source(index), source(index).replace('.ts', '.test.ts')],
+      ...(index === 0 ? [] : [[source(index - 1), source(index)]]),
+    ]),
+  });
+
+  it('runs the tests a few imports away and says how many it leaves to CI', () => {
+    const plan = quickPlanOf({
+      paths: [source(0)],
+      graphOf: () => graph,
+      isFallingOf: () => true,
+    });
+    const near = chain
+      .slice(0, NEAR_STEPS)
+      .map((index) => `desktop src/shared/step${index}.test.ts`);
+    assert.deepEqual(plan.lines, near);
+    assert.equal(plan.left, chain.length - near.length);
+  });
+});
+
 describe('quickPlanOf', () => {
   it('runs only the guard of a baseline that falls', () => {
     const plan = quickPlanFor({ paths: [`${GUARD}/catch-swallow.baseline.json`] });
@@ -320,6 +351,7 @@ describe('quickPlanOf', () => {
       scope: 'related',
       isDocRefsRun: false,
       lines: ['desktop src/__tests__/regressions/catch-swallow.test.ts'],
+      left: 0,
     });
   });
 
@@ -339,7 +371,7 @@ describe('quickPlanOf', () => {
 
   it('runs check:doc-refs alone for the doc budget baseline', () => {
     const plan = quickPlanFor({ paths: [`${GUARD}/doc-budget.baseline.json`] });
-    assert.deepEqual(plan, { scope: 'related', isDocRefsRun: true, lines: [] });
+    assert.deepEqual(plan, { scope: 'related', isDocRefsRun: true, lines: [], left: 0 });
   });
 
   it('runs the tests that read a doc and check:doc-refs', () => {
@@ -353,6 +385,7 @@ describe('quickPlanOf', () => {
         'desktop src/__tests__/regressions/one-sentence.test.ts',
         'db src/migrations/map.test.ts',
       ],
+      left: 0,
     });
   });
 
@@ -367,12 +400,12 @@ describe('quickPlanOf', () => {
 
   it('keeps check:doc-refs when a doc or the doc budget joins a full run', () => {
     const shared = quickPlanFor({ paths: ['README.md', 'scripts/gate.sh'] });
-    assert.deepEqual(shared, { scope: 'full', isDocRefsRun: true, lines: [] });
+    assert.deepEqual(shared, { scope: 'full', isDocRefsRun: true, lines: [], left: 0 });
     const grows = quickPlanFor({
       paths: [`${GUARD}/doc-budget.baseline.json`],
       falling: () => false,
     });
-    assert.deepEqual(grows, { scope: 'full', isDocRefsRun: true, lines: [] });
+    assert.deepEqual(grows, { scope: 'full', isDocRefsRun: true, lines: [], left: 0 });
   });
 
   it('keeps the full run for shared code next to a baseline or a doc', () => {

@@ -57,6 +57,7 @@ const BASELINES_READ_BY_DOC_REFS = [
 ];
 
 export const MAX_RELATED_PATHS = 40;
+export const NEAR_STEPS = 3;
 export const DESKTOP_SHARDS = 12;
 
 export const isInertPath = ({ path }) =>
@@ -166,14 +167,14 @@ export const isBaselineFalling = ({ path, baseText, headText }) => {
 export const quickPlanOf = ({ paths, graphOf, isFallingOf }) => {
   const live = paths.filter((path) => !isInertPath({ path }) && !SUPPRESSIONS.test(path));
   if (live.length === 0) {
-    return { scope: 'none', isDocRefsRun: false, lines: [] };
+    return { scope: 'none', isDocRefsRun: false, lines: [], left: 0 };
   }
   const baselines = live.filter((path) => REGRESSION_BASELINE.test(path));
   const docs = live.filter((path) => !REGRESSION_BASELINE.test(path) && DOC_PATH.test(path));
   const rest = live.filter((path) => !baselines.includes(path) && !docs.includes(path));
   const isDocRefsRun =
     docs.length > 0 || baselines.some((path) => BASELINES_READ_BY_DOC_REFS.includes(path));
-  const fullPlan = { scope: 'full', isDocRefsRun, lines: [] };
+  const fullPlan = { scope: 'full', isDocRefsRun, lines: [], left: 0 };
   if (baselines.some((path) => !isFallingOf({ path }))) {
     return fullPlan;
   }
@@ -193,18 +194,19 @@ export const quickPlanOf = ({ paths, graphOf, isFallingOf }) => {
     ...readers.flatMap(({ tests }) => tests),
     ...docs.flatMap((path) => testsReadingOf({ graph, path })),
   ];
-  const related =
+  const linesWithin = ({ steps }) =>
     rest.length === 0
       ? []
-      : selectionLines({ selection: relatedSelection({ graph, changed: rest }) });
-  const lines = [
-    ...related,
+      : selectionLines({ selection: relatedSelection({ graph, changed: rest, steps }) });
+  const lines = new Set([
+    ...linesWithin({ steps: NEAR_STEPS }),
     ...selectionLines({ selection: testsSelection({ files: [...new Set(pinned)] }) }),
-  ];
+  ]);
   return {
     scope: 'related',
     isDocRefsRun,
-    lines: [...new Set(lines)],
+    lines: [...lines],
+    left: linesWithin({}).filter((line) => !lines.has(line)).length,
   };
 };
 
@@ -272,7 +274,9 @@ const runQuick = ({ base }) => {
     isFallingOf: isFallingSince({ base }),
   });
   const checks = plan.isDocRefsRun ? ['check doc-refs'] : [];
-  process.stdout.write([`scope ${plan.scope}`, ...checks, ...plan.lines].join('\n'));
+  process.stdout.write(
+    [`scope ${plan.scope}`, `left ${plan.left}`, ...checks, ...plan.lines].join('\n'),
+  );
 };
 
 const runCli = () => {

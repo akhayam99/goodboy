@@ -253,17 +253,18 @@ export const buildGraph = ({ root = ROOT, isTypeOnlySkipped = false } = {}) => {
   return { files, importers, unresolved, sources };
 };
 
-export const reachedFrom = ({ graph, changed }) => {
+export const reachedFrom = ({ graph, changed, steps = Number.POSITIVE_INFINITY }) => {
   const reached = new Set(changed);
-  const queue = [...changed];
-  while (queue.length > 0) {
-    const file = queue.pop();
-    for (const importer of graph.importers.get(file) ?? []) {
+  let edge = [...changed];
+  for (let step = 0; step < steps && edge.length > 0; step += 1) {
+    const next = [];
+    for (const importer of edge.flatMap((file) => [...(graph.importers.get(file) ?? [])])) {
       if (!reached.has(importer)) {
         reached.add(importer);
-        queue.push(importer);
+        next.push(importer);
       }
     }
+    edge = next;
   }
   return reached;
 };
@@ -296,8 +297,8 @@ const packageTestsOf = ({ graph, reached }) =>
     ),
   });
 
-export const relatedSelection = ({ graph, changed }) => {
-  const reached = reachedFrom({ graph, changed });
+export const relatedSelection = ({ graph, changed, steps }) => {
+  const reached = reachedFrom({ graph, changed, steps });
   const desktopTests = graph.files.filter((file) => isDesktopUnitTest({ file }));
   const desktop = desktopTests.filter((file) => reached.has(file) || isAlwaysRun({ graph, file }));
   const isA11yReached = graph.files.some((file) => A11Y_TEST.test(file) && reached.has(file));
