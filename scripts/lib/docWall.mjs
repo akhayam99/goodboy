@@ -40,7 +40,6 @@ export const PAGES_OVER_THE_WALL = [
   'packages/ui/design/feedback.md',
   'packages/ui/design/layout.md',
   'packages/ui/design/rail-and-work.md',
-  'website/README.md',
 ];
 
 const wallOf = ({ path }) => (path === 'AGENTS.md' ? AGENTS_WALL : ONE_ANSWER);
