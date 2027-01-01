@@ -93,7 +93,7 @@ Every page but the home page and `/features` exists only in the build.
   question. `SITE.guides` holds their paths. Each is typed data of the `Guide`
   shape in `website/src/pages/content/guides/`, with its paths in `SITE.guides`,
   listed in `GUIDES.ts` and rendered by `GuidePage.tsx` (sections with
-  paragraphs, numbered steps with a command, titled items and links, then an
+  paragraphs, a table (`GuideTable`, which the ADE page uses too), numbered steps with a command, titled items and links, then an
   optional FAQ, a Keep reading list and the Download call to action).
   `CONTENT_PAGES.tsx` builds the `PageMeta` of each from its data, with its
   `published` and `updated` dates, so a guide is in the sitemap and `llms.txt`
@@ -123,14 +123,33 @@ What a guide must be:
   measured.
 - **One question, one guide.** Two guides never answer the same question;
   sharpen one or merge them. When two guides sit close, one owns the question
-  and the other links to it.
+  and the other links to it. [Who owns which question](#who-owns-which-question)
+  lists the close ones.
+- **Claims about other products.** A claim about another vendor's product links
+  its official page, and a table of such claims says the day it was read.
 - **Dates and author.** The `updated` date moves only when that guide's content
   changes, never in a sweep. Under the lead every guide and the ADE page show
-  the author's name, linked to their LinkedIn profile, and the date
-  (`GuideByline`), with the name from `website/src/lib/AUTHOR.ts`, the same
+  the author's name, linked to their LinkedIn profile, the publication date and,
+  when it differs, the date of the last update (`GuideByline`), with the name from `website/src/lib/AUTHOR.ts`, the same
   source as the meta author and the JSON-LD author.
 - **Length.** Word count, keyword repetition and an exact-match H1 do nothing; a
   guide is as long as its answer.
+
+### Who owns which question
+
+- The ADE guide: what an ADE is.
+- `/agentic-ide`: "ide vs ade" and "agentic IDE".
+- `/run-multiple-claude-code-sessions-at-once`: the Claude Code commands.
+- `/run-multiple-coding-agents-in-parallel`: how to start and how many.
+- `/manage-multiple-coding-agent-sessions`: which session needs you.
+- `/git-worktrees-for-ai-coding-agents`: whether each agent needs a worktree.
+- `/context-engineering-for-coding-agents`: where each fact lives. It links the
+  forget, handoff and AGENTS.md guides for the rest.
+- `/control-coding-agent-costs`: spend.
+- `/coding-agent-usage-limits`: plan windows.
+- `/claude-code-usage-limit-reached`: what to do when Claude Code stops.
+- `/gui-for-cli-coding-agents`: how to judge an interface.
+- `/claude-code-gui` and `/codex-cli-gui`: what each vendor ships.
 
 ## Changelog
 

@@ -116,6 +116,15 @@ navigation, a visit to another site or the lend.
 - **Which file**: a regular file inside a mount or the artifacts of the turn's
   own session, or one the person attached to a message of it
   (`browser/act/files.rs`, `query_bridge/session_files.rs`).
+- **A folder project**: when the turn works in the folder of a folder project, it
+  takes a file of that one folder too. A turn of a session with no mount that
+  works in the session's own folder takes a file of that
+  (`query_bridge/own_folder.rs`).
+- **Folders that stay closed**: another project of the workspace, also one inside
+  that folder, a folder above, the home folder, a folder that is a link and
+  Goodboy's own data. Rust keeps the folder a turn was started in and compares it
+  with the projects of the workspace at each call, so a project that was removed
+  or moved is closed.
 - **Refused**: `..`, a link or an alias, a file with a second hard link, a
   hidden file or folder, `.git`, a name that looks secret, a text that
   `redact_text` changes, and more than 10 MB a file or 25 MB and 10 files a
@@ -124,7 +133,7 @@ navigation, a visit to another site or the lend.
   holds only for those same files. It judges the form of the file field itself,
   also when the act names its label or the zone around it.
 - **A page that makes its file field only at a press**: the act presses that
-  button and answers the page's file chooser with copies of the approved files,
+  button, menu entry, link or box and answers the page's file chooser with copies of the approved files,
   kept in an owner-only folder in the system's temporary folder. The folder is
   removed at once when the page took nothing, else a day later, at a start of
   the app or at the next such upload (`browser/act/handed.rs`,

@@ -191,6 +191,7 @@ pub(crate) fn landing_reason_of(landing: &Landing) -> Option<StepReason> {
         Landing::Uploading(_) => Some(StepReason::StillUploading),
         Landing::Stuck(Trouble::Failed(_)) => Some(StepReason::UploadFailed),
         Landing::Stuck(Trouble::Said(_)) => Some(StepReason::FileTurnedDown),
+        Landing::Stuck(Trouble::Ignored) => Some(StepReason::UploadUnfinished),
         Landing::Stuck(Trouble::NoAnswer(_) | Trouble::LeftAlone) => {
             Some(StepReason::UploadUnfinished)
         }

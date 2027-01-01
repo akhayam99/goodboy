@@ -47,6 +47,12 @@ export const FeaturesPage = () => {
                       New in {LATEST_VERSION}
                     </a>
                   )}
+                  <a className="refLink" href="/">
+                    What Goodboy is
+                  </a>
+                  <a className="refLink" href={SITE.guides.gui}>
+                    Agents in a window
+                  </a>
                 </div>
               </Statement>
             </div>

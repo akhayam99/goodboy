@@ -108,7 +108,10 @@ export const ORCHESTRATOR_GUIDE = {
           paragraphs: [
             'A headless agent that hits a command it may not run stops or guesses. Nobody sees the question until the log is read.',
           ],
-          links: [{ label: 'Manage coding agent sessions', href: SITE.guides.sessions }],
+          links: [
+            { label: 'A kanban board for agents', href: SITE.guides.kanban },
+            { label: 'Manage coding agent sessions', href: SITE.guides.sessions },
+          ],
         },
         {
           id: 'no-reader',

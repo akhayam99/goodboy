@@ -18,7 +18,7 @@ export const GuidePage = ({ guide, crumbs }: Props) => (
     crumbs={crumbs}
     title={guide.title}
     lead={guide.definition}
-    links={<GuideByline updated={guide.updated} />}
+    links={<GuideByline published={guide.published} updated={guide.updated} />}
     toc={tocOfGuide({ guide })}
     time="gold"
   >

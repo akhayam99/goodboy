@@ -6,11 +6,13 @@ use std::time::SystemTime;
 
 use sha2::{Digest, Sha256};
 
+use super::folder::Folder;
+use super::grant::Grant;
 use super::secret_files::is_secret_file;
 use super::text::{is_masked, shown_in_middle};
 use crate::attachment::{mime_for, ATTACH_SUBDIR};
 use crate::util::native_path::canonicalize;
-use crate::util::scoped_path::open_confined;
+use crate::util::scoped_path::open_marked;
 
 pub(crate) const MAX_FILE_BYTES: u64 = 10 * 1024 * 1024;
 pub(crate) const MAX_ALL_BYTES: u64 = 25 * 1024 * 1024;
@@ -46,8 +48,10 @@ pub(crate) struct FileRefusal {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Roots {
-    pub(crate) folders: Vec<PathBuf>,
-    pub(crate) scratch: Option<PathBuf>,
+    pub(crate) folders: Vec<Folder>,
+    pub(crate) others: Vec<PathBuf>,
+    pub(crate) scratch: Option<Folder>,
+    pub(crate) is_scratch_open: bool,
     pub(crate) attached: BTreeSet<String>,
 }
 
@@ -78,9 +82,9 @@ pub(crate) enum Way {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Plan {
-    pub(crate) roots: Roots,
+    pub(crate) grant: Grant,
     pub(crate) way: Way,
-    pub(crate) is_editor: bool,
+    pub(crate) can_take_a_drop: bool,
     pub(crate) stamps: Vec<Stamp>,
 }
 
@@ -90,8 +94,8 @@ pub(crate) struct PickParams<'a> {
     pub(crate) paths: &'a [PathBuf],
 }
 
-struct Place {
-    root: PathBuf,
+struct Place<'a> {
+    root: &'a Folder,
     relative: PathBuf,
     is_attachment: bool,
 }
@@ -161,14 +165,13 @@ fn climbs(path: &Path) -> bool {
     path.components().any(|part| part == Component::ParentDir)
 }
 
-fn below(root: &Path, path: &Path) -> Option<(PathBuf, PathBuf)> {
-    let real = canonicalize(root).ok()?;
+fn below<'a>(root: &'a Folder, path: &Path) -> Option<(&'a Folder, PathBuf)> {
     let relative = path
-        .strip_prefix(root)
-        .or_else(|_| path.strip_prefix(&real))
+        .strip_prefix(&root.path)
+        .or_else(|_| path.strip_prefix(&root.real))
         .ok()?
         .to_path_buf();
-    Some((real, relative))
+    Some((root, relative))
 }
 
 fn slashed(relative: &Path) -> Option<String> {
@@ -189,7 +192,19 @@ fn attachment_of(relative: &Path) -> Option<String> {
     is_one_name.then_some(text)
 }
 
-fn place_of(roots: &Roots, path: &Path) -> Result<Place, FileWhy> {
+fn original_of_a_copy<'a>(roots: &'a Roots, path: &Path) -> Option<(&'a Folder, PathBuf)> {
+    let folder = path.parent()?;
+    let relative = Path::new(ATTACH_SUBDIR).join(path.file_name()?);
+    let is_attached = roots.attached.contains(&slashed(&relative)?);
+    if !folder.ends_with(ATTACH_SUBDIR) || !is_attached {
+        return None;
+    }
+    let scratch = roots.scratch.as_ref()?;
+    std::fs::symlink_metadata(scratch.real.join(&relative)).ok()?;
+    Some((scratch, relative))
+}
+
+fn place_of<'a>(roots: &'a Roots, path: &Path) -> Result<Place<'a>, FileWhy> {
     if !path.is_absolute() || climbs(path) {
         return Err(FileWhy::Outside);
     }
@@ -198,25 +213,23 @@ fn place_of(roots: &Roots, path: &Path) -> Result<Place, FileWhy> {
         .iter()
         .chain(&roots.scratch)
         .filter_map(|root| below(root, path))
-        .max_by_key(|(root, _)| root.components().count())
+        .max_by_key(|(root, _)| root.real.components().count())
+        .or_else(|| original_of_a_copy(roots, path))
         .ok_or(FileWhy::Outside)?;
-    let scratch = roots
-        .scratch
-        .as_deref()
-        .and_then(|scratch| canonicalize(scratch).ok());
+    let scratch = roots.scratch.as_ref();
     if let Some(stored) = attachment_of(&relative) {
         if !roots.attached.contains(&stored) {
             return Err(FileWhy::NotAttached);
         }
-        let original =
-            scratch.filter(|scratch| std::fs::symlink_metadata(scratch.join(&relative)).is_ok());
+        let original = scratch
+            .filter(|scratch| std::fs::symlink_metadata(scratch.real.join(&relative)).is_ok());
         return Ok(Place {
             root: original.unwrap_or(root),
             relative,
             is_attachment: true,
         });
     }
-    if scratch.is_some_and(|scratch| scratch == root) {
+    if !roots.is_scratch_open && scratch.is_some_and(|scratch| scratch.real == root.real) {
         return Err(FileWhy::Outside);
     }
     Ok(Place {
@@ -314,20 +327,25 @@ struct Opened {
     path: PathBuf,
 }
 
-fn open(place: &Place) -> Result<Opened, FileWhy> {
+fn open(place: &Place<'_>) -> Result<Opened, FileWhy> {
     if let Some(why) = named_badly(&place.relative, place.is_attachment) {
         return Err(why);
     }
-    let file = open_confined(&place.root, &place.relative)
-        .map_err(|_| why_closed(&place.root, &place.relative))?;
+    let root = place.root;
+    let file = open_marked(&root.real, root.mark, &place.relative).map_err(|_| {
+        match root.is_in_place() {
+            true => why_closed(&root.real, &place.relative),
+            false => FileWhy::Outside,
+        }
+    })?;
     let meta = file.metadata().map_err(|_| FileWhy::Missing)?;
     if !meta.is_file() {
         return Err(FileWhy::NotAFile);
     }
-    let path = canonicalize(place.root.join(&place.relative)).map_err(|_| FileWhy::Changed)?;
+    let path = canonicalize(root.real.join(&place.relative)).map_err(|_| FileWhy::Changed)?;
     let named = std::fs::symlink_metadata(&path).map_err(|_| FileWhy::Changed)?;
     let real = path
-        .strip_prefix(&place.root)
+        .strip_prefix(&root.real)
         .map_err(|_| FileWhy::Outside)?;
     if !is_same_file(&meta, &named) {
         return Err(FileWhy::Changed);
@@ -341,11 +359,11 @@ fn open(place: &Place) -> Result<Opened, FileWhy> {
     Ok(Opened { file, meta, path })
 }
 
-fn place_text_of(place: &Place) -> String {
+fn place_text_of(place: &Place<'_>) -> String {
     if place.is_attachment {
         return "you attached".to_string();
     }
-    let root = place.root.file_name().map(Path::new);
+    let root = place.root.real.file_name().map(Path::new);
     let parts: Vec<String> = root
         .into_iter()
         .chain(place.relative.parent())
@@ -359,9 +377,19 @@ fn place_text_of(place: &Place) -> String {
     }
 }
 
+fn is_of_another_project(roots: &Roots, place: &Place<'_>, path: &Path) -> bool {
+    roots
+        .others
+        .iter()
+        .any(|other| path.starts_with(other) && !place.root.real.starts_with(other))
+}
+
 fn pick(roots: &Roots, path: &Path) -> Result<Picked, FileWhy> {
     let place = place_of(roots, path)?;
     let Opened { file, meta, path } = open(&place)?;
+    if is_of_another_project(roots, &place, &path) {
+        return Err(FileWhy::Outside);
+    }
     if meta.len() == 0 {
         return Err(FileWhy::Empty);
     }
@@ -434,8 +462,14 @@ pub(crate) fn pick_all(
 
 pub(crate) fn pick_again(plan: &Plan) -> Result<Vec<Picked>, FileRefusal> {
     let paths: Vec<PathBuf> = plan.stamps.iter().map(|stamp| stamp.path.clone()).collect();
+    let Some(roots) = plan.grant.now() else {
+        return Err(FileRefusal {
+            why: FileWhy::Outside,
+            name: String::new(),
+        });
+    };
     let picked = pick_all(PickParams {
-        roots: &plan.roots,
+        roots: &roots,
         paths: &paths,
     })?;
     let changed = plan
@@ -477,7 +511,7 @@ pub(crate) fn question_text_of(stamps: &[Stamp]) -> String {
 
 fn why_text_of(why: FileWhy) -> &'static str {
     match why {
-        FileWhy::Outside => "it is not in a folder of this session. Only a file of a mount, of a saved artifact or one the user attached can go in.",
+        FileWhy::Outside => "it is not in a folder of this session. Only a file of a mount, of the folder you work in, of a saved artifact or one the user attached can go in. Name the file in your report, so the user can attach it to a message.",
         FileWhy::Alias => "it is a link or has a second name, and only the file itself can go in.",
         FileWhy::Hidden => "a hidden file or a file in a hidden folder never goes in.",
         FileWhy::NotAttached => "it was not attached to a message of this session.",

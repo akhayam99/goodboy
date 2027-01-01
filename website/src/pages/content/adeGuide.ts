@@ -29,7 +29,7 @@ export type AdeChoice = {
 
 export const ADE_GUIDE = {
   published: '2026-11-24',
-  updated: '2026-12-26',
+  updated: '2027-01-01',
   title: 'What is an agentic development environment (ADE)?',
   definition:
     'An agentic development environment (ADE), also called an agent development environment, is where you run several coding agents at once and stay in charge of the work. Each agent works on its own branch in an isolated copy of the code, and you review its diff before anything merges. An IDE helps you write code, and an ADE helps you direct the agents that write it.',
@@ -85,7 +85,7 @@ export const ADE_GUIDE = {
         id: 'parallel-sessions',
         title: 'Run agents in parallel',
         need: 'Several goals move at once, and you can see where each one stands.',
-        how: 'Goodboy starts one session for each goal and shows them on a board in five lanes, from Open to Archive. Sessions that wait on you sit at the top of the Running lane.',
+        how: 'Goodboy starts one session for each goal and shows them on a board in four lanes, from Open to Done. Sessions that wait on you sit at the top of the Running lane.',
         links: [{ label: 'The stage board', href: `${SITE.doc('board')}#stage-board` }],
       },
       {
@@ -93,7 +93,10 @@ export const ADE_GUIDE = {
         title: 'Isolate each task',
         need: 'Agents never edit the same files at the same time.',
         how: "In a repository that is online, each branch an agent works on gets its own worktree, so your checkout stays untouched. A project that isn't online is edited in its folder by one session at a time. One session can work across several repositories.",
-        links: [{ label: 'Worktrees', href: `${SITE.doc('workspace')}#worktrees` }],
+        links: [
+          { label: 'Worktrees', href: `${SITE.doc('workspace')}#worktrees` },
+          { label: 'Git documentation', href: 'https://git-scm.com/docs/git-worktree' },
+        ],
       },
       {
         id: 'shared-context',
@@ -186,6 +189,7 @@ export const ADE_GUIDE = {
         question: 'What is the difference between an orchestrator and an ADE?',
         answer:
           'An orchestrator starts agents and hands out work. An ADE adds the rest: a separate copy of the code for each agent, shared context, review before merge and spend limits. In Goodboy the Lead is the orchestrating agent, and the app around it is the ADE.',
+        links: [{ label: 'How the Lead works', href: `${SITE.doc('agents')}#lead` }],
       },
       {
         question: 'Do I need to replace my editor?',

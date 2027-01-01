@@ -12,7 +12,7 @@ use super::controls::{self, Listing};
 use super::cover_words::closed_words_json;
 use super::desk::DeskRefusal;
 use super::facts::Verb;
-use super::files::PickParams;
+use super::grant::Picking;
 use super::held::{Held, Paint};
 use super::queue::Queue;
 use super::ready::follow;
@@ -366,7 +366,7 @@ pub(crate) struct ActCall<'a> {
     pub(crate) text: Option<&'a str>,
     pub(crate) option: Option<&'a str>,
     pub(crate) to: Option<&'a str>,
-    pub(crate) files: Option<PickParams<'a>>,
+    pub(crate) files: Option<Picking<'a>>,
 }
 
 struct Tried<'a> {

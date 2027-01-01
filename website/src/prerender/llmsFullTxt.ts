@@ -1,5 +1,12 @@
 import type { ADE_GUIDE } from '../pages/content/adeGuide';
-import type { Guide, GuideFaq, GuideLink, GuideSection, GuideStep } from '../pages/content/Guide';
+import type {
+  Guide,
+  GuideFaq,
+  GuideLink,
+  GuideSection,
+  GuideStep,
+  GuideTable,
+} from '../pages/content/Guide';
 import type { FeatureDoc } from './FEATURE_DOCS';
 
 type DocHrefParams = {
@@ -41,6 +48,10 @@ type StepsParams = {
 type SectionParams = {
   readonly origin: string;
   readonly section: GuideSection;
+};
+
+type TableParams = {
+  readonly table: GuideTable | undefined;
 };
 
 type FaqParams = {
@@ -123,10 +134,21 @@ const stepLines = ({ steps }: StepsParams) =>
         '',
       ];
 
+const tableLines = ({ table }: TableParams) =>
+  table === undefined
+    ? []
+    : table.rows.flatMap((row) => [
+        `### ${row.label}`,
+        '',
+        ...table.columns.map((column, index) => `- ${column}: ${row.cells[index]}`),
+        '',
+      ]);
+
 const sectionLines = ({ origin, section }: SectionParams) => [
   `## ${section.heading}`,
   '',
   ...section.paragraphs.flatMap((paragraph) => [paragraph, '']),
+  ...tableLines({ table: section.table }),
   ...stepLines({ steps: section.steps }),
   ...(section.items ?? []).flatMap((item) => [
     `### ${item.title}`,

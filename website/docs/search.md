@@ -50,8 +50,8 @@ reason.
   snapshot's version, date and release notes link and the four download URLs,
   then the page itself and its BreadcrumbList when it sits below the home page.
 - **Types.** A doc page and a guide page (the ADE guide included) are a
-  TechArticle with a `headline`, the author and publisher; a guide also has its
-  `datePublished` and `dateModified`, from the `published` and `updated` dates
+  TechArticle with a `headline`, its `mainEntityOfPage`, the social picture, the
+  author and publisher; a guide also has its `datePublished` and `dateModified`, from the `published` and `updated` dates
   in its data. A release page is a WebPage with the `datePublished` of its
   snapshot, the three index pages are CollectionPages, and every other page a
   WebPage.

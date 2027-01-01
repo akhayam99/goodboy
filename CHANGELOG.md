@@ -12,6 +12,24 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.78.1
+
+This release gets your agents' files into the pages they work on, GitHub included.
+
+### Improved
+
+#### Files an agent puts in a page
+<!-- gb area=agents pr=3034 -->
+
+An agent can now attach the files of a project that works in its own folder, and the ones it made in a session with no project. It also presses a menu entry or a link that opens a file chooser. When a page shows no sign of the files, the agent looks at the page and tells you, instead of saying it's done.
+
+### Fixed
+
+- Fixed a picture that stayed on "Uploading" when an agent added it to a GitHub description or comment. <!-- gb area=agents pr=3034 -->
+- Fixed the Mac turning `--` into a long dash and straight quotes into curly ones while you type. <!-- gb area=app pr=3034 -->
+- Fixed files that got lost when an agent attached them on a busy page. <!-- gb area=agents pr=3034 -->
+- Fixed an upload that worked being told as failed when the page lists its files away from the button. <!-- gb area=agents pr=3034 -->
+
 ## Goodboy v0.78.0
 
 This release asks before a repository's own agent files can act, keeps long chats smooth, and repairs many small things.

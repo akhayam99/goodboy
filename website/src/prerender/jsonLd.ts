@@ -6,6 +6,7 @@ import type { GuideFaq } from '../pages/content/Guide';
 import { guideFaqOf } from '../pages/content/guides/guideFaqOf';
 import { HOME_FAQ } from '../pages/home/sections/HOME_FAQ';
 import type { PageKind, PageMeta } from './PageMeta';
+import { OG_IMAGE } from './OG_IMAGE';
 import { RELEASES } from './RELEASES';
 import { STATIC_PAGES } from './STATIC_PAGES';
 
@@ -127,6 +128,8 @@ const webPage = ({ page }: Params) => {
     url,
     name: page.title,
     headline: isArticle ? page.title : undefined,
+    mainEntityOfPage: isArticle ? url : undefined,
+    image: isArticle ? OG_IMAGE : undefined,
     description: page.description,
     inLanguage: 'en',
     datePublished: isRelease ? page.lastmod : page.published,

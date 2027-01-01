@@ -156,6 +156,12 @@
   padding-bottom: 24px;
 }
 
+.faqLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
 .faqAnswer .refLink {
   color: var(--t1);
 }

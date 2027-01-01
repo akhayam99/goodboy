@@ -49,6 +49,7 @@ export const MANAGE_SESSIONS_GUIDE = {
       paragraphs: [
         "In terminal tabs, a session that asked you a question looks the same as one that's working, and it can sit there for an hour. Name each tab after its task, and turn on the notification your agent offers when it waits for input.",
       ],
+      links: [{ label: 'A kanban board for agents', href: SITE.guides.kanban }],
     },
     {
       id: 'cost',

@@ -21,6 +21,7 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
         'A single long session carries every dead end it explored. By the time it reviews its own code, it has seen the reasoning behind each line and tends to agree with it.',
         "A fresh reviewer hasn't seen that reasoning, and the Claude Code documentation calls a second session the easiest independent reviewer you can get. Separate agents also let you match the model to the step: a light one to read the code, a strong one to plan.",
       ],
+      links: [{ label: 'Decide what each agent reads', href: SITE.guides.context }],
     },
     {
       id: 'the-loop',

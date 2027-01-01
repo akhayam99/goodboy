@@ -23,8 +23,6 @@ by Vercel from `website/vercel.json`.
 
 Find a file by what you want to change.
 
-- **----------------------------------------------**:
-  ----------------------------------------------------------------------------------------------------------------
 - **The hero or any landing section**: `src/pages/home/sections/` (one file per
   section), assembled by `src/pages/home/HomePage.tsx`
 - **A picture of the app or a landscape, any page**: `src/pictures/` (`SHOTS.ts`

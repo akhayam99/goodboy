@@ -9,6 +9,11 @@ export const GUIDE_GROUPS = [
     paths: [guides.agenticIde, guides.orchestrator, guides.glossary],
   },
   {
+    id: 'app',
+    title: 'Choose an app for your agents',
+    paths: [guides.gui, guides.claudeGui, guides.codexGui, guides.linux, guides.openSource],
+  },
+  {
     id: 'parallel',
     title: 'Run several agents at once',
     paths: [
@@ -16,6 +21,7 @@ export const GUIDE_GROUPS = [
       guides.worktrees,
       guides.claudeSessions,
       guides.sessions,
+      guides.kanban,
       guides.workflow,
       guides.together,
       guides.multiRepo,
@@ -24,8 +30,12 @@ export const GUIDE_GROUPS = [
   {
     id: 'context',
     title: 'Keep the context',
-    paths: [guides.handoff, guides.forget, guides.agentsMd],
+    paths: [guides.context, guides.handoff, guides.forget, guides.agentsMd],
   },
   { id: 'review', title: 'Review the work', paths: [guides.reviewPrs, guides.review] },
-  { id: 'cost', title: 'Control costs and models', paths: [guides.costs, guides.local] },
+  {
+    id: 'cost',
+    title: 'Control costs and limits',
+    paths: [guides.costs, guides.limits, guides.claudeLimit, guides.local],
+  },
 ] as const;

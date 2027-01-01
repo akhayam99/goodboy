@@ -2,6 +2,10 @@ use std::fs;
 
 use super::*;
 
+fn held(path: &Path) -> Folder {
+    Folder::held(path).expect("a folder")
+}
+
 struct Session {
     base: PathBuf,
     roots: Roots,
@@ -14,9 +18,9 @@ impl Session {
             fs::create_dir_all(base.join(folder)).expect("folder");
         }
         let roots = Roots {
-            folders: vec![base.join("work")],
-            scratch: Some(base.join("scratch")),
-            attached: BTreeSet::new(),
+            folders: vec![held(&base.join("work"))],
+            scratch: Some(held(&base.join("scratch"))),
+            ..Roots::default()
         };
         Self { base, roots }
     }
@@ -226,7 +230,7 @@ fn refuses_a_pipe_and_a_socket_without_waiting_for_them() {
     let socket = short.join("s");
     let _listener = std::os::unix::net::UnixListener::bind(&socket).expect("socket");
     let roots = Roots {
-        folders: vec![short.clone()],
+        folders: vec![held(&short)],
         ..Roots::default()
     };
 
@@ -304,6 +308,23 @@ fn a_copy_an_agent_was_given_stands_for_the_file_he_attached() {
 }
 
 #[test]
+fn a_copy_in_a_folder_that_is_no_mount_stands_for_the_file_the_person_attached() {
+    let mut session = Session::new();
+    let name = format!("{ID}-report.pdf");
+    let copy = session.write(&format!("other/{ATTACH_SUBDIR}/{name}"), "changed since");
+    assert_eq!(session.why(&copy), Some(FileWhy::Outside));
+
+    session.attached(&name);
+    assert_eq!(session.why(&copy), Some(FileWhy::Outside));
+
+    session.write(&format!("scratch/{ATTACH_SUBDIR}/{name}"), "the report");
+    assert_eq!(session.pick(&copy).expect("picked").bytes, b"the report");
+
+    let loose = session.write(&format!("other/{name}"), "loose");
+    assert_eq!(session.why(&loose), Some(FileWhy::Outside));
+}
+
+#[test]
 fn an_attached_file_with_a_secret_name_or_text_stays_out() {
     let mut session = Session::new();
     for (name, body, why) in [
@@ -321,11 +342,29 @@ fn an_attached_file_with_a_secret_name_or_text_stays_out() {
     }
 }
 
+#[test]
+fn a_file_made_in_the_own_folder_of_a_session_goes_only_when_that_folder_is_open() {
+    let mut session = Session::new();
+    let made = session.write("scratch/out/report.pdf", "report");
+    let hidden = session.write("scratch/.notes/report.txt", "report");
+    let stored = session.write("scratch/.goodboy/attachments/i9-other.pdf", "other");
+    assert_eq!(session.why(&made), Some(FileWhy::Outside));
+
+    session.roots.is_scratch_open = true;
+
+    assert_eq!(session.why(&made), None);
+    assert_eq!(session.why(&hidden), Some(FileWhy::Hidden));
+    assert_eq!(session.why(&stored), Some(FileWhy::NotAttached));
+}
+
 fn plan_of(session: &Session, path: &Path) -> Plan {
     Plan {
         way: Way::Field,
-        is_editor: false,
-        roots: session.roots.clone(),
+        can_take_a_drop: false,
+        grant: {
+            let roots = session.roots.clone();
+            Grant::new(move || Some(roots.clone()))
+        },
         stamps: vec![session.pick(path).expect("picked").stamp],
     }
 }
@@ -371,7 +410,7 @@ fn a_nested_mount_is_judged_from_its_own_folder() {
     session
         .roots
         .folders
-        .push(session.base.join("work/.trees/two"));
+        .push(held(&session.base.join("work/.trees/two")));
 
     assert!(session.pick(&path).is_ok());
 }
@@ -398,4 +437,17 @@ fn says_the_name_and_the_size_of_every_file_and_hides_no_letter() {
         "a.txt, 1 byte, in work\nb.bin, 1.5 MB, in work/out\ningnp.exe, 3 bytes, in work\nreport.pdf, 4 bytes, you attached"
     );
     assert_eq!(size_text_of(2_048), "2 KB");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_mount_swapped_for_a_link_after_the_check_opens_nothing() {
+    let session = Session::new();
+    session.write("other/report.txt", "someone else's report");
+    let place = session.base.join("work");
+    crate::proc::rename::replace(&place, &session.base.join("before")).expect("moved");
+    std::os::unix::fs::symlink(session.base.join("other"), &place).expect("link");
+
+    let why = session.why(&place.join("report.txt"));
+    assert_eq!(why, Some(FileWhy::Outside));
 }

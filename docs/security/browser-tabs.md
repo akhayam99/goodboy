@@ -93,6 +93,13 @@ Every tab runs one script at document start, joined from the modules in
   and `error`, and `fetch`, `XMLHttpRequest`, `WebSocket` and `EventSource` to
   note requests. It listens for page errors, unhandled rejections and resources
   that fail to load.
+- **The file chooser**: it also wraps `HTMLElement.prototype.click` and
+  `HTMLInputElement.prototype.showPicker` (`chooser.js`), so that a file input
+  the page opens and keeps nowhere is not collected before its files arrive. That
+  wrap holds the input itself, at most eight, until its `change`, its `cancel` or
+  ten minutes, notes nothing, sends nothing and calls the native function with
+  what the page gave. Its name, length and place are the native ones. Its source
+  text reads `[native code]` under another name, like the wrapped sockets.
 - **What it keeps**, in its own closure: 500 console lines, 300 requests and 100
   errors. A message is cut at 2,000 characters with its `file:line`, an error at
   4,000 characters of stack, and a text or JSON body at 64 kB.

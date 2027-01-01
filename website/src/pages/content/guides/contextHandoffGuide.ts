@@ -5,11 +5,11 @@ import type { Guide } from '../Guide';
 export const CONTEXT_HANDOFF_GUIDE = {
   path: SITE.guides.handoff,
   published: '2026-11-25',
-  updated: '2026-12-12',
+  updated: '2027-01-01',
   title: 'Context handoff between coding agents',
   navLabel: GUIDE_NAV.handoff,
   description:
-    'Context engineering for coding agents: what to hand the next agent (goal, decisions, running summary), who reads what, and how Goodboy keeps it small.',
+    'How to hand work from one coding agent to the next: what to pass on (goal, decisions, running summary), who reads what, and how Goodboy keeps it small.',
   summary: 'What to hand the next agent, who reads it and how the brief stays small.',
   definition:
     "A context handoff passes the goal, the decisions made and a running summary from one coding agent session to the next, so the next agent doesn't start from zero.",
@@ -21,7 +21,10 @@ export const CONTEXT_HANDOFF_GUIDE = {
         "A whole chat is the wrong thing to pass on. It's long, it holds dead ends, and the next agent may run on a different tool that can't read it.",
         "Pass a brief in three parts instead. The goal says what the work is for, the decisions say what's settled, and the running summary says where the work stands and what comes next.",
       ],
-      links: [{ label: 'Why coding agents forget', href: SITE.guides.forget }],
+      links: [
+        { label: 'Why coding agents forget', href: SITE.guides.forget },
+        { label: 'Context engineering for coding agents', href: SITE.guides.context },
+      ],
     },
     {
       id: 'good-handoff',
@@ -178,11 +181,6 @@ export const CONTEXT_HANDOFF_GUIDE = {
         question: 'Does a handoff replace AGENTS.md or CLAUDE.md?',
         answer:
           'No. A memory file holds the standing rules of the repository, and a handoff holds the state of one task. Keep both.',
-      },
-      {
-        question: 'What is context engineering for coding agents?',
-        answer:
-          'It means choosing what each agent reads: the goal, the decisions and a short summary, in a size that fits. Goodboy shows what each agent gets before it starts.',
       },
       {
         question: 'Can I edit a decision?',

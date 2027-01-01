@@ -1,4 +1,4 @@
-use std::fs::File;
+use std::fs::{File, Metadata};
 use std::path::{Component, Path, PathBuf};
 
 #[derive(Debug, thiserror::Error)]
@@ -10,6 +10,30 @@ pub(crate) enum ScopedPathError {
     #[error("scoped reads are unavailable on this platform")]
     #[cfg_attr(any(unix, windows), allow(dead_code))]
     Unsupported,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct FolderMark {
+    #[cfg(unix)]
+    device: u64,
+    #[cfg(unix)]
+    node: u64,
+}
+
+impl FolderMark {
+    #[cfg(unix)]
+    pub(crate) fn of(meta: &Metadata) -> Option<Self> {
+        use std::os::unix::fs::MetadataExt;
+        meta.is_dir().then(|| Self {
+            device: meta.dev(),
+            node: meta.ino(),
+        })
+    }
+
+    #[cfg(not(unix))]
+    pub(crate) fn of(meta: &Metadata) -> Option<Self> {
+        meta.is_dir().then_some(Self {})
+    }
 }
 
 fn has_parent_component(path: &Path) -> bool {
@@ -70,17 +94,55 @@ pub(crate) fn open_file_within(root: &Path, path: &Path) -> Result<File, ScopedP
 }
 
 #[cfg(unix)]
-pub(crate) fn open_relative(root: &Path, relative: &Path) -> Result<File, ScopedPathError> {
-    use std::ffi::CString;
-    use std::os::fd::{AsRawFd, FromRawFd};
-    use std::os::unix::ffi::OsStrExt;
+fn open_root(root: &Path) -> Result<File, ScopedPathError> {
     use std::os::unix::fs::OpenOptionsExt;
 
-    let mut file = std::fs::OpenOptions::new()
+    std::fs::OpenOptions::new()
         .read(true)
         .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW)
         .open(root)
-        .map_err(|_| ScopedPathError::Unavailable)?;
+        .map_err(|_| ScopedPathError::Unavailable)
+}
+
+#[cfg(unix)]
+pub(crate) fn open_relative(root: &Path, relative: &Path) -> Result<File, ScopedPathError> {
+    open_below(open_root(root)?, relative)
+}
+
+#[cfg(unix)]
+pub(crate) fn open_marked(
+    root: &Path,
+    mark: FolderMark,
+    relative: &Path,
+) -> Result<File, ScopedPathError> {
+    let root = open_root(root)?;
+    let meta = root.metadata().map_err(|_| ScopedPathError::Unavailable)?;
+    if FolderMark::of(&meta) != Some(mark) {
+        return Err(ScopedPathError::Escapes);
+    }
+    open_below(root, relative)
+}
+
+#[cfg(not(unix))]
+pub(crate) fn open_marked(
+    root: &Path,
+    mark: FolderMark,
+    relative: &Path,
+) -> Result<File, ScopedPathError> {
+    let meta = std::fs::symlink_metadata(root).map_err(|_| ScopedPathError::Unavailable)?;
+    if FolderMark::of(&meta) != Some(mark) {
+        return Err(ScopedPathError::Escapes);
+    }
+    open_confined(root, relative)
+}
+
+#[cfg(unix)]
+fn open_below(root: File, relative: &Path) -> Result<File, ScopedPathError> {
+    use std::ffi::CString;
+    use std::os::fd::{AsRawFd, FromRawFd};
+    use std::os::unix::ffi::OsStrExt;
+
+    let mut file = root;
     let mut parts = relative.components().peekable();
     while let Some(part) = parts.next() {
         let Component::Normal(name) = part else {

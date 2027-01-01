@@ -21,7 +21,10 @@ export const CLAUDE_SESSIONS_GUIDE = {
         "Two Claude Code sessions in the same checkout edit the same files. One session's test run reads code the other is still writing, and when both finish you can't tell whose change is whose.",
         'Your own uncommitted work mixes in too. Give each session its own folder and its own branch, and each one ends as a diff you can read on its own.',
       ],
-      links: [{ label: 'Git worktrees for coding agents', href: SITE.guides.worktrees }],
+      links: [
+        { label: 'Claude Code in a window', href: SITE.guides.claudeGui },
+        { label: 'Git worktrees for coding agents', href: SITE.guides.worktrees },
+      ],
     },
     {
       id: 'start-sessions',
@@ -91,7 +94,9 @@ export const CLAUDE_SESSIONS_GUIDE = {
           paragraphs: [
             'Every session draws on the same Claude plan. More sessions reach the limit sooner, and when it runs out they all stop at once.',
           ],
-          links: [],
+          links: [
+            { label: 'Claude Code limit reached: what to do', href: SITE.guides.claudeLimit },
+          ],
         },
         {
           id: 'no-shared-context',

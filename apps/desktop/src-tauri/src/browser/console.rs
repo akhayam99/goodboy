@@ -42,6 +42,7 @@ const RUNTIME: &str = concat!(
     include_str!("page_runtime/console.js"),
     include_str!("page_runtime/errors.js"),
     include_str!("page_runtime/network.js"),
+    include_str!("page_runtime/chooser.js"),
     include_str!("page_runtime/pick.js"),
     include_str!("page_runtime/reader.js"),
     "})();\n",
@@ -1241,6 +1242,7 @@ mod tests {
             include_str!("page_runtime/console.js"),
             include_str!("page_runtime/errors.js"),
             include_str!("page_runtime/network.js"),
+            include_str!("page_runtime/chooser.js"),
             include_str!("page_runtime/pick.js"),
             include_str!("page_runtime/reader.js"),
         ];
