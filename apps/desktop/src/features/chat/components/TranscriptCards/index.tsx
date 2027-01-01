@@ -24,8 +24,7 @@ import { ToolCallCard } from '../ToolCallCard';
 import { TranscriptUsage } from './TranscriptUsage';
 import { AssistantText } from './AssistantText';
 import { LeadEditCard } from '../LeadEditCard';
-import { DecisionNoteRow } from './DecisionNoteRow';
-import { MemoryNoteRow } from './MemoryNoteRow';
+import { TranscriptNote } from './TranscriptNote';
 import { ProviderMovedRow } from './ProviderMovedRow';
 import { StoppedProcessesLine } from './StoppedProcessesLine';
 import { TranscriptErrorRow } from './TranscriptErrorRow';
@@ -171,15 +170,7 @@ const TranscriptCardImpl = ({
       );
     }
     case 'decision_note':
-      return item.isAboutMemory === true ? (
-        <MemoryNoteRow
-          message={item.message}
-          sessionId={sessionId ?? null}
-          agentId={agentId ?? null}
-        />
-      ) : (
-        <DecisionNoteRow message={item.message} />
-      );
+      return <TranscriptNote item={item} sessionId={sessionId} agentId={agentId} />;
     case 'lead_edit':
       return <LeadEditCard item={item} sessionId={sessionId ?? null} agentId={agentId ?? null} />;
     case 'processes_stopped':
