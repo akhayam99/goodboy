@@ -37,8 +37,8 @@ reads it:
   `custom` and `acp`, because the start carries no endpoint or agent command.
 
 - **A limit on every call.** `withCallLimit` gives one call 25 seconds
-  (`VOICE_CALL_LIMIT_MS`), the warm try included. The slowest good answer
-  measured on any provider took 24, and 99 of 100 took under 10. At the limit it
+  (`VOICE_CALL_LIMIT_MS`), the warm try included. A lower limit cuts
+  slow answers that are good, on any provider. At the limit it
   sends the same two cancels as Stop, drops a late answer and counts as a
   timeout, so `runHelperTask` moves to the next provider. A chain starts no new
   call after 45 seconds, which leaves a second provider its full 25.
