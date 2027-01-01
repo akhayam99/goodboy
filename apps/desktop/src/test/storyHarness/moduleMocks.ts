@@ -226,6 +226,7 @@ export const worktreeModuleMock = () => ({
   worktreeIsAncestor: vi.fn(async () => true),
   worktreeRemoteHead: vi.fn(async () => ''),
   repoDefaultBaseBranch: vi.fn(async () => null),
+  tidyRepoGoodboyDir: vi.fn(async () => undefined),
   worktreeDiffRange: vi.fn(async () => ''),
   worktreeCommitRange: vi.fn(async () => []),
 });

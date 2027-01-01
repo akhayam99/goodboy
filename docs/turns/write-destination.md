@@ -18,6 +18,10 @@ so the place the user sees is the place the turn writes.
   the mount moved or changed revision before the turn starts, it refuses.
 - A turn with a `folderTarget` writes in that folder project only, never in a
   mount.
+- A session with no mount whose last saved reply is in a folder that works on
+  branches now (Publish, Work on branches) gets a branch of that project before
+  its next writing turn (`mountPublishedFolder`). Its old replies keep their
+  undo, which writes in the folder.
 - A turn in a session that already writes in a `sessions/<name>` folder mount
   keeps it, takes no folder lease and captures a recoverable file version
   before and after it runs.

@@ -15,28 +15,31 @@ type HistoryParams = {
   readonly sessionId: SessionId;
 };
 
-const unmountedWorkspaceProjects = ({ state, sessionId }: Params): ReadonlyArray<Project> => {
+type MountedParams = Params & {
+  readonly project: Project;
+};
+
+const isMountedIn = ({ state, sessionId, project }: MountedParams): boolean =>
+  (state.sessionProjectMounts[sessionId] ?? []).some((mount) => mount.projectId === project.id);
+
+export const historyCandidatesOf = ({ state, sessionId }: Params): ReadonlyArray<Project> => {
   const session = sessionById(state.sessions, sessionId);
   if (session === undefined) {
     return [];
   }
-  const mounts = state.sessionProjectMounts[sessionId] ?? [];
   return state.projects.filter(
     (project) =>
       project.workspaceId === session.workspaceId &&
-      !mounts.some((mount) => mount.projectId === project.id),
+      (project.kind === 'repo' || !isMountedIn({ state, sessionId, project })),
   );
 };
 
 export const inPlaceFoldersOf = ({ state, sessionId }: Params): ReadonlyArray<Project> =>
-  unmountedWorkspaceProjects({ state, sessionId }).filter((project) => project.kind === 'folder');
-
-export const historyCandidatesOf = ({ state, sessionId }: Params): ReadonlyArray<Project> =>
-  unmountedWorkspaceProjects({ state, sessionId });
+  historyCandidatesOf({ state, sessionId }).filter((project) => project.kind === 'folder');
 
 export const historyFoldersOf = ({ state, sessionId }: HistoryParams): ReadonlyArray<Project> => {
   const turns = state.sessionFolderTurns[sessionId] ?? [];
-  return unmountedWorkspaceProjects({ state, sessionId }).filter(
+  return historyCandidatesOf({ state, sessionId }).filter(
     (project) =>
       project.kind === 'folder' ||
       turns.some((turn) => turn.folderId === project.id || turn.folderPath === project.rootPath),

@@ -46,6 +46,7 @@
     "features:reshoot": "node scripts/features-reshoot.mjs",
     "validate:scenes": "node scripts/validate-scenes.mjs",
     "e2e": "pnpm --filter @goodboy/desktop run e2e",
+    "walk:folder": "node scripts/walk-folder.mjs",
     "demo:walk": "node scripts/demo-walk.mjs",
     "features:check": "node scripts/split-features.mjs --check",
     "features:snapshot": "node scripts/snapshot-features.mjs",

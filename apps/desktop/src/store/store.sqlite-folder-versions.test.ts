@@ -4,6 +4,7 @@ import { aProject, nextWorkspaceId } from '@goodboy/types/testing';
 import {
   brandId,
   type AgentId,
+  type MountId,
   type Project,
   type ProviderRunId,
   type SessionId,
@@ -913,6 +914,39 @@ describe('a folder tracked with git after its sessions wrote in it', () => {
     expect(
       inPlaceFoldersOf({ state: useAppStore.getState(), sessionId: writer.sessionId }),
     ).toEqual([]);
+  });
+
+  it('keeps them once the session has a branch of that project', async () => {
+    const writer = await startAgent({ goal: 'Tighten the launch memo' });
+    useAppStore.setState((state) => ({
+      projects: [{ ...notes, kind: 'repo' }],
+      sessionProjectMounts: {
+        ...state.sessionProjectMounts,
+        [writer.sessionId]: [
+          {
+            mountId: brandId<MountId>({ value: 'mount-notes' }),
+            sessionId: writer.sessionId,
+            projectId: notes.id,
+            mountName: 'acme-notes',
+            worktreePath: '/tmp/worktrees/acme-notes',
+            lastWorktreePath: null,
+            repoRoot: NOTES,
+            branch: 'dr/totals',
+            baseBranch: 'main',
+            parallelIndex: 0,
+            isAttached: true,
+            diskState: 'present',
+            revision: 0,
+          },
+        ],
+      },
+    }));
+
+    await useAppStore
+      .getState()
+      .loadSessionFolderTurns({ sessionId: writer.sessionId, isForced: true });
+
+    expect(useAppStore.getState().sessionFolderTurns[writer.sessionId]).toHaveLength(1);
   });
 });
 

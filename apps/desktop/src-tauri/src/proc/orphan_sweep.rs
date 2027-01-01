@@ -49,6 +49,11 @@ pub(crate) fn start(app: AppHandle) {
     });
 }
 
+#[cfg(test)]
+pub(crate) fn end_at_once() {
+    startup_sweep().end();
+}
+
 pub(crate) async fn wait() {
     startup_sweep().wait().await;
 }

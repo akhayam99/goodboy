@@ -13,7 +13,12 @@ vi.mock('../../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
-import { brandId, type ProviderRunId } from '@goodboy/types';
+import {
+  brandId,
+  type MountId,
+  type ProviderRunId,
+  type SessionProjectMount,
+} from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -117,6 +122,34 @@ describe('TurnChangesCard', () => {
     expect(useAppStore.getState().sessionFileVersionSelectedPath[session.id]).toBe(
       folderChangeKey({ folderPath: NOTES_PATH, runId: RUN_ID, relativePath: 'launch-memo.md' }),
     );
+  });
+
+  it('keeps the undo of an old reply once the project works on branches', async () => {
+    const onBranch: SessionProjectMount = {
+      mountId: brandId<MountId>({ value: 'mount-notes' }),
+      sessionId: session.id,
+      projectId: notes.id,
+      mountName: notes.name,
+      worktreePath: '/tmp/worktrees/acme-notes',
+      lastWorktreePath: null,
+      repoRoot: NOTES_PATH,
+      branch: 'dr/memo',
+      baseBranch: 'main',
+      parallelIndex: 0,
+      isAttached: true,
+      diskState: 'present',
+      revision: 0,
+    };
+    useAppStore.setState({
+      projects: [{ ...notes, kind: 'repo' }],
+      sessionProjectMounts: { [session.id]: [onBranch] },
+    });
+    render(<TurnChangesCard sessionId={session.id} runId={RUN_ID} />);
+
+    await screen.findByText('Changed 2 files in acme-notes');
+    expect(screen.queryByRole('button', { name: 'Open in Changes' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo changes from this reply' }));
+    await screen.findByRole('button', { name: 'Undo restore' });
   });
 
   it('restores the whole turn in place and undoes it', async () => {

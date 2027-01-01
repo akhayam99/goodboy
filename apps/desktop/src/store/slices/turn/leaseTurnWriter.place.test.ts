@@ -1,5 +1,15 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AgentId, TurnEvent } from '@goodboy/types';
+import {
+  brandId,
+  type AgentId,
+  type MountId,
+  type Project,
+  type SessionId,
+  type SessionProjectMount,
+  type TurnEvent,
+} from '@goodboy/types';
+import { aProject } from '@goodboy/types/testing';
+import { testTurn } from '../../../features/file-versions/testing/testTurn';
 import { CommandError } from '../../../shared/lib/invokeCommand';
 import {
   importStore,
@@ -61,6 +71,28 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.useRealTimers();
   await vi.waitFor(() => expect(summarizerQueues.size).toBe(0));
+});
+
+const BRANCH_PATH = '/tmp/worktrees/harborline-prices';
+
+type ListedArgs = Readonly<{ args: Readonly<{ folderPath: string }> }>;
+
+type BranchParams = Readonly<{ project: Project; sessionId: SessionId; path: string }>;
+
+const aBranchOf = ({ project, sessionId, path }: BranchParams): SessionProjectMount => ({
+  mountId: brandId<MountId>({ value: 'mount-prices' }),
+  sessionId,
+  projectId: project.id,
+  mountName: project.name,
+  worktreePath: path,
+  lastWorktreePath: null,
+  repoRoot: project.rootPath,
+  branch: 'dr/prices',
+  baseBranch: 'main',
+  parallelIndex: 0,
+  isAttached: true,
+  diskState: 'present',
+  revision: 0,
 });
 
 const MOVED = '/tmp/Volumes/Work/harborline';
@@ -133,6 +165,67 @@ describe('the place is read again once the folder is free', () => {
     expect(storySpies.runTurn).not.toHaveBeenCalled();
     expect(kit.holders.size).toBe(0);
     expect(useAppStore.getState().agentTurnState[agent.agentId]?.kind).toBe('idle');
+  });
+
+  it.each([
+    { beside: 'alone', others: 0 },
+    { beside: 'next to a folder', others: 1 },
+  ])(
+    'published before the turn ($beside): it starts on a branch of that project',
+    async ({ others }) => {
+      const agent = await kit.startAgent();
+      const notes = aProject({
+        workspaceId: kit.workspace.id,
+        name: 'acme-notes',
+        rootPath: '/tmp/Projects/acme-notes',
+        kind: 'folder',
+      });
+      const turn = testTurn({ runId: 'run-before', folderPath: kit.root, changes: [] });
+      kit.stubInvoke({
+        overrides: {
+          file_versions_folder_list_turns: ({ args }: ListedArgs) =>
+            args.folderPath === kit.root ? [turn] : [],
+        },
+      });
+      const ensureProjectMounted = vi.fn(async () => {
+        useAppStore.setState({
+          sessionProjectMounts: {
+            [agent.sessionId]: [
+              aBranchOf({ project: kit.project, sessionId: agent.sessionId, path: BRANCH_PATH }),
+            ],
+          },
+        });
+        return { status: 'already-mounted' as const, mountIds: [] };
+      });
+      useAppStore.setState({
+        ensureProjectMounted,
+        projects: [{ ...kit.project, kind: 'repo' }, ...(others === 0 ? [] : [notes])],
+      });
+
+      await kit.send(agent);
+
+      expect(ensureProjectMounted).toHaveBeenCalledOnce();
+      expect(ensureProjectMounted).toHaveBeenCalledWith(
+        expect.objectContaining({ sessionId: agent.sessionId, projectId: kit.project.id }),
+      );
+      expect(spawnedIn()).toEqual([BRANCH_PATH]);
+    },
+  );
+
+  it('a session that never wrote in a published folder gets no branch by itself', async () => {
+    const agent = await kit.startAgent();
+    const ensureProjectMounted = vi.fn(async () => ({
+      status: 'already-mounted' as const,
+      mountIds: [],
+    }));
+    useAppStore.setState({
+      ensureProjectMounted,
+      projects: [{ ...kit.project, kind: 'repo' }],
+    });
+
+    await kit.send(agent);
+
+    expect(ensureProjectMounted).not.toHaveBeenCalled();
   });
 
   it('a folder that is gone never starts a turn, and says what to do', async () => {

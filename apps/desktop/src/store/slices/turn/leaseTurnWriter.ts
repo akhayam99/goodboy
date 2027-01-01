@@ -25,6 +25,7 @@ import { TurnTargetGone } from './ownFailure/TurnTargetGone';
 import { checkTurnPlace } from './folderLease/checkTurnPlace';
 import { folderLeasePathsOf } from './folderLease/folderLeasePathsOf';
 import { leaseKeeper } from './folderLease/leaseKeeper';
+import { mountPublishedFolder } from './folderLease/mountPublishedFolder';
 import { waitForFirstCopy } from './folderLease/waitForFirstCopy';
 import { isReportedError } from '../notifications/reportedError';
 import { waitingTurnRow } from '../agentQueue/waitingTurnRow';
@@ -170,6 +171,16 @@ export const leaseTurnWriter = async ({ set, get, lease, ctx }: Params) => {
     confinedRole === undefined
       ? kindWritesFiles({ kind: turnAgentKind })
       : isConfinedWriterRole({ role: confinedRole });
+  const isLeadChild = ctx.childTurn !== null || ctx.input.origin === 'delegation';
+  if (
+    canWriteFiles &&
+    !isIsolatedTurn &&
+    !isLeadChild &&
+    turnAgentKind !== 'auto' &&
+    ctx.activeMount === undefined
+  ) {
+    await mountPublishedFolder({ get, sessionId });
+  }
   const isInPlaceWriter = !isIsolatedTurn && inPlaceFolders.length > 0 && canWriteFiles;
   const writableRoots = isInPlaceWriter
     ? Array.from(
@@ -185,7 +196,6 @@ export const leaseTurnWriter = async ({ set, get, lease, ctx }: Params) => {
     !isIsolatedTurn && (isConfinedWriterRole({ role: confinedRole }) || isInPlaceWriter);
   const writeSet = turnWriteSet({ workingDir: ctx.workingDir, writableRoots });
   const folderName = inPlaceFolders[0]?.name ?? ctx.activeMount?.mountName ?? null;
-  const isLeadChild = ctx.childTurn !== null || ctx.input.origin === 'delegation';
   const keepWaitingRow = ({ folderName: name }: WaitingRowParams): Promise<void> =>
     waitingTurnRow.hold({ set, get, agentId: activeAgentId, input: ctx.input, folderName: name });
   let isReadOnlyAnswer = false;

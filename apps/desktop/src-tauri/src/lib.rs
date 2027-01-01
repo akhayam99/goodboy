@@ -146,6 +146,8 @@ mod worktree_writer;
 mod command_threading;
 
 #[cfg(test)]
+mod folder_walk;
+#[cfg(test)]
 mod test_support;
 
 #[cfg(target_os = "macos")]

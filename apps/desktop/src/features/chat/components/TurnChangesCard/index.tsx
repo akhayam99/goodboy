@@ -43,6 +43,9 @@ export const TurnChangesCard = ({ sessionId, runId }: Props) => {
   const hasCandidates = useAppStore(
     (state) => historyCandidatesOf({ state, sessionId }).length > 0,
   );
+  const hasBranch = useAppStore(
+    (state) => (state.sessionProjectMounts[sessionId] ?? []).length > 0,
+  );
   const turns = useAppStore((state) => state.sessionFolderTurns[sessionId]);
   const restored = useAppStore(
     (state) => state.sessionFolderSummary[sessionId]?.restored ?? NO_RESTORED,
@@ -179,9 +182,11 @@ export const TurnChangesCard = ({ sessionId, runId }: Props) => {
           Changed {count} {count === 1 ? 'file' : 'files'} in {folderName}
           <span className="text-muted-foreground"> · saved before this reply</span>
         </p>
-        <Button variant="secondary" size="xs" onClick={onReview}>
-          Open in Changes
-        </Button>
+        {hasBranch ? null : (
+          <Button variant="secondary" size="xs" onClick={onReview}>
+            Open in Changes
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="xs"
