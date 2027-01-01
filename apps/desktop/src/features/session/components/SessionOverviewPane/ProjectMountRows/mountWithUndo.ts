@@ -1,5 +1,6 @@
 import type { MountId, Project, ProjectId, SessionId } from '@goodboy/types';
 import type { ShowToast } from '../../../../../shared/components/Toast/toastContext';
+import { USED_BY_PROJECT_REASON } from '../../../../worktree/usedByProjectReason';
 import { undoable } from '../../../../../shared/utils/undoable';
 import type { EnsureProjectMountedInput } from '../../../../../store/slices/project-mounts/types';
 import type { AppStore } from '../../../../../store/store';
@@ -10,6 +11,7 @@ type MountStore = Pick<
   AppStore,
   | 'ensureProjectMounted'
   | 'removeMountWorktree'
+  | 'unmountMount'
   | 'forgetMount'
   | 'removeProject'
   | 'loadSessionMounts'
@@ -71,7 +73,11 @@ const unmountCreated = async ({
       return false;
     }
     const removal = await getState().removeMountWorktree({ sessionId, mountId, mode: 'safe' });
-    if (removal.kind === 'kept' || removal.kind === 'failed') {
+    const isUsedByProject = removal.reason === USED_BY_PROJECT_REASON;
+    if (isUsedByProject) {
+      await getState().unmountMount({ sessionId, mountId, keepDirectory: true });
+    }
+    if (!isUsedByProject && (removal.kind === 'kept' || removal.kind === 'failed')) {
       throw new Error(removal.reason ?? 'The worktree stayed, so the folder stays mounted.');
     }
     const settled = await freshViewOf({ getState, sessionId, mountId });

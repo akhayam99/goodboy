@@ -274,6 +274,28 @@ fn a_script_and_a_link_move_from_a_disk_that_keeps_neither_mark() {
     finish(&fixture);
 }
 
+#[cfg(unix)]
+#[test]
+fn a_file_whose_folder_became_a_link_stays_and_is_listed() {
+    let fixture = fixture("behind-link");
+    write(&fixture.root, "docs/plan.md", "plan\n");
+    write(&fixture.root, "memo.md", "memo\n");
+    let (prepared, worktree) = moved(&fixture);
+    let archive = fixture.root.with_file_name("archive");
+    std::fs::rename(fixture.root.join("docs"), &archive).unwrap();
+    std::os::unix::fs::symlink(&archive, fixture.root.join("docs")).unwrap();
+
+    let report = clear_root(&fixture.root, &prepared.snapshot_id, &worktree).unwrap();
+
+    assert_eq!(report.kept, vec!["docs/plan.md".to_string()]);
+    assert!(!fixture.root.join("memo.md").exists());
+    assert_eq!(
+        std::fs::read_to_string(archive.join("plan.md")).unwrap(),
+        "plan\n"
+    );
+    finish(&fixture);
+}
+
 #[test]
 fn a_file_edited_after_the_snapshot_stays_and_is_listed() {
     let fixture = fixture("edited");

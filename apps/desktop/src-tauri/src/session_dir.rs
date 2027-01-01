@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 use crate::util::native_path;
+use crate::worktree::ProjectRoots;
 
 #[derive(Debug, Error)]
 pub enum SessionDirError {
@@ -13,6 +14,12 @@ pub enum SessionDirError {
     EmptyPath,
     #[error("refusing to remove a path outside the workspace")]
     OutsideWorkspace,
+    #[error("this folder is a project now, so it stays")]
+    ProjectFolder,
+    #[error("a worktree is still in this folder, so it stays")]
+    HoldsWorktree,
+    #[error(transparent)]
+    ProjectsUnread(#[from] crate::db::DbError),
     #[cfg(test)]
     #[error("session directory already belongs to another session")]
     SessionDirectoryConflict,
@@ -33,6 +40,9 @@ impl SessionDirError {
             SessionDirError::HomeUnavailable => "home_unavailable",
             SessionDirError::EmptyPath => "empty_path",
             SessionDirError::OutsideWorkspace => "outside_workspace",
+            SessionDirError::ProjectFolder => "project_folder",
+            SessionDirError::HoldsWorktree => "holds_worktree",
+            SessionDirError::ProjectsUnread(_) => "projects_unread",
             #[cfg(test)]
             SessionDirError::SessionDirectoryConflict => "session_directory_conflict",
             #[cfg(test)]
@@ -118,13 +128,21 @@ pub(crate) fn marker_read(path: &Path) -> Result<SessionMarker, SessionDirError>
 }
 
 #[tauri::command]
-pub async fn session_dir_remove(args: RemoveArgs) -> Result<(), SessionDirError> {
-    tauri::async_runtime::spawn_blocking(move || session_dir_remove_blocking(args))
-        .await
-        .map_err(|e| SessionDirError::Io(std::io::Error::other(e.to_string())))?
+pub async fn session_dir_remove(
+    app: tauri::AppHandle,
+    args: RemoveArgs,
+) -> Result<(), SessionDirError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        session_dir_remove_blocking(args, &ProjectRoots::of_app(&app)?)
+    })
+    .await
+    .map_err(|e| SessionDirError::Io(std::io::Error::other(e.to_string())))?
 }
 
-fn session_dir_remove_blocking(args: RemoveArgs) -> Result<(), SessionDirError> {
+fn session_dir_remove_blocking(
+    args: RemoveArgs,
+    projects: &ProjectRoots,
+) -> Result<(), SessionDirError> {
     let target = absolute_path(expand_home(&args.path)?)?;
     let (Some(parent), Some(name)) = (target.parent(), target.file_name()) else {
         return Err(SessionDirError::OutsideWorkspace);
@@ -141,16 +159,46 @@ fn session_dir_remove_blocking(args: RemoveArgs) -> Result<(), SessionDirError> 
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
         Err(error) => return Err(error.into()),
     }
-    if !is_owned_session_dir(&resolved, &args.session_id)
-        && !is_owned_session_dir(&parent, &args.session_id)
-    {
-        return Err(SessionDirError::OutsideWorkspace);
+    let owned = [resolved.as_path(), parent.as_path()]
+        .into_iter()
+        .find(|folder| is_owned_session_dir(folder, &args.session_id))
+        .ok_or(SessionDirError::OutsideWorkspace)?;
+    let old_project = owned
+        .parent()
+        .and_then(Path::parent)
+        .and_then(native_path::canonical);
+    let is_used = projects.use_folder(&resolved, &mut |root| {
+        old_project
+            .as_deref()
+            .is_some_and(|old| native_path::same(root, old))
+    });
+    if is_used {
+        return Err(SessionDirError::ProjectFolder);
+    }
+    if holds_a_worktree(&resolved)? {
+        return Err(SessionDirError::HoldsWorktree);
     }
     match std::fs::remove_dir_all(resolved) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(error) => Err(error.into()),
     }
+}
+
+fn holds_a_worktree(folder: &Path) -> std::io::Result<bool> {
+    let is_worktree = |place: &Path| {
+        std::fs::symlink_metadata(place.join(".git")).is_ok_and(|found| found.is_file())
+    };
+    if is_worktree(folder) {
+        return Ok(true);
+    }
+    for entry in std::fs::read_dir(folder)? {
+        let entry = entry?;
+        if entry.file_type()?.is_dir() && is_worktree(&entry.path()) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn is_owned_session_dir(dir: &Path, session_id: &str) -> bool {
@@ -311,8 +359,7 @@ mod tests {
         })
         .unwrap();
 
-        super::session_dir_remove_blocking(remove_args("session-1", &created.worktree_path))
-            .unwrap();
+        removed("session-1", &created.worktree_path).unwrap();
         assert!(!Path::new(&created.worktree_path).exists());
 
         std::fs::remove_dir_all(root).unwrap();
@@ -323,6 +370,13 @@ mod tests {
             session_id: session_id.to_string(),
             path: path.to_string(),
         }
+    }
+
+    fn removed(session_id: &str, path: &str) -> Result<(), SessionDirError> {
+        super::session_dir_remove_blocking(
+            remove_args(session_id, path),
+            &super::ProjectRoots::default(),
+        )
     }
 
     fn created_session(root: &Path, session_id: &str) -> super::CreatedSessionDir {
@@ -352,7 +406,7 @@ mod tests {
             project.to_string_lossy().into_owned(),
             dirs::home_dir().unwrap().to_string_lossy().into_owned(),
         ] {
-            let result = super::session_dir_remove_blocking(remove_args("session-1", &path));
+            let result = removed("session-1", &path);
             assert!(
                 matches!(result, Err(SessionDirError::OutsideWorkspace)),
                 "{path} must be refused"
@@ -368,8 +422,7 @@ mod tests {
         let root = test_root("simple-session-remove-other");
         let created = created_session(&root, "session-1");
 
-        let result =
-            super::session_dir_remove_blocking(remove_args("session-2", &created.worktree_path));
+        let result = removed("session-2", &created.worktree_path);
 
         assert!(matches!(result, Err(SessionDirError::OutsideWorkspace)));
         assert!(Path::new(&created.worktree_path).exists());
@@ -382,10 +435,7 @@ mod tests {
         let unmarked = root.join("sessions").join("notes");
         std::fs::create_dir_all(&unmarked).unwrap();
 
-        let result = super::session_dir_remove_blocking(remove_args(
-            "session-1",
-            &unmarked.to_string_lossy(),
-        ));
+        let result = removed("session-1", &unmarked.to_string_lossy());
 
         assert!(matches!(result, Err(SessionDirError::OutsideWorkspace)));
         assert!(unmarked.exists());
@@ -399,8 +449,7 @@ mod tests {
         let mount = Path::new(&created.worktree_path).join("northwind");
         std::fs::create_dir_all(&mount).unwrap();
 
-        super::session_dir_remove_blocking(remove_args("session-1", &mount.to_string_lossy()))
-            .unwrap();
+        removed("session-1", &mount.to_string_lossy()).unwrap();
 
         assert!(!mount.exists());
         assert!(Path::new(&created.worktree_path).exists());
@@ -412,12 +461,130 @@ mod tests {
         let root = test_root("simple-session-remove-missing");
         let missing = root.join("sessions").join("gone");
 
-        let result = super::session_dir_remove_blocking(remove_args(
-            "session-1",
-            &missing.to_string_lossy(),
-        ));
+        let result = removed("session-1", &missing.to_string_lossy());
 
         assert!(result.is_ok());
+    }
+
+    fn notes_with_an_old_session(name: &str) -> (std::path::PathBuf, std::path::PathBuf) {
+        let notes = test_root(name);
+        let created = created_session(&notes, "session-1");
+        let session = Path::new(&created.worktree_path).to_path_buf();
+        std::fs::create_dir_all(session.join("ledger-core")).unwrap();
+        std::fs::write(session.join("ledger-core").join("plan.md"), "plan").unwrap();
+        (notes, session)
+    }
+
+    fn projects_at(roots: &[(&Path, Option<i64>)]) -> rusqlite::Connection {
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        conn.execute_batch("CREATE TABLE projects (root_path TEXT, disconnected_at INTEGER)")
+            .unwrap();
+        for (root, disconnected_at) in roots {
+            conn.execute(
+                "INSERT INTO projects VALUES (?1, ?2)",
+                rusqlite::params![root.to_string_lossy(), disconnected_at],
+            )
+            .unwrap();
+        }
+        conn
+    }
+
+    fn remove_beside(
+        projects: &[(&Path, Option<i64>)],
+        path: &Path,
+    ) -> Result<(), SessionDirError> {
+        super::session_dir_remove_blocking(
+            remove_args("session-1", &path.to_string_lossy()),
+            &super::ProjectRoots::read(&projects_at(projects)).unwrap(),
+        )
+    }
+
+    #[test]
+    fn keeps_an_old_session_folder_that_is_a_project_now() {
+        let (notes, session) = notes_with_an_old_session("session-is-project");
+        let shouted = notes.join("SESSIONS").join("Study-Plan");
+        let inside = session.join("ledger-core");
+        let mut kept: Vec<(&Path, Option<i64>)> = vec![
+            (&session, None),
+            (&session, Some(1)),
+            (&inside, None),
+            (&inside, Some(1)),
+        ];
+        if crate::util::path_spelling::does_the_disk_ignore_case(&notes) {
+            kept.push((&shouted, None));
+        }
+
+        for project in kept {
+            let result = remove_beside(&[(&notes, None), project], &session);
+
+            assert!(
+                matches!(result, Err(SessionDirError::ProjectFolder)),
+                "{project:?}"
+            );
+            assert!(inside.join("plan.md").exists());
+        }
+        std::fs::remove_dir_all(notes).unwrap();
+    }
+
+    #[test]
+    fn keeps_a_folder_inside_a_project_that_is_not_its_old_parent() {
+        let (notes, session) = notes_with_an_old_session("session-in-project");
+        let sessions = notes.join("sessions");
+
+        for (project, path) in [
+            (sessions.as_path(), session.clone()),
+            (session.as_path(), session.join("ledger-core")),
+        ] {
+            let result = remove_beside(&[(&notes, None), (project, None)], &path);
+
+            assert!(matches!(result, Err(SessionDirError::ProjectFolder)));
+            assert!(session.join("ledger-core").join("plan.md").exists());
+        }
+        std::fs::remove_dir_all(notes).unwrap();
+    }
+
+    #[test]
+    fn keeps_an_old_session_folder_a_project_reaches_through_a_link() {
+        let (notes, session) = notes_with_an_old_session("session-linked-project");
+        let link = notes.join("study");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&session, &link).unwrap();
+        #[cfg(windows)]
+        crate::util::dir_link::junction(&session, &link).unwrap();
+
+        let result = remove_beside(&[(&notes, None), (&link, None)], &session);
+
+        assert!(matches!(result, Err(SessionDirError::ProjectFolder)));
+        assert!(session.join("ledger-core").join("plan.md").exists());
+        std::fs::remove_dir_all(notes).unwrap();
+    }
+
+    #[test]
+    fn keeps_a_session_folder_that_still_holds_a_worktree() {
+        let (notes, session) = notes_with_an_old_session("session-holds-worktree");
+        let worktree = session.join("ledger-core");
+        std::fs::write(worktree.join(".git"), "gitdir: /repos/ledger-core").unwrap();
+
+        for path in [&session, &worktree] {
+            let result = remove_beside(&[(&notes, None)], path);
+
+            assert!(matches!(result, Err(SessionDirError::HoldsWorktree)));
+            assert!(worktree.join("plan.md").exists());
+        }
+        std::fs::remove_dir_all(notes).unwrap();
+    }
+
+    #[test]
+    fn removes_an_old_session_folder_of_its_own_project() {
+        let (notes, session) = notes_with_an_old_session("session-of-project");
+        let beside = notes.join("sessions").join("study-plan-2");
+        std::fs::create_dir_all(&beside).unwrap();
+
+        remove_beside(&[(&notes, None), (&beside, None)], &session).unwrap();
+
+        assert!(!session.exists());
+        assert!(beside.exists());
+        std::fs::remove_dir_all(notes).unwrap();
     }
 
     #[cfg(unix)]
@@ -430,8 +597,7 @@ mod tests {
         std::fs::remove_dir_all(&created.worktree_path).unwrap();
         std::os::unix::fs::symlink(&victim, &created.worktree_path).unwrap();
 
-        let result =
-            super::session_dir_remove_blocking(remove_args("session-1", &created.worktree_path));
+        let result = removed("session-1", &created.worktree_path);
 
         assert!(matches!(result, Err(SessionDirError::OutsideWorkspace)));
         assert!(victim.exists());

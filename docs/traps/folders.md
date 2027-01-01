@@ -25,6 +25,12 @@ Moving a legacy marker file into `.goodboy/session.json`:
 
 `session_dir_remove` refuses a folder whose marker names another session or that has no marker, so a legacy folder that lost its marker is kept and the error shown. A test that removes one builds it with `session_dir_create_blocking` and the same session id.
 
+An old session folder can be somebody's project by now. `ProjectRoots` (`worktree/project_roots.rs`) reads the roots of every project, disconnected ones and other workspaces included, and the command keeps the folder when one is at it, in it or around it (`project_folder`). Only its old parent, the project whose `sessions` folder holds it, does not count. It also keeps a folder that still holds a linked worktree (`holds_worktree`), so `deleteTask` removes worktrees first, each with its own git check.
+
+### A worktree can be a project too
+
+`worktree_remove_checked`, `worktree_folder_remove` and `bootstrap_rollback` ask the same `ProjectRoots` first, in every mode, and answer `used-by-project`. A project around the worktree does not count when it is a checkout of its own repository or is around that repository too: with `~/code` and `~/code/ledger-core` both added, the worktrees of ledger-core still go. A new command that removes a worktree asks it too: a test reads the source. The callers then only detach the mount, with no notice and no question: compare with `USED_BY_PROJECT_REASON`.
+
 ### Windows moves a folder whole or keeps it
 
 The monitor lists no processes there (`isPlatformSupported: false`), so `storageFolderBlockOf` can't say who works in a folder. Windows says it instead: it refuses to move a folder while a program holds a file in it or sits in it. So every removal there starts with a move of the whole folder (`remove_through_trash`, `move_or_copy`), and a refused move keeps it. Never delete a folder file by file on Windows: half of it would be gone before the first refusal.
@@ -60,6 +66,16 @@ Nothing is written inside the user's folder: a restore writes a temporary file b
 ### A path that answers may be another name
 
 A Mac and Windows disk opens `readme.md` when the file is `README.md`, so `exists` is no proof that a file has that name. After a rename by case, removing the new name would delete the only file. Ask `util/path_spelling.rs`: `path_on_disk` gives the name the disk holds, `is_spelled_so` checks it and `give_spelling` renames to the wanted one. A restore takes both halves of such a rename together, removes first and then writes. The restore of one file from git does the same and answers `heldAs`, the name Undo gives back.
+
+### A name may be a link now
+
+A person moves a file and leaves a link at its old name, so the file behind a name may be one the list never showed. `resolve_session_path` never follows a link, and `folder_links.rs` replaces or removes the link itself:
+
+- A link counts as changed since, so the restore asks. Its target is kept in the turn record (`before_link`), and **Undo restore** makes the link again.
+- A file whose folder is a link now is left alone and named in the error, and the other files of the reply go back.
+- `file_versions_restore` can't ask, so it refuses a link.
+
+Windows reads a junction as a link too, and only `remove_dir` takes one away.
 
 ### History of a folder is not where an agent may write
 

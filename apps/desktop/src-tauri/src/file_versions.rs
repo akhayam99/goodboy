@@ -12,6 +12,7 @@ use folder_store::copy_atomic;
 
 pub(crate) mod folder_commands;
 mod folder_left_out;
+mod folder_links;
 pub(crate) mod folder_presence;
 mod folder_progress;
 mod folder_prune;
@@ -49,8 +50,10 @@ pub enum FileVersionsError {
     SessionMarkerInvalid,
     #[error("session marker does not match session id")]
     SessionMarkerMismatch,
-    #[error("path escapes session directory")]
-    PathEscapesSession,
+    #[error("{0} wasn't touched: it is a link now")]
+    IsLink(String),
+    #[error("{}", behind_a_link(.0))]
+    BehindLink(Vec<String>),
     #[error("staging already exists for run")]
     StagingAlreadyExists,
     #[error("staging is missing for run")]
@@ -85,6 +88,20 @@ pub enum FileVersionsError {
 
 crate::util::impl_error_serialize!(FileVersionsError);
 
+fn behind_a_link(paths: &[String]) -> String {
+    match paths {
+        [] => "a folder is a link now".to_string(),
+        [path] => format!("{path} wasn't touched: its folder is a link now"),
+        [first, second] => {
+            format!("{first} and {second} weren't touched: their folder is a link now")
+        }
+        [first, rest @ ..] => format!(
+            "{first} and {} more files weren't touched: their folder is a link now",
+            rest.len()
+        ),
+    }
+}
+
 impl FileVersionsError {
     fn kind(&self) -> &'static str {
         match self {
@@ -97,7 +114,8 @@ impl FileVersionsError {
             FileVersionsError::SessionMarkerMissing => "session_marker_missing",
             FileVersionsError::SessionMarkerInvalid => "session_marker_invalid",
             FileVersionsError::SessionMarkerMismatch => "session_marker_mismatch",
-            FileVersionsError::PathEscapesSession => "path_escapes_session",
+            FileVersionsError::IsLink(_) => "is_link",
+            FileVersionsError::BehindLink(_) => "behind_link",
             FileVersionsError::StagingAlreadyExists => "staging_already_exists",
             FileVersionsError::StagingMissing => "staging_missing",
             FileVersionsError::MissingStagedCopy(_) => "missing_staged_copy",
@@ -428,6 +446,9 @@ fn restore_version_with_root(
         return Err(FileVersionsError::StoredCopyMissing);
     }
     let target = resolve_session_path(&session_root, &args.relative_path, true)?;
+    if folder_links::is_link(&target) {
+        return Err(FileVersionsError::IsLink(args.relative_path));
+    }
     copy_atomic(&source, &target)?;
     give_spelling(&session_root, args.relative_path.trim())?;
     Ok(())
@@ -668,12 +689,12 @@ fn current_file_hash(
     session_root: &Path,
     relative_path: &str,
 ) -> Result<Option<String>, FileVersionsError> {
-    let path = resolve_session_path(session_root, relative_path, false)?;
-    if !path.exists() || !is_spelled_so(session_root, relative_path) {
-        return Ok(None);
-    }
-    let metadata = fs::symlink_metadata(&path)?;
-    if !metadata.file_type().is_file() {
+    let path = match resolve_session_path(session_root, relative_path, false) {
+        Err(FileVersionsError::BehindLink(_)) => return Ok(None),
+        resolved => resolved?,
+    };
+    let is_file = fs::symlink_metadata(&path).is_ok_and(|found| found.file_type().is_file());
+    if !is_file || !is_spelled_so(session_root, relative_path) {
         return Ok(None);
     }
     Ok(Some(hash_file(&path)?))
@@ -726,32 +747,23 @@ fn resolve_session_path(
         .ok_or(FileVersionsError::InvalidRelativePath)?;
     let mut current = session_root.to_path_buf();
     for component in parent_components {
-        let next = current.join(component);
-        if next.exists() {
-            let canonical = crate::util::native_path::canonicalize(&next)?;
-            if !canonical.starts_with(session_root) {
-                return Err(FileVersionsError::PathEscapesSession);
+        current.push(component);
+        match fs::symlink_metadata(&current) {
+            Ok(found) if found.is_dir() => {}
+            Ok(found) if found.file_type().is_symlink() => {
+                return Err(FileVersionsError::BehindLink(vec![
+                    relative_path.to_string()
+                ]));
             }
-            if !canonical.is_dir() {
-                return Err(FileVersionsError::InvalidRelativePath);
+            Ok(_) => return Err(FileVersionsError::InvalidRelativePath),
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                return Err(FileVersionsError::Io(error));
             }
-            current = canonical;
-            continue;
+            Err(_) if create_parent => fs::create_dir(&current)?,
+            Err(_) => {}
         }
-        if create_parent {
-            fs::create_dir(&next)?;
-        }
-        current = next;
     }
-    let target = current.join(file_name);
-    if !target.exists() {
-        return Ok(target);
-    }
-    let canonical = crate::util::native_path::canonicalize(&target)?;
-    if !canonical.starts_with(session_root) {
-        return Err(FileVersionsError::PathEscapesSession);
-    }
-    Ok(canonical)
+    Ok(current.join(file_name))
 }
 
 fn parse_relative_components(relative_path: &str) -> Result<Vec<String>, FileVersionsError> {
@@ -934,7 +946,7 @@ mod tests {
                 stored_name: "copy.bin".to_string(),
             },
         );
-        assert!(matches!(result, Err(FileVersionsError::PathEscapesSession)));
+        assert!(matches!(result, Err(FileVersionsError::BehindLink(_))));
 
         let _ = fs::remove_dir_all(store_root);
         let _ = fs::remove_dir_all(session_base);
@@ -1157,6 +1169,43 @@ mod tests {
     }
 
     const BINARY: &[u8] = &[0x00, 0xff, 0x10, 0x80, 0x0a, 0x0d, 0xc3, 0x28, 0x00, 0x7f];
+
+    #[cfg(unix)]
+    #[test]
+    fn restore_never_writes_in_the_file_a_link_leads_to() {
+        let fx = Fixture::new("restore-over-link");
+        fx.write("notes.txt", b"old notes");
+        fx.write("plan.txt", b"plan");
+        let begin = fx.begin(RUN_ID);
+        fs::remove_file(fx.session.join("notes.txt")).unwrap();
+        std::os::unix::fs::symlink("plan.txt", fx.session.join("notes.txt")).unwrap();
+        let kept = fx.finalize(RUN_ID, begin.manifest);
+
+        let result = fx.restore("notes.txt", &Fixture::stored_name(&kept, "notes.txt"));
+
+        assert_eq!(
+            result.unwrap_err().to_string(),
+            "notes.txt wasn't touched: it is a link now"
+        );
+        assert_eq!(fx.read("plan.txt"), b"plan");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_turn_ends_and_keeps_its_copies_when_a_folder_became_a_link() {
+        let fx = Fixture::new("finalize-behind-link");
+        fx.write("docs/plan.txt", b"plan");
+        let begin = fx.begin(RUN_ID);
+        let moved = fx.base.join("archive");
+        fs::rename(fx.session.join("docs"), &moved).unwrap();
+        std::os::unix::fs::symlink(&moved, fx.session.join("docs")).unwrap();
+
+        let kept = fx.finalize(RUN_ID, begin.manifest);
+
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].change_kind, "deleted");
+        assert_eq!(fs::read(moved.join("plan.txt")).unwrap(), b"plan");
+    }
 
     #[test]
     fn restore_brings_back_the_exact_snapshot_bytes_after_edit_and_delete() {

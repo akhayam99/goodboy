@@ -63,6 +63,8 @@ pub enum WorktreeError {
     InUse,
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),
+    #[error(transparent)]
+    ProjectsUnread(#[from] crate::db::DbError),
     #[error("invalid utf-8 in git output")]
     InvalidUtf8,
 }
@@ -111,6 +113,7 @@ impl WorktreeError {
             WorktreeError::FolderBusy { .. } => "folder_busy",
             WorktreeError::InUse => "in_use",
             WorktreeError::Io(_) => "io",
+            WorktreeError::ProjectsUnread(_) => "projects_unread",
             WorktreeError::InvalidUtf8 => "invalid_utf8",
         }
     }

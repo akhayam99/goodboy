@@ -3,6 +3,7 @@ use super::forget_away::forget_away_worktree_with;
 use super::git::{git, RunGit};
 use super::inspect::{canonical_path, inspect_worktree_with};
 use super::places::is_away;
+use super::project_roots::ProjectRoots;
 use super::remove::{
     foreign_directory_reason_with, forget_missing_with, has_git_link, remove_by_rename_with,
     remove_dir_all_retrying, remove_worktree_checked_with, status_removal_reasons_with,
@@ -232,13 +233,21 @@ pub async fn worktree_folder_remove(
                 &mut |target| crate::turn::is_folder_held(&app, &registry, target),
             );
         }
-        remove_worktree_folder_allowing(
-            Path::new(&repo_path),
-            Path::new(&path),
-            selected,
-            allow_local_commits.unwrap_or(false),
+        let (repo, folder) = (Path::new(&repo_path), Path::new(&path));
+        ProjectRoots::of_app(&app)?.unless_used(
+            repo,
+            folder,
             &mut |cwd, args| git(cwd, args),
-            &mut |target| crate::turn::is_folder_held(&app, &registry, target),
+            || {
+                remove_worktree_folder_allowing(
+                    repo,
+                    folder,
+                    selected,
+                    allow_local_commits.unwrap_or(false),
+                    &mut |cwd, args| git(cwd, args),
+                    &mut |target| crate::turn::is_folder_held(&app, &registry, target),
+                )
+            },
         )
     })
     .await

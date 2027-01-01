@@ -664,6 +664,28 @@ describe('project mount lifecycle', () => {
     expect(h.rows.get('mount-1')).toEqual(before);
   });
 
+  it('only detaches when a project uses the folder, also when a kept folder is refused', async () => {
+    const { slice } = makeSlice();
+    seedMount({ id: 'mount-1', branch: 'ak/first', worktreePath: `${REPO_ROOT}/wt/first` });
+    h.removeWorktreeChecked.mockResolvedValue({
+      kind: 'kept',
+      path: `${REPO_ROOT}/wt/first`,
+      reasons: ['used-by-project'],
+    });
+
+    const result = await slice.unmountMount({
+      sessionId: SESSION_ID,
+      mountId: MOUNT_ONE,
+      onKeptFolder: 'refuse',
+    });
+
+    expect(result).toMatchObject({ kept: true, reason: 'a project uses this folder' });
+    expect(h.rows.get('mount-1')).toMatchObject({
+      worktreePath: `${REPO_ROOT}/wt/first`,
+      isAttached: false,
+    });
+  });
+
   it('detaches and removes the folder when a refused removal goes through', async () => {
     const { slice } = makeSlice();
     seedMount({ id: 'mount-1', branch: 'ak/first', worktreePath: `${REPO_ROOT}/wt/first` });
