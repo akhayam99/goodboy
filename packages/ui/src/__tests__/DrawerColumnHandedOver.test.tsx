@@ -21,10 +21,12 @@ type SpecParams = {
   readonly keys: ReadonlyArray<string>;
 };
 
+const onFocus = vi.fn();
+
 const specOf = ({ keys }: SpecParams): DockGridSpec => ({
   columns: keys.map((key) => [{ key, sizing: 'side' }]),
   focus: 'page',
-  onFocus: vi.fn(),
+  onFocus,
 });
 
 type HostProps = {
@@ -51,7 +53,10 @@ const pressPlace = (): HTMLElement => {
 };
 
 describe('a dock that is built again', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    onFocus.mockClear();
+  });
 
   it('leaves the focus where it is when the dock comes back from another host', () => {
     const { rerender } = render(<Host dockGrid={null} />);
@@ -70,6 +75,14 @@ describe('a dock that is built again', () => {
     rerender(<Host dockGrid={null} />);
 
     expect(document.activeElement).toBe(place);
+  });
+
+  it('marks the page as the focused panel, since no panel has the keys', () => {
+    const { rerender } = render(<Host dockGrid={null} />);
+    pressPlace();
+    rerender(<Host dockGrid={specOf({ keys: ['terminal', 'browser'] })} />);
+
+    expect(onFocus).toHaveBeenCalledWith({ key: 'page' });
   });
 
   it('still gives the focus to a tool that a person opens', () => {

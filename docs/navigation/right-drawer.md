@@ -272,7 +272,8 @@ aria-label={title}>`), so no drawer repeats its name, and a `DrawerFrame` has no
   transcript), else the panel itself (`DrawerFrame` section, `tabIndex` -1, no
   ring), never `Close`, whose tooltip would cover the top bar. Whatever the body
   focused first is left alone. A dock that is built again with its panels, because
-  the place changed, takes no focus (`useIsDockHandedOver`): only opening a tool does.
+  the place changed, takes no focus (`useIsDockHandedOver`): only opening a tool does. The ring
+  goes to the page then, unless a panel still has the focus (`useDockPanelHost`).
 - **Focus on close** returns to the opener. When a shortcut opened the drawer from
   the page body (`⌘L`, `F`), it returns to the last real control that had focus
   (`lastFocusedElement` in `packages/ui`, updated on `focusin`, never the body).

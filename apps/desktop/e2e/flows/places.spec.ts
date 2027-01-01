@@ -56,6 +56,7 @@ test('open a place beside a terminal and keep the keys out of the shell', async 
     await expect(shell).toBeAttached();
     await expect(shell).not.toBeFocused();
     await expect(browser.locator(':focus')).toHaveCount(0);
+    await expect(page.locator('[data-panel-focused]')).toHaveCount(0);
   }
   await page.getByRole('button', { name: 'New terminal' }).click();
 });

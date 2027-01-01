@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { DockPanelHost } from '../dockPanelHostContext';
-import type { DockGridSpec } from '../dockGridSpec';
+import { DOCK_FOCUS_PAGE, type DockGridSpec } from '../dockGridSpec';
 import { useIsDockHandedOver } from '../useIsDockHandedOver';
 
 type Params = {
@@ -11,6 +11,11 @@ type Params = {
 
 export const useDockPanelHost = ({ baseGrid, isYielded, isMaximized }: Params): DockPanelHost => {
   const isHandedOver = useIsDockHandedOver({ dockGrid: baseGrid });
+  useEffect(() => {
+    if (isHandedOver && document.activeElement?.closest('[data-dock-focus]') == null) {
+      baseGrid?.onFocus({ key: DOCK_FOCUS_PAGE });
+    }
+  }, [isHandedOver]);
   return useMemo(
     () => ({
       bottomKeys: baseGrid?.bottom?.cells.map((cell) => cell.key) ?? [],
