@@ -42,6 +42,7 @@ import { isMountInUse } from '../../../store/slices/branch-cleanup/mountInUse';
 import type { NextStepSignals, SignalQuietAgent } from '../nextStepSignals';
 import { deriveNextSteps } from '../deriveNextSteps';
 import { isPlanHeldByAuto } from '../../auto/isPlanHeldByAuto';
+import { plannerQuestionsOf } from '../../plans/plannerQuestions';
 import { useWorktreeStatusSnapshot } from '../../session/hooks/useWorktreeStatuses';
 import { useMountReads } from '../../../shared/hooks/useMountReads';
 import type { RetryMountReadParams } from '../../../shared/lib/mountReadOf';
@@ -333,7 +334,8 @@ const useNextStepRead = ({
           title: plan.title,
           status: plan.status,
           isHeldByAuto: isPlanHeldByAuto({ views: autoTreeViews, planId: plan.id }),
-          creatorHasOpenQuestions: openQuestions.some((question) => question.status === 'open'),
+          creatorHasOpenQuestions:
+            plannerQuestionsOf({ questions: openQuestions, plan }).length > 0,
         };
       }),
       consumedPlanIds,
