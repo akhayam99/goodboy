@@ -15,6 +15,7 @@ export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Setup',
         desc: 'The first launch is one page: the agent that works first, your code and a first task. It fills itself in. Set up later closes it, and Go on opens it where you stopped.',
+        controls: ['Go on'],
       },
     ],
     links: [],
@@ -27,10 +28,10 @@ export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Workspace',
-        desc: 'Where you work, named after what you work on, with your folders, connected tools and sessions.',
+        desc: 'Where you work, named after what you work on, with your projects, connected tools and sessions.',
       },
       {
-        term: 'Folder',
+        term: 'Project',
         desc: 'One repository or plain folder in a workspace, with its own scripts and settings.',
       },
       {
