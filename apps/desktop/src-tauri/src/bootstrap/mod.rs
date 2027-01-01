@@ -12,7 +12,7 @@ use thiserror::Error;
 use crate::repo::{has_commit, is_repo_root};
 use crate::worktree::{
     delete_what_git_left, discard_own_worktree, git, ignored_files_at_risk, in_progress_operation,
-    prune_what_git_left,
+    prune_what_git_left, ProjectRoots,
 };
 use clear::{
     align_main, checked_snapshot, clear_root, recover, rev, verified_worktree,
@@ -521,12 +521,25 @@ pub async fn bootstrap_recover(
 
 #[tauri::command]
 pub async fn bootstrap_rollback(
+    app: tauri::AppHandle,
     project_path: String,
     worktree_path: String,
     branch: String,
     expected_tip: Option<String>,
 ) -> Result<RollbackReport, BootstrapError> {
     blocking(move || {
+        let projects = ProjectRoots::of_app(&app)
+            .map_err(|error| BootstrapError::Io(std::io::Error::other(error.to_string())))?;
+        let worktree = Path::new(worktree_path.trim());
+        if projects.use_worktree(Path::new(&project_path), worktree, &mut |cwd, args| {
+            git(cwd, args)
+        }) {
+            return Ok(RollbackReport {
+                not_undone: vec![NotUndone::WorktreeNotRemoved {
+                    message: "a project uses this folder".to_string(),
+                }],
+            });
+        }
         rollback(
             &project_path,
             &worktree_path,

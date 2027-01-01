@@ -219,6 +219,23 @@ describe('deleting an old session keeps what is not its own', () => {
     expect(store.getState().sessions).toEqual([]);
   });
 
+  it('only lets go of a worktree a project uses, with no notice', async () => {
+    await seed({ mounts: [LEDGER_MOUNT] });
+    stubDisk({
+      removeFolder: () => null,
+      worktree: { kind: 'kept', path: WORKTREE, reasons: ['used-by-project'] },
+    });
+
+    await store.getState().deleteTask(SESSION_ID);
+
+    expect(await mountStates()).toEqual([
+      { id: LEDGER_MOUNT.id, is_attached: 0, disk_state: 'present' },
+    ]);
+    expect(await notices()).toEqual([]);
+    expect(await retainedPaths()).toEqual([]);
+    expect(store.getState().sessions).toEqual([]);
+  });
+
   it('keeps the folder around a worktree that holds changes', async () => {
     await seed({ mounts: [FOLDER_MOUNT, LEDGER_MOUNT] });
     stubDisk({

@@ -192,6 +192,18 @@ describe('Close branch asks first and names what happens to the folder', () => {
     );
   });
 
+  it('closes a merged branch and keeps its folder when a project uses it', async () => {
+    const { unmountMount, removeMountWorktree } = spyStore();
+    removeMountWorktree.mockResolvedValue({ kind: 'kept', reason: 'a project uses this folder' });
+    const close = MOUNT_KIND.actions.find((action) => action.id === 'mount.close');
+
+    await close?.run({ facts: factsOf({ state: 'Merged' }), env: envOf(), choice: null });
+
+    expect(unmountMount).toHaveBeenCalledWith(
+      expect.objectContaining({ mountId: 'mount-payments', keepDirectory: true }),
+    );
+  });
+
   it('rejects with the reason so the confirmation shows it when the removal fails', async () => {
     const unmountMount = vi.fn<AppStore['unmountMount']>(async () => {
       throw new Error('The folder stayed: an agent is running');

@@ -25,6 +25,7 @@ import {
   scratchDirRemove,
   tidyRepoGoodboyDir,
 } from '../../../features/worktree/worktree';
+import { USED_BY_PROJECT_REASON } from '../../../features/worktree/usedByProjectReason';
 import { isBranchlessSession } from '../../../shared/utils/isBranchlessSession';
 import { purgeSessionFileVersions } from '../file-versions/persistFinalizedFileVersions';
 import { dropPendingTurnEvents } from '../transcripts/buffer';
@@ -186,6 +187,10 @@ export const deleteTask = (set: SetFn, get: GetFn) => {
         },
       });
       const decision = result.decision;
+      if (decision.kind === 'kept' && decision.reason === USED_BY_PROJECT_REASON) {
+        detached.push({ mountId: mount.id, diskState: result.diskState });
+        continue;
+      }
       switch (decision.kind) {
         case 'kept':
         case 'failed':

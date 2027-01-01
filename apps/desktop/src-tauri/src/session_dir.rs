@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 use crate::util::native_path;
+use crate::worktree::ProjectRoots;
 
 #[derive(Debug, Error)]
 pub enum SessionDirError {
@@ -128,30 +129,19 @@ pub(crate) fn marker_read(path: &Path) -> Result<SessionMarker, SessionDirError>
 
 #[tauri::command]
 pub async fn session_dir_remove(
-    db: tauri::State<'_, crate::db::Db>,
+    app: tauri::AppHandle,
     args: RemoveArgs,
 ) -> Result<(), SessionDirError> {
-    let roots = {
-        let conn = db.0.lock().map_err(|_| crate::db::DbError::Poisoned)?;
-        project_roots(&conn)?
-    };
-    tauri::async_runtime::spawn_blocking(move || session_dir_remove_blocking(args, &roots))
-        .await
-        .map_err(|e| SessionDirError::Io(std::io::Error::other(e.to_string())))?
-}
-
-fn project_roots(conn: &rusqlite::Connection) -> Result<Vec<PathBuf>, crate::db::DbError> {
-    let roots = conn
-        .prepare("SELECT root_path FROM projects WHERE root_path <> ''")?
-        .query_map([], |row| row.get::<_, String>(0))?
-        .map(|root| root.map(PathBuf::from))
-        .collect::<Result<Vec<PathBuf>, rusqlite::Error>>()?;
-    Ok(roots)
+    tauri::async_runtime::spawn_blocking(move || {
+        session_dir_remove_blocking(args, &ProjectRoots::of_app(&app)?)
+    })
+    .await
+    .map_err(|e| SessionDirError::Io(std::io::Error::other(e.to_string())))?
 }
 
 fn session_dir_remove_blocking(
     args: RemoveArgs,
-    project_roots: &[PathBuf],
+    projects: &ProjectRoots,
 ) -> Result<(), SessionDirError> {
     let target = absolute_path(expand_home(&args.path)?)?;
     let (Some(parent), Some(name)) = (target.parent(), target.file_name()) else {
@@ -173,8 +163,16 @@ fn session_dir_remove_blocking(
         .into_iter()
         .find(|folder| is_owned_session_dir(folder, &args.session_id))
         .ok_or(SessionDirError::OutsideWorkspace)?;
-    let old_project = owned.parent().and_then(Path::parent);
-    if is_used_by_a_project(&resolved, old_project, project_roots) {
+    let old_project = owned
+        .parent()
+        .and_then(Path::parent)
+        .and_then(native_path::canonical);
+    let is_used = projects.use_folder(&resolved, &mut |root| {
+        old_project
+            .as_deref()
+            .is_some_and(|old| native_path::same(root, old))
+    });
+    if is_used {
         return Err(SessionDirError::ProjectFolder);
     }
     if holds_a_worktree(&resolved)? {
@@ -185,19 +183,6 @@ fn session_dir_remove_blocking(
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(error) => Err(error.into()),
     }
-}
-
-fn is_used_by_a_project(folder: &Path, old_project: Option<&Path>, roots: &[PathBuf]) -> bool {
-    let place_of = |path: &Path| native_path::canonical(path).unwrap_or_else(|| path.to_path_buf());
-    let folder = place_of(folder);
-    let old_project = old_project.map(place_of);
-    roots.iter().map(|root| place_of(root)).any(|root| {
-        let is_old_project = old_project
-            .as_deref()
-            .is_some_and(|old| native_path::same(&root, old));
-        native_path::is_inside(&root, &folder)
-            || (!is_old_project && native_path::is_inside(&folder, &root))
-    })
 }
 
 fn holds_a_worktree(folder: &Path) -> std::io::Result<bool> {
@@ -388,7 +373,10 @@ mod tests {
     }
 
     fn removed(session_id: &str, path: &str) -> Result<(), SessionDirError> {
-        super::session_dir_remove_blocking(remove_args(session_id, path), &[])
+        super::session_dir_remove_blocking(
+            remove_args(session_id, path),
+            &super::ProjectRoots::default(),
+        )
     }
 
     fn created_session(root: &Path, session_id: &str) -> super::CreatedSessionDir {
@@ -507,7 +495,7 @@ mod tests {
     ) -> Result<(), SessionDirError> {
         super::session_dir_remove_blocking(
             remove_args("session-1", &path.to_string_lossy()),
-            &super::project_roots(&projects_at(projects)).unwrap(),
+            &super::ProjectRoots::read(&projects_at(projects)).unwrap(),
         )
     }
 

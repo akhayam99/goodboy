@@ -14,6 +14,7 @@ import { ANOTHER_REPOSITORY_REASON } from '../../../features/worktree/anotherRep
 import { COMMITS_ON_NO_BRANCH_REASON } from '../../../features/worktree/commitsOnNoBranchReason';
 import { IGNORED_FILES_REASON } from '../../../features/worktree/ignoredFilesReason';
 import { PLACE_AWAY_REASON } from '../../../features/worktree/placeAwayReason';
+import { USED_BY_PROJECT_REASON } from '../../../features/worktree/usedByProjectReason';
 import { removeWorktreeChecked } from '../../../features/worktree/worktree';
 import type { AppState } from '../../types';
 import { isPathInside } from '../../../shared/utils/nativePath/isPathInside';
@@ -144,6 +145,7 @@ const REASON_WORDS: Readonly<Partial<Record<WorktreeRemovalReason, string>>> = {
   'commits-on-no-branch': COMMITS_ON_NO_BRANCH_REASON,
   'different-repository': ANOTHER_REPOSITORY_REASON,
   'place-away': PLACE_AWAY_REASON,
+  'used-by-project': USED_BY_PROJECT_REASON,
 };
 
 const removalReasonOf = ({ reasons }: RemovalReasonParams): string =>

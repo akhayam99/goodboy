@@ -337,6 +337,24 @@ describe('the worktrees of a project', () => {
     expect(remove.hasAttribute('disabled')).toBe(true);
   });
 
+  it('offers no removal of a folder a project uses', async () => {
+    folderFacts.mockImplementation(async (request: FactsRequest) =>
+      factsFor(request).map((fact) => ({
+        ...fact,
+        reasons: ['used-by-project'],
+        verdict: 'unavailable',
+      })),
+    );
+    await show();
+    const sheet = await openSheet();
+    await within(sheet).findByText('A project uses this folder');
+
+    const remove = within(sheet).getByRole('button', {
+      name: `Remove worktree: ${EXPORT.branchName}`,
+    });
+    expect(remove.hasAttribute('disabled')).toBe(true);
+  });
+
   it('keeps only the list and the cleanup in the sheet', async () => {
     await show();
     const sheet = await openSheet();

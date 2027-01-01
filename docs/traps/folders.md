@@ -25,7 +25,11 @@ Moving a legacy marker file into `.goodboy/session.json`:
 
 `session_dir_remove` refuses a folder whose marker names another session or that has no marker, so a legacy folder that lost its marker is kept and the error shown. A test that removes one builds it with `session_dir_create_blocking` and the same session id.
 
-An old session folder can be somebody's project by now. So the command reads the roots of every project, disconnected ones and other workspaces included, and keeps the folder when one is at it, in it or around it (`project_folder`). Only its old parent, the project whose `sessions` folder holds it, does not count. It also keeps a folder that still holds a linked worktree (`holds_worktree`), so `deleteTask` removes worktrees first, each with its own git check.
+An old session folder can be somebody's project by now. `ProjectRoots` (`worktree/project_roots.rs`) reads the roots of every project, disconnected ones and other workspaces included, and the command keeps the folder when one is at it, in it or around it (`project_folder`). Only its old parent, the project whose `sessions` folder holds it, does not count. It also keeps a folder that still holds a linked worktree (`holds_worktree`), so `deleteTask` removes worktrees first, each with its own git check.
+
+### A worktree can be a project too
+
+`worktree_remove_checked`, `worktree_folder_remove` and `bootstrap_rollback` ask the same `ProjectRoots` first, in every mode, and answer `used-by-project`. Only a project that is a checkout of the worktree's own repository does not count when it is around it. A new command that removes a worktree asks it too: a test reads the source. The callers then only detach the mount, with no notice and no question: compare with `USED_BY_PROJECT_REASON`.
 
 ### Windows moves a folder whole or keeps it
 

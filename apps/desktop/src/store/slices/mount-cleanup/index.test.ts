@@ -299,6 +299,7 @@ describe('the directory cleanup policy', () => {
       reasons: ['different-repository'],
       text: 'the folder may belong to another repository',
     },
+    { reasons: ['used-by-project'], text: 'a project uses this folder' },
     {
       reasons: ['untracked-files', 'ignored-files'],
       text: 'untracked-files, it has files git ignores that exist only there',

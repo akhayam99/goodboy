@@ -36,6 +36,7 @@ mod person_commit;
 mod person_write;
 mod place_lock;
 mod places;
+mod project_roots;
 mod registered_on_disk;
 mod remove;
 mod restore;
@@ -88,6 +89,7 @@ pub(crate) use merge_state::*;
 pub(crate) use orphans::*;
 pub(crate) use person_commit::*;
 pub(crate) use places::*;
+pub(crate) use project_roots::ProjectRoots;
 pub(crate) use remove::*;
 pub(crate) use restore::*;
 #[cfg(test)]

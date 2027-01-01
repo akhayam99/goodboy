@@ -6,6 +6,7 @@ use super::place_lock::{
     lock_of, lock_of_checkout, lock_on_disk, put_own_lock, take_own_lock_off, Lock,
 };
 use super::places::is_by_rename;
+use super::project_roots::ProjectRoots;
 use super::status::{in_progress_operation, parse_working_tree};
 use super::types::{
     FolderVerdict, GitWorkingTree, WorktreeInspection, WorktreeRemovalMode, WorktreeRemovalReason,
@@ -396,6 +397,9 @@ pub(crate) fn folder_verdict(
     if has(&WorktreeRemovalReason::WriterLeaseHeld) {
         return FolderVerdict::Writing;
     }
+    if has(&WorktreeRemovalReason::UsedByProject) {
+        return FolderVerdict::Unavailable;
+    }
     if has(&WorktreeRemovalReason::OperationInProgress)
         || has(&WorktreeRemovalReason::UnmergedConflicts)
     {
@@ -640,12 +644,20 @@ pub async fn worktree_remove_checked(
     let registry = leases.0.clone();
     let selected = mode.unwrap_or(WorktreeRemovalMode::Safe);
     tauri::async_runtime::spawn_blocking(move || {
-        remove_worktree_checked_with(
-            Path::new(&repo_path),
-            Path::new(&worktree_path),
-            selected,
-            &mut |cwd, args| git_english(cwd, args),
-            &mut |folder| crate::turn::is_folder_held(&app, &registry, folder),
+        let (repo, worktree) = (Path::new(&repo_path), Path::new(&worktree_path));
+        ProjectRoots::of_app(&app)?.unless_used(
+            repo,
+            worktree,
+            &mut |cwd, args| git(cwd, args),
+            || {
+                remove_worktree_checked_with(
+                    repo,
+                    worktree,
+                    selected,
+                    &mut |cwd, args| git_english(cwd, args),
+                    &mut |folder| crate::turn::is_folder_held(&app, &registry, folder),
+                )
+            },
         )
     })
     .await
