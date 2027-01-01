@@ -26,42 +26,45 @@ The Activity page is one list, newest first, grouped by day (the first day reads
 "Today, now"). The page head holds the title, **Mark as read**, the project filter and the
 search. What waits for you sits above the list (`ActivityNeeds`).
 
-- A **request** is one entry for each thing you asked a Lead, at the time you asked it. It is
-  the same entry as on the Agents side of the run
-  ([lead-page.md](../auto/lead-page.md#the-lead-page)): your words, the answer of the Lead,
-  what came out, and the agents. It opens in place, and an agent opens its story there.
+- A **request** is one entry for each thing you asked a Lead, at the time you asked
+  it. It is the same entry as on the Agents side of the run
+  ([lead-page.md](../auto/lead-page.md#the-lead-page)): your words, the answer of
+  the Lead, what came out, and the agents. It opens in place, and an agent opens its
+  story there.
 - A run without a Lead is one entry too, with its state word and what it made. Opened, it
   lists its agents and its outputs, each with one verb.
-- A **fact** is one muted row: a pull request, a branch, a link or unlink, a workflow or
-  script run, a learning. A fact with a verb carries it outside the text. A pull request that
-  an entry already shows is not said again when it opens (`withoutToldFactsOf`). Its merge,
-  close or approval is a row on its own day.
-- What belongs to a request stands inside its open entry: the decisions its agents changed,
-  the questions you answered, a learning, a branch step. It goes to the request of the agent
-  that did it or asked, and to the one current at that time when no agent signed it
-  (`requestItemsOf`).
-- The Overview row of a request shows what it made too (`trailResultsOf`): pull requests,
-  reports, plans, wireframes, files, a push, a rewrite, a learning. The first has its name,
-  the next two an icon.
+- A **fact** is one muted row: a pull request, a branch, a link or unlink, a
+  workflow or script run, a learning. A fact with a verb carries it outside the
+  text. A pull request that an entry already shows is not said again when it opens
+  (`withoutToldFactsOf`). Its merge, close or approval is a row on its own day.
+- What belongs to a request stands inside its open entry: the decisions its agents
+  changed, the questions you answered, a learning, a branch step. It goes to the
+  request of the agent that did it or asked, and to the one current at that time
+  when no agent signed it (`requestItemsOf`).
+- The Overview row of a request shows what it made too (`trailResultsOf`): pull
+  requests, reports, plans, wireframes, files, a push, a rewrite, a learning. The
+  first has its name, the next two an icon.
 - An entry that waits for you is always on the first page, however old (`spinePageOf`).
 - Decisions follow one rule. A change with an author is one line, "Implementer 4 changed 3
   decisions". Other consolidations fold into one line per day ("Context consolidated 61
   times") with the reasons behind a toggle. A change with an empty diff is not shown.
-- History follows one rule. The rewriter's signed events are lines in its run; the rest fold
-  by batch with the stop and settle rules of the Branch page.
-- Clicking an agent name keeps only what that agent worked on, "Everything Implementer 4 did
-  in <title>", with an x to clear it. The choice lives in `Focus.activityAgent`, so reload
-  restores it.
-- Search reads the state, your words, the answers (yours too), and each agent by role, number and task. It opens the
-  entry that holds the hit, even one you closed, and after the search it is as you left it
-  (`useActivityFolds`). The project filter shows only with two or more projects. An entry
-  whose agents all work in other projects hides.
-- A closed entry that waits for you says the question (`entryQuestionOf`). A dot beside its
-  time says an agent in it finished since you last looked. **Mark as read** clears it. Under
-  a search or a filter it marks only what is shown (`shownFinishesOf`). The Overview
-  row has the dot too.
-- **Escape** closes an opened agent before it leaves the page. **Show Planner 2** in a story
-  opens the request of that agent, on a further page too, and clears a search that hides it.
+- History follows one rule. The rewriter's signed events are lines in its run; the
+  rest fold by batch with the stop and settle rules of the Branch page.
+- Clicking an agent name keeps only what that agent worked on, "Everything
+  Implementer 4 did in <title>", with an x to clear it. The choice lives in
+  `Focus.activityAgent`, so reload restores it.
+- Search reads the state, your words, the answers (yours too), and each agent by
+  role, number and task. It opens the entry that holds the hit, even one you closed,
+  and after the search it is as you left it (`useActivityFolds`). The project filter
+  shows only with two or more projects. An entry whose agents all work in other
+  projects hides.
+- A closed entry that waits for you says the question (`entryQuestionOf`). A dot
+  beside its time says an agent in it finished since you last looked. **Mark as
+  read** clears it. Under a search or a filter it marks only what is shown
+  (`shownFinishesOf`). The Overview row has the dot too.
+- **Escape** closes an opened agent before it leaves the page. **Show Planner 2** in
+  a story opens the request of that agent, on a further page too, and clears a
+  search that hides it.
 
 The answer of a Lead is read with one query over the index of its events
 (`listLeadSpeech`), never by loading its chat. `useLeadSpeeches` reads it again when the

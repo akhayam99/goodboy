@@ -1,19 +1,23 @@
 # The Changes tab
 
-> **Read this when** you change the Changes tab of the Branch page: its file rail and tree, All files, how the diff loads and scrolls, the file cards or the keys. **Not for** notes, threads and review in the diff, see [diff-notes.md](diff-notes.md), or the drawer that reads a file, see [lens-surfaces.md](lens-surfaces.md#files-of-a-project).
+> **Read this when** you change the Changes tab of the Branch page: its file rail
+> and tree, All files, how the diff loads and scrolls, the file cards or the keys.
+> **Not for** notes, threads and review in the diff, see
+> [diff-notes.md](diff-notes.md), or the drawer that reads a file, see
+> [lens-surfaces.md](lens-surfaces.md#files-of-a-project).
 
 Changes is the branch against its base as one two-column page under the Branch
 header (`ChangesPage` in `features/diff/components`, mounted by `BranchFiles`, the
-one entry for the pull request page and the Overview's branch row, `BranchRow`).
-The header and the diff stay on the 960 column (`PAGE_MEASURE.branchChanges` is
+one entry for the pull request page and the Overview's branch row, `BranchRow`). The
+header and the diff stay on the 960 column (`PAGE_MEASURE.branchChanges` is
 `column`), and the file list is its own full-height column on the left, the only
-rail in the session frame. A merged or closed pull request hides Viewed,
-Comment, Reply and the other writes. The result under a comment keeps its answer
-and its change there, and a question stays as text, with no Apply, Reply, Discard,
-Retry or answer form (`readOnlyCommentsOf` marks the comments `isReadOnly`, and
-`CommentResult` draws it actionless; `DiffView/readOnlyResults.test.tsx`). The section carries no Fix, Push, Rewrite or
-`PR #N` control; Write review opens from the pull request's action
-([diff-notes.md](diff-notes.md#write-review)).
+rail in the session frame. A merged or closed pull request hides Viewed, Comment,
+Reply and the other writes. The result under a comment keeps its answer and its
+change there, and a question stays as text, with no Apply, Reply, Discard, Retry or
+answer form (`readOnlyCommentsOf` marks the comments `isReadOnly`, and
+`CommentResult` draws it actionless; `DiffView/readOnlyResults.test.tsx`). The
+section carries no Fix, Push, Rewrite or `PR #N` control; Write review opens from
+the pull request's action ([diff-notes.md](diff-notes.md#write-review)).
 
 ## The file rail
 
@@ -41,7 +45,8 @@ outside a session frame) and hands it to `ChangesPage` (`BranchRailSlotContext`)
 - The tree and the diff share one `useReviewState` (active file, open folders,
   notes, `Viewed`), the keys live in `useDiffKeys`, and
   `features/diff/lib/changeTree.ts` builds the rows. The rail lists rows in a window
-  (`useRowWindow`, which moves its window once per 120px of scroll, never per scroll event).
+  (`useRowWindow`, which moves its window once per 120px of scroll, never per scroll
+  event).
 
 ## The tree
 
@@ -93,8 +98,8 @@ edited, Generated. Only Code starts open.
 - `Show folders` gives the folders back, and the choice is kept per person on this Mac
   (`useFilesOrder`).
 - **Same edit** holds five files or more whose changed lines are equal, indent apart
-  (`changeGroupsOf`). The diff draws it once, as one card with `Viewed, all 212`. `Show the
-212 files` draws each of them.
+  (`changeGroupsOf`). The diff draws it once, as one card with `Viewed, all 212`.
+  `Show the 212 files` draws each of them.
 - Files that only moved are one card with their old and new paths.
 - A card is one stop (`diffStepsOf`): J, K, V, N and its tick act on all its files.
 - A file of a card is drawn on its own when it has an open comment or you pick it in the
@@ -164,8 +169,9 @@ against main` offers `All files`.
 
 ## Around the code
 
-There is no toolbar and no Next button, the person scrolls. The end of the tab row holds one control (`TabEnd`, a slot
-of `BranchPageHead`), and it stays while the title goes away:
+There is no toolbar and no Next button, the person scrolls. The end of the tab row
+holds one control (`TabEnd`, a slot of `BranchPageHead`), and it stays while the
+title goes away:
 
 - **One or two columns** (`LayoutButton`), one icon button. Two columns need 640 of
   column content, otherwise the button is disabled and says so. Lines always wrap.
@@ -290,15 +296,15 @@ over 100ms).
 
 ### An empty scope
 
-An empty scope drops the tree for one centred empty state on the
-page column (`DiffEmptyState`): what is empty in plain words, the compare
-menu over it and, when the other scope has files, one button to it (`Show everything against
-main (6 files)`, `Show what isn't committed (2 files)`; `alternate` on `useSessionDiff` counts
-them). Changes opens on the branch against its base when the working tree is clean
-and the branch has commits ahead, unless a scope was picked. The `brand-diff-large`
-scene is the 512-file case, `brand-diff-many` the 40-file one, `brand-diff-empty`
-the clean branch and `brand-diff-edits-only` the one that matches its base but has
-edits.
+An empty scope drops the tree for one centred empty state on the page column
+(`DiffEmptyState`): what is empty in plain words, the compare menu over it and, when
+the other scope has files, one button to it
+(`Show everything against main (6 files)`, `Show what isn't committed (2 files)`;
+`alternate` on `useSessionDiff` counts them). Changes opens on the branch against
+its base when the working tree is clean and the branch has commits ahead, unless a
+scope was picked. The `brand-diff-large` scene is the 512-file case,
+`brand-diff-many` the 40-file one, `brand-diff-empty` the clean branch and
+`brand-diff-edits-only` the one that matches its base but has edits.
 
 ### A jump is instant
 
@@ -306,8 +312,9 @@ File bodies keep `content-visibility` with a height estimated from their rows
 (`bodyEstimatePx`, see docs/traps.md "Diff file body height"), so for a few frames
 the view measures the picked header and snaps it back to the top until heights
 settle. While you read, `useScrollAnchor` keeps the file under you still when a body
-above changes height, standing down during that snap; it lists the file cards once per DOM change, not on each scroll. The picked file stays active
-until you scroll, so `J` and `K` start from it.
+above changes height, standing down during that snap; it lists the file cards once
+per DOM change, not on each scroll. The picked file stays active until you scroll,
+so `J` and `K` start from it.
 
 ## File cards
 
@@ -324,4 +331,5 @@ this file`, `Copy path`. A right click on the header lists the same. Open in edi
   goes to the first line of the file in view (`lineInViewOf`).
 
 `Show whole file` opens a right drawer (`FileWholeDrawer`) with the full file and
-the change marked, for the page's view (branch, not committed or commit). It is always one column.
+the change marked, for the page's view (branch, not committed or commit). It is
+always one column.

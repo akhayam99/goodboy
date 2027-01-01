@@ -75,13 +75,17 @@ queues a reply behind it. The waiting one starts by itself after Apply or Discar
 
 ## Starting a fix run
 
-Every start goes through `startBatch`. Every door shares one set, the fixable comments: open plus failed (`isFixableThread`,
-`features/resolve/fixableComments.ts`). A comment that needs you is answered,
-never relaunched, and a failed push is retried from the push. Opening Comments never starts an agent.
+Every start goes through `startBatch`. Every door shares one set, the fixable
+comments: open plus failed (`isFixableThread`,
+`features/resolve/fixableComments.ts`). A comment that needs you is answered, never
+relaunched, and a failed push is retried from the push. Opening Comments never
+starts an agent.
 
-`Fix` on one comment and `Fix N comments` in the Branch header starts at once,
-where you are (`startFixes`). No page changes and no panel opens. Asked from the
-palette, a menu or by voice, a toast says that it started. The Overview card, the board card, the selection bar of Comments and `Choose the comments to fix…` open the drawer first.
+`Fix` on one comment and `Fix N comments` in the Branch header starts at once, where
+you are (`startFixes`). No page changes and no panel opens. Asked from the palette,
+a menu or by voice, a toast says that it started. The Overview card, the board card,
+the selection bar of Comments and `Choose the comments to fix…` open the drawer
+first.
 
 ### The Fix comments drawer
 
@@ -108,11 +112,11 @@ request writes a pending launch into the `review-launch` slice
 
 ### One agent, one copy
 
-A fix run is one agent in its own copy of the branch, so it never fights the
-branch you are on. One run works at a time on a branch (`laneHolderOf`), and the
-next one waits, then starts by itself. Runs on two branches go side by side.
-Answering a question, retrying a comment and typing in the transcript all continue the same agent in the same
-copy; Start over is the one way to a new agent.
+A fix run is one agent in its own copy of the branch, so it never fights the branch
+you are on. One run works at a time on a branch (`laneHolderOf`), and the next one
+waits, then starts by itself. Runs on two branches go side by side. Answering a
+question, retrying a comment and typing in the transcript all continue the same
+agent in the same copy; Start over is the one way to a new agent.
 
 ## Model and retries
 
@@ -130,8 +134,8 @@ launch.
 
 A failed comment offers **Retry in this run** (`retryCouldntFix`, same run and copy)
 and **Start over with a new agent**, on the session pick or the role default. **Try
-another model** (`reviewComment.anotherModel`) sets the model of a new agent. Earlier attempts fold into one line
-that opens to their reasons.
+another model** (`reviewComment.anotherModel`) sets the model of a new agent.
+Earlier attempts fold into one line that opens to their reasons.
 
 When a push fails, the Branch header and the open comment read `Retry push`. When
 origin moved, the push result offers `Sync and retry`. The comment keeps

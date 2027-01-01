@@ -1,6 +1,10 @@
 # The Branch page
 
-> **Read this when** you change the Branch page: its frame, its address, its header and the one button it shows, the verdict, merge and what is left after it, its tabs and where a door lands, or the counts on its tabs. **Not for** one tab in detail, see the pages listed below, or the state word of a branch on the Overview, see [overview.md](overview.md).
+> **Read this when** you change the Branch page: its frame, its address, its header
+> and the one button it shows, the verdict, merge and what is left after it, its
+> tabs and where a door lands, or the counts on its tabs. **Not for** one tab in
+> detail, see the pages listed below, or the state word of a branch on the Overview,
+> see [overview.md](overview.md).
 
 ## The Branch page
 
@@ -75,9 +79,7 @@ A move on a branch opens the tab the fact names (`tabForFactOf`):
 - `pr`, `review` and `files` (a mount present) are rewritten to this address by
   `canonicalLocation`, on a move and on a restore
   ([addresses.md](addresses.md#aliases-live-in-canonicallocation)).
-- A GitLab or Bitbucket merge request keeps the `pr` page (the old studio stays
-  reachable from its strip until the host cleanup); a session without a branch
-  keeps its file versions (page id `files`).
+- A session without a branch keeps its file versions (page id `files`).
 - The page shows one branch, chosen in Branches on the Overview; there are no worktree
   tabs. Every rewrite takes the shown mount's `mountId`, never the active mount.
 
@@ -98,15 +100,16 @@ names the repository when the session has several.
 1. **The title**, the one h1, on one line and the same on every tab, Changes with a file
    open included: the name of the pull request, or the branch name without one.
 2. **The answer** (`BranchHeadLine`). With a pull request the line starts with the
-   icon of its state and the verdict ([below](#the-verdict)), then the number, the branch and `into` the base.
-   Under 720px the branch leaves first, then the number. Without a pull request it reads
-   `3 commits, only on this Mac`, `Up to date with origin` or `Rebasing`. `into
-main` is a button (`BranchTarget`) on your own live request where the host can
-   move it (`canChangeTarget`: GitHub, GitLab): it lists the branches of the repository
-   the request goes into, read from the host (`listTargets`), and runs
-   `changePrTarget`, with an Undo that stops when the target moved since or the
-   request is closed. The base the branch is compared with stays the mount's own.
-   Without a request the button opens the base row (`diff.changeBase`).
+   icon of its state and the verdict ([below](#the-verdict)), then the number, the
+   branch and `into` the base. Under 720px the branch leaves first, then the number.
+   Without a pull request it reads `3 commits, only on this Mac`,
+   `Up to date with origin` or `Rebasing`. `into main` is a button (`BranchTarget`)
+   on your own live request where the host can move it (`canChangeTarget`: GitHub,
+   GitLab): it lists the branches of the repository the request goes into, read from
+   the host (`listTargets`), and runs `changePrTarget`, with an Undo that stops when
+   the target moved since or the request is closed. The base the branch is compared
+   with stays the mount's own. Without a request the button opens the base row
+   (`diff.changeBase`).
 3. **One primary and `⋯`**, both 28px, `⋯` last. A blocked primary's reason (`1
 check still running.` on Merge) reads in its tooltip.
 
@@ -145,7 +148,8 @@ session and takes the same words from `session-stage.ts`.
 **There is no branch switcher in the header.** Choosing a branch in Branches on the
 Overview opens its own page (`tabForFactOf`), so nothing of the old branch carries
 over. A new branch is **New branch** in the menu of a branch (`project.newBranch`),
-opening the new branch form (`forkMount` lands on the new worktree); a folder project cannot fork.
+opening the new branch form (`forkMount` lands on the new worktree); a folder
+project cannot fork.
 
 ### What a branch says about its remote
 
@@ -169,8 +173,8 @@ match wins:
    Fix comments drawer);
 7. `Start a run` when the comments left are too broad for a fix;
 8. `Push fix` for a check fix not yet on origin;
-9. `Add it under yours` when origin holds a commit of somebody else (`diff.bringOriginIn`),
-   with `Replace it` as the second button;
+9. `Add it under yours` when origin holds a commit of somebody else
+   (`diff.bringOriginIn`), with `Replace it` as the second button;
 10. `Commit N files` while files are not committed, which opens the panel over Changes
     ([branch-changes.md](branch-changes.md#commit-and-restore)). Not while an agent writes
     in the folder or a rebase is open (`uncommittedCountOf`);
@@ -224,13 +228,14 @@ push`) in the secondary alone, no primary beside it; `Publish N replies` stays i
 ### The pull request's own step
 
 `pullRequestNextStepOf`: `Mark ready for review` on a draft; the first request while
-nobody was asked (`Ask for a review`); `Ask omar-t again` once changes were requested and nothing is left
-to fix (`pullRequest.askAgain`, one press, no picker, only the people whose last
-answer is a request for changes: `askAgainLoginsOf`); the
-merge method (`Squash and merge`) once ready; `Reopen` when closed. None while a reviewer, a check or a comment that needs
-you is on it (counted for the shown request only, `pullRequestThreadsOf`), on a
-queued or merged one, or while a banner holds the next action. On someone else's
-open request the step is `Write a review` (`pullRequest.writeReview`).
+nobody was asked (`Ask for a review`); `Ask omar-t again` once changes were
+requested and nothing is left to fix (`pullRequest.askAgain`, one press, no picker,
+only the people whose last answer is a request for changes: `askAgainLoginsOf`); the
+merge method (`Squash and merge`) once ready; `Reopen` when closed. None while a
+reviewer, a check or a comment that needs you is on it (counted for the shown
+request only, `pullRequestThreadsOf`), on a queued or merged one, or while a banner
+holds the next action. On someone else's open request the step is `Write a review`
+(`pullRequest.writeReview`).
 
 The second button is `Merge when checks pass` (`pullRequest.mergeWhenGreen`), one press
 with the last way to merge and only when nothing else is left, while the
@@ -239,8 +244,9 @@ say that GitHub does the merge. While it is on, the same place holds `Cancel
 auto-merge` (`autoMergeOf`).
 
 Without a pull request the comment steps come first, then `Open pull request`
-(`diff.createPullRequest`), or `Push` when no connected host can open one, or `Resolve N conflicts` when the prediction finds one. On the
-first tab the form's own button leads, and the header steps down, unless a text waits.
+(`diff.createPullRequest`), or `Push` when no connected host can open one, or
+`Resolve N conflicts` when the prediction finds one. On the first tab the form's own
+button leads, and the header steps down, unless a text waits.
 
 **`openBranchRequest` is the one store action that opens a request.** The caller names
 the branch and the commit the person saw (`seen`), and may ask for a draft (`isDraft`) or
@@ -256,23 +262,26 @@ The header has no button after a merge. The page goes to the first tab when you 
 here (`useFirstTabAfterMerge`), and `WhatIsLeft` takes the place of the list. Each row
 shows only while it is true:
 
-1. **The folder and the branch**: `Delete folder and branch` (`diff.removeWorktree`). It
-   asks nothing here, because the row says the size and that installed packages and build output go too, and
-   that the branch on origin goes when the after-merge setting says so. In a row menu the
-   question stays (`mount.cleanUp`).
-2. **The ticket**: `HL-204 is still In progress`, with `Move to Done` (`moveTrackerAction`).
+1. **The folder and the branch**: `Delete folder and branch`
+   (`diff.removeWorktree`). It asks nothing here, because the row says the size and
+   that installed packages and build output go too, and that the branch on origin
+   goes when the after-merge setting says so. In a row menu the question stays
+   (`mount.cleanUp`).
+2. **The ticket**: `HL-204 is still In progress`, with `Move to Done`
+   (`moveTrackerAction`).
 3. **The next one of the series**: `#331 comes next` (`nextInSeriesOf`).
 4. **The session**: `Archive session`, only when no other branch is open
    (`hasOtherOpenBranchOf`).
 
-- The delete is `runAfterMergeCleanup`. It refuses, says why and keeps everything when a
-  file isn't committed, a file git ignores exists only there (it names it), a commit is not in the base, an agent works there, the branch
-  moved, or Goodboy did not create the branch. The other rows still work.
-- `DeletedLine` says what went, with `Undo` (`restoreFolderAndBranch`): the branch comes
-  back from the keep ref and the folder is made again, so ignored files do not return.
-  When the folder fails, the line stays, says that the branch is back and its folder isn't,
-  and `Retry` makes the folder.
-  When it was not pressed here and the after-merge setting is on, the line names the setting.
+- The delete is `runAfterMergeCleanup`. It refuses, says why and keeps everything
+  when a file isn't committed, a file git ignores exists only there (it names it), a
+  commit is not in the base, an agent works there, the branch moved, or Goodboy did
+  not create the branch. The other rows still work.
+- `DeletedLine` says what went, with `Undo` (`restoreFolderAndBranch`): the branch
+  comes back from the keep ref and the folder is made again, so ignored files do not
+  return. When the folder fails, the line stays, says that the branch is back and
+  its folder isn't, and `Retry` makes the folder. When it was not pressed here and
+  the after-merge setting is on, the line names the setting.
 - The page stays on the merged branch once its folder is gone (`removedMountOf`).
 - With no row it reads `Nothing. This branch is done.`
 - A closed request keeps `Reopen` as a grey button in the header, and `Close branch` with
@@ -284,21 +293,22 @@ One rule decides the step, the line, the list and the merge action
 (`evaluatePrMergeReadiness`, `features/review`).
 
 - Blockers: a merged, closed, queued or draft pull request, conflicts, checks
-  unknown, failing or running, changes requested, a required review, a write
-  already running, GitLab's rule that every comment is resolved (`isMrHeldByThreads`:
-  `discussions_not_resolved`, or `blocking_discussions_resolved` false; a comment on no
-  line counts, so the list offers `Open on GitLab`), and commits not on origin (`unpushed` in `MergeReadinessFacts`,
-  from the push's status: the list reads `3 commits are only on this Mac` and `⋯` shows
-  the reason). `useSessionDiff` follows the status cache (`subscribe`), so a push
-  reopens the merge without a reload.
+  unknown, failing or running, changes requested, a required review, a write already
+  running, GitLab's rule that every comment is resolved (`isMrHeldByThreads`:
+  `discussions_not_resolved`, or `blocking_discussions_resolved` false; a comment on
+  no line counts, so the list offers `Open on GitLab`), and commits not on origin
+  (`unpushed` in `MergeReadinessFacts`, from the push's status: the list reads
+  `3 commits are only on this Mac` and `⋯` shows the reason). `useSessionDiff`
+  follows the status cache (`subscribe`), so a push reopens the merge without a
+  reload.
 - Caveats: comments that need you and a live fix run. The companion's `mergePr`
   asks the same function and refuses on a caveat too, with the same unpushed count.
 - The merge confirm is an inline panel with a method picker (`ActionConfirm.choice`,
-  `ChoiceCards`): `Squash and merge` (`5 commits become one commit on main`), `Merge with a
-merge commit`, `Rebase and merge`. The last way is kept per repository
-  (`mergeMethodMemory`, browser storage), else the first one allowed, and a forbidden method
-  disabled with its reason (`Turned off in payments-api`). Merging raises one plain
-  `info` toast with no Follow. The box is in
+  `ChoiceCards`): `Squash and merge` (`5 commits become one commit on main`),
+  `Merge with a merge commit`, `Rebase and merge`. The last way is kept per
+  repository (`mergeMethodMemory`, browser storage), else the first one allowed, and
+  a forbidden method disabled with its reason (`Turned off in payments-api`).
+  Merging raises one plain `info` toast with no Follow. The box is in
   [branch-conversation.md](branch-conversation.md#the-list).
 
 ### The `⋯` menu
@@ -321,7 +331,8 @@ for another. An own open pull request always holds seven:
   description is a click on the text, Request review is `+` at Reviewers, Change base
   is the target in the line, and Copy patch is in the palette.
 
-This is the one `⋯` past the six rows of [lens-surfaces.md](lens-surfaces.md#six-rows-in-a-menu).
+This is the one `⋯` past the six rows of
+[lens-surfaces.md](lens-surfaces.md#six-rows-in-a-menu).
 
 ## Sections and landing
 
@@ -353,8 +364,8 @@ door resolver drops a section the state lacks.
   `Comments` (with no pull request and no comment, `Changes`); `Changes` and
   `Commits` doors name theirs. `Not pushed`, `Push`, a run's `Open in Changes` and
   `Read the changes` on the Lead's pull request card open `Changes` on their own
-  branch (`tabForFactOf`, `mountChangesPlaceOf`); a CI failure names `Checks` (with no pull request,
-  `Pull request`).
+  branch (`tabForFactOf`, `mountChangesPlaceOf`); a CI failure names `Checks` (with
+  no pull request, `Pull request`).
 - The chosen section is stored per session and read through `branchTabOf`
   (`useBranchTab`), never `branchTab[sessionId]` directly, so a section is only
   remembered once chosen. When the stored one is gone the page shows one the state
@@ -381,7 +392,8 @@ once (`branchTabFactsOf`, on `worktreeEntryFactsOf`, for the tab and its page he
 | Checks   | failing (danger) or running (info), else passed                                                                                              |
 | Runs     | [branch-work.md](branch-work.md#the-count)                                                                                                   |
 
-- Inside Changes the rail head counts the loaded diff (`filesHeadFactOf`), while the tab keeps the polled summary.
+- Inside Changes the rail head counts the loaded diff (`filesHeadFactOf`), while the
+  tab keeps the polled summary.
 - The compare menu cuts its commit list at the same base (`listBranchCommits` passes
   `baseBranch` to `worktree_commits`).
 - **The unpushed count** is `branchPushFactsOf(...).toPush`: the history draft's

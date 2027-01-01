@@ -93,7 +93,9 @@ plus an object in the language of the goal, inside one tag:
   reads as the model talking, or a text about the title, role, task or routing
   is discarded. Only the leading phrase of a talk reply is matched, so "Fix
   title generation crash" stays.
-- A title the detector reads in another language than the request is discarded too. With a **Language** set, the title prompt asks for that language and the check compares the title with it, never with the request.
+- A title the detector reads in another language than the request is discarded too.
+  With a **Language** set, the title prompt asks for that language and the check
+  compares the title with it, never with the request.
 - A discarded title falls back to `heuristicAgentTitle` in `@goodboy/db`: the
   first clause of the goal, at most ten words and 60 characters, cut on a word.
 - One parser serves run, agent and session titles (`parseGeneratedTitle`, then
@@ -117,7 +119,8 @@ then it waits for **Start run**. A run saved to start **After** another run
 starts by itself once that run completes, and **Start run** starts it by hand.
 Nothing in the desktop creates a new chained run.
 
-The level of initiative comes from the workspace rules, `DEFAULT_AUTO_LEVEL` until you change it. `levelGateOf` decides what each level asks:
+The level of initiative comes from the workspace rules, `DEFAULT_AUTO_LEVEL` until
+you change it. `levelGateOf` decides what each level asks:
 
 - **1** asks before every agent, **2** only before an agent that writes.
 - **3** starts writers by itself once you approved the plan.

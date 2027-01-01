@@ -136,11 +136,12 @@ A dismissal that carries an outside decision (`onDismiss`: a project proposal,
 
 ### Per-branch gating
 
-The pull request cards (fix checks, open PR, push) wait per branch: `isMountBusyOf` hides a card only while an agent with that
-`Agent.mountId` runs. An agent without a mount gates them only when the session
-has exactly one mount; with two or more it gates none, because nothing proves
-where it writes. The rebase title names the folder, or the branch when mounts
-share a folder (`mountLabelOf`); the open-pr title always names the branch.
+The pull request cards (fix checks, open PR, push) wait per branch: `isMountBusyOf`
+hides a card only while an agent with that `Agent.mountId` runs. An agent without a
+mount gates them only when the session has exactly one mount; with two or more it
+gates none, because nothing proves where it writes. The rebase title names the
+folder, or the branch when mounts share a folder (`mountLabelOf`); the open-pr title
+always names the branch.
 
 ### One place for each offer
 
@@ -209,7 +210,8 @@ diverged from origin` with **Push over origin** when origin moved on its own,
   that let Goodboy pick the merge method (`merge-series`,
   `seriesMergeSuggestionOf`)
 - review the changes once a standalone implementer finishes clean
-- move a tracker item to Done ([integrations.md](integrations.md#the-tracker-follows-the-merge))
+- move a tracker item to Done
+  ([integrations.md](integrations.md#the-tracker-follows-the-merge))
 
 ### Folders and upkeep
 
@@ -253,6 +255,8 @@ diverged from origin` with **Push over origin** when origin moved on its own,
     fails, a warning says so.
   - A Stop that lands before the process started is sent again until it is heard. It
     shows only where this window holds something to stop.
+- A branch that merged or closed asks for nothing: Review the changes, Fix review comments
+  and the agent retries leave with it, on any host (`settledMountIds`).
 - Merging is not a Next step. It happens on the pull request page, when the
   user chooses, and no kind merges by itself. Once the pull request is merged,
   **Remove the worktree** and **Archive this session** stay optional

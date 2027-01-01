@@ -1,6 +1,11 @@
 # Comments, threads and review in the diff
 
-> **Read this when** you change how a comment reads in the diff, a note on a file or a line, unassigned notes, Write review, host threads under their line, unchanged context or the identifier popover. **Not for** the Comments tab, see [branch-comments.md](branch-comments.md), how a fix lands, see [fix-runs.md](../concepts/fix-runs.md), or the Changes layout and loading, see [branch-changes.md](branch-changes.md).
+> **Read this when** you change how a comment reads in the diff, a note on a file or
+> a line, unassigned notes, Write review, host threads under their line, unchanged
+> context or the identifier popover. **Not for** the Comments tab, see
+> [branch-comments.md](branch-comments.md), how a fix lands, see
+> [fix-runs.md](../concepts/fix-runs.md), or the Changes layout and loading, see
+> [branch-changes.md](branch-changes.md).
 
 ## A comment reads the same everywhere
 
@@ -9,7 +14,8 @@ A comment reads the same in the diff, the review pane and the page.
 - `CommentBody` (`shared/components/CommentBody`) draws every body at
   `text-prose`, 14/22.
 - The diff sets `font-sans` once on the container that holds its threads
-  (`DiffFile`), so a thread and a composer inside a mono row never undo it. The `diff-font-sans` guard counts `font-sans` written under `features/diff` and only
+  (`DiffFile`), so a thread and a composer inside a mono row never undo it. The
+  `diff-font-sans` guard counts `font-sans` written under `features/diff` and only
   falls.
 
 ## A comment on a file
@@ -73,8 +79,9 @@ all N lines`. Another file of the same fix is one row that opens in the side pan
 - An applied fix whose lines are not in a commit yet reads `Applied, not committed`. Undo
   goes away once the fix is committed with other work or pushed (`useFixLandings`), and a
   refusal says why on the line.
-- On a focused comment A applies, F fixes or retries, R replies and U undoes (`useThreadKeys`
-  presses the button on screen, so a key never does what no button offers).
+- On a focused comment A applies, F fixes or retries, R replies and U undoes
+  (`useThreadKeys` presses the button on screen, so a key never does what no button
+  offers).
 - `Edit` rewrites the text through `updateDiffCommentBody`. `Delete` acts at once and
   offers Undo, which posts the same comment again.
 

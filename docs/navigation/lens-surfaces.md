@@ -12,10 +12,11 @@
 - **One header grid for every page.** A 24px inset, one 32px title row with the
   page's only `h1` (`text-title`) and its actions at the right, the optional meta
   line under it, and the tabs on their own row below. The title's centre is 24px
-  under the pane top (48px below a back button) and its left edge is the column's content edge on every page,
-  studio and sub-page. The row is fixed (`h-8`, never wraps, a long title
-  truncates). The back button names the page before, the `h1` the object. Header blocks sit
-  `PANE_RHYTHM.head.block` apart; `frameGeometryOf` (`packages/ui`) is that table.
+  under the pane top (48px below a back button) and its left edge is the column's
+  content edge on every page, studio and sub-page. The row is fixed (`h-8`, never
+  wraps, a long title truncates). The back button names the page before, the `h1`
+  the object. Header blocks sit `PANE_RHYTHM.head.block` apart; `frameGeometryOf`
+  (`packages/ui`) is that table.
 - **A lens you leave stays alive.** `SessionWorkspace` gives the panes to one
   `PaneSwap`, keyed by surface, and keeps the last `LENS_KEEP_ALIVE_CAP` mounted, so
   scroll, filters and open threads come back. An older one loses its state.
@@ -142,9 +143,10 @@ A menu holds six rows at most in any one state, a destructive row included. The 
 and the right click draw the same list. What each object lists is in
 [context-menus.md](context-menus.md#what-each-object-offers).
 
-- A verb that does not belong takes `placement: 'palette'` on its definition, a value or
-  a function of the state. The `⋯` of a page may leave out (`omit`) a verb the page draws
-  as a button: `artifactHeaderOmitOf`, `agentHeaderOmitOf`, and the port row with its Stop.
+- A verb that does not belong takes `placement: 'palette'` on its definition, a
+  value or a function of the state. The `⋯` of a page may leave out (`omit`) a verb
+  the page draws as a button: `artifactHeaderOmitOf`, `agentHeaderOmitOf`, and the
+  port row with its Stop.
 - `overflowCutOf` (`features/actions/overflowCutOf.ts`) names the rows the comment drawer
   drops only when a state would draw a seventh (`drawerMenuOmitOf`: Copy link, then Agent
   transcript).

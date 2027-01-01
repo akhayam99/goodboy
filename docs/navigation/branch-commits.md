@@ -1,8 +1,13 @@
 # The Commits tab
 
-> **Read this when** you change the Commits tab of the Branch page: the graph, a live edit, Undo and Redo, backups and previous versions, Rebase on main or the history rewriter's copy. **Not for** the panel of a stopped rebase, see [branch-push.md](branch-push.md#the-banners), or Rebase all, see [linked-tasks-and-rebase-all.md](linked-tasks-and-rebase-all.md#rebase-all).
+> **Read this when** you change the Commits tab of the Branch page: the graph, a
+> live edit, Undo and Redo, backups and previous versions, Rebase on main or the
+> history rewriter's copy. **Not for** the panel of a stopped rebase, see
+> [branch-push.md](branch-push.md#the-banners), or Rebase all, see
+> [linked-tasks-and-rebase-all.md](linked-tasks-and-rebase-all.md#rebase-all).
 
-The Commits tab is where the branch is rewritten. The palette verb and the history rows of Activity land here.
+The Commits tab is where the branch is rewritten. The palette verb and the history
+rows of Activity land here.
 
 ## The graph
 
@@ -18,20 +23,21 @@ base row at the fork.
 - Each row's `...` menu lives in a fixed cell that shows on hover and focus
   (`row-actions`, `HistoryRowActions`). Move up, Move down and Copy subject are in
   ⌘K, since the drag handle moves a commit.
-- Next to the commit count sits one `?` button (`HistoryKeysHint`, an anchored popover) with
-  `How to edit commits` (the Guide chapter Commits) and the keys of the focused row
-  (`useHistoryKeys/historyKeys.ts`); no teaching line sits under the list.
+- Next to the commit count sits one `?` button (`HistoryKeysHint`, an anchored
+  popover) with `How to edit commits` (the Guide chapter Commits) and the keys of
+  the focused row (`useHistoryKeys/historyKeys.ts`); no teaching line sits under the
+  list.
 - Merged and Closed make the page read only: Commits shows its list without editing
   or Rebase.
 
 ### Editing
 
-The graph shows the live branch, and each edit changes it at once. The registry verb for `mount.rewriteHistory` and `diff.rewriteHistory`
-reads `Edit commits`.
+The graph shows the live branch, and each edit changes it at once. The registry verb
+for `mount.rewriteHistory` and `diff.rewriteHistory` reads `Edit commits`.
 
 - Drag a row between two others to move it, or onto another to fixup into it.
-- Focused-row keys: Alt with arrows to move, C for Combine, drop message, S for Combine, keep message, R
-  or Enter to reword, Delete or Backspace to drop.
+- Focused-row keys: Alt with arrows to move, C for Combine, drop message, S for
+  Combine, keep message, R or Enter to reword, Delete or Backspace to drop.
 - Row titles and accessible names read the refreshed commits after each successful
   edit.
 - The graph updates immediately when a commit is moved, folded, renamed or
@@ -120,7 +126,8 @@ agent.
    backup ref and a push with lease.
 3. A conflict stops the rebase with the branch as it was and asks in the panel
    (`RebaseConflictPrompt` inside `RebaseStopPanel`). No agent starts by itself:
-   - **Send to Lead**, or **Start new Lead** when the session has none (`rebaseVerbLabelOf`);
+   - **Send to Lead**, or **Start new Lead** when the session has none
+     (`rebaseVerbLabelOf`);
    - **Resolve in terminal** (`resolveRebaseMyself`: `worktree_start_rebase` in the
      worktree, then the terminal; `worktree_rebase_conflicts` reads each file's
      markers and `worktree_continue_rebase` finishes it);
