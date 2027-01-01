@@ -100,10 +100,11 @@ export const installStepOf = ({
                 command={installCommand}
                 label={label}
                 actionLabel="Install again"
+                variant="secondary"
                 onRun={onRun}
               />
             )}
-            <Button size="sm" variant="quiet" isFlush className="self-start" onClick={onCheck}>
+            <Button size="sm" className="self-start" onClick={onCheck}>
               Check again
             </Button>
           </div>
