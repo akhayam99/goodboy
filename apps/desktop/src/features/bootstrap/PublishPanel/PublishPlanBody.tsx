@@ -5,6 +5,7 @@ import { useAppStore } from '../../../store';
 import { secretInHistoryLineOf } from '../../../store/slices/bootstrap/publishProject/secretInHistoryLineOf';
 import { pluralize } from '../../../shared/utils/pluralize';
 import { LabeledInput } from './LabeledInput';
+import { publishChangeLineOf } from './publishChangeLineOf';
 import { PublishFileList } from './PublishFileList';
 import type { PublishForm } from './usePublishForm';
 
@@ -12,8 +13,6 @@ type Props = {
   readonly project: Project;
   readonly form: PublishForm;
 };
-
-const CHANGED = 'The files changed since you looked. Check the list, then press Publish.';
 
 export const PublishPlanBody = ({ project, form }: Props) => {
   const commitCount = useAppStore((state) => state.folderGit[project.id]?.commitCount ?? 0);
@@ -66,17 +65,22 @@ export const PublishPlanBody = ({ project, form }: Props) => {
   }
   return (
     <>
-      {form.hasChanged ? (
-        <Notice tone="info" placement="inline" role="status" title={CHANGED} />
-      ) : null}
+      {form.changed === null ? null : (
+        <Notice
+          tone="info"
+          placement="inline"
+          role="status"
+          title={publishChangeLineOf({ changed: form.changed, name: project.name })}
+        />
+      )}
       <PublishFileList
-        key={form.hasChanged ? 'changed' : 'shown'}
+        key={form.changed === null ? 'shown' : plan.plan.listId}
         plan={plan.plan}
         files={files}
         included={form.included}
         leftOut={form.leftOut}
         isDisabled={isBusy || isOnline}
-        isInitiallyOpen={form.hasChanged}
+        isInitiallyOpen={form.changed !== null}
         onToggle={form.toggle}
       />
       {plan.plan.author.isFallback ? (

@@ -13,7 +13,8 @@ vi.mock('../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { aProject, aWorkspace } from '@goodboy/types/testing';
-import type { FirstCommitEntry, FirstCommitPlan } from '@goodboy/types';
+import type { FirstCommitEntry } from '@goodboy/types';
+import type { PublishPlan } from '../../../shared/lib/folderPublish/publishPlan';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -60,7 +61,7 @@ const entryOf = ({ key, ...rest }: EntryParams): FirstCommitEntry => ({
   ...rest,
 });
 
-const PLAN: FirstCommitPlan = {
+const PLAN: PublishPlan = {
   rootPath: project.rootPath,
   start: 'no_git',
   branch: 'main',
@@ -74,10 +75,14 @@ const PLAN: FirstCommitPlan = {
   hasIgnoreFile: false,
   secretsInHistory: [],
   nested: ['app'],
+  listId: 'first',
+  settledCommit: null,
 };
 
+const COMMIT = 'c'.repeat(40);
+
 let useAppStore: StoryStore;
-let plan: FirstCommitPlan;
+let plan: PublishPlan;
 let answers: PublishResult[];
 let asked: PublishProjectParams[];
 
@@ -213,7 +218,13 @@ describe('PublishPanel', () => {
 
   it('retries with only the choices that the new list still offers', async () => {
     answers = [
-      { kind: 'failed', step: 'push', message: 'Permission denied', remoteUrl: REPO_URL },
+      {
+        kind: 'failed',
+        step: 'push',
+        message: 'Permission denied',
+        remoteUrl: REPO_URL,
+        commit: COMMIT,
+      },
       { kind: 'published', remoteUrl: REPO_URL },
     ];
     const { onPublished } = renderPanel();
@@ -224,6 +235,8 @@ describe('PublishPanel', () => {
     plan = {
       ...PLAN,
       start: 'changes',
+      listId: 'second',
+      settledCommit: COMMIT,
       entries: [
         entryOf({ key: 'src/', files: 22, canToggle: false }),
         entryOf({ key: 'node_modules/', files: 900, canToggle: false }),
@@ -237,7 +250,7 @@ describe('PublishPanel', () => {
 
     await waitFor(() => expect(onPublished).toHaveBeenCalledOnce());
     expect(asked[0]).toMatchObject({ include: ['node_modules/'], leaveOut: ['notes.txt'] });
-    expect(asked[1]).toMatchObject({ plan, include: [], leaveOut: [] });
+    expect(asked[1]).toMatchObject({ plan, include: [], leaveOut: [], commit: COMMIT });
   });
 
   it('keeps a choice that the new list still offers', async () => {
@@ -256,6 +269,60 @@ describe('PublishPanel', () => {
 
     await waitFor(() => expect(onPublished).toHaveBeenCalledOnce());
     expect(asked[1]).toMatchObject({ include: ['node_modules/'], leaveOut: ['notes.txt'] });
+  });
+
+  it('asks again when the files changed after the commit, and never sends them with Retry', async () => {
+    answers = [
+      {
+        kind: 'failed',
+        step: 'push',
+        message: 'Permission denied',
+        remoteUrl: REPO_URL,
+        commit: COMMIT,
+      },
+      { kind: 'published', remoteUrl: REPO_URL },
+    ];
+    renderPanel();
+    await pickPrivate();
+    plan = {
+      ...PLAN,
+      start: 'changes',
+      listId: 'second',
+      entries: [entryOf({ key: 'src/', files: 23, canToggle: false }), entryOf({ key: 'pay.md' })],
+    };
+    publish();
+
+    await screen.findByText('Publishing main failed');
+    await screen.findByText(
+      'The files changed since you looked. Check the list, then press Publish.',
+    );
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    screen.getByText('pay.md');
+    publish();
+
+    await waitFor(() => expect(asked).toHaveLength(2));
+    expect(asked[1]?.plan.listId).toBe('second');
+    expect(asked[1]?.commit).toBeUndefined();
+  });
+
+  it('says that nothing went online when a commit came in before the push', async () => {
+    const changed = { ...PLAN, listId: 'second', entries: [entryOf({ key: 'pay.md' })] };
+    answers = [
+      { kind: 'changed', plan: changed, wasCommitted: true, remoteUrl: REPO_URL },
+      { kind: 'published', remoteUrl: REPO_URL },
+    ];
+    renderPanel();
+    await pickPrivate();
+    publish();
+
+    await screen.findByText(
+      'Nothing went online, because harborline changed meanwhile. Check the list, then press Publish.',
+    );
+    screen.getByText('pay.md');
+    publish();
+
+    await waitFor(() => expect(asked).toHaveLength(2));
+    expect(asked[1]?.remote).toEqual({ kind: 'address', url: REPO_URL });
   });
 
   it('retries only the last write when main is already online', async () => {
@@ -297,8 +364,8 @@ describe('PublishPanel', () => {
   });
 
   it('shows the new list when the files changed since the person looked', async () => {
-    const changed = { ...PLAN, entries: [entryOf({ key: 'src/', files: 30 })] };
-    answers = [{ kind: 'changed', plan: changed }];
+    const changed = { ...PLAN, listId: 'second', entries: [entryOf({ key: 'src/', files: 30 })] };
+    answers = [{ kind: 'changed', plan: changed, wasCommitted: false, remoteUrl: null }];
     renderPanel();
     await pickPrivate();
     publish();

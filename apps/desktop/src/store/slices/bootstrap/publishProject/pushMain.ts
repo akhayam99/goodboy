@@ -1,5 +1,5 @@
 import type { Project } from '@goodboy/types';
-import { projectPublishMain } from '../../../../shared/lib/repo';
+import { pushAgreedCommit } from '../../../../shared/lib/folderPublish/pushAgreedCommit';
 import type { PublishProgress } from './publishProgress';
 
 type Params = {
@@ -9,17 +9,20 @@ type Params = {
 
 const HAS_FILES = 'This repository already has files. Pick an empty one.';
 
-export const pushMain = async ({ project, progress }: Params): Promise<void> => {
+export const pushMain = async ({ project, progress }: Params): Promise<'up' | 'changed'> => {
   progress.step = 'push';
-  const outcome = await projectPublishMain({
+  const outcome = await pushAgreedCommit({
     projectPath: project.rootPath,
+    commit: progress.commit ?? '',
     workspaceId: project.workspaceId,
     projectId: project.id,
   });
   switch (outcome.kind) {
     case 'published':
       progress.isUp = true;
-      return;
+      return 'up';
+    case 'changed':
+      return 'changed';
     case 'remote-has-main':
       progress.step = 'check';
       progress.remoteUrl = null;
