@@ -830,6 +830,63 @@ fn a_yes_to_the_main_folder_covers_the_same_content_in_a_worktree_and_no_other()
 }
 
 #[test]
+fn a_yes_to_the_main_folder_never_covers_servers_only_a_new_folder_would_start() {
+    let skill = ".claude/skills/relay/SKILL.md";
+    for servers in [".goodboy/.mcp.json", ".goodboy/worktrees/.mcp.json"] {
+        let main = repo(&[(skill, SKILL_WITH_HOOKS), (".mcp.json", "{}")]);
+        git_in(&main, &["init", "-q", "-b", "main"]);
+        git_in(&main, &["add", "."]);
+        assert!(inspect_a_new_folder(&main).digest.is_some());
+
+        let hidden = main.join(servers);
+        fs::create_dir_all(hidden.parent().unwrap()).unwrap();
+        fs::write(&hidden, "{}").unwrap();
+        assert_eq!(inspect(&main).files, [skill, ".mcp.json"]);
+        assert_eq!(inspect_a_new_folder(&main).digest, None, "{servers}");
+    }
+}
+
+#[test]
+fn what_no_provider_loads_from_a_folder_above_asks_nothing() {
+    let above = repo(&[
+        (".claude/settings.json", HOOKS),
+        (".claude/settings.local.json", HOOKS),
+        (".mcp.json/kept.txt", "x"),
+        ("ledger-core/README.md", "x"),
+    ]);
+    fs::remove_dir_all(above.join(".git")).unwrap();
+    let inner = above.join("ledger-core");
+    assert_eq!(inspect(&inner).state, TrustState::None);
+
+    fs::write(above.join(".claude/hooks.json"), "{}").unwrap();
+    assert_eq!(inspect(&inner).state, TrustState::Ask);
+}
+
+#[cfg(unix)]
+#[test]
+fn what_cannot_be_read_above_asks_nothing() {
+    use std::os::unix::fs::PermissionsExt;
+    let above = repo(&[
+        (".claude/skills/relay/SKILL.md", SKILL_WITH_HOOKS),
+        (".mcp.json", "{}"),
+        ("ledger-core/README.md", "x"),
+    ]);
+    fs::remove_dir_all(above.join(".git")).unwrap();
+    let inner = above.join("ledger-core");
+    assert_eq!(inspect(&inner).state, TrustState::Ask);
+    let closed = [above.join(".claude"), above.join(".mcp.json")];
+    let set_mode = |mode: u32| {
+        for path in &closed {
+            fs::set_permissions(path, fs::Permissions::from_mode(mode)).unwrap();
+        }
+    };
+    set_mode(0o000);
+    let found = inspect(&inner);
+    set_mode(0o755);
+    assert_eq!(found.state, TrustState::None, "{:?}", found.files);
+}
+
+#[test]
 fn skills_below_are_seen_past_the_first_folder_and_before_the_first_add() {
     let nested = "apps/.claude/foo/.claude/skills/relay/SKILL.md";
     let dir = repo(&[(nested, SKILL_WITH_HOOKS)]);

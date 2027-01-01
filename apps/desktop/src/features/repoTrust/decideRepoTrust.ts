@@ -12,10 +12,8 @@ type Params = ShownParams & {
 };
 
 const digestOfANewFolder = async ({ path, inspection }: ShownParams): Promise<string | null> => {
-  const [fresh, now] = await Promise.allSettled([
-    inspectRepoTrust({ path, isNewFolder: true }),
-    inspectRepoTrust({ path }),
-  ]);
+  const [fresh] = await Promise.allSettled([inspectRepoTrust({ path, isNewFolder: true })]);
+  const [now] = await Promise.allSettled([inspectRepoTrust({ path })]);
   if (fresh.status === 'rejected' || now.status === 'rejected') {
     return null;
   }

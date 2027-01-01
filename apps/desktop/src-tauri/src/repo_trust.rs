@@ -164,7 +164,17 @@ pub fn inspect(dir: &Path) -> Inspection {
 }
 
 fn inspect_a_new_folder(dir: &Path) -> Inspection {
-    inspect_found(dir, &ConfigFiles::find(dir).in_a_new_folder(dir))
+    let files = ConfigFiles::find(dir);
+    let is_all_shown = files.shows_the_servers_of_a_new_folder(dir);
+    let inspection = inspect_found(dir, &files.in_a_new_folder(dir));
+    match is_all_shown {
+        true => inspection,
+        false => Inspection {
+            digest: None,
+            digest_before_skills: None,
+            ..inspection
+        },
+    }
 }
 
 pub fn loads_config(dir: &str) -> bool {

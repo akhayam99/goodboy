@@ -46,6 +46,8 @@ const CODE_FOLDERS: [&str; 4] = [
 
 const ABOVE: &str = "above/";
 
+const SETTINGS_OF_ONE_FOLDER: [&str; 2] = [".claude/settings.json", ".claude/settings.local.json"];
+
 const HOOK_FOLDER: &str = ".github/hooks";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -104,6 +106,21 @@ pub(super) fn repository_folders(dir: &Path) -> Vec<(String, PathBuf)> {
         .enumerate()
         .map(|(level, folder)| ("../".repeat(level), folder.to_path_buf()))
         .collect()
+}
+
+fn top_of(dir: &Path) -> PathBuf {
+    repository_folders(dir)
+        .pop()
+        .map_or_else(|| dir.to_path_buf(), |(_, folder)| folder)
+}
+
+fn is_readable_file(path: &Path) -> bool {
+    path.is_file() && std::fs::File::open(path).is_ok()
+}
+
+fn loads_from_above(found: &Found) -> bool {
+    !SETTINGS_OF_ONE_FOLDER.contains(&found.place.as_str())
+        && !matches!(found.reason, Reason::Unread)
 }
 
 fn entries_of(folder: &Path) -> Vec<(String, PathBuf)> {
@@ -287,7 +304,7 @@ impl ConfigFiles {
     fn add_servers_of(&mut self, folders: &[PathBuf]) {
         for folder in folders {
             let path = folder.join(SERVERS_FILE);
-            if path.exists() {
+            if is_readable_file(&path) {
                 self.add_found(
                     &format!("{}/", folder.to_string_lossy()),
                     Found {
@@ -309,8 +326,14 @@ impl ConfigFiles {
         }
         for folder in folders {
             let mut walk = ProviderWalk::new(&folder);
-            let place = [(format!("{}/", folder.to_string_lossy()), folder)];
-            self.add_folders(&place, &PROVIDER_FOLDERS, &mut walk);
+            let prefix = format!("{}/", folder.to_string_lossy());
+            for found in PROVIDER_FOLDERS
+                .iter()
+                .flat_map(|name| walk.folder(&folder, name))
+                .filter(loads_from_above)
+            {
+                self.add_found(&prefix, found);
+            }
         }
     }
 
@@ -379,6 +402,22 @@ impl ConfigFiles {
         self.shown.clone()
     }
 
+    pub(super) fn shows_the_servers_of_a_new_folder(&self, dir: &Path) -> bool {
+        let shown: HashSet<PathBuf> = self
+            .counted
+            .iter()
+            .filter_map(|counted| crate::util::native_path::canonicalize(&counted.path).ok())
+            .collect();
+        folders_above_a_new_one(&top_of(dir))
+            .iter()
+            .map(|folder| folder.join(SERVERS_FILE))
+            .filter(|path| is_readable_file(path))
+            .all(|path| {
+                crate::util::native_path::canonicalize(&path)
+                    .is_ok_and(|real| shown.contains(&real))
+            })
+    }
+
     pub(super) fn in_a_new_folder(mut self, dir: &Path) -> Self {
         let Some(tracked) = tracked_of(dir, &self.counted) else {
             return self;
@@ -389,9 +428,7 @@ impl ConfigFiles {
                 || tracked.contains(&counted.name)
                 || tracked.iter().any(|name| name.starts_with(&inside))
         });
-        let folders = repository_folders(dir);
-        let top = folders.last().map_or(dir, |(_, folder)| folder);
-        self.add_servers_of(&folders_above_a_new_one(top));
+        self.add_servers_of(&folders_above_a_new_one(&top_of(dir)));
         self.sort();
         self
     }

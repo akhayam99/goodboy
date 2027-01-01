@@ -452,6 +452,28 @@ describe('a trust decision', () => {
     ]);
   });
 
+  it('looks at the shown folder last, so a change in between covers nothing new', async () => {
+    const main = ask('ledger-core');
+    const isChanged = { current: false };
+    stubStoryInvoke({
+      repo_trust_inspect: async ({ isNewFolder }: { isNewFolder: boolean }) => {
+        if (isNewFolder) {
+          await Promise.resolve();
+          isChanged.current = true;
+          return { ...main, digest: 'digest-of-a-new-folder' };
+        }
+        return isChanged.current ? { ...main, digest: 'changed' } : main;
+      },
+      repo_trust_apply: async () => undefined,
+    });
+
+    await decideRepoTrust({ path: PATH, inspection: main, isTrusted: true });
+
+    expect(storedEntries()).toEqual([
+      { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: true },
+    ]);
+  });
+
   it('covers only what was shown when the folder changed since', async () => {
     const shown = ask('ledger-core');
     const main = { ...shown, digest: 'changed' };

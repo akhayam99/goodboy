@@ -57,7 +57,9 @@ folder above it up to the top of the repository:
   `hooks` and `skills`. Workflows and templates are not agent config
 - below the working folder, `skills`, `commands` and `agents` of each `.claude`
 - above the repository, `.mcp.json` of every folder, because Claude starts the
-  servers it finds there. Above a folder without git, all of the above. The
+  servers it finds there. Above a folder without git, all of the above
+  but the two settings files of `.claude`, which Claude reads in its own folder
+  only. What the app can't read there can't start either, so it doesn't count. The
   person's home folder and what it holds is their own and is left out
   (`repo_trust/folders_above.rs`)
 
@@ -147,7 +149,10 @@ place it stands in and the file it leads to.
 - **The answer is where the question is.** Rules lists each project and, under the
   name of its folder, each folder of an open session whose content has no yes. A
   yes or a no covers the content that was shown, and the part of it that git
-  would put in a new worktree (`decideRepoTrust`). Any other content asks
+  would put in a new worktree (`decideRepoTrust`). When a new worktree would also
+  start servers that the question didn't show, such as a `.mcp.json` inside
+  `.goodboy`, the yes stays with the folder and the worktree asks. Any other
+  content asks
 - **The app's own folders are no project.** The folder of the query bridge, which
   Claude and Copilot get with `--add-dir`, is never judged, so a home folder kept
   in git changes nothing
