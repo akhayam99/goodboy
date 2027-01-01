@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { SquareArrowOutUpRight, WrapText } from '@goodboy/ui/icons';
+import { WrapText } from '@goodboy/ui/icons';
 import {
   Button,
   DrawerFrame,
@@ -14,9 +14,9 @@ import { exploreFileTargetOf } from '../exploreFileTarget';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { selectMountForPath } from '../../../store/slices/project-mounts/selectors';
-import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import type { ExploreEntry } from '../explore';
 import type { ExploreOpenFailure } from '../openFailure';
+import { openIconOf } from '../openIconOf';
 import { fileGlyphOf } from '../fileGlyph';
 import { isCodeFile } from '../isCodeFile';
 import { previewKindOf } from '../previewKindOf';
@@ -87,6 +87,7 @@ export const ExploreFileDrawer = ({
 
   const previewKind = previewKindOf({ entry, previewState });
   const openAction = exploreOpen.actionOf({ entry });
+  const OpenIcon = openIconOf({ action: openAction });
   const hasSourceView = previewKind === 'markdown' || previewKind === 'svg';
   const previewView: ExplorePreviewView = view === 'source' ? 'source' : 'preview';
   const isSourceShown =
@@ -117,9 +118,11 @@ export const ExploreFileDrawer = ({
     openAction: null,
     onAsk: null,
     onOpen: open,
-    onReveal: () => {
-      void exploreOpen.run({ entry, isReveal: true }).then(setOpenFailure);
-    },
+    onReveal: openAction.isShownInFolder
+      ? null
+      : () => {
+          void exploreOpen.run({ entry, isReveal: true }).then(setOpenFailure);
+        },
   });
 
   return (
@@ -137,11 +140,7 @@ export const ExploreFileDrawer = ({
         <>
           <Tooltip content={openAction.tooltip}>
             <Button size="sm" variant="secondary" onClick={open}>
-              {openAction.editor === null ? (
-                <SquareArrowOutUpRight size={ICON_SIZE.row} aria-hidden />
-              ) : (
-                <CONCEPT_ICONS.editor size={ICON_SIZE.row} aria-hidden />
-              )}
+              <OpenIcon size={ICON_SIZE.row} aria-hidden />
               {openAction.label}
             </Button>
           </Tooltip>

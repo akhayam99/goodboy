@@ -14,7 +14,7 @@ export {
   type DockGridSpec,
   type DockGridSplit,
 } from './dockGridSpec';
-export { DockCellContext, DockPanelHostContext, useDockPanelMenuClaim } from './dockApi';
+export * from './dockApi';
 export { dockSplitKeyOf } from './dockSplitKeyOf';
 export { useDockIntake } from './useDockIntake';
 export {

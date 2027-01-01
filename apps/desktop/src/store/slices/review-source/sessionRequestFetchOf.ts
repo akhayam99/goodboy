@@ -2,7 +2,7 @@ import type { PullRequestHost, SessionId, SessionPrFetchState } from '@goodboy/t
 import { sessionPrFetchState } from '../github/sessionPrFetchState';
 import { listMountFetches } from '../project-mounts/mountRequests';
 import type { AppState } from '../../types';
-import { mountFetchFactsOf, type MountFetchState } from './mountFetchFactsOf';
+import { mountFetchFactsOf, type MountFetchFacts, type MountFetchState } from './mountFetchFactsOf';
 
 type SessionRequestFetchState = MountFetchState &
   Pick<
@@ -24,9 +24,33 @@ type Params = {
   readonly sessionId: SessionId;
 };
 
-const RANK: Record<SessionPrFetchState, number> = { known: 0, unknown: 1, unreachable: 2 };
+const RANK: Record<SessionPrFetchState, number> = {
+  known: 0,
+  unknown: 1,
+  refused: 2,
+  unreachable: 3,
+};
 
 const SETTLED: SessionRequestFetch = { state: 'known', host: 'github' };
+
+type FactsParams = {
+  readonly facts: MountFetchFacts;
+};
+
+const fetchStateOf = ({ facts }: FactsParams): SessionPrFetchState => {
+  const { host, isHostAvailable, fetchedAt, failedAt } = facts;
+  if (facts.isHostUnreachable) {
+    return 'unreachable';
+  }
+  if (host === 'github') {
+    return sessionPrFetchState({ isHostAvailable, fetchedAt, failedAt });
+  }
+  const isFirstReadRefused = fetchedAt === null && failedAt !== null;
+  if (isFirstReadRefused && isHostAvailable !== false) {
+    return 'refused';
+  }
+  return sessionPrFetchState({ isHostAvailable, fetchedAt, failedAt: null });
+};
 
 export const sessionRequestFetchOf = ({ state, sessionId }: Params): SessionRequestFetch => {
   let worst: SessionRequestFetch = SETTLED;
@@ -39,13 +63,7 @@ export const sessionRequestFetchOf = ({ state, sessionId }: Params): SessionRequ
     });
     const next: SessionRequestFetch = {
       host: facts.host,
-      state: facts.isHostUnreachable
-        ? 'unreachable'
-        : sessionPrFetchState({
-            isHostAvailable: facts.isHostAvailable,
-            fetchedAt: facts.fetchedAt,
-            failedAt: facts.failedAt,
-          }),
+      state: fetchStateOf({ facts }),
     };
     if (isFirst || RANK[next.state] > RANK[worst.state]) {
       worst = next;

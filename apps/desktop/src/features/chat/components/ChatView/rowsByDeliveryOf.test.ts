@@ -163,3 +163,42 @@ describe('echo rows of messages Auto has not read', () => {
     expect(keysOf(rowsByDeliveryOf({ rows }))).toEqual(['u1', 'd1']);
   });
 });
+
+describe('a long chat', () => {
+  const ROWS = 600;
+  const READS_PER_ROW = 10;
+
+  const counted = ({ row, onRead }: CountedParams): ConversationRow =>
+    new Proxy(row, {
+      get: (target, key, receiver) => {
+        if (key === 'item') {
+          onRead();
+        }
+        return Reflect.get(target, key, receiver);
+      },
+    });
+
+  type CountedParams = {
+    readonly row: ConversationRow;
+    readonly onRead: () => void;
+  };
+
+  it.each([
+    { name: 'replies only', rowAt: (index: number) => reply(`r${index}`) },
+    {
+      name: 'a message of yours before every delivery',
+      rowAt: (index: number) =>
+        index % 2 === 0
+          ? echo({ key: `u${index}`, text: TEXT, offsetMs: index, outboxId: `row-${index}` })
+          : delivery({ key: `d${index}`, text: 'next turn', outboxIds: [`row-${index - 1}`] }),
+    },
+  ])('reads each row a fixed number of times, with $name', ({ rowAt }) => {
+    let reads = 0;
+    const rows = Array.from({ length: ROWS }, (_, index) =>
+      counted({ row: rowAt(index), onRead: () => (reads += 1) }),
+    );
+
+    expect(rowsByDeliveryOf({ rows })).toHaveLength(ROWS);
+    expect(reads).toBeLessThanOrEqual(ROWS * READS_PER_ROW);
+  });
+});

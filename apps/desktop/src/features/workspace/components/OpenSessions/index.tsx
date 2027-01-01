@@ -55,6 +55,7 @@ export const OpenSessions = ({ workspaceId, isInSession }: Props) => {
     count: rowsShown.length,
     pitchPx: ROW_PITCH_PX,
     overscan: ROW_OVERSCAN,
+    currentRowId: isInSession && current != null ? `session-${current.id}` : null,
     indexOfRow,
   });
   return (

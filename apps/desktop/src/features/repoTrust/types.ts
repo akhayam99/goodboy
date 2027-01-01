@@ -5,7 +5,11 @@ export type RepoInspection = {
   readonly state: RepoTrustState;
   readonly files: ReadonlyArray<string>;
   readonly digest: string | null;
+  readonly digestBeforeSkills: string | null;
   readonly isOutside: boolean;
+  readonly isTextHeld: boolean;
+  readonly hasHeldSkills: boolean;
+  readonly hasHeldAgents: boolean;
 };
 
 export type TrustEntry = {

@@ -77,7 +77,7 @@ export const BrowserTabStrip = ({ model, scope, placement }: Props) => {
   const pinGroups = all.filter((group) => group.isPins);
   const sessionTabs = all.filter((group) => !group.isPins).flatMap((group) => group.tabs);
   const allPins = pinGroups.flatMap((group) => group.tabs);
-  const hasShownTab = sessionTabs.some((item) => item.isShown);
+  const hasShownTab = model.isDrafting || sessionTabs.some((item) => item.isShown);
   const reservedPx =
     (model.shown === null ? 0 : NEW_TAB_PX) +
     (allPins.length > 0 && sessionTabs.length > 0 ? SEPARATOR_PX : 0) +
@@ -97,11 +97,14 @@ export const BrowserTabStrip = ({ model, scope, placement }: Props) => {
   const fit = tabFitOf({
     widthPx: stripWidth,
     pinCount,
-    tabCount: sessionTabs.length,
+    tabCount: sessionTabs.length + (model.isDrafting ? 1 : 0),
     hasShownTab,
     reservedPx,
   });
-  const shownTabs = visibleOf({ tabs: sessionTabs, visibleCount: fit.visibleCount });
+  const shownTabs = visibleOf({
+    tabs: sessionTabs,
+    visibleCount: fit.visibleCount - (model.isDrafting ? 1 : 0),
+  });
   const shownIds = new Set(shownTabs.map((item) => item.tab.id));
   const hiddenTabs = [...hiddenPins, ...sessionTabs.filter((item) => !shownIds.has(item.tab.id))];
   const tabGroups = all
@@ -170,6 +173,17 @@ export const BrowserTabStrip = ({ model, scope, placement }: Props) => {
         {tabGroups.map((group, index) =>
           groupNode({ group, hasSeparator: hasTabs && (index > 0 || pinGroups.length > 0) }),
         )}
+        {model.isDrafting ? (
+          <BrowserTabChip
+            label="New tab"
+            url=""
+            isPin={false}
+            isAsleep={false}
+            isClosed={false}
+            isShown
+            onSelect={model.startDraft}
+          />
+        ) : null}
       </nav>
       {count.hasOthers ? (
         <BrowserAllTabsButton model={model} total={count.total} />

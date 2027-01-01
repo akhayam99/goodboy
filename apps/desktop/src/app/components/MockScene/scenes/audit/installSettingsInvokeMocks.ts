@@ -24,7 +24,17 @@ export const installSettingsInvokeMocks = ({ settings = {} }: Seed = {}): void =
       return [];
     }
     if (command === 'repo_trust_inspect') {
-      return { repoKey: 'mock', state: 'none', files: [], digest: null, isOutside: false };
+      return {
+        repoKey: 'mock',
+        state: 'none',
+        files: [],
+        digest: null,
+        digestBeforeSkills: null,
+        isOutside: false,
+        isTextHeld: false,
+        hasHeldSkills: false,
+        hasHeldAgents: false,
+      };
     }
     if (command === 'config_export_preview') {
       return { counts: EXPORT_COUNTS, leftOutFindings: [] };

@@ -329,20 +329,24 @@ describe('the shell chapter', () => {
     expect(branchPage).not.toContain('steps into');
   });
 
-  it('names the four tools of the rail at the right edge of every screen', () => {
-    const tools = pointOf('shell', 'Tools rail');
-    ['Terminal', 'Browser', 'Ask', 'Monitoring', 'right edge', 'Desk', 'maximize'].forEach((tool) =>
-      expect(tools).toContain(tool),
-    );
+  it('names every tool at the bottom right of every screen', () => {
+    const tools = pointOf('shell', 'Tools');
+    [
+      'Terminal',
+      'Browser',
+      'Ask',
+      'Monitoring',
+      NAMES.assistant,
+      'bottom right',
+      'maximize',
+    ].forEach((tool) => expect(tools).toContain(tool));
     ['Explore', 'Dock', 'Scripts'].forEach((gone) => expect(tools).not.toContain(gone));
   });
 });
 
 describe('the start, agent and workflow chapters', () => {
   it('names the one way to start a session and the folder picker', () => {
-    expect(pointOf('kickoff', 'Plan')).toContain(
-      'The Lead plans it, with a Workflow pill, or One agent',
-    );
+    expect(pointOf('kickoff', 'Plan')).toContain('The Lead plans it. Use a workflow');
     expect(pointOf('kickoff', 'Plan')).not.toMatch(/Orchestrated|Preset/);
     expect(pointOf('kickoff', NAMES.start)).toContain('a Lead plans the run');
     expect(pointOf('kickoff', 'Start from Tasks')).toContain('Pick from Tasks');
@@ -382,11 +386,9 @@ describe('the start, agent and workflow chapters', () => {
     );
   });
 
-  it('names the Lead of each new run and its fine-tune, with no Work switch', () => {
+  it('names the Lead of each new run, with no Work switch', () => {
     const lead = pointOf('agents', 'The Lead');
-    ['Leads each new run', 'agents it needs', 'Fine-tune this run'].forEach((entry) =>
-      expect(lead).toContain(entry),
-    );
+    ['Leads each new run', 'agents it needs'].forEach((entry) => expect(lead).toContain(entry));
     expect(lead).not.toContain('Work');
   });
 });
@@ -413,10 +415,10 @@ describe('the Words chapter', () => {
     expect(GUIDE_CHAPTERS.slice(0, 2).map((chapter) => chapter.id)).toEqual(['overview', 'words']);
   });
 
-  it('defines folder and limit, never project or budget, each in one sentence', () => {
+  it('defines project and limit, never folder or budget, each in one sentence', () => {
     expect(words?.points.map((point) => point.term)).toEqual([
       'Workspace',
-      'Folder',
+      'Project',
       'Session',
       'Agent',
       'Run',

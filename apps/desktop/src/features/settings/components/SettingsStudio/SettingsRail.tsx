@@ -14,7 +14,7 @@ export const SettingsRail = ({ pageKey, groups, onSelect }: Props) => {
 
   return (
     <nav
-      aria-label="Settings scopes"
+      aria-label="Settings pages"
       className={cn('flex flex-col gap-section', PANE_RHYTHM.navRail.body)}
     >
       {app === undefined ? null : (

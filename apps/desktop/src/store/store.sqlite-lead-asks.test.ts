@@ -64,6 +64,7 @@ vi.mock('../shared/lib/repo', async () => (await import('./storyHarness')).repoM
 vi.mock('../features/plans/plans', async () => (await import('./storyHarness')).plansModuleMock());
 
 const WAIT = { timeout: 15_000, interval: 10 };
+const HOOK_TIMEOUT_MS = WAIT.timeout + 5_000;
 const LEDGER_ROOT = '/work/harborline/ledger-core';
 const INSTALL = 'pnpm install --frozen-lockfile';
 const MIGRATE = 'pnpm db:migrate';
@@ -159,11 +160,13 @@ afterEach(async () => {
   for (const stop of stops.splice(0)) {
     stop();
   }
-  for (const run of runs) {
-    run.end([]);
-  }
-  await vi.waitFor(() => expect(live.size).toBe(0), WAIT);
-});
+  await vi.waitFor(() => {
+    for (const run of runs) {
+      run.end([]);
+    }
+    expect(live.size).toBe(0);
+  }, WAIT);
+}, HOOK_TIMEOUT_MS);
 
 type World = Readonly<{
   db: Database;

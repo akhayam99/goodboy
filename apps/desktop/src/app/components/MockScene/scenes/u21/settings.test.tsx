@@ -72,13 +72,13 @@ describe('the Settings scenes', () => {
     expect(document.querySelector('[data-studio-rail="page"]')).not.toBeNull();
     expect(screen.getByRole('navigation', { name: 'Places' }).closest('[inert]')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
-    expect(screen.getAllByRole('navigation', { name: 'Settings scopes' })).toHaveLength(1);
+    expect(screen.getAllByRole('navigation', { name: 'Settings pages' })).toHaveLength(1);
   });
 
   it('settings-providers-rail lands on the Claude page in Connections with its notice', async () => {
     await mount('settings-providers-rail');
 
-    expect(screen.queryByRole('navigation', { name: 'Settings scopes' })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Settings pages' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Claude' })).toBeDefined();
     expect(screen.getByText('Claude is about to run out.')).toBeDefined();
   });

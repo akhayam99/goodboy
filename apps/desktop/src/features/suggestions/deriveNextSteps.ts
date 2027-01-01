@@ -97,6 +97,7 @@ export type SuggestionCleanupProposal = {
   readonly prNumber: number | null;
   readonly sizeBytes: number | null;
   readonly isArchived: boolean;
+  readonly isOutdated?: boolean;
   readonly mergedAt?: string | null;
   readonly idleDays?: number;
   readonly reason?: 'merge_cleanup' | 'unmount';
@@ -368,8 +369,8 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
       kind: 'resolve-threads',
       priority: 30,
       band: 1,
-      title: 'Fix review conversations',
-      detail: `${eligibleThreadCount} ${eligibleThreadCount === 1 ? 'conversation' : 'conversations'}`,
+      title: 'Fix review comments',
+      detail: `${eligibleThreadCount} ${eligibleThreadCount === 1 ? 'comment' : 'comments'}`,
       sessionId,
       targetKey: `pr:${sessionId}`,
       fingerprint: `resolve-threads:${sessionId}:${eligibleThreadCount}`,
@@ -454,7 +455,8 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
   for (const move of trackerMoves) {
     suggestions.push(trackerMoveSuggestionOf({ sessionId, move }));
   }
-  const proposedMountIds = new Set(cleanupProposals.map((proposal) => proposal.mountId));
+  const currentOffers = cleanupProposals.filter((proposal) => proposal.isOutdated !== true);
+  const proposedMountIds = new Set(currentOffers.map((proposal) => proposal.mountId));
   const readIdleMounts = idleMounts.filter((idle) => !unreadMountIds.has(idle.mountId));
   const reachedCleanups: ReadonlyArray<SuggestionCleanupProposal> = [
     ...mergedMounts
@@ -505,7 +507,7 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
   ];
   const cleanup = cleanupSuggestionOf({
     sessionId,
-    proposals: [...cleanupProposals, ...reachedCleanups].filter(
+    proposals: [...currentOffers, ...reachedCleanups].filter(
       (proposal) => !inUseMountIds.has(proposal.mountId),
     ),
     now,

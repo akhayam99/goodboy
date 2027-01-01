@@ -590,6 +590,11 @@ fn spawn_one<E: TurnEmitter>(
         .custom_run
         .map(crate::custom_provider::env_for)
         .unwrap_or_default();
+    if let Some(problem) =
+        crate::repo_trust::unheld_config_problem(program, std::path::Path::new(args.working_dir))
+    {
+        return Err(TurnError::ConfigWithheld(problem));
+    }
     let hold = match args.acp_run {
         Some(_) => Default::default(),
         None => read_only_hold_of(&args, &custom_env)?,
@@ -1683,7 +1688,7 @@ mod tests {
             run_id: "run-1",
             binary: "claude",
             model: "claude-3",
-            working_dir: "/tmp",
+            working_dir: "/mock/payments-api",
             writable_roots: empty,
             read_roots: empty,
             query_socket_directory: Some("/tmp/goodboy-query"),
@@ -2073,7 +2078,7 @@ mod tests {
         assert!(cli.iter().any(|a| a == "--cd"));
         assert!(!cli.iter().any(|a| a == "--cwd"));
         let idx = cli.iter().position(|a| a == "--cd").expect("--cd");
-        assert_eq!(cli[idx + 1], "/tmp");
+        assert_eq!(cli[idx + 1], "/mock/payments-api");
     }
 
     #[test]
@@ -2174,7 +2179,7 @@ mod tests {
                 "-m",
                 "opencode/big-pickle",
                 "--dir",
-                "/tmp",
+                "/mock/payments-api",
                 "--dangerously-skip-permissions",
                 "--variant",
                 "high",
@@ -2201,7 +2206,7 @@ mod tests {
                 "-m",
                 "openrouter/openai/gpt-5.4",
                 "--dir",
-                "/tmp",
+                "/mock/payments-api",
                 "--dangerously-skip-permissions",
                 "--",
                 "hi",

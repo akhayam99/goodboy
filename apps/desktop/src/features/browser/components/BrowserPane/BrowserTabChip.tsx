@@ -114,7 +114,9 @@ export const BrowserTabChip = ({
           isPin ? 'justify-center' : 'pl-2',
         )}
       >
-        <BrowserFavicon url={url} isPin={isPin} isAsleep={isAsleep} isLent={turnText !== null} />
+        {url === '' ? null : (
+          <BrowserFavicon url={url} isPin={isPin} isAsleep={isAsleep} isLent={turnText !== null} />
+        )}
         {isPin ? null : <span className="min-w-0 truncate">{label}</span>}
       </SelectableRow>
       {canClose ? (

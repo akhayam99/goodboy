@@ -55,7 +55,8 @@ The Workflows list is one grid, and each row shows:
 
 - the name, with its **Use it when** line, and **Edited** in gray when you changed a built-in;
 - the step count;
-- a link with its run count and last run ("3 runs, last 2d ago", "No runs yet").
+- a link with its run count and last run ("3 runs, last 2d ago", "No runs yet");
+- **Start a run**, which opens a new session that follows the workflow. The page of a workflow has the same button in its head. While it can't start, the button says why on hover and on focus.
 
 The row opens the workflow. **New workflow** sits at the right of the page head, next to the guide button.
 

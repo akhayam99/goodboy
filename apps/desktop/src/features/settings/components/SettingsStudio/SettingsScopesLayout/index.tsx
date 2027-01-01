@@ -33,7 +33,7 @@ export const SettingsScopesLayout = ({
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1">
       <StudioRailLayout
-        railLabel="Settings scopes"
+        railLabel="Settings pages"
         railWidth="narrow"
         surface="settings"
         placement={placement}

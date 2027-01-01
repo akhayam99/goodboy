@@ -1,6 +1,7 @@
 import type { Agent, OpenQuestion, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
+import { isQuestionDelegate } from '../../../context/questionDelegate';
 import { useTakeAnswerBack } from '../../../context/questionCardSurfaces';
 import { SENDS_WITH_THE_REST } from '../../../context/sendsWithTheRest';
 import { AnsweredLine, groupedAnswersOf } from '../../../session/questionSurfaces';
@@ -55,12 +56,14 @@ export const OpenQuestionInlineCard = ({ question, sessionId }: Props) => {
     );
   }
 
+  const answeredByName =
+    answeredBy === null || isQuestionDelegate({ agent: answeredBy }) ? null : answeredBy.name;
   const isAgentAnswer = question.answerSource === 'agent' && answeredBy !== null;
   return (
     <div data-oq-anchor={question.id} className="min-w-0">
       <AnsweredCard
         question={question}
-        answeredByName={answeredBy?.name ?? null}
+        answeredByName={answeredByName}
         attribution={
           routing === null
             ? null

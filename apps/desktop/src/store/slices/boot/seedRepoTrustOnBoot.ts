@@ -1,5 +1,6 @@
 import { seedRepoTrust } from '../../../features/repoTrust/seedRepoTrust';
 import { seedSetupTrust } from '../../../features/repoTrust/seedSetupTrust';
+import { seedSkillTrust } from '../../../features/repoTrust/seedSkillTrust';
 import { NOTHING_CHANGED } from '../notifications/errorRecovery';
 import type { GetFn } from './types';
 
@@ -13,6 +14,13 @@ export const seedRepoTrustOnBoot = async ({ get }: Params): Promise<void> => {
     get().reportError({
       recovery: NOTHING_CHANGED,
       title: "Couldn't keep the setup of your projects running by itself",
+      error,
+    }),
+  );
+  await seedSkillTrust().catch((error: unknown) =>
+    get().reportError({
+      recovery: NOTHING_CHANGED,
+      title: "Couldn't keep the skills of your trusted repositories loading",
       error,
     }),
   );

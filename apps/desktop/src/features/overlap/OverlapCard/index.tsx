@@ -17,7 +17,7 @@ type Props = {
 };
 
 export const OverlapCard = ({ mountId, word, facts }: Props) => {
-  const { mounts } = useLiveMounts();
+  const { mounts } = useLiveMounts({ mountId });
   const requested = useOverlapCardRequest({ mountId });
   const dropdown = useDropdown({
     align: 'start',

@@ -104,6 +104,7 @@ const RELAY_WORKTREE = {
 let useAppStore: StoryStore;
 let sessionId: SessionId;
 let prState: 'OPEN' | 'MERGED';
+let hasNextPr = false;
 let branchDeletes = 0;
 const refusedRestores = new Set<string>();
 const restoredBranches: Array<string> = [];
@@ -145,11 +146,22 @@ const rawPr = () => ({
   author: { login: 'mara' },
 });
 
+const nextRawPr = () => ({
+  ...rawPr(),
+  number: 419,
+  title: 'Round the export totals',
+  url: 'https://github.com/harborline/ledger-core/pull/419',
+  state: 'OPEN',
+  headRefOid: 'def5678',
+  mergedAt: null,
+});
+
 type GhPayload = { readonly args: ReadonlyArray<string> };
 
 beforeEach(async () => {
   await resetStoryStore();
   prState = 'OPEN';
+  hasNextPr = false;
   branchDeletes = 0;
   refusedRestores.clear();
   restoredBranches.length = 0;
@@ -181,7 +193,11 @@ beforeEach(async () => {
         return { stdout: 'harborline/ledger-core', stderr: '', exitCode: 0 };
       }
       if (payload.args[0] === 'pr' && payload.args[1] === 'list') {
-        return { stdout: JSON.stringify([rawPr()]), stderr: '', exitCode: 0 };
+        return {
+          stdout: JSON.stringify(hasNextPr ? [nextRawPr(), rawPr()] : [rawPr()]),
+          stderr: '',
+          exitCode: 0,
+        };
       }
       return { stdout: '', stderr: 'not stubbed', exitCode: 1 };
     },
@@ -265,6 +281,16 @@ const mountOf = () => {
 
 const REMOVE_NOTE = 'Delete 1 merged branch';
 
+const WORKTREE_NOTE = 'Review the ledger-core worktree';
+
+const restart = async (): Promise<RenderResult> => {
+  useAppStore.setState({ mountCleanupProposals: {}, mountGithub: {} });
+  const view = render(<ToastProvider>{null}</ToastProvider>);
+  await useAppStore.getState().loadSessionMounts({ sessionId });
+  await useAppStore.getState().refreshSessionPr(sessionId, { force: true });
+  return view;
+};
+
 const mergeThePr = async (view: RenderResult) => {
   await useAppStore.getState().loadSessionMounts({ sessionId });
   await useAppStore.getState().refreshSessionPr(sessionId, { force: true });
@@ -326,6 +352,48 @@ describe('journey: delete the local branch of a merged pull request from the Ove
     ]);
     expect(useAppStore.getState().undoStack).toHaveLength(1);
     expect(showNext(view)).not.toContain(REMOVE_NOTE);
+  });
+
+  it('offers the delete again after Goodboy restarts, and not for a branch the folder left', async () => {
+    const before = render(<ToastProvider>{null}</ToastProvider>);
+    await mergeThePr(before);
+    before.unmount();
+
+    const after = await restart();
+    await vi.waitFor(() => {
+      const card = showNext(after);
+      expect(card).toContain(REMOVE_NOTE);
+      expect(card).toContain(WORKTREE_NOTE);
+    });
+    after.unmount();
+
+    await rowsOf({
+      sql: 'UPDATE session_worktrees SET branch = ? WHERE session_id = ? RETURNING id',
+      params: ['goodboy/ledger-import', sessionId],
+    });
+    useAppStore.setState({ mountCleanupProposals: {} });
+    await useAppStore.getState().loadMountCleanupProposals({ sessionId });
+
+    expect(useAppStore.getState().mountCleanupProposals[sessionId]).toEqual([]);
+  });
+
+  it('stops offering the worktree of a merged request once the branch has a new open one', async () => {
+    const before = render(<ToastProvider>{null}</ToastProvider>);
+    await mergeThePr(before);
+    await vi.waitFor(() => expect(showNext(before)).toContain(WORKTREE_NOTE));
+
+    hasNextPr = true;
+    await useAppStore.getState().refreshSessionPr(sessionId, { force: true });
+    await vi.waitFor(() => expect(showNext(before)).not.toContain(WORKTREE_NOTE));
+    before.unmount();
+
+    const after = await restart();
+    await vi.waitFor(() => {
+      expect(showNext(after)).toContain('#419');
+      expect(useAppStore.getState().mountCleanupProposals[sessionId]).toHaveLength(1);
+    });
+    expect(showNext(after)).not.toContain(WORKTREE_NOTE);
+    expect(showNext(after)).not.toContain(REMOVE_NOTE);
   });
 
   it('keeps the mount and the card when git refuses a removal from the mount row, and a retry removes it', async () => {

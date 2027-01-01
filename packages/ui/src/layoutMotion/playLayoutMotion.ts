@@ -17,6 +17,10 @@ type MoveParams = {
   readonly move: LayoutMove;
 };
 
+type FrameParams = {
+  readonly frame: LayoutFrame;
+};
+
 type Saved = {
   readonly frame: LayoutFrame;
   readonly move: LayoutMove;
@@ -47,6 +51,11 @@ const isWider = ({ move }: MoveParams): boolean =>
 
 const isTaller = ({ move }: MoveParams): boolean =>
   Math.abs(move.from.height - move.to.height) > MOVE_PX;
+
+const writtenSizeOf = ({ frame: { element } }: FrameParams): Saved['written'] => ({
+  width: element.style.width,
+  height: element.style.height,
+});
 
 const settleLayoutMotion = (): void => {
   const current = running;
@@ -141,7 +150,7 @@ export const playLayoutMotion = ({ frames, before }: Params): void => {
     }
   });
   running = {
-    saved,
+    saved: saved.map((entry) => ({ ...entry, written: writtenSizeOf({ frame: entry.frame }) })),
     isPinOwner,
     timer: window.setTimeout(settleLayoutMotion, DURATION_BASE_MS + SETTLE_SLACK_MS),
   };

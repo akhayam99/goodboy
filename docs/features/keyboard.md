@@ -158,7 +158,7 @@ The menu bar keys, the message keys, **Esc**, plain list keys and the digit rows
 
 - **⌘B** shows and hides the sidebar, with its sessions.
 - **⌥⌘B** folds the column inside the page you are on. The places rail never folds.
-- That column is the Session pages column, the Chat and Terminal lists, the Guide chapters, the changelog versions or the Settings scopes.
+- That column is the Session pages column, the Chat and Terminal lists, the Guide chapters, the changelog versions or the Settings pages.
 - Each page remembers it. On a page with no inner column the key does nothing.
 
 #### Undo, Esc and panels

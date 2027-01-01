@@ -1,6 +1,6 @@
 import type { ProviderRunId } from '@goodboy/types';
 import type { ConversationRow } from '../../utils/conversationRows';
-import { isAssistantTextBlank } from '../../utils/isAssistantTextBlank';
+import { isBlankTextItem } from '../../utils/isBlankTextItem';
 import type { TurnFooterInfo } from '../../utils/turnOutcome';
 
 type Params = {
@@ -44,7 +44,7 @@ export const bodylessUsageKeysOf = ({ rows, footers }: Params): ReadonlySet<stri
       continue;
     }
     if (row.kind === 'item' && row.item.kind === 'assistant_text') {
-      hasBody = hasBody || !isAssistantTextBlank({ text: row.item.text });
+      hasBody = hasBody || !isBlankTextItem({ item: row.item });
       continue;
     }
     hasBody = hasBody || isBodyRow({ row });

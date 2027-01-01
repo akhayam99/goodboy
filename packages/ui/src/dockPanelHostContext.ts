@@ -9,6 +9,7 @@ export type DockPanelHost = {
   readonly bottomKeys: ReadonlyArray<string>;
   readonly isYielded: boolean;
   readonly isMaximized: boolean;
+  readonly isHandedOver: boolean;
   readonly onMove: ((params: DockGridMove) => void | Promise<boolean>) | undefined;
   readonly onMaximize: ((params: KeyParams) => void) | undefined;
   readonly onRestore: (() => void) | undefined;

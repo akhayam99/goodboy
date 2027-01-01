@@ -5,6 +5,7 @@ import { ownSends } from '../../../../store/slices/agentQueue/ownSends';
 import { anchorTopOf } from './anchorTopOf';
 import { cardUnder } from './cardUnder';
 import { createSwapWatch, type SwapWatch } from './createSwapWatch';
+import { isSentBeforeAsk } from './isSentBeforeAsk';
 import { isLaterAnchor } from './isLaterAnchor';
 import { overflowKeysOf } from './overflowKeysOf';
 
@@ -123,6 +124,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   const pinnedRef = useRef(true);
   const isBehindRef = useRef(false);
   const openedAtRef = useRef(Date.now());
+  const askOpenedAtRef = useRef<number | null>(null);
   const isAnchoredRef = useRef(false);
   const isTurnAnchorRef = useRef(false);
   const isSpacerOnRef = useRef(false);
@@ -305,6 +307,12 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       measureBehind();
       return;
     }
+    const isCardHeld = pinnedRef.current || isAnchoredRef.current;
+    if (isCardHeld && isSentBeforeAsk({ anchorKey, askOpenedAtMs: askOpenedAtRef.current })) {
+      applyFollow();
+      measureBehind();
+      return;
+    }
     isSpacerOnRef.current = true;
     frozenSpacerRef.current = null;
     sentTurnRef.current = lastTurnOf();
@@ -317,7 +325,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     measureBehind();
   }, [anchorKey, agentId, writePinned, lastTurnOf, fitTail, applyFollow, measureBehind]);
 
-  const onContentResize = useCallback(() => {
+  const followContent = useCallback(() => {
     fitTail();
     applyFollow();
     measureBehind();
@@ -332,15 +340,15 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     if (content === null || content === observedRef.current) {
       return;
     }
-    const observer = observerRef.current ?? new ResizeObserver(onContentResize);
+    const observer = observerRef.current ?? new ResizeObserver(followContent);
     observer.disconnect();
     observer.observe(content);
     observer.observe(el);
     observerRef.current = observer;
     observedRef.current = content;
     swapWatchRef.current?.dispose();
-    swapWatchRef.current = createSwapWatch({ content });
-  }, [onContentResize]);
+    swapWatchRef.current = createSwapWatch({ content, onChange: followContent });
+  }, [followContent]);
 
   useEffect(
     () => () => {
@@ -577,6 +585,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
 
   const holdForAsk = useCallback(
     ({ isAskOpen }: AskParams) => {
+      askOpenedAtRef.current = isAskOpen ? Date.now() : null;
       frozenSpacerRef.current = null;
       fitTail();
       const isAtEnd = pinnedRef.current || isTurnAnchorRef.current;

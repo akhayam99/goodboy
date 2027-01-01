@@ -73,7 +73,6 @@ export const DrawerColumn = ({
     isDetailOpen,
     isDetailParked,
     columnWidth: column.width,
-    columnHeight: null,
     railWidth,
     placement,
     sizing,
@@ -104,6 +103,7 @@ export const DrawerColumn = ({
     isParked,
     isDetailOpen,
     isDetailParked,
+    isHandedOver: host.isHandedOver,
   });
   useDockLayoutMotion({ spec: dockGrid, panels, rootRef: column.ref });
   const hasRail = railWidth > 0;

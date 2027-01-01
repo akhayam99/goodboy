@@ -24,7 +24,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Comments on a plan',
-        desc: 'Point at a part or a few words to comment. Comments stay drafts until Send to planner, and read Addressed or Not changed when the new version lands.',
+        desc: 'Point at a part or a few words to comment. Comments stay drafts until Send to planner, and read Addressed once a new version takes them in.',
       },
       {
         term: 'Reports',
@@ -49,16 +49,16 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
     lead: 'The ports in use, who opened them down to the session, run and branch, and how to stop them, on macOS and Linux.',
     points: [
       {
-        term: 'Four groups',
-        desc: `Pinned holds ports you add with Pin a port, with your description. Run by Goodboy, From workspace and Listening on this ${computerWord()} follow; a port shows in one only.`,
+        term: 'Groups',
+        desc: `Pinned holds ports you add with Pin a port, with your description. Your sessions follow, each with what it runs, then Outside Goodboy; a port shows in one only.`,
       },
       {
         term: 'A pinned port down',
-        desc: 'When a pinned port stops listening, Monitoring on the right rail names the port when you rest on it.',
+        desc: 'When a pinned port stops listening, Monitoring at the bottom right names the port when you rest on it.',
       },
       {
         term: 'Rows',
-        desc: 'Resting on a row shows Stop and the ⋯ menu; a right click opens the same menu: Open in browser, Pin, Hide and Copy address.',
+        desc: 'Resting on a row shows Stop and the ⋯ menu; a right click opens the same menu: Open in browser, Pin, Hide and Copy URL.',
       },
       {
         term: 'Stop',
@@ -125,7 +125,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.branches,
-        desc: `Under Worktrees, the branches safe to delete; Recently deleted restores one. Workspace, Branches keeps Naming and After merge: Ask first, Delete on this ${computerWord()} or Also on origin. A branch with later commits stays.`,
+        desc: `Under Worktrees, the branches safe to delete; Recently deleted restores one. Rules, Branches on Workspace says what goes after a merge: Ask first, Delete on this ${computerWord()} or Delete here and on origin. A branch with later commits stays.`,
       },
       {
         term: 'Other tools',

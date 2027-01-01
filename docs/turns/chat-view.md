@@ -64,6 +64,16 @@ no gap (`li:empty` is hidden). A turn whose rows all draw nothing (an agent
 delivery the page does not show) is hidden too, so it pays no 32px turn gap. A day chip or a New divider opens
 its turn, and the thinking tail joins the last turn.
 
+### A finished row is drawn once
+
+A new word of the reply draws its own row and no other. `TranscriptCard` is
+memoized, so every function and object it receives keeps its identity while
+events arrive: `useRetryRun` reads the newest events from a ref and never lists
+them as a dependency. `rowsByDeliveryOf` looks a delivery up by its outbox id
+instead of scanning the chat for each row, and `isBlankTextItem` reads the text
+of an item once. `rowDraws.test.tsx` counts the rows drawn while ten words
+arrive, and `rowsByDeliveryOf.test.ts` counts the reads of a long chat.
+
 ## Turn footer
 
 A `TurnFooter` (`features/chat/components/TurnFooter/`) renders on its own row
@@ -170,9 +180,10 @@ pointer press.
 `useScrollPin` follows the latest line only while the reader is within 32 px of
 the bottom. The first wheel, touch, pointer or key event stops its settle loop,
 and a reader who scrolled up is never pulled down by new rows; "Scroll to
-latest" pins again. A
-`ResizeObserver` on the content runs the same follow step, so text that grows
-frame by frame stays in view.
+latest" pins again. Two watchers on the content run the same follow step: a
+`ResizeObserver`, so text that grows frame by frame stays in view, and
+`createSwapWatch`, in the task that added or took away rows, so a card never
+waits for the next frame to be back in its place.
 
 ### A revealing answer
 
@@ -193,7 +204,9 @@ A sent message moves to 40 px under the view top, or to the scroller's top
 padding when that is larger, and the reply grows downward from it. Content starts at the top and grows
 down; it is never piled against the composer. Under a
 pinned header the padding includes `--reveal-inset`, and `anchorTopOf` reads
-it, so the message rests below the header.
+it, so the message rests below the header. One case moves nothing: a
+message sent before the card that is open, drawn while the chat is at its end
+(`isSentBeforeAsk`).
 
 - `ChatView` passes `anchorKey`, the send time (`at`) of the last `user_text`
   or `handoff` (`anchorKeyOf`), only once the transcript is loaded. The first

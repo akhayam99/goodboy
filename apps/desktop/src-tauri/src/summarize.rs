@@ -221,7 +221,7 @@ mod tests {
             .iter()
             .position(|a| a == "--setting-sources")
             .expect("--setting-sources");
-        assert_eq!(cli[idx + 1], "project,local");
+        assert_eq!(cli[idx + 1], "");
         assert!(!cli.iter().any(|a| a == "--bare"));
     }
 

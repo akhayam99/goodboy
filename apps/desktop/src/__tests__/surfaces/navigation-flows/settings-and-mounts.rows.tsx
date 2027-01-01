@@ -23,7 +23,7 @@ import {
 
 const openSettingsRail = async (label: RegExp): Promise<void> => {
   await clickButton('Settings');
-  const rail = await screen.findByRole('navigation', { name: 'Settings scopes' });
+  const rail = await screen.findByRole('navigation', { name: 'Settings pages' });
   await click(within(rail).getAllByRole('button', { name: label })[0] ?? rail);
 };
 
@@ -35,7 +35,7 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
       await clickButton('Settings');
     },
     lands: both(
-      () => visible('navigation', 'Settings scopes'),
+      () => visible('navigation', 'Settings pages'),
       () => heading('Look'),
     ),
   },
@@ -82,7 +82,7 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     covers: ['openSettings', 'scope:home'],
     open: async () => {
       await clickButton('Settings');
-      const rail = await screen.findByRole('navigation', { name: 'Settings scopes' });
+      const rail = await screen.findByRole('navigation', { name: 'Settings pages' });
       expect(within(rail).getAllByRole('list')).toHaveLength(1);
       expect(within(rail).queryByRole('button', { name: /^Projects/ })).toBeNull();
       expect(within(rail).queryByRole('button', { name: /^Models/ })).toBeNull();
@@ -95,7 +95,7 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     door: 'visible',
     open: async () => {
       await clickButton('Settings');
-      const rail = await screen.findByRole('navigation', { name: 'Settings scopes' });
+      const rail = await screen.findByRole('navigation', { name: 'Settings pages' });
       expect(within(rail).queryByRole('button', { name: /Accounts/ })).toBeNull();
       await paletteToConnections();
     },

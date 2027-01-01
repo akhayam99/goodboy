@@ -11,7 +11,7 @@ export type ExploreFileFacts = {
   readonly relPath: string;
   readonly absolutePath: string;
   readonly isDir: boolean;
-  readonly openLabel: 'Open in editor' | 'Open' | null;
+  readonly openLabel: string | null;
   readonly editorLabel: string | null;
   readonly onAsk: (() => void) | null;
   readonly onOpen: (() => void) | null;

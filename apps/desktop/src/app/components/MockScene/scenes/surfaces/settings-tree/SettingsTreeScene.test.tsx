@@ -36,7 +36,7 @@ type MountParams = {
 const mount = async ({ id }: MountParams): Promise<HTMLElement> => {
   const Scene = U26S_SETTINGS_TREE_SCENES[id];
   render(<Scene />);
-  return screen.findByRole('navigation', { name: 'Settings scopes' }, WAIT);
+  return screen.findByRole('navigation', { name: 'Settings pages' }, WAIT);
 };
 
 const title = (): string | null => screen.getByRole('heading', { level: 1 }).textContent;

@@ -812,18 +812,16 @@ const isPairedAt = (tokens, at, sign) =>
     (pair) => pair.sign === sign && pair.words.has(tokens[at]) && hasCompanion(tokens, at, pair),
   );
 
-const isBareTotalAt = (tokens, at) =>
-  TOTALS.has(tokens[at]) &&
-  tokens.length > at + 1 &&
-  tokens.slice(at + 1).every((word) => /^\d+$/.test(word));
+const bareTotalIn = (tokens) => {
+  const at = tokens.map((word) => /^\d+$/.test(word)).lastIndexOf(false);
+  return TOTALS.has(tokens[at]) && at + 1 < tokens.length ? at : -1;
+};
 
 const wordSignOf = (line, { table, sign }) => {
   const tokens = withoutPlain(tokensOf(line));
+  const bareTotalAt = sign === 'money' ? bareTotalIn(tokens) : -1;
   const at = tokens.findIndex(
-    (_, i) =>
-      lengthAt(tokens, i, table) > 0 ||
-      isPairedAt(tokens, i, sign) ||
-      (sign === 'money' && isBareTotalAt(tokens, i)),
+    (_, i) => lengthAt(tokens, i, table) > 0 || isPairedAt(tokens, i, sign) || i === bareTotalAt,
   );
   if (at === -1) return null;
   const place = plainOf(line).toLowerCase().indexOf(tokens[at]);

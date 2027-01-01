@@ -75,7 +75,7 @@ describe('the shell scene mounts the real session workspace', () => {
     act(() => {
       fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
     });
-    await waitFor(() => screen.getByRole('complementary', { name: 'Settings scopes' }));
+    await waitFor(() => screen.getByRole('complementary', { name: 'Settings pages' }));
     expect(useAppStore.getState().appStudio?.kind).toBe('settings');
     const rail = screen.getByRole('navigation', { name: 'Places' });
     expect(rail.closest('[inert]')).toBeNull();
@@ -87,7 +87,7 @@ describe('the shell scene mounts the real session workspace', () => {
       fireEvent.click(screen.getByRole('button', { name: /^Back to app/ }));
     });
     await waitFor(() =>
-      expect(screen.queryByRole('complementary', { name: 'Settings scopes' })).toBeNull(),
+      expect(screen.queryByRole('complementary', { name: 'Settings pages' })).toBeNull(),
     );
     expect(useAppStore.getState().appStudio).toBeNull();
     expect(screen.getByTestId('pane-toggle-terminal')).toBeDefined();

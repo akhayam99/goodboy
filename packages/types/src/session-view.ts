@@ -37,7 +37,7 @@ export type SessionAttentionReason =
   | 'slack-reply-waiting'
   | 'browser-ask';
 
-export type SessionPrFetchState = 'unknown' | 'unreachable' | 'known';
+export type SessionPrFetchState = 'unknown' | 'unreachable' | 'refused' | 'known';
 
 export type SessionRequestMark = Readonly<{
   key: string;

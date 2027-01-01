@@ -3,7 +3,7 @@ import { exploreOpen } from '../../explore/explore';
 import { exploreFileTargetOf } from '../../explore/exploreFileTarget';
 import { fileKindOf } from '../../explore/fileKindOf';
 import { openActionOf } from '../../explore/openAction';
-import { resolveExploreEditor } from '../../explore/resolveExploreEditor';
+import { installedEditorOf } from '../../../shared/lib/installedEditorOf';
 import { resolveEditorBinary } from '../../../shared/lib/editorSettings';
 import {
   selectActiveMount,
@@ -33,17 +33,19 @@ export const exploreFileTargetFromStore = ({
     ) ?? selectActiveMount({ state, sessionId });
   const projectKind =
     mount === null ? 'folder' : (projectById(state.projects, mount.projectId)?.kind ?? 'repo');
-  const editor = resolveExploreEditor({
+  const editor = installedEditorOf({
     configured: resolveEditorBinary({ settings: state.settings }),
     detected: state.detectedEditors,
   });
   const openAction = openActionOf({
     projectKind,
     hasGit: mount !== null && mount.branch.trim() !== '',
+    name: entry.name,
+    isDir: entry.isDir,
     fileKind: entry.isDir ? 'text' : fileKindOf({ name: entry.name }),
     editor,
   });
-  const canOpen = !entry.isDir || openAction.editor !== null;
+  const canOpen = openAction.editor !== null || (!entry.isDir && !openAction.isShownInFolder);
   return exploreFileTargetOf({
     sessionId,
     sessionDir,

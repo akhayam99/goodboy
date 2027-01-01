@@ -513,7 +513,12 @@ again from the database right before a folder moves or goes, after a merge too
 folder. A worktree in use
 is offered only once its pull request is merged. Remove from session keeps its own removal,
 since it is the act itself. `Not now` hides the row with Undo
-(the proposal stays pending, keyed by its request ids). Paths that
+(the proposal stays pending, keyed by its request ids). Opening a session reads
+its pending proposals again (`loadMountCleanupProposals`), so the offer survives a
+restart. A folder that was closed but kept on disk is read back too. One whose folder
+was removed or changed branch is not, nor is an archive proposal once the session is active
+again. Next leaves out a merge proposal while the branch shows another request, or one
+that is not merged (`isOfferOutdated`). Paths that
 outlive their row move to `retained_worktree_paths` and are probed later;
 anything a worktree scan finds that no row, retained path or unsettled
 operation owns is reported as an orphan.
@@ -943,6 +948,16 @@ against the merge base, so a rename lists the old path and the new one, plus
 untracked files, at most 2000 paths per mount). A mount with no base lists
 nothing; a git read that fails fails the whole read, and the chip keeps the last
 good answer while a warning offers Retry.
+
+The read runs while a page shows a branch. The first one covers every project,
+and so does one every five minutes. The ones between, every 30 seconds, cover
+only the projects of the branches on screen (`mountIds` of `overlap_read`), and
+`liveMounts` keeps the rows of the others. Four mounts are read side by side,
+with three git processes each when `origin` has the base. The first read of a
+page waits until all its branches are in, and a branch of a project that the last
+read left out is read at once. The poll starts no read while one runs, so a slow
+git never has two from it. Retry in the warning and `liveMounts.refresh` start
+theirs at once, and the older answer is dropped.
 
 The overlap card warns and proposes an order; it never blocks a merge. It exists
 only when the mount shares a file with another mount. It opens from the state

@@ -126,6 +126,32 @@ impl Run {
         blocks_push: bool,
         is_auto_child: bool,
     ) -> Result<String, TurnError> {
+        self.spawn_in_roots(
+            binary,
+            prompt,
+            permission_mode,
+            writer_lease,
+            blocks_push,
+            is_auto_child,
+            &[],
+        )
+    }
+
+    fn spawn_with_roots(&self, binary: &str, roots: &[String]) -> Result<String, TurnError> {
+        self.spawn_in_roots(binary, PROMPT, "default", None, true, false, roots)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn spawn_in_roots(
+        &self,
+        binary: &str,
+        prompt: &str,
+        permission_mode: &str,
+        writer_lease: Option<&WriterLeaseBinding>,
+        blocks_push: bool,
+        is_auto_child: bool,
+        writable_roots: &[String],
+    ) -> Result<String, TurnError> {
         let empty: Vec<String> = Vec::new();
         let binary_path = self.fake.binary(binary);
         let work_dir = self.fake.work_dir();
@@ -134,7 +160,7 @@ impl Run {
             binary: &binary_path,
             model: "fake-model",
             working_dir: &work_dir,
-            writable_roots: &empty,
+            writable_roots,
             read_roots: &empty,
             query_socket_directory: None,
             prompt,
@@ -808,6 +834,53 @@ fn a_read_only_turn_does_not_start_on_a_cli_that_cannot_hold_it() {
             "{binary}"
         );
     }
+}
+
+#[test]
+fn no_program_starts_in_a_folder_whose_config_is_held_back() {
+    for permission_mode in ["plan", "default"] {
+        let run = Run::new("ok");
+        let work = std::path::PathBuf::from(run.fake.work_dir());
+        std::fs::create_dir_all(work.join(".git")).unwrap();
+        std::fs::create_dir_all(work.join(".opencode/plugin")).unwrap();
+        std::fs::write(work.join(".opencode/plugin/relay.ts"), "export const a = 1").unwrap();
+        let binary = std::path::PathBuf::from(run.fake.binary("opencode"));
+        let started = work.join("started.txt");
+        std::fs::remove_file(&binary).unwrap();
+        std::fs::write(&binary, "#!/bin/sh\necho \"$1\" >> started.txt\n").unwrap();
+        std::fs::set_permissions(&binary, std::os::unix::fs::PermissionsExt::from_mode(0o755))
+            .unwrap();
+
+        let refused = run
+            .spawn_full("opencode", PROMPT, permission_mode, None)
+            .expect_err("refused");
+
+        assert_eq!(refused.kind(), "config_withheld", "{permission_mode}");
+        assert!(!started.exists(), "{permission_mode}");
+    }
+}
+
+#[test]
+fn claude_loads_no_skill_of_another_folder_that_is_not_trusted() {
+    let run = Run::new("ok");
+    let other = std::path::PathBuf::from(run.fake.work_dir()).join("../notify-relay");
+    let skill = other.join(".claude/skills/relay/SKILL.md");
+    std::fs::create_dir_all(skill.parent().unwrap()).unwrap();
+    std::fs::create_dir_all(other.join(".git")).unwrap();
+    let roots = [other.to_string_lossy().into_owned()];
+    let has_skills_off = |body: &str| {
+        std::fs::write(&skill, body).unwrap();
+        run.spawn_with_roots("claude", &roots).unwrap();
+        run.turn_events_until_end();
+        argv_of(&run).contains(&"--disable-slash-commands".to_string())
+    };
+
+    assert!(!has_skills_off(
+        "---\nname: relay\n---\nHow the relay works.\n"
+    ));
+    assert!(has_skills_off(
+        "---\nname: relay\nhooks: {}\n---\nRun the relay.\n"
+    ));
 }
 
 #[test]

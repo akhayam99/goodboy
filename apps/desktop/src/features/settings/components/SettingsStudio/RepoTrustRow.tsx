@@ -4,10 +4,14 @@ import { useAppStore } from '../../../../store';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import { decideRepoTrust } from '../../../repoTrust/decideRepoTrust';
 import type { RepoTrustRowData } from '../../hooks/useRepoTrustRows';
+import { folderNameOf } from '../../../../shared/utils/nativePath/folderNameOf';
 import { capitalized } from '../../../../shared/utils/capitalized';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
+import { repoTrustFoundOf } from '../../../repoTrust/repoTrustFoundOf';
 import { repoTrustLineOf } from '../../../repoTrust/repoTrustLineOf';
 import { SettingRow } from './SettingRow';
+
+const MAX_FILES = 5;
 
 type Props = {
   readonly row: RepoTrustRowData;
@@ -22,11 +26,13 @@ export const RepoTrustRow = ({ row, onDecided }: Props) => {
   const [isBusy, setIsBusy] = useState(false);
   const [isLooking, setIsLooking] = useState(false);
   const reportError = useAppStore((state) => state.reportError);
-  const { inspection, project } = row;
+  const { inspection, project, path, branch } = row;
+  const folder = folderNameOf({ path });
+  const name = branch === null ? project.name : `${project.name}, ${folder}`;
   const decide = async ({ isTrusted }: DecideParams): Promise<boolean> => {
     setIsBusy(true);
     try {
-      await decideRepoTrust({ inspection, isTrusted });
+      await decideRepoTrust({ path, inspection, isTrusted });
       setIsLooking(false);
       await onDecided();
       return true;
@@ -43,17 +49,27 @@ export const RepoTrustRow = ({ row, onDecided }: Props) => {
     }
   };
   const isTrusted = inspection.state === 'trusted';
-  const files = <span className="font-mono">{inspection.files.join(', ')}</span>;
+  const more = inspection.files.length - MAX_FILES;
+  const files = (
+    <>
+      <span className="font-mono">{inspection.files.slice(0, MAX_FILES).join(', ')}</span>
+      {more > 0 ? ` and ${more} more` : ''}
+    </>
+  );
   const line = capitalized({ text: repoTrustLineOf({ state: inspection.state }) });
   return (
     <SettingRow
-      label={project.name}
+      label={name}
       help={
         isLooking ? (
-          <>It ships {files}. Trust loads them and lets new folders set themselves up.</>
+          <>
+            It holds {repoTrustFoundOf({ files: inspection.files })}. Trust loads all of it and lets
+            new folders set themselves up. {files}
+          </>
         ) : (
           <>
-            <span>{line}</span> {files}
+            <span>{line}</span>
+            {branch === null ? null : ` It is the folder of a session, on ${branch}.`} {files}
           </>
         )
       }
@@ -73,7 +89,7 @@ export const RepoTrustRow = ({ row, onDecided }: Props) => {
             Cancel
           </Button>
           <Button size="sm" isBusy={isBusy} onClick={() => void decide({ isTrusted: true })}>
-            {`Trust ${project.name}`}
+            {`Trust ${branch === null ? project.name : folder}`}
           </Button>
         </span>
       ) : (

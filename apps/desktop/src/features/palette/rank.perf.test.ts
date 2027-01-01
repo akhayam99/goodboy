@@ -138,22 +138,22 @@ describe('rankCandidates performance', () => {
       rankCandidates({ items, query, frecency, now: NOW });
       referenceScore({ items, query });
 
-      const baseMs = min({
-        values: Array.from({ length: SAMPLE_COUNT }, () => {
-          const started = performance.now();
-          referenceScore({ items, query });
-          return performance.now() - started;
-        }),
-      });
-      const rankSamples = Array.from({ length: SAMPLE_COUNT }, () => {
-        const started = performance.now();
+      const samples = Array.from({ length: SAMPLE_COUNT }, () => {
+        const baseStarted = performance.now();
+        referenceScore({ items, query });
+        const rankStarted = performance.now();
         const ranked = rankCandidates({ items, query, frecency, now: NOW });
-        return { ms: performance.now() - started, length: ranked.length };
+        return {
+          baseMs: rankStarted - baseStarted,
+          rankMs: performance.now() - rankStarted,
+          length: ranked.length,
+        };
       });
-      const rankMs = min({ values: rankSamples.map((sample) => sample.ms) });
+      const baseMs = min({ values: samples.map((sample) => sample.baseMs) });
+      const rankMs = min({ values: samples.map((sample) => sample.rankMs) });
       const ratio = rankMs / baseMs;
 
-      expect(rankSamples[0]?.length).toBeLessThanOrEqual(60);
+      expect(samples[0]?.length).toBeLessThanOrEqual(60);
       expect(ratio, `rank ${rankMs}ms base ${baseMs}ms`).toBeLessThan(ratioBudget);
     },
   );

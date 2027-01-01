@@ -63,7 +63,7 @@ export const ProjectsCard = ({
       icon={CONCEPT_ICONS.projectRepo}
       actionLabel="Add project"
       onAction={onOpen}
-      className="lg:col-span-2"
+      className="@min-[44rem]:col-span-2"
     >
       {projects.length === 0 ? (
         <EmptyLine>No projects yet. Add a repo or a folder to start.</EmptyLine>

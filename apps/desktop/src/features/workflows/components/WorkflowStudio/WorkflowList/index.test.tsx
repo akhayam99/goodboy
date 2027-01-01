@@ -86,6 +86,7 @@ const renderList = (
   const onOpen = vi.fn();
   const onShowRuns = vi.fn();
   const onDuplicate = vi.fn();
+  const onStart = vi.fn();
   render(
     <WorkflowList
       workflows={workflows}
@@ -94,13 +95,13 @@ const renderList = (
       runs={runs}
       onOpen={onOpen}
       onShowRuns={onShowRuns}
-      onStart={vi.fn()}
+      onStart={onStart}
       onDelete={vi.fn(async () => undefined)}
       onDuplicate={onDuplicate}
       onRestore={vi.fn(async () => undefined)}
     />,
   );
-  return { onOpen, onShowRuns, onDuplicate };
+  return { onOpen, onShowRuns, onDuplicate, onStart };
 };
 
 describe('WorkflowList', () => {
@@ -109,6 +110,19 @@ describe('WorkflowList', () => {
 
     const row = screen.getByRole('button', { name: 'Open Settlement replay' });
     expect(row.textContent).toContain('The task names a test that fails some of the time');
+  });
+
+  it('starts a run of the workflow from a button on its row', () => {
+    const { onStart, onOpen } = renderList([
+      workflow(),
+      workflow({ id: brandId<WorkflowId>({ value: 'wf-2' }), name: 'Ship a fix' }),
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start a run of Ship a fix' }));
+
+    expect(onStart).toHaveBeenCalledOnce();
+    expect(onStart.mock.calls[0]?.[0]).toMatchObject({ name: 'Ship a fix' });
+    expect(onOpen).not.toHaveBeenCalled();
   });
 
   it('offers Start a run, Duplicate and Delete on a row, and duplicates from there', () => {

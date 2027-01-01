@@ -471,6 +471,46 @@ describe('the pinned and the open sessions', () => {
     expect(row?.textContent).toBe('Harborline task 39');
   });
 
+  it('brings a session opened from elsewhere into the list, and leaves it when you scroll away', () => {
+    const many = Array.from({ length: 80 }, (_, index) =>
+      sessionOf({
+        goal: `Harborline task ${index}`,
+        updatedAt: new Date(Date.UTC(2026, 0, 1) + index * 60_000).toISOString(),
+      }),
+    );
+    const last = many[0];
+    expect(last).toBeDefined();
+    if (last === undefined) {
+      return;
+    }
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    mount({ sessions: many });
+    const currentRow = () =>
+      sectionOf('Sessions').querySelector<HTMLElement>('[data-session-row][aria-current="page"]');
+    expect(titlesIn(sectionOf('Sessions'))).not.toContain('Harborline task 0');
+
+    act(() => useAppStore.setState({ currentSessionId: brandId<SessionId>({ value: last.id }) }));
+
+    expect(currentRow()?.textContent).toBe('Harborline task 0');
+    const viewport = sectionOf('Sessions').querySelector<HTMLElement>('.mask-fade-y');
+    expect(viewport).not.toBeNull();
+    if (viewport === null) {
+      return;
+    }
+    const shownAt = viewport.scrollTop;
+    expect(shownAt).toBeGreaterThan(0);
+
+    viewport.scrollTop = 0;
+    fireEvent.scroll(viewport);
+    expect(currentRow()).toBeNull();
+    scrollIntoView.mockClear();
+    viewport.scrollTop = shownAt - SIDEBAR_HEIGHT_PX;
+    fireEvent.scroll(viewport);
+
+    expect(viewport.scrollTop).toBe(shownAt - SIDEBAR_HEIGHT_PX);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
   it('moves the arrow keys across the places, both sections and the foot', () => {
     useAppStore.setState({ sessionPins: { [harborline.id]: [{ id: PINNED_ID, at: 1 }] } });
     mount({ sessions: [open, pinned, newer] });

@@ -18,9 +18,11 @@ export const placesOf = async ({ page, name, forMs }: Params): Promise<ReadonlyA
         const places: Array<SeenPlace> = [];
         let since: number | null = null;
         let wasGone = false;
-        const look = (): void => {
-          const frame = document.querySelector<HTMLIFrameElement>('iframe[title="Goodboy app"]');
-          const button = [...(frame?.contentDocument?.querySelectorAll('button') ?? [])].find(
+        const app = document.querySelector<HTMLIFrameElement>(
+          'iframe[title="Goodboy app"]',
+        )?.contentDocument;
+        const note = (): void => {
+          const button = [...(app?.querySelectorAll('button') ?? [])].find(
             (each) => each.textContent.includes(wanted) && each.getBoundingClientRect().height > 0,
           );
           wasGone ||= button === undefined;
@@ -31,7 +33,15 @@ export const placesOf = async ({ page, name, forMs }: Params): Promise<ReadonlyA
               afterMs: Math.round(performance.now() - since),
             });
           }
+        };
+        const changes = new MutationObserver(() => queueMicrotask(note));
+        if (app != null) {
+          changes.observe(app, { childList: true, characterData: true, subtree: true });
+        }
+        const look = (): void => {
+          note();
           if (since !== null && performance.now() - since > length) {
+            changes.disconnect();
             resolve(places);
             return;
           }

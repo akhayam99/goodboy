@@ -25,6 +25,7 @@ const HOST: NonNullable<ContextType<typeof DockPanelHostContext>> = {
   bottomKeys: [],
   isYielded: false,
   isMaximized: false,
+  isHandedOver: false,
   onMove: noop,
   onMaximize: noop,
   onRestore: noop,

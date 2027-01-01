@@ -1,5 +1,5 @@
 import { CHECK_STATE } from '../../../../../store/slices/notifications/errorRecovery';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { AgentId, ProviderRunId, SessionId, TurnEvent } from '@goodboy/types';
 import { useToast } from '../../../../../shared/components/Toast';
 import { useAppStore } from '../../../../../store';
@@ -27,12 +27,15 @@ export const useRetryRun = ({ sessionId, agentId, events, worktreePath }: Params
   const reportError = useAppStore((state) => state.reportError);
   const { showToast } = useToast();
   const [retryingRunId, setRetryingRunId] = useState<ProviderRunId | null>(null);
+  const latestEvents = useRef(events);
+  latestEvents.current = events;
   const retryRun = useCallback(
     async ({ runId, model }: RetryRunParams) => {
       if (agentId == null) {
         return;
       }
-      const source = findRetrySource({ events, runId });
+      const pressedOn = latestEvents.current;
+      const source = findRetrySource({ events: pressedOn, runId });
       if (source == null) {
         return;
       }
@@ -54,7 +57,7 @@ export const useRetryRun = ({ sessionId, agentId, events, worktreePath }: Params
           agentId,
           content: source.content,
           retryOf: runId,
-          resolvedAsks: retryAsksOf({ events, runId }),
+          resolvedAsks: retryAsksOf({ events: pressedOn, runId }),
           ...(attachments.length > 0 ? { attachments } : {}),
           ...(override !== undefined ? { override } : {}),
         });
@@ -71,7 +74,7 @@ export const useRetryRun = ({ sessionId, agentId, events, worktreePath }: Params
         setRetryingRunId(null);
       }
     },
-    [agentId, events, reportError, sendTurn, sessionId, showToast, worktreePath],
+    [agentId, reportError, sendTurn, sessionId, showToast, worktreePath],
   );
   return { retryingRunId, retryRun };
 };

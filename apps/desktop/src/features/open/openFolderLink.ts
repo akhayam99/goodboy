@@ -2,7 +2,7 @@ import { openInEditor } from '../../shared/lib/editor';
 import { resolveEditorBinary } from '../../shared/lib/editorSettings';
 import { revealInFileManager } from '../../shared/lib/reveal';
 import { useAppStore } from '../../store';
-import { resolveExploreEditor } from '../explore/resolveExploreEditor';
+import { installedEditorOf } from '../../shared/lib/installedEditorOf';
 
 type Params = {
   readonly path: string;
@@ -18,7 +18,7 @@ export const openFolderLink = async ({ path, editor }: Params): Promise<void> =>
     await useAppStore.getState().loadDetectedEditors();
   }
   const state = useAppStore.getState();
-  const resolved = resolveExploreEditor({
+  const resolved = installedEditorOf({
     configured: resolveEditorBinary({ settings: state.settings }),
     detected: state.detectedEditors,
   });

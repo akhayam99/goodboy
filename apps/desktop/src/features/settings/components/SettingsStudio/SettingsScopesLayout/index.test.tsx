@@ -86,15 +86,15 @@ const mount = () =>
     />,
   );
 
-const rail = () => screen.queryByRole('complementary', { name: 'Settings scopes' });
+const rail = () => screen.queryByRole('complementary', { name: 'Settings pages' });
 
-describe('the Settings scopes rail on a narrow window', () => {
+describe('the Settings pages rail on a narrow window', () => {
   it('starts folded under 1200 wide when nothing is saved, and saves nothing', () => {
     setWindowWidth({ width: 1100 });
     mount();
 
     expect(rail()).toBeNull();
-    screen.getByRole('button', { name: /^Show settings scopes/ });
+    screen.getByRole('button', { name: /^Show settings pages/ });
     expect(localStorage.getItem(FOLD_KEY)).toBeNull();
   });
 
@@ -114,7 +114,7 @@ describe('the Settings scopes rail on a narrow window', () => {
   });
 });
 
-describe('the Settings scopes rail on a narrow pane', () => {
+describe('the Settings pages rail on a narrow pane', () => {
   it('folds by itself, keeps Show, and saves nothing', () => {
     mount();
     expect(rail()).not.toBeNull();
@@ -122,7 +122,7 @@ describe('the Settings scopes rail on a narrow pane', () => {
     resizeTo({ width: 700 });
 
     expect(rail()).toBeNull();
-    screen.getByRole('button', { name: /^Show settings scopes/ });
+    screen.getByRole('button', { name: /^Show settings pages/ });
     expect(screen.queryByRole('button', { name: 'Search settings' })).toBeNull();
     expect(localStorage.getItem(FOLD_KEY)).toBeNull();
   });
@@ -139,7 +139,7 @@ describe('the Settings scopes rail on a narrow pane', () => {
     resizeTo({ width: 852 });
 
     expect(rail()).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /^Show settings scopes/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Show settings pages/ }));
     expect(rail()?.dataset['railOverPage']).toBe('');
   });
 

@@ -160,7 +160,7 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
             title={title}
             cover={cover}
             devicePreset={model.devicePreset}
-            onNew={model.startDraft}
+            onNew={model.isDrafting ? undefined : model.startDraft}
             onWake={parked.isParked ? parked.wake : undefined}
           />
         </BrowserToolsDock>

@@ -231,7 +231,7 @@ describe('SettingsStudio', () => {
   it('draws only This Mac, with no workspace group and no Lead and workflows page', () => {
     render(<SettingsStudio onScopeChange={vi.fn()} focus={{ scope: 'app' }} onClose={vi.fn()} />);
 
-    const rail = screen.getByRole('navigation', { name: 'Settings scopes' });
+    const rail = screen.getByRole('navigation', { name: 'Settings pages' });
     expect(within(rail).getAllByRole('list')).toHaveLength(1);
     expect(within(rail).queryByRole('button', { name: 'Lead and workflows' })).toBeNull();
     expect(within(rail).queryByText('Open a workspace to see its settings.')).toBeNull();
@@ -263,7 +263,7 @@ describe('SettingsStudio', () => {
   it('nests the app items under This Mac in the one navigation rail, iPhone left out', () => {
     renderApp();
 
-    expect(screen.getAllByRole('navigation', { name: 'Settings scopes' })).toHaveLength(1);
+    expect(screen.getAllByRole('navigation', { name: 'Settings pages' })).toHaveLength(1);
     const items = screen.getByRole('list', { name: 'This Mac settings' });
     expect(
       within(items)
@@ -348,7 +348,7 @@ describe('SettingsStudio', () => {
 
   it('keeps one rail mounted across pages', () => {
     const { rerender } = renderApp();
-    const rail = screen.getByRole('navigation', { name: /settings scopes/i });
+    const rail = screen.getByRole('navigation', { name: /settings pages/i });
 
     rerender(
       <SettingsStudio
@@ -358,7 +358,7 @@ describe('SettingsStudio', () => {
       />,
     );
 
-    expect(screen.getByRole('navigation', { name: /settings scopes/i })).toBe(rail);
+    expect(screen.getByRole('navigation', { name: /settings pages/i })).toBe(rail);
     expect(within(rail).getByRole('button', { name: 'Storage' }).getAttribute('aria-current')).toBe(
       'true',
     );
@@ -366,14 +366,14 @@ describe('SettingsStudio', () => {
 
   it('shows tone on the rail only when something needs doing', () => {
     renderApp();
-    const rail = screen.getByRole('navigation', { name: /settings scopes/i });
+    const rail = screen.getByRole('navigation', { name: /settings pages/i });
     expect(within(rail).queryByRole('img')).toBeNull();
     cleanup();
 
     state.updaterStatus = 'available';
     try {
       renderApp();
-      const flagged = screen.getByRole('navigation', { name: /settings scopes/i });
+      const flagged = screen.getByRole('navigation', { name: /settings pages/i });
       expect(within(flagged).getByRole('img', { name: 'Update available' })).toBeDefined();
     } finally {
       state.updaterStatus = 'idle';
@@ -475,7 +475,7 @@ describe('SettingsStudio', () => {
   it('has no Help page, and the old Help anchor lands on General', () => {
     renderApp({ section: 'help' });
 
-    const rail = screen.getByRole('navigation', { name: 'Settings scopes' });
+    const rail = screen.getByRole('navigation', { name: 'Settings pages' });
     expect(within(rail).queryByRole('button', { name: 'Help' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
   });
@@ -490,7 +490,7 @@ describe('SettingsStudio', () => {
     renderHome(onScopeChange);
 
     expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
-    expect(screen.getByRole('navigation', { name: 'Settings scopes' })).toBeDefined();
+    expect(screen.getByRole('navigation', { name: 'Settings pages' })).toBeDefined();
     expect(onScopeChange).toHaveBeenCalledWith({ scope: 'app', section: 'general' });
   });
 
@@ -588,26 +588,26 @@ describe('SettingsStudio, the page it draws', () => {
 
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
     expect(document.querySelector('[data-studio-rail="page"]')).not.toBeNull();
-    const rail = screen.getByRole('complementary', { name: 'Settings scopes' });
-    within(rail).getByRole('button', { name: 'Hide settings scopes' });
+    const rail = screen.getByRole('complementary', { name: 'Settings pages' });
+    within(rail).getByRole('button', { name: 'Hide settings pages' });
     expect(screen.queryByRole('searchbox')).toBeNull();
     within(rail).getByRole('button', { name: 'Look and alerts' });
     screen.getByRole('heading', { name: 'Look and alerts' });
-    expect(screen.getAllByRole('navigation', { name: 'Settings scopes' })).toHaveLength(1);
+    expect(screen.getAllByRole('navigation', { name: 'Settings pages' })).toHaveLength(1);
   });
 
   it('folds the scopes to a strip with Show, and Show opens them again', () => {
     mountPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hide settings scopes' }));
-    expect(screen.queryByRole('complementary', { name: 'Settings scopes' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Hide settings pages' }));
+    expect(screen.queryByRole('complementary', { name: 'Settings pages' })).toBeNull();
     expect(localStorage.getItem('goodboy:studio-rail-folded:settings:v1')).toBe('1');
     screen.getByRole('heading', { name: 'Look and alerts' });
     expect(screen.queryByRole('button', { name: 'Search settings' })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /^Show settings scopes/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Show settings pages/ }));
 
-    screen.getByRole('complementary', { name: 'Settings scopes' });
+    screen.getByRole('complementary', { name: 'Settings pages' });
     expect(localStorage.getItem('goodboy:studio-rail-folded:settings:v1')).toBe('0');
   });
 
@@ -615,7 +615,7 @@ describe('SettingsStudio, the page it draws', () => {
     render(<SettingsStudio onScopeChange={vi.fn()} focus={{ scope: 'app' }} onClose={vi.fn()} />);
 
     expect(document.querySelector('[data-studio-rail="chrome"]')).not.toBeNull();
-    screen.getByRole('complementary', { name: 'Settings scopes' });
+    screen.getByRole('complementary', { name: 'Settings pages' });
     expect(screen.queryByRole('button', { name: /^Back to app/ })).toBeNull();
   });
 });

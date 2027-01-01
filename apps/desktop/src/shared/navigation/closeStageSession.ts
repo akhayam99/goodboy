@@ -19,14 +19,10 @@ type NextParams = {
 const SIDES: ReadonlyArray<PaneSide> = ['left', 'right', 'top', 'bottom'];
 
 const nextOf = ({ tree, sessionId }: NextParams): SessionId | null => {
-  for (const side of SIDES) {
-    const found = paneNeighbourOf({ tree, fromId: sessionId, side });
-    if (found !== null) {
-      return brandId<SessionId>({ value: found });
-    }
-  }
-  const [other] = paneLeavesOf({ tree }).filter((leaf) => leaf.id !== sessionId);
-  return other === undefined ? null : brandId<SessionId>({ value: other.id });
+  const others = paneLeavesOf({ tree }).filter((leaf) => leaf.id !== sessionId);
+  const beside = SIDES.map((side) => paneNeighbourOf({ tree, fromId: sessionId, side }));
+  const next = beside.find((id) => others.some((leaf) => leaf.id === id)) ?? others[0]?.id;
+  return next == null ? null : brandId<SessionId>({ value: next });
 };
 
 export const closeStageSession = async ({ sessionId }: Params): Promise<void> => {

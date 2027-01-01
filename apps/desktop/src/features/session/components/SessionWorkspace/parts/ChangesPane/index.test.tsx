@@ -34,6 +34,7 @@ import type {
   FolderRestoreResult,
   FolderTurnManifest,
 } from '../../../../../file-versions/fileVersions';
+import type { DetectedEditor } from '../../../../../../shared/lib/editor';
 import { testTurn } from '../../../../../file-versions/testing/testTurn';
 import { ChangesPane } from './index';
 
@@ -98,12 +99,16 @@ type ReadArgs = Readonly<{
   args: Readonly<{ runId: string; relativePath: string; side: 'before' | 'after' }>;
 }>;
 
+type OpenArgs = Readonly<Record<string, unknown>>;
+
 type World = {
   turns: Array<FolderTurnManifest>;
   restores: Array<RestoreArgs['args']>;
   changedSince: ReadonlyArray<string>;
   failNext: string | null;
   behindLinks: ReadonlyArray<string>;
+  editors: ReadonlyArray<DetectedEditor>;
+  opened: Array<OpenArgs>;
 };
 
 const world: World = {
@@ -112,6 +117,8 @@ const world: World = {
   changedSince: [],
   failNext: null,
   behindLinks: [],
+  editors: [],
+  opened: [],
 };
 
 const TEXTS: Readonly<Record<string, string>> = {
@@ -183,10 +190,16 @@ beforeEach(async () => {
   world.changedSince = [];
   world.failNext = null;
   world.behindLinks = [];
+  world.editors = [];
+  world.opened = [];
   stubStoryInvoke({
     file_versions_folder_list_turns: () => world.turns,
     file_versions_folder_read: read,
     file_versions_folder_restore: restore,
+    detect_editors: () => world.editors,
+    explore_open: (args: OpenArgs) => {
+      world.opened.push(args);
+    },
     worktree_write_set_acquire: {
       isGranted: true,
       entries: [],
@@ -214,7 +227,10 @@ beforeEach(async () => {
   });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 type RowParams = Readonly<{ name: string }>;
 
@@ -224,6 +240,45 @@ type DetailParams = Readonly<{ name: string }>;
 
 const detail = async ({ name }: DetailParams) =>
   within(await screen.findByRole('region', { name }));
+
+describe('Open on Windows', () => {
+  const CHANGED_SCRIPT = testTurn({
+    runId: 'run-3',
+    finishedAtMs: Date.now() - 120_000,
+    folderPath: NOTES_PATH,
+    changes: [{ relativePath: 'rounding.js' }],
+  });
+
+  beforeEach(() => {
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+    });
+    world.turns = [CHANGED_SCRIPT];
+  });
+
+  it('opens a script in the editor, never with the app Windows runs it with', async () => {
+    world.editors = [{ binary: 'code', label: 'VS Code' }];
+    render(<ChangesPane sessionId={sessionId} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Open in editor' }));
+
+    await waitFor(() =>
+      expect(world.opened).toMatchObject([
+        { relPath: 'rounding.js', reveal: false, editor: 'code' },
+      ]),
+    );
+  });
+
+  it('shows a script in its folder when no editor is installed', async () => {
+    render(<ChangesPane sessionId={sessionId} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Show in folder' }));
+
+    await waitFor(() =>
+      expect(world.opened).toMatchObject([{ relPath: 'rounding.js', reveal: true, editor: null }]),
+    );
+  });
+});
 
 describe('ChangesPane', () => {
   it('lists each turn with its files and line counts, and shows the change of the picked file', async () => {

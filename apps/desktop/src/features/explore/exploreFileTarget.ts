@@ -11,7 +11,7 @@ type Params = {
   readonly openAction: ExploreOpenAction | null;
   readonly onAsk: (() => void) | null;
   readonly onOpen: () => void;
-  readonly onReveal: () => void;
+  readonly onReveal: (() => void) | null;
 };
 
 export const exploreFileTargetOf = ({

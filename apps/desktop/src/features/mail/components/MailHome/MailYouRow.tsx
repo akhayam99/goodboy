@@ -26,24 +26,33 @@ export const MailYouRow = ({ entry, isCursor, actions, onOpen }: Props) => {
         label={`Open ${entry.title}: ${entry.subject}`}
         isSelected={isCursor}
         onOpen={() => onOpen({ entry })}
-        className="flex h-17 min-w-0 items-center gap-default px-default"
+        className="flex h-17 min-w-0 items-center gap-default px-default @max-[560px]:gap-tight"
       >
         <MailUnreadDot isUnread={isUnread} />
         <MailAvatar face={entry.face} size="2xl" />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex min-w-0 items-center gap-tight">
+        <span className="flex min-w-0 flex-1 flex-col @max-[560px]:grid @max-[560px]:grid-cols-[auto_minmax(0,1fr)] @max-[560px]:items-center @max-[560px]:gap-x-tight">
+          <span className="flex min-w-0 items-center gap-tight @max-[560px]:contents">
             <span
               className={cn(
-                'max-w-[50%] shrink-0 truncate text-foreground',
+                'max-w-[50%] shrink-0 truncate text-foreground @max-[560px]:col-span-2 @max-[560px]:max-w-full',
                 isUnread ? 'text-heading' : 'text-prose',
               )}
             >
               {entry.title}
             </span>
-            <span className="min-w-0 truncate text-ui text-muted-foreground">{entry.subject}</span>
+            <span className="min-w-0 truncate text-ui text-muted-foreground @max-[560px]:hidden">
+              {entry.subject}
+            </span>
             {entry.due === null ? null : <MailDueChip label={entry.due} />}
           </span>
-          <span className="truncate text-ui text-muted-foreground">{entry.line}</span>
+          <span
+            className={cn(
+              'truncate text-ui text-muted-foreground',
+              entry.due === null && '@max-[560px]:col-span-2',
+            )}
+          >
+            {entry.line}
+          </span>
         </span>
         <span className="flex shrink-0 items-center gap-default">
           {entry.action === null ? null : (

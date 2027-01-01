@@ -216,12 +216,10 @@ export const NetworkTab = ({ model, counts, log, side, isToolsInHead, onTab, onS
               viewportRef={viewport}
               isPageScroller={false}
             >
-              <div ref={list} tabIndex={-1} className="flex min-w-0 flex-col outline-none">
+              <div ref={list} tabIndex={-1} className="flex min-w-0 flex-col px-2 outline-none">
                 {log.isLoaded ? null : <SkeletonRow label="Loading requests" />}
                 {log.isLoaded && rows.length === 0 ? (
-                  <EmptyLine className="px-2">
-                    {isFiltered && all.length > 0 ? NO_MATCH_TEXT : EMPTY_TEXT}
-                  </EmptyLine>
+                  <EmptyLine>{isFiltered && all.length > 0 ? NO_MATCH_TEXT : EMPTY_TEXT}</EmptyLine>
                 ) : null}
                 {rows.length > 0 ? (
                   <NetworkTable
