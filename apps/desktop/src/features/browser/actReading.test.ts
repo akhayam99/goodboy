@@ -149,9 +149,9 @@ describe('what a page says of money and access', () => {
     expect(await readingOf({ html: `${html}${GO_ON}` })).toMatchObject({ access });
   });
 
-  it('counts the links of the part that holds the pressed button', async () => {
-    const link = '<a href="/me">Account</a>';
-    expect((await readingOf({ html: `<footer>${link}${GO_ON}</footer>` })).access).toBe('Account');
+  it('counts no name of a link outside the form, wherever the button stands', async () => {
+    const link = '<a href="/me">Your account</a>';
+    expect((await readingOf({ html: `<footer>${link}${GO_ON}</footer>` })).access).toBe('');
     expect((await readingOf({ html: `<footer>${link}</footer>${GO_ON}` })).access).toBe('');
   });
 
@@ -167,7 +167,7 @@ describe('what a page says of money and access', () => {
 
 describe('how much of a page is read', () => {
   it('reads twenty thousand letters and says when there is one more', async () => {
-    const room = 20_000 - 'Continue'.length - 1;
+    const room = 20_000;
     const plain = await readingOf({ html: `<p>${'a'.repeat(room)}</p>${GO_ON}` });
     const over = await readingOf({ html: `<p>${'a'.repeat(room + 1)}</p>${GO_ON}` });
 

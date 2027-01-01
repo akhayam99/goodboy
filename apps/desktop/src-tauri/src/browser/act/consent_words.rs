@@ -1,4 +1,4 @@
-use super::press_words::{cancels, closes, has_phrase, Phrases};
+use super::press_words::{cancels, closes, ends_with, has_phrase, starts_with, Phrases};
 use super::words::tokens;
 
 const CONSENTS: Phrases = &[
@@ -841,6 +841,22 @@ pub(super) fn is_going_on(text: &str) -> bool {
 
 pub(super) fn is_consent(text: &str) -> bool {
     is_bare_yes(text) && !is_going_on(text)
+}
+
+pub(super) fn starts_to_agree(words: &[String]) -> bool {
+    starts_with(words, CONSENTS) || starts_with(words, SUBMITS)
+}
+
+pub(super) fn ends_to_agree(words: &[String]) -> bool {
+    ends_with(words, CONSENTS)
+}
+
+pub(super) fn starts_to_go_on(words: &[String]) -> bool {
+    starts_with(words, GOES_ON)
+}
+
+pub(super) fn ends_to_go_on(words: &[String]) -> bool {
+    ends_with(words, GOES_ON)
 }
 
 pub(super) fn is_submit_word(text: &str) -> bool {

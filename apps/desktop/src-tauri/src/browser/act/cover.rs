@@ -7,6 +7,7 @@ use super::cover_words::{
 use super::facts::{Control, Surround, Verb};
 use super::going_on::{leads_to, what_is_pressed, Hold, Scene};
 use super::press_words::{cancels, closes, has_unread_letters};
+use super::result_words::says_what_will_happen;
 use super::rule::{
     is_button, is_lang_without_words, is_odd_href, is_search, is_text_field, is_tick, is_unread,
 };
@@ -62,6 +63,7 @@ fn yes_asks(around: &Surround) -> bool {
         || !explains(&around.says)
         || has_no_way_back(&around.says)
         || says_the_closed_list(&around.says)
+        || says_what_will_happen(&around.says)
 }
 
 fn is_nameless(control: &Control) -> bool {
@@ -167,7 +169,7 @@ pub(crate) fn under_cover(
             Some(Hold::Because(cause)) => Some(cause),
             Some(Hold::Unsaid) | None => None,
         },
-        is_page_read: pressed.goes_on || pressed.submits,
+        is_page_read: pressed.is_page_read(),
     }
 }
 

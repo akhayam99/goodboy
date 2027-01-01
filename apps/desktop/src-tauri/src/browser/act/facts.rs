@@ -88,6 +88,9 @@ pub(crate) struct Reading {
     pub(crate) money: String,
     pub(crate) access: String,
     pub(crate) has_lone_contact: bool,
+    pub(crate) has_amount: bool,
+    pub(crate) has_amount_in_name: bool,
+    pub(crate) has_other_site: bool,
     pub(crate) dialog_money: String,
     pub(crate) dialog_access: String,
 }

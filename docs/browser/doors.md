@@ -455,11 +455,16 @@ Continue, Proceed, Next and theirs, for a click and for Enter, follow the page t
 (`going_on.rs`, `reading.js`, `signs.js`). In a dialog that explains nothing they ask like a Yes.
 Everywhere they ask when one of these holds, and run with no question otherwise:
 
-- The visible page has a sign of money (an amount with its currency, total, card, order, invoice,
-  plan, subscription, IBAN and theirs) or of access (access, permission, account). `output`, fixed
-  fields and picked options count, and what is typed in a field doesn't. Names of links and buttons
-  in a nav, a header or a footer don't count unless that part holds the button or they show an
-  amount. "In order to", "floor plan", "sort order" and a few more don't count by themselves.
+- The visible page has a sign of money (an amount with its currency, price, fee, charge, payment,
+  invoice, subscription, IBAN and theirs) or of access (access, permission). Card, order, plan,
+  account and transfer count only with a companion within four words on the same line: "your card",
+  "order no. 1182", "choose an account", and not "move the card to Doing". "Total" counts with an
+  amount, or with a bare number that ends its line. `output`, fixed fields and picked options count,
+  and what is typed in a field doesn't. Names of links and buttons outside the form or dialog count
+  only when they show an amount, or as a part of a sentence. "In order", "floor plan" and a few more
+  never count.
+- The page tells what will happen to others (`result_words.rs`): "will be deleted", "anyone with the
+  link", "400 customers get this by email", "Dana joins the team", "Continue as Dana".
 - The form or dialog around them, or the whole page when that says nothing, has a word of the closed
   list or of no way back, or the page asks a bare "Are you sure?".
 - The address of the page, its frame, the form or the link is a heavy one: the closed list, and cart,
@@ -469,11 +474,15 @@ Everywhere they ask when one of these holds, and run with no question otherwise:
   or more than 20,000 characters.
 
 "Next" as a plain link follows the same rule, since a page can listen without showing it. Submit,
-Finish, Done and theirs ask beside a sign of money only. All of these read the page again right
+Finish, Done and theirs ask beside a sign of money, or beside a frame of another site in their own
+form. So does a name of up to five words that commits (`pay_words.rs`: Confirm booking, Reserve now,
+Save and continue) when the page shows an amount or such a frame is there. A button whose own name
+holds an amount always asks; a plain link, a choice and a long row don't. All of these read the page again right
 before the press, and a new sign, another amount or a new word of the closed list stops it. Under
 the question one line says why, with a short quote of the page that goes to you and never to the
 agent: `This page mentions money: "Total 240 EUR".` An amount inside a picture, and one a style
-sheet draws, are not read.
+sheet draws, are not read. The lists are words, so a page can say a heavy thing in words they don't
+know: `tests/gate_pages.json` holds the pages of both sides, and the ones known to pass.
 What is in none of the six languages asks, whatever the element is, except a plain link and a click in a
 text field. The language is the strictest one of the page, the frame and the element, and letters
 outside the Latin alphabet count as unread. Emptying a field asks nothing, but

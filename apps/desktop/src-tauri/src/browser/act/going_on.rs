@@ -5,12 +5,16 @@ use super::consent_words::{
 };
 use super::cover_words::{is_heavy_label, is_heavy_place, says_the_closed_list};
 use super::facts::{Control, Reading, Surround, Verb};
+use super::pay_words::may_commit_to_pay;
 use super::press_words::has_unread_letters;
-use super::rule::{is_lang_without_words, is_search};
+use super::result_words::says_what_will_happen;
+use super::rule::{is_button, is_lang_without_words, is_search, is_text_field, is_tick};
 use super::text::{is_blank, shown};
 use super::wire::AskCause;
+use super::words::tokens;
 
 const MAX_QUOTE_CHARS: usize = 80;
+const MAX_NAME_WORDS: usize = 5;
 
 #[derive(Clone, Copy)]
 pub(super) struct Scene<'a> {
@@ -82,10 +86,9 @@ fn says_more(reading: &Reading, around: &Surround) -> bool {
         true => &reading.says,
         false => &reading.near,
     };
-    [near, &around.says]
-        .into_iter()
-        .any(|text| says_the_closed_list(text) || has_no_way_back(text))
-        || asks_if_sure(&reading.says)
+    [near, &around.says].into_iter().any(|text| {
+        says_the_closed_list(text) || has_no_way_back(text) || says_what_will_happen(text)
+    }) || asks_if_sure(&reading.says)
         || reading.has_lone_contact
 }
 
@@ -116,13 +119,48 @@ fn hold_to_consent(Scene { pressed, .. }: Scene<'_>) -> Option<Hold> {
 }
 
 fn hold_to_submit(scene: Scene<'_>) -> Option<Hold> {
-    quoted(&scene.pressed.reading.as_ref()?.money, AskCause::Money)
+    let reading = scene.pressed.reading.as_ref()?;
+    quoted(&reading.money, AskCause::Money).or_else(|| {
+        reading
+            .has_other_site
+            .then_some(Hold::Because(AskCause::Unread))
+    })
+}
+
+fn hold_to_pay(Scene { pressed, .. }: Scene<'_>) -> Option<Hold> {
+    let reading = pressed.reading.as_ref()?;
+    if reading.has_amount {
+        return quoted(&reading.money, AskCause::Money);
+    }
+    reading
+        .has_other_site
+        .then_some(Hold::Because(AskCause::Unread))
+}
+
+fn names_an_amount(control: &Control, verb: Verb) -> bool {
+    let is_named = control
+        .reading
+        .as_ref()
+        .is_some_and(|reading| reading.has_amount_in_name);
+    let is_choice = is_tick(control) || matches!(control.role.as_str(), "option" | "tab");
+    is_named
+        && match verb {
+            Verb::Enter if control.is_editable => !is_search(control),
+            Verb::Click | Verb::Enter => !is_choice && !is_text_field(control) && is_short(control),
+            _ => false,
+        }
+}
+
+fn is_short(control: &Control) -> bool {
+    is_button(control) || control.is_submit || tokens(&control.name).len() <= MAX_NAME_WORDS
 }
 
 pub(super) struct Pressed {
     pub(super) goes_on: bool,
     pub(super) submits: bool,
     consents: bool,
+    may_pay: bool,
+    names_an_amount: bool,
 }
 
 pub(super) fn what_is_pressed(control: &Control, verb: Verb) -> Pressed {
@@ -142,6 +180,9 @@ pub(super) fn what_is_pressed(control: &Control, verb: Verb) -> Pressed {
     let is_nameless = !control.is_editable && names.iter().all(|name| is_blank(name));
     Pressed {
         consents: (is_press && is_nameless) || names.iter().any(|name| is_consent(name)),
+        may_pay: !(control.is_editable && is_search(control))
+            && names.iter().any(|name| may_commit_to_pay(name)),
+        names_an_amount: names_an_amount(control, verb),
         goes_on: names.iter().any(|name| is_going_on(name)),
         submits: !(control.is_editable && is_search(control))
             && names.iter().any(|name| is_submit_word(name)),
@@ -149,12 +190,20 @@ pub(super) fn what_is_pressed(control: &Control, verb: Verb) -> Pressed {
 }
 
 impl Pressed {
+    pub(super) fn is_page_read(&self) -> bool {
+        self.goes_on || self.submits || self.may_pay || self.names_an_amount
+    }
+
     pub(super) fn hold(&self, scene: Scene<'_>) -> Option<Hold> {
         if let Some(held) = self.consents.then(|| hold_to_consent(scene)).flatten() {
             return Some(held);
         }
         let going_on = self.goes_on.then(|| hold_to_go_on(scene)).flatten();
-        going_on.or_else(|| self.submits.then(|| hold_to_submit(scene)).flatten())
+        let paying = || self.may_pay.then(|| hold_to_pay(scene)).flatten();
+        going_on
+            .or_else(|| self.submits.then(|| hold_to_submit(scene)).flatten())
+            .or_else(paying)
+            .or(self.names_an_amount.then_some(Hold::Unsaid))
     }
 }
 
