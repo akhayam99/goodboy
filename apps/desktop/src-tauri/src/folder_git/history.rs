@@ -14,6 +14,15 @@ use crate::worktree::{TempIndex, WorktreeError};
 const HISTORY_TIMEOUT: Duration = Duration::from_secs(300);
 const COMMIT_MARK: char = '\u{1}';
 const SUBMODULE: &str = "160000";
+const LISTED: [&str; 7] = [
+    "-c",
+    "core.precomposeunicode=false",
+    "--literal-pathspecs",
+    "ls-files",
+    "-s",
+    "-z",
+    "--",
+];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -209,11 +218,7 @@ fn blobs_git_would_add(
     index.note_from_disk(root, paths)?;
     let mut found = BTreeMap::new();
     for group in path_groups(paths) {
-        let args = [
-            &["--literal-pathspecs", "ls-files", "-s", "-z", "--"],
-            &group[..],
-        ]
-        .concat();
+        let args = [&LISTED[..], &group[..]].concat();
         for row in index.run(root, &args)?.split('\0') {
             let Some((facts, path)) = row.split_once('\t') else {
                 continue;
@@ -242,10 +247,10 @@ pub(super) fn add_what_waits(
     let blobs = blobs_git_would_add(root, &waiting).map_err(|error| FolderGitError::Git {
         message: error.to_string(),
     })?;
-    for secret in secrets.iter_mut() {
-        let Some(blob) = blobs.get(&secret.path) else {
-            continue;
-        };
+    for secret in secrets.iter_mut().filter(|secret| is_waiting(&secret.path)) {
+        let blob = blobs.get(&secret.path).ok_or_else(|| FolderGitError::Git {
+            message: format!("git did not read {}", secret.path),
+        })?;
         if secret.versions.iter().any(|version| &version.blob == blob) {
             continue;
         }
