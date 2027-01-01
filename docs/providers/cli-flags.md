@@ -52,12 +52,16 @@ working folder and in every folder above it up to the top of the repository:
 - `opencode.json` and `opencode.jsonc`, at the root or in `.opencode/`, and every
   file under `.opencode/plugin`, `plugins`, `tool` and `tools`, which opencode
   loads as code without a question
-- `.gemini/settings.json`, and in `.github`, `copilot/settings.json` and every
-  JSON file in `hooks`, which can name hooks
+- `.gemini/settings.json`, and in `.github`, `copilot/settings.json`,
+  `copilot/settings.local.json`, `mcp.json` and every JSON file in `hooks`
+- a skill in `.claude/skills` or a slash command in `.claude/commands` that
+  [can run commands by itself](#skills-and-slash-commands), also in the folders
+  below the working folder
 - the local git config, when it
   [names a program](#a-git-config-that-runs-programs)
 
 What they contain does not matter: a file that names no hook today counts too.
+Skills and slash commands are the one exception.
 
 - **The key is the content.** The SHA-256 of those files, per repository (the
   common git folder, so a worktree shares its repository). A changed file is a
@@ -107,12 +111,33 @@ What they contain does not matter: a file that names no hook today counts too.
 - **It never changes the level.** Trust only decides whether the config loads.
   The permission mode, the allow rules and the confinement of a role are the same
   either way
+- **Other folders of the turn.** Claude also reads the skills of the folders it
+  gets with `--add-dir`. When one of them holds skills that are not trusted, the
+  turn gets `--disable-slash-commands` (`withholds_skills`)
 - **Git too.** While the config is not trusted, `proc::git::Git` turns off every
   program the local git config names, so a pinned ssh key of a trusted
   repository keeps working ([git.md](../architecture/git.md#launching-git)). A
   CLI started there gets the same through `GIT_CONFIG_COUNT`
 - **The user sees it** in Workspace, Rules, Permissions, Trusted repositories, and as
-  a note at the start of a turn whose config was held back
+  a note at the start of a turn whose config was held back. Both name what was
+  found in plain words (`repoTrustFoundOf`), such as a skill by its name
+
+### Skills and slash commands
+
+Most skills only explain, and people edit them often, so those never ask. One
+counts when it can act without the agent's own tool call: its head holds a key
+outside a short list of keys that only explain, its text holds a command mark,
+or its head can't be read line by line (`repo_trust/skills.rs`). A doubt counts.
+For the folders below, the list comes from the git index and is read again when
+the index changes, so a skill there that git doesn't track is not seen. The
+scripts a skill calls don't enter the digest, like the scripts a hook calls.
+
+`digest_before_skills` is the digest without skills and without the two newest
+`.github` files, so that an update asks nothing twice. At the first launch
+`seedSkillTrust` gives the new digest the answer the person had already given to
+the old one, a yes or a no, for each project and each folder of an open session.
+It runs once. Code from outside and a repository nobody answered for get no
+answer.
 
 ### A git config that runs programs
 

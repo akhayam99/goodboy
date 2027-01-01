@@ -6,8 +6,9 @@ use std::sync::{LazyLock, Mutex};
 
 use super::file_stamp::FileStamp;
 use super::git_config::program_configs;
+use super::skills;
 
-pub(super) const CONFIG_FILES: [&str; 13] = [
+pub(super) const CONFIG_FILES: [&str; 15] = [
     ".claude/settings.json",
     ".claude/settings.local.json",
     ".codex/config.toml",
@@ -16,12 +17,16 @@ pub(super) const CONFIG_FILES: [&str; 13] = [
     ".cursor/mcp.json",
     ".gemini/settings.json",
     ".github/copilot/settings.json",
+    ".github/copilot/settings.local.json",
+    ".github/mcp.json",
     ".mcp.json",
     ".opencode/opencode.json",
     ".opencode/opencode.jsonc",
     "opencode.json",
     "opencode.jsonc",
 ];
+
+const COUNTED_SINCE_SKILLS: [&str; 2] = [".github/copilot/settings.local.json", ".github/mcp.json"];
 
 const CODE_FOLDERS: [&str; 4] = [
     ".opencode/plugin",
@@ -46,6 +51,16 @@ struct Counted {
     name: String,
     path: PathBuf,
     source: Source,
+    is_skill: bool,
+}
+
+impl Counted {
+    fn was_counted_before_skills(&self) -> bool {
+        !self.is_skill
+            && !COUNTED_SINCE_SKILLS
+                .iter()
+                .any(|file| self.name.trim_start_matches("../") == *file)
+    }
 }
 
 #[derive(Debug, Default)]
@@ -57,6 +72,11 @@ pub(super) struct ConfigFiles {
 type Digests = HashMap<PathBuf, (Vec<Counted>, String)>;
 
 static DIGESTS: LazyLock<Mutex<Digests>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+
+struct SkillPlace<'a> {
+    name: String,
+    kind: &'a str,
+}
 
 struct Walk {
     root: PathBuf,
@@ -98,6 +118,7 @@ impl ConfigFiles {
             name: name.to_string(),
             path: path.to_path_buf(),
             source: Source::File(stamp),
+            is_skill: false,
         });
         true
     }
@@ -119,6 +140,7 @@ impl ConfigFiles {
             name: name.to_string(),
             path: folder.to_path_buf(),
             source: Source::LinkOutside(real),
+            is_skill: false,
         });
         true
     }
@@ -171,6 +193,44 @@ impl ConfigFiles {
         }
     }
 
+    fn add_skills_in(&mut self, place: &SkillPlace<'_>, folder: &Path, walk: &mut Walk) {
+        if self.add_link_outside(&place.name, folder, walk) {
+            self.shown.push(format!("{}/", place.name));
+            return;
+        }
+        let is_new =
+            crate::util::native_path::canonicalize(folder).is_ok_and(|real| walk.seen.insert(real));
+        if !is_new {
+            return;
+        }
+        for (entry, path) in entries_of(folder) {
+            let name = format!("{}/{entry}", place.name);
+            if path.is_dir() {
+                if !skills::FOLDERS_WITHOUT_SKILLS.contains(&entry.as_str()) {
+                    self.add_skills_in(&SkillPlace { name, ..*place }, &path, walk);
+                }
+                continue;
+            }
+            if skills::is_skill_file(place.kind, &entry) && skills::acts_by_itself(&path) {
+                self.add_shown_file(name, &path);
+            }
+        }
+    }
+
+    fn add_skills(&mut self, prefix: &str, folder: &Path, walk: &mut Walk) {
+        let before = self.counted.len();
+        for kind in skills::SKILL_FOLDERS {
+            let place = SkillPlace {
+                name: format!("{prefix}{kind}"),
+                kind,
+            };
+            self.add_skills_in(&place, &folder.join(kind), walk);
+        }
+        for counted in &mut self.counted[before..] {
+            counted.is_skill = true;
+        }
+    }
+
     fn add_git_programs(&mut self, dir: &Path) {
         for config in program_configs(dir) {
             let programs = config
@@ -183,6 +243,7 @@ impl ConfigFiles {
                 name: config.name,
                 path: config.path,
                 source: Source::GitPrograms(programs),
+                is_skill: false,
             });
         }
     }
@@ -205,6 +266,10 @@ impl ConfigFiles {
                 files.add_code_folder(&format!("{prefix}{name}"), &folder.join(name), &mut walk);
             }
             files.add_hooks(&format!("{prefix}{HOOK_FOLDER}"), &folder.join(HOOK_FOLDER));
+            files.add_skills(prefix, folder, &mut walk);
+        }
+        for below in skills::folders_below(dir) {
+            files.add_skills(&format!("{below}/"), &dir.join(&below), &mut walk);
         }
         files
             .counted
@@ -215,6 +280,27 @@ impl ConfigFiles {
 
     pub(super) fn shown(&self) -> Vec<String> {
         self.shown.clone()
+    }
+
+    pub(super) fn has_skills(&self) -> bool {
+        self.counted.iter().any(|counted| counted.is_skill)
+    }
+
+    pub(super) fn digest_before_skills(&self, dir: &Path) -> Option<String> {
+        if self.counted.iter().all(Counted::was_counted_before_skills) {
+            return self.digest(dir);
+        }
+        let counted: Vec<Counted> = self
+            .counted
+            .iter()
+            .filter(|counted| counted.was_counted_before_skills())
+            .cloned()
+            .collect();
+        let before = Self {
+            counted,
+            shown: Vec::new(),
+        };
+        (!before.counted.is_empty()).then(|| before.hash())
     }
 
     pub(super) fn digest(&self, dir: &Path) -> Option<String> {

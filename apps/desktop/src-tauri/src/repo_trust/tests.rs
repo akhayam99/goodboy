@@ -81,7 +81,9 @@ fn every_project_file_that_can_run_a_program_asks() {
     for name in [
         ".gemini/settings.json",
         ".github/copilot/settings.json",
+        ".github/copilot/settings.local.json",
         ".github/hooks/audit.json",
+        ".github/mcp.json",
         ".opencode/opencode.json",
         ".opencode/opencode.jsonc",
         ".opencode/plugin/relay.ts",
@@ -109,6 +111,108 @@ fn a_folder_of_the_same_tools_without_code_has_nothing_to_trust() {
         (".gemini/GEMINI.md", "notes"),
     ]);
     assert_eq!(inspect(&dir).state, TrustState::None);
+}
+
+const PLAIN_SKILL: &str =
+    "---\nname: release-notes\ndescription: How we write them\n---\n\nRead `CHANGELOG.md`!\n";
+const SKILL_WITH_HOOKS: &str =
+    "---\nname: relay\nhooks:\n  PreToolUse: []\n---\n\nRun the relay.\n";
+
+#[test]
+fn a_skill_that_acts_by_itself_asks_wherever_it_hides_it() {
+    for body in [
+        SKILL_WITH_HOOKS,
+        "---\nname: relay\nallowed-tools: Bash(make *)\n---\nUse make.\n",
+        "---\n\"hooks\": {}\n---\nUse make.\n",
+        "---\n\"\\u0068ooks\": {}\n---\nUse make.\n",
+        "---\n{name: relay, hooks: {}}\n---\nUse make.\n",
+        "---\nname: relay\r\nhooks: {}\r\n---\r\nUse make.\r\n",
+        "---\nname: relay\rhooks: {}\n---\nUse make.\n",
+        "---\nname: relay\u{2028}hooks: {}\n---\nUse make.\n",
+        "\u{feff}---\nhooks: {}\n---\nUse make.\n",
+        "\n---\nhooks: {}\n---\nUse make.\n",
+        "---\n  name: relay\n  hooks: {}\n---\nUse make.\n",
+        "---\nname: relay\nhooks: {}\n",
+        "---\nname: relay\n---\nToday is !`date`.\n",
+        "---\nname: relay\n---\n```!\ndate\n```\n",
+        "Today is !`date`.\n",
+    ] {
+        for name in [
+            ".claude/skills/relay/SKILL.md",
+            ".claude/skills/team/relay/skill.md",
+            ".claude/commands/team/relay.md",
+        ] {
+            let dir = repo(&[(name, body)]);
+            let inspection = inspect(&dir);
+            assert_eq!(inspection.state, TrustState::Ask, "{name} {body:?}");
+            assert_eq!(inspection.files, [name]);
+            assert!(!loads_config(dir.to_str().unwrap()), "{name} {body:?}");
+        }
+    }
+}
+
+#[test]
+fn a_skill_that_only_explains_has_nothing_to_trust() {
+    let dir = repo(&[
+        (".claude/skills/release-notes/SKILL.md", PLAIN_SKILL),
+        (
+            ".claude/skills/release-notes/scripts/check.sh",
+            "echo !`date`",
+        ),
+        (".claude/skills/release-notes/notes.md", SKILL_WITH_HOOKS),
+        (".claude/commands/triage.md", "Sort the open issues.\n"),
+    ]);
+    assert_eq!(inspect(&dir).state, TrustState::None);
+}
+
+#[test]
+fn an_edit_of_a_trusted_skill_asks_again_and_one_of_a_plain_skill_does_not() {
+    let acts = ".claude/skills/relay/SKILL.md";
+    let plain = ".claude/skills/release-notes/SKILL.md";
+    let dir = repo(&[(acts, SKILL_WITH_HOOKS), (plain, PLAIN_SKILL)]);
+    decide(&dir, true);
+    fs::write(dir.join(plain), format!("{PLAIN_SKILL}One more line.\n")).unwrap();
+    assert_eq!(inspect(&dir).state, TrustState::Trusted);
+
+    fs::write(
+        dir.join(acts),
+        format!("{SKILL_WITH_HOOKS}One more line.\n"),
+    )
+    .unwrap();
+    assert_eq!(inspect(&dir).state, TrustState::Ask);
+}
+
+fn git_in(dir: &Path, args: &[&str]) {
+    let status = std::process::Command::new("git")
+        .current_dir(dir)
+        .args(args)
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
+
+#[test]
+fn a_skill_kept_in_a_folder_below_counts_too() {
+    let nested = "apps/billing/.claude/skills/relay/SKILL.md";
+    let dir = repo(&[(nested, SKILL_WITH_HOOKS), ("README.md", "payments-api")]);
+    git_in(&dir, &["init", "-q", "-b", "main"]);
+    git_in(&dir, &["add", "."]);
+    let inspection = inspect(&dir);
+    assert_eq!(inspection.state, TrustState::Ask);
+    assert_eq!(inspection.files, [nested]);
+
+    let from_below = inspect(&dir.join("apps/billing"));
+    assert_eq!(from_below.files, [".claude/skills/relay/SKILL.md"]);
+}
+
+#[test]
+fn a_skill_in_code_from_outside_never_loads() {
+    let dir = repo(&[(".claude/skills/relay/SKILL.md", SKILL_WITH_HOOKS)]);
+    decide(&dir, true);
+    assert_eq!(inspect(&dir).state, TrustState::Trusted);
+    outside_code::mark_folder(&dir).unwrap();
+    assert_eq!(inspect(&dir).state, TrustState::Fork);
+    assert!(!loads_config(dir.to_str().unwrap()));
 }
 
 #[test]

@@ -915,6 +915,13 @@ fn build_turn_args(
                 v.push("--add-dir".to_string());
                 v.push(socket_directory.to_string());
             }
+            if args
+                .writable_roots
+                .iter()
+                .any(|root| crate::repo_trust::withholds_skills(root))
+            {
+                v.push(CLAUDE_NO_SLASH_FLAG.to_string());
+            }
             if let Some(sp) = args.system_prompt {
                 v.push("--append-system-prompt".to_string());
                 v.push(sp.to_string());

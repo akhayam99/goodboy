@@ -6,8 +6,11 @@ import { decideRepoTrust } from '../../../repoTrust/decideRepoTrust';
 import type { RepoTrustRowData } from '../../hooks/useRepoTrustRows';
 import { capitalized } from '../../../../shared/utils/capitalized';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
+import { repoTrustFoundOf } from '../../../repoTrust/repoTrustFoundOf';
 import { repoTrustLineOf } from '../../../repoTrust/repoTrustLineOf';
 import { SettingRow } from './SettingRow';
+
+const MAX_FILES = 5;
 
 type Props = {
   readonly row: RepoTrustRowData;
@@ -43,14 +46,23 @@ export const RepoTrustRow = ({ row, onDecided }: Props) => {
     }
   };
   const isTrusted = inspection.state === 'trusted';
-  const files = <span className="font-mono">{inspection.files.join(', ')}</span>;
+  const more = inspection.files.length - MAX_FILES;
+  const files = (
+    <>
+      <span className="font-mono">{inspection.files.slice(0, MAX_FILES).join(', ')}</span>
+      {more > 0 ? ` and ${more} more` : ''}
+    </>
+  );
   const line = capitalized({ text: repoTrustLineOf({ state: inspection.state }) });
   return (
     <SettingRow
       label={project.name}
       help={
         isLooking ? (
-          <>It ships {files}. Trust loads them and lets new folders set themselves up.</>
+          <>
+            It holds {repoTrustFoundOf({ files: inspection.files })}. Trust loads all of it and lets
+            new folders set themselves up. {files}
+          </>
         ) : (
           <>
             <span>{line}</span> {files}

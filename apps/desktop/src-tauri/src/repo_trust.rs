@@ -13,6 +13,7 @@ mod file_stamp;
 mod git_config;
 mod git_program;
 pub(crate) mod outside_code;
+mod skills;
 mod unheld_config;
 
 pub(crate) use acts_by_itself::acts_by_itself;
@@ -59,6 +60,7 @@ pub struct Inspection {
     pub state: TrustState,
     pub files: Vec<String>,
     pub digest: Option<String>,
+    pub digest_before_skills: Option<String>,
     pub is_outside: bool,
 }
 
@@ -117,12 +119,14 @@ pub fn inspect(dir: &Path) -> Inspection {
     let files = found.shown();
     let repo_key = repo_key_of(dir);
     let is_outside = outside_code::holds_outside_code(dir);
+    let digest_before_skills = found.digest_before_skills(dir);
     let Some(digest) = found.digest(dir) else {
         return Inspection {
             repo_key,
             state: TrustState::None,
             files,
             digest: None,
+            digest_before_skills,
             is_outside,
         };
     };
@@ -137,6 +141,7 @@ pub fn inspect(dir: &Path) -> Inspection {
         state,
         files,
         digest: Some(digest),
+        digest_before_skills,
         is_outside,
     }
 }
@@ -149,6 +154,10 @@ pub fn loads_config(dir: &str) -> bool {
         inspect(Path::new(dir)).state,
         TrustState::None | TrustState::Trusted
     )
+}
+
+pub(crate) fn withholds_skills(dir: &str) -> bool {
+    !loads_config(dir) && ConfigFiles::find(Path::new(dir)).has_skills()
 }
 
 pub fn withholds_git_config(dir: &Path) -> bool {

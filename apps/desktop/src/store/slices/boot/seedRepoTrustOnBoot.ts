@@ -16,6 +16,15 @@ export const seedRepoTrustOnBoot = async ({ get }: Params): Promise<void> => {
       error,
     }),
   );
+  await import('../../../features/repoTrust/seedSkillTrust')
+    .then(({ seedSkillTrust }) => seedSkillTrust())
+    .catch((error: unknown) =>
+      get().reportError({
+        recovery: NOTHING_CHANGED,
+        title: "Couldn't keep the skills of your trusted repositories loading",
+        error,
+      }),
+    );
   if (count === 0) {
     return;
   }

@@ -34,6 +34,7 @@ const INSPECTED = {
   state: 'none',
   files: [],
   digest: null,
+  digestBeforeSkills: null,
   isOutside: false,
 };
 
