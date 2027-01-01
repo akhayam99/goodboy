@@ -91,9 +91,8 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
 
 - **No em dashes.** Period, comma, colon or parentheses instead.
 - **One sentence per idea.** Don't chain three clauses with semicolons.
-- **Sentence case** for headings. Not Title Case. The one exception is the
-  casing of tiny eyebrow labels, and [DESIGN.md](../DESIGN.md) owns it in
-  Voice & copy.
+- **Sentence case** for headings and eyebrow labels. Never Title Case, never ALL
+  CAPS.
 - **Chips, statuses and toasts use sentence case too.** One set of status words
   across artifacts, inbox and resolve: "Generating", "Needs you", "No report",
   "Couldn't load wireframe", "Active", "Used", "Passed", "Failed", "Stopped".
