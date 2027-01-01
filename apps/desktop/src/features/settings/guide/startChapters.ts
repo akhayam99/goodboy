@@ -67,7 +67,7 @@ export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Worktree and branch',
-        desc: 'A copy of a folder on its own branch, named gb- and six characters, so a session never touches your checkout.',
+        desc: 'A copy of an online repository on its own branch, named gb- and six characters, so a session never touches your checkout.',
       },
       {
         term: NAMES.spendCap,

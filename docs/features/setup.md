@@ -81,7 +81,7 @@ The first launch only says the line. You can change the mode later in **Workspac
 - A network failure offers **Retry**.
 - When it is done the workspace is made by itself.
 
-**Start a new one** makes an empty repository instead.
+**Start a new one** makes an empty folder instead, with no git.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-workspace-dark.webp">
