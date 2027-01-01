@@ -74,7 +74,7 @@ whose `autoTreeWordOf` is live, or a run reads `running` in `sessionRunStatesOf`
 The stored session word is read only while the session's agents are not loaded.
 The dot, the Board card and the stage all read that one answer, so none of them flips between the Lead's turn and the next
 child. A turn state left `running` after its process ended is set to idle by
-the watchdog ([recovery.md](./recovery.md)).
+the watchdog ([recovery.md](recovery.md)).
 
 ## Live work read
 
@@ -104,7 +104,7 @@ visible. It re-reads on `work-changed` (`{ sessionId, mountId }`, at most one a
 second per session, to every window) and polls every 5 seconds for the quiet
 time. `agent-turn` stays while it has readers.
 
-## Under the hood
+## Tests and scenes
 
 - `adapters.test.ts` holds a test for each adapter rule.
 - Scenes `c01-tail-*` show every state.

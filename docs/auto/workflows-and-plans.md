@@ -3,7 +3,7 @@
 > **Read this when** you change a Lead run that follows a workflow, the hold
 > card, how a plan is approved and used, or the **Next step** card that
 > confirms a child. **Not for** the plan card in the chat
-> ([chat.md](chat.md#the-plan-in-the-chat)), the permission rows that turn these
+> ([plan.md](chat/plan.md#the-plan-in-the-chat)), the permission rows that turn these
 > gates on ([permissions.md](permissions.md)) or the workflows themselves
 > ([workflows.md](../workflows.md)).
 
@@ -132,25 +132,33 @@ intent: an approval, a question or a change. Only an explicit change action sets
 
 On "approve", "go" or "run it yourself" in any language the Lead sends the
 `approve` block ([blocks.md](blocks.md#approve)). The app checks the cited message
-and records the approval as the owner's with the line "Approved v3 from your
+and records the approval as yours with the line "Approved v3 from your
 message". It writes what the button writes, so the writers start as after a
 press. There is no undo once a writer took the plan.
 
 ### The plan gate
 
-A writer (Implementer, Tester, Docs, Scribe, CI fixer, Rewriter) taking a plan
-needs its current revision approved while Approve the plan reads Ask
+A writer, which is any job whose set is not `read` (`isAutoWriterRole`), taking a
+plan needs its current revision approved while Approve the plan reads Ask
 (`isAdmissionPlanGateOn`). Levels 4 and 5 read Skip (`levelGateOf` on the plan approval).
 The admission snapshot carries the level for every handoff.
 
 A writer the gate refuses never starts, and the Lead is woken at once with the
-refusal (`artifact_unapproved`, [blocks.md](blocks.md#refusals)). It tells the
-owner when it had said the writer started, and with the owner's word in chat it
+refusal (`artifact_unapproved`, [blocks.md](blocks.md#refusals)). It tells
+you when it had said the writer started, and with your word in chat it
 approves and starts the writer in the next turn. While a helper runs, the
-Lead hears the same refusal once after the owner's last message; the same refusal
-again waits for the next step. A new message from the owner resets that.
+Lead hears the same refusal once after your last message; the same refusal
+again waits for the next step. A new message from you resets that.
 
 ### The Lead's own plan
+
+The Lead writes a plan only for three or more jobs in order, two repos, two writers, or
+when you ask for one. Code and its tests in one area are one job. One job, and one look
+followed by one job, take none. If you ask for the plan before anything changes, it sends
+the plan alone and waits for your yes.
+
+Each step has a number id ("1", "3a"), and each child that works a step carries
+`"step":"<id>"`. A chain with no plan is numbered by the app from the order of the batch.
 
 A plan the Lead writes with a `plan` block ([blocks.md](blocks.md#plan)) is a
 plan artifact owned by the Lead's agent, registered like a Planner's (its owner
@@ -241,4 +249,4 @@ retry keeps it.
 - Confirm and decline check the pending state inside their transaction, so a
   late decline cannot cancel a confirmed child.
 - A row changed after the proposal never loosens it
-  ([permissions.md](permissions.md#changes-before-the-launch-or-the-confirm)).
+  ([admission.md](permissions/admission.md#changes-before-the-launch-or-the-confirm)).

@@ -3,7 +3,8 @@
 > **Read this when** you change what happens to a running turn when a window
 > reloads, another window loads, or the app quits, updates or crashes: the
 > backlog, delivery ids, re-attach, resume and turn admission. **Not for** how
-> Auto recovers its tree ([../auto.md](../auto.md)).
+> Auto recovers its tree
+> ([auto-tree-registry.md](../architecture/auto-tree-registry.md#recovery-after-a-restart)).
 
 Rust owns every CLI process, so the webview can go away while a turn runs.
 
@@ -267,7 +268,7 @@ it left off: <task>", so the tree continues the same agent with `retryOf`.
   root when the view has not loaded.
 - A message you type on such a child goes from `sendTurn` to
   `routeAutoChildTurn`, which continues its delegation through Auto
-  (`docs/auto.md`, Talking to a child) before any spawn.
+  ([auto/children.md](../auto/children.md)) before any spawn.
 - Only a child of a finished, stopped or detached tree keeps the plain
   confined turn.
 

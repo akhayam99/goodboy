@@ -81,8 +81,6 @@ trimmed `userText` of an `operator` row, or of a `permission` row that carries a
 denial reason. Every other origin, an unknown one and an empty text are no note.
 The chat and the queued rows show the note text, never `payload.text`.
 
-A row written before 0.43.1 has no origin and shows no note.
-
 ## One queue
 
 The transcript holds only what Auto has read. Everything not delivered sits at the end of
@@ -182,7 +180,7 @@ while it waits, and the phone answer says the message waits.
   `isMergedWaived` set), then delivers them as any other. A second press finds
   pending rows and sends nothing more. Later messages of the tree find a row with
   `isMergedWaived` and are not held, and the delivery states the choice instead of
-  "This branch is finished" (see `docs/auto/blocks.md`).
+  "This branch is finished" ([blocks.md](blocks.md)).
 - **A new run, on a new branch** first takes each held message without a picture off this
   branch through the withdraw port (which takes `branch_merged` rows like `stopped`
   ones), then runs `startLeadFromNotes` with the texts it took as the goal and opens

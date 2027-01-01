@@ -4,7 +4,7 @@
 > block, the kickoff, "Suggested next", fan-out children or how a resolver run
 > is fed. **Not for** the prompt layers every turn carries
 > ([routing-and-prompt.md](routing-and-prompt.md)) or Auto's briefs
-> ([../auto.md](../auto.md)).
+> ([../auto/returns.md](../auto/returns.md)).
 
 ## The first turn
 
@@ -106,7 +106,7 @@ the human part beside `instructions`, which keeps the full text.
 message as the Ask when they do not line up.
 
 A resolver works unattended in its own copy of the branch and never asks to
-commit: the owner reviews, accepts and pushes. Each thread ends with
+commit: the user reviews, accepts and pushes. Each thread ends with
 `comment-resolved`, `comment-wontfix` or
 `<<needs-input id="..." options="a|b" recommended="a">>question<</needs-input>>`.
 
@@ -127,7 +127,7 @@ are 1 agent. Each turn is bounded, the agent is not.
 2. It starts the agent on the first chunk and holds the rest (`launchTurns`).
 3. When a turn ends, `feedLaunchTurns` sends the next chunk to the same agent
    in the same copy.
-4. It stops when the run failed, the owner stopped it or a turn was refused.
+4. It stops when the run failed, the user stopped it or a turn was refused.
 
 A comment in a chunk not yet fed reads Fixing and counts in the fix run
 (`heldLaunchIdOf`), so a run of 13 or more comments shows every comment. Held chunks
@@ -156,7 +156,7 @@ the agent's latest attempt).
 - The copy is kept while the agent waits or works and released when every
   comment of the run is settled (`keepsResolveCopy`).
 - A new agent starts only with an explicit start over: `startBatch` again, or
-  Retry after the owner picked another model.
+  Retry after the user picked another model.
 
 A turn's candidate covers only the comments that turn claimed. Its commits
 are split into one candidate per fixed comment, each
@@ -212,7 +212,7 @@ no dock can show it, and an answered one leaves one quiet line
 (`PermissionRecordLine`). Steps keeps error explanations after a later reply
 succeeds, without recovery buttons (`TranscriptErrorRow` `isReadOnly`).
 
-## Under the hood
+## Tests and scenes
 
 - `spawn-from-comment.golden.test.ts` pins the text sent for the resolver, the
   re-check, the scribe and the follow-up byte for byte.

@@ -53,7 +53,9 @@ to the nearest level the model offers. A role pin does not steer the pick.
 (`buildCandidates`, scope `helper`). With no named model it takes the best
 by the rule (`resolveWeight`). A named pick is checked (`checkPick`): one that
 passes runs as sent and keeps the Lead's line, and one a guard removes moves to
-the best candidate, and the reason says so ("The Lead asked for Cursor Sonnet 5.5: cannot block Cursor's pushes yet, so read-only jobs only. Standard · Sonnet 5.5 · Claude · effort medium. First in your order, 50% used.").
+the best candidate, and the reason says so ("The Lead asked for Cursor Sonnet 5.5:
+cooling down after a limit. Standard · Sonnet 5.5 · Claude · effort medium. First
+in your order that fits, 50% used.").
 The weight never moves by itself: when no model of it can run, the refusal
 names the weight and offers the nearest weight that can.
 
@@ -76,8 +78,7 @@ did not start in this tree.
   ran clean since (`providersProvenOpen`). Only Claude and Codex report limits. A
   row with no reading is written "no usage reading", never as a percent
 - When nothing passes, `childRoutingRefusal` names each connected provider with
-  its reason (usage limit until a time, budget reached, no visible model, reading
-  roles only) and points to Workspace, Models.
+  its reason (usage limit until a time, budget reached, no visible model) and points to Workspace, Models.
 
 ### A start that failed
 

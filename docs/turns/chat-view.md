@@ -273,7 +273,7 @@ refs and sets state only when one flips, and `onScroll` is one stable callback.
 `ChatView` passes `TranscriptRows` stable callbacks, so each `TranscriptCard`
 memo holds when `ChatView` renders for a flip.
 
-## Under the hood
+## Tests and scenes
 
 - `reading-order.test.ts` counts `<Markdown` in `features/chat` and
   `features/auto` outside `readingOrder/` against
