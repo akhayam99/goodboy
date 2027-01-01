@@ -34,6 +34,30 @@ describe('parseJsonLine (gemini stream-json)', () => {
     ]);
   });
 
+  it('drops a json line that arrives cut, as the other providers do', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    expect(parse({ line: '{"event":"step_update","step_update":{"content":"Ledger rec' })).toEqual(
+      [],
+    );
+
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      '[gemini-adapter] dropped a json line that does not parse',
+    );
+    warn.mockRestore();
+  });
+
+  it('keeps prose that opens with a bracket, and does not call it dropped', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    expect(parse({ line: '[note] Ledger reconciled.' })).toEqual([
+      { kind: 'assistant_text', runId: ctx.runId, delta: '[note] Ledger reconciled.\n', at },
+    ]);
+
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('initializes the Gemini provider session from the conversation id', () => {
     const events = parse({
       line: JSON.stringify({
