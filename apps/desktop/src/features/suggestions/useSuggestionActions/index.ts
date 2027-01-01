@@ -105,6 +105,7 @@ export const useSuggestionActions = ({
   );
   const spawnAgent = useAppStore((state) => state.spawnAgent);
   const resumeStoppedAgents = useAppStore((state) => state.resumeStoppedAgents);
+  const continueStoppedAgent = useAppStore((state) => state.continueStoppedAgent);
   const navigate = useAppStore((state) => state.navigate);
   const proposalActions = useMountProposalActions({ sessionId });
   const runPlan = useAppStore((state) => state.runPlan);
@@ -362,10 +363,7 @@ export const useSuggestionActions = ({
           isDisabled: false,
           failureTitle: "Couldn't retry",
           run: async () => {
-            await spawnAgent(sessionId, {
-              kindOverride: suggestion.payload.agentKind,
-              focus: 'none',
-            });
+            await continueStoppedAgent({ sessionId, agentId: suggestion.payload.agentId });
           },
         },
         onDismiss: null,
