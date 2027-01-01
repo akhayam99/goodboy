@@ -332,8 +332,9 @@ Three tests guard a value, not a count.
 ## Add or lower a ratchet
 
 - A cleanup that removes occurrences regenerates its baseline in the same
-  commit: `GOODBOY_UPDATE_BASELINE=1 pnpm --filter @goodboy/desktop exec vitest run src/__tests__/regressions/forbidden-patterns.test.ts`.
-  Read the diff: every number must fall.
+  commit: `GOODBOY_UPDATE_BASELINE=1 pnpm --filter @goodboy/desktop exec vitest run src/__tests__/regressions/<guard>.test.ts`.
+  The run puts a file back and exits with 1 when one of its counts went up,
+  unless `baseline-exceptions.json` lists the raise.
 - A new rule goes in `scripts/rules/forbiddenPatterns.mjs` with a `hint` that
   names the fix, a flagged and an allowed case in the `FIXTURES` table of
   `scripts/rules/forbiddenPatterns.test.mjs` (a rule id without a row fails

@@ -201,7 +201,7 @@ describe('a file only ever shrinks toward the size the folder rule allows', () =
     const grown = grownEntries({ current, baseline });
     expect(
       grown,
-      `A test file past ${TEST_CEILING} lines is split by behavior, one file per scenario group (docs/testing.md). Blank lines and comment lines are not counted. The baseline only falls.\n${grown.join('\n')}`,
+      `A test file past ${TEST_CEILING} lines takes no new test. Put yours in a new file beside it, named after the behavior it proves (emptyTitle.test.ts beside index.test.ts), and leave this file and the baseline as they are. Blank lines and comment lines are not counted.\n${grown.join('\n')}`,
     ).toEqual([]);
   });
 });

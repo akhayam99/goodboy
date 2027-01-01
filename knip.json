@@ -8,7 +8,7 @@
         "scripts/boot-timing.mjs",
         "scripts/make-perf-fixture.mjs"
       ],
-      "ignore": ["scripts/rules/forbiddenPatterns.d.mts"]
+      "ignore": ["scripts/**/*.d.mts"]
     },
     "apps/desktop": {
       "entry": ["src/__tests__/regressions/console-guard/*.fixture.ts"],

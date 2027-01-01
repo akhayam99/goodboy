@@ -69,6 +69,7 @@ export const teardown = (): void => {
     const existingIds = new Set(existing.map(toEntryId));
     const grown = [...recorded.entries()].filter(([id]) => !existingIds.has(id));
     if (grown.length > 0 && !IS_SEEDING) {
+      process.exitCode = 1;
       throw new Error(
         `the console baseline only shrinks. New unexpected console output (fix the cause instead):\n${grown
           .map(([, entry]) => `${entry.file}: ${entry.message}`)
