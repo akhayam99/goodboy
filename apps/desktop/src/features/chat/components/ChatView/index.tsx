@@ -19,7 +19,7 @@ import {
 import { useTranscriptItems } from '../../hooks/useTranscriptItems';
 import { clusterOperations } from '../../utils/cluster-operations';
 import { conversationRows } from '../../utils/conversationRows';
-import { livePhraseOf } from '../../utils/livePhraseOf';
+import { livePhraseOf, THINKING_PHRASE } from '../../utils/livePhraseOf';
 import { permissionFor, toolStatus } from '../../utils/toolStatus';
 import { turnFootersFor } from '../../utils/turnOutcome';
 import { useProviderHealth } from '../../../../shared/hooks/useProviderHealth';
@@ -60,6 +60,7 @@ import { useMarkAgentViewed } from './useMarkAgentViewed';
 import { useRetryRun } from './useRetryRun';
 import { isTurnThinking } from '../../utils/isTurnThinking';
 import { turnStateOf } from './turnStateOf';
+import { heldForOf } from './heldForOf';
 import { waitingForOf } from './waitingForOf';
 import { useTurnEndAnnouncement } from './useTurnEndAnnouncement';
 import type { OpenTranscriptAt } from '../../openTranscriptAt';
@@ -253,13 +254,14 @@ export const ChatView = ({
           (mount) => mount.mountId === selectedRun?.mountId,
         )?.mountName ?? null),
   );
+  const heldFor = useAppStore((s) => heldForOf({ state: s, agentId: selectedAgentId }));
   const thinkingPhrase = useMemo(
-    () => livePhraseOf({ lastItem, project: projectName }),
-    [lastItem, projectName],
+    () => (heldFor === null ? livePhraseOf({ lastItem, project: projectName }) : THINKING_PHRASE),
+    [heldFor, lastItem, projectName],
   );
   const waitingFor = useMemo(
-    () => waitingForOf({ agents: phaseRuns, parentId: selectedAgentId }),
-    [phaseRuns, selectedAgentId],
+    () => heldFor ?? waitingForOf({ agents: phaseRuns, parentId: selectedAgentId }),
+    [heldFor, phaseRuns, selectedAgentId],
   );
 
   useTranscriptViewport({ hostRef: fadeHostRef, pin, isAskOpen: list.count > 0 });

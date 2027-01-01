@@ -2,9 +2,9 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import type { FirstCopyProgress } from '../../../../../store/slices/turn/inPlaceSnapshot';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
-import { isSamePlace } from '../../../../../shared/utils/nativePath/isSamePlace';
 import { useNow } from '../../../../../shared/hooks/useNow';
 import { queueEstimate } from '../queueEstimate';
+import { waitedFolderNameOf } from '../waitedFolderNameOf';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -31,20 +31,9 @@ export const useWriterWait = ({ sessionId, agentId }: Params): WriterWaitView | 
     agentId === null ? undefined : state.agentWriterWait[agentId],
   );
   const holder = wait?.blockedBy ?? null;
-  const folderName = useAppStore((state) => {
-    if (wait === undefined) {
-      return null;
-    }
-    for (const project of state.projects) {
-      if (
-        project.kind === 'folder' &&
-        isSamePlace({ path: project.rootPath, other: wait.blockedPath })
-      ) {
-        return project.name;
-      }
-    }
-    return null;
-  });
+  const folderName = useAppStore((state) =>
+    wait === undefined ? null : waitedFolderNameOf({ state, wait }),
+  );
   const holderAgent = useAppStore((state) => {
     if (holder === null) {
       return null;
