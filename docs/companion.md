@@ -598,11 +598,9 @@ An activity line (`SessionLine`) of an agent carries `title` (its name) and
 `summary` (what it did, absent when it has none) next to the joined `text`,
 which stays for version 9.
 
-Contract version 11 changes only the agent colors in the tokens; a phone on
-version 10 keeps its own colors and asks for nothing new. Version 12 does the
-same: the agent colors shrink to five tones. Version 13 changes only the
-status, text and chip tones and adds `nested`; a phone on version 12 keeps its
-own colors and asks for nothing new. Version 14 only adds the `landing-wash` color of the drop landing; a phone on version 13 ignores it. Version 15 changes only the colors of the calm look; a phone on version 14 keeps its own. Version 16 adds the optional `verb` to a Slack decision and to its answer; a phone on version 15 leaves reactions to the Mac.
+Contract versions 11 to 15 changed only the color tokens, and a phone on an older
+one keeps its own colors. Version 16 adds the optional `verb` to a Slack decision
+and to its answer; a phone on version 15 leaves reactions to the Mac.
 
 ### Needs you across workspaces
 
