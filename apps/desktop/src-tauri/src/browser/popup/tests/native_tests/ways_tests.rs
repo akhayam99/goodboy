@@ -193,6 +193,7 @@ pub(super) fn drive_answers(probe: &Probe) {
         ("unsent-fr", "chec de l'envoi", Duration::ZERO, (0, 0)),
         ("bar", "\"attached\"", BAR_RUNS, (2, 0)),
         ("clock", "\"attached\"", Duration::ZERO, (2, 2)),
+        ("void", "takes no file", Duration::ZERO, (0, 0)),
     ] {
         let seen = ways.try_kind(kind);
         let answer = said_of(&seen);

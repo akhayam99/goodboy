@@ -5,7 +5,7 @@ const DROP_ZONES =
 const MAX_POINTED_NAME = 160;
 const PART_LEVELS = 4;
 const PRESSABLE = 'button,[role=button],[role=menuitem],input[type=button]';
-const STAYS_HERE = 'a:not([href]),a[href=""],a[href="#"],a[href^="javascript:" i]';
+const STAYS_HERE = 'a:not([href]),a[href=""],a[href="#"]';
 const FILE_WORDS =
   'file files photo photos picture pictures image images attach attachment attachments upload document documents allega allegato allegati carica immagine immagini foto documento documenti datei dateien bild bilder anhang anhange hochladen fichier fichiers joindre televerser archivo archivos adjuntar subir imagen imagenes arquivo arquivos ficheiro ficheiros anexar anexo imagem imagens bestand bestanden bijlage'.split(
     ' ',

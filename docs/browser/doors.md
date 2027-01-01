@@ -305,7 +305,8 @@ The page script picks the way (`fits` in `attach.js`), and Rust holds it (`Way` 
    second time by itself: a worker or a frame may have sent the files in silence.
 2. `chooser`: there is no input yet, and a button, a menu entry, a link that stays on the page or a
    clickable box that speaks of files makes one when it is pressed. The link and the box get a
-   drop when no chooser opens. WebKit collects an input that nobody holds, and the
+   drop when no chooser opens. A `javascript:` link is left out: the closed list refuses a click
+   on it, so the script does not offer it. WebKit collects an input that nobody holds, and the
    files with it, so `keepPicker` holds the one the press clicked inside the document, and
    `page_runtime/chooser.js` holds one that never enters it. Only the page's own world can hold that
    input: the open panel gives Rust a frame and no element, and another world sees no click outside
