@@ -49,9 +49,7 @@ On a keyboard with no fn, hold **⌃ Space** for more than a third of a second. 
 
 - One hold lasts 30 seconds at most. At 25 the card says it ends soon, and at 30 Fido sends what it has. If the window hangs or dies during a hold, the microphone closes by itself after about 35 seconds and nothing is sent.
 - If you hold again before the words of the last hold are written, Fido drops the last one and the card says so. Two dictations in a row are both written. If the last hold was a dictation and this one is a command, the field goes back to what it held.
-
 - Your words show as plain text while you speak. A word Fido is not sure of yet is fainter, and it turns to the normal colour once it is sure. No bubble shows before the first word. A level bar sits under them. Esc while you hold drops what you said, and nothing runs.
-- You can type instead. Enter sends the line, Esc clears it.
 - While a phrase runs, the chat shows the working row. With the chat closed, the card shows it.
 - When macOS blocks the microphone, the card says so, and **Open System Settings** opens the Microphone pane. When you come back to Goodboy with the microphone allowed, the line goes. Typing works all along.
 - While the speech model downloads, the mic waits, the card shows the percent done, and typing works. The line stays until the download ends. When it is ready the line says so for a few seconds, and you click the microphone to talk. A failed download says why and has a button to try again.
@@ -114,7 +112,6 @@ A short phrase Fido knows, such as "open the calendar", runs at once with no mod
 
 - A plan the model guessed runs like any other plan. A step that changes something small runs at once and can be undone. A step that pushes, merges, sends, allows or deletes still waits on its own verb. Press Enter or say yes to run it.
 - A guessed plan that starts with merge, push, delete, send, allow or approve but holds no step that asks first is dropped, and the line says no command matches.
-
 - The model can look before it acts. It reads your sessions, a pull request and its checks, the board, your tasks, the calendar and your settings, then plans or answers. For a session it also reads the branch of each project and the scripts that run. It stops after four rounds or eight reads and actions, and says so. Fido keeps the model ready in the background, so a phrase that needs it starts answering sooner. A step can wait on an earlier one: if the rebase works, push.
 - **Ask for a fact.** Fido reads it on the spot: what is on your ports, what a pull request says, which workflows are saved. It also knows how much of a provider limit is used and how much disk space is left.
 - With each phrase the model gets your words, their language, the command list and the page you are on. With the browser panel open it gets the name of the site, not the page. With a Slack thread or a mail open it learns only that one is open. It gets the names of the sessions, linked tasks and agents on screen. It also gets the first line of up to three review comments, up to three reminders, your open watches and the recent conversation. It never gets the sound.
@@ -209,7 +206,6 @@ Ask Fido about your work and it answers in one short line.
 - By voice, "parla anche in call" or "speak in calls too" turns it on. "In call stai zitto" or "stay silent in calls" turns it off. Undo puts it back.
 - While Goodboy records a meeting, the answer always stays text. Your microphone would hear Fido, and the transcript would give you its words.
 - If a call or a recording kept the last answer silent, the **Read answers aloud** row says so. The line goes once an answer plays.
-
 - The first time, it downloads a voice for each language Fido listens for. The row says the size before you start. If you speak or pick French, the row says that those replies stay written, and nothing is downloaded for it.
 - The voices download one after the other. Fido checks first that all of them fit on the disk. The row names the voice on its way with its percent, then the ones that wait. **Cancel download** stops them all. If one fails, the row says why and offers **Retry download**. When the file is not on the server, the row says so and does not blame your connection.
 - **Remove voice** deletes the files and turns the setting off.
@@ -295,19 +291,16 @@ Each step is a row with a word for its state: Waiting, Running, Done, Needs you,
 
 **Fido** is the last of the tools at the foot of the window. Ask stands before it only inside a session. **⌘J** opens it and puts the cursor in the box, and a second **⌘J** closes it. Say "open Fido" for the same. When it is open as you quit, it is open again after a restart. It is a chat: you type or talk, and each phrase shows what Fido did.
 
-- An empty pane shows four example phrases. A click puts a phrase in the box.
-- The box has the microphone, the model that answers and **Enter** to send. Esc clears the text, and a second Esc stops the work. Holding your talk key never writes into this box.
+- Esc clears the text of the box, and a second Esc stops the work. Holding your talk key never writes into this box.
 - From the end of your phrase to the answer, one row shows. It has the blue working dot, the glyph and name of the model that works, then "Thinking" and what it looks at, such as "Looking at checks of #318". When another provider takes over, the glyph and name change in place. It shows at once, also for a typed phrase. It goes away with the answer, a change, a question, a failure or a stop. A failed change shows its whole reason. Text read from outside gets one quiet line, such as "Read the terminal". Each read of a meeting or a Slack thread gets its own.
 - While an answer that came from outside text is among the last six phrases, a later change that has no undo asks first. Opening a place of the app does not. In that time a question has no options to pick: Fido lists them and you reply. So words from a page, a log, a chat, a mail, a meeting or a Slack thread never count as yours.
 - When a phrase does not work out, its line has a grey minus, never a green check. When something was already found, Fido shows it as rows and says it couldn't finish the answer.
-- What Fido did is one line, such as "Board filtered by payments-api", with **Undo**. After Undo the line says what came back. Several changes fold to one line, as in [Confirm and undo](#confirm-and-undo). A failed line says why and has **Retry**.
-- A step that waits for you is a message in the thread, in its place. It has the question, one filled button with the verb and **Cancel**. **Enter** confirms, **Esc** cancels, a click works, and so does saying or typing yes, with the same words as before for merge, push, send, allow and delete. **1** to **3** pick, as long as you are not typing. After your answer the sentence stays and the buttons go.
-- A question with options is a message too, with its options. Pick one and the phrase goes on.
+- What Fido did is one line, such as "Board filtered by payments-api", with **Undo**. After Undo the line says what came back.
+- A step that waits for you is a message in the thread, in its place. After your answer the sentence stays and the buttons go. The keys and the words that answer it are in [Confirm and undo](#confirm-and-undo).
 - An answer shows its text. The sessions, pull requests and tasks it is about are rows under it: a state dot, the title, the state and how long ago. A click opens the thing. When the rows carry the items, the sentence only introduces them. A thing that is gone shows its title and no state. A phrase that changed one thing has no line at the end. A list that is done has none either. Otherwise a line at the end says how it ended.
 - The newest message stays in view right above the box: at open, when the box grows and when a row appears. When you scroll up to read, Fido does not pull you down, until you send something.
 - Fido stays open on every place. Move from the Board to a session, the Calendar or Home and back: the chat keeps its scroll and the text in the box.
 - Your words sit on the right and the answer on the left, with no tag for language, typing or place. A line gives the day, the time shows when you point at a bubble, and **Copy message** is in its right-click menu.
-- A failed hold shows its reason in the chat, and a phrase Fido cannot match shows the two nearest commands to pick from.
 - A code question in Fido gets **Ask about this session**, which opens Ask with your question.
 - Every row of an answer opens when you click it: a session, a branch, a pull request, a task, a meeting, a reminder or a workflow. The model can point at up to five things in one answer.
 
