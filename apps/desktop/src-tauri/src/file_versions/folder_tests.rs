@@ -23,6 +23,7 @@ use super::{FileVersionsError, DEFAULT_SIZE_CAP_BYTES};
 mod left_out_tests;
 mod link_tests;
 mod spelling_tests;
+mod temp_tests;
 
 const SESSION: &str = "11111111-1111-4111-8111-111111111111";
 const OTHER_SESSION: &str = "55555555-5555-4555-8555-555555555555";

@@ -11,8 +11,8 @@ use super::publish_plan::{
 use super::secret_contents::read_blobs;
 use super::undo::{parent_of, Undo};
 use super::{
-    author_of, goodboy_line_of, lines_that_keep, run, write_ignore, write_shared_ignore,
-    CommitAuthor, FirstCommit, FolderGitError, PlanStart,
+    author_of, goodboy_line_of, lines_that_keep, run, take_undo_copies_out_of_the_index,
+    write_ignore, write_shared_ignore, CommitAuthor, FirstCommit, FolderGitError, PlanStart,
 };
 use crate::proc::git::Git;
 
@@ -79,7 +79,10 @@ fn write_ignores(
     write_ignore(exclude, &private)
 }
 
-fn take_out_of_the_index(root: &Path, paths: &BTreeSet<String>) -> Result<(), FolderGitError> {
+pub(super) fn take_out_of_the_index(
+    root: &Path,
+    paths: &BTreeSet<String>,
+) -> Result<(), FolderGitError> {
     if paths.is_empty() {
         return Ok(());
     }
@@ -257,6 +260,7 @@ fn commit_what_goes(
         take_out_of_the_index(root, &agreed.kept_out)?;
     }
     run(root, &["add", "--all", "--", "."])?;
+    take_undo_copies_out_of_the_index(root)?;
     let staged = agreed.checked(&names_of(root, &["ls-files", "-s", "-z"])?)?;
     if staged.keys().all(|name| name == IGNORE_FILE) && read.start != PlanStart::Changes {
         return Err(FolderGitError::NothingToPublish);

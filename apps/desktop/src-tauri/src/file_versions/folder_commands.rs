@@ -1,3 +1,4 @@
+use super::folder_links::remove_left_temps;
 use super::folder_prune::{
     folder_size, list_folder_sessions, prune_folder, FolderPruneArgs, FolderPruneResult, FolderSize,
 };
@@ -80,11 +81,24 @@ pub async fn file_versions_folder_check(
     blocking(move |store| check_folder_restore(store, args)).await
 }
 
+pub(super) fn restore_and_tidy(
+    store: &Store,
+    args: FolderRestoreArgs,
+) -> Result<FolderRestoreResult, FileVersionsError> {
+    let folder_path = args.folder_path.clone();
+    let done = restore_folder_turn(store, args)?;
+    crate::logging::note_failure(
+        "the files left by an undo that crashed",
+        remove_left_temps(store, &folder_path),
+    );
+    Ok(done)
+}
+
 #[tauri::command]
 pub async fn file_versions_folder_restore(
     args: FolderRestoreArgs,
 ) -> Result<FolderRestoreResult, FileVersionsError> {
-    blocking(move |store| restore_folder_turn(store, args)).await
+    blocking(move |store| restore_and_tidy(store, args)).await
 }
 
 #[tauri::command]
