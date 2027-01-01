@@ -70,7 +70,8 @@ export const createFolderWalkKit = ({ useAppStore, disk, rust }: Params) => {
     act?.();
     const answer = rust.ask({ command, args });
     asking.add(answer);
-    void answer.catch(() => undefined).finally(() => asking.delete(answer));
+    const settled = () => asking.delete(answer);
+    void answer.then(settled, settled);
     return answer;
   };
 
