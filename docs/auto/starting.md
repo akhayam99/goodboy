@@ -74,6 +74,19 @@ whose role matches the child to the routing as `stepLock`, so the child runs on
 the pinned provider, model and effort whatever the Lead proposed. The brief names
 the pin.
 
+## Which window runs a tree
+
+Every window has a runtime (`startAutoRuntime`). It ticks every 15 seconds from its
+start (`AUTO_TICK_MS`) and drives the trees of the sessions that window has loaded,
+because a turn runs from the store of its window. The lease of a tree keeps two
+windows off it: `settleAutoTurn` and `finishAttempt` take it first (`canSettleEnding`)
+and write nothing when another window has it, because that window follows the run.
+A tree of a workspace no window shows is left as it is. It is recovered when its
+workspace opens, by a tick of its own.
+
+The Lead is always on: there is no gate and no setting. `autoUnavailableReason` only says
+when no provider is connected.
+
 ## Moving an agent to Auto
 
 **Give to the Lead** hands an agent you started to Auto. It shows
@@ -92,8 +105,9 @@ old Generalist agents, through the registry verbs `agent.moveToAuto` and
    artifacts in `auto_artifacts`, and one `user` outbox row with the kickoff
    (`composeAdoptionKickoff`: the ask, the last reply, the artifacts, the mount,
    your words).
-3. `moveToAuto` (`features/auto/moveToAuto.ts`) drives the tree through `autoDrivePort` at once. A window whose
-   runtime has not started leaves it to the first tick.
+3. `moveToAuto` (`features/auto/moveToAuto.ts`) drives the tree through
+   `autoDrivePort` at once. A window whose runtime has not started leaves it to
+   the first tick.
 
 The transaction refuses, writing nothing: an agent with a delegation row or a
 tree (a second click returns the first Auto), a step of a Run ("Pause or finish

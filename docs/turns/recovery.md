@@ -3,7 +3,8 @@
 > **Read this when** you change what happens to a running turn when a window
 > reloads, another window loads, or the app quits, updates or crashes: the
 > backlog, delivery ids, re-attach, resume and turn admission. **Not for** how
-> Auto recovers its tree ([../auto.md](../auto.md)).
+> Auto recovers its tree
+> ([auto-tree-registry.md](../architecture/auto-tree-registry.md#recovery-after-a-restart)).
 
 Rust owns every CLI process, so the webview can go away while a turn runs.
 

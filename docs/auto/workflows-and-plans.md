@@ -3,7 +3,7 @@
 > **Read this when** you change a Lead run that follows a workflow, the hold
 > card, how a plan is approved and used, or the **Next step** card that
 > confirms a child. **Not for** the plan card in the chat
-> ([chat.md](chat.md#the-plan-in-the-chat)), the permission rows that turn these
+> ([plan.md](chat/plan.md#the-plan-in-the-chat)), the permission rows that turn these
 > gates on ([permissions.md](permissions.md)) or the workflows themselves
 > ([workflows.md](../workflows.md)).
 
@@ -152,6 +152,14 @@ again waits for the next step. A new message from you resets that.
 
 ### The Lead's own plan
 
+The Lead writes a plan only for three or more jobs in order, two repos, two writers, or
+when you ask for one. Code and its tests in one area are one job. One job, and one look
+followed by one job, take none. If you ask for the plan before anything changes, it sends
+the plan alone and waits for your yes.
+
+Each step has a number id ("1", "3a"), and each child that works a step carries
+`"step":"<id>"`. A chain with no plan is numbered by the app from the order of the batch.
+
 A plan the Lead writes with a `plan` block ([blocks.md](blocks.md#plan)) is a
 plan artifact owned by the Lead's agent, registered like a Planner's (its owner
 role reads `planner` because the registry has no other value for it). Approval
@@ -241,4 +249,4 @@ retry keeps it.
 - Confirm and decline check the pending state inside their transaction, so a
   late decline cannot cancel a confirmed child.
 - A row changed after the proposal never loosens it
-  ([permissions.md](permissions.md#changes-before-the-launch-or-the-confirm)).
+  ([admission.md](permissions/admission.md#changes-before-the-launch-or-the-confirm)).

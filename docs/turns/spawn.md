@@ -48,7 +48,7 @@ unknown role are read-only (`READ_ONLY_ROLES`):
   (`effective_permission_mode`):
   - A child of the Lead carries the tools of its job (`roleTools`), which add a
     Bash allow list, and runs in `default` mode
-    ([auto/roles.md](../auto/roles.md#what-each-job-may-do)).
+    ([tools.md](../auto/roles/tools.md#what-each-job-may-do)).
   - The Lead holds `Grep` and `Glob` only, with `Read` on a turn with an attached
     file, and runs in `default` mode, or `bypassPermissions` in Full access.
 - **Codex**: `-s read-only`, no extra roots. No writes; read-only commands still

@@ -3,7 +3,7 @@
 > **Read this when** you change what happens around the phases of a turn: a
 > message sent while the last turn still runs, which path closes the provider
 > run row, or what runs after a turn succeeds. **Not for** the phase list
-> ([../turns.md](../turns.md) → How sendTurn is laid out).
+> ([turns.md](../turns.md#how-sendturn-is-laid-out)).
 
 ## A message sent after a result
 

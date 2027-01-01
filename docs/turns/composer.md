@@ -31,7 +31,7 @@ selected agent.
   next turn is picked in the box that sends it, nowhere else on the page.
 - On an agent page, `ComposerToolbar` draws `PermissionModePicker` in place, and on the
   Lead's page the level chip. The spend chip comes right after either
-  (`ComposerSpend`, [chat.md](../auto/chat.md#the-page)). An agent of a Lead has no level
+  (`ComposerSpend`, [page.md](../auto/chat/page.md#the-spend-chip)). An agent of a Lead has no level
   and no permission picker: it runs with its role's access and under the Lead's limit,
   whose chip it shows.
 
@@ -79,7 +79,7 @@ composer stands, and no global Esc while a drawer covers the page.
 The text box is a `PromptField` of kind `message` in its `bare` variant
 inside `ComposerSurface`, with the gates above it and the toolbar in a `ComposerFooter`
 below. It grows to six rows, then scrolls. What stopped, failed or runs is said in the chat
-([../auto/chat.md](../auto/chat.md#the-end-of-the-chat)).
+([live-row.md](../auto/chat/live-row.md#the-end-of-the-chat)).
 
 ### The tray
 

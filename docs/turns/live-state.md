@@ -74,7 +74,7 @@ whose `autoTreeWordOf` is live, or a run reads `running` in `sessionRunStatesOf`
 The stored session word is read only while the session's agents are not loaded.
 The dot, the Board card and the stage all read that one answer, so none of them flips between the Lead's turn and the next
 child. A turn state left `running` after its process ended is set to idle by
-the watchdog ([recovery.md](./recovery.md)).
+the watchdog ([recovery.md](recovery.md)).
 
 ## Live work read
 

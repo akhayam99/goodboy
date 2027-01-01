@@ -34,7 +34,7 @@ Working now and the Agents row, so a resumed child keeps its earlier work.
 `autoChildLabelsOf` is the one name function: the chat line, the delegation
 line, the result card and the delivery text Auto reads all use it. The number a
 person reads beside a role is a second thing, the graph address
-(`agentAddressOf`, see [lead-page.md](./lead-page.md)). It never goes into the
+(`agentAddressOf`, see [lead-page.md](lead-page.md)). It never goes into the
 delivery text: Auto keeps reading "Implementer 2" as the second implementer.
 The delegation line adds the number to its role word, and the title of the agent
 page starts with it, so the page is named like its card ("Implementer 5 · Cap the
@@ -54,6 +54,30 @@ holds has neither row. Who started the agent is in its story in the graph.
    out of the numbers).
 
 The role shows as its glyph, with the noun in its tooltip and accessible name.
+
+## Agent numbers
+
+Every agent of a run has one number, and the same number is used wherever the
+agent shows. A number is the address of the work, not the order of the roles.
+
+- The first agents are 1, 2, 3, and the count goes on across your messages.
+- Numbers have two levels at most. An agent the Lead starts after it read a result
+  takes the number of the tree that result belongs to: after 4 the next is 4.1,
+  and after 4.1 the next is 4.2. The story says exactly which result it read, for
+  example "after Reviewer 4.1 said not ok". If the Lead read several results, it is
+  the newest one.
+- A Lead that wakes only on your message starts at the top level again.
+- A Lead that wakes only on a refusal starts the work the refused request would have started.
+- A helper takes the number of the tree of the agent it works for. A question scout takes the
+  top level and says it started from your answer.
+- A try on the same agent, or a move to another model, stays one row with its
+  tries. A replacement is another agent: it has its own number and says which one it
+  replaces.
+- A refusal is a row only when the Lead tried to start an agent. A first request
+  that was not valid and was then sent again is a note on the row that followed.
+- A run that is not led by a Lead numbers an agent in the tree of the agent that started it.
+- Your finished requests fold into one row with the counts. The one still working,
+  and anything that needs you or that the Lead has not read, stays open.
 
 ## Stuck children
 
@@ -102,7 +126,7 @@ One result has one place: its row in the chat (`AutoDelegationLines`,
 verdict, said, needs, notes), read by `storedEnvelopeOf` and worded by
 `verdictWordOf`, the same two the Lead's report uses: what it said when it is
 done, the reason when it failed, stopped or needs you, else its state in a word
-([chat.md](chat.md#the-agents-of-a-turn)). Red checks come first on that line. The row
+([agents.md](chat/agents.md#the-agents-of-a-turn)). Red checks come first on that line. The row
 has no Transcript or Changes button: **Open in
 Changes** is in the agent's menu, and the agent's page shows everything the
 agent did.
@@ -138,7 +162,7 @@ the agent has no branch. The model and the provider come from `agentRoutingOf`, 
 the first turn is recorded from `nextTurnRoutingOf`, the function the message box uses
 (`useHeadRouting`), and the model reads as the picker names it (`modelLabel`). An item an agent does not carry
 leaves no separator. Which fact goes first in a narrow pane is in
-[chat.md](chat.md#the-page). Top to bottom:
+[page.md](chat/page.md#the-head). Top to bottom:
 
 1. `AutoChildBrief`, only for what the head does not say. A task that is the title or its
    start is not drawn (`isTaskInTitleOf`), nor a model line that names the model of the
@@ -295,5 +319,5 @@ at** button at a usage limit: its attempt moves, waits or ends failed
 ([providers.md](providers.md#a-provider-that-stops-mid-work)).
 
 A reading role (Scout, Planner, Investigator, Reviewer) cannot write. What it may
-run is in [roles.md](roles.md#what-each-job-may-do), and how each CLI holds it in
+run is in [tools.md](roles/tools.md#what-each-job-may-do), and how each CLI holds it in
 [spawn.md](../turns/spawn.md#confined-roles).

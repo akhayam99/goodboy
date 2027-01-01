@@ -4,7 +4,7 @@
 > block, the kickoff, "Suggested next", fan-out children or how a resolver run
 > is fed. **Not for** the prompt layers every turn carries
 > ([routing-and-prompt.md](routing-and-prompt.md)) or Auto's briefs
-> ([../auto.md](../auto.md)).
+> ([../auto/returns.md](../auto/returns.md)).
 
 ## The first turn
 

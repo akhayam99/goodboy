@@ -46,7 +46,7 @@ figures, then the **Change limit** form (`LeadLimitForm`) with the limit ("$5.00
 names the winner, "this Lead" once set), and the popover ends with the chain ("This Lead $5.00, then session $8.00, then
 Harborline $5.00. $5.00 comes first.").
 
-- The chip reads "$98.84 of $100.00" (`spentOfLimitTextOf`). What the popover lists is in [chat.md](chat.md#the-page). With no limit the raise steps are absent and the **Change limit** form stays.
+- The chip reads "$98.84 of $100.00" (`spentOfLimitTextOf`). What the popover lists is in [page.md](chat/page.md#the-spend-chip). With no limit the raise steps are absent and the **Change limit** form stays.
 - The popover applies on Enter or close, also while the tree
   runs, with **Undo**. **Change limit** on a message the limit held opens it
   (`autoLimitOpenEvent`).

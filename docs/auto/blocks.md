@@ -14,7 +14,7 @@ Full access, where it uses `bypassPermissions`, with
 `--tools Grep,Glob` (`Read` joins them only on a turn with an attached file) and explicit shell and write denies
 (`effective_permission_mode` in `providers/cli_args.rs`). Every other
 job of the Lead that holds no `write` set runs in `default` mode with a Bash allow list
-([roles.md](roles.md#what-each-job-may-do)). Codex keeps `-s read-only` and
+([tools.md](roles/tools.md#what-each-job-may-do)). Codex keeps `-s read-only` and
 Cursor `--mode plan`. A role without `editFiles` never gets a write sandbox on any CLI.
 
 Auto has no shell and never calls Goodboy inside its turn: no bridge command, no
@@ -84,7 +84,7 @@ branch can come before the delegate block that uses it. `hold` is the last block
 - A small change is one writer: no review, no Lead turn after it. The app
   decides it from the measured diff of the stored result (`isSmallChange`), not
   from a weight or a `solo` flag, and `crew_too_big` is advice for a Planner or
-  Reviewer beside a writer weighed `light` ([auto.md](../auto.md#the-leads-model-and-tools)).
+  Reviewer beside a writer weighed `light` ([lead.md](roles/lead.md#what-goes-to-agents)).
 - `more` (`true`) on a child says more work follows this step, so the run does
   not end on it even when its diff is small. It is read as a boolean only
   (`isMore`, stored in the request as `more`); any other value is ignored.
@@ -100,7 +100,7 @@ branch can come before the delegate block that uses it. `hold` is the last block
   ([providers/routing.md](../providers/routing.md#a-model-the-user-names)).
 - `browser` is an address, `https` or `http` on this computer (`browserAddressOf`); any
   other is refused `spec_invalid`. It makes the child a Scout that works in a tab, which
-  starts by itself or waits for your click ([../auto.md](../auto.md#a-lent-browser-tab)). The
+  starts by itself or waits for your click ([browser-work.md](browser-work.md#when-it-starts-by-itself)). The
   tab opens at the whole address only when your latest message holds that exact address or it
   is a page of the session; otherwise at the site alone (`browserStartOf`). One agent works in
   the browser at a time: a second one is refused `browser_busy` with the name of the first
@@ -112,7 +112,7 @@ branch can come before the delegate block that uses it. `hold` is the last block
 - `branch` gives a writer a folder of its own
   ([projects.md](projects.md#a-branch-of-its-own)). `title` is in [children.md](children.md#names); `replaces` and `decisions` in
   [returns.md](returns.md); `facts` in
-  [roles.md](roles.md#branch-facts-for-a-scout); `forQuestion` in
+  [branch-facts.md](roles/branch-facts.md#the-facts); `forQuestion` in
   [returns.md](returns.md#substeps); `publish` in
   [pushing.md](pushing.md#publish).
 
@@ -474,7 +474,7 @@ No code scans a brief for a command its job lacks. A child starts as written, it
 tool allow and deny list confines it (`roleToolFlags.ts`), and it answers that it
 needs another job with `needs="role:<job>"`, which never fails it. `review_small`,
 `same_brief_relaunch` and `crew_too_big` are advice. The capability lines of the
-prompt print the jobs table ([roles.md](roles.md#what-each-job-may-do)).
+prompt print the jobs table ([tools.md](roles/tools.md#what-each-job-may-do)).
 
 ## The delivery text
 
