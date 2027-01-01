@@ -118,7 +118,7 @@ export const REFERENCE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'tokens',
     group: 'reference',
     title: 'Tokens and cost',
-    lead: "Every message, yours and the agent's, is split into tokens, short pieces of text, before billing. How many depends on the model and the language.",
+    lead: "Every message, yours and the agent's, is split into tokens, short pieces of text, before billing.",
     points: [
       {
         term: 'Input tokens',

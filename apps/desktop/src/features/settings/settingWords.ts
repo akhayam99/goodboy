@@ -58,7 +58,15 @@ export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
     'german',
     'translate',
   ],
-  'stops-for-ok': ['ask me before', 'stop asking', 'autonomy', 'level'],
+  'stops-for-ok': [
+    'ask me before',
+    'stop asking',
+    'autonomy',
+    'level',
+    'git push',
+    'stop pushing',
+    'push by itself',
+  ],
   'pull-request-from': ['open pr', 'draft pr', 'merge request'],
   'default-permission-mode': [
     'full access',

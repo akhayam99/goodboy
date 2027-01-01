@@ -328,7 +328,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'How cost is counted',
-        desc: 'Cost is estimated from the tokens each turn used. Tokens and cost, in Reference, explains them.',
+        desc: 'Cost is estimated from the tokens each turn used.',
       },
     ],
     links: [
@@ -441,7 +441,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: NAMES.guide,
-        desc: 'Start here follows one piece of work from goal to merge. Then one chapter for each page.',
+        desc: 'Start here follows one piece of work. Then one chapter for each page.',
       },
       {
         term: 'Update ready',

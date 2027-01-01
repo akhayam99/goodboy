@@ -141,6 +141,10 @@ behind and the card asks again (`answersLeftOf`). The answer paths and the Lead'
 ## The Permissions page
 
 **Workspace › Rules › Initiative** lists the rules, adds one inline (`Add
-rule`: Allow or Deny, a command prefix, this workspace or all), and shows the
+rule`: Allow or Never, a command prefix, this workspace or all), and shows the
 last 50 decisions of the workspace's sessions from the audit log
 (`permission_audit_list`).
+
+A rule is for the commands an agent runs. In a run with a Lead the agents never
+push: Goodboy does ([pushing.md](../auto/pushing.md)). At level 1 or 2 of **Runs with
+a Lead** it always asks first, so search and Help answer "git push" with that row.

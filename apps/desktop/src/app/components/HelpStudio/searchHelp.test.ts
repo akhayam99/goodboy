@@ -68,7 +68,6 @@ describe('searchHelp', () => {
   it.each([
     { query: 'permission', term: 'Forbid something' },
     { query: 'forbid', term: 'Forbid something' },
-    { query: 'git push', term: 'Forbid something' },
     { query: 'secret', term: 'Secrets and trust' },
     { query: 'trusted', term: 'Secrets and trust' },
     { query: 'about you', term: 'About you' },
@@ -78,5 +77,11 @@ describe('searchHelp', () => {
     );
 
     expect(terms).toContain(term);
+  });
+
+  it.each(['git push', 'stop pushing'])('answers "%s" with how far a run goes', (query) => {
+    const [first] = searchHelp({ chapters: GUIDE_CHAPTERS, releases: [], query });
+
+    expect(first?.kind === 'guide' ? first.hit.term : null).toBe('How far it goes');
   });
 });

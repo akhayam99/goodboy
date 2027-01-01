@@ -311,6 +311,10 @@ export const GUIDE_CONTROLS: Readonly<
     },
   },
   answer: {
+    'How far it goes': {
+      'Runs with a Lead': 'features/workflows/levelSettingCopy.ts',
+      Initiative: 'features/workspace/rulesSection.ts',
+    },
     'First check and stop': {
       'Switch to': 'features/auto/chat/holdCardOf.ts',
       'Continue with': 'features/auto/chat/holdCardOf.ts',
@@ -333,7 +337,7 @@ export const GUIDE_CONTROLS: Readonly<
       'All workspaces': 'features/permissions/components/PermissionsSettings/AddRuleForm.tsx',
     },
     'Approve a plan': {
-      Approve: 'features/actions/kinds/writeReview.ts',
+      Approve: 'features/actions/kinds/artifact.ts',
       Edit: 'features/artifacts/components/ArtifactDocumentDrawer/PlanDrawerReadingActions.tsx',
     },
     Limit: {
