@@ -8,6 +8,7 @@ use crate::browser::act::acts::{answer, Answer, Answering};
 use crate::browser::act::desk::DeskRefusal;
 use crate::browser::act::facts::Verb;
 use crate::browser::act::files::{PickParams, Roots};
+use crate::browser::act::folder::Folder;
 use crate::browser::act::gate::Refusal;
 use crate::browser::act::step::{reason_of, StepOutcome, StepReason, StepWhat};
 use crate::browser::act::wait::{poll_once, settled_value, Poll};
@@ -35,7 +36,7 @@ impl Bench {
         Self {
             rig: Rig::new(true, control),
             roots: Roots {
-                folders: vec![folder.clone()],
+                folders: vec![Folder::held(&folder).expect("a folder")],
                 ..Roots::default()
             },
             folder,

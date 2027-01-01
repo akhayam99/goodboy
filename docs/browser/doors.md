@@ -370,7 +370,8 @@ messages. The copy of an attached file that an agent was given stands for the or
 a folder that is no mount. A link anywhere below the folder, a file with a second hard link, a hidden file or
 folder, a secret name (`browser/act/secret_files.rs`, on top of `is_secret_name`), a text `redact_text` changes, a folder and an
 empty file are refused. The file is opened once with no link followed, and the checks and the
-read use that handle. The limits are 10 MB a file, and 25 MB and 10 files a call.
+read use that handle. The folder itself is held by its identity on disk (`act/folder.rs`) from the
+check to the open, so one swapped for a link or another folder in between opens nothing. The limits are 10 MB a file, and 25 MB and 10 files a call.
 
 Many sites upload at the pick, so without the wide yes `attach` always asks, one question with every name, size and
 folder, or "you attached". A long name loses its middle, never its ending. The yes covers the

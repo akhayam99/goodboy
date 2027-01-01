@@ -2,6 +2,10 @@ use std::fs;
 
 use super::*;
 
+fn held(path: &Path) -> Folder {
+    Folder::held(path).expect("a folder")
+}
+
 struct Session {
     base: PathBuf,
     roots: Roots,
@@ -14,8 +18,8 @@ impl Session {
             fs::create_dir_all(base.join(folder)).expect("folder");
         }
         let roots = Roots {
-            folders: vec![base.join("work")],
-            scratch: Some(base.join("scratch")),
+            folders: vec![held(&base.join("work"))],
+            scratch: Some(held(&base.join("scratch"))),
             ..Roots::default()
         };
         Self { base, roots }
@@ -226,7 +230,7 @@ fn refuses_a_pipe_and_a_socket_without_waiting_for_them() {
     let socket = short.join("s");
     let _listener = std::os::unix::net::UnixListener::bind(&socket).expect("socket");
     let roots = Roots {
-        folders: vec![short.clone()],
+        folders: vec![held(&short)],
         ..Roots::default()
     };
 
@@ -403,7 +407,7 @@ fn a_nested_mount_is_judged_from_its_own_folder() {
     session
         .roots
         .folders
-        .push(session.base.join("work/.trees/two"));
+        .push(held(&session.base.join("work/.trees/two")));
 
     assert!(session.pick(&path).is_ok());
 }
@@ -430,4 +434,17 @@ fn says_the_name_and_the_size_of_every_file_and_hides_no_letter() {
         "a.txt, 1 byte, in work\nb.bin, 1.5 MB, in work/out\ningnp.exe, 3 bytes, in work\nreport.pdf, 4 bytes, you attached"
     );
     assert_eq!(size_text_of(2_048), "2 KB");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_mount_swapped_for_a_link_after_the_check_opens_nothing() {
+    let session = Session::new();
+    session.write("other/report.txt", "someone else's report");
+    let place = session.base.join("work");
+    fs::rename(&place, session.base.join("before")).expect("moved");
+    std::os::unix::fs::symlink(session.base.join("other"), &place).expect("link");
+
+    let why = session.why(&place.join("report.txt"));
+    assert_eq!(why, Some(FileWhy::Outside));
 }

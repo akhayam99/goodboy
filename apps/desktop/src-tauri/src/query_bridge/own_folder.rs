@@ -2,11 +2,12 @@ use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
 
+use crate::browser::act::folder::Folder;
 use crate::util::native_path::canonicalize;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct OwnFolder {
-    pub(super) root: PathBuf,
+    pub(super) root: Folder,
     pub(super) others: Vec<PathBuf>,
 }
 
@@ -69,12 +70,12 @@ pub(super) fn own_folder_of(
         return Ok(None);
     }
     let places = places_of(conn, session_id)?;
-    let own = places.iter().find(|place| {
-        place.is_folder
-            && !is_link(&place.root)
-            && canonicalize(&place.root).is_ok_and(|real| real == working_dir)
-    });
-    let Some(own) = own else {
+    let own = places
+        .iter()
+        .filter(|place| place.is_folder)
+        .filter_map(|place| Folder::held(&place.root).filter(|_| !is_link(&place.root)))
+        .find(|folder| folder.real == working_dir);
+    let Some(root) = own else {
         return Ok(None);
     };
     let others = places
@@ -82,10 +83,7 @@ pub(super) fn own_folder_of(
         .filter_map(|place| canonicalize(&place.root).ok())
         .filter(|root| root != working_dir && root.starts_with(working_dir))
         .collect();
-    Ok(Some(OwnFolder {
-        root: own.root.clone(),
-        others,
-    }))
+    Ok(Some(OwnFolder { root, others }))
 }
 
 #[cfg(test)]

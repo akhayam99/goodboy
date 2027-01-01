@@ -12,6 +12,7 @@ use super::protocol::BridgeError;
 use crate::artifact_mirror::{folders_of, mirror_root};
 use crate::attachment::session_attachments;
 use crate::browser::act::files::Roots;
+use crate::browser::act::folder::Folder;
 use crate::db::Db;
 use crate::scratch_dir::scratch_dir_of;
 use crate::util::native_path::canonicalize;
@@ -106,6 +107,10 @@ pub(super) fn roots_of(app: &AppHandle, peer: &Peer) -> Result<Roots, BridgeErro
     let mut folders = mount_folders(&mounts);
     let is_scratch_open = folders.is_empty() && is_scratch_turn(working_dir, scratch.as_deref());
     folders.extend(artifact_folders(&stored));
+    let mut folders: Vec<Folder> = folders
+        .iter()
+        .filter_map(|path| Folder::held(path))
+        .collect();
     let others = match own {
         Some(own) => {
             folders.push(own.root);
@@ -116,7 +121,7 @@ pub(super) fn roots_of(app: &AppHandle, peer: &Peer) -> Result<Roots, BridgeErro
     Ok(Roots {
         folders,
         others,
-        scratch,
+        scratch: scratch.as_deref().and_then(Folder::held),
         is_scratch_open,
         attached: stored.attached.into_iter().collect(),
     })

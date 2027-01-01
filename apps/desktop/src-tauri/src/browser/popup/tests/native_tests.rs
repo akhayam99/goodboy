@@ -22,6 +22,7 @@ use tauri::{
 use crate::browser::act::acts::Actor;
 use crate::browser::act::facts::Verb;
 use crate::browser::act::files::{PickParams, Roots};
+use crate::browser::act::folder::Folder;
 use crate::browser::act::live::{self, ActCall as LiveAct, AnswerCall, ListCall};
 use crate::browser::guard::label_of;
 use crate::browser::host::{close_session, close_tab, open_tab, OpenTab, TabBounds};
@@ -677,7 +678,7 @@ impl Scout<'_> {
         names: &[&str],
     ) -> Result<serde_json::Value, BridgeError> {
         let roots = Roots {
-            folders: vec![folder.to_path_buf()],
+            folders: vec![Folder::held(folder).expect("a folder")],
             ..Roots::default()
         };
         let paths: Vec<PathBuf> = names.iter().map(|name| folder.join(name)).collect();

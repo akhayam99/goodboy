@@ -68,6 +68,10 @@ impl Desk {
 
     fn why(&self, path: &Path) -> Option<FileWhy> {
         let own = self.own("home/work/ledger-core").expect("a folder");
+        self.why_in(own, path)
+    }
+
+    fn why_in(&self, own: OwnFolder, path: &Path) -> Option<FileWhy> {
         let roots = Roots {
             folders: vec![own.root],
             others: own.others,
@@ -216,4 +220,23 @@ fn the_home_folder_and_all_above_it_are_too_wide() {
         Some(&home)
     ));
     assert!(is_too_wide(&desk.base.join("home/work"), None));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_folder_or_its_parent_swapped_for_a_link_after_the_check_opens_nothing() {
+    for (moved, file) in [
+        ("home/work/ledger-core", "home/papers/report.pdf"),
+        ("home/work", "home/papers/ledger-core/report.pdf"),
+    ] {
+        let desk = Desk::new();
+        desk.write(file, "someone else's report");
+        let own = desk.own("home/work/ledger-core").expect("a folder");
+        let place = desk.base.join(moved);
+        fs::rename(&place, desk.base.join("home/before")).expect("moved");
+        std::os::unix::fs::symlink(desk.base.join("home/papers"), &place).expect("link");
+
+        let why = desk.why_in(own, &desk.base.join("home/work/ledger-core/report.pdf"));
+        assert_eq!(why, Some(FileWhy::Outside), "{moved}");
+    }
 }
