@@ -1,8 +1,10 @@
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
+use std::path::Path;
 
 use serde::Serialize;
 
+use super::secret_contents::contents_on_disk;
 use super::secret_names::{
     as_written_too, is_example_name, is_likely_secret_to_commit, is_secret_name,
     is_secret_to_commit, secret_patterns,
@@ -46,6 +48,8 @@ pub struct PlanEntry {
     pub is_changed: bool,
     pub ignore: Vec<String>,
     #[serde(skip)]
+    pub is_likely_secret: bool,
+    #[serde(skip)]
     pub secret_like_paths: Vec<String>,
 }
 
@@ -53,7 +57,7 @@ pub struct PlanEntry {
 pub(super) struct Bucket {
     pub kind: EntryKind,
     pub key: String,
-    pub can_toggle: bool,
+    pub is_likely_secret: bool,
     pub ignore: Vec<String>,
 }
 
@@ -68,7 +72,7 @@ impl Bucket {
         Self {
             kind,
             key,
-            can_toggle: kind.can_toggle(),
+            is_likely_secret: false,
             ignore,
         }
     }
@@ -82,8 +86,9 @@ impl PlanEntry {
             files: 0,
             sample: Vec::new(),
             is_left_out: bucket.kind.is_left_out(),
-            can_toggle: bucket.can_toggle,
+            can_toggle: bucket.kind.can_toggle() || bucket.is_likely_secret,
             is_changed: false,
+            is_likely_secret: bucket.is_likely_secret,
             ignore: Vec::new(),
             secret_like_paths: Vec::new(),
         }
@@ -159,7 +164,7 @@ pub(super) fn bucket_of(path: &str, has_goodboy_sessions: bool, root_files: Root
     }
     if is_likely_secret_to_commit(last) {
         return Bucket {
-            can_toggle: true,
+            is_likely_secret: true,
             ..Bucket::of(
                 EntryKind::Secret,
                 path.to_string(),
@@ -231,6 +236,15 @@ pub(super) fn paths_hidden_by<'a>(entry: &'a PlanEntry, lines: &[String]) -> Vec
                 .any(|pattern| lines.contains(pattern))
         })
         .collect()
+}
+
+pub(super) fn keep_real_keys_out<'a>(
+    root: &Path,
+    entries: impl Iterator<Item = &'a mut PlanEntry>,
+) {
+    for entry in entries.filter(|entry| entry.is_likely_secret) {
+        entry.can_toggle = contents_on_disk(&root.join(&entry.key)).held.is_none();
+    }
 }
 
 pub(crate) fn nested_repositories(entries: &[PlanEntry]) -> Vec<String> {

@@ -45,6 +45,7 @@ pub(super) fn args(root: &Path, include: &[&str], leave_out: &[&str]) -> CommitA
             .unwrap_or_default(),
         include: owned(include),
         leave_out: owned(leave_out),
+        looked_at: Vec::new(),
         message: "Update harborline".to_string(),
         author: Some(CommitAllAuthor {
             name: "Dana Reyes".to_string(),
@@ -104,7 +105,7 @@ fn a_changed_tracked_file_goes_in() {
     );
     assert!(row(&seen, "ideas.md").can_toggle);
     assert!(matches!(refused, FolderGitError::UnknownEntry(_)));
-    assert_eq!(made.files, 4);
+    assert_eq!(made.made.files, 4);
     assert_eq!(
         git_out(&root, &["show", "HEAD:README.md"]),
         "# harborline, again"
@@ -244,7 +245,7 @@ fn a_new_folder_named_like_a_secret_goes_online_as_the_list_says() {
     let made = commit_all_blocking(&args(&root, &[], &[])).unwrap();
 
     assert_eq!(row(&seen, "src/").files, 2);
-    assert_eq!(made.files, 4);
+    assert_eq!(made.made.files, 4);
     assert_eq!(
         committed(&root),
         [
@@ -347,7 +348,7 @@ fn a_clean_repository_gets_no_commit() {
 
     let made = commit_all_blocking(&args(&root, &[], &[])).unwrap();
 
-    assert_eq!((made.commit, made.files), (before, 2));
+    assert_eq!((made.made.commit, made.made.files), (before, 2));
     assert!(!root.join(".gitignore").exists());
     std::fs::remove_dir_all(root).unwrap();
 }
@@ -380,7 +381,7 @@ fn a_removed_file_goes_away_with_the_commit() {
 
     let old = row(&seen, "old.md");
     assert_eq!((old.files, old.is_changed), (0, true));
-    assert_eq!(made.files, 2);
+    assert_eq!(made.made.files, 2);
     std::fs::remove_dir_all(root).unwrap();
 }
 

@@ -1,13 +1,14 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use super::history::is_secret_path;
+use super::history::{is_looked_at, needs_a_look, LookedAt};
 use super::plan::{exact_ignore_line, EntryKind};
 use super::publish_entries::PlannedEntry;
 use super::publish_plan::{
-    names_of, path_set, read_publish, refuse_known_secrets, CommitAllArgs, CommitAllAuthor,
-    PublishRead,
+    names_of, path_set, read_publish, refuse_known_secrets, AgreedCommit, CommitAllArgs,
+    CommitAllAuthor, PublishRead,
 };
+use super::secret_contents::read_blobs;
 use super::undo::{parent_of, Undo};
 use super::{
     author_of, goodboy_line_of, lines_that_keep, run, write_ignore, write_shared_ignore,
@@ -46,11 +47,8 @@ fn choice_of<'a>(
 }
 
 fn is_named_only_here(row: &PlannedEntry) -> bool {
-    matches!(row.entry.kind, EntryKind::Included | EntryKind::Repository) || is_likely_secret(row)
-}
-
-fn is_likely_secret(row: &PlannedEntry) -> bool {
-    row.entry.kind == EntryKind::Secret && row.entry.can_toggle
+    matches!(row.entry.kind, EntryKind::Included | EntryKind::Repository)
+        || row.entry.is_likely_secret
 }
 
 fn write_ignores(
@@ -109,41 +107,94 @@ fn is_in(paths: &BTreeSet<String>, path: &str) -> bool {
     paths.contains(path) || paths.contains(&format!("{path}/"))
 }
 
-struct Agreed {
+struct Agreed<'a> {
+    root: &'a Path,
     going: BTreeSet<String>,
     kept_out: BTreeSet<String>,
+    ticked: BTreeSet<String>,
+    looked_at: &'a [LookedAt],
 }
 
-impl Agreed {
-    fn of(choice: &Choice) -> Self {
+type BlobByPath = BTreeMap<String, String>;
+
+fn blobs_of(raw: &str) -> BlobByPath {
+    raw.split('\0')
+        .filter_map(|row| row.split_once('\t'))
+        .filter_map(|(facts, path)| {
+            let blob = facts.split(' ').find(|fact| fact.len() >= 40)?;
+            Some((path.to_string(), blob.to_string()))
+        })
+        .collect()
+}
+
+impl<'a> Agreed<'a> {
+    fn of(root: &'a Path, choice: &Choice, looked_at: &'a [LookedAt]) -> Self {
         let paths_in = |rows: &[&PlannedEntry]| {
             rows.iter()
                 .flat_map(|row| row.paths.iter().cloned())
                 .collect()
         };
         Self {
+            root,
             going: paths_in(&choice.going),
             kept_out: paths_in(&choice.kept_out),
+            ticked: choice
+                .going
+                .iter()
+                .filter(|row| row.entry.is_likely_secret)
+                .map(|row| row.entry.key.clone())
+                .collect(),
+            looked_at,
         }
     }
 
-    fn checked_names(&self, raw: &str) -> Result<BTreeSet<String>, FolderGitError> {
-        let names = path_set(raw);
-        for name in &names {
-            if is_secret_path(name) {
-                return Err(FolderGitError::SecretStaged(name.clone()));
-            }
-            if is_in(&self.kept_out, name) {
-                return Err(FolderGitError::IgnoreNotApplied(name.clone()));
+    fn refuse_secrets(&self, files: &BlobByPath) -> Result<(), FolderGitError> {
+        let secrets: Vec<(&String, &String)> = files
+            .iter()
+            .filter(|(path, _)| needs_a_look(path))
+            .collect();
+        for (path, blob) in &secrets {
+            if !self.ticked.contains(*path) && !is_looked_at(self.looked_at, path, blob) {
+                return Err(FolderGitError::SecretStaged((*path).clone()));
             }
         }
+        let blobs: Vec<&str> = secrets.iter().map(|(_, blob)| blob.as_str()).collect();
+        let contents = read_blobs(self.root, &blobs)?;
+        for (path, blob) in secrets {
+            if let Some(held) = contents.get(blob).and_then(|read| read.held) {
+                return Err(FolderGitError::HoldsKey(format!(
+                    "{path} holds {} and can't go online.",
+                    held.label()
+                )));
+            }
+        }
+        Ok(())
+    }
+
+    fn checked(&self, raw: &str) -> Result<BlobByPath, FolderGitError> {
+        let files = blobs_of(raw);
+        self.refuse_secrets(&files)?;
+        if let Some(name) = files.keys().find(|name| is_in(&self.kept_out, name)) {
+            return Err(FolderGitError::IgnoreNotApplied(name.clone()));
+        }
+        let names: BTreeSet<String> = files.keys().cloned().collect();
         let has_surprise = names
             .symmetric_difference(&self.going)
             .any(|name| name != IGNORE_FILE);
         match has_surprise {
             true => Err(FolderGitError::ListChanged),
-            false => Ok(names),
+            false => Ok(files),
         }
+    }
+
+    fn looked_at_with(&self, files: &BlobByPath) -> Vec<LookedAt> {
+        let ticked = self.ticked.iter().filter_map(|path| {
+            files.get(path).map(|blob| LookedAt {
+                path: path.clone(),
+                blobs: vec![blob.clone()],
+            })
+        });
+        self.looked_at.iter().cloned().chain(ticked).collect()
     }
 }
 
@@ -193,26 +244,26 @@ fn commit_what_goes(
     args: &CommitAllArgs,
     choice: &Choice,
     made: &mut Option<String>,
-) -> Result<FirstCommit, FolderGitError> {
+) -> Result<AgreedCommit, FolderGitError> {
     let root = read.root.as_path();
     if read.start == PlanStart::NoGit {
         run(root, &["init", "--quiet"])?;
         run(root, &["symbolic-ref", "HEAD", "refs/heads/main"])?;
     }
     let (_, exclude) = super::undo::git_files_of(root)?;
-    let agreed = Agreed::of(choice);
+    let agreed = Agreed::of(root, choice, &args.looked_at);
     write_ignores(root, &exclude, read.start, choice)?;
     if read.start != PlanStart::NoGit {
         take_out_of_the_index(root, &agreed.kept_out)?;
     }
     run(root, &["add", "--all", "--", "."])?;
-    let staged = agreed.checked_names(&names_of(root, &["ls-files", "-z", "--cached"])?)?;
-    if staged.iter().all(|name| name == IGNORE_FILE) && read.start != PlanStart::Changes {
+    let staged = agreed.checked(&names_of(root, &["ls-files", "-s", "-z"])?)?;
+    if staged.keys().all(|name| name == IGNORE_FILE) && read.start != PlanStart::Changes {
         return Err(FolderGitError::NothingToPublish);
     }
     let changes = match read.head.as_deref() {
         Some(head) => changes_since(root, head, &["--cached"])?,
-        None => staged,
+        None => staged.into_keys().collect(),
     };
     refuse_unseen_changes(read, &changes)?;
     let commit = match (read.head.as_deref(), changes.is_empty()) {
@@ -225,18 +276,18 @@ fn commit_what_goes(
             sha
         }
     };
-    let committed = agreed.checked_names(&names_of(
-        root,
-        &["ls-tree", "-r", "-z", "--name-only", &commit],
-    )?)?;
+    let committed = agreed.checked(&names_of(root, &["ls-tree", "-r", "-z", &commit])?)?;
     if let Some(head) = read.head.as_deref() {
         refuse_unseen_changes(read, &changes_since(root, &commit, &[head])?)?;
     }
-    Ok(FirstCommit {
-        root_path: root.to_string_lossy().into_owned(),
-        branch: read.branch.clone(),
-        commit,
-        files: u32::try_from(committed.len()).unwrap_or(u32::MAX),
+    Ok(AgreedCommit {
+        made: FirstCommit {
+            root_path: root.to_string_lossy().into_owned(),
+            branch: read.branch.clone(),
+            commit,
+            files: u32::try_from(committed.len()).unwrap_or(u32::MAX),
+        },
+        looked_at: agreed.looked_at_with(&committed),
     })
 }
 
@@ -247,9 +298,9 @@ fn refuse_another_parent(read: &PublishRead, sha: &str) -> Result<(), FolderGitE
     }
 }
 
-pub(crate) fn commit_all_blocking(args: &CommitAllArgs) -> Result<FirstCommit, FolderGitError> {
+pub(crate) fn commit_all_blocking(args: &CommitAllArgs) -> Result<AgreedCommit, FolderGitError> {
     let read = read_publish(&args.path)?;
-    refuse_known_secrets(&read)?;
+    refuse_known_secrets(&read, &args.looked_at)?;
     if read.list_id() != args.list_id {
         return Err(FolderGitError::ListChanged);
     }
@@ -259,8 +310,8 @@ pub(crate) fn commit_all_blocking(args: &CommitAllArgs) -> Result<FirstCommit, F
 pub(super) fn commit_read(
     read: &PublishRead,
     args: &CommitAllArgs,
-) -> Result<FirstCommit, FolderGitError> {
-    refuse_known_secrets(read)?;
+) -> Result<AgreedCommit, FolderGitError> {
+    refuse_known_secrets(read, &args.looked_at)?;
     let choice = choice_of(&read.rows, args)?;
     let undo = Undo::capture(&read.root, read.start)?;
     let mut made = None;

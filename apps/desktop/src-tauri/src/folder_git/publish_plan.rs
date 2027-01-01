@@ -5,7 +5,10 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use super::history::{secret_in_history_line, secrets_in_history};
+use super::history::{
+    add_what_waits, secret_in_history_line, secrets_in_history, HistorySecret, LookedAt,
+};
+use super::plan::keep_real_keys_out;
 use super::publish_entries::{publish_entries, read_status, FolderFiles, PlannedEntry, Unmerged};
 use super::{
     author_of, blocking, candidate_paths, canonical_folder, has_goodboy_sessions, publish_commit,
@@ -31,6 +34,8 @@ pub struct CommitAllArgs {
     pub list_id: String,
     pub include: Vec<String>,
     pub leave_out: Vec<String>,
+    #[serde(default)]
+    pub looked_at: Vec<LookedAt>,
     pub message: String,
     pub author: Option<CommitAllAuthor>,
 }
@@ -43,7 +48,7 @@ pub(super) struct PublishRead {
     pub head: Option<String>,
     pub rows: Vec<PlannedEntry>,
     pub pending: BTreeSet<String>,
-    pub secrets: Vec<String>,
+    pub secrets: Vec<HistorySecret>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -53,6 +58,16 @@ pub struct PublishPlan {
     pub list: FirstCommitPlan,
     pub list_id: String,
     pub settled_commit: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub history_secrets: Vec<HistorySecret>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AgreedCommit {
+    #[serde(flatten)]
+    pub made: FirstCommit,
+    pub looked_at: Vec<LookedAt>,
 }
 
 impl PublishRead {
@@ -82,6 +97,15 @@ impl PublishRead {
         }
         for path in &self.pending {
             add(path);
+        }
+        for secret in &self.secrets {
+            add(&secret.path);
+            for version in &secret.versions {
+                add(&version.blob);
+            }
+        }
+        for row in self.rows.iter().filter(|row| row.entry.is_likely_secret) {
+            add(&digest_on_disk(&self.root.join(&row.entry.key)));
         }
         format!("{:x}", digest.finalize())
     }
@@ -142,7 +166,12 @@ fn branch_to_publish(root: &Path, start: PlanStart) -> Result<String, FolderGitE
     }
 }
 
-type FilesAndSecrets = (FolderFiles, Vec<String>);
+fn digest_on_disk(path: &Path) -> String {
+    let bytes = super::secret_contents::bytes_on_disk(path).unwrap_or_default();
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+type FilesAndSecrets = (FolderFiles, Vec<HistorySecret>);
 
 fn read_tracked(root: &Path, head: &str) -> Result<FilesAndSecrets, FolderGitError> {
     if let Some(operation) = crate::worktree::in_progress_operation(root) {
@@ -177,7 +206,9 @@ fn read_tracked(root: &Path, head: &str) -> Result<FilesAndSecrets, FolderGitErr
             "{count} {files} conflicts. Solve them, then retry."
         ))
     })?;
-    Ok((files, secrets?))
+    let mut secrets = secrets?;
+    add_what_waits(root, &mut secrets, |path| files.changed.contains(path))?;
+    Ok((files, secrets))
 }
 
 fn joined<T>(running: std::thread::ScopedJoinHandle<'_, T>) -> T {
@@ -202,7 +233,8 @@ pub(super) fn read_publish(path: &str) -> Result<PublishRead, FolderGitError> {
             (files, Vec::new())
         }
     };
-    let rows = publish_entries(&files, has_goodboy_sessions(&root));
+    let mut rows = publish_entries(&files, has_goodboy_sessions(&root));
+    keep_real_keys_out(&root, rows.iter_mut().map(|row| &mut row.entry));
     Ok(PublishRead {
         root,
         start,
@@ -230,18 +262,26 @@ pub(crate) fn publish_plan_blocking(path: &str) -> Result<PublishPlan, FolderGit
         author: author_of(&read.root),
         entries,
         has_ignore_file: read.root.join(".gitignore").is_file(),
-        secrets_in_history: read.secrets,
+        secrets_in_history: read
+            .secrets
+            .iter()
+            .map(|secret| secret.path.clone())
+            .collect(),
         nested,
     };
     Ok(PublishPlan {
         list,
         list_id,
         settled_commit,
+        history_secrets: read.secrets,
     })
 }
 
-pub(super) fn refuse_known_secrets(read: &PublishRead) -> Result<(), FolderGitError> {
-    match secret_in_history_line(&read.secrets) {
+pub(super) fn refuse_known_secrets(
+    read: &PublishRead,
+    looked_at: &[LookedAt],
+) -> Result<(), FolderGitError> {
+    match secret_in_history_line(&read.secrets, looked_at) {
         Some(line) => Err(FolderGitError::SecretInHistory(line)),
         None => Ok(()),
     }
@@ -251,17 +291,35 @@ pub(super) fn refuse_known_secrets(read: &PublishRead) -> Result<(), FolderGitEr
 pub(crate) fn commit_everything(
     path: &str,
     leave_out: &[&str],
-) -> Result<FirstCommit, FolderGitError> {
+) -> Result<AgreedCommit, FolderGitError> {
     publish_commit::commit_all_blocking(&CommitAllArgs {
         path: path.to_string(),
         list_id: read_publish(path)?.list_id(),
         include: Vec::new(),
         leave_out: leave_out.iter().map(|key| (*key).to_string()).collect(),
+        looked_at: Vec::new(),
         message: "Initial commit".to_string(),
         author: Some(CommitAllAuthor {
             name: "Dana Reyes".to_string(),
             email: "dana@acme.dev".to_string(),
         }),
+    })
+}
+
+#[cfg(test)]
+pub(crate) fn commit_looked_at(
+    path: &str,
+    include: &[&str],
+    looked_at: &[LookedAt],
+) -> Result<AgreedCommit, FolderGitError> {
+    publish_commit::commit_all_blocking(&CommitAllArgs {
+        path: path.to_string(),
+        list_id: read_publish(path)?.list_id(),
+        include: include.iter().map(|key| (*key).to_string()).collect(),
+        leave_out: Vec::new(),
+        looked_at: looked_at.to_vec(),
+        message: "Update harborline".to_string(),
+        author: None,
     })
 }
 
@@ -271,6 +329,6 @@ pub async fn folder_git_publish_plan(path: String) -> Result<PublishPlan, Folder
 }
 
 #[tauri::command]
-pub async fn folder_git_commit_all(args: CommitAllArgs) -> Result<FirstCommit, FolderGitError> {
+pub async fn folder_git_commit_all(args: CommitAllArgs) -> Result<AgreedCommit, FolderGitError> {
     blocking(move || publish_commit::commit_all_blocking(&args)).await
 }

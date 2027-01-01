@@ -2,7 +2,8 @@ use super::{
     link_remote, publish_main, unlink_remote, without_password, LinkedRemote, PublishError,
     PublishOutcome, PublishStep,
 };
-use crate::folder_git::publish_plan::{commit_everything, publish_plan_blocking};
+use crate::folder_git::history::LookedAt;
+use crate::folder_git::publish_plan::{commit_everything, commit_looked_at, publish_plan_blocking};
 use crate::worktree::git;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -59,9 +60,14 @@ fn publish(repo: &Path) -> PublishOutcome {
 }
 
 fn publish_commit(repo: &Path, commit: &str) -> PublishOutcome {
+    publish_looked_at(repo, commit, &[])
+}
+
+fn publish_looked_at(repo: &Path, commit: &str, looked_at: &[LookedAt]) -> PublishOutcome {
     publish_main(
         repo.to_str().unwrap(),
         commit,
+        looked_at,
         None,
         Duration::from_secs(30),
     )
@@ -307,11 +313,11 @@ fn a_folder_without_git_goes_online_in_four_steps() {
     assert!(linked.added);
     let published = PublishOutcome::Published {
         branch: "main".to_string(),
-        sha: made.commit.clone(),
+        sha: made.made.commit.clone(),
     };
     assert_eq!(outcome, published);
     assert_eq!(again, published);
-    assert_eq!(git_ok(&remote, &["rev-parse", "main"]), made.commit);
+    assert_eq!(git_ok(&remote, &["rev-parse", "main"]), made.made.commit);
     let online = git_ok(&remote, &["ls-tree", "-r", "--name-only", "main"]);
     assert_eq!(
         online.lines().collect::<Vec<_>>(),
@@ -556,7 +562,7 @@ fn a_commit_made_after_the_checked_one_never_goes_online() {
     git_ok(&repo, &["add", "salaries.md"]);
     git_ok(&repo, &["commit", "-m", "by an editor"]);
 
-    let stopped = publish_commit(&repo, &checked.commit);
+    let stopped = publish_commit(&repo, &checked.made.commit);
     let unknown = ["HEAD", "", "--all", &"0".repeat(40)].map(|name| publish_commit(&repo, name));
 
     assert_eq!(stopped, PublishOutcome::Changed);
@@ -596,5 +602,80 @@ fn a_retry_after_main_is_up_finishes_with_the_same_commit() {
         git_ok(&repo, &["rev-parse", "refs/remotes/origin/main"]),
         checked
     );
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn a_file_the_person_looked_at_passes_all_three_checks() {
+    let root = temp_root("looked-at");
+    let repo = local_repo(&root);
+    let path = repo.to_str().unwrap();
+    let remote = bare_remote(&root);
+    add_origin(&repo, remote.to_str().unwrap());
+    std::fs::write(repo.join(".npmrc"), "_authToken=${NPM_TOKEN}\n").unwrap();
+    git_ok(&repo, &["add", ".npmrc"]);
+    git_ok(&repo, &["commit", "-m", "Add registry"]);
+    std::fs::write(repo.join("secrets.md"), "how we rotate them").unwrap();
+    let looked_at: Vec<LookedAt> = publish_plan_blocking(path)
+        .unwrap()
+        .history_secrets
+        .iter()
+        .map(|secret| LookedAt {
+            path: secret.path.clone(),
+            blobs: secret
+                .versions
+                .iter()
+                .map(|found| found.blob.clone())
+                .collect(),
+        })
+        .collect();
+
+    let refused = commit_looked_at(path, &[], &[]).unwrap_err();
+    let agreed = commit_looked_at(path, &["secrets.md"], &looked_at).unwrap();
+    let unseen = publish_looked_at(&repo, &agreed.made.commit, &looked_at);
+    let untouched = is_untouched(&remote);
+    let published = publish_looked_at(&repo, &agreed.made.commit, &agreed.looked_at);
+
+    assert_eq!(
+        refused.to_string(),
+        ".npmrc is in an earlier commit and would go online."
+    );
+    assert!(matches!(
+        unseen,
+        PublishOutcome::Failed { step: PublishStep::Check, ref message }
+            if message == "secrets.md is in an earlier commit and would go online."
+    ));
+    assert!(untouched);
+    assert!(matches!(published, PublishOutcome::Published { .. }));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn a_key_sent_as_looked_at_is_never_pushed() {
+    let root = temp_root("looked-at-key");
+    let repo = local_repo(&root);
+    let remote = bare_remote(&root);
+    add_origin(&repo, remote.to_str().unwrap());
+    let token = format!("//registry/:_authToken=npm_{}", "a1".repeat(18));
+    std::fs::write(repo.join(".npmrc"), token).unwrap();
+    git_ok(&repo, &["add", ".npmrc"]);
+    git_ok(&repo, &["commit", "-m", "Add registry"]);
+    let commit = git_ok(&repo, &["rev-parse", "HEAD"]);
+    let blob = git_ok(&repo, &["rev-parse", "HEAD:.npmrc"]);
+    let looked_at = [LookedAt {
+        path: ".npmrc".to_string(),
+        blobs: vec![blob],
+    }];
+
+    let outcome = publish_looked_at(&repo, &commit, &looked_at);
+    let refused = commit_looked_at(repo.to_str().unwrap(), &[], &looked_at).unwrap_err();
+
+    let line = ".npmrc holds an access token and can't go online.";
+    assert!(matches!(
+        outcome,
+        PublishOutcome::Failed { step: PublishStep::Check, ref message } if message == line
+    ));
+    assert_eq!(refused.to_string(), line);
+    assert!(is_untouched(&remote));
     std::fs::remove_dir_all(&root).unwrap();
 }

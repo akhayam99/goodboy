@@ -3,7 +3,7 @@ use std::path::Path;
 use serde::Serialize;
 use thiserror::Error;
 
-use crate::folder_git::history::{secret_in_history_line, secrets_in_history};
+use crate::folder_git::history::{secret_in_history_line, secrets_in_history, LookedAt};
 use crate::github::read_token;
 use crate::remote::REMOTE_NAME;
 use crate::remote_auth::{run_git_authenticated, run_git_authenticated_within};
@@ -362,6 +362,7 @@ fn checked_commit(root: &Path, commit: &str) -> Option<String> {
 pub(crate) fn publish_main(
     project_path: &str,
     commit: &str,
+    looked_at: &[LookedAt],
     token: Option<&str>,
     probe_timeout: std::time::Duration,
 ) -> Result<PublishOutcome, PublishError> {
@@ -384,7 +385,7 @@ pub(crate) fn publish_main(
     }
     match secrets_in_history(root, &sha) {
         Ok(found) => {
-            if let Some(line) = secret_in_history_line(&found) {
+            if let Some(line) = secret_in_history_line(&found, looked_at) {
                 return Ok(failed(PublishStep::Check, line));
             }
         }
@@ -446,6 +447,7 @@ pub async fn project_unlink_remote(
 pub async fn project_publish_main(
     project_path: String,
     commit: String,
+    looked_at: Option<Vec<LookedAt>>,
     workspace_id: Option<String>,
     project_id: Option<String>,
 ) -> Result<PublishOutcome, PublishError> {
@@ -454,6 +456,7 @@ pub async fn project_publish_main(
         publish_main(
             &project_path,
             &commit,
+            &looked_at.unwrap_or_default(),
             token.as_deref(),
             PUBLISH_PROBE_TIMEOUT,
         )

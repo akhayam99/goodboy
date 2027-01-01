@@ -3,6 +3,7 @@ mod plan;
 mod publish_commit;
 mod publish_entries;
 pub(crate) mod publish_plan;
+mod secret_contents;
 mod secret_names;
 mod undo;
 
@@ -48,6 +49,8 @@ pub enum FolderGitError {
     #[error("{0}")]
     SecretInHistory(String),
     #[error("{0}")]
+    HoldsKey(String),
+    #[error("{0}")]
     NotReady(String),
     #[error("Git has no name and email for this commit. Write them, then retry.")]
     AuthorMissing,
@@ -78,6 +81,7 @@ impl FolderGitError {
             FolderGitError::IgnoreNotApplied(_) => "ignore_not_applied",
             FolderGitError::SecretStaged(_) => "secret_staged",
             FolderGitError::SecretInHistory(_) => "secret_in_history",
+            FolderGitError::HoldsKey(_) => "holds_key",
             FolderGitError::NotReady(_) => "not_ready",
             FolderGitError::AuthorMissing => "author_missing",
             FolderGitError::NothingToPublish => "nothing_to_publish",
@@ -347,7 +351,8 @@ pub(crate) fn first_commit_plan_blocking(path: &str) -> Result<FirstCommitPlan, 
     let root = canonical_folder(path)?;
     let start = start_of(&root)?;
     let paths = candidate_paths(&root, start)?;
-    let entries = plan::plan_entries(&paths, has_goodboy_sessions(&root));
+    let mut entries = plan::plan_entries(&paths, has_goodboy_sessions(&root));
+    plan::keep_real_keys_out(&root, entries.iter_mut());
     let nested = plan::nested_repositories(&entries);
     Ok(FirstCommitPlan {
         root_path: root.to_string_lossy().into_owned(),
@@ -632,6 +637,8 @@ pub(crate) fn probe_blocking(path: &str) -> Result<FolderGitProbe, FolderGitErro
 
 #[cfg(test)]
 mod publish_exact_tests;
+#[cfg(test)]
+mod publish_look_tests;
 #[cfg(test)]
 mod publish_tests;
 #[cfg(test)]

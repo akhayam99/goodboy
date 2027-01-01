@@ -19,7 +19,7 @@ fn commit_after(root: &Path, meanwhile: impl Fn()) -> String {
     let read = read_publish(&root.to_string_lossy()).unwrap();
     meanwhile();
     commit_read(&read, &args(root, &[], &[]))
-        .map(|made| format!("made {} files", made.files))
+        .map(|made| format!("made {} files", made.made.files))
         .unwrap_or_else(|error| error.to_string())
 }
 
@@ -219,7 +219,7 @@ fn an_ignore_file_that_is_a_link_is_never_written_through() {
     write(&root, "notes.md", "hello");
     std::os::unix::fs::symlink(outside.join("profile"), root.join(".gitignore")).unwrap();
 
-    let published = commit_all_blocking(&args(&root, &[], &[])).map(|made| made.files);
+    let published = commit_all_blocking(&args(&root, &[], &[])).map(|made| made.made.files);
     let tracked = make_first_commit_blocking(&FirstCommitArgs {
         path: root.to_string_lossy().into_owned(),
         include: Vec::new(),
@@ -267,7 +267,7 @@ fn a_file_added_to_git_and_deleted_before_any_commit_is_not_in_the_list() {
     let made = commit_all_blocking(&args(&root, &[], &[])).unwrap();
 
     assert!(seen.entries.iter().all(|entry| entry.key != "old.md"));
-    assert_eq!(made.files, 2);
+    assert_eq!(made.made.files, 2);
     std::fs::remove_dir_all(root).unwrap();
 }
 
@@ -305,7 +305,7 @@ fn a_commit_is_settled_until_something_else_would_go_online() {
     assert_eq!(first, None);
     assert_eq!(
         [second, third],
-        [Some(made.commit.clone()), Some(made.commit)]
+        [Some(made.made.commit.clone()), Some(made.made.commit)]
     );
     assert_eq!(fourth, None);
     std::fs::remove_dir_all(root).unwrap();
