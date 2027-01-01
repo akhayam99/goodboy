@@ -27,6 +27,7 @@ import {
 } from '../../../shared/lib/gitStatus';
 import { branchPushStateOf } from '../../../shared/lib/branchPushState';
 import { useCheckChains } from '../hooks/useCheckChains';
+import { useCleanupOffers } from '../hooks/useCleanupOffers';
 import { useSettledMoves } from '../hooks/useSettledMoves';
 import { useSettledMounts } from '../hooks/useSettledMounts';
 import { useReviewMountId } from '../hooks/useReviewMountId';
@@ -190,9 +191,7 @@ const useNextStepRead = ({
       ),
     ),
   );
-  const cleanupProposals = useAppStore(
-    (state) => state.mountCleanupProposals[sessionId] ?? EMPTY_ARRAY,
-  );
+  const cleanupProposals = useCleanupOffers({ sessionId });
   const trackerMoves = useAppStore((state) => state.trackerMoves[sessionId] ?? NO_TRACKER_MOVES);
   useTrackerMoveCheck({ sessionId });
   const seriesStrips = useSeriesStrips({ sessionId });
@@ -323,7 +322,9 @@ const useNextStepRead = ({
       .filter((question) => question.status === 'open' && !shownQuestionIds.has(question.id))
       .sort((first, second) => first.createdAt.localeCompare(second.createdAt));
     const firstOffScreen = offScreenQuestions[0] ?? null;
-    const proposedMountIds = new Set<string>(cleanupProposals.map((proposal) => proposal.mountId));
+    const proposedMountIds = new Set<string>(
+      cleanupProposals.filter((offer) => !offer.isOutdated).map((offer) => offer.mountId),
+    );
     const projectNameOf = ({ mount }: ProjectNameParams): string =>
       projectById(projects, mount.projectId)?.name ?? mount.mountName;
     return {
@@ -451,6 +452,7 @@ const useNextStepRead = ({
         prNumber: proposal.request?.prNumber ?? null,
         sizeBytes: proposal.sizeBytes,
         isArchived: proposal.reason === 'archive',
+        isOutdated: proposal.isOutdated,
       })),
       trackerMoves,
       seriesStrips,
