@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { passkeyLabels } from './passkeyLabels';
 
-const NOON = Date.UTC(2026, 10, 3, 12);
-const LATER_THAT_DAY = Date.UTC(2026, 10, 3, 12, 40);
-const NEXT_MONTH = Date.UTC(2026, 11, 9, 12);
+const NOON = new Date(2026, 10, 3, 12).getTime();
+const LATER_THAT_DAY = new Date(2026, 10, 3, 12, 40).getTime();
+const NEXT_MONTH = new Date(2026, 11, 9, 12).getTime();
 
 describe('passkeyLabels', () => {
   it('names an account by its name, or by its site when it has none', () => {

@@ -184,10 +184,9 @@ describe('lintScopeOf', () => {
 });
 
 describe('testPlanOf', () => {
-  const selection = ({ desktop, zones = 1, isA11yReached = true }) => ({
+  const selection = ({ desktop, isA11yReached = true }) => ({
     desktop: Array.from({ length: desktop }, (_, index) => `src/t${index}.test.ts`),
     desktopTotal: 600,
-    zones: Array.from({ length: zones }, (_, index) => `src/z${index}.test.ts`),
     isA11yReached,
     packages: [],
   });
@@ -195,12 +194,12 @@ describe('testPlanOf', () => {
   it('keeps every shard for a full run', () => {
     const plan = testPlanOf({ scope: 'full', selection: null });
     assert.equal(plan.desktopShards.length, DESKTOP_SHARDS);
-    assert.deepEqual([plan.tests, plan.zones, plan.a11y], [true, true, true]);
+    assert.deepEqual([plan.tests, plan.a11y], [true, true]);
   });
 
   it('turns every test job off when nothing runs', () => {
     const plan = testPlanOf({ scope: 'none', selection: null });
-    assert.deepEqual([plan.tests, plan.zones, plan.a11y], [false, false, false]);
+    assert.deepEqual([plan.tests, plan.a11y], [false, false]);
   });
 
   it('gives a related run one shard per half a full shard of files', () => {
@@ -225,12 +224,12 @@ describe('testPlanOf', () => {
     );
   });
 
-  it('skips the time zones and a11y only when no related test needs them', () => {
+  it('skips a11y only when no related test reaches it', () => {
     const plan = testPlanOf({
       scope: 'related',
-      selection: selection({ desktop: 10, zones: 0, isA11yReached: false }),
+      selection: selection({ desktop: 10, isA11yReached: false }),
     });
-    assert.deepEqual([plan.zones, plan.a11y], [false, false]);
+    assert.equal(plan.a11y, false);
   });
 });
 

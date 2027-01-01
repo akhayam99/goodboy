@@ -59,21 +59,20 @@ describe('timeZoneFor', () => {
   });
 });
 
-describe('ci.yml time zones', () => {
-  const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
-  const [, pullRequest, everyOther] =
-    workflow.match(/zone: .*'pull_request' && '(\[.*?\])' \|\| '(\[.*?\])'/) ?? [];
+describe('the time zones of the workflows', () => {
+  const workflowOf = ({ file }) =>
+    readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), 'utf8');
 
-  it('runs the two far zones on a pull request, a day apart from each other', () => {
-    assert.deepEqual(JSON.parse(pullRequest), ['Pacific/Kiritimati', 'Pacific/Pago_Pago']);
+  it('runs the shards a day ahead of UTC, on a pull request too', () => {
+    assert.match(workflowOf({ file: 'ci.yml' }), /^ {10}TZ: Pacific\/Kiritimati$/m);
   });
 
-  it('adds both sides of midnight on main and in the merge queue', () => {
-    assert.deepEqual(JSON.parse(everyOther), [
-      'Pacific/Kiritimati',
-      'Pacific/Pago_Pago',
-      'before-midnight',
-      'after-midnight',
-    ]);
+  it('runs the far west and both sides of midnight on main, when queued to merge and at night', () => {
+    const text = workflowOf({ file: 'time-zones.yml' });
+    assert.match(text, /zone: \['Pacific\/Pago_Pago', 'before-midnight', 'after-midnight'\]/);
+    for (const trigger of [/^ {2}push:\n {4}branches: \[main\]$/m, /^ {2}merge_group:$/m]) {
+      assert.match(text, trigger);
+    }
+    assert.match(text, /^ {2}schedule:$/m);
   });
 });

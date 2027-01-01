@@ -1,15 +1,12 @@
-import { afterAll, beforeAll } from 'vitest';
+import { afterAll } from 'vitest';
 
 type Params = {
   readonly timeZone: string;
 };
 
 export const pinTimeZone = ({ timeZone }: Params): void => {
-  let previous: string | undefined;
-  beforeAll(() => {
-    previous = process.env['TZ'];
-    process.env['TZ'] = timeZone;
-  });
+  const previous = process.env['TZ'];
+  process.env['TZ'] = timeZone;
   afterAll(() => {
     if (previous === undefined) {
       delete process.env['TZ'];

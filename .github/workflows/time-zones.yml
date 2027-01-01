@@ -1,0 +1,70 @@
+name: time zones
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1 * * *'
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: time-zones-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  scenes:
+    name: scene tests in ${{ matrix.zone }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        zone: ['Pacific/Pago_Pago', 'before-midnight', 'after-midnight']
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: test
+        env:
+          ZONE: ${{ matrix.zone }}
+        run: |
+          export TZ="$(node scripts/test-time-zone.mjs "$ZONE")"
+          echo "TZ=$TZ"
+          node scripts/scene-backed-tests.mjs | xargs pnpm --filter @goodboy/desktop exec vitest run --project unit --no-passWithNoTests
+
+  report:
+    name: report time zone failure
+    needs: scenes
+    if: ${{ failure() && (github.event_name == 'schedule' || github.event_name == 'push') }}
+    concurrency:
+      group: time-zones-report-issue
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      - name: open or update the time zone issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LABEL: time-zones
+          TITLE: a scene test fails in another time zone
+          MESSAGE: A scene test failed in Pago Pago, just before midnight or just after it.
+        run: node scripts/report-ci-issue.mjs

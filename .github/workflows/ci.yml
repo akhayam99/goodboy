@@ -22,7 +22,6 @@ jobs:
       tests: ${{ steps.decide.outputs.tests }}
       scope: ${{ steps.decide.outputs.scope }}
       desktop_shards: ${{ steps.decide.outputs.desktop_shards }}
-      zones: ${{ steps.decide.outputs.zones }}
       a11y: ${{ steps.decide.outputs.a11y }}
     steps:
       - name: checkout
@@ -227,6 +226,7 @@ jobs:
 
       - name: test
         env:
+          TZ: Pacific/Kiritimati
           SCOPE: ${{ needs.changes.outputs.scope }}
           SHARD: ${{ matrix.shard }}
         run: |
@@ -236,40 +236,6 @@ jobs:
           fi
           node scripts/ci-changes.mjs --desktop-tests > "$RUNNER_TEMP/related-tests"
           xargs -0 -s 1048576 -a "$RUNNER_TEMP/related-tests" pnpm --filter @goodboy/desktop exec vitest run --project unit --no-passWithNoTests --shard="$SHARD"
-
-  test-time-zones:
-    name: scene tests in ${{ matrix.zone }}
-    needs: changes
-    if: needs.changes.outputs.tests == 'true' && needs.changes.outputs.zones == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        zone: ${{ fromJSON(github.event_name == 'pull_request' && '["Pacific/Kiritimati","Pacific/Pago_Pago"]' || '["Pacific/Kiritimati","Pacific/Pago_Pago","before-midnight","after-midnight"]') }}
-    steps:
-      - name: checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 2
-
-      - name: setup workspace
-        uses: ./.github/actions/setup-workspace
-
-      - name: test
-        env:
-          ZONE: ${{ matrix.zone }}
-          SCOPE: ${{ needs.changes.outputs.scope }}
-        run: |
-          export TZ="$(node scripts/test-time-zone.mjs "$ZONE")"
-          echo "TZ=$TZ"
-          if [ "$SCOPE" = "full" ]; then
-            node scripts/scene-backed-tests.mjs | xargs pnpm --filter @goodboy/desktop exec vitest run --project unit --no-passWithNoTests
-            exit 0
-          fi
-          node scripts/ci-changes.mjs --zone-tests > "$RUNNER_TEMP/related-tests"
-          xargs -0 -s 1048576 -a "$RUNNER_TEMP/related-tests" pnpm --filter @goodboy/desktop exec vitest run --project unit --no-passWithNoTests
 
   test-packages:
     name: packages tests + a11y
@@ -295,7 +261,7 @@ jobs:
 
   gate:
     name: lint + typecheck + test + build
-    needs: [changes, checks, commits, test-desktop, test-time-zones, test-packages]
+    needs: [changes, checks, commits, test-desktop, test-packages]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 3

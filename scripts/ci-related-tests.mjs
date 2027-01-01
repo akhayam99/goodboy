@@ -1,7 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isSceneBacked } from './scene-backed-tests.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DESKTOP = 'apps/desktop';
@@ -301,12 +300,10 @@ export const relatedSelection = ({ graph, changed }) => {
   const reached = reachedFrom({ graph, changed });
   const desktopTests = graph.files.filter((file) => isDesktopUnitTest({ file }));
   const desktop = desktopTests.filter((file) => reached.has(file) || isAlwaysRun({ graph, file }));
-  const zones = desktop.filter((file) => isSceneBacked({ source: graph.sources.get(file) ?? '' }));
   const isA11yReached = graph.files.some((file) => A11Y_TEST.test(file) && reached.has(file));
   return {
     desktop: desktop.map((file) => file.slice(`${DESKTOP}/`.length)),
     desktopTotal: desktopTests.length,
-    zones: zones.map((file) => file.slice(`${DESKTOP}/`.length)),
     packages: packageTestsOf({ graph, reached }),
     isA11yReached,
   };

@@ -111,11 +111,10 @@ export const testPlanOf = ({ scope, selection }) => {
     tests: true,
     scope: 'full',
     desktopShards: shardsOf({ count: DESKTOP_SHARDS }),
-    zones: true,
     a11y: true,
   };
   if (scope === 'none') {
-    return { ...full, tests: false, scope: 'none', zones: false, a11y: false };
+    return { ...full, tests: false, scope: 'none', a11y: false };
   }
   if (scope === 'full' || selection === null) {
     return full;
@@ -132,7 +131,6 @@ export const testPlanOf = ({ scope, selection }) => {
     tests: true,
     scope: 'related',
     desktopShards: shardsOf({ count }),
-    zones: selection.zones.length > 0,
     a11y: selection.isA11yReached,
   };
 };
@@ -288,14 +286,12 @@ const runCli = () => {
     return;
   }
   const scope = testScopeOf({ eventName, paths });
-  const listFlag = ['--desktop-tests', '--zone-tests'].find((flag) => process.argv.includes(flag));
-  if (listFlag !== undefined) {
+  if (process.argv.includes('--desktop-tests')) {
     if (scope !== 'related') {
-      console.error(`ci-changes: ${listFlag} needs a related scope, this change is ${scope}`);
+      console.error(`ci-changes: --desktop-tests needs a related scope, this change is ${scope}`);
       process.exit(1);
     }
-    const selection = selectionFor({ scope, paths });
-    printList({ files: listFlag === '--desktop-tests' ? selection.desktop : selection.zones });
+    printList({ files: selectionFor({ scope, paths }).desktop });
     return;
   }
   const selection = selectionFor({ scope, paths });
@@ -303,7 +299,7 @@ const runCli = () => {
   const related =
     selection === null
       ? ''
-      : ` desktop=${selection.desktop.length}/${selection.desktopTotal} zones=${selection.zones.length}`;
+      : ` desktop=${selection.desktop.length}/${selection.desktopTotal}`;
   console.log(
     `event=${eventName} changed=${changed} tests=${plan.tests} scope=${plan.scope} shards=${plan.desktopShards.length} a11y=${plan.a11y}${related}`,
   );
@@ -312,7 +308,6 @@ const runCli = () => {
       `tests=${plan.tests}`,
       `scope=${plan.scope}`,
       `desktop_shards=${JSON.stringify(plan.desktopShards)}`,
-      `zones=${plan.zones}`,
       `a11y=${plan.a11y}`,
     ],
   });

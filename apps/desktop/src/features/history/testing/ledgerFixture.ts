@@ -1,5 +1,7 @@
 import type { BranchCommit, HistoryGraph } from '@goodboy/types';
 
+const NEWEST_AT = new Date(2026, 8, 21, 13, 33, 20).getTime() / 1000;
+
 const commit = ({
   sha,
   subject,
@@ -19,7 +21,7 @@ const commit = ({
   shortSha: sha.slice(0, 7),
   subject,
   author,
-  timestamp: 1_790_000_000 - hoursAgo * 3600,
+  timestamp: NEWEST_AT - hoursAgo * 3600,
   pushed,
   parentSha,
 });
@@ -105,7 +107,7 @@ export const LEDGER_GRAPH: HistoryGraph = {
     sha: LEDGER_BASE,
     subject: 'Release 2.14',
     author: 'Harborline Lead',
-    timestamp: 1_790_000_000 - 50 * 3600,
+    timestamp: NEWEST_AT - 50 * 3600,
   },
   mainHead: '7c21e0a110000000000000000000000000000000',
   mainCommits: [
@@ -113,19 +115,19 @@ export const LEDGER_GRAPH: HistoryGraph = {
       sha: '7c21e0a110000000000000000000000000000000',
       subject: 'Merge #208: Cascadia rounding rules',
       author: 'Harborline Lead',
-      timestamp: 1_790_000_000 - 4 * 3600,
+      timestamp: NEWEST_AT - 4 * 3600,
     },
     {
       sha: '5b90d3e220000000000000000000000000000000',
       subject: 'Rotate Acme sandbox keys',
       author: 'Northwind Dev',
-      timestamp: 1_790_000_000 - 9 * 3600,
+      timestamp: NEWEST_AT - 9 * 3600,
     },
     {
       sha: '3e44a1b330000000000000000000000000000000',
       subject: 'Bump notify-relay client',
       author: 'Goodboy',
-      timestamp: 1_790_000_000 - 24 * 3600,
+      timestamp: NEWEST_AT - 24 * 3600,
     },
   ],
   behind: 3,

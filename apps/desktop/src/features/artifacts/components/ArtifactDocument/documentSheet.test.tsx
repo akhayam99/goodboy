@@ -46,8 +46,8 @@ const report = {
   status: 'active' as const,
   revision: 2,
   sourceTurnId: null,
-  createdAt: '2026-09-15T10:00:00.000Z',
-  updatedAt: '2026-09-15T10:00:00.000Z',
+  createdAt: new Date(2026, 8, 15, 10).toISOString(),
+  updatedAt: new Date(2026, 8, 15, 10).toISOString(),
 } as unknown as ReportArtifact;
 
 const sheetStyle = document.createElement('style');

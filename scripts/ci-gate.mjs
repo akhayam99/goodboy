@@ -1,9 +1,8 @@
 import { fileURLToPath } from 'node:url';
 
-const REQUIRED_JOBS = ['changes', 'checks', 'test-desktop', 'test-time-zones', 'test-packages'];
+const REQUIRED_JOBS = ['changes', 'checks', 'test-desktop', 'test-packages'];
 const SKIP_OUTPUTS = {
   'test-desktop': ['tests'],
-  'test-time-zones': ['tests', 'zones'],
   'test-packages': ['tests'],
 };
 
