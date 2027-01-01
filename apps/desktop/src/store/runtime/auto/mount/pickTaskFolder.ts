@@ -1,14 +1,14 @@
 import {
-  isAutoWriterRole,
-  mountRefusalOf,
-  pickAutoMount,
   type AutoDelegationRole,
+  isAutoWriterRole,
+  isFolderPlace,
   type MountPickOutcome,
+  mountRefusalOf,
   type PickableMount,
+  pickAutoMount,
 } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
 import type { AutoPorts } from '../ports';
-import { isPlaceMount } from './isPlaceMount';
 
 type Params = Readonly<{
   ports: Pick<AutoPorts, 'readTaskPlaces'>;
@@ -25,7 +25,7 @@ export const pickTaskFolder = ({
   task,
   mounts,
 }: Params): MountPickOutcome | null => {
-  const places = mounts.filter((mount) => isPlaceMount({ mount }));
+  const places = mounts.filter((mount) => isFolderPlace({ mount }));
   if (places.length === 0) {
     return null;
   }

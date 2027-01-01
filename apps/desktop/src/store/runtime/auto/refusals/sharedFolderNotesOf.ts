@@ -1,8 +1,8 @@
+import { isFolderPlace } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
 import { folderPathOf } from '../../../../features/auto/folderPathOf';
 import type { AdmitChildInput } from '../admit';
-import { isPlaceMount } from '../mount/isPlaceMount';
 
 type Params = {
   readonly children: ReadonlyArray<AdmitChildInput>;
@@ -27,7 +27,7 @@ export const sharedFolderNotesOf = ({ children, slots, open }: Params): Readonly
     const name = textFieldOf({ source: child.target, key: 'mountName' }) ?? 'one folder';
     const branch = textFieldOf({ source: child.target, key: 'branch' }) ?? 'one branch';
     const mountId = textFieldOf({ source: child.target, key: 'mountId' });
-    const isPlace = mountId !== null && isPlaceMount({ mount: { id: mountId } });
+    const isPlace = mountId !== null && isFolderPlace({ mount: { id: mountId } });
     folders.set(path, {
       isPlace,
       label: isPlace ? name : `${name} on branch ${branch}`,

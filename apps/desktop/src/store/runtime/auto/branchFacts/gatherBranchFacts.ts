@@ -1,12 +1,12 @@
 import {
   AUTO_FACTS_FETCH_MS,
-  folderHasNoBranchesLineOf,
   type BranchFacts,
   type BranchFactsPart,
+  folderHasNoBranchesLineOf,
+  isFolderPlace,
   type PickableMount,
 } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
-import { isPlaceMount } from '../mount/isPlaceMount';
 import type { AutoPorts, BranchFactsParts } from '../ports';
 
 export type MountLabelParams = {
@@ -14,7 +14,7 @@ export type MountLabelParams = {
 };
 
 export const mountLabelOf = ({ mount }: MountLabelParams): string =>
-  `${mount.id} (${mount.mountName ?? 'unnamed'}, ${isPlaceMount({ mount }) ? 'in its folder' : `branch ${mount.branch}`})`;
+  `${mount.id} (${mount.mountName ?? 'unnamed'}, ${isFolderPlace({ mount }) ? 'in its folder' : `branch ${mount.branch}`})`;
 
 export type GatherBranchFactsParams = Readonly<{
   ports: Pick<AutoPorts, 'readBranchFacts'>;
@@ -70,7 +70,7 @@ const factsOfMount = ({
   mount,
   timeoutMs,
 }: ReadOneParams): Promise<BranchFactsParts> => {
-  if (isPlaceMount({ mount })) {
+  if (isFolderPlace({ mount })) {
     const reason = folderHasNoBranchesLineOf({ name: mount.mountName ?? 'This project' });
     return Promise.resolve(unavailableOf({ reason }));
   }

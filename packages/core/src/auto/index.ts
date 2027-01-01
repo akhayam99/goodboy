@@ -528,6 +528,7 @@ export {
 
 export { buildMountsLine } from './mountsLine';
 export { folderPlaceIdOf, type FolderPlaceId } from './folderPlaceId';
+export { isFolderPlace } from './isFolderPlace';
 export { projectIdOfPlace } from './projectIdOfPlace';
 export { folderHasNoBranchesLineOf } from './folderHasNoBranchesLineOf';
 export {

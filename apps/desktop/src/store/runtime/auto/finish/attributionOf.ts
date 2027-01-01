@@ -2,6 +2,7 @@ import {
   attributeChanges,
   changedLinesOfPatch,
   isAutoWriterRole,
+  isFolderPlace,
   remoteVerdictOf,
   type ResultRemote,
 } from '@goodboy/core/auto';
@@ -14,7 +15,6 @@ import { withMergeHeld } from '../asks/mergeHold/withMergeHeld';
 import { delegationRoleOf } from '../attemptEnvelope';
 import { landingRefusalOf } from '../launchGuard/landingRefusalOf';
 import { readCommittedPatchOf } from '../launchGuard/readCommittedPatchOf';
-import { isPlaceMount } from '../mount/isPlaceMount';
 import type { ChildTurnEnded } from '../ports';
 import { readCommittedFilesOf } from '../readCommittedFiles';
 import { readSnapshot } from '../readSnapshot';
@@ -81,7 +81,7 @@ export const attributionOf = async ({
   ended,
 }: AttributionParams): Promise<Attribution> => {
   const mountId = delegationMountIdOf({ delegation });
-  if (mountId !== null && isPlaceMount({ mount: { id: mountId } })) {
+  if (mountId !== null && isFolderPlace({ mount: { id: mountId } })) {
     return folderAttributionOf({ ctx, delegation, attempt, ended, placeId: mountId });
   }
   const worktreePath = delegation.target['worktreePath'];

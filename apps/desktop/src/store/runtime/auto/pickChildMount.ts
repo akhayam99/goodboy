@@ -1,14 +1,14 @@
 import {
-  isAutoWriterRole,
-  isUsableMount,
-  pickAutoMount,
   type AutoDelegationRole,
+  isAutoWriterRole,
+  isFolderPlace,
+  isUsableMount,
   type LeadPermissionValue,
   type MountPickOutcome,
   type PickableMount,
+  pickAutoMount,
 } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
-import { isPlaceMount } from './mount/isPlaceMount';
 import { pickBranchMount } from './mount/pickBranchMount';
 import { pickTaskFolder } from './mount/pickTaskFolder';
 import type { AutoPorts } from './ports';
@@ -36,7 +36,7 @@ const goneMountOf = ({ requested, mounts }: GoneParams): PickableMount | null =>
   if (matches.length !== 1 || only === undefined || only.projectId === null) {
     return null;
   }
-  return isUsableMount({ mount: only }) || isPlaceMount({ mount: only }) ? null : only;
+  return isUsableMount({ mount: only }) || isFolderPlace({ mount: only }) ? null : only;
 };
 
 type Params = {

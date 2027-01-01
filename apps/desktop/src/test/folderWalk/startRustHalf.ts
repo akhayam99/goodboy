@@ -27,7 +27,7 @@ export type RustHalf = Readonly<{
   stop: () => Promise<void>;
 }>;
 
-const TEST_NAME = 'folder_walk::answers_the_folder_walk';
+const TEST_NAME = 'folder_walk_tests::answers_the_folder_walk';
 const ANSWER = '@walk ';
 
 export const startRustHalf = ({ binary, env }: Params): RustHalf => {

@@ -146,7 +146,7 @@ mod worktree_writer;
 mod command_threading;
 
 #[cfg(test)]
-mod folder_walk;
+mod folder_walk_tests;
 #[cfg(test)]
 mod test_support;
 

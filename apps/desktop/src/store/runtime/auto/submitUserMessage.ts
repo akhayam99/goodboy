@@ -1,12 +1,13 @@
 import {
   EMPTY_USER_FACTS,
+  isFolderPlace,
   isResultsPayload,
   isUsableMount,
   storedResultOf,
-  waitingPlanOf,
   type UserFacts,
   type UserOrigin,
   type UserPayload,
+  waitingPlanOf,
 } from '@goodboy/core/auto';
 import { ownWordsOf } from '@goodboy/core/ownWordsOf';
 import { AUTO_BRANCH_MERGED_REASON } from '@goodboy/core/auto/branch-merged-reason';
@@ -23,7 +24,6 @@ import { isMergedWaivedOf } from './branchFacts/isMergedWaivedOf';
 import { liftRunHoldStatement } from '../runGuide/liftRunHoldStatement';
 import { isArtifactReferenced } from './ambiguity/isArtifactReferenced';
 import { readSessionReach } from './level/readSessionReach';
-import { isPlaceMount } from './mount/isPlaceMount';
 import { treeArtifacts } from './treeArtifacts';
 import type { AgentVerbContext } from './verbContext';
 
@@ -64,7 +64,7 @@ const endHeldOf = async ({ ctx, tree, origin }: HeldParams): Promise<HeldEnd | n
     return null;
   }
   const mounts = (await ctx.ports.loadMounts({ sessionId: tree.sessionId })).filter(
-    (mount) => isUsableMount({ mount }) && !isPlaceMount({ mount }),
+    (mount) => isUsableMount({ mount }) && !isFolderPlace({ mount }),
   );
   if (mounts.length === 0) {
     return null;

@@ -1,18 +1,18 @@
 import {
+  type AutoDelegationRole,
   folderHasNoBranchesLineOf,
   isAutoWriterRole,
+  isFolderPlace,
   isUsableMount,
-  mountRefusalOf,
-  pickAutoMount,
-  type AutoDelegationRole,
   type LeadPermissionValue,
   type MountPickOutcome,
+  mountRefusalOf,
   type PickableMount,
+  pickAutoMount,
 } from '@goodboy/core/auto';
 import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
 import type { AutoPorts } from '../ports';
 import { isOnNamedBranch } from './isOnNamedBranch';
-import { isPlaceMount } from './isPlaceMount';
 
 const ASK_FIRST =
   'New folders ask the user first at this initiative, so no folder was made. Without folders of their own the agents work one after another on the branch that is there: say so, or ask the user.';
@@ -91,7 +91,7 @@ export const pickBranchMount = async ({
 }: Params): Promise<MountPickOutcome> => {
   const mounts = await ports.loadMounts({ sessionId });
   const inArea = mountsOfArea({ requested, mounts });
-  const onBranches = inArea.filter((mount) => !isPlaceMount({ mount }));
+  const onBranches = inArea.filter((mount) => !isFolderPlace({ mount }));
   const [place] = inArea;
   if (onBranches.length === 0 && place !== undefined) {
     return {

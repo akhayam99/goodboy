@@ -154,7 +154,7 @@ describe('the folders a Lead can work in', () => {
     const gone = await folderPlacesOf({ state: useAppStore.getState(), sessionId });
     stubStoryInvoke({
       file_versions_folder_presence: () => {
-        throw new Error('not built yet');
+        throw new Error('permission denied');
       },
     });
     const unknown = await folderPlacesOf({ state: useAppStore.getState(), sessionId });

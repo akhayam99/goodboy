@@ -1,13 +1,13 @@
 import {
+  isFolderPlace,
   isUsableMount,
   type LeadDeliveryPart,
-  type PickableMount,
   type MountPullRequestFact,
+  type PickableMount,
 } from '@goodboy/core/auto';
 import { userActsLineOf, type UserActsScope } from '@goodboy/core/auto/user-acts';
 import type { AutoOutboxRow, AutoTree } from '@goodboy/db';
 import { askCallsOf } from '../asks/askCallsOf';
-import { isPlaceMount } from '../mount/isPlaceMount';
 import { buildDeliveryMessage } from '../buildDeliveryMessage';
 import { finishedMountsOf } from './finishedMountsOf';
 import { isMergedWaivedOf } from './isMergedWaivedOf';
@@ -28,7 +28,7 @@ type ScopeParams = {
 
 const actsScopeOf = ({ mounts, finishedIds }: ScopeParams): UserActsScope => {
   const named = mounts
-    .filter((mount) => isUsableMount({ mount }) && !isPlaceMount({ mount }))
+    .filter((mount) => isUsableMount({ mount }) && !isFolderPlace({ mount }))
     .flatMap((mount) => (mount.mountName == null ? [] : [mount]));
   return {
     finishedNames: named
@@ -49,7 +49,7 @@ export const deliveryPartsOf = async ({
   const mounts = await ctx.ports.loadMounts({ sessionId: tree.sessionId });
   const known = await Promise.all(
     mounts
-      .filter((mount) => isUsableMount({ mount }) && !isPlaceMount({ mount }))
+      .filter((mount) => isUsableMount({ mount }) && !isFolderPlace({ mount }))
       .map(async (mount): Promise<ReadonlyArray<MountPullRequestFact>> => {
         const pullRequest = await ctx.ports.readKnownPullRequest({
           sessionId: tree.sessionId,

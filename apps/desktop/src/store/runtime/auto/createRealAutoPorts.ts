@@ -3,10 +3,11 @@ import { readRunAsks } from './asks/readRunAsks';
 import { refreshClosedAsks } from './asks/refreshClosedAsks';
 import { retireOpenAsks } from './asks/retireOpenAsks';
 import {
+  isFolderPlace,
   isUsableMount,
   pathsOfPatch,
-  projectIdOfPlace,
   type PickableMount,
+  projectIdOfPlace,
 } from '@goodboy/core/auto';
 import { readRunCostUsd, readRunLedgerOutcome, type Database } from '@goodboy/db';
 import {
@@ -47,7 +48,6 @@ import { attachAutoMount } from './mount/attachAutoMount';
 import { forkAutoBranch } from './mount/forkAutoBranch';
 import { mountAutoProject } from './mount/mountAutoProject';
 import { readMountSetupFact } from '../../slices/project-mounts/prepareNewWorktree/readMountSetupFact';
-import { isPlaceMount } from './mount/isPlaceMount';
 import { waitForAutoMount } from './mount/waitForAutoMount';
 import { mountAutoTaskFolders } from './mountAutoTaskFolders';
 import { readTaskPlaces } from './mount/readTaskPlaces';
@@ -359,7 +359,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
       deniedCallsOf({ events: deps.getState().transcripts[agentId] ?? [], runId }),
     readBranchLines: async ({ sessionId, mounts }) =>
       (await import('./mount/branchLinesOf')).branchLinesOf({
-        mounts: mounts.filter((mount) => isUsableMount({ mount }) && !isPlaceMount({ mount })),
+        mounts: mounts.filter((mount) => isUsableMount({ mount }) && !isFolderPlace({ mount })),
         readStatus: async ({ worktreePath }) =>
           deps.worktreeStatus({
             worktreePath,

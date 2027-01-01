@@ -1,4 +1,5 @@
 import {
+  type AdmissionSubstep,
   AUTO_BRIEF_VERSION,
   AUTO_DELEGATION_DEADLINE_MINUTES,
   browserActLineOf,
@@ -6,12 +7,12 @@ import {
   composeBriefDecisions,
   composeDelegationKickoff,
   delegateCardWordsOf,
+  type DelegateChildSpec,
   delegationDepthOf,
+  isFolderPlace,
+  type PickableMount,
   sameBriefRelaunchRefusalOf,
   substepLinkOf,
-  type AdmissionSubstep,
-  type DelegateChildSpec,
-  type PickableMount,
 } from '@goodboy/core/auto';
 import {
   getPausedAutoDelegationOfQuestion,
@@ -25,7 +26,6 @@ import type { AutoContinue } from '../../../features/auto/delegationContinueOf';
 import { gatherBranchFacts, mountLabelOf } from './branchFacts/gatherBranchFacts';
 import { childBrowserOf } from './browser/childBrowserOf';
 import { readAdmissionPermissions } from './admission/readAdmissionPermissions';
-import { isPlaceMount } from './mount/isPlaceMount';
 import { refusalMountNote } from './mount/refusalMountNote';
 import { leadRunFactsOf } from '../runLocks/leadRunFactsOf';
 import { pickChildMount } from './pickChildMount';
@@ -326,7 +326,7 @@ export const resolveDelegateChild = async ({
     return refuse({ slot, code: routing.code, message: routing.message });
   }
   const mount = picked.mount;
-  const isInFolder = isPlaceMount({ mount });
+  const isInFolder = isFolderPlace({ mount });
   const canPublish = !isInFolder;
   if (isInFolder && (child.publish !== null || child.isMergeAsked)) {
     notes.push(

@@ -1,14 +1,15 @@
 import {
+  type AutoDelegationRole,
   composeAnswerKickoff,
   composeCloseNudgeKickoff,
   composeFailoverKickoff,
   isAutoProviderResuming,
   isAutoWriterRole,
+  isFolderPlace,
   launchGuardBriefOf,
   MODEL_REFUSAL,
   NO_CLOSING_REASON,
   storedLaunchGuardOf,
-  type AutoDelegationRole,
 } from '@goodboy/core/auto';
 import {
   getAutoAttempt,
@@ -47,7 +48,6 @@ import { launchFailover } from './failover/launchFailover';
 import { launchImagesOf } from './launchSnapshot/launchImagesOf';
 import { launchSnapshotFor } from './launchSnapshot/launchSnapshotFor';
 import { readLaunchPermissions } from './level/readLaunchPermissions';
-import { isPlaceMount } from './mount/isPlaceMount';
 import { launchPlaceOf } from './mount/launchPlaceOf';
 import type { ChildMountTarget, ChildStartOutcome, ChildTurnEnded } from './ports';
 import { routedModelOf } from '../../slices/turn/childTurn/routedModelOf';
@@ -118,7 +118,7 @@ const attemptToLaunch = async ({
   target,
 }: AttemptToLaunchParams): Promise<AutoAttempt | null> => {
   const isWriter = isAutoWriterRole({ role });
-  const isOnBranch = !isPlaceMount({ mount: { id: target.mountId } });
+  const isOnBranch = !isFolderPlace({ mount: { id: target.mountId } });
   const attempts = await listAutoAttemptsOfDelegation({ db: ctx.db, delegationId: delegation.id });
   const latest = attempts[attempts.length - 1];
   if (delegation.state === 'accepted' && latest === undefined) {
@@ -430,7 +430,7 @@ const launchOne = async ({
   if (stored === null) {
     return;
   }
-  const place = isPlaceMount({ mount: { id: stored.mountId } })
+  const place = isFolderPlace({ mount: { id: stored.mountId } })
     ? await launchPlaceOf({
         ports: ctx.ports,
         sessionId: tree.sessionId,

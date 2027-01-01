@@ -1,6 +1,5 @@
-import { isUsableMount, type PickableMount } from '@goodboy/core/auto';
+import { isFolderPlace, isUsableMount, type PickableMount } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
-import { isPlaceMount } from '../mount/isPlaceMount';
 import type { AutoPorts } from '../ports';
 import type { PullRequestEnd } from './pullRequestEnd';
 
@@ -20,7 +19,7 @@ export const finishedMountsOf = async ({
   sessionId,
   mounts,
 }: Params): Promise<ReadonlyArray<FinishedMount>> => {
-  const usable = mounts.filter((mount) => isUsableMount({ mount }) && !isPlaceMount({ mount }));
+  const usable = mounts.filter((mount) => isUsableMount({ mount }) && !isFolderPlace({ mount }));
   const ends = await Promise.all(
     usable.map(async (mount): Promise<PullRequestEnd | null> => {
       const query = { sessionId, mountId: mount.id, branch: mount.branch };

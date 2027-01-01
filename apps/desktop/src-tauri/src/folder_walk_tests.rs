@@ -28,12 +28,12 @@ struct Answered {
 }
 
 #[tauri::command]
-fn worktree_write_set_release(
+async fn worktree_write_set_release(
     state: State<'_, WriterLeases>,
     entries: Vec<WriteSetEntry>,
     holder: String,
-) -> Vec<String> {
-    release_write_set(&state.0, &entries, &holder)
+) -> Result<Vec<String>, String> {
+    Ok(release_write_set(&state.0, &entries, &holder))
 }
 
 #[tauri::command]

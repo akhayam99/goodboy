@@ -1,13 +1,13 @@
 import {
+  isFolderPlace,
   isReviewDeferred,
+  type PickableMount,
   reviewRefusalOf,
   reviewWorkOf,
   reviewWorkOfPatch,
-  type PickableMount,
 } from '@goodboy/core/auto';
 import { listAutoDelegations, type AutoTree } from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
-import { isPlaceMount } from './mount/isPlaceMount';
 import { namedReviewMountOf } from './resolveChild/namedReviewMountOf';
 import type { AgentVerbContext } from './verbContext';
 
@@ -46,7 +46,7 @@ export const reviewGateRefusalOf = async ({
     primaryMountId: tree.primaryMountId,
     mounts,
   });
-  if (named === null || isPlaceMount({ mount: named })) {
+  if (named === null || isFolderPlace({ mount: named })) {
     return reviewRefusalOf({ work: recent });
   }
   if (named.worktreePath === null || isReviewDeferred({ delegations, isBatchWithWriter })) {

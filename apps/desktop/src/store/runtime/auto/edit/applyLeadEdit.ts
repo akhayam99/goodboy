@@ -1,15 +1,15 @@
 import {
-  describeAutoRefusal,
-  guideGateOf,
-  leadEditBoundsOf,
-  pickAutoMount,
   type AutoBlock,
   type AutoRefusalCode,
+  describeAutoRefusal,
+  guideGateOf,
+  isFolderPlace,
+  leadEditBoundsOf,
+  pickAutoMount,
 } from '@goodboy/core/auto';
 import type { AutoTree } from '@goodboy/db';
 import { readSessionReach } from '../level/readSessionReach';
 import { ensureRunGuide } from '../../runGuide/ensureRunGuide';
-import { isPlaceMount } from '../mount/isPlaceMount';
 import { writeRefusal } from '../mount/writeRefusal';
 import type { AutoTurnEnded } from '../ports';
 import type { AgentVerbContext } from '../verbContext';
@@ -77,7 +77,7 @@ export const applyLeadEdit = async ({
     return refuse({ code: gate.code, text: describeAutoRefusal({ code: gate.code }) });
   }
   const mounts = await ctx.ports.loadMounts({ sessionId: tree.sessionId });
-  const onBranches = mounts.filter((mount) => !isPlaceMount({ mount }));
+  const onBranches = mounts.filter((mount) => !isFolderPlace({ mount }));
   const picked = pickAutoMount({
     role: 'implementer',
     requested: block.mount,
@@ -89,7 +89,7 @@ export const applyLeadEdit = async ({
       ? onBranches.length === 0 && mounts.length > 0
       : mounts.some(
           (mount) =>
-            isPlaceMount({ mount }) &&
+            isFolderPlace({ mount }) &&
             (mount.id === block.mount ||
               mount.mountName?.toLowerCase() === block.mount?.toLowerCase()),
         );
