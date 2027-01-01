@@ -110,31 +110,34 @@ arrived above it.
 
 ### An open ask keeps its place
 
-A card you can press must not move. A question once slid one line down 0.8 s
-after it landed, and a press meant for the second answer would have sent the
-first. Six things keep it still, and `apps/desktop/e2e/demo/still.spec.ts`
-watches the card for two seconds in both engines, after every change of the page
-and not only once per frame:
+A card you can press must not move by itself. A question once slid one line down
+0.8 s after it landed, and a press meant for the second answer would have sent
+the first.
 
-- The sentence above it is written out at once (`useRevealedMarkdown` finishes
+One rule holds for everything that arrives late, above or below: while something
+asks, the chat keeps the open card at the same height on the screen
+(`createCardHold`, run by `applyFollow` in `useScrollPin`). It takes the place
+of the card once it has landed, or where your own scroll left it, and puts it
+back in the same task as the change (`createSwapWatch`), before paint and before
+a press can be measured.
+
+- What arrives above goes up. What arrives below takes the free room under the
+  last line, and past that it goes under the fold with the arrow to the latest.
+  What goes away leaves its room in the tail.
+- The card moves only when a shorter view would cut it, and only as far as
+  needed.
+- A new line, card or button in the chat needs nothing of its own. Put it in the
+  chat (`data-chat-tail`), not between the chat and the message box: there it
+  takes height from the view. `ToolNeedPlace` does this when a tool card comes
+  while something asks.
+- The sentence above the card is written out at once (`useRevealedMarkdown`,
   when `DecisionListContext` counts an ask).
-- The line that says what runs keeps its empty place under the card when it goes
-  away (`useKeptPlace`). A new turn remounts that line, so the place is
-  remembered in `DecisionScope`, by name, and not in the line: a slow machine
-  once lost it there and the card slid down 44 px.
-- After your own message the room under the turn stops shrinking and the chat
-  follows its end (`holdForAsk`), so a sentence that arrives late goes up, not
-  the card down. This holds for a chat that keeps your message in place and for
-  one that follows its end. When the next question is shorter, the room grows by
-  what the card lost. The room still gives way when the card grows or the view
-  gets shorter, or the top of the card would leave the view above an empty gap.
-- The follow survives rows that are swapped (above).
-- A message you sent before the card opened no longer pulls the view to itself
+- A message you sent before the card opened does not pull the view to itself
   when it is drawn after the card (`isSentBeforeAsk`). One you send while the
   card is open still does.
-- The follow runs in the task that changed the rows (`createSwapWatch`), not at
-  the next frame. A `ResizeObserver` alone corrects before paint, but until then
-  a press is measured against a card 40 px lower than the one on screen.
+
+`apps/desktop/e2e/demo/still.spec.ts` watches the card in both engines, after
+every change of the page and not only once per frame.
 
 Below that is a net, `createPlaceWatch`: a pointer press counts only if the
 control was in the same place, within 4 px, for the last 300 ms. If not, it does

@@ -3,11 +3,11 @@ import { appScrollTo } from '@goodboy/ui';
 import type { AgentId } from '@goodboy/types';
 import { ownSends } from '../../../../store/slices/agentQueue/ownSends';
 import { anchorTopOf } from './anchorTopOf';
-import { cardUnder } from './cardUnder';
 import { createSwapWatch, type SwapWatch } from './createSwapWatch';
 import { isSentBeforeAsk } from './isSentBeforeAsk';
 import { isLaterAnchor } from './isLaterAnchor';
 import { overflowKeysOf } from './overflowKeysOf';
+import { useCardHold } from './useCardHold';
 
 const PIN_TOLERANCE_PX = 32;
 const SETTLE_FRAMES = 30;
@@ -86,25 +86,6 @@ const spacerOf = ({ scroller, turn, last }: SpacerParams): number =>
       TRANSCRIPT_FLOOR_PX,
   );
 
-type FrozenRoom = {
-  readonly spacerPx: number;
-  readonly cardPx: number;
-};
-
-type FrozenSpacerParams = TurnFitParams & {
-  readonly frozen: FrozenRoom;
-};
-
-const frozenSpacerOf = ({ scroller, turn, frozen }: FrozenSpacerParams): number => {
-  const card = cardUnder({ scroller, turn });
-  const content = scroller.querySelector(CONTENT_SELECTOR);
-  if (card === null || content === null) {
-    return frozen.spacerPx;
-  }
-  const lostPx = Math.max(0, frozen.cardPx - card.getBoundingClientRect().height);
-  return Math.min(frozen.spacerPx + lostPx, spacerOf({ scroller, turn: card, last: content }));
-};
-
 type ClampedTopParams = {
   readonly scroller: HTMLElement;
 };
@@ -124,13 +105,12 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   const pinnedRef = useRef(true);
   const isBehindRef = useRef(false);
   const openedAtRef = useRef(Date.now());
-  const askOpenedAtRef = useRef<number | null>(null);
   const isAnchoredRef = useRef(false);
   const isTurnAnchorRef = useRef(false);
   const isSpacerOnRef = useRef(false);
   const sentTurnRef = useRef<HTMLElement | null>(null);
   const spacerPxRef = useRef(0);
-  const frozenSpacerRef = useRef<FrozenRoom | null>(null);
+  const cards = useCardHold({ scrollerRef, settleMs: GESTURE_IDLE_MS });
   const seenAnchorRef = useRef<string | null | undefined>(undefined);
   const isLockedRef = useRef(false);
   const ownTopRef = useRef<number | null>(null);
@@ -183,14 +163,11 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     const tail = tailRef.current;
     const turn = sentTurnOf();
     const lastTurn = lastTurnOf();
-    const frozen = frozenSpacerRef.current;
     const measure = (): number => {
       if (el === null || turn === null || lastTurn === null || !isSpacerOnRef.current) {
         return 0;
       }
-      return frozen === null
-        ? spacerOf({ scroller: el, turn, last: lastTurn })
-        : frozenSpacerOf({ scroller: el, turn, frozen });
+      return spacerOf({ scroller: el, turn, last: lastTurn });
     };
     const spacer = measure();
     spacerPxRef.current = spacer;
@@ -214,12 +191,33 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     setIsBehind(isNowBehind);
   }, []);
 
-  const applyFollow = useCallback(() => {
+  const keepCards = useCallback((): boolean => {
+    const el = scrollerRef.current;
+    if (el === null || !cards.isOn()) {
+      return false;
+    }
+    if (el.clientHeight === 0) {
+      return true;
+    }
+    const spacerPx = cards.keep({
+      scroller: el,
+      tail: tailRef.current,
+      floorPx: TRANSCRIPT_FLOOR_PX,
+    });
+    if (spacerPx === null) {
+      fitTail();
+      return false;
+    }
+    spacerPxRef.current = spacerPx;
+    lastTopRef.current = null;
+    lastHeightRef.current = el.scrollHeight;
+    ownTopRef.current = el.scrollTop;
+    return true;
+  }, [fitTail, cards]);
+
+  const followEnd = useCallback(() => {
     const el = scrollerRef.current;
     if (!el || (!pinnedRef.current && !isAnchoredRef.current)) {
-      return;
-    }
-    if (isDraggingRef.current || holdTimerRef.current !== null) {
       return;
     }
     lastTopRef.current = null;
@@ -274,18 +272,26 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     }
   }, [clearAnchor, sentTurnOf, writePinned]);
 
+  const applyFollow = useCallback(() => {
+    if (isDraggingRef.current || holdTimerRef.current !== null || keepCards()) {
+      return;
+    }
+    followEnd();
+    cards.note();
+  }, [followEnd, keepCards, cards]);
+
   useEffect(() => {
     writePinned({ isPinned: true });
     clearAnchor();
     isLockedRef.current = false;
     ownTopRef.current = null;
     isSpacerOnRef.current = false;
-    frozenSpacerRef.current = null;
+    cards.release();
     sentTurnRef.current = null;
     seenAnchorRef.current = undefined;
     openedAtRef.current = Date.now();
     fitTail();
-  }, [agentId, writePinned, clearAnchor, fitTail]);
+  }, [agentId, writePinned, clearAnchor, fitTail, cards]);
 
   useEffect(() => {
     if (anchorKey === undefined) {
@@ -308,13 +314,13 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       return;
     }
     const isCardHeld = pinnedRef.current || isAnchoredRef.current;
-    if (isCardHeld && isSentBeforeAsk({ anchorKey, askOpenedAtMs: askOpenedAtRef.current })) {
+    if (isCardHeld && isSentBeforeAsk({ anchorKey, askOpenedAtMs: cards.askOpenedAtRef.current })) {
       applyFollow();
       measureBehind();
       return;
     }
     isSpacerOnRef.current = true;
-    frozenSpacerRef.current = null;
+    cards.release();
     sentTurnRef.current = lastTurnOf();
     isTurnAnchorRef.current = true;
     isAnchoredRef.current = true;
@@ -323,13 +329,15 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     fitTail();
     applyFollow();
     measureBehind();
-  }, [anchorKey, agentId, writePinned, lastTurnOf, fitTail, applyFollow, measureBehind]);
+  }, [anchorKey, agentId, writePinned, lastTurnOf, fitTail, applyFollow, measureBehind, cards]);
 
   const followContent = useCallback(() => {
-    fitTail();
+    if (!cards.isOn()) {
+      fitTail();
+    }
     applyFollow();
     measureBehind();
-  }, [fitTail, applyFollow, measureBehind]);
+  }, [fitTail, applyFollow, measureBehind, cards]);
 
   const observeContent = useCallback(() => {
     const el = scrollerRef.current;
@@ -413,13 +421,14 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       el.scrollHeight < lastHeight &&
       el.scrollHeight - top - el.clientHeight <= CLAMP_DISTANCE_PX;
     lastTopRef.current = top;
+    cards.noteNow();
     if (lastTop !== null && top < lastTop && !isClamp) {
       clearAnchor();
       writePinned({ isPinned: false });
       return;
     }
     applyFollow();
-  }, [writePinned, applyFollow, clearAnchor]);
+  }, [writePinned, applyFollow, clearAnchor, cards]);
 
   const armHoldTimer = useCallback(() => {
     if (isDraggingRef.current) {
@@ -476,12 +485,13 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   const releaseFollow = useCallback(() => {
     stopSettling();
     clearAnchor();
+    cards.releaseForScroll();
     isLockedRef.current = false;
     lastTopRef.current =
       scrollerRef.current === null ? null : clampedTopOf({ scroller: scrollerRef.current });
     ownTopRef.current = null;
     writePinned({ isPinned: false });
-  }, [stopSettling, writePinned, clearAnchor]);
+  }, [stopSettling, writePinned, clearAnchor, cards]);
 
   const userInput = useMemo(
     () => ({ onInput: onUserScroll, onPointerDown, onRelease: releaseFollow }),
@@ -520,11 +530,14 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     const isClamp =
       lastHeight !== null && el.scrollHeight < lastHeight && distance <= CLAMP_DISTANCE_PX;
     const isUserMove = isUserInput && !isClamp && lastTop !== null && top !== lastTop;
+    if (isUserMove) {
+      cards.releaseForScroll();
+    }
     if (isUserMove && isAnchoredRef.current) {
       clearAnchor();
       writePinned({ isPinned: distance < PIN_TOLERANCE_PX });
     }
-    if (isClamp && !isUserInput && isAnchoredRef.current) {
+    if (isClamp && !isUserInput && (isAnchoredRef.current || cards.isOn())) {
       applyFollow();
       return;
     }
@@ -540,7 +553,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       !isPressedRef.current &&
       ((lastHeight !== null && el.scrollHeight !== lastHeight) ||
         swapWatchRef.current?.hasSwapped() === true);
-    if (isLayoutMove && (pinnedRef.current || isAnchoredRef.current)) {
+    if (isLayoutMove && (pinnedRef.current || isAnchoredRef.current || cards.isOn())) {
       applyFollow();
       return;
     }
@@ -557,6 +570,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       return;
     }
     clearAnchor();
+    cards.releaseForScroll();
     const isDown = lastTop === null || top > lastTop || isClamp;
     if (distance < PIN_TOLERANCE_PX && (pinnedRef.current || isDown)) {
       isLockedRef.current = el.querySelector(ANSWER_SELECTOR) !== null;
@@ -566,7 +580,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     if (isUp && settleFrame.current === null) {
       writePinned({ isPinned: false });
     }
-  }, [applyFollow, armHoldTimer, clearAnchor, measureBehind, stopSettling, writePinned]);
+  }, [applyFollow, armHoldTimer, clearAnchor, cards, measureBehind, stopSettling, writePinned]);
 
   const jumpToLatest = useCallback(() => {
     const el = scrollerRef.current;
@@ -578,36 +592,32 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     ownTopRef.current = null;
     lastTopRef.current = null;
     isSpacerOnRef.current = false;
-    frozenSpacerRef.current = null;
+    cards.releaseForScroll();
     fitTail();
     appScrollTo({ viewport: el, top: el.scrollHeight, behavior: 'smooth' });
-  }, [clearAnchor, fitTail]);
+  }, [clearAnchor, fitTail, cards]);
 
   const holdForAsk = useCallback(
     ({ isAskOpen }: AskParams) => {
-      askOpenedAtRef.current = isAskOpen ? Date.now() : null;
-      frozenSpacerRef.current = null;
+      cards.followAsk({ isAskOpen });
       fitTail();
-      const isAtEnd = pinnedRef.current || isTurnAnchorRef.current;
-      if (!isAskOpen || !isAtEnd || spacerPxRef.current === 0) {
+      if (!isAskOpen) {
         return;
       }
-      const el = scrollerRef.current;
-      const turn = sentTurnOf();
-      const card = el === null || turn === null ? null : cardUnder({ scroller: el, turn });
-      frozenSpacerRef.current = {
-        spacerPx: spacerPxRef.current,
-        cardPx: card?.getBoundingClientRect().height ?? 0,
-      };
-      isLockedRef.current = true;
-      clearAnchor();
-      writePinned({ isPinned: true });
+      if (isTurnAnchorRef.current && spacerPxRef.current > 0) {
+        clearAnchor();
+        writePinned({ isPinned: true });
+      }
+      isLockedRef.current ||= pinnedRef.current;
       applyFollow();
     },
-    [applyFollow, clearAnchor, fitTail, sentTurnOf, writePinned],
+    [applyFollow, clearAnchor, fitTail, cards, writePinned],
   );
 
-  const isHolding = useCallback(() => pinnedRef.current || isAnchoredRef.current, []);
+  const isHolding = useCallback(
+    () => pinnedRef.current || isAnchoredRef.current || cards.isOn(),
+    [cards],
+  );
 
   return {
     scrollerRef,

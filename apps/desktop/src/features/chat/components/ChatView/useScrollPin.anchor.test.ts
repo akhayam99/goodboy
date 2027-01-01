@@ -530,20 +530,16 @@ describe('useScrollPin send anchor', () => {
     expect(result.current.pinned).toBe(true);
   });
 
-  it('keeps an open ask where it landed when a sentence arrives above it', () => {
-    const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
-    const { rerender, result } = openTurn({ box });
-    sendOn({ rerender });
-    box.turnHeight = 200;
-    act(() => growth());
+  it('keeps an open card where it landed when a sentence arrives above it', () => {
+    const { box, card, result, cardTop } = openCard();
     act(() => result.current.holdForAsk({ isAskOpen: true }));
-    const cardBottom = () => box.turnTop + box.turnHeight - box.scrollTop;
-    const landed = cardBottom();
+    const landed = cardTop();
 
-    box.turnHeight = 240;
+    card.above += 40;
+    box.turnHeight += 40;
     act(() => growth());
 
-    expect(cardBottom()).toBe(landed);
+    expect(cardTop()).toBe(landed);
     expect(result.current.isBehind).toBe(false);
   });
 
@@ -562,67 +558,100 @@ describe('useScrollPin send anchor', () => {
     expect(result.current.pinned).toBe(false);
   });
 
-  it('keeps an open ask where it landed when a group folded above the sent message', () => {
-    const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
-    const { rerender, result } = openTurn({ box });
-    sendOn({ rerender });
-    box.turnTop = 880;
-    box.scrollTop = 840;
-    act(() => result.current.onScroll());
-    box.turnHeight = 200;
-    act(() => growth());
+  it('keeps an open card where it landed when a group folds above the sent message', () => {
+    const { box, result, cardTop } = openCard();
     act(() => result.current.holdForAsk({ isAskOpen: true }));
-    const cardBottom = () => box.turnTop + box.turnHeight - box.scrollTop;
-    const landed = cardBottom();
+    const landed = cardTop();
 
-    box.turnHeight = 240;
+    box.turnTop = 880;
     act(() => growth());
 
-    expect(cardBottom()).toBe(landed);
+    expect(cardTop()).toBe(landed);
   });
 
-  it('keeps an open ask where it landed for a reader who went up and came back', () => {
-    const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
-    const { rerender, result } = openTurn({ box });
-    sendOn({ rerender });
-    for (const top of [500, 860]) {
-      act(() => result.current.onUserScroll());
-      box.scrollTop = top;
-      act(() => result.current.onScroll());
-    }
+  it('keeps an open card where the reader left it', () => {
+    const { box, card, result, cardTop } = openCard();
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    act(() => result.current.onUserScroll());
+    box.scrollTop -= 60;
+    act(() => result.current.onScroll());
     act(() => {
       vi.advanceTimersByTime(1000);
     });
-    expect(result.current.pinned).toBe(true);
-    box.turnHeight = 200;
-    act(() => growth());
-    act(() => result.current.holdForAsk({ isAskOpen: true }));
-    const cardBottom = () => box.turnTop + box.turnHeight - box.scrollTop;
-    const landed = cardBottom();
+    const left = cardTop();
+    expect(left).toBe(200);
 
-    box.turnHeight = 240;
+    card.above += 40;
+    box.turnHeight += 40;
+    act(() => growth());
+    box.turnHeight += 44;
     act(() => growth());
 
-    expect(cardBottom()).toBe(landed);
+    expect(cardTop()).toBe(left);
   });
 
   it.each([
-    { name: 'grows', after: { cardHeight: 440, clientHeight: 700 }, top: 40 },
-    { name: 'is seen in a shorter view', after: { cardHeight: 200, clientHeight: 400 }, top: 40 },
+    { name: 'grows', after: { cardHeight: 440 }, top: 140 },
     { name: 'gets shorter', after: { cardHeight: 100 }, top: 140 },
+    { name: 'is seen in a shorter view', after: { clientHeight: 400 }, top: 140 },
+    { name: 'would be cut by a shorter view', after: { clientHeight: 300 }, top: 100 },
     { name: 'gets a sentence above it', after: { sentence: 40 }, top: 140 },
-  ])('keeps an open card in the view when it $name', ({ after, top }) => {
+    { name: 'gets a line below it', after: { below: 44 }, top: 140 },
+    { name: 'gets a long card below it', after: { below: 600 }, top: 140 },
+  ])('keeps an open card still, and in the view, when it $name', ({ after, top }) => {
     const { box, card, result, cardTop } = openCard();
     act(() => result.current.holdForAsk({ isAskOpen: true }));
     expect(cardTop()).toBe(140);
 
     card.above += after.sentence ?? 0;
     card.height = after.cardHeight ?? card.height;
-    box.turnHeight = card.above + card.height;
+    box.turnHeight = card.above + card.height + (after.below ?? 0);
     box.clientHeight = after.clientHeight ?? box.clientHeight;
     act(() => growth());
 
     expect(cardTop()).toBe(top);
+  });
+
+  it('keeps an open card still when the line below it goes away', () => {
+    const { box, result, cardTop } = openCard();
+    box.turnHeight += 44;
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    const landed = cardTop();
+
+    box.turnHeight -= 44;
+    act(() => growth());
+
+    expect(cardTop()).toBe(landed);
+    expect(result.current.isBehind).toBe(false);
+  });
+
+  it('keeps an open card still when a new turn mounts it again', async () => {
+    const { box, el, result, cardTop } = openCard();
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    const landed = cardTop();
+    const element = el.querySelector<HTMLElement>('[data-decision]');
+    const again = element?.cloneNode(true);
+    if (element == null || !(again instanceof HTMLElement)) {
+      throw new Error('the card is missing');
+    }
+    again.getBoundingClientRect = element.getBoundingClientRect;
+
+    box.turnTop += 40;
+    element.replaceWith(again);
+    await act(async () => {});
+
+    expect(cardTop()).toBe(landed);
+  });
+
+  it('says there is more when a long card arrives below an open one', () => {
+    const { box, result } = openCard();
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    expect(result.current.isBehind).toBe(false);
+
+    box.turnHeight += 600;
+    act(() => growth());
+
+    expect(result.current.isBehind).toBe(true);
   });
 
   it('puts an open card back once the view is as tall as before', () => {
