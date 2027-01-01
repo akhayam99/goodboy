@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertSession, insertWorkspace } from '@goodboy/db';
 import { paneLeavesOf } from '@goodboy/ui';
+import { PANE_ROOT_ID } from '@goodboy/ui/pane-grid';
 import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { dockGridOwner } from '../../store/slices/drawer/dockGridWrites';
 import {
@@ -95,7 +96,8 @@ describe('closing a cell of the stage', () => {
       const outcome = await useAppStore.getState().placeToolOnStage({
         workspaceId: HARBORLINE,
         key: 'browser',
-        anchorId: LEDGER,
+        sessionId: LEDGER,
+        anchorId: PANE_ROOT_ID,
         side,
         title: 'Browser',
       });
@@ -104,6 +106,24 @@ describe('closing a cell of the stage', () => {
       await closeStageSession({ sessionId: LEDGER });
 
       expect(useAppStore.getState().currentSessionId).toBe(NOTIFY);
+      expect(idsOnStage()).toEqual([NOTIFY]);
     },
   );
+
+  it('closes the only session beside a tool, and opens nothing in its place', async () => {
+    await closeStageSession({ sessionId: NOTIFY });
+    useAppStore.getState().openDrawer({ kind: 'browser', sessionId: null, payload: null });
+    await useAppStore.getState().placeToolOnStage({
+      workspaceId: HARBORLINE,
+      key: 'browser',
+      sessionId: LEDGER,
+      anchorId: PANE_ROOT_ID,
+      side: 'left',
+      title: 'Browser',
+    });
+
+    await closeStageSession({ sessionId: LEDGER });
+
+    expect(useAppStore.getState().currentSessionId).toBeNull();
+  });
 });
