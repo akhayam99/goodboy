@@ -1,16 +1,10 @@
 # Model picker
 
-> **Read this when** building or changing how a user picks a model or effort.
-> **Not for** installing/connecting a provider CLI (`docs/providers.md`).
+> **Read this when** you build or change how a person picks a model or an effort. **Not for** the catalog data or the order of providers, see [providers.md](providers.md).
 
-This page answers one question. How does a user choose which model runs the
-next turn, and how much thinking to pay for, without learning a different
-control for each provider? The catalog data behind it is in
-[providers.md](providers.md).
-
-The rule that keeps this working: **the catalog describes, the picker renders.**
-Every grouping, ordering and label is data written on the catalog entry. No
-component parses a model id, and no component branches on a provider.
+The rule that keeps one control for every provider: **the catalog describes, the
+picker renders.** Every grouping, ordering and label is data written on the catalog
+entry. No component parses a model id, and no component branches on a provider.
 
 ## One picker, many mounts
 
@@ -189,12 +183,12 @@ Transcripts store what the provider echoed, and those strings carry effort
 suffixes that the catalog key does not.
 
 `onChange` fires on every click, the provider chips included, and a mount treats
-each route as the new draft. A mount where a pick does something that the next
-pick cannot undo, such as appending a model to a set, never acts in `onChange`.
-It passes `commit` (`{ label, onCommit }`) and the picker renders one button,
-disabled while Auto is in view, that hands over the route in view once. The role
-model set in Defaults does this: choosing Opus and then its version is one
-choice, so it adds one model.
+each route as the new draft. A mount where a pick does something that the next pick
+cannot undo, such as appending a model to a set, never acts in `onChange`. It passes
+`commit` (`{ label, onCommit }`) and the picker renders one button, disabled while
+Auto is in view, that hands over the route in view once. The model set of a role on
+the Models page does this: choosing Opus and then its version is one choice, so it
+adds one model.
 
 ## Max Mode
 

@@ -36,6 +36,10 @@ const RETIRED_SCREENS = [
   /\bOrchestrated, Agents\b/,
   /\bActivity and Log tabs\b/,
   /\bunder \*\*Orchestrated\*\*/,
+  /\bReview tab\b/,
+  /\bConversation tab\b/,
+  /\b(?:Connections|Ports) page\b/,
+  /\b[Tt]ools rail\b/,
 ];
 const PATH_FORMS = [
   /\bSettings > /,

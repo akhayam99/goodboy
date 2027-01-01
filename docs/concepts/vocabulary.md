@@ -1,47 +1,29 @@
 # Vocabulary
 
-> **Read this when** you name something on screen, write a button or menu
-> label, rename a word, or touch a guard that checks copy words. **Not for**
-> punctuation, casing and help text ([../tone-of-voice.md](../tone-of-voice.md))
-> or the state word table ([../concepts.md](../concepts.md#sessions)).
+> **Read this when** you name something on screen, write a button or menu label, or a guard on copy words fails. **Not for** punctuation, casing and help text, see [tone-of-voice.md](../tone-of-voice.md), or the state words, see [concepts.md](../concepts.md#sessions).
 
 One verb per job, one noun per object, each written once.
 
 ## Names live in one place
 
-The names of lenses, roles, handoff sections, session stages, the autonomy
-header and the reply length live in `NAMES` (`apps/desktop/src/shared/utils/names.ts`),
-and the maps that show them read from there. Check there before a change adds a
-word.
+The words on screen live in `NAMES` (`apps/desktop/src/shared/utils/names.ts`), and the
+maps that show them read from there. Look there before a change adds a word; a change
+that adds a word removes one.
 
-- `names.test.ts` fails when a former name is also a current name or sits under
-  two names: an alias leads to one place.
-- The names are frozen. `names-scanner.test.ts` holds one hash of `NAMES`, one of
-  the former names (orphan keys included) and one of `RETIRED_NAMES` in
-  `names-freeze.lock.json`, and fails when any of them moves. They change only
-  in a rename PR the owner approved: run the scanner with
-  `GOODBOY_UPDATE_NAMES_LOCK=1` there and commit the lock. The generic
-  `GOODBOY_UPDATE_BASELINE` flag never rewrites it. `check:names-lock` fails a
-  diff that moves a hash without a change to `names.ts` or the retired names, and
-  a diff that moves one without a new `names-freeze` entry in
-  `baseline-exceptions.json`, which only the owner adds.
-- The scanner is step one of folding the copy guards into one scanner over `NAMES`. It holds three
-  guards: the former names guard, the Send to Lead and open and close word lists,
-  and the dismiss label checks. About twenty other copy and naming guards, such
-  as `copy-budget.test.ts` and `jargon-copy.test.ts`, still stand alone.
-- A word that goes away goes into `RETIRED_NAMES` with the word to use instead,
-  and `copy-budget.test.ts` fails on it. The shared list is
-  `__tests__/regressions/retiredNames.ts`; a rename PR adds its own file
-  under `__tests__/regressions/retired/`, and the guard reads every file there.
-- A pattern carries no `^…$` anchor unless the short phrase is a fair part of
-  longer copy (Folders, Sign out, Resume), so a longer label with the old phrase
-  fails too.
-- A renamed label keeps its old name as a ⌘K alias (`formerNamesOf`,
-  `FORMER_NAMES`). A former name is a search alias, never a label on a screen.
-- A round that adds a word removes one, and the PR description lists both.
-- A word that stays and still needs a sentence (workflow, orchestrated,
-  artifact) gets a tooltip of six words at most, written once, such as the
-  `tooltip` of a mode option in the workflow builder.
+- **The names are frozen.** `names-scanner.test.ts` holds a hash of `NAMES`, of the
+  former names and of `RETIRED_NAMES` in `names-freeze.lock.json`. They change only in a
+  rename that a maintainer agreed to: run the scanner with `GOODBOY_UPDATE_NAMES_LOCK=1`
+  and commit the lock. `check:names-lock` also wants a new `names-freeze` entry in
+  `baseline-exceptions.json`, which only a maintainer adds.
+- **A word that goes away** goes into `RETIRED_NAMES` with the word to use instead, in a
+  file of its own under `__tests__/regressions/retired/`, and `copy-budget.test.ts` fails
+  on it. A pattern carries no `^…$` anchor unless the short phrase is a fair part of
+  longer copy (Folders, Sign out, Resume), so a longer label with the old phrase fails
+  too.
+- **A renamed label keeps its old name** as a ⌘K alias (`FORMER_NAMES`), never as a label
+  on a screen. `names.test.ts` fails when an alias leads to two places.
+- A word that stays and still needs a sentence (workflow, artifact) gets a tooltip of six
+  words at most, written once.
 
 ## One meaning per word
 
@@ -83,11 +65,11 @@ folder` as labels.
   shows. The `budget-cap` kind id stays, and stored notifications keep their
   text.
 - **Fido** (`NAMES.assistant`) is who you talk to: the assistant that listens and
-  runs the app, in the dock, by voice or typed. **Goodboy** is the app. A line
-  about the window, the permissions of the Mac, updates or the agents says
-  Goodboy; a line about what was heard, asked or answered says Fido. The chat of
-  the workspace and **Ask** are not Fido. **Voice and meetings** is the settings of the speech.
-  The name is never in capitals, and the sign in key of a site is a **passkey**.
+  runs the app, by voice or typed. **Goodboy** is the app. A line about the window,
+  the permissions of the Mac, updates or the agents says Goodboy; a line about what
+  was heard, asked or answered says Fido. The chat of the workspace and **Ask** are
+  not Fido. **Voice and meetings** is the settings of the speech. The name is never
+  in capitals, and the sign in key of a site is a **passkey**.
 - **Your job** is the About you field; **Role** is what an agent plays.
 - A reply is a reply on screen; turn stays in usage detail only.
 
@@ -148,31 +130,26 @@ went away.
   (**Set limit…**), and a `NAMES` value never carries it, so aliases keep
   matching. A progress word ends in one (**Starting…**).
 - `placement: 'palette'` keeps an action in Search or run only
-  (`toMenuEntries`). `isInputFirst` is typed on the action and read by nothing
-  yet.
+  (`toMenuEntries`).
 
 ## Verbs
 
 ### One verb per move
 
-The retired labels fail the retired names guard.
+The labels these replaced are in `FORMER_NAMES`, and the retired names guard fails
+on them.
 
-| Verb              | Means                       | Retires                                              |
-| ----------------- | --------------------------- | ---------------------------------------------------- |
-| Open              | Go to a place               | Open full, View, See, Go to chat, See what it did    |
-| Show, Hide        | Fold in place               | Expand, Collapse                                     |
-| Follow            | Track what just started     | Open the run                                         |
-| Create            | Make a new thing            | Open PR, where it opens the create form              |
-| Retry             | Repeat what failed          | Restart step, Retry through Auto, Try the push again |
-| Continue          | Go on and keep the work     | Ask it to continue, Resume                           |
-| Skip step         | Pass over a step            | Skip and go on                                       |
-| Decline           | Refuse the Lead's next step | Discard request                                      |
-| Mark as read      | Clear what is new           | Mark all seen, Mark read, Mark all read              |
-| Mark as unread    | Show it as new again        | Mark unread                                          |
-| Fix with an agent | Give work to an agent       | Hand it to an agent                                  |
-| Send to Lead      | Message the active Lead     | Send to Implementer, Fix with the Implementer        |
-| Start new Lead    | Start a Lead with the item  | Resolve with the Lead                                |
-| Add to message    | Attach to the composer      | Send to the agent                                    |
+- **Open**: go to a place. **Show** and **Hide**: fold in place.
+- **Follow**: track what just started.
+- **Create**: make a new thing, such as the form of a pull request.
+- **Retry**: repeat what failed. **Continue**: go on and keep the work. **Skip step**:
+  pass over a step.
+- **Decline**: refuse the Lead's next step.
+- **Mark as read** and **Mark as unread**: clear what is new, show it as new again.
+- **Fix with an agent**: give work to an agent.
+- **Send to Lead**: message the active Lead. **Start new Lead**: start a Lead with the
+  item.
+- **Add to message**: attach to the composer.
 
 - A **Send to X** verb always sends; a verb that only attaches is **Add to
   message**. **Message the Implementer** stays: it writes to a named agent and
@@ -195,21 +172,18 @@ The retired labels fail the retired names guard.
 
 ### One verb per intention
 
-A button or menu entry takes its verb from this table, and the old verb stays a
-⌘K alias:
+A button or menu entry takes its verb from this list:
 
-| Verb                    | Means                                             | Retired                                |
-| ----------------------- | ------------------------------------------------- | -------------------------------------- |
-| **Delete**              | The object is gone (Undo where it can be)         | Wipe (now **Delete all data**)         |
-| **Remove**              | Taken out of a list, it still exists elsewhere    | Detach                                 |
-| **Remove from session** | A project or a closed branch leaves, with Undo    | Unmount, Detach                        |
-| **Unlink**              | Removes a task link, keeps the task in its tool   | Remove link on a task                  |
-| **Archive**             | Hidden, restorable                                | Discard on a run (now **Archive run**) |
-| **Disconnect**          | Cuts the tie to an account, a tool or a workspace |                                        |
-| **Stop**                | Ends what is running and keeps what it wrote      | Close workflow (now **Stop run**)      |
-| **Dismiss**             | Hides a notification or a suggestion              |                                        |
-| **Clear**               | Resets filters or a selection                     |                                        |
-| **Retry**               | Runs a failed action again                        | Try again                              |
+- **Delete**: the object is gone, with Undo where it can be.
+- **Remove**: taken out of a list, it still exists elsewhere.
+- **Remove from session**: a project or a closed branch leaves, with Undo.
+- **Unlink**: removes a task link, keeps the task in its tool.
+- **Archive**: hidden, restorable.
+- **Disconnect**: cuts the tie to an account, a tool or a workspace.
+- **Stop**: ends what is running and keeps what it wrote.
+- **Dismiss**: hides a notification or a suggestion.
+- **Clear**: resets filters or a selection.
+- **Retry**: runs a failed action again.
 
 - **Discard** stays for a draft you abandon. **Close** stays for a panel and for
   sending an agent away without deleting it. **Check again** only re-reads a
@@ -236,13 +210,11 @@ A button or menu entry takes its verb from this table, and the old verb stays a
 - The Settings rail has one group, **This Mac**, one page per job you open
   Settings for (`appSections.ts`). The workspace pages live on the Workspace page. iPhone
   stays out of the rail until a phone is paired. **Updates** is a band at the
-  end of Look and alerts, and **Secrets in saved scripts** a band of the
+  top of Updates and backup, and **Secrets in saved scripts** a band of the
   workspace's Permissions page.
 - **Models** is the workspace page with the provider order, the models by
-  weight and the Lead model. The last workspace row, **Run defaults are in
-  Workflows**, opens Workflows, **Every run**, which holds the run defaults and
-  the edit mode new sessions start in. **Limits** is the backup group that holds the
-  limits.
+  weight and the Lead model. The run defaults and the edit mode new sessions start in
+  are in Rules, Initiative.
 - **Copy context** is the drawer button, **Context window** the share of a model
   window a turn filled, and **What's new** the release notes page.
 - **Pair an iPhone** is the one verb that opens the iPhone page, **Edit
@@ -254,10 +226,9 @@ A button or menu entry takes its verb from this table, and the old verb stays a
   a project. **Link** stays for tying a ticket to a session or a pull request.
 - **The Guide is one page per chapter**: at most 60 words a point, 7 points a
   chapter and 4,000 words in all, pinned by `guideChapters.test.ts`.
-- **Impact** is a door of its own with a header of one
-  title and one meta line; `pageLayout.test.ts` and `secondaryHeaders.test.ts`
-  keep every secondary page on that header.
-- Every screen follows the task order: the task, then integrations, then code,
+- `pageLayout.test.ts` and `secondaryHeaders.test.ts` keep every secondary page on one
+  header: one title and one meta line.
+- Every screen follows one order: the task, then integrations, then code,
   then chat.
 - Integrations share the layout, never the logic: a Sentry issue and a GitHub
   pull request use the same page layout component.

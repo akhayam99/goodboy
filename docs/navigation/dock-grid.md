@@ -1,6 +1,6 @@
 # The dock grid
 
-> **Read this when** you change how open tools are laid out in the dock, how a panel is resized, focused, dragged or turned, or how the window saves and restores its grid. **Not for** the drawer slots ([right-drawer.md](right-drawer.md)) or the rail buttons ([session-tools.md](session-tools.md)).
+> **Read this when** you change how open tools are laid out in the dock, how a panel is resized, focused, dragged or turned, or how the window saves and restores its grid. **Not for** the drawer slots ([right-drawer.md](right-drawer.md)) or the buttons in the footer bar ([session-tools.md](session-tools.md)).
 
 ## The grid beside the slot
 
@@ -8,17 +8,17 @@
 two (`DOCK_GRID_CAP` in `packages/ui`, the solver's cap), the order of use, and the
 focus (the page, the detail or one tool).
 
-- The tools are Terminal, Browser, Monitor, Scripts and Ask (`WORKSPACE_TOOL_KINDS`),
-  so all five fit; one panel per kind, except the Terminal, which has up to three panels, each
+- The tools are `WORKSPACE_TOOL_KINDS`: Terminal, Browser, Monitoring, Ask, Fido and a
+  pull request, so all fit; one panel per kind, except the Terminal, which has up to three panels, each
   a group of shells (see Terminal panels below).
 - One place per tool: a dock column, the foot (`bottom`) or the stage (`stage`, at most two
   keys, Terminal panels and Browser only). The grid stays the only owner of which tools are open; a
   tool on the stage keeps its panel in `columns`, leaves the dock layout (`layoutOf`) and is
   drawn by `StageSurfaces` ([session-rail.md](session-rail.md#several-sessions-on-one-screen)).
   Closing the tool removes it from `stage` too, and an older build reads it as a dock column.
-- A column-kind tool (Terminal, Browser) opens in a new column next to the rail, or under the
-  page when that column would cover it (see Opening under the page below); a
-  row-kind tool (Monitor, Scripts, Ask) stacks in one shared column, taking a new
+- A column-kind tool (Terminal, Browser) opens in a new column at the right edge, or
+  under the page when that column would cover it (see Opening under the page below); a
+  row-kind tool (every other one) stacks in one shared column, taking a new
   column when it is full. With every column full a tool opens under the column with
   fewer panels, the first of them on a tie; a ninth replaces the least recently
   used (`gridAfterOpen`).
@@ -94,8 +94,7 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
   studio hosting the dock gets the same grid through `ShellDockContext`.
 - One tool keeps the single dock card. Two or more go through `dockLayoutOf` in
   `DrawerColumn`: every pane its own card, 12px apart, ordered page, detail, grid,
-  rail, with the rail last on the window edge whether the grid pushes or lies over
-  the page.
+  whether the grid pushes or lies over the page.
 
 ### Sizes
 
@@ -125,9 +124,9 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
   its place.
 - ⌘⇧W closes the focused panel (`focusedShellPanelOf`); with the page focused, the
   top of the slot.
-- ``⌃` `` focuses an open, unfocused Terminal and closes a focused one; the rail
-  button still opens and closes.
-- A rail button is pressed while its tool is anywhere in the grid, and a second
+- ``⌃` `` focuses an open, unfocused Terminal and closes a focused one; the button
+  in the footer bar still opens and closes.
+- A tool button is pressed while its tool is anywhere in the grid, and a second
   click closes it (`toggleTerminalDock`, `toggleBrowserDock`, `toggleDrawer` read
   `selectGridTool`).
 - **Arranging panels.** A head carries no key that turns a pair. Panels are arranged by
@@ -150,7 +149,7 @@ fails `panel-head.test.ts`. The Browser puts its own tabs in the title slot of i
 Reload and the address as its body's first row (`BrowserAddressRow`). A press on a browser tab or
 its close never starts a move. In a merged cell the slot holds the tool tabs, and under 360px the head
 folds; the head tells the panel through `onTitleSlot`, and the Browser puts its tabs back in the
-address row ([pane.md](../browser/pane.md#tabs)). The Terminal one tab per shell in its head (`terminal.md`), and Monitor its Pin a port action as
+address row ([pane.md](../browser/pane.md#tabs)). The Terminal one tab per shell in its head (`terminal.md`), and Monitoring its Pin a port action as
 a pin icon in the head with its summary beside the title and its search as one
 `DockToolRow`. A panel has at most one tool row under its head, and a merged slot adds
 none: its tabs are the head's.
@@ -170,6 +169,10 @@ none: its tabs are the head's.
   that panel (`DockDragSource.onStartPanel`).
   - `DockGridCell.tabs` carries the keys, the active key and the member cells;
     `dockMergedCellOf` folds them into the one pane the solver places.
+  - When the dock has no room, one cell at a time folds into its nearest neighbor
+    (`foldStatesOf`), least recently focused first, a tool with activity last
+    (`dockFoldOrderOf`, `dockBusyKindsOf`). It is a view, never written
+    ([traps/ui.md](../traps/ui.md)).
   - `cellTabsOf` is the one function for the tab count, the strip, the activity
     dots and the shown tab (`data-dock-tab-count`).
   - The shown tab is the focused one, then the last picked, then the cell's
@@ -260,7 +263,7 @@ none: its tabs are the head's.
   `Move {tool} to the bottom` for each open tool beside the page and `Move {tool} to the right` for
   each one in the region (`dockPlaceMoveOf`, `dockPanelEntries`), and every panel head menu has it as one
   item, **Move to the bottom** or **Move to the right** (`useDockPanelEntries`).
-- **The right rail as a source.** Each rail button drags into the dock through the same intake
+- **The tool buttons as a source.** Each button of the footer bar drags into the dock through the same intake
   (`useRailToolDrag` on `SessionToolButton`, `isOpen: false` so an open tool gets every zone, the foot
   included). The drop runs `dropRailTool`: a closed tool opens as a click would, then
   `moveShellPanel` places it; nothing happens once the window left the session the drag started in.
@@ -353,7 +356,7 @@ A Terminal or a Browser that would cover the page opens under it instead. `slotA
 whether that layout floats over the page (`dockFloatProbe`, published by `useDockGrid` from the same
 solver the frame draws with), and when it does moves the tool to the bottom region. At 1000 px of main
 area a Terminal lands under the page; from 1104 px (the page reserve plus the tool minimum) it opens
-beside. Monitor, Scripts and Ask stack in one column and never cover, so the rule is not asked for
+beside. The other tools stack in one column and never cover, so the rule is not asked for
 them. A dock that is not measured yet, or a bottom region that refuses the tool, keeps the column.
 Only an open adds the rule: a tool that is already open stays where it is when the window gets smaller.
 

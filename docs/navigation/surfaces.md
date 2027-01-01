@@ -1,17 +1,18 @@
 # Surfaces
 
-> **Read this when** you change the app layout: the slots, the places rail, a parked drawer, the header actions of a page, or what a surface shows while it loads. **Not for** the drawer's geometry and slot store ([right-drawer.md](right-drawer.md)), the dock grid ([dock-grid.md](dock-grid.md)) or the top bar ([shell.md](shell.md#top-bar)).
+> **Read this when** you change the app layout: the slots, the sidebar, a parked drawer, the header actions of a page, or what a surface shows while it loads. **Not for** the drawer's geometry and slot store ([right-drawer.md](right-drawer.md)), the dock grid ([dock-grid.md](dock-grid.md)) or the top bar ([shell/top-bar.md](shell/top-bar.md)).
 
 ## Shell layout
 
-One strip of chrome above, the places rail plus main under it, and no footer.
+The top bar above, the sidebar and the page under it, and the footer bar with the tools
+(`AppFooterBar`) below.
 
 - **One app layout, and every surface fills its slots.** The board, the session and
   the studios draw no frames of their own. A surface that needs another frame
   changes the shared one (`app/shellArrangement`, read by every shell mount, the
   app and the mock scenes alike).
-- **The places rail never changes, and a session adds no column.** Its pages are
-  page tabs under the title, inside the content sheet
+- **The sidebar never changes, and a session adds no column.** Its pages are page
+  tabs under the title, inside the content sheet
   ([session-rail.md](session-rail.md#session-page-tabs)). A list or filters that
   belong to a page sit beside the detail as a page rail.
 - **The right drawer is context, never navigation**: reference beside the page,
@@ -24,7 +25,7 @@ One strip of chrome above, the places rail plus main under it, and no footer.
   sidebar and the page, nothing else.
 - **The overlay slots sit inside the grid.** A studio draws inside the content
   sheet over the page it replaces (`AppShell`'s `studio`,
-  `[data-studio-slot="content"]`), so the places rail stays live and the drawer
+  `[data-studio-slot="content"]`), so the sidebar stays live and the drawer
   parks under it. The slot is opaque (`bg-background`, `bg-chrome` for a studio that
   draws its own sheets), the page under it stays mounted and inert, and a studio
   never covers the top bar.
@@ -46,15 +47,13 @@ arrow for it. A tool beside a reader stays on screen with it
   of the flow, with no exit and no width change, so a draft, a scroll or a running
   terminal survives. The session under the page widens while it is parked.
 - **Every dock panel keeps what it shows.** A change of page moves no panel and
-  rebinds none (`dockAfterPlace`): a Browser, Ask, Monitor, Scripts or Terminal opened
-  in one session stays on it from Home to the Board to another session. When that
-  session is not the page, the panel's tab names it on hover (`From <session>`,
-  `dockScopeHintsOf`). Under their own page the tools stay in the store but are not
-  mounted (`useShellRight`), so no shortcut answers twice.
+  rebinds none (`dockAfterPlace`): a tool opened in one session stays on it from
+  Home to the Board to another session. When that session is not the page, the
+  panel's tab names it on hover (`From <session>`, `dockScopeHintsOf`).
 - At a narrow width the dock floats over the page: the page slot is its own layer
   (`data-studio-host`, `isolate`), so the dock and its scrim paint above it.
-- On Tasks, Chat and Workflows the page's panel and the dock open together, ordered
-  content, page panel, rail, dock: `AppShell` hands the dock down through
+- On a page that hosts a panel (`canHostDrawer` in `studioMeta.ts`) the panel and the dock
+  open together, ordered content, page panel, dock: `AppShell` hands the dock down through
   `ShellDockContext` (`isDockInStudio` from `useShellRight`), and the page's
   `DrawerColumn` puts its panel in the `detail` slot; below the push width both lie
   over the page with a scrim.
@@ -73,16 +72,15 @@ arrow for it. A tool beside a reader stays on screen with it
 - ⌘⇧W (Ctrl+F4 off macOS, File › Close the panel) closes the top of the slot from
   anywhere, a focused terminal or web page included; an open menu or dialog takes it
   first, and a parked drawer is never closed.
-- The right rail shows the slot: the tool in the slot is pressed, the one in the chip
-  waiting ([session-tools.md](session-tools.md#tool-states)).
+- The button of every open tool is pressed
+  ([session-tools.md](session-tools.md#tool-states)).
 
 ## The tools open in the dock
 
-A tool is a grid cell of the dock, a detail of the tool kind (Scripts), or the
-session's Ask. The dock sits beside the page on every screen and the page narrows to
-make room; the head, the tabs and the right rail stay the page's.
+A tool is a grid cell of the dock. The dock sits beside the page on every screen and
+the page narrows to make room; the head and the tabs stay the page's.
 
-- **No face, no switch and no key.** A tool opened from the rail or its key opens in
+- **No face, no switch and no key.** A tool opened from the footer bar or its key opens in
   the dock, on the Overview as on Runs. Nothing rewrites the page.
 - **Closing the last tool** (its X, ⌘⇧W or ⌘W) leaves the page whole, history
   unchanged.
@@ -93,22 +91,22 @@ make room; the head, the tabs and the right rail stay the page's.
 
 The sidebar (`app/components/ShellLeft/`, on `ShellRail` in its `sidebar` form) is on
 every screen with a workspace, the same shape everywhere; before a workspace exists
-it keeps only its foot ([shell.md](shell.md#the-sidebar-foot)).
+it keeps only Settings ([shell/sidebar.md](shell/sidebar.md#the-sidebar-foot)).
 
 1. **The workspace head** (`WorkspaceIdentityRow`): the tile with the name beside
-   it. ⌘O or a click opens the popover with the workspaces under it, and that is
-   all it does; ⌘1 to ⌘9 switch without it.
-2. **The places** (the Places group, with no label on screen): Home (⌃1), Board (⌃2), Tasks, Chat, then Mail, Team and Calendar, then Workspace,
-   one row each, a wider gap between the bands, never a line. Accounts sits at the foot. Each place declares its `group` and its
-   `meaning` in `destinations.ts`; `RAIL_ORDER` there fixes the order and
-   `ShellLeft/columnDoors.ts` reads it. There is no New row: New session is in the
-   top bar.
+   it. ⌘O or a click opens the popover with the workspaces under it, and that is all
+   it does; ⌘1 to ⌘9 switch without it. Under it sits **New session**
+   (`NewSessionRow`).
+2. **The places**: one row each, a wider gap between the bands, never a line, with no
+   label on screen. `RAIL_ORDER` in `destinations.ts` fixes the order and the band, each
+   place declares its `group` and its `meaning` there, and `ShellLeft/columnDoors.ts`
+   reads both. The `setup` group (Accounts) sits at the foot.
 3. **Pinned** (`PinnedSessions`): the pinned sessions of the workspace, each a
-   `PinnedRow` with a readable title and its status mark at the right end. Right click, Shift+F10 and
-   the menu key on a row open the `session` menu (`useObjectMenuTrigger`); the row has no
-   three dots. Rename from there opens the session and edits in its head. The section is absent while
-   nothing is pinned, and past a bounded height it scrolls (`SidebarSection` with
-   `scroll="cap"`).
+   `PinnedRow` with a readable title and its status mark at the right end. Right
+   click, Shift+F10 and the menu key on a row open the `session` menu
+   (`useObjectMenuTrigger`); the row has no three dots. Rename from there opens the
+   session and edits in its head. The section is absent while nothing is pinned, and
+   past a bounded height it scrolls (`SidebarSection` with `scroll="cap"`).
 4. **Sessions** (`OpenSessions`): the sessions of the workspace that are not archived
    and not pinned, newest activity first (`openSessionsOf`), as the same
    `PinnedSessionRow`, so a click, Option click and drag behave as in Pinned. The
@@ -117,35 +115,41 @@ it keeps only its foot ([shell.md](shell.md#the-sidebar-foot)).
    (`FinishedRow`), which opens them in place; the one you have open is never folded. This is
    the one scroll region of the sidebar (`SidebarSection` with `scroll="fill"`, on
    `ScrollFade`): the foot stays in view. Only the rows in view and a few beside them
-   are drawn (`useRowWindow`, 34px a row), so hundreds of sessions cost the rows you
-   see, and the row you focus stays drawn with the ones around it. The arrow keys move
+   are drawn (`useRowWindow`, 34px a row), so hundreds of sessions cost the
+   rows you see (`app/shellBudgets.test.tsx`), and the row you focus stays drawn with the
+   ones around it. The open session is brought into view once. The mark of a row is
+   `columnMarkOf`: yellow when the session needs you, unless a reason is broken, blue while
+   it runs. The arrow keys move
    across the places, both sections and the foot. Archived sessions stay on the Board.
 5. **The foot**: Accounts, Settings (⌘,), Update while one waits, and the profile row.
 
 Each row is an icon and its name. Its tooltip is the name and the one-sentence
 `meaning` of the place ("Chat. Ask about the workspace without starting a session.").
-Ports has no row (`home: 'menu'` in `destinations.ts`).
+A destination whose `home` is not `column` has no row.
 
 - **The dot on the name** is yellow when a session needs you in another connected
   workspace, and blue when one only had activity. Its label says how many. No number
   shows. While a switch loads the word names the target and the mark is busy; a
   failed switch stays on the target and says `Couldn't open {name}.` with **Retry**.
 - **One lit row, always one**, from the column place through `railRowOf`. A session
-  lights its own row, New session lights while the draft is open, Home lights Home, and the
-  pages with no row of their own (Impact, Notifications, Help, New workspace) light
-  the workspace row. It is the light pill of the design system, and nothing else uses
-  that look. A click on the lit place does nothing, but for the workspace row, which
-  still opens its dialog. `railPlaceOf` answers another question: which place a page
-  belongs to, so the voice can say Board while a session is open.
-- **Two marks** (`useDoorSignals`, chosen by `railMarkOf`): the needs-you count on
-  the Board, as a warning count, and a dot on Tasks for new tasks. The reasons go in
+  lights its own row, New session lights while the draft is open, Home lights Home,
+  and the pages with no row of their own (Impact, Notifications, Help, New
+  workspace) light the workspace row. It is the light pill of the design system, and
+  nothing else uses that look. A click on the lit place does nothing, but for the
+  workspace row, which still opens its popover. `railPlaceOf` answers another
+  question: which place a page belongs to, so the voice can say Board while a
+  session is open.
+- **Three marks** (`useDoorSignals`, chosen by `railMarkOf`): the needs-you count on
+  the Board, as a warning count, a dot on Tasks for new tasks, and on Team the count of
+  the threads that wait, with a dot when one is new. The reasons go in
   the accessible name: "Board, 2 sessions need you: Checks failed, 1 question for
-  you" (`doorSignalOf`). Running terminals and browser tabs count on the right rail.
+  you" (`doorSignalOf`). Running terminals and browser tabs count on
+  the tools.
 - **One count of sessions that need you.** The Board count reads
-  `useWorkspaceAttention` over every session of the
-  workspace, whatever the project filter. The Now chip does not show it; the
-  Sessions control carries a dot. The palette's Needs you rows and the screen reader
-  line read the same sessions (`useNowSessions().needsYou`), longest waiting first.
+  `useWorkspaceAttention` over every session of the workspace, whatever the project
+  filter. The Now chip does not show it. The palette's Needs you rows and the screen
+  reader line read the same sessions (`useNowSessions().needsYou`), longest waiting
+  first.
 - While Monitoring is closed, `useMonitoringSignalRefresh` rescans only the pinned,
   learned and Goodboy-run ports every 30 seconds (`monitor_snapshot` with a port
   list, merged into the snapshot), only with the window visible and the snapshot
@@ -162,14 +166,13 @@ One grammar draws every page and drawer header's actions (`HeaderActions`):
 secondary controls, at most one secondary button, at most one filled primary, then
 the overflow `...`, all 28 tall, the last on the column edge. No actions, no `...`.
 
-| Header           | Reads                                                                                                                        |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Session overview | the overflow only (Refresh, Pin session, Archive session, Delete session...)                                                 |
-| Agent page       | Interrupt, Close or Reopen as one ghost button with its word (into the overflow below 560px); `Delete agent` in the overflow |
-| Artifact         | `[Details] [secondary] [primary] [...]`; Details opens the artifact drawer on its last tab                                   |
-| Branch           | `[Abort rebase] [one primary] [...]`                                                                                         |
-| Plan drawer      | `[Edit] [Approve] [...]`                                                                                                     |
-| Scripts          | `[search] [New script]`                                                                                                      |
+| Header           | Reads                                                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Session overview | the overflow only (Refresh, Pin session, Archive session, Delete session...)                                                |
+| Agent page       | Stop, Mark done or Reopen as one ghost button with its word (into the overflow below 560px); `Delete agent` in the overflow |
+| Artifact         | `[Details] [secondary] [primary] [...]`; Details opens the artifact drawer on its last tab                                  |
+| Branch           | `[Abort rebase] [one primary] [...]`                                                                                        |
+| Plan drawer      | `[Edit] [Approve] [...]`                                                                                                    |
 
 - Delete session... opens its confirm beside the overflow trigger without moving the
   page; Escape or Cancel returns focus to the overflow.
@@ -183,7 +186,7 @@ the overflow `...`, all 28 tall, the last on the column edge. No actions, no `..
 
 **A number that has not loaded is a skeleton, never 0.**
 
-- The Browser count on the rail (`selectBrowserTabCount` is `null` until the tab rows
+- The Browser count on its tool (`selectBrowserTabCount` is `null` until the tab rows
   land) and the hover card's agent count and cost (`useSessionSummary` returns `null`
   and `isCountsLoading` until the phase runs and telemetry is in) draw a skeleton
   labelled Loading.

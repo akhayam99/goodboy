@@ -13,11 +13,10 @@ name.
   draws its own input row (`PaletteInputRow`) and body, the overlay keeps the query
   and scope, ⇥ moves to the next mode with the same text, and `openPalette({ mode,
 query })` opens one. Commands is first, search (⇧⌘F) second.
-- One look for both modes: 720px wide (full width minus 32px on a narrow window), a
-  56px input row, 32px rows, a section title with 32px above it and 8px below, a
-  list capped at 320px that scrolls and shrinks to its rows, no divider between the
-  input and the list, and no minimum height. A row's shortcut is a key chip
-  (`KbdPill`), and the mode tabs carry theirs.
+- One look for both modes: the same width, input row and row height, a capped list
+  that scrolls and shrinks to its rows, no divider between the input and the list,
+  and no minimum height. A row's shortcut is a key chip (`KbdPill`), and the mode
+  tabs carry theirs.
 - One foot (`KeyFooter` in `packages/ui`), the same chips in Commands and Search: ↵ Run
   or Open, ⌘↵ the all-choices row, → All actions, ← Back, ⇥ Search or Commands, esc
   Close. Search adds ↑↓ and ⌫ Widen and shows the index progress at its end.
@@ -61,36 +60,31 @@ One fixed list of sections, ranked by state, empty ones hidden:
    state order (Answer, Start run, Continue step, Start next step, Retry step, Stop
    run); **Open Runs**. **Start from** each preset (`startRunFromPresetEntries`) opens
    Start a run with that workflow taken.
-4. **Recent**, this session's agents first, then four fixed groups by `kind`
+4. **Recent**, this session's agents first, then three fixed groups by `kind`
    (`EMPTY_SECTION_KINDS` in `commandList.ts`; the helps sit under App).
 
-The state is the one the column row, the board card and the Now chip show
+The state is the one the sidebar row, the board card and the Now chip show
 (`useSessionStageInfo`): archived, needs you, live, ready to ship (an open pull
 request, or a push, pull request, ready or merge step), finished, idle. Each state
 has a recipe of verb ids: unnamed verbs follow in registry order, a Danger verb is
 never in the eight, an archived session shows only restore and copy verbs, and while
 an agent runs **Message {agent}** and **Interrupt {agent}** join.
 
-| Group  | Kind                | Rows                                                                                                                                                                                                                                                                        |
-| ------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Go to  | `goto`              | the rail in its order with its Ctrl+1 to 9 key (`goToEntries`), Settings as the ninth, then Terminal and Browser, which open the dock                                                                                                                                       |
-| Create | `create`            | New session, New chat, New terminal, New workspace                                                                                                                                                                                                                          |
-| App    | `action` and `help` | Resume setup (while unfinished in the main window), one Theme row that opens Dark, Light and System (`themeEntries`), Turn on glass or Turn off glass (`glassEntry`), Check for updates, New question, the column fold, Guide, What's new, Keyboard shortcuts, Report a bug |
-
+- **Go to** (`goto`): `goToEntries`, the places in `PLACE_ORDER` with their keys, then
+  the tools of the dock.
+- **Create** (`create`): New session, New chat, New terminal, New workspace.
+- **App** (`action` and `help`): Resume setup while it is unfinished, the theme
+  (`themeEntries`), the glass (`glassEntry`), Check for updates, the fold of the inner
+  column, the Guide, What's new, Keyboard shortcuts, Report a bug.
 - New workspace answers to Open a folder and Start a new project (`formerNamesOf` in
   `shared/utils/names.ts`).
 - Pair an iPhone (and its former names) and one **Guide: {chapter}** per
   `GUIDE_CHAPTERS` row (through `openGuideChapter`, also with the Guide open) are
   typed only.
-- Check for updates opens the Updates band of Settings > Updates and backup and runs the
-  check only in a status the menu item checks too; both share `checkForUpdatesNow`
-  (`features/updater`).
-- Notes, Notifications and Ports, the panel moves, the repo pulls and the
-  worktree rows are typed only. Connect a provider is gone: Accounts answers to
-  Connect and Providers. Hide widget and Show widget are gone from the
-  palette; the card menu and the right click still do it.
-- The session pages (Open Overview, Questions, Artifacts and the rest) and Impact:
-  Spend answer only to typing.
+- Check for updates and the menu item share `checkForUpdatesNow` (`features/updater`).
+- Notes, Notifications, the panel moves, the repo pulls and the worktree rows are typed
+  only.
+- The session pages (Overview, Runs, Artifacts and the rest) answer only to typing.
 - **Needs you** is the first section on every page outside a session scope: up to
   three of the sessions the Board door counts (`useNowSessions`), the current one
   left out, each opening its `attentionPlace`. The bell, the toast
@@ -119,8 +113,8 @@ settings`) wherever the state ranked them.
 about this session` comes first, opening the Ask pane with the query
   (`askEntries`). A query that reads like a question (ends with `?` or has four words
   or more) picks the first Ask row; a shorter one keeps the best match picked.
-- **Prefixes**: `@` agents, `#` sessions, `:` workspaces, `$` scripts, `>` actions,
-  `?` help.
+- **Prefixes** are `ALL_PREFIXES` in `quick-actions/grammar.ts`, such as `@` for agents
+  and `$` for scripts.
 
 ## Verbs and keys
 
@@ -172,16 +166,11 @@ first time `$` is typed.
 A palette script runs on `resolveScriptMount`, first match wins: the mount the
 caller names; `selectPlaceMount` (the branch page in `diffMountPath`, the selected
 agent's or run's mount); the project's only attached mount; else a second step lists
-the candidates, the latest run's mount first. The terminal chord and Ctrl+`open on`selectPlaceMount` before the remembered scope. The Run menu lists the same set
+the candidates, the latest run's mount first. The terminal chord opens on
+`selectPlaceMount` before the remembered scope. The Run menu lists the same set
 ([session-tools.md](session-tools.md#the-run-menu)).
 
 ## Search (⇧⌘F)
 
-The second mode: a local index over sessions, messages, agents, artifacts,
-decisions, questions, issues, pull requests and branches, with filters and a
-preview. A hit lands in context through the one door, and ⌘G and ⇧⌘G walk the
-matches in that view, and only while a find bar is open. ⌘F (`find.view`) finds in the
-view and never opens Search: a focused terminal keeps it for its scrollback, the Browser
-for its find bar, and anywhere else it opens the page bar (`openViewFind`). All three are
-one `FindBar` ([keyboard.md](../features/keyboard.md)).
-[search.md](../search.md) owns the index, the landing targets and the find rules.
+The second mode. [search.md](../search.md) owns the index, where a hit lands and the find
+bar of a page.

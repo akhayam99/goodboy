@@ -13,33 +13,32 @@ over it when it cannot.
   sheet (`bg-background`, its 1px `frame-edge` border, `data-container="page"`); the
   drawer container is its sibling (`data-container="drawer"`), each with its own
   size, from the same top to the same bottom.
-- Beside the places rail the shell keeps an 8px right inset (`pr-tight`), so the page
-  container is a card on all four corners (`rounded-frame`) and never touches the
-  window's right edge. Wherever the tool rail is (every page) the drawer container
-  stands 12px to its right (the resize handle in the gap), inside the same inset and
-  rounded on all four corners with a full border; the pair keeps a 12px inset above
-  the bottom edge.
-  `DRAWER_GUTTER` in `packages/ui/src/drawerGeometry.ts` takes `SHELL_GUTTER_PX`.
+- Beside the sidebar the shell keeps an 8px right inset (`pr-tight`), so the
+  page container is a card on all four corners (`rounded-frame`) and never touches
+  the window's right edge. The drawer container stands 12px to its right (the resize
+  handle in the gap), inside the same inset and rounded on all four corners with a
+  full border. `DRAWER_GUTTER` in `packages/ui/src/drawerGeometry.ts` takes
+  `SHELL_GUTTER_PX`.
 - The drawer container is one step quieter than the page (`bg-drawer`, between
   chrome and background in both themes): never louder, never tinted, never a border
   to fake the difference.
 
 ### The rail is the anchor
 
-The drawer container holds the dock and the rail on one surface. `DrawerDockBox`
-puts the rail last (`data-drawer-edge`, through `DrawerEdgeContext`), pinned to the
-right inset. Closed, the container is the rail alone (`TOOL_RAIL_WIDTH_PX`,
-[session-tools.md](session-tools.md)). The rail stays still while a panel opens,
-closes or resizes, so its button stays under the pointer.
+The tools are drawn in the footer bar ([session-tools.md](session-tools.md)), so nothing
+sits at the window's right edge and panels open at the edge of the page. The drawer
+container still has a slot for a rail as its last child (`data-drawer-edge` in
+`DrawerDockBox`, through `DrawerEdgeContext`): empty in the app, it takes no room. What
+this page says of a rail in the layout is that slot.
 
 ### Two panels, one order
 
-Left to right: places rail, page content, detail panel, tool dock, tool rail.
+Left to right: sidebar, page content, detail panel, tool dock.
 
-- **The tool dock** (Terminal, Browser, Monitor) is attached to the rail with no
-  gap, line or radius, on the rail's `bg-drawer`, one surface to the window edge.
-  The resize handle sits between the detail (or the page) and the dock.
-- **A detail panel** (an artifact, Scripts, Ask, a plan part, a check analysis, a
+- **The tool dock** (Terminal, Browser, Monitoring, Ask, Fido) is the last column,
+  on `bg-drawer`. The resize handle sits between the detail (or the page) and the
+  dock.
+- **A detail panel** (an artifact, a script's output, a plan part, a check analysis, a
   transcript, a reader, every other kind) is its own container between page and
   dock: `data-container="detail"`, `rounded-frame`, `frame-edge`, on the page's
   `bg-background`, 12px from page and drawer container, with its own handle.
@@ -76,7 +75,7 @@ and bottom inset while it pushes, the right edge flush.
 | ------ | ------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
 | side   | Context, a fix run or agent transcript, script output, a plan part, an artifact | 400px    | 384 to 560px                                                                                                  |
 | reader | the plan, report and wireframe document, an Explore file, a file diff           | 720px    | 480 to `min(1000, room)` pushing; over the page, the room left after two gutters and the rail, capped at 1000 |
-| tool   | Terminal, Browser, Monitor, Scripts, Ask                                        | 720px    | 480 to `room` pushing, no 1000 cap                                                                            |
+| tool   | Terminal, Browser, Monitoring, Ask, Fido, a pull request                        | 720px    | 480 to `room` pushing, no 1000 cap                                                                            |
 
 - A tool keeps its width on the session grid ([dock-grid.md](dock-grid.md)).
 - A detail keeps its width per kind everywhere, `goodboy:detail-width:<kind>:v1`
@@ -142,11 +141,11 @@ edge together, and the rail stays live.
 
 - Closed, the aside is `DRAWER_GUTTER` plus the rail (0px with no rail); only the
   panel is `inert`.
-- Opening and closing ease the track's width in 220ms (`DURATION_BASE_MS`, none
-  under reduced motion), right edge fixed: the card grows leftward, its content held
+- Opening and closing ease the track's width (`DURATION_BASE_MS`, none under
+  reduced motion), right edge fixed: the card grows leftward, its content held
   at its final width so nothing reflows, and fades in once there is room. Over the
-  page it slides in 200ms; a new kind in an open drawer fades in 120ms.
-- The dock reveals left of the still rail through a clip (`animate-drawer-dock-in`,
+  page it slides in over the same time; a new kind in an open drawer fades in faster.
+- The dock reveals through a clip (`animate-drawer-dock-in`,
   `duration-base`) and clips back on close (`animate-drawer-dock-out`,
   `duration-quick`), keyframes in `apps/desktop/src/styles.css`.
   `useSnapAfterFloat` then lands the aside in the flow at its closed width with no
@@ -158,12 +157,12 @@ edge together, and the rail stays live.
 
 `DrawerColumn` remembers the last open mode (`useDrawerExit`).
 
-- **Closed from pushing**, the aside stays in the flow, eases to the closed width in
-  220ms, and the panel keeps a frozen copy of its content (`drawer-content-out`,
-  120ms). With nothing laid out or under reduced motion it closes at once.
+- **Closed from pushing**, the aside stays in the flow, eases to the closed width,
+  and the panel keeps a frozen copy of its content (`drawer-content-out`). With
+  nothing laid out or under reduced motion it closes at once.
 - **Closed from over the page**, the aside stays out of the flow with no width
   transition, its spacer holding the closed width, and the panel stays mounted for
-  `DRAWER_EXIT_MS` (160ms) while it fades and slides 8px right (`drawer-overlay-out`;
+  `DRAWER_EXIT_MS` while it fades and slides 8px right (`drawer-overlay-out`;
   only `drawer-fade-out` under reduced motion).
 - The exit card is a frozen DOM copy, so its escape layers, focus and handlers are
   gone the moment it closes; the aside and card are `inert` or
@@ -202,7 +201,8 @@ is not (`isPairedSlot`), the tool shows in the dock (`selectDockDrawer`) and the
 other in the detail (`selectDetailDrawer`, its session only).
 
 - An open replaces only the panel of its class (`slotAfterOpen`); each X closes only
-  itself (`closeDrawerEntry`); a rail button toggles only its own panel
+  itself (`closeDrawerEntry`); a tool button toggles only its own
+  panel
   (`toggleDrawer`, `toggleTerminalDock`, `toggleBrowserDock`).
 - Escape and ⌘⇧W close the newer of the two.
 - `DrawerHost` renders one slot (`slot="dock"` or `slot="detail"`; with no slot, the
@@ -227,16 +227,14 @@ Explore its open folders.
 
 ### The drawer is part of the entry's focus
 
-- A forward move (places rail, Sessions, Search or run, a child such as an
+- A forward move (the sidebar, Search or run, a child such as an
   agent) arrives with the drawer closed; Back and Forward bring it back; Escape and
   the X close it in place.
-- A tool (Ask, Context, Explore, Scripts, Agents) stays open on a forward move that
-  stays in its session (`keepToolDrawer` in `navigate`), so a chip in an answer
-  changes the page beside it.
-- Terminal, Browser and Monitor belong to their place
-  ([surfaces.md](surfaces.md#the-dock-keeps-its-panels)): kept on Back to an entry
-  with no drawer (`keptTool`), parked with the grid when you leave, and the Board and
-  the draft keep their own (`dockAfterPlace` in `applyLocation`).
+- A tool stays open on a forward move that stays in its session (`keepToolDrawer` in
+  `navigate`), so a chip in an answer changes the page beside it.
+- The tools of the dock belong to the window, not to a place
+  ([surfaces.md](surfaces.md#the-dock-keeps-its-panels)): a change of place moves none of
+  them (`dockAfterPlace` in `applyLocation`, `keptTool` on Back).
 - A tool beside a reader stays too (`backAfterPlace`). Leaving the session empties
   both of its session tools; Back brings the drawer back.
 - A reader, an item or a form never stays. A studio over the session parks a session
@@ -303,7 +301,7 @@ are all `FLOATING_SURFACE` from `@goodboy/ui` (rounded-lg, `floating-edge`,
   room left ([styling.md](../styling.md#a-dialog-is-the-last-resort-not-the-default)).
 - **The update card is never clipped**: a `Popover` in the popover layer, 300px and
   never wider than `min(384px, window - 24px)`, a title, one line and its state's
-  verbs ([release.md](../release.md#auto-update)), no bullets. On the places rail it
+  verbs ([release.md](../release.md#auto-update)), no bullets. In the sidebar it
   opens right of the Update mark, 8px from it, bottom aligned and 12px from the
   edge (`isBesideAnchor`, `useFloatingPlace`); elsewhere from its anchor with the
   same 12px. It stays away while its anchor is inert (`useIsAnchorInert`).
