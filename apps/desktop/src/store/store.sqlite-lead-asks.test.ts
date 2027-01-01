@@ -22,6 +22,7 @@ import {
   type TurnEvent,
 } from '@goodboy/types';
 import { currentTreeStopPort } from '../features/auto/treeStopPort';
+import { askBatchOf } from '../features/permissions/askBatchOf';
 import { openPermissionAsksOf } from '../features/permissions/openPermissionAsksOf';
 import type { SendTurnResult } from './slices/turn/types';
 import {
@@ -65,6 +66,7 @@ vi.mock('../features/plans/plans', async () => (await import('./storyHarness')).
 const WAIT = { timeout: 15_000, interval: 10 };
 const INSTALL = 'pnpm install --frozen-lockfile';
 const MIGRATE = 'pnpm db:migrate';
+const LIMIT_REACHED = 'Claude AI usage limit reached';
 const workspace = buildStoryWorkspace({
   id: nextWorkspaceId(),
   name: 'Harborline',
@@ -74,6 +76,7 @@ const workspace = buildStoryWorkspace({
 type Spawn = Readonly<{
   runId: ProviderRunId;
   agentId?: AgentId;
+  provider?: string;
   deliveryId?: string;
   prompt?: string;
   confinedRole?: string;
@@ -87,6 +90,7 @@ type Run = Readonly<{
 
 const runs: Array<Run> = [];
 const live = new Set<ProviderRunId>();
+const crashes = new Map<ProviderRunId, string>();
 const deliveries = new Map<string, ProviderRunId>();
 const stops: Array<() => void> = [];
 let useAppStore: StoryStore;
@@ -104,6 +108,10 @@ const heldRun = (spawn: Spawn): AsyncIterable<TurnEvent> => {
     const events = await held;
     live.delete(spawn.runId);
     yield* events;
+    const crash = crashes.get(spawn.runId);
+    if (crash !== undefined) {
+      throw new Error(crash);
+    }
   })();
 };
 
@@ -115,6 +123,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   runs.length = 0;
   live.clear();
+  crashes.clear();
   deliveries.clear();
   await resetStoryStore();
   await insertWorkspace({ db: await openStorySqlite(), workspace });
@@ -228,10 +237,14 @@ type SaysParams = {
   readonly run: Run;
   readonly text: string;
   readonly commands?: ReadonlyArray<string>;
+  readonly crash?: string;
 };
 
-const says = ({ run, text, commands = [] }: SaysParams): void => {
+const says = ({ run, text, commands = [], crash }: SaysParams): void => {
   const { runId } = run.spawn;
+  if (crash !== undefined) {
+    crashes.set(runId, crash);
+  }
   run.end([
     { kind: 'assistant_text', runId, delta: text, at: TEST_NOW },
     ...commands.map((command, index): TurnEvent => ({
@@ -300,7 +313,9 @@ type AskingParams = {
 
 type Asking = Readonly<{ world: World; childId: AgentId }>;
 
-const askingChild = async ({ commands, status = 'returned' }: AskingParams): Promise<Asking> => {
+type Started = Asking & Readonly<{ child: Run }>;
+
+const startedChild = async (): Promise<Started> => {
   const world = await bootLead();
   void useAppStore.getState().sendTurn({
     sessionId: world.sessionId,
@@ -314,6 +329,11 @@ const askingChild = async ({ commands, status = 'returned' }: AskingParams): Pro
   if (childId === undefined) {
     throw new Error('the Lead started no agent');
   }
+  return { world, childId, child };
+};
+
+const askingChild = async ({ commands, status = 'returned' }: AskingParams): Promise<Asking> => {
+  const { world, childId, child } = await startedChild();
   says({
     run: child,
     text:
@@ -523,5 +543,107 @@ describe('a permission request of an agent the Lead started', () => {
     useAppStore.setState({ transcripts: { [asking.childId]: events } });
     await allow({ ...asking, command: INSTALL });
     expect((await runAt({ index: 2 })).spawn.onceAllows).toEqual([`Bash(${INSTALL})`]);
+  }, 40_000);
+});
+
+const connectCodex = async (): Promise<void> => {
+  useAppStore.setState({
+    providers: [
+      ...connectedAnthropicState().providers,
+      {
+        id: 'codex',
+        binary: 'codex',
+        capabilities: { models: [] },
+        connection: 'connected',
+        version: '1.0.0',
+        identity: 'test',
+        label: 'Codex',
+        error: null,
+        docsUrl: '',
+      },
+    ],
+    authResults: {
+      anthropic: { state: 'connected', identity: 'test' },
+      codex: { state: 'connected', identity: 'test' },
+    },
+  });
+  const routing = await import('../features/providers/routing');
+  vi.mocked(routing.resolveProviderForTurn).mockImplementation(async ({ turnOverride }) => ({
+    selectedProvider: turnOverride?.providerId ?? 'anthropic',
+    selectedModel: turnOverride?.model ?? 'claude-sonnet-5-5',
+    reason: 'preferred',
+    fallbackUsed: false,
+  }));
+};
+
+describe('a permission request of an agent whose run did not end well', () => {
+  const stuckAsksOf = ({ childId }: ChildParams) =>
+    askBatchOf({ events: useAppStore.getState().transcripts[childId] ?? [] }).open;
+
+  it('goes on with the next provider when the first one is at its limit', async () => {
+    await connectCodex();
+    const asking = await startedChild();
+    says({
+      run: asking.child,
+      text: 'Could not install.',
+      commands: [INSTALL],
+      crash: LIMIT_REACHED,
+    });
+    const next = await runAt({ index: 2 });
+
+    expect(next.spawn.agentId).toBe(asking.childId);
+    expect(next.spawn.provider).toBe('codex');
+    expect(stuckAsksOf(asking)).toHaveLength(0);
+    expect(openAsksOf(asking)).toHaveLength(0);
+    expect(await phaseOf(asking)).toBe('waiting');
+
+    says({ run: next, text: `Installed.\n<<step-done id="${asking.childId}">>` });
+    await vi.waitFor(async () => expect(await phaseOf(asking)).not.toBe('waiting'), WAIT);
+  }, 40_000);
+
+  it('gives the failure to the Lead when the process crashed', async () => {
+    const asking = await startedChild();
+    says({
+      run: asking.child,
+      text: 'Could not install.',
+      commands: [INSTALL],
+      crash: 'claude exited with code 1',
+    });
+    const lead = await runAt({ index: 2 });
+
+    expect(lead.spawn.agentId).toBe(asking.world.leadId);
+    expect(stuckAsksOf(asking)).toHaveLength(0);
+    expect(openAsksOf(asking)).toHaveLength(0);
+  }, 40_000);
+
+  it('does not hold the Lead for a request of a run that was tried again', async () => {
+    const asking = await startedChild();
+    says({
+      run: asking.child,
+      text: 'Could not install.',
+      commands: [INSTALL],
+      crash: 'connect ECONNREFUSED',
+    });
+    const again = await runAt({ index: 2 });
+    expect(again.spawn.agentId).toBe(asking.childId);
+
+    says({ run: again, text: `Done without it.\n<<step-done id="${asking.childId}">>` });
+    await vi.waitFor(async () => expect(await phaseOf(asking)).not.toBe('waiting'), WAIT);
+
+    expect(openAsksOf(asking)).toHaveLength(0);
+  }, 40_000);
+
+  it('does not hold the Lead once the person stopped the agent that asked', async () => {
+    const asking = await askingChild({ commands: [INSTALL] });
+
+    await useAppStore.getState().cancelTurnConfirmed({
+      sessionId: asking.world.sessionId,
+      agentId: asking.childId,
+      reason: 'user',
+    });
+    const lead = await runAt({ index: 2 });
+
+    expect(lead.spawn.agentId).toBe(asking.world.leadId);
+    expect(openAsksOf(asking)).toHaveLength(0);
   }, 40_000);
 });
