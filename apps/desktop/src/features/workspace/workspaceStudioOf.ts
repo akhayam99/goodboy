@@ -1,7 +1,7 @@
 import type { StudioPlace } from '../../store/slices/navigation/studio';
 import type { SettingsFlow } from '../settings/settingsFocus';
 import { isAboutYouSection } from './isAboutYouSection';
-import { rulesSectionOfRow } from './rulesSectionOfRow';
+import type { RulesSection } from './rulesSection';
 import { workspaceAddressOf } from './workspaceAddressOf';
 
 type Params = {
@@ -9,6 +9,8 @@ type Params = {
   readonly row?: string | null;
   readonly flow?: SettingsFlow | null;
 };
+
+const MOVED_ROWS: Readonly<Record<string, RulesSection>> = { 'spend-limit': 'limits' };
 
 type WorkspaceStudio = Extract<StudioPlace, { readonly kind: 'workspace' | 'settings' }>;
 
@@ -29,7 +31,7 @@ export const workspaceStudioOf = ({
   }
   const address = workspaceAddressOf({ section });
   const row = askedRow ?? address.row;
-  const home = rulesSectionOfRow({ row });
+  const home = row == null ? undefined : MOVED_ROWS[row];
   return {
     kind: 'workspace',
     tab: address.tab,
