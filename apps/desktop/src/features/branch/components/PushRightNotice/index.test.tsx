@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,8 +16,8 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   stubStoryInvoke,
   type StoryStore,
-} from '../../../store/storyHarness';
-import { PushRightNotice } from './PushRightNotice';
+} from '../../../../store/storyHarness';
+import { PushRightNotice } from '.';
 
 const WORKSPACE = aWorkspace({ name: 'Harborline', slug: 'harborline' });
 const SESSION = aSession({ workspaceId: WORKSPACE.id });
