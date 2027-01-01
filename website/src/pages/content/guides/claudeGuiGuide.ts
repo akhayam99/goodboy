@@ -137,7 +137,7 @@ export const CLAUDE_GUI_GUIDE = {
       heading: 'When you need another app',
       paragraphs: [
         "For Claude Code alone, the official app is the right place to start. What it can't do is give the next step to an agent from another vendor.",
-        'Goodboy starts the Claude Code on your computer beside Codex, Cursor or others, on one task. They read the same goal and the same decisions. When your Claude plan runs out mid-task, the turn can move to the next agent you ranked, and the chat says where it went.',
+        "Goodboy starts the Claude Code on your computer beside Codex, Cursor or others, on one task. The goal and the decisions stay with the task, not in one agent's chat. When your Claude plan runs out mid-task, the turn can move to the next agent you ranked, and the chat says where it went.",
       ],
       figure: 'order',
       links: [

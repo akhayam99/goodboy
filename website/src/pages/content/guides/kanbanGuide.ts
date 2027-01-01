@@ -53,7 +53,7 @@ export const KANBAN_GUIDE = {
           },
           {
             label: 'In review',
-            cells: ['An open pull request with green checks', 'The pull request opens'],
+            cells: ['A pull request with green checks', 'The draft is marked ready'],
           },
         ],
       },
@@ -93,14 +93,24 @@ export const KANBAN_GUIDE = {
       steps: [
         { text: 'Give the Status field the four values above, plus Done.' },
         {
-          text: 'In the project menu open Workflows. Merged pull requests already move to Done by default. Turn on the one that adds items from your repository, with a label such as agent as the filter.',
+          text: 'Keep the two workflows GitHub turns on by default. They move merged pull requests and closed issues to Done. No built-in one tells a draft from a pull request that is ready, so the agent has to say it.',
+        },
+        {
+          text: 'Let the GitHub CLI write to projects. You do this once.',
+          command: 'gh auth refresh -s project',
+        },
+        {
+          text: 'Add this to the prompt of every agent, for when it starts. Put the name and the number of your project in place of Agents and 4.',
+          command:
+            'gh pr create --draft --fill --project "Agents"\ngh project item-edit 4 --owner "@me" --url "$(gh pr view --json url -q .url)" --field Status --value "Running"',
+        },
+        {
+          text: 'And this, for when the checks pass.',
+          command:
+            'gh pr ready\ngh project item-edit 4 --owner "@me" --url "$(gh pr view --json url -q .url)" --field Status --value "In review"',
         },
         {
           text: 'Set a column limit on In review. GitHub only highlights a column over its limit and never blocks a card, so it stays your job to stop.',
-        },
-        {
-          text: 'End the prompt of every agent with one instruction: open a draft pull request when you start, and mark it ready when the checks pass. The board can then follow the pull request.',
-          command: 'gh pr create --draft --fill\ngh pr ready',
         },
       ],
       links: [

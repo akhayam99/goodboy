@@ -96,7 +96,7 @@ export const LIMITS_GUIDE = {
         },
         {
           id: 'shared-pool',
-          title: 'Other tools drink from the same plan',
+          title: 'Other tools use the same plan',
           paragraphs: [
             "Codex in the terminal, in the app and in the cloud share one allowance. Claude's limits cover its app and the website as well as Claude Code. A Copilot chat in the editor and a cloud agent spend the same credits.",
           ],

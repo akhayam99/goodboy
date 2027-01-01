@@ -21,6 +21,9 @@ export const DocsIndex = ({ crumbs, docs }: Props) => (
         <a className="refLink" href={SITE.doc('setup')}>
           Start with the setup
         </a>
+        <a className="refLink" href={SITE.features}>
+          All features
+        </a>
         <a className="refLink" href={SITE.featureGuide}>
           Docs on GitHub
         </a>
