@@ -11,7 +11,7 @@ use super::protocol::{BridgeError, CALLER_UNKNOWN};
 use super::session_files::roots_of;
 use crate::browser::act::acts::Actor;
 use crate::browser::act::facts::Verb;
-use crate::browser::act::files::PickParams;
+use crate::browser::act::grant::{Grant, Picking};
 use crate::browser::act::live::{self, ActCall, ListCall, WaitCall};
 use crate::browser::act::text::{AT_END, IN_PLACE_OF_ALL};
 
@@ -158,10 +158,8 @@ pub(super) async fn dispatch(
     let aim = aim_of(&request.verb, &request.args)?;
     let (app, peer) = (app.clone(), peer.clone());
     tauri::async_runtime::spawn_blocking(move || {
-        let roots = match aim.verb {
-            Verb::Attach => Some(roots_of(&app, &peer)?),
-            _ => None,
-        };
+        let asking = app.clone();
+        let grant = Grant::new(move || roots_of(&asking, &peer).ok());
         live::act(
             &app,
             ActCall {
@@ -172,8 +170,8 @@ pub(super) async fn dispatch(
                 text: aim.text.as_deref(),
                 option: aim.option.as_deref(),
                 to: aim.to.as_deref(),
-                files: roots.as_ref().map(|roots| PickParams {
-                    roots,
+                files: (aim.verb == Verb::Attach).then_some(Picking {
+                    grant: &grant,
                     paths: &aim.files,
                 }),
             },

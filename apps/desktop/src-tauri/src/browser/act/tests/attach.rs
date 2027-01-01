@@ -1,5 +1,6 @@
 use std::fs;
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
 
@@ -7,9 +8,10 @@ use super::*;
 use crate::browser::act::acts::{answer, Answer, Answering};
 use crate::browser::act::desk::DeskRefusal;
 use crate::browser::act::facts::Verb;
-use crate::browser::act::files::{PickParams, Roots};
+use crate::browser::act::files::Roots;
 use crate::browser::act::folder::Folder;
 use crate::browser::act::gate::Refusal;
+use crate::browser::act::grant::{Grant, Picking};
 use crate::browser::act::step::{reason_of, StepOutcome, StepReason, StepWhat};
 use crate::browser::act::wait::{poll_once, settled_value, Poll};
 use crate::browser::act::wire::AskEnd;
@@ -26,7 +28,7 @@ fn file_field() -> Value {
 struct Bench {
     rig: Rig,
     folder: PathBuf,
-    roots: Roots,
+    roots: Arc<Mutex<Roots>>,
 }
 
 impl Bench {
@@ -35,10 +37,10 @@ impl Bench {
         fs::create_dir_all(&folder).expect("folder");
         Self {
             rig: Rig::new(true, control),
-            roots: Roots {
+            roots: Arc::new(Mutex::new(Roots {
                 folders: vec![Folder::held(&folder).expect("a folder")],
                 ..Roots::default()
-            },
+            })),
             folder,
         }
     }
@@ -50,6 +52,8 @@ impl Bench {
     }
 
     fn attach(&self, paths: &[PathBuf]) -> Result<Answer, BridgeError> {
+        let held = Arc::clone(&self.roots);
+        let grant = Grant::new(move || Some(held.lock().expect("roots").clone()));
         self.rig.run(|env| {
             act(
                 env,
@@ -61,8 +65,8 @@ impl Bench {
                     text: None,
                     option: None,
                     to: None,
-                    files: Some(PickParams {
-                        roots: &self.roots,
+                    files: Some(Picking {
+                        grant: &grant,
                         paths,
                     }),
                 },
@@ -323,6 +327,28 @@ fn a_file_that_changed_between_the_question_and_the_yes_is_not_sent_and_asks_aga
     let steps = bench.rig.events.steps.borrow().clone();
     assert_eq!(steps[0].reason, Some(StepReason::FileRefused));
     assert!(is_asked(&bench.attach(&[path]).expect("asks again")));
+}
+
+#[test]
+fn a_folder_closed_or_given_to_another_project_while_the_question_waits_sends_nothing() {
+    let closed: fn(&mut Roots) = |roots| roots.folders.clear();
+    let given: fn(&mut Roots) = |roots| {
+        let inner = roots.folders[0].real.join("payments-api");
+        roots.others.push(inner);
+    };
+    for change in [closed, given] {
+        let bench = Bench::new(file_field());
+        fs::create_dir_all(bench.folder.join("payments-api")).expect("folder");
+        let path = bench.write("payments-api/report.pdf", "report");
+        let ask_id = bench.asked(std::slice::from_ref(&path));
+        change(&mut bench.roots.lock().expect("roots"));
+
+        bench.say(&ask_id, true);
+
+        assert_eq!(bench.sent(), 0);
+        let steps = bench.rig.events.steps.borrow();
+        assert_eq!(steps[0].reason, Some(StepReason::FileRefused));
+    }
 }
 
 #[test]

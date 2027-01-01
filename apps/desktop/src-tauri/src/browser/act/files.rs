@@ -7,6 +7,7 @@ use std::time::SystemTime;
 use sha2::{Digest, Sha256};
 
 use super::folder::Folder;
+use super::grant::Grant;
 use super::secret_files::is_secret_file;
 use super::text::{is_masked, shown_in_middle};
 use crate::attachment::{mime_for, ATTACH_SUBDIR};
@@ -81,7 +82,7 @@ pub(crate) enum Way {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Plan {
-    pub(crate) roots: Roots,
+    pub(crate) grant: Grant,
     pub(crate) way: Way,
     pub(crate) can_take_a_drop: bool,
     pub(crate) stamps: Vec<Stamp>,
@@ -461,8 +462,14 @@ pub(crate) fn pick_all(
 
 pub(crate) fn pick_again(plan: &Plan) -> Result<Vec<Picked>, FileRefusal> {
     let paths: Vec<PathBuf> = plan.stamps.iter().map(|stamp| stamp.path.clone()).collect();
+    let Some(roots) = plan.grant.now() else {
+        return Err(FileRefusal {
+            why: FileWhy::Outside,
+            name: String::new(),
+        });
+    };
     let picked = pick_all(PickParams {
-        roots: &plan.roots,
+        roots: &roots,
         paths: &paths,
     })?;
     let changed = plan

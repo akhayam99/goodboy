@@ -375,7 +375,9 @@ check to the open, so one swapped for a link or another folder in between opens 
 
 Many sites upload at the pick, so without the wide yes `attach` always asks, one question with every name, size and
 folder, or "you attached". A long name loses its middle, never its ending. The yes covers the
-path, size, time and digest of each file, read again at the yes. The facts of the question are
+path, size, time and digest of each file, read again at the yes. The folders of the session
+are read again then too (`act/grant.rs`), so a project that was removed, moved or added inside one
+while the question waited counts. The facts of the question are
 those of the file field that takes the files, also when the ref is its label or the zone around
 it, so its form is the one that is judged. The bytes travel in pieces of
 1 MiB, each its own page call, and are dropped when a check fails in between. The answer

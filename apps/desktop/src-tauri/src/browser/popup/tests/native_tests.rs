@@ -21,8 +21,9 @@ use tauri::{
 
 use crate::browser::act::acts::Actor;
 use crate::browser::act::facts::Verb;
-use crate::browser::act::files::{PickParams, Roots};
+use crate::browser::act::files::Roots;
 use crate::browser::act::folder::Folder;
+use crate::browser::act::grant::{Grant, Picking};
 use crate::browser::act::live::{self, ActCall as LiveAct, AnswerCall, ListCall};
 use crate::browser::guard::label_of;
 use crate::browser::host::{close_session, close_tab, open_tab, OpenTab, TabBounds};
@@ -681,6 +682,7 @@ impl Scout<'_> {
             folders: vec![Folder::held(folder).expect("a folder")],
             ..Roots::default()
         };
+        let grant = Grant::new(move || Some(roots.clone()));
         let paths: Vec<PathBuf> = names.iter().map(|name| folder.join(name)).collect();
         live::act(
             &self.probe.app,
@@ -696,8 +698,8 @@ impl Scout<'_> {
                 text: None,
                 option: None,
                 to: None,
-                files: Some(PickParams {
-                    roots: &roots,
+                files: Some(Picking {
+                    grant: &grant,
                     paths: &paths,
                 }),
             },

@@ -361,7 +361,10 @@ fn plan_of(session: &Session, path: &Path) -> Plan {
     Plan {
         way: Way::Field,
         can_take_a_drop: false,
-        roots: session.roots.clone(),
+        grant: {
+            let roots = session.roots.clone();
+            Grant::new(move || Some(roots.clone()))
+        },
         stamps: vec![session.pick(path).expect("picked").stamp],
     }
 }

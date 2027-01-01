@@ -13,6 +13,7 @@ use super::files::{
     Picked, Plan, Way,
 };
 use super::gate::{is_in_a_sign_in, Refusal};
+use super::grant::Picking;
 use super::handed::{copies_of, Copies};
 use super::landing::{watch, Landing, Trouble, Watched, Watching};
 use super::never::{never, NeverParams};
@@ -50,7 +51,7 @@ impl Aimed {
     }
 }
 
-pub(super) fn picked_names(PickParams { paths, .. }: PickParams<'_>) -> Vec<String> {
+pub(super) fn picked_names(Picking { paths, .. }: Picking<'_>) -> Vec<String> {
     paths.iter().map(|path| shown_name_of(path)).collect()
 }
 
@@ -149,7 +150,14 @@ pub(super) fn aim(env: &Env<'_>, aiming: Aiming<'_>) -> Result<Option<Aimed>, Re
     let Some(picking) = request.files.filter(|picking| !picking.paths.is_empty()) else {
         return Err(refused(FileWhy::Missing, String::new()));
     };
-    let picked = pick_all(picking).map_err(Refusal::File)?;
+    let Some(roots) = picking.grant.now() else {
+        return Err(refused(FileWhy::Outside, String::new()));
+    };
+    let picked = pick_all(PickParams {
+        roots: &roots,
+        paths: picking.paths,
+    })
+    .map_err(Refusal::File)?;
     let listed = listed_of(&picked);
     let fits = run_checked(
         env,
@@ -184,7 +192,7 @@ pub(super) fn aim(env: &Env<'_>, aiming: Aiming<'_>) -> Result<Option<Aimed>, Re
     let plan = Plan {
         way,
         can_take_a_drop,
-        roots: picking.roots.clone(),
+        grant: picking.grant.clone(),
         stamps: picked.into_iter().map(|file| file.stamp).collect(),
     };
     Ok(Some(Aimed { plan, listed, goal }))
