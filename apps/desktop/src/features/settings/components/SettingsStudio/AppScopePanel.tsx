@@ -11,7 +11,6 @@ import { AppAboutYouSection } from './AppAboutYouSection';
 import { AppResetSection } from './AppResetSection';
 import { AppDevToolsSection } from './AppDevToolsSection';
 import { AppGeneralSection } from './AppGeneralSection';
-import { AwayAlertsBand } from './AwayAlertsBand';
 import { AppVoiceSection } from './AppVoiceSection';
 import { SearchIndexBand } from './SearchIndexBand';
 import { ShortcutsSection } from './ShortcutsSection';
@@ -40,8 +39,6 @@ const SectionBody = ({ section, isUpdatesFocused }: BodyProps) => {
   switch (section) {
     case 'about-you':
       return <AppAboutYouSection />;
-    case 'alerts':
-      return <AwayAlertsBand />;
     case 'general':
       return <AppGeneralSection />;
     case 'shortcuts':

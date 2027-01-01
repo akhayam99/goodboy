@@ -25,6 +25,7 @@ import {
   rulesSectionEntryOf,
   type RulesSection,
 } from '../../../../features/workspace/rulesSection';
+import { PERMISSION_RULES_LABEL } from '../../../../features/permissions/permissionRulesLabel';
 import { LEVEL_SETTING_COPY } from '../../../../features/workflows/levelSettingCopy';
 import { pickFromListbox } from '../../../../test/pickFromListbox';
 import { DEFAULT_MODE_COPY } from '../../../../shared/copy/defaultModeCopy';
@@ -38,7 +39,7 @@ const BANDS_OF: Readonly<Record<RulesSection, ReadonlyArray<string>>> = {
   initiative: [
     LEVEL_SETTING_COPY.band,
     'Pull requests',
-    NAMES.permissionRules,
+    PERMISSION_RULES_LABEL,
     'Trusted repositories',
     'Recent decisions',
     'What each agent account can hold to',

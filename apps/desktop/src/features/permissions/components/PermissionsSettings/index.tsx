@@ -4,7 +4,6 @@ import { useShallow } from 'zustand/react/shallow';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { Band, Button, EmptyLine, ErrorStrip, SkeletonRows } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
-import { NAMES } from '../../../../shared/utils/names';
 import { useToast } from '../../../../shared/components/Toast';
 import { undoable } from '../../../../shared/utils/undoable';
 import { usePermissionRules } from '../../hooks/usePermissionRules';
@@ -13,6 +12,7 @@ import { hasIgnoredDeny } from '../../utils/providerSupport';
 import { SettingAnchor } from '../../../settings/settingRowAnchor';
 import { IgnoredDenyNotice } from './IgnoredDenyNotice';
 import { ProviderSupportTable } from './ProviderSupportTable';
+import { PERMISSION_RULES_LABEL } from '../../permissionRulesLabel';
 import { RuleRow } from './RuleRow';
 import { AddRuleForm } from './AddRuleForm';
 import { RecentDecisionsFold } from './RecentDecisionsFold';
@@ -81,8 +81,8 @@ export const PermissionsSettings = ({ workspaceId, trust, secrets }: Props) => {
       <SettingAnchor rowKey="permission-rules">
         <Band
           inset="content"
-          label={NAMES.permissionRules}
-          ariaLabel={NAMES.permissionRules}
+          label={PERMISSION_RULES_LABEL}
+          ariaLabel={PERMISSION_RULES_LABEL}
           headingLevel={2}
           action={
             isAdding ? undefined : (

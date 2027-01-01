@@ -1,6 +1,8 @@
 import { AFTER_MERGE_NEVER } from '../../shared/utils/afterMergeCopy';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
 import { DEFAULT_MODE_COPY } from '../../shared/copy/defaultModeCopy';
+import { PERMISSION_RULES_LABEL } from '../permissions/permissionRulesLabel';
+import { WHAT_AGENTS_KNOW_LABEL } from './whatAgentsKnowLabel';
 import { LEVEL_SETTING_COPY } from '../workflows/levelSettingCopy';
 import { PULL_REQUEST_FROM_HELP, PULL_REQUEST_FROM_LABEL } from './pullRequestFromCopy';
 import type { WorkspaceSettingField } from './pageKeys';
@@ -96,7 +98,6 @@ const rulesPage = ({ section }: RulesPageParams): SettingRowPage => ({
 });
 
 const GENERAL: SettingRowPage = { scope: 'app', section: 'general' };
-const ALERTS: SettingRowPage = { scope: 'app', section: 'alerts' };
 const ABOUT_YOU: SettingRowPage = { scope: 'app', section: 'about-you' };
 const DEVTOOLS: SettingRowPage = { scope: 'app', section: 'devtools' };
 const STORAGE: SettingRowPage = { scope: 'app', section: 'storage' };
@@ -112,7 +113,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     label: 'Theme',
     help: '',
     page: GENERAL,
-    band: null,
+    band: 'Look',
     formerNames: ['Dark mode', 'Light mode', 'Color scheme'],
   }),
   row({
@@ -120,7 +121,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     label: GLASS_LABEL,
     help: GLASS_HELP,
     page: GENERAL,
-    band: null,
+    band: 'Look',
     formerNames: ['Translucent', 'Transparency', 'Solid'],
   }),
   row({
@@ -128,13 +129,13 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     label: 'More contrast',
     help: 'Stronger borders and text.',
     page: GENERAL,
-    band: null,
+    band: 'Look',
   }),
   row({
     key: 'away-banner',
     label: 'Banner',
     help: 'Only while you work in another app.',
-    page: ALERTS,
+    page: GENERAL,
     band: 'When an agent needs you',
     formerNames: [NAMES.bannerWhenAway, 'Notifications'],
   }),
@@ -142,7 +143,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     key: 'dock-badge',
     label: 'Number on the Dock icon',
     help: 'Counts the sessions that need you.',
-    page: ALERTS,
+    page: GENERAL,
     band: 'When an agent needs you',
     formerNames: ['Dock badge'],
     needs: 'iconNumber',
@@ -362,14 +363,14 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: ABOUT_YOU,
     field: 'roles',
     help: 'Agents read this by role.',
-    band: NAMES.whatAgentsKnow,
+    band: WHAT_AGENTS_KNOW_LABEL,
   }),
   fieldRow({
     key: 'about-work',
     page: ABOUT_YOU,
     field: 'aboutWork',
     help: 'What you work on, in your words.',
-    band: NAMES.whatAgentsKnow,
+    band: WHAT_AGENTS_KNOW_LABEL,
   }),
   row({
     key: 'instructions',
@@ -384,7 +385,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: ABOUT_YOU,
     field: 'explainMore',
     help: 'Topics where agents explain more.',
-    band: NAMES.whatAgentsKnow,
+    band: WHAT_AGENTS_KNOW_LABEL,
   }),
   fieldRow({
     key: 'branch-name',
@@ -477,10 +478,10 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   row({
     key: 'permission-rules',
-    label: NAMES.permissionRules,
+    label: PERMISSION_RULES_LABEL,
     help: 'What agents may use, ask about or never touch.',
     page: rulesPage({ section: 'initiative' }),
-    band: NAMES.permissionRules,
+    band: PERMISSION_RULES_LABEL,
     formerNames: [NAMES.permissions, 'Rules', 'Allow list'],
   }),
   fieldRow({

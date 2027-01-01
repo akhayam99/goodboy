@@ -83,7 +83,8 @@ const themeRow = ({ choice }: { readonly choice: ThemePreference }): Row => ({
     await settle();
     const rows = await screen.findAllByRole('option', { name: /^Theme/ });
     const row = rows.find(
-      (candidate) => candidate.getAttribute('aria-description')?.includes('Look') !== true,
+      (candidate) =>
+        candidate.getAttribute('aria-description')?.includes('Look and alerts') !== true,
     );
     if (row === undefined) {
       throw new Error('the palette draws no Theme row');

@@ -86,8 +86,7 @@ describe('SettingsRail', () => {
         .map((button) => button.textContent),
     ).toEqual([
       'About you',
-      'Look',
-      'Alerts',
+      'Look and alerts',
       'Editor, terminal, git',
       'Fido and meetings',
       'Keyboard shortcuts',

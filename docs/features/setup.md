@@ -178,7 +178,7 @@ Settings opens from the foot of the sidebar or with **⌘,**, on the page you us
 
 Its pages sit in their own list at its left, which folds. Each page is one thing you came to change.
 
-- **On this Mac** holds About you, Look, Alerts, Editor, terminal, git, Fido and meetings, Keyboard shortcuts, Storage, and Updates and backup.
+- **On this Mac** holds About you, Look and alerts, Editor, terminal, git, Fido and meetings, Keyboard shortcuts, Storage, and Updates and backup.
 - The second list has the name of the open workspace: **Models**, Initiative, Limits, Instructions, Branches and Review replies. They are for that workspace only, and a click opens them on the Workspace page.
 - The run defaults live on the **Rules** tab, in **Initiative** and **Limits**, and so does the most an agent may do. The Lead model and the weights live in **Models**.
 - The **iPhone** page joins the list once a phone is paired. Until then Search or run finds it.
@@ -192,7 +192,7 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 - Searching Providers or Integrations finds **Go to Accounts**. Runs, Run defaults or Start as finds **Rules › Initiative**.
 - Every page and every setting is in Search or run, tagged Setting. A dot marks a page that needs you.
 
-#### Look and Alerts
+#### Look and alerts
 
 - **Look** holds the theme, **Glass** and **More contrast**. The top bar has a button for the theme and one for the glass. Search or run has the theme too: type Theme for **Theme: dark**, **Theme: light** and **Theme: system**.
 - **More contrast** gives stronger borders, hover marks and quiet text. It turns on by itself when your system asks for more contrast, and on request with the switch, which is remembered on this Mac.

@@ -104,7 +104,7 @@ Old links keep working:
   (`mapRecoveryAction`);
 - a restored window on a provider or tool page lands on its Accounts page
   (`withoutRemovedPages`);
-- a remembered Settings page lands on This Mac, Look, or on This
+- a remembered Settings page lands on This Mac, Look and alerts, or on This
   workspace, Models for the old Models page (`resolveSettingsFocus`).
 
 The saved window layout is the one place the old scopes stay: it stores an

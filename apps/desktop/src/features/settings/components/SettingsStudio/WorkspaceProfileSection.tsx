@@ -7,7 +7,7 @@ import { ProfileForm } from '../../../../shared/components/ProfileForm';
 import { normalizeWorkspaceProfile } from '../../../../shared/utils/normalizeWorkspaceProfile';
 import { rebaseProfile } from '../../../../shared/utils/rebaseProfile';
 import { WorkspaceLearnings } from '../../../../shared/components/Learnings/WorkspaceLearnings';
-import { NAMES } from '../../../../shared/utils/names';
+import { WHAT_AGENTS_KNOW_LABEL } from '../../whatAgentsKnowLabel';
 import { WorkspaceMark } from '../../../../shared/components/WorkspaceMark';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 
@@ -67,8 +67,8 @@ export const WorkspaceProfileSection = ({ workspaceId }: Props) => {
   return (
     <Band
       inset="content"
-      label={NAMES.whatAgentsKnow}
-      ariaLabel={NAMES.whatAgentsKnow}
+      label={WHAT_AGENTS_KNOW_LABEL}
+      ariaLabel={WHAT_AGENTS_KNOW_LABEL}
       headingLevel={2}
       meta={<WorkspaceMark name={workspaceName} />}
     >

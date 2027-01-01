@@ -36,14 +36,14 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     },
     lands: both(
       () => visible('navigation', 'Settings pages'),
-      () => heading('Look'),
+      () => heading('Look and alerts'),
     ),
   },
   ...APP_SECTIONS.filter((section) => section.id !== 'iphone').map((section): Row => ({
     name: `settings rail: ${section.label}`,
     covers: ['openSettings', 'scope:app', `settings:${section.id}`],
     open: () => openSettingsRail(new RegExp(`^${section.label}`)),
-    lands: () => heading(section.id === 'general' ? 'Look' : section.label),
+    lands: () => heading(section.id === 'general' ? 'Look and alerts' : section.label),
   })),
   {
     name: 'settings rail: backup export',

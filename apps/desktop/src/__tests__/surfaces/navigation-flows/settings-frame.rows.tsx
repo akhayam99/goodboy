@@ -153,7 +153,7 @@ export const SETTINGS_FRAME_ROWS: ReadonlyArray<Row> = [
       await settingsPage();
     },
     lands: async () => {
-      await heading('Look');
+      await heading('Look and alerts');
       expect(document.querySelector('[data-studio-band]')).not.toBeNull();
       expect(document.querySelector('[data-studio-rail="page"]')).not.toBeNull();
       expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();

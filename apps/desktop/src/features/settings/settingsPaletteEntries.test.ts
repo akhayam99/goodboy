@@ -50,7 +50,7 @@ describe('settingsPaletteEntries', () => {
     );
     expect(rows.every((entry) => entry.tag === 'Setting' && entry.kind === 'setting')).toBe(true);
     const theme = rows.find((entry) => entry.label === 'Theme');
-    expect(theme?.detail).toBe('Look');
+    expect(theme?.detail).toBe('Look and alerts · Look');
     theme?.run();
     expect(open).toHaveBeenCalledWith({ scope: 'app', section: 'general', row: 'theme' });
   });
@@ -78,8 +78,7 @@ describe('settingsPaletteEntries', () => {
     expect(pages.filter((entry) => entry.key.startsWith('setting:workspace:'))).toEqual([]);
     expect(pages.map((entry) => entry.label)).toEqual([
       'Settings: About you',
-      'Settings: Look',
-      'Settings: Alerts',
+      'Settings: Look and alerts',
       'Settings: Editor, terminal, git',
       'Settings: Fido and meetings',
       'Settings: Keyboard shortcuts',
@@ -186,7 +185,7 @@ describe('settingsPaletteEntries', () => {
     },
     {
       former: 'General',
-      label: 'Settings: Look',
+      label: 'Settings: Look and alerts',
       target: { scope: 'app', section: 'general' },
     },
     ...['Profile', 'Your profile'].map((former) => ({
@@ -194,11 +193,6 @@ describe('settingsPaletteEntries', () => {
       label: 'Settings: About you',
       target: { scope: 'app', section: 'about-you' },
     })),
-    {
-      former: 'Look and alerts',
-      label: 'Settings: Alerts',
-      target: { scope: 'app', section: 'alerts' },
-    },
     {
       former: 'Voice and meetings',
       label: 'Settings: Fido and meetings',
@@ -272,7 +266,7 @@ describe('settingsPaletteEntries', () => {
     const placeOf = (label: string) => entriesOf().find((entry) => entry.label === label)?.detail;
 
     expect(placeOf('Look for new commits')).toBe('Editor, terminal, git · Git');
-    expect(placeOf('Go back to the last workspace')).toBe('Look · When the app opens');
+    expect(placeOf('Go back to the last workspace')).toBe('Look and alerts · When the app opens');
     expect(placeOf('Rebuild the index')).toBe('Storage · Search');
     expect(placeOf('Order')).toBe('Models · Order');
     expect(placeOf('Name of a new branch')).toBe('Branches');

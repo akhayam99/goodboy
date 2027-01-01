@@ -5,15 +5,7 @@ import { isOffered } from '../../../shared/platform/isOffered';
 import { offeredOnly } from '../../../shared/platform/offeredOnly';
 
 export type AppSection =
-  | 'about-you'
-  | 'general'
-  | 'alerts'
-  | 'voice'
-  | 'devtools'
-  | 'shortcuts'
-  | 'storage'
-  | 'backup'
-  | 'iphone';
+  'about-you' | 'general' | 'voice' | 'devtools' | 'shortcuts' | 'storage' | 'backup' | 'iphone';
 
 type AppSectionEntry = {
   readonly id: AppSection;
@@ -32,15 +24,9 @@ const EVERY_SECTION: ReadonlyArray<AppSectionEntry> = [
   },
   {
     id: 'general',
-    label: NAMES.look,
+    label: NAMES.lookAndAlerts,
     concept: 'appearance',
-    searchAliases: ['General', ...formerNamesOf(NAMES.look)],
-  },
-  {
-    id: 'alerts',
-    label: NAMES.alerts,
-    concept: 'notifications',
-    searchAliases: formerNamesOf(NAMES.alerts),
+    searchAliases: ['General'],
   },
   {
     id: 'devtools',

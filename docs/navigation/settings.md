@@ -24,7 +24,7 @@
 The door, ⌘, and Search or run land on the page opened last, in memory only
 (`lastSettingsFocus`, slice `settings-last-page`).
 
-- The first open after launch lands on Look (id `general`); a
+- The first open after launch lands on Look and alerts (id `general`); a
   remembered page that no longer exists (a workspace page, a removed provider, the
   old Runs page) falls back to it (`resolveSettingsFocus`).
 - A link that names a page (a scope, a section, a provider, a tool) opens it.
@@ -84,8 +84,7 @@ never moves a row under the pointer (`appSections.ts`).
 | Page                  | Id          | Holds                                                                                |
 | --------------------- | ----------- | ------------------------------------------------------------------------------------ |
 | About you             | `about-you` | Your name; for the open workspace, What agents know about you, How agents answer you |
-| Look                  | `general`   | Theme, glass, contrast, When the app opens                                           |
-| Alerts                | `alerts`    | When an agent needs you                                                              |
+| Look and alerts       | `general`   | Look, When an agent needs you, When the app opens                                    |
 | Editor, terminal, git | `devtools`  | Open with, Git, Worktrees, Terminal in Goodboy; `advanced` is its alias              |
 | Fido and meetings     | `voice`     | Talking to Fido with **Words you use**, Meetings                                     |
 | Keyboard shortcuts    | `shortcuts` | the shortcut groups                                                                  |

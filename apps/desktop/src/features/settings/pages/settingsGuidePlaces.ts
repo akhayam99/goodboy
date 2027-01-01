@@ -5,7 +5,6 @@ import type { RulesSection } from '../../workspace/rulesSection';
 export const APP_SECTION_GUIDE_PLACES = {
   'about-you': 'settingsAbout',
   general: 'settingsLook',
-  alerts: 'settingsAlerts',
   devtools: 'settingsEditor',
   shortcuts: 'settingsKeyboard',
   storage: 'settingsStorage',
