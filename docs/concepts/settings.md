@@ -44,12 +44,12 @@ longer used, and **Show** lists the page and each project with **Discard**,
 behind a confirm on the button.
 
 A workspace row says how many folders hold their own value
-(`countFoldersWithOwn`) only where a screen shows and changes the folder's value:
-After merge (`useFoldersWithOwn`). A stored folder value of another setting still
-works and shows no count. A folder's value is marked **From project**, a
-session's **From session** (`levelOfSetting`, `levelChipLabel`). Which levels can
-hold a setting is one table, `OVERRIDE_REACH`; the reply, attribution and
-workflow-rule settings are workspace only and never show a chip.
+(`countFoldersWithOwn`) only where a screen shows and changes the folder's
+value: After merge (`useFoldersWithOwn`). A stored folder value of another
+setting still works and shows no count. A folder's value is marked **From
+project**, a session's **From session** (`levelOfSetting`, `levelChipLabel`).
+Which levels can hold a setting is one table, `OVERRIDE_REACH`; the reply,
+attribution and workflow-rule settings are workspace only and never show a chip.
 
 ## Saving an override
 
@@ -101,21 +101,14 @@ opens it. Its fields:
 Empty fields add nothing. The profile lives only in the database and never goes
 into text Goodboy posts.
 
-Each agent reads only the fields its job needs. The matrix is `PROFILE_ACCESS`
-(`packages/core/src/profile/profileAccess.ts`), shown in the form under "See
-who reads what":
+Each agent reads only the fields its job needs: `PROFILE_ACCESS`
+(`packages/core/src/profile/profileAccess.ts`), shown in the form under "See who
+reads what". The resolver never gets the rules, because it works unattended and
+a chat rule ("ask before changing") would stop it. Task models get nothing,
+except **Learnings**, which reads the topics.
 
-- planner, orchestrator and question delegate: roles, work and rules
-- scout, investigator, report and wireframe: roles, work and topics
-- implementer, tester and docs: roles and rules
-- reviewer: roles, rules and topics
-- resolver: roles and topics, never the rules, because it works unattended and a
-  chat rule ("ask before changing") would stop it
-- a custom role: every field
-- task models: nothing, except **Learnings**, which reads the topics
-
-After a turn of a role that reads the topics, the Learnings task keeps a learning
-only when the agent concretely explained one of them. A learning is a
+After a turn of a role that reads the topics, the Learnings task keeps a
+learning only when the agent concretely explained one of them. A learning is a
 `session_context_items` row of kind `learning` (topic, title, a few sentences,
 its turns). It is written for you, never sent to an agent, and outlives its
 session. **Dismiss** hides it with **Undo**, and `context.learnings` set to
@@ -123,15 +116,10 @@ session. **Dismiss** hides it with **Undo**, and `context.learnings` set to
 
 ## Editor and Open with
 
-Goodboy opens your editor on the right worktree and branch, and finds the
-installed editors by itself. **Settings › This Mac › Editor, terminal, git ›
-Open with** picks the editor, the terminal app (Terminal.app, iTerm, Warp or
-Ghostty, as installed), the browser (from **System
-default**; a ⌘-click, wireframes and anything opened outside a session go
-there) and **Links in a session**: **In Goodboy** (the default, a tab beside the
-session) or **In your browser**. Up to four options show as a segmented control,
-more as a list. A removed browser falls back to the system browser, with a note
-in Settings.
+Goodboy finds the installed editors by itself and opens yours on the right
+worktree and branch. The editor, the terminal app, the browser and where links
+in a session open are settings of this Mac. A removed browser falls back to the
+system browser, with a note in Settings.
 
 One function, `openTarget`, decides where each target opens
 ([../browser.md](../browser.md#the-click-rule)). The Open verbs of the action

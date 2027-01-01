@@ -54,9 +54,9 @@ What each turn changed stays in the session's [file versions](overview.md#change
 
 ### Workspace with several folders
 
-Keep your repos together as one workspace, and let one session work across several of them. The **Projects** card of a session lists each repo it touches, with its branch and the size of its changes. A folder gets a branch only when an agent needs to edit it.
+Keep your repos together as one workspace, and let one session work across several of them. **Branches**, on the Overview of a session, lists each repo it touches, with its branch and the size of its changes. A folder gets a branch only when an agent needs to edit it.
 
-The **+** on the card adds another workspace folder, or connects a new repo or folder to the workspace from the same list.
+**Mount a project** adds another folder of the workspace. **Choose a folder**, in the same list, connects a new one.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-several-projects-dark.webp">
@@ -120,7 +120,7 @@ Press **Edit details** in the head of **Workspace › Overview** or **Projects**
 
 Press the name of the workspace at the top of the sidebar, or **⌘O**, to see your workspaces. The one you are in has a tick. The others follow, the last one you used first. When the sidebar is hidden, the tile of the workspace is in the top bar.
 
-- A click or **Enter** opens a workspace, and its sessions fill in right after. A failed load stays there with **Retry**.
+- A click or **Enter** opens a workspace at once, and its sessions fill in right after. A failed load says **Couldn't open Northwind.** with **Retry**.
 - **⌘Enter**, or the window icon of a row, opens it in a new window.
 - The arrows move through the list. Start typing to search by name or folder. From seven workspaces up a search field shows. **Esc** closes the list.
 - When agents are at work here, choosing another workspace asks first. **Open in a new window** keeps them going, **Stop them and switch** stops them.
@@ -141,29 +141,25 @@ Open any session from one list. **Sessions**, at the top left of the bar, or **�
 
 ### Tools beside the page
 
-Open Terminal, Browser, Ports or Ask from the right rail and the tool opens in the dock beside the page, the same on every screen. The page narrows to make room, and a Terminal or Browser that would cover the page opens under it instead. The dock is yours for the whole window: changing session or cell moves nothing, and a restart brings every open tool back where it was. Each tool's head names what it looks at, the session or the workspace.
+Open Terminal, Browser, Monitoring, Ask or Fido at the bottom right, and the tool opens in the dock beside the page, the same on every screen. The page narrows to make room, and a Terminal or Browser that would cover the page opens under it instead. The dock is yours for the whole window: changing session or cell moves nothing, and a restart brings every open tool back where it was. Each tool's head names what it looks at, the session or the workspace.
 
-Close the last tool and the page is whole again. The tools stay open as you move between the Board and your sessions, and a session remembers how you laid them out.
+Close the last tool and the page is whole again.
 
 #### In the dock
 
-- Terminal, Browser, Ports and Ask fill it in up to four columns of two, and every one of them drags, as wide as the page's minimum allows.
-- The agent or a pull request opens beside them. Drag a branch row from the Overview into the dock to open it where the pointer lands.
-- A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor. A tool with something going on stays in view. A toast says what folded, with **Undo**. A wider window brings the columns back.
-- Drag a tool from the right rail into the dock or under the page, and back. The moves in ⌘K do the same. Every panel head menu has **Move to the bottom** or **Move to the right**, and **Maximize** with **Restore**.
-- Drag a tool by its head to place it anywhere in the dock. Thin lines show only the places that change the layout, and one outline shows where the tool lands. The panels already there slide aside to make room, and slide back if you let go elsewhere or press Esc.
-- A panel has five places. Its four edge bands stack or split the tool beside it, and the center turns the tool into a tab. A line in the tab strip shows where the tab lands. The edges of the dock place the tool at the far left or right.
-- No label sits on a place. A chip at the pointer says the result, such as where the tool lands or what it joins.
-- Hold Option over the center to swap the two tools instead. The dock never offers a place that would fold a panel into tabs for lack of room.
-- Drag one tab out of a cell by its name to move that tool alone. The empty part of the head moves the whole cell. In a cell the window folded for lack of room, every tab drags the same way and only the one you grab leaves.
+- Drag a tool by its head to place it. Thin lines show the places that change the layout, and one outline shows where the tool lands. Esc puts everything back.
+- A panel has five places. Its four edges stack or split the tool beside it, and the center turns the tool into a tab. Hold Option over the center to swap the two tools.
+- Drag one tab by its name to move that tool alone. The empty part of the head moves the whole cell.
+- Every panel head menu has **Move to the bottom** or **Move to the right**, and **Maximize** with **Restore**. ⌘K has the same moves.
+- A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor, and a toast says so with **Undo**. A tool with something going on stays in view. A wider window brings the columns back.
+- The agent or a pull request opens beside the tools. You can also drag a branch row from the Overview into the dock.
 - With the keyboard, Tab reaches a head, **Enter** lifts the tool, the arrows walk the places, **Enter** drops and **Esc** cancels. Each place is read aloud.
-- A tool you opened stays open in the next session. Each session remembers its own columns and sizes, and the last place you moved a tool wins: a terminal you put at the bottom stays there on the Board and in every session you open next.
-- Moving to another page never changes the shell or the tool you are reading. A tab from another session names that session when you hover it. The plus button and ⌘T open a new shell in the folder of the page you are on. A shell you leave keeps running, and the Terminal counts the ones running in other sessions.
+- A tab from another session names that session when you hover it. A shell you leave keeps running, and the Terminal counts the ones running in other sessions.
 - A tool that fails to load shows an error with **Retry** inside that tool.
 
 #### Terminal in the dock
 
-⌃` opens the terminal like the rail does, beside the page.
+⌃` opens the terminal beside the page.
 
 The terminal has one tab per worktree of the session, named after its project. A shell that ends with an error keeps its output and offers Restart.
 
@@ -196,17 +192,11 @@ Every 5 minutes Goodboy fetches origin for each repo. It compares the local base
 - A repo that is behind adds to a small count beside **Workspace** in the sidebar. Hover it to read which one. Click it to pull right there. With the sidebar hidden, the count sits beside the workspace in the top bar.
 - The list that opens holds only the projects behind, starred first. Each has **Pull**, and **Pull all** is on top for two or more.
 - A project that is pulled says **Up to date**, then leaves the list. You can close the list while a pull runs. If one fails after that, the count turns amber and the bell tells you.
-- **Open projects** at the bottom goes to **Projects**, and so does a click on **Workspace**.
-- Its row reads **3 behind**, with **Pull**, on **Projects** and on the **Projects** card of the Overview.
+- Its row reads **3 behind**, with **Pull**, on **Projects** and on the **Projects** card of **Workspace › Overview**.
 - A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so its row opens the terminal there for you to merge or rebase.
-- When origin can't be reached, its row has **Retry**, and there is no toast.
+- When origin can't be reached, its row has **Retry**.
 
-The line on top of **Workspace › Projects** says how many repositories are behind and when origin was last checked. **Check now** checks again. The button beside it pulls the one that is behind by name, or says **Pull all** for two or more. Each row says **Pulling** until its own pull ends.
-
-- A behind project has **Pull** on its row.
-- A diverged one says why under its row, with **Open in Terminal**.
-- A failed check has **Retry**.
-- The projects that need something come first. One that is up to date shows nothing. Click its row to read its git state.
+On **Workspace › Projects**, the line on top says how many repositories are behind and when origin was last checked. **Check now** checks again. The projects that need something come first. One that is up to date shows nothing, and a click on its row shows its git state.
 
 A pull leaves a checkout on a feature branch where it is. Your changed files stay as they are. When the new commits touch the same files, nothing moves. The row names the files in the way and offers **Open in Terminal**, and **Pull** stays there to try again. A pull that stops halfway says so in the same place, and the other projects still go on. For any other failure, **What git said** opens the words of git. A project waits while an agent works in its folder on the base branch.
 
@@ -260,7 +250,7 @@ With Read only here, a run changes nothing at any level, and Start says so in on
 
 See what runs on this Mac, grouped by session, and stop what you don't need.
 
-**Monitoring** on the right rail opens a panel beside your page. Its dot and number count what the panel lists for this session, and nothing shows when it lists nothing there. It warns when a pinned port is down, a process stayed hot or a port is in use in two worktrees.
+**Monitoring**, at the bottom right, opens a panel beside your page. Its dot and number count what the panel lists for this session, and nothing shows when it lists nothing there. It warns when a pinned port is down, a process stayed hot or a port is in use in two worktrees.
 
 #### Groups and rows
 
@@ -280,17 +270,13 @@ A refused stop leaves the row and reports why. After a stop the pane says "Stopp
 
 #### Attention
 
-One line on top names the worst case. It is a process over 80% of a core for three minutes, one over 2 GB of memory, or one that looks stuck. It can also be a pinned port that fell or a port also in use in another worktree. **Show** filters the list to it and **Stop it** stops it. The rail count and the Now chip say the same in one line. Nothing pops up and nothing plays a sound.
+One line on top names the worst case. It is a process over 80% of a core for three minutes, one over 2 GB of memory, or one that looks stuck. It can also be a pinned port that fell or a port also in use in another worktree. **Show** filters the list to it and **Stop it** stops it. The count on **Monitoring** and the **Now** pill say the same in one line. Nothing pops up and nothing plays a sound.
 
 With nothing running the page says **Nothing is running**. It works on macOS and Linux.
 
 ### Copy settings from another workspace
 
 Set up a new workspace by copying another one. **Copy settings from a workspace**, in the menu of the Workspace page, takes them all. **Put every rule back to default** undoes your changes to the rules. Your instructions are text you wrote, so they stay unless you tick them. You see what changes before anything is saved, with the permissions always open. All of it is saved, or none of it. **Undo** stays in the notice after the box closes, and says so if those settings changed again. Folders and accounts are never copied.
-
-#### Opening another workspace
-
-Click a workspace and it opens at once. The top bar names it with a soft pulse while the board shows its loading state, then its sessions fill in. If it can't load, a small card under the name says "Couldn't open Northwind." with a **Retry** button.
 
 ### The Workspace page
 
@@ -317,73 +303,18 @@ The page opens on **Overview**. The tab you pick stays in the address, so Back a
 
 #### Overview
 
-Overview has seven cards. Each one reads what the app already knows, holds nothing of its own and ends in one link to the page that owns the data.
+Overview has seven cards. Each one ends in a link to the page that owns the data.
 
-- **Projects** lists starred folders first, then the others. Each row shows the name with its description below, the open work and the base branch. The description takes up to two full lines. Where they are not enough, the whole text is in the tooltip. A project without one says **No description**, and one without work says **No open work**, both quietly. A row opens that project's editor on the Projects tab. Focus lands in the Description when it is empty. Back returns here. The link is **Add project**.
+- **Projects** lists starred folders first, then the others. Each row shows the name with its description below, the open work and the base branch. A row opens that project on the Projects tab, and Back returns here. The link is **Add project**.
 - **Providers and spend** shows what each provider spent against its limit this month and when limits reset. Each carries its place as the Models tab words it, such as **Default for new work**, **Second** or **Never used**. The bar shows only for a provider with a limit. The numbers are the ones **Impact › Spend** shows. A row opens its provider. The link is **Open spend**.
 - **Open pull requests** counts the open ones and lists their title, repo and state. A reviewer shows only where the Board knows one. A row opens its pull request. The link is **Open Board**.
 - **Rules** reads the level, when the Lead opens pull requests, when runs merge and the limit for each new run. The link is **Open rules**.
 - **Accounts** lists each connected account and says whether it acts on all workspaces or this workspace has its own key. A shared key shows as all workspaces. A row opens that account. The link is **Open Accounts**.
 - **Who works here** shows you, the Lead with its workflows and the workflow that ran most this month. The Lead row opens Workflows. The link is **Open About you**.
-- **This month** shows the sessions, the merged pull requests and the spend against the limits, over the 30 days Impact opens on. It reads two counts from the database and never asks a provider. The link is **Open Impact**.
+- **This month** shows the sessions, the merged pull requests and the spend against the limits, over the 30 days Impact opens on. The link is **Open Impact**.
 
 A workspace with nothing in it shows each card as one plain sentence and the same link.
 
 ## Under the hood
 
-Hover-card fixtures use branded ids and timestamps in `apps/desktop/src/features/workspace/components/SessionHoverCard/index.test.tsx`.
-
-This part is for contributors and agents who change the feature.
-
-- Workspace details: `WorkspaceDetailsForm` in `shared/components/` saves through `updateWorkspaceDetails` in `store/slices/workspaces/`. The write is `setWorkspaceDetails`, by workspace id, on the `name`, `description` and `audience` columns (m265). The store changes only after the write returned. An older save that answers late is dropped. Test: `apps/desktop/src/store/slices/workspaces/updateWorkspaceDetails.test.ts`.
-- Workspace page: `workspacePage` is the destination (`destinations.ts`, group `daily`, home `column`). The sidebar item `workspace` is the switcher. `workspace` is the studio kind (`{ kind: 'workspace', tab, section }`). `WorkspacePage` (`app/components/WorkspacePage/`) draws a `PaneShell` with `WorkspaceTabs`. `WORKSPACE_TABS` (`workspaceTab.ts`) is the tab list. `WORKSPACE_TAB_BODIES` (`tabBodies.ts`) maps each tab to its body, so a new tab adds one entry to each. `workspaceTabOf` falls back to Overview for an unknown tab. A tab change calls `amendStudio`. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `WorkspacePage/OverviewTab/*.test.ts`, `workspace-page/place.test.tsx`, `workspace-overview/place.test.tsx` (the parity test against `useWorkspaceSpend` and the empty scene), `column-doors.rows.tsx`.
-- Overview tab: `OverviewTab` (`app/components/WorkspacePage/OverviewTab/`) holds no state. `OverviewCards` calls one read hook for each card, such as `useOverviewWork` and `useOverviewSpend`. Each hook hands plain props to a card file.
-- Overview spend: the figures come from `spendFigures` (`features/budget/spendFigures.ts`) over `useWorkspaceSpend`, the function the Impact provider page reads. Providers and spend and This month never compute a second total (`monthSpendOf`). A provider role is the `policyRowStatus` text of its `policyRows` row (the place among On providers comes from the `rows` it is given), the same one the Models tab shows. This month reads `useImpactMetrics` with `isCountsOnly`: the same two count queries as Impact, with no sweep.
-- Rules rows: `WorkspaceDefaultModeRow` saves `setWorkspacePermissionDefault` for the `permissionMode` field (row `default-permission-mode`). The monthly limit of a provider is edited in Impact only. `apps/desktop/src/app/components/WorkspacePage/RulesTab/rulesRows.test.tsx` covers it, `apps/desktop/src/features/settings/settingRows.test.tsx` and `apps/desktop/src/features/workspace/workspaceAddressOf.test.ts` walk their addresses.
-- One level: m266 (`packages/db/src/migrations/m266-one-level.ts`) removes `autonomy` from `workspaces.workflow_rules` and keeps the Lead's `auto.level`. `changeStopsLevel` is one `changeAutoLevel` write, `useStopsLevel` reads `auto.level`, and `packages/db/src/migrations/m266-one-level.test.ts` and `apps/desktop/src/store/slices/settings/changeStopsLevel.sqlite.test.ts` prove them.
-- Overview rows: `OverviewRow` wraps `InteractiveRow`, so a row is one button. A repository that is behind adds the **Pull** of `RepoStateAction` and the reason of `RepoStateNote` on top of it. `useOverviewLinks` holds each row link. `openProject` pushes a Workspace address whose section is `projectSectionOf` (`apps/desktop/src/features/workspace/projectSection.ts`).
-- Project focus: `ProjectsTab` passes the project of the section to `ProjectLinkList` as `focusedProjectId`. That row opens, scrolls into view and takes focus. An unknown id focuses nothing. `entryStudioOf` (`apps/desktop/src/store/slices/navigation/history.ts`) makes the section its own history entry, so Back returns to Overview.
-- Pull list: `RepoPullBadge` (`features/workspace/components/RepoPullBadge/`) draws the count and the list. It reads `useRepoStatus`, like the Projects tab, and its rows use the same `RepoStateMark`, `RepoStateAction` and `RepoStateNote`.
-- Pull results: `pullRepoBases` settles each project by itself. `checkoutWriterOf` refuses a folder where an agent writes on the base branch, and `pullReasonOf` words the git error. `reportPullFailures` writes the bell line. Test: `RepoPullBadge/index.test.tsx`.
-- Overview rows have no right-click menu: `PROJECT_KIND` needs a session id.
-- Overview row tests: `apps/desktop/src/app/components/WorkspacePage/projectRowFromOverview.test.tsx` and `apps/desktop/src/app/components/WorkspacePage/OverviewTab/overviewCardsInvite.test.tsx`, which fails on an inviting text outside a button or link.
-- Overview links: pull requests come from `sessionPullRequestOf`, which carries no reviewer. `RULES_LINK_TARGET` (`rulesLinkTarget.ts`) is the one place that says where **Open rules** goes. The head line is `workspaceDetailsLineOf`.
-- Projects tab: `ProjectsTab` renders `WorkspaceProjectsSection`, with `WorkspaceDetailsForm` above it on the `details` section, and `WorkspaceDisconnectBand`. The `row` and `flow` of the address feed `SettingRowFocusContext` and `WorkspaceSettingsFlow`. `WorkspaceActions` is the menu of the page (kind `workspacePage`): copy settings, and put every rule back. `WorkspaceTabs` puts `openFindingsCountOf` and `missingFoldersCountOf` (`workspaceTabBadges.ts`) on the Rules and Projects tabs. Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
-- Rules tab: `RulesTab` (`RulesTab/`) draws a rail of `RULES_SECTIONS` (`rulesSection.ts`, with the old ids in `FORMER_RULES_SECTIONS`) beside `RulesSectionBody`. The body mounts the same band components as the Settings pages, so a band is never copied. The section stays in the address. `SETTING_ROWS` gives each workspace row its tab and, on Rules, its section. `workspaceAddressOf` (`features/workspace/`) is the one mapper from an old section id to a tab and section, and `apps/desktop/src/features/workspace/workspaceAddressOf.test.ts` walks every id and row. Tests: `RulesTab/index.test.tsx`, `settingRows.test.tsx`.
-
-- Switch mark: `WorkspaceIdentityRow`, the first row of the sidebar, reads `switchingToWorkspaceId` and `workspaceSwitchError` through `useWorkspaceSwitchState`. **Retry** calls `setCurrentWorkspace` with the failed id. `StageBoard` draws its skeleton while a switch is set. The failed line floats in `AnchoredLayer` to the right of the mark, so the rail never cuts it. The mark is busy (`aria-busy`) while the switch loads. The switcher opens under the name; `CompactWorkspace` puts the same mark in the top bar while the sidebar is hidden. ⌘O sends `goodboy:open-workspace-switcher`. ⌘1 to ⌘9 call `openWorkspace` (`useAppShortcuts/workspaceKeys.test.tsx`).
-
-- Attention count of an open workspace: the window that shows it sends its count to the other windows on `goodboy:attention`.
-- Attention count of another workspace: `loadOtherWorkspaceScope` loads each live session's mounts (removed ones too), their stored pull request links and its review threads. So `stageInfoOf` settles a merged branch there as it does in the open workspace (`loadOtherWorkspaceScope.sqlite.test.ts`).
-- Rust settled clause: `attention.rs` applies the same rule in SQL. Every branch holds a merged or closed link and no thread is in `needs_answer` or `failed`. A failed agent that finished before the latest known merge no longer counts the stored error.
-- Parity: the `parity.json` cases carry a `settle` block. `attentionParity.test.ts` runs it through `isSettledOf`, `settledAtOf` and `failureStandingOf`.
-- Parity reasons: `parity.json` lists the 5 reasons SQL counts under `reasons` and the other 12 under `memoryOnly`. `attentionParity.test.ts` fails when a reason sits in neither or in both, and the Rust test fails when SQL counts a `memoryOnly` reason.
-
-- Sidebar sessions: `PinnedSessions` and `OpenSessions` (`features/workspace/components/`) draw the same `PinnedSessionRow`, memoized, from `SidebarSection` (`scroll="cap"` and `scroll="fill"`, on `ScrollFade`). `useOpenSessions` reads the sessions, the pins, the last turns and the stages. `openSessionsOf` drops the pinned sessions and sorts by `sessionsByActivityOf`. The done ones go to `FinishedRow`, but for the one you have open. `useRowWindow` draws only the rows in view, so the stage reads of an agent write follow the rows you see (`app/shellBudgets.test.tsx`); a list with no height draws none. `ShellLeft/index.test.tsx` covers the split, the repeat, the scroll region and the arrow keys. `sessions.toggle` (⌘B) shows or hides the sidebar (`SidebarToggle`).
-- Sidebar room: each list keeps one whole row in view, tighter under 760px of height, and the open session is brought there once: `useCurrentRowInView` in Pinned, `useRowWindow` in Sessions, which draws only the rows near the view.
-- Sidebar session dots: a row's dot is `switcherDotOf` (`PinnedSessions/`): `warning` when `attentionCountOf` counts the session and none of its reasons is `danger`, `info` while it runs. `PinnedSessionRow` draws it as a `StatusMark` dot with the state's words as its label, else the row keeps its own mark (`surfaces/session-marks.test.tsx`, `bitbucket-page.rows.tsx`).
-- Monitoring panel: `monitoringDrawerRegistration` renders `LazyMonitoringDrawer`, which loads `MonitoringDrawer` on first open. The drawer draws `MonitoringPane`.
-- Monitoring drawer: `toggleRailTool` toggles the workspace drawer, and `UNSAVED_DRAWER_KINDS` excludes it from saved layouts. The Monitor is a side panel (`DRAWER_KINDS`, `place` row, `rowMin` 180).
-- Cut cells: `MonitorItemName` and `MonitorItemRow` put the name and the command in a `Tooltip`, never a native `title` (`MonitoringPane/index.test.tsx` covers the name).
-- Monitoring signal: `ToolRailFrame` (the tools in the footer bar) feeds `toolCountOf` and `portsFactOf` from `monitoringSignalOf` and `monitoringAttentionOf`. The Now chip reads the same two, and the sidebar has no Monitoring signal.
-- Fit columns: `FitColumns` (`packages/ui`) keeps the columns of `MONITOR_COLUMNS` whose minimum widths, gaps and edges fit, and drops the lowest priority first. Every row reads the same set through `FitRow` (`MonitoringPanel.test.tsx` covers 900, 520, 440, 380 and 320).
-- Scan errors: a scan that answers nothing is an error that keeps the old snapshot (`createMonitorRefresh`). `MonitoringPane/index.test.tsx` and `SessionTools/index.test.tsx` cover the pane and rail.
-- Groups and totals: `useMonitorBoard` reads `monitorItemsOf` rows through `sessionGroupsOf` and `monitoringTotalsOf`. The CPU and memory history is the 60 reading ring in `monitorHistory`.
-- Disk: `monitor_disk` answers through `useMonitorDisk`, refreshed on mount and every 5 minutes. A group with no measure shows none.
-- Stop wait: `scheduleStop` (`store/slices/monitoring/scheduleStop.ts`) records a `PendingStop` in `monitorPendingStops` and arms one timer per pid (`stopTimers.ts`) for `STOP_WAIT_MS` (5000). A second stop of the same pid is ignored.
-- Stop ends: `cancelStop` clears the timer and the entry, and `stopNow` fires it at once. Agent ledger kinds (turn, chat, planner, summary) skip the wait. `monitorLastStop` is set only after the process is gone.
-- Row requests: Force stop and Show command line are window events (`PORT_FORCE_EVENT`, `PORT_COMMAND_EVENT`) that the row listens to through `useRowRequests`. `port.stop.test.ts`, `MonitoringPane/index.test.tsx` cover the wait, Cancel, Stop now, the refusal and the group stop.
-- Attention: `monitoringAlertsOf` returns the alerts in the order hot, stuck, memory, conflict, pin down. The thresholds are in `MONITORING_ALERT_THRESHOLDS` (`hotReadings` 36 at 5 seconds, `memoryBytes` 2 GB).
-- Attention readers: `monitoringAttentionOf` feeds the rail and the Now chip from the store, so it never reports stuck. `useMonitoringAlerts` feeds the pane and adds it from the idle counts. `alertSummaryOf` writes the chip line and `alertTextOf` the pane line.
-- Dock fold: next the solver folds one cell at a time into its nearest neighbor (`foldStatesOf`). The order is `dockFoldOrderOf`: least recently focused first, a tool with activity last (`dockBusyKindsOf`: a terminal that needs attention, a pinned port that is down). A fold is derived at render and never written. `dockFoldOrderOf.test.ts` covers the order.
-- Terminal in the dock: `TerminalDrawerBody` has no row of its own: the dock head carries one tab per terminal (`TerminalHeadTabs`), and the short `TerminalScopePicker` chip sits at the head's end and the Run menu floats in the corner of the terminal body. The chip's menu lists one place per `mountId` from `worktreeTabsOf`, attached and on disk, and a pick opens through `openSessionTerminal`, which reuses the live shell at that folder. `TerminalDrawer/index.test.tsx` and `worktreeTabsOf.test.ts` cover each case.
-- Command strip: `TerminalCommandSuggestion` keeps the first `run-failing-test` or `next-script` move of the track on screen (`terminalCommandMoveOf`). `commandRunOf` decides run or type, and only then it mounts `TerminalCommandRunner`. Typed text comes from `promptTextOf`: a cd to its folder first, never a return at the end. It writes only to the terminal on screen, and Add to prompt is off while that shell is busy or ended. It runs through the same runner as Next, so Not now has Undo. `TerminalCommandSuggestion/index.test.tsx`, `commandRunOf.test.ts` and `terminalCommandMoveOf.test.ts` cover each case.
-- Dock per window: `useWindowLayout` starts `useWindowDockGrid`, which saves the dock of the workspace window under `shell.dock` and shows it whole at launch. A session change moves nothing. The rules and the failure table live in [dock-grid.md](../navigation/dock-grid.md#the-dock-saved-on-the-window). `watchWindowDockGrid.test.ts` covers each case.
-- Page memory: the `monitoring-view` slice (`store/slices/monitoring-view/`) holds the Monitoring search text and open folds (`monitoringViews`) and the Terminal Archived fold (`terminalArchivedOpen`). Both are stored per workspace, and every write names its workspace.
-- Process folds: a fold on a process is keyed `proc:<pid>:<birthId>:...` (`processFoldKey`); `birthId` is the native birth time (macOS seconds and microseconds, Linux boot time and start ticks). `startedAt` stays milliseconds for display. A reused pid starts closed. A failed lookup (another user's process) gives a null `birthId`. The key then uses the pid and the command line. The fold is pruned only when the pid disappears. A full snapshot drops the keys of processes it no longer lists (`pruneProcessFolds`, called from `createMonitorRefresh`).
-- Scroll: `useScrollMemory` keys it `monitoring:<workspace>:<target>`, so the full list and each branch keep their own position.
-- Address: `{ kind: 'monitoring', target: { workspaceId, projectId, branch } }` in `store/slices/navigation/studio.ts`. The same branch name in another workspace or repository never matches.
-- Ledger: every spawn records `agentId`, `runId` (the workflow run), `mountId` and the `branch` read from the worktree HEAD at spawn (`proc/ledger.rs`, `proc/git_head.rs`). Terminals and scripts take `mountId` from the session mount that holds their folder (`ledger::mount_id_in`). In memory only, no table. `process_ledger_list` reads each row at its mount's current folder (`session_worktrees` by `mountId`, else the recorded folder). `branchPath` says where the branch was confirmed on this read. `ledgerMountOf` prefers the recorded mount and branch over the mount's current branch, unless the ledger confirmed that branch outside the mount's current folder.
-- Branch rename: a gone branch follows a rename only through a `Branch: renamed` reflog line that names it (`git_head::renamed_to`), never through HEAD. The line must be dated at or after the process start, from a name not recreated since. It must sit after the reflog line seen at spawn (`git_head::reflog_mark`). The rename chain in that reflog must end at its own name. When no reflog still holds the spawn line (pruned or rewritten), the plain lookup without the spawn line runs instead. Without such a line the recorded name stays. The lookup runs with the ledger unlocked, reads each reflog back to the start only, and is cached until the ref folders change.
-- Polling: `useMonitorPolling` takes `isEnabled`, and every caller joins one shared interval in `joinMonitorPoll`.
-- Ownership: `ownedMountsOf` merges `sessionMounts` with the hydrated `sessionProjectMounts`, and `selectPortRows` and the page both read it. `mountContaining` maps a process or terminal to the mount whose worktree holds its path (cwd included) and never matches a null path.
+How it works inside is in [The Workspace page](../architecture/workspace-page.md), [The Monitoring panel](../architecture/monitor-panel.md) and [Mounts](../mounts.md).

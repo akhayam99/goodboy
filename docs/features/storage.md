@@ -20,12 +20,12 @@ Clean every other leftover from one list. **Cleanup** sits under **Worktrees** a
 
 ### Worktrees of a project
 
-Manage the worktrees of a project from its block on the session overview. **3 worktrees · 1.1 GB** on the block opens a sheet with one row per worktree, from every session.
+Manage the worktrees of a project from a session. In the menu of a branch on the Overview, the entry with the name of the project holds **Worktrees**. It opens a sheet with one row per worktree, from every session.
 
 - Each row shows the branch, the session, the size, the last change and the state, which is **Clean**, **2 ahead** or **Unsaved changes**.
 - Click a row to open its session. **Open in Terminal** and **Remove** sit at its end, and **Remove** asks in the row first. The branch stays.
 - **Remove 2 safe · 1.2 GB** at the foot removes only the folders Goodboy can remove safely. It names each one with its size before it removes them, and offers **Undo**.
-- **Clean up in Storage** opens this page. **New branch** sits on the block head, next to the worktrees.
+- **Clean up in Storage** opens this page.
 
 ⌘K finds the sheet as **Worktrees in ledger-core**.
 

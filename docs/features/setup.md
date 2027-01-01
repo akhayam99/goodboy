@@ -168,11 +168,11 @@ Pair Goodboy for iPhone with this Mac and follow your sessions from the phone ov
 
 - **Pair an iPhone** in Search or run shows a QR code to scan with the phone.
 - The **iPhone** page in Settings lists your paired phones and what each may do. A phone paired before merging got its own switch has it off, and its row says so until you read it. It joins the Settings pages once a phone is paired.
-- A phone icon sits before the bell in the top bar and shows whether the phone is Live or Offline.
+- The **Now** pill in the top bar shows whether the phone is Live or Offline.
 
 ### Settings
 
-Settings opens from the foot of the places rail or with **⌘,**, on the page you used last. It is a page like the others: the places rail stays visible.
+Settings opens from the foot of the sidebar or with **⌘,**, on the page you used last. It is a page like the others, so the sidebar stays visible.
 
 #### Pages
 
@@ -194,7 +194,7 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 
 #### Look and alerts
 
-- **Look** holds the theme, **Glass** and **More contrast**. Search or run has the theme too: type Theme for **Theme: dark**, **Theme: light** and **Theme: system**.
+- **Look** holds the theme, **Glass** and **More contrast**. The top bar has a button for the theme and one for the glass. Search or run has the theme too: type Theme for **Theme: dark**, **Theme: light** and **Theme: system**.
 - **More contrast** gives stronger borders, hover marks and quiet text. It turns on by itself when your system asks for more contrast, and on request with the switch, which is remembered on this Mac.
 - **Glass** lets your desktop show through the left column, the bars and the menus. The page you read stays solid. Search or run has it too: **Turn on glass** and **Turn off glass**. The choice is remembered on this Mac.
 - **When an agent needs you** holds **Banner** and **Number on the Dock icon**. The banner asks once and the number starts on. Both are remembered on this Mac.
@@ -222,10 +222,4 @@ The version you run with **Check now** and **What's new**, the switch to downloa
 
 ## Under the hood
 
-This part is for contributors and agents who change the feature.
-
-- Update needed: `agentRowOf` turns a found CLI whose auth reason is `cli_too_old` into the `outdated` row, and its button runs `updateProviderCli`. The version gate is in `docs/providers.md`, How the checks read the answer.
-- Settings in several windows: `listenSettingChanges` reads the `goodboy:data-changed` event described in `docs/event-bus.md`.
-- Settings rail: `settingsDirectory` builds the one group. `appSectionOf` opens the old `updates` id on Look and alerts and the old `advanced` id on Editor, terminal, git (`devtools`). `workspaceAddressOf` sends every old workspace section id and row to the Workspace page. Models and every model row id go to Models. The old Runs page and its rows go to Rules, Initiative. iPhone is hidden until `useIsIphonePaired` reads a paired phone from `bridge_status`.
-
-- Settings beside the places rail: `apps/desktop/src/App.tsx` supplies `AppShell.leftRail`; `apps/desktop/src/app/components/ShellLeft/index.tsx` keeps Settings in its foot.
+How Settings works inside is in [Settings, profile and editor](../concepts/settings.md), and how a provider signs in in [Providers](../providers.md).

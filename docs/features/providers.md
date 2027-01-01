@@ -80,7 +80,7 @@ While the workspace has an older plan run, the end of the **Models** tab of **Wo
 
 ### Your own provider
 
-Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server. Open **Connections**, **Providers**. Under **Add a provider**, the tiles are grouped by domain.
+Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server. Open **Accounts** and press **Add an agent**. The tiles are grouped by what they offer.
 
 Pick a tile such as **Groq**, **Vercel AI Gateway** or **Ollama** and its address is filled in. Pick **Custom API** to give a name, a base URL and a key. A local model needs no key.
 
@@ -90,7 +90,7 @@ The key stays in your system keychain. All the providers you add share one place
 
 ### Custom agents
 
-Run any agent that speaks the Agent Client Protocol. Open **Connections**, **Providers**. Under **Add a provider**, pick **Custom agent**, then give a name, a command and its arguments.
+Run any agent that speaks the Agent Client Protocol. Open **Accounts**, press **Add an agent** and pick **Custom agent**, then give a name, a command and its arguments.
 
 **Check connection** starts the agent once. If it isn't found, isn't an agent, needs a sign in or never asks before it changes something, you see why and nothing is saved.
 
@@ -137,9 +137,4 @@ Set a monthly cap per provider and hear about it before you reach it. In **Spend
 
 ## Under the hood
 
-This part is for contributors and agents who change the feature.
-
-- Green first time: `getModelOutcomes` (`packages/db/src/queries/model-outcomes.ts`) reads `auto_delegations` and `auto_attempts` and returns counts only. A job is the first delegation that ran of a `retry_of` chain, so a later fix never turns its red green. Its provider and model come from the turn (`agent_turn_spans`), because a delegation stores the catalog key and a turn the name the CLI got. A start that never got a run id is not a job. The window counts a job by the end of its last attempt, never by `settled_at`.
-- What it leaves out: jobs that did not complete, revisions, adopted chats, work taken over from another agent and a job a provider failover moved. `MODEL_OUTCOME_ROLES` equals the jobs with `set: 'write'`, pinned by `modelOutcomeRoles.test.ts`.
-- A branch already red: the last verdict on the same mount and branch whose attempt ended before the job started. It compares attempts, because the delegations of one batch settle together.
-- `useImpactRead` reads once per window and drops a late answer, for the roles and for this column.
+How routing works inside is in [Providers](../providers.md), and how spend is counted in [Providers, spend and Impact](../concepts/spend.md).

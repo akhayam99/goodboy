@@ -1,10 +1,9 @@
 # Identifiers
 
-> **Read this when** you need the code name behind a stage, an attention
-> reason, a pull request state, a provider or a kind, or the file that owns a
-> concept. **Not for** what the words mean on screen
-> ([vocabulary.md](vocabulary.md)) or the agent kinds table
-> ([agents.md](agents.md#agent-kinds)).
+> **Read this when** you need the code name behind a stage, an attention reason,
+> a pull request state, a provider or a kind, or the file that owns a concept.
+> **Not for** what the words mean on screen ([vocabulary.md](vocabulary.md)) or
+> the agent kinds table ([agents.md](agents.md#agent-kinds)).
 
 ## Session stages
 
@@ -14,11 +13,10 @@ Session stages, in `SessionStage`: `attention` (**needs you**), `running`,
 A fix run raises `attention` too:
 
 - a comment that **Needs you** gives the reason `fix-needs-you` (it opens the
-  Review tab)
+  Comments tab)
 - a comment that **Couldn't fix** (not one you stopped, not a failed push) gives
   `fix-couldnt-fix`
-- a push that failed gives `push-failed`, in red, and sends its own
-  notification
+- a push that failed gives `push-failed`, in red, and sends its own notification
 
 All of them also send one notification when the count rises
 (`projectResolveRows`), with an action that opens Activity, where the Needs you
@@ -26,13 +24,9 @@ row waits.
 
 ### Attention reasons
 
-Attention reasons, in `SessionAttentionReason`, rank in this order when several
-hold: `needs-approval`, `agent-error`, `run-stopped`, `push-failed`,
-`plan-approval`, `open-question`, `run-waits-for-go`, `auto-needs-you`,
-`browser-ask`,
-`slack-reply-waiting`, `fix-needs-you`, `run-paused-at-limit`, `ci-failed`,
-`changes-requested`, `fix-couldnt-fix`, `pr-queued`, `pr-approved`,
-`unread-reply`.
+`SessionAttentionReason` holds them, and `ATTENTION_PRIORITY` in
+`attentionFactsOf.ts` ranks them: what holds an agent or failed, then what asks
+a person, then the pull request, an unread reply last.
 
 `attentionFactsOf` lists every reason that holds in that order.
 `deriveSessionStage` takes the first as `attention` and keeps the rest as
@@ -65,10 +59,9 @@ makes a word: a closed or merged pull request never reads Draft.
 ## Other identifiers
 
 - Project kinds: `repo`, `folder`
-- `ProviderId`: `anthropic`, `cursor`, `codex`, `gemini`, `copilot`, `opencode`,
-  `openrouter`, `moonshot`, `custom`, `acp`, shown as Claude, Cursor, Codex,
-  Gemini, Copilot, OpenCode, OpenRouter, Moonshot, OpenAI compatible and Agent
-  Client Protocol
+- `ProviderId`, in `packages/types/src/provider-registry.ts`: `anthropic` is
+  Claude on screen, `custom` a service that answers like the OpenAI API, `acp`
+  an agent that speaks the Agent Client Protocol
 - `ArtifactKind` and `ArtifactStatus`, and the plan and artifact markers:
   [artifacts.md](artifacts.md#markers)
 - A review conversation is a `resolve_threads` row, a fix attempt a
@@ -76,20 +69,10 @@ makes a word: a closed or merged pull request never reads Draft.
 
 ## Where things live
 
-- `packages/types/src/session-view.ts`: `SessionStage`
-- `apps/desktop/src/store/slices/session-view/deriveSessionStage.ts`: works out
-  a session's stage
-- `apps/desktop/src/store/slices/session-view/sessionStageRequest.ts`: picks the
-  worst request across a session's mounts
-- `apps/desktop/src/store/runtime/live-work/selectLiveWork.ts`: the one answer
-  to what is live right now
-- `apps/desktop/src/features/session/agent-kind.ts`: kind labels, their order,
-  which ones show in the spawn menu, and kind prompts
-- `packages/core/src/roles.ts`: the list of roles and the default model for each
-- `packages/types/src/artifact.ts`: artifact kinds, statuses and metadata
-- `packages/core/src/context/marker-parsing.ts`: reads plan markers
-- `packages/types/src/provider-registry.ts`: `ProviderId`
-- `packages/core/src/profile/profileAccess.ts`: which profile fields each role
-  reads
-- `apps/desktop/src-tauri/src/query_bridge/project.rs`: the `materialize` verb
-- `packages/db/src/queries/resolve-thread.ts`: review conversations
+- Stages: `deriveSessionStage.ts` and `attentionFactsOf.ts` in
+  `apps/desktop/src/store/slices/session-view/`
+- What is live now: `selectLiveWork` in `store/runtime/live-work/`, the one
+  answer
+- Roles and their default models: `packages/core/src/roles.ts`
+- Agent kinds, their labels and prompts: `features/session/agent-kind.ts`
+- Plan markers: `packages/core/src/context/marker-parsing.ts`
