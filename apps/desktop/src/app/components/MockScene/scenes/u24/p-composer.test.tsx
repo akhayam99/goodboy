@@ -49,27 +49,27 @@ describe('the u24 composer scene', () => {
 
   it.each([
     ['stopped', true, false],
-    ['firstlap', false, true],
+    ['context', false, true],
     ['all', true, true],
   ])(
     'keeps the lead above the transcript and the message box inside the fill slot for lead=%s',
-    async (lead, hasStopped, hasFirstLap) => {
+    async (lead, hasStopped, hasContext) => {
       const { container } = renderScene(lead);
 
       const composer = await screen.findByRole('textbox', undefined, WAIT);
       const fill = container.querySelector('[data-slot="pane-fill"]') as HTMLElement;
       expect(fill.contains(composer)).toBe(true);
-      expect(screen.queryByText('First lap') !== null).toBe(hasFirstLap);
+      expect(screen.queryByText('Started from a fix') !== null).toBe(hasContext);
       expect(container.querySelector('[data-dock-line="stopped"]') !== null).toBe(hasStopped);
       const leadSlot = container.querySelector('[data-slot="pane-lead"]');
-      if (hasFirstLap) {
+      if (hasContext) {
         expect(leadSlot).not.toBeNull();
         expect(leadSlot?.contains(composer)).toBe(false);
       }
     },
   );
 
-  it.each(['stopped', 'firstlap', 'all'])(
+  it.each(['stopped', 'context', 'all'])(
     'has no accessibility violation for lead=%s',
     async (lead) => {
       const { container } = renderScene(lead);

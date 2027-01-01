@@ -2,10 +2,8 @@ import type { FolderGitProbe, ProjectId } from '@goodboy/types';
 import { getProjectValue, setProjectValue } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { folderGitProbe } from '../../../shared/lib/folderGit';
-import { nowIso } from '../project-mounts/nowIso';
 import { projectById } from '../projects/projectIndex';
 import { parseFolderGitChoice } from './parseFolderGitChoice';
-import { folderGitDecision } from './folderGitDecision';
 import type { FolderGitChoice } from './state';
 import { storeFolderGitChoice } from './storeFolderGitChoice';
 import { storeFolderGitNotice } from './storeFolderGitNotice';
@@ -72,20 +70,13 @@ export const probeFolderGit = ({ set, get, latest }: FolderSignalsDeps) => {
       }
       return probe;
     }
-    const decision = folderGitDecision({
-      kind,
-      purpose: get().folderPurpose[projectId] ?? null,
-      probe,
-      choice,
-      isWriting: false,
-      hasNotice: get().folderGitNotice[projectId] !== undefined,
-    });
-    if (decision === 'ask-above' && probe.rootPath !== null) {
-      storeFolderGitNotice({
-        set,
-        projectId,
-        notice: { kind: 'above', foundAt: nowIso({}), rootPath: probe.rootPath },
-      });
+    const isAsking =
+      kind === 'folder' &&
+      probe.state === 'above' &&
+      choice === null &&
+      get().folderGitNotice[projectId] === undefined;
+    if (isAsking && probe.rootPath !== null) {
+      storeFolderGitNotice({ set, projectId, notice: { rootPath: probe.rootPath } });
     }
     return probe;
   };

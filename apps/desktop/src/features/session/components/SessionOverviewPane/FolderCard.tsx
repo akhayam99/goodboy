@@ -22,12 +22,8 @@ export const FolderCard = ({ sessionId, hold }: Props) => {
   const [home, setHome] = useState<string | null>(null);
   const hasFolders = folders.length > 0;
   const folderWorkspaceId = folders[0]?.workspaceId ?? null;
-  const isMountOffered = useAppStore(
-    (state) =>
-      !(state.sessionProjectMounts[sessionId] ?? []).some((mount) => mount.branch !== '') &&
-      state.projects.some(
-        (project) => project.workspaceId === folderWorkspaceId && project.kind === 'repo',
-      ),
+  const hasBranch = useAppStore((state) =>
+    (state.sessionProjectMounts[sessionId] ?? []).some((mount) => mount.branch !== ''),
   );
 
   useEffect(() => {
@@ -59,9 +55,9 @@ export const FolderCard = ({ sessionId, hold }: Props) => {
     >
       <div className="flex h-7 min-w-0 items-center justify-between gap-tight">
         <SectionLabel label={HEADING} headingLevel={2} />
-        {isMountOffered && folderWorkspaceId !== null ? (
+        {hasBranch || folderWorkspaceId === null ? null : (
           <MountProjectAction sessionId={sessionId} workspaceId={folderWorkspaceId} />
-        ) : null}
+        )}
       </div>
       {folders.map((folder) => (
         <FolderCardRow key={folder.id} sessionId={sessionId} folder={folder} home={home} />

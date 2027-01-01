@@ -54,5 +54,4 @@ export type FolderPurposeSlice = FolderPurposeState & {
   keepFolderInPlace(params: FolderGitTargetParams): Promise<void>;
   switchFolderToRepo(params: FolderGitTargetParams): Promise<void>;
   workOnBranches(params: FolderGitTargetParams): Promise<void>;
-  dismissFolderGitNotice(params: FolderGitTargetParams): void;
 };

@@ -38,7 +38,7 @@ type Case = {
   readonly state: FolderGitProbe['state'] | null;
   readonly hasRemoteBranch?: boolean;
   readonly isInPlace?: boolean;
-  readonly isFirstLap?: boolean;
+  readonly isMoving?: boolean;
   readonly row: FolderGitRow;
 };
 
@@ -125,29 +125,26 @@ const CASES: ReadonlyArray<Case> = [
     row: 'hidden',
   },
   {
-    name: 'a first lap project',
+    name: 'a project whose old move is not finished',
     kind: 'repo',
     purpose: null,
     state: 'tracked',
-    isFirstLap: true,
+    isMoving: true,
     row: 'hidden',
   },
 ];
 
 describe('folderGitRowOf', () => {
-  it.each(CASES)(
-    '$name',
-    ({ kind, purpose, state, hasRemoteBranch, isInPlace, isFirstLap, row }) => {
-      expect(
-        folderGitRowOf({
-          project: { ...FOLDER, kind },
-          purpose,
-          probe: state === null ? null : probe({ state, hasRemoteBranch }),
-          choice: isInPlace === true ? 'in-place' : null,
-          notice: null,
-          isFirstLap: isFirstLap === true,
-        }),
-      ).toBe(row);
-    },
-  );
+  it.each(CASES)('$name', ({ kind, purpose, state, hasRemoteBranch, isInPlace, isMoving, row }) => {
+    expect(
+      folderGitRowOf({
+        project: { ...FOLDER, kind },
+        purpose,
+        probe: state === null ? null : probe({ state, hasRemoteBranch }),
+        choice: isInPlace === true ? 'in-place' : null,
+        notice: null,
+        isMoving: isMoving === true,
+      }),
+    ).toBe(row);
+  });
 });

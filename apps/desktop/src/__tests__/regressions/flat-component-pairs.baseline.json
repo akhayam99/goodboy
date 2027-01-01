@@ -94,7 +94,6 @@
   "apps/desktop/src/features/session/components/SessionOverviewPane/LinkWorkPanel.tsx": 1,
   "apps/desktop/src/features/session/components/SessionOverviewPane/LinkWorkPicker.tsx": 1,
   "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/AlsoInChip.tsx": 1,
-  "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/LapPublishNotice.tsx": 1,
   "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/MountActionsMenu.tsx": 1,
   "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/MountBranchDecision.tsx": 1,
   "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/MountProjectAction.tsx": 1,

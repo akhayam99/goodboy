@@ -38,10 +38,7 @@ export const useFolderGitActions = ({
   const notice = useAppStore((state) => state.folderGitNotice[projectId] ?? null);
   const choice = useAppStore((state) => state.folderGitChoice[projectId] ?? null);
   const purpose = useAppStore((state) => state.folderPurpose[projectId] ?? null);
-  const isFirstLap = useAppStore((state) => {
-    const stage = state.bootstrapPhase[projectId]?.stage;
-    return stage === 'first-lap' || stage === 'moving';
-  });
+  const isMoving = useAppStore((state) => state.bootstrapPhase[projectId]?.stage === 'moving');
   const probeFolderGit = useAppStore((state) => state.probeFolderGit);
   const switchFolderToRepo = useAppStore((state) => state.switchFolderToRepo);
   const workOnBranches = useAppStore((state) => state.workOnBranches);
@@ -50,7 +47,7 @@ export const useFolderGitActions = ({
   const [panel, setPanel] = useState<FolderGitPanel | null>(isTrackInitiallyOpen ? 'track' : null);
   const [busy, setBusy] = useState<FolderGitAction | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const row = folderGitRowOf({ project, purpose, probe, choice, notice, isFirstLap });
+  const row = folderGitRowOf({ project, purpose, probe, choice, notice, isMoving });
   const actions = notice !== null && row === 'inside' ? [] : folderGitActionsOf({ row, probe });
 
   const run = async ({ action }: StartParams): Promise<void> => {

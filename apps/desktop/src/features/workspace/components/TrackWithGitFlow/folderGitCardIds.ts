@@ -23,14 +23,13 @@ export const folderGitCardIds = ({ state, workspaceId, rows }: Params): Readonly
         return false;
       }
       const notice = state.folderGitNotice[project.id] ?? null;
-      const stage = state.bootstrapPhase[project.id]?.stage;
       const row = folderGitRowOf({
         project,
         purpose: state.folderPurpose[project.id] ?? null,
         probe: state.folderGit[project.id] ?? null,
         choice: state.folderGitChoice[project.id] ?? null,
         notice,
-        isFirstLap: stage === 'first-lap' || stage === 'moving',
+        isMoving: state.bootstrapPhase[project.id]?.stage === 'moving',
       });
       if (rows !== undefined) {
         return rows.includes(row);

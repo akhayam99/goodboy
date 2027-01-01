@@ -133,7 +133,7 @@
     "features/workspace/components/WorkspaceLauncher/WorkspaceRow.tsx": 1,
     "features/workspace/folderFaceCopy.ts": 2,
     "shared/components/DeletedSessionTag.tsx": 1,
-    "shared/components/FolderGitNotice.tsx": 2,
+    "shared/components/FolderGitNotice.tsx": 1,
     "shared/components/NewWorkspaceForm/InsideRepositoryChoice.tsx": 1
   },
   "description-two-facts": {
@@ -206,7 +206,7 @@
     "features/workspace/folderFaceCopy.ts": 2,
     "features/workTreeModel/estimateBasis.ts": 1,
     "shared/components/DeletedSessionTag.tsx": 1,
-    "shared/components/FolderGitNotice.tsx": 2,
+    "shared/components/FolderGitNotice.tsx": 1,
     "shared/components/NewWorkspaceForm/InsideRepositoryChoice.tsx": 1
   },
   "description-section-hint": {

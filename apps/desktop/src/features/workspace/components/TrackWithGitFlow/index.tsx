@@ -17,10 +17,9 @@ type Props = {
   readonly project: Project;
   readonly onCancel: () => void;
   readonly onTracked: (commit: FirstCommit) => void;
-  readonly heading?: string;
 };
 
-export const TrackWithGitFlow = ({ project, onCancel, onTracked, heading }: Props) => {
+export const TrackWithGitFlow = ({ project, onCancel, onTracked }: Props) => {
   const projectId = project.id;
   const headingId = useId();
   const plan = useAppStore((state) => state.firstCommitPlans[projectId] ?? null);
@@ -67,7 +66,7 @@ export const TrackWithGitFlow = ({ project, onCancel, onTracked, heading }: Prop
       className="flex flex-col gap-tight rounded-lg bg-muted p-default"
     >
       <h3 id={headingId} className="text-ui text-foreground">
-        {heading ?? `Track ${project.name} with git`}
+        {`Track ${project.name} with git`}
       </h3>
       {plan === null && isLoading ? (
         <div role="status" aria-label={`Reading ${project.name}`}>

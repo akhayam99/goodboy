@@ -90,9 +90,6 @@ export const ProjectGitDetail = ({ project, status, isPullElsewhere = false }: P
   const pulling = useAppStore((state) => state.projectCheckoutPulling[project.id] === true);
   const fastForwardProjectCheckout = useAppStore((state) => state.fastForwardProjectCheckout);
   const loadProjectGitStatus = useAppStore((state) => state.loadProjectGitStatus);
-  const isFirstLap = useAppStore(
-    (state) => state.bootstrapPhase[project.id]?.stage === 'first-lap',
-  );
   const isReady = status?.state === 'ready';
   const details = isReady
     ? detailsOf({ status }).filter(({ key }) => !isPullElsewhere || key !== 'behind')
@@ -187,9 +184,7 @@ export const ProjectGitDetail = ({ project, status, isPullElsewhere = false }: P
         </div>
       )}
       <span className="text-meta text-faint-foreground">
-        {isFirstLap
-          ? 'Work happens in this folder itself until it is published.'
-          : 'Sessions keep working in their own worktree, never on this checkout.'}
+        Sessions keep working in their own worktree, never on this checkout.
       </span>
     </div>
   );

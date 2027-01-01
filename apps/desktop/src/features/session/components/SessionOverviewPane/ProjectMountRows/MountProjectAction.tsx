@@ -8,6 +8,7 @@ import { useRecentProjectIds } from '../../../../../shared/components/ProjectPic
 
 import { NAMES } from '../../../../../shared/utils/names';
 import { lazyNamed } from '../../../../../shared/lib/lazyNamed';
+import { openWorkspaceProjects } from './openWorkspaceProjects';
 
 const MountProjectList = lazyNamed({
   load: () => import('./MountProjectList'),
@@ -43,7 +44,7 @@ export const MountProjectAction = ({ sessionId, workspaceId }: Props) => {
     () => pendingMountProposals({ events }).map((proposal) => proposal.projectId),
     [events],
   );
-  const hasWorkspaceProjects = useAppStore((state) =>
+  const hasRepo = useAppStore((state) =>
     state.projects.some(
       (project) => project.workspaceId === workspaceId && project.kind === 'repo',
     ),
@@ -52,6 +53,14 @@ export const MountProjectAction = ({ sessionId, workspaceId }: Props) => {
     setIsComplete(false);
     dropdown.toggle();
   };
+
+  if (!hasRepo) {
+    return (
+      <Button variant="quiet" size="sm" isFlush onClick={openWorkspaceProjects}>
+        {NAMES.addProject}
+      </Button>
+    );
+  }
 
   return (
     <AnchoredPopover
@@ -82,11 +91,7 @@ export const MountProjectAction = ({ sessionId, workspaceId }: Props) => {
             projects={availableProjects}
             recentIds={recentIds}
             requestedIds={requestedIds}
-            emptyHint={
-              hasWorkspaceProjects
-                ? 'Every workspace folder is already mounted.'
-                : 'This workspace has no folder yet.'
-            }
+            emptyHint="Every repository is already mounted."
             onDone={() => {
               setIsComplete(true);
               dropdown.close();

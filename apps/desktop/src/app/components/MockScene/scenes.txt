@@ -159,6 +159,7 @@ board-selected
 board-shell
 board-states
 boot-shell
+bootstrap-moving
 branch-checks
 branch-comments
 branch-commits
@@ -595,11 +596,6 @@ figma-read-sign-in
 file-actions-header
 file-whole-drawer-unified
 filter-files-focused
-first-lap
-first-lap-move
-first-lap-moving
-first-lap-publish
-first-lap-report
 first-run
 fix-run
 fix-run-question
@@ -611,7 +607,6 @@ fixing-push-two
 foreign-stranded
 forms
 frame
-frame-first-lap-notice
 frame-studio-impact
 frame-studio-workflows
 git-review-cards
@@ -836,7 +831,6 @@ overview-calm-offline
 overview-calm-one
 overview-calm-repositories
 overview-calm-running
-overview-first-lap
 overview-full
 overview-header-provenance
 overview-projects-close-dark

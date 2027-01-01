@@ -3,12 +3,12 @@ import type { MountRowView } from '../../../../store/slices/project-mounts/mount
 import { buildBranchDecision } from './ProjectMountRows/branchDecision';
 import { mismatchDismissalKeyOf } from './mismatchDismissalKeyOf';
 
-type OverviewNoticeKind = 'failure' | 'mismatch' | 'foreign' | 'rebase' | 'publish';
+type OverviewNoticeKind = 'failure' | 'mismatch' | 'foreign' | 'rebase';
 
 export type OverviewNotice = Readonly<{
   id: string;
   kind: OverviewNoticeKind;
-  mountId: string | null;
+  mountId: string;
 }>;
 
 type StatusParams = {
@@ -22,10 +22,7 @@ type Params = {
   readonly dismissedKeys: ReadonlySet<string>;
   readonly rebaseCardMountIds: ReadonlySet<string>;
   readonly failedMountIds: ReadonlySet<string>;
-  readonly isPublishShown: boolean;
 };
-
-const PUBLISH_ID = 'publish';
 
 export const overviewNoticesOf = ({
   rows,
@@ -34,9 +31,8 @@ export const overviewNoticesOf = ({
   dismissedKeys,
   rebaseCardMountIds,
   failedMountIds,
-  isPublishShown,
 }: Params): ReadonlyArray<OverviewNotice> => {
-  const own = rows.flatMap((row): ReadonlyArray<OverviewNotice> => {
+  return rows.flatMap((row): ReadonlyArray<OverviewNotice> => {
     const hasTools = row.projectKind === 'repo' && row.isAttached && row.worktreePath !== null;
     if (hasTools && statusOf({ row })?.inProgress === 'rebase') {
       return rebaseCardMountIds.has(row.mountId)
@@ -63,8 +59,4 @@ export const overviewNoticesOf = ({
         : []),
     ];
   });
-  const publish = isPublishShown
-    ? [{ id: PUBLISH_ID, kind: 'publish' as const, mountId: null }]
-    : [];
-  return [...publish, ...own];
 };

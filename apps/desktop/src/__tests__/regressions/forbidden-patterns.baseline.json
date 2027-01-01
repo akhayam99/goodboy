@@ -392,7 +392,6 @@
     "apps/desktop/src/features/backup/components/BackupPage/ImportScripts.tsx": 1,
     "apps/desktop/src/features/backup/components/BackupPage/LeftOutFindings.tsx": 2,
     "apps/desktop/src/features/board/mergeTrain/TrainStrip.tsx": 1,
-    "apps/desktop/src/features/bootstrap/FirstLapBanner/index.tsx": 1,
     "apps/desktop/src/features/branch/components/BranchPage/BranchBodyTop.tsx": 1,
     "apps/desktop/src/features/branch/components/CheckAnalysisDrawer/GivenFacts.tsx": 2,
     "apps/desktop/src/features/branch/components/PullRequestTab/PullRequestHeaderLine/index.tsx": 1,

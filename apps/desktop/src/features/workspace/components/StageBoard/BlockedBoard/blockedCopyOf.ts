@@ -21,8 +21,6 @@ export const blockedCopyOf = ({ entries }: Params): BlockedCopy => {
   }
   return {
     title: 'This folder needs a git repository with one commit first',
-    description: entries.some(({ status }) => status?.state === 'unborn')
-      ? 'Sessions branch from the latest commit, and this repository has none yet.'
-      : 'Sessions branch from the latest commit. Add another folder in Projects, or track this one with git there.',
+    description: 'Set git up for it in Projects, or add another folder.',
   };
 };

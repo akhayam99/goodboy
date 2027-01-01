@@ -105,12 +105,7 @@ import { ModelPickerAutoScene } from '../scenes/ModelPickerAutoScene';
 
 import { FrameScene } from '../scenes/audit/FrameScene';
 import { FirstRunScene } from '../scenes/audit/FirstRunScene';
-import { FirstLapScene } from '../scenes/audit/FirstLapScene';
-import { FirstLapOverviewScene } from '../scenes/audit/FirstLapOverviewScene';
-import { FirstLapPublishScene } from '../scenes/audit/FirstLapPublishScene';
-import { FirstLapMoveScene } from '../scenes/audit/FirstLapMoveScene';
-import { FirstLapMovingScene } from '../scenes/audit/FirstLapMovingScene';
-import { FirstLapReportScene } from '../scenes/audit/FirstLapReportScene';
+import { BootstrapMovingScene } from '../scenes/audit/BootstrapMovingScene';
 import { BoardStatesScene } from '../scenes/audit/BoardStatesScene';
 import { SessionStatesScene } from '../scenes/audit/SessionStatesScene';
 import { SessionHoverScene } from '../scenes/sessions/SessionHoverScene';
@@ -448,12 +443,7 @@ export const BASE_SCENES = {
   'model-picker-triggers': ModelPickerTriggersScene,
   frame: FrameScene,
   'first-run': FirstRunScene,
-  'first-lap': FirstLapScene,
-  'overview-first-lap': FirstLapOverviewScene,
-  'first-lap-publish': FirstLapPublishScene,
-  'first-lap-move': FirstLapMoveScene,
-  'first-lap-moving': FirstLapMovingScene,
-  'first-lap-report': FirstLapReportScene,
+  'bootstrap-moving': BootstrapMovingScene,
   'board-states': BoardStatesScene,
   'session-states': SessionStatesScene,
   'sessions-menu': SessionsMenuScene,

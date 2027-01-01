@@ -2,7 +2,6 @@ import type { Project, SessionId } from '@goodboy/types';
 import { folderPlaceCopy } from '../../../../shared/copy/folderPlaceCopy';
 import { isSamePlace } from '../../../../shared/utils/nativePath/isSamePlace';
 import type { AppState } from '../../../types';
-import { selectFirstLapProject } from '../../bootstrap/firstLap';
 import { inPlaceFoldersOf } from '../../project-mounts/inPlaceFoldersOf';
 import { projectById } from '../../projects/projectIndex';
 import { FolderGone } from '../ownFailure/FolderGone';
@@ -39,8 +38,7 @@ export const turnFoldersOf = async ({
   sessionId,
   folderTarget,
 }: Params): Promise<ReadonlyArray<Project>> => {
-  const only =
-    targetFolderOf({ state, folderTarget }) ?? selectFirstLapProject({ state, sessionId });
+  const only = targetFolderOf({ state, folderTarget });
   const folders = only === null ? inPlaceFoldersOf({ state, sessionId }) : [only];
   const missing = await missingFoldersOf({ folders });
   const [first] = folders;

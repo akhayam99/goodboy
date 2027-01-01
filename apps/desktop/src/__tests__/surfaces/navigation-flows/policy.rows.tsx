@@ -1,8 +1,7 @@
 import { expect, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
-import { DEFAULT_WORKFLOW_RULES, type ProjectId, type WorkspaceId } from '@goodboy/types';
+import { DEFAULT_WORKFLOW_RULES, type FolderGitProbe, type WorkspaceId } from '@goodboy/types';
 import { seedPolicyScene } from '../../../app/components/MockScene/scenes/providerPolicySeed';
-import { STORY_NOW } from '../../../store/storyHarness';
 import { openRunDefaults } from '../../../features/settings/openRunDefaults';
 import {
   type Ctx,
@@ -54,7 +53,7 @@ const everyRunLeavesThePolicyToModels = async (): Promise<void> => {
   expect(screen.queryByRole('tablist', { name: RULE_LABEL })).toBeNull();
 };
 
-const startFirstLap = ({ sessionId }: Ctx): ProjectId => {
+const workInTheFolder = ({ sessionId }: Ctx): string => {
   const state = useAppStore.getState();
   const session = state.sessions.find((candidate) => candidate.id === sessionId);
   const project = state.projects.find(
@@ -63,27 +62,25 @@ const startFirstLap = ({ sessionId }: Ctx): ProjectId => {
   if (project === undefined) {
     throw new Error('the board seed has no repository project');
   }
+  const probe: FolderGitProbe = {
+    path: project.rootPath,
+    state: 'none',
+    rootPath: null,
+    branch: null,
+    commitCount: 0,
+    remoteUrl: null,
+    hasRemoteBranch: false,
+  };
   useAppStore.setState({
-    projects: state.projects.map((candidate) =>
-      candidate.id === project.id ? { ...candidate, remoteUrl: undefined } : candidate,
-    ),
+    projects: [{ ...project, kind: 'folder', remoteUrl: undefined }],
     sessionProjectMounts: { ...state.sessionProjectMounts, [sessionId]: [] },
     sessionMounts: { ...state.sessionMounts, [sessionId]: [] },
-    bootstrapPhase: {
-      ...state.bootstrapPhase,
-      [project.id]: {
-        stage: 'first-lap',
-        firstLapSessionId: sessionId,
-        bootstrapSessionId: null,
-        snapshotId: null,
-        worktreePath: null,
-        branch: null,
-        updatedAt: STORY_NOW,
-      },
-    },
+    folderPurpose: { [project.id]: 'code' },
+    folderGit: { [project.id]: probe },
+    probeFolderGit: async () => probe,
     githubStatus: { available: false, mode: 'absent', scopes: [], scoped: false },
   });
-  return project.id;
+  return project.name;
 };
 
 export const POLICY_ROWS: ReadonlyArray<Row> = [
@@ -98,10 +95,10 @@ export const POLICY_ROWS: ReadonlyArray<Row> = [
     lands: everyRunLeavesThePolicyToModels,
   },
   {
-    name: 'first lap: gh missing, press Install, then the signed-in form',
-    covers: ['firstLap:publish', 'firstLap:gh-missing'],
+    name: 'publish a folder: gh missing, press Install, then the signed-in form',
+    covers: ['folder:publish', 'folder:gh-missing'],
     open: async (ctx) => {
-      startFirstLap(ctx);
+      const name = workInTheFolder(ctx);
       let hasTool = false;
       const refresh = vi.fn(async () => {
         if (!hasTool) {
@@ -119,8 +116,9 @@ export const POLICY_ROWS: ReadonlyArray<Row> = [
       });
       useAppStore.setState({ refreshGithubConnection: refresh });
 
-      await clickButton('Publish');
-      const panel = await screen.findByRole('region', { name: 'Publish this folder' });
+      await clickButton(`More for ${name}`);
+      await click(await screen.findByRole('menuitem', { name: 'Publish' }, WAIT));
+      const panel = await screen.findByRole('region', { name: /^Publish / });
       expect(
         within(panel)
           .getByRole('tab', { name: 'Use an existing repository' })
@@ -133,7 +131,7 @@ export const POLICY_ROWS: ReadonlyArray<Row> = [
       await click(within(panel).getByRole('button', { name: 'Install' }));
     },
     lands: async () => {
-      const panel = await screen.findByRole('region', { name: 'Publish this folder' });
+      const panel = await screen.findByRole('region', { name: /^Publish / });
       expect(
         await within(panel).findByText('Connected as dana-reyes', undefined, WAIT),
       ).toBeDefined();

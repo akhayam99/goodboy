@@ -1,5 +1,3 @@
-import { createNewProject } from './createNewProject';
-import { ensureFirstLapSession } from './ensureFirstLapSession';
 import { hydrateBootstrapPhases } from './hydrateBootstrapPhases';
 import { moveToBootstrap, resumeBootstrapMove } from './moveToBootstrap';
 import { probeProjectRemote } from './probeProjectRemote';
@@ -13,8 +11,6 @@ export const createBootstrapSlice = ({ set, get }: SliceDeps): BootstrapSlice =>
   ...bootstrapInitialState,
   hydrateBootstrapPhases: hydrateBootstrapPhases(set, get),
   setBootstrapPhase: setBootstrapPhase(set, get),
-  createNewProject: createNewProject(set, get),
-  ensureFirstLapSession: ensureFirstLapSession(set, get),
   probeProjectRemote: probeProjectRemote(set, get),
   publishProject: publishProject({ set, get }),
   moveToBootstrap: moveToBootstrap(set, get),

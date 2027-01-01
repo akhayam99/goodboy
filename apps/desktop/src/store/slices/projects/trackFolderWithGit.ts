@@ -52,9 +52,7 @@ export const trackFolderWithGit = ({ set, get }: Deps) => {
     if (project === undefined) {
       throw new Error(`project not found: ${projectId}`);
     }
-    const isUnbornRepo =
-      project.kind === 'repo' && get().projectGitStatus[projectId]?.state === 'unborn';
-    if (project.kind !== 'folder' && !isUnbornRepo) {
+    if (project.kind !== 'folder') {
       throw new Error(`${project.name} is already tracked with git`);
     }
     const outcome = await withFolderLease({
@@ -64,9 +62,7 @@ export const trackFolderWithGit = ({ set, get }: Deps) => {
       run: async ({ throwIfLost }) => {
         throwIfLost();
         const commit = await makeFirstCommit({ path: project.rootPath, include });
-        if (!isUnbornRepo) {
-          await writeInPlace({ set, get, project, commit });
-        }
+        await writeInPlace({ set, get, project, commit });
         return commit;
       },
     });
@@ -74,9 +70,6 @@ export const trackFolderWithGit = ({ set, get }: Deps) => {
       throw new Error(
         `${outcome.writer ?? 'A session'} is writing in ${project.name}. Track it with git once that turn ends.`,
       );
-    }
-    if (isUnbornRepo) {
-      await get().loadProjectGitStatus({ projectId });
     }
     return outcome.value;
   };

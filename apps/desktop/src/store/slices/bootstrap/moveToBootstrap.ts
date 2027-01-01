@@ -1,14 +1,6 @@
-import type {
-  BootstrapNotUndone,
-  BootstrapPhase,
-  Project,
-  ProjectId,
-  Session,
-} from '@goodboy/types';
+import type { BootstrapNotUndone, Project, ProjectId, Session } from '@goodboy/types';
 import { buildBranchName } from '@goodboy/core/slug';
 import { formatError } from '@goodboy/ui';
-import { setSetting } from '@goodboy/db';
-import { tauriDatabase } from '../../../shared/lib/db';
 import {
   bootstrapAlignMain,
   bootstrapApply,
@@ -24,7 +16,7 @@ import { projectById } from '../projects/projectIndex';
 import { branchNamingSettings } from '../sessions/branchNamingSettings';
 import { discardUncreatedSession } from '../sessions/discardUncreatedSession';
 import { sessionById } from '../sessions/sessionIndex';
-import { bootstrapPhaseKey, freshBootstrapPhase, serializeBootstrapPhase } from './phase';
+import { returnToFolder } from './returnToFolder';
 import type { BootstrapMoveReport } from './state';
 
 const SESSION_NAME = 'bootstrap';
@@ -67,21 +59,6 @@ const REFUSAL_KINDS: ReadonlySet<string> = new Set([
 
 const failureOf = (error: unknown): MoveToBootstrapResult =>
   refused(REFUSAL_KINDS.has(errorKind(error)) ? 'refused' : 'failed', formatError(error));
-
-type RevertParams = {
-  readonly set: SetFn;
-  readonly projectId: ProjectId;
-  readonly previous: BootstrapPhase;
-};
-
-const revertToFirstLap = async ({ set, projectId, previous }: RevertParams) => {
-  const reverted: BootstrapPhase = {
-    ...freshBootstrapPhase(new Date().toISOString() as BootstrapPhase['updatedAt']),
-    firstLapSessionId: previous.firstLapSessionId,
-  };
-  await setSetting(tauriDatabase, bootstrapPhaseKey(projectId), serializeBootstrapPhase(reverted));
-  set((state) => ({ bootstrapPhase: { ...state.bootstrapPhase, [projectId]: reverted } }));
-};
 
 type UndoParams = {
   readonly set: SetFn;
@@ -164,7 +141,7 @@ const undoMove = async ({ set, get, projectId }: UndoParams): Promise<string> =>
           branch: phase.branch,
           expectedTip: phase.branchTip ?? null,
         });
-  await revertToFirstLap({ set, projectId, previous: phase });
+  await returnToFolder({ set, get, project });
   return note;
 };
 

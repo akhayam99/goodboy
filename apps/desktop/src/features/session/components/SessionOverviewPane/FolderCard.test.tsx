@@ -92,6 +92,7 @@ describe('FolderCard', () => {
     card.getByRole('button', { name: 'Open in Changes' });
     card.getByRole('button', { name: 'Open folder acme-notes' });
     expect(screen.queryByRole('button', { name: 'Mount a project' })).toBeNull();
+    screen.getByRole('button', { name: 'Add project' });
   });
 
   it('says how agents write until the first change', async () => {
@@ -209,15 +210,10 @@ describe('FolderCard', () => {
     second.getByText('No changes yet');
   });
 
-  it('shows git found in a documents folder where the user looks, and Keep as documents answers it', async () => {
+  it('asks about a repository above the folder where the user looks, and Keep only this folder answers it', async () => {
     useAppStore.setState({
       folderGitNotice: {
-        [notes.id]: {
-          kind: 'ask',
-          foundAt: TEST_NOW,
-          commitCount: 3,
-          branch: 'main',
-        },
+        [notes.id]: { rootPath: '/mock/home/Documents' },
       },
       keepFolderInPlace: async ({ projectId }) => {
         useAppStore.setState((state) => {
@@ -230,10 +226,12 @@ describe('FolderCard', () => {
     render(<FolderCard sessionId={session.id} hold={IDLE_HOLD} />);
 
     const card = within(screen.getByRole('region', { name: 'acme-notes, where agents write' }));
-    card.getByText('Git found in acme-notes.');
-    fireEvent.click(card.getByRole('button', { name: 'Keep as documents' }));
+    card.getByText('acme-notes is inside a git repository.');
+    fireEvent.click(card.getByRole('button', { name: 'Keep only this folder' }));
 
-    await waitFor(() => expect(card.queryByText('Git found in acme-notes.')).toBeNull());
+    await waitFor(() =>
+      expect(card.queryByText('acme-notes is inside a git repository.')).toBeNull(),
+    );
   });
 
   it('stays out of a session that works on a branch', () => {

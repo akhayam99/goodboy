@@ -12,7 +12,7 @@ type Params = {
   readonly probe: FolderGitProbe | null;
   readonly choice: FolderGitChoice | null;
   readonly notice: FolderGitNotice | null;
-  readonly isFirstLap: boolean;
+  readonly isMoving: boolean;
 };
 
 export const folderGitRowOf = ({
@@ -21,13 +21,13 @@ export const folderGitRowOf = ({
   probe,
   choice,
   notice,
-  isFirstLap,
+  isMoving,
 }: Params): FolderGitRow => {
   if (project.disconnectedAt != null || probe === null) {
     return 'hidden';
   }
   if (project.kind === 'repo') {
-    return isFirstLap || probe.state !== 'tracked' || probe.hasRemoteBranch ? 'hidden' : 'local';
+    return isMoving || probe.state !== 'tracked' || probe.hasRemoteBranch ? 'hidden' : 'local';
   }
   if (probe.state === 'above') {
     const isQuiet = purpose === 'documents' && notice === null;

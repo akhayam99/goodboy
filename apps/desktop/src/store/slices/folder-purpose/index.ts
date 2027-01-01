@@ -1,7 +1,6 @@
 import { createKeyedQueue } from '../../../shared/utils/keyedQueue';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { checkFolderPresence } from './checkFolderPresence';
-import { dismissFolderGitNotice } from './dismissFolderGitNotice';
 import { hydrateFolderPurposes } from './hydrateFolderPurposes';
 import { keepFolderInPlace } from './keepFolderInPlace';
 import { loadFirstCommitPlan } from './loadFirstCommitPlan';
@@ -30,7 +29,6 @@ export const createFolderPurposeSlice = ({ set, get }: SliceDeps): FolderPurpose
     keepFolderInPlace: keepFolderInPlace({ set, get }),
     switchFolderToRepo: switchFolderToRepo({ set, get }),
     workOnBranches: workOnBranches({ set, get }),
-    dismissFolderGitNotice: dismissFolderGitNotice({ set, get }),
   };
 };
 export { folderPurposeInitialState } from './state';

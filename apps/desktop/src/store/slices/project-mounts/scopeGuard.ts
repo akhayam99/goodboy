@@ -12,7 +12,6 @@ type ScopeGuardParams = {
   readonly isBridgeServing: boolean;
   readonly isWindows: boolean;
   readonly isSessionDirScope: boolean;
-  readonly firstLapProject?: Project | null;
   readonly inPlaceFolders?: ReadonlyArray<InPlaceFolder>;
   readonly canWrite: boolean;
   readonly isAutoChild?: boolean;
@@ -121,7 +120,7 @@ const WRITE_BOUNDARY_LINES: ReadonlyArray<string> = [
 const READ_ONLY_ROLE_LINE =
   'Your role covers inspection and analysis across the listed workspace projects. It does not cover changing project files or requesting a writable mount.';
 
-type GuardTag = 'worktree-scope' | 'session-directory-scope' | 'projects-scope' | 'first-lap-scope';
+type GuardTag = 'worktree-scope' | 'session-directory-scope' | 'projects-scope';
 
 type TagParams = {
   readonly mounts: ReadonlyArray<SessionProjectMount>;
@@ -230,26 +229,6 @@ const executionLines = ({
     'Two mounts of the same project are worktrees of one repository and share its history and its remotes, they are not separate clones. Run every git command inside the mount you mean.',
   ];
 };
-
-const FIRST_LAP_WRITE_LINES: ReadonlyArray<string> = [
-  'This session works directly in the project folder, on the main branch. No worktree was cut and none is available until the project is published.',
-  'ALL writes MUST resolve inside the project folder. Do not materialize projects and do not create branches or worktrees.',
-  'Nothing is committed or pushed for you. Do not run git commit, git push or any command that changes git history unless the user asks for it in this session.',
-];
-
-type FirstLapGuardParams = {
-  readonly firstLapProject: Project;
-  readonly workingDir: string;
-  readonly canWrite: boolean;
-};
-
-const firstLapGuard = ({ firstLapProject, workingDir, canWrite }: FirstLapGuardParams): string =>
-  [
-    '[first-lap-scope]',
-    `You are working in the project folder of ${firstLapProject.name} at: ${workingDir}`,
-    ...(canWrite ? FIRST_LAP_WRITE_LINES : [READ_ONLY_ROLE_LINE]),
-    '[/first-lap-scope]',
-  ].join('\n');
 
 const FOLDER_WRITE_LINES: ReadonlyArray<string> = [
   "You work directly in the folder itself. There is no session copy, no branch and no worktree: every file you change is the user's own file.",
@@ -430,14 +409,10 @@ export const buildScopeGuard = ({
   isBridgeServing,
   isWindows,
   isSessionDirScope,
-  firstLapProject = null,
   inPlaceFolders = [],
   canWrite,
   isAutoChild = false,
 }: ScopeGuardParams): string => {
-  if (firstLapProject !== null) {
-    return firstLapGuard({ firstLapProject, workingDir, canWrite });
-  }
   if (inPlaceFolders.length > 0) {
     return folderGuard({
       folders: inPlaceFolders,

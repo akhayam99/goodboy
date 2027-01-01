@@ -3,7 +3,6 @@ import type {
   FolderGitProbe,
   FolderPurpose,
   FolderSignals,
-  IsoDateTime,
   ProjectId,
 } from '@goodboy/types';
 
@@ -14,14 +13,7 @@ export type FolderSignalsRead = {
   readonly preselected: FolderPurpose | null;
 };
 
-export type FolderGitNotice =
-  | Readonly<{
-      kind: 'switched' | 'ask';
-      foundAt: IsoDateTime;
-      commitCount: number;
-      branch: string | null;
-    }>
-  | Readonly<{ kind: 'above'; foundAt: IsoDateTime; rootPath: string }>;
+export type FolderGitNotice = Readonly<{ rootPath: string }>;
 
 export type FolderGitChoice = 'in-place';
 

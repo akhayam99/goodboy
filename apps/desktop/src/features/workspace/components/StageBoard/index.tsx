@@ -176,11 +176,7 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
           )}
 
           {!pending && hasProjects && empty && !hasUsableProject && !statusesPending && (
-            <BlockedBoard
-              entries={projectGitStatuses}
-              title={blockedCopy.title}
-              description={blockedCopy.description}
-            />
+            <BlockedBoard title={blockedCopy.title} description={blockedCopy.description} />
           )}
 
           {!pending && !empty && (

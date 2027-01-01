@@ -3,7 +3,6 @@ import { setProjectPlace } from '@goodboy/db';
 import { tauriDatabase } from '../../../../shared/lib/db';
 import type { GetFn, SetFn } from '../../../slice-types';
 import { applyProjectPlace } from '../../folder-purpose/applyProjectPlace';
-import { isProjectInFirstLap } from '../firstLap';
 import { bootstrapPhaseKey } from '../phase';
 
 type Params = {
@@ -15,7 +14,7 @@ type Params = {
 
 export const finishPublish = async ({ set, get, project, remoteUrl }: Params): Promise<void> => {
   const projectId = project.id;
-  const isLap = isProjectInFirstLap({ state: get(), projectId });
+  const isLap = get().bootstrapPhase[projectId]?.stage === 'first-lap';
   const place = {
     projectId,
     kind: 'repo',

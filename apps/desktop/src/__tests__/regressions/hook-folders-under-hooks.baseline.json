@@ -15,7 +15,6 @@
   "apps/desktop/src/features/auto/useAutoTreeLimit": 1,
   "apps/desktop/src/features/auto/useAutoTreeViews": 1,
   "apps/desktop/src/features/auto/useAutoTrees": 1,
-  "apps/desktop/src/features/bootstrap/useLapProject": 1,
   "apps/desktop/src/features/chat/reveal/useFreshLanding": 1,
   "apps/desktop/src/features/chat/reveal/useRevealedMarkdown": 1,
   "apps/desktop/src/features/chat/reveal/useRevealedText": 1,

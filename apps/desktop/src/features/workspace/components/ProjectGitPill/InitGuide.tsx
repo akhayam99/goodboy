@@ -18,7 +18,7 @@ const HEADLINE: Record<InitState, string> = {
 
 const LEDE: Record<InitState, string> = {
   absent:
-    'Every session runs in its own worktree, and a worktree needs a repository with at least one commit.',
+    'This project works on branches, and a branch needs a repository with at least one commit.',
   unborn:
     'This repository has nothing to branch from yet. Make the first commit to start sessions.',
 };

@@ -129,11 +129,10 @@ const LENS_ROOTS: Readonly<Record<string, Root>> = {
   },
   PaneShell: { kind: 'helper', files: [] },
   StudioBandContext: { kind: 'helper', files: [] },
-  FirstLapBanner: {
+  BootstrapMoveBanner: {
     kind: 'banner',
     files: [
-      'features/bootstrap/FirstLapBanner/index.tsx',
-      'features/bootstrap/MoveCard/index.tsx',
+      'features/bootstrap/BootstrapMoveBanner/index.tsx',
       'features/bootstrap/MoveReport/index.tsx',
     ],
   },
@@ -401,13 +400,13 @@ describe('content column contract', () => {
     expect(primitive).toContain('PANE_RHYTHM.headerRow');
   });
 
-  it('keeps the first lap, move card and move report on the column as notices, never a bar of their own', () => {
-    const files = LENS_ROOTS['FirstLapBanner']?.files ?? [];
+  it('keeps the move in progress and its report on the column as notices, never a bar of their own', () => {
+    const files = LENS_ROOTS['BootstrapMoveBanner']?.files ?? [];
 
     expect(files.filter((file) => !/<Notice\b/.test(read(file)))).toEqual([]);
     expect(files.filter((file) => /bg-subtle|px-4 py-3/.test(read(file)))).toEqual([]);
     const workspace = read(WORKSPACE);
-    expect(workspace).toMatch(/const banner = <FirstLapBanner sessionId=\{sessionId\} \/>;/);
+    expect(workspace).toMatch(/const banner = <BootstrapMoveBanner sessionId=\{sessionId\} \/>;/);
     const shell = readFileSync(join(UI_COMPONENTS, 'PaneShell/index.tsx'), 'utf8');
     expect(shell).toContain('PaneBannerContext');
   });

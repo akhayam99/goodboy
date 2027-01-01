@@ -6,7 +6,6 @@ import {
   type FirstCommitPlan,
   type Project,
   type ProjectId,
-  type WorkspaceGitStatus,
   type WorkspaceId,
 } from '@goodboy/types';
 import { firstCommitCount } from '../../../features/workspace/first-commit/firstCommitCount';
@@ -115,16 +114,6 @@ const FIRST_COMMIT: FirstCommit = {
   files: 215,
 };
 
-const UNBORN: WorkspaceGitStatus = {
-  state: 'unborn',
-  branch: 'main',
-  headSubject: null,
-  upstreamDistance: { kind: 'unknown', reason: 'no-upstream' },
-  workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0, changed: 0 },
-  upstream: null,
-  inProgress: null,
-};
-
 type TrackParams = {
   readonly include?: ReadonlyArray<string>;
 };
@@ -231,25 +220,9 @@ describe('trackFolderWithGit', () => {
     expect(kindInStore()).toBe('folder');
   });
 
-  it('makes the first commit of a repository with a branch open and leaves it a repository', async () => {
-    const loadProjectGitStatus = vi.fn(async () => undefined);
+  it('refuses a project that works on branches', async () => {
     useAppStore.setState((state) => ({
       projects: state.projects.map((project) => ({ ...project, kind: 'repo' as const })),
-      projectGitStatus: { [HARBORLINE]: UNBORN },
-      loadProjectGitStatus,
-    }));
-    stubStoryInvoke({ folder_git_make_first_commit: FIRST_COMMIT });
-
-    await track();
-
-    expect(loadProjectGitStatus).toHaveBeenCalledWith({ projectId: HARBORLINE });
-    expect(kindInStore()).toBe('repo');
-  });
-
-  it('refuses a repository that already has a commit', async () => {
-    useAppStore.setState((state) => ({
-      projects: state.projects.map((project) => ({ ...project, kind: 'repo' as const })),
-      projectGitStatus: { [HARBORLINE]: { ...UNBORN, state: 'ready' } },
     }));
 
     await expect(track()).rejects.toThrow('harborline is already tracked with git');
