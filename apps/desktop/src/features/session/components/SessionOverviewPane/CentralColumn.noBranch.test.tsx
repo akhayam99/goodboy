@@ -234,6 +234,7 @@ const show = async ({ scene, projects }: ShowParams) => {
     sessionMounts: { [COLUMN_SESSION_ID]: [] },
     sessionEvents: { [COLUMN_SESSION_ID]: [] },
     sessionPlans: { [COLUMN_SESSION_ID]: [] },
+    sessionFolderTurns: { [COLUMN_SESSION_ID]: [] },
     ...(projects !== undefined && { projects }),
   });
   const session = useAppStore
