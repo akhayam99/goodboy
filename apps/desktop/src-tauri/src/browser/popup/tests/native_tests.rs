@@ -2,6 +2,7 @@ mod gate_tests;
 mod jobs_tests;
 mod upload_site_tests;
 mod upload_tests;
+mod ways_tests;
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
@@ -585,8 +586,17 @@ struct Scout<'a> {
 }
 
 impl Scout<'_> {
-    fn ref_of(&self, name: &str) -> String {
-        let answer = live::list(
+    fn find_ref(&self, name: &str) -> Option<String> {
+        let answer = self.listed();
+        let row = answer["controls"]
+            .as_array()?
+            .iter()
+            .find(|row| row["name"] == name)?;
+        Some(row["ref"].as_str()?.to_string())
+    }
+
+    fn listed(&self) -> serde_json::Value {
+        live::list(
             &self.probe.app,
             ListCall {
                 tab_id: &self.tab,
@@ -596,12 +606,12 @@ impl Scout<'_> {
                 reference: None,
             },
         )
-        .expect("controls");
-        answer["controls"]
-            .as_array()
-            .and_then(|rows| rows.iter().find(|row| row["name"] == name))
-            .and_then(|row| row["ref"].as_str())
-            .unwrap_or_else(|| panic!("no control named {name} in {answer}"))
+        .expect("controls")
+    }
+
+    fn ref_of(&self, name: &str) -> String {
+        self.find_ref(name)
+            .unwrap_or_else(|| panic!("no control named {name} in {}", self.listed()))
             .to_string()
     }
 
@@ -1245,6 +1255,10 @@ fn drive(probe: &Probe) {
         upload_tests::drive_uploads(probe);
         return;
     }
+    if std::env::var(PART_ENV).as_deref() == Ok("ways") {
+        ways_tests::drive_ways(probe);
+        return;
+    }
     if std::env::var(PART_ENV).as_deref() == Ok("gate") {
         gate_tests::drive_gate(probe);
         return;
@@ -1297,6 +1311,7 @@ fn remove_store(app: &AppHandle<Wry>, profile: ProfileId) {
 }
 
 fn run_app() {
+    crate::platform::web_punctuation::keep_as_written();
     let mut app = tauri::Builder::<Wry>::new()
         .manage(BrowserRegistry::default())
         .manage(PageKeys::default())
@@ -1390,6 +1405,12 @@ fn a_popup_keeps_its_thread_in_real_webkit() {
 #[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
 fn an_upload_ends_in_real_webkit() {
     run_probe("uploads");
+}
+
+#[test]
+#[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
+fn the_ways_sites_take_files_in_real_webkit() {
+    run_probe("ways");
 }
 
 #[test]

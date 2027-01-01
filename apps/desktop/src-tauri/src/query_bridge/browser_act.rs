@@ -195,6 +195,7 @@ mod tests {
             scope: Some(TurnScope {
                 workspace_id: Some("harborline".to_string()),
                 session_id: session.map(str::to_string),
+                working_dir: None,
             }),
             role: role.map(str::to_string),
             turn: None,

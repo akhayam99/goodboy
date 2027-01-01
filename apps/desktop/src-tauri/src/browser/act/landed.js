@@ -81,15 +81,20 @@ const beginWatch = (e, files) => {
   G.watch = {
     names,
     box: new WeakRef(box),
-    before: { box: glanceAt(box, names), page: glanceAt(page, names) },
+    before: { box: glanceAt(box, names), page: glanceAt(page, names), previews: previewsIn(page) },
     said: new Set(complaintsNow()),
   };
 };
 
+const previewsIn = (body) => {
+  const all = body ? belowOf(body, 'img[src^="blob:"]') : [];
+  return all.filter(isSeen).length;
+};
+
 const grown = (now, before) => Math.max(0, now - before);
 
-const isHeldIn = (box, names) =>
-  belowOf(box, 'input[type=file]').some((field) => {
+const holdersIn = (box, names) =>
+  belowOf(box, 'input[type=file]').filter((field) => {
     const held = fileNamesOf(field);
     return names.length > 0 && names.every((name) => held.includes(name));
   });
@@ -106,28 +111,43 @@ const landed = () => {
   const named = watch.names.filter(
     (_, i) => now.names[i] - now.marks[i] > before.names[i] - before.marks[i],
   ).length;
+  const page = get(document, 'body');
+  const wide = isKept ? glanceAt(page, watch.names) : now;
+  const wideMarks = watch.names.filter((_, i) => wide.marks[i] > watch.before.page.marks[i]);
+  const wideNamed = watch.names.filter(
+    (_, i) =>
+      wide.names[i] - wide.marks[i] > watch.before.page.names[i] - watch.before.page.marks[i],
+  ).length;
+  const holders = holdersIn(box, watch.names);
   const shown = Math.max(
     named,
+    wideNamed,
+    grown(previewsIn(page), watch.before.previews),
     grown(now.addresses, before.addresses),
     grown(now.pictures, before.pictures),
   );
   const complaint = complaintsNow().find((text) => !watch.said.has(text)) ?? '';
   const isAllShown = shown >= watch.names.length;
   const isComplaint = !isAllShown || FAILS.test(plainOf(complaint));
-  const nextTo = failureNextTo(now.text, watch.names);
-  const isNew = nextTo !== '' && nextTo !== failureNextTo(before.text, watch.names);
+  const newFailureIn = (text, earlier) => {
+    const found = failureNextTo(text, watch.names);
+    return found === failureNextTo(earlier, watch.names) ? '' : found;
+  };
+  const nextTo =
+    newFailureIn(now.text, before.text) || newFailureIn(wide.text, watch.before.page.text);
   const isTouched = now.text !== before.text || now.pictures !== before.pictures;
   if (isTouched || shown > 0) G.dropped = '';
   return {
     ok: true,
     landed: {
-      pending,
+      pending: Math.max(pending, wideMarks.length),
       busy: grown(now.spinners, before.spinners),
       shown: Math.min(shown, watch.names.length),
-      isHeld: isHeldIn(box, watch.names),
+      isHeld: holders.length > 0,
+      isOnView: holders.some(isSeen),
       isTouched,
-      message: (isComplaint ? complaint : '') || (isNew ? nextTo : ''),
-      print: `${now.text.length} ${now.names} ${now.addresses} ${now.pictures} ${now.spinners}`,
+      message: (isComplaint ? complaint : '') || nextTo,
+      print: `${now.text.length} ${now.names} ${wide.names} ${wide.marks} ${now.addresses} ${now.pictures} ${now.spinners}`,
     },
   };
 };

@@ -197,6 +197,36 @@ fn files_the_page_turned_down_are_a_failed_step_and_the_agent_hears_why() {
 }
 
 #[test]
+fn a_hidden_field_the_page_ignores_is_told_as_it_is_and_never_filled_twice() {
+    let bench = Bench::new(file_field());
+    *bench.rig.page.landed.borrow_mut() = Some(json!({ "isHeld": true }));
+    let ask_id = bench.asked(&[bench.write("report.pdf", "report")]);
+
+    bench.say(&ask_id, true);
+
+    let answer = bench.waited(&ask_id);
+    assert_eq!(answer["state"], "stuck");
+    assert!(answer["why"].to_string().contains("did not react"));
+    let ops = bench.rig.page.ops();
+    assert_eq!(ops.iter().filter(|op| *op == "attach").count(), 1);
+    assert!(bench.rig.page.offered.borrow().is_empty());
+    let steps = bench.rig.events.steps.borrow();
+    assert_eq!(steps[0].outcome, StepOutcome::Failed);
+    assert_eq!(steps[0].reason, Some(StepReason::UploadUnfinished));
+}
+
+#[test]
+fn a_field_in_sight_that_holds_the_files_is_attached() {
+    let bench = Bench::new(file_field());
+    *bench.rig.page.landed.borrow_mut() = Some(json!({ "isHeld": true, "isOnView": true }));
+    let ask_id = bench.asked(&[bench.write("report.pdf", "report")]);
+
+    bench.say(&ask_id, true);
+
+    assert_eq!(bench.waited(&ask_id)["state"], "attached");
+}
+
+#[test]
 fn an_upload_with_no_end_is_waited_for_and_never_called_attached() {
     let bench = Bench::new(file_field());
     *bench.rig.page.landed.borrow_mut() = Some(json!({ "pending": 1, "isTouched": true }));

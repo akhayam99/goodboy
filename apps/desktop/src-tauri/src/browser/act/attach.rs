@@ -14,7 +14,7 @@ use super::files::{
 };
 use super::gate::{is_in_a_sign_in, Refusal};
 use super::handed::{copies_of, Copies};
-use super::landing::{watch, Landing, Watched, Watching};
+use super::landing::{watch, Landing, Trouble, Watched, Watching};
 use super::never::{never, NeverParams};
 use super::text::{shown, MAX_LINE_CHARS};
 use super::traffic::Ledger;
@@ -104,6 +104,7 @@ struct Routing<'a> {
 
 struct Route {
     way: Way,
+    can_take_a_drop: bool,
     goal: String,
 }
 
@@ -114,20 +115,26 @@ fn route_of(env: &Env<'_>, routing: &Routing<'_>) -> Result<Route, Refusal> {
         is_editor,
     } = routing;
     let goal = fits.goal.clone();
-    if fits.way == "chooser" {
+    let can_take_a_drop = *is_editor || fits.way == "either";
+    if matches!(fits.way.as_str(), "chooser" | "either") {
         if let Some(print) = judged_chooser(env, lend, &goal) {
             return Ok(Route {
                 way: Way::Chooser,
+                can_take_a_drop,
                 goal: format!("{goal} {print}"),
             });
         }
     }
     let way = match fits.way.as_str() {
-        "chooser" if !is_editor => return Err(Refusal::NoFileField(Vec::new())),
-        "chooser" | "zone" => Way::Zone,
+        "chooser" if !can_take_a_drop => return Err(Refusal::NoFileField(Vec::new())),
+        "chooser" | "either" | "zone" => Way::Zone,
         _ => Way::Field,
     };
-    Ok(Route { way, goal })
+    Ok(Route {
+        way,
+        can_take_a_drop,
+        goal,
+    })
 }
 
 pub(super) fn aim(env: &Env<'_>, aiming: Aiming<'_>) -> Result<Option<Aimed>, Refusal> {
@@ -162,7 +169,11 @@ pub(super) fn aim(env: &Env<'_>, aiming: Aiming<'_>) -> Result<Option<Aimed>, Re
         .control
         .as_ref()
         .is_some_and(|control| control.is_editable);
-    let Route { way, goal } = route_of(
+    let Route {
+        way,
+        can_take_a_drop,
+        goal,
+    } = route_of(
         env,
         &Routing {
             lend,
@@ -172,7 +183,7 @@ pub(super) fn aim(env: &Env<'_>, aiming: Aiming<'_>) -> Result<Option<Aimed>, Re
     )?;
     let plan = Plan {
         way,
-        is_editor,
+        can_take_a_drop,
         roots: picking.roots.clone(),
         stamps: picked.into_iter().map(|file| file.stamp).collect(),
     };
@@ -374,7 +385,7 @@ pub(super) fn settle(
             Chosen::Given => {}
             Chosen::OtherSite(other) => return Err(Refusal::OtherSite(other)),
             Chosen::OneOnly => return Err(refused(FileWhy::TooManyForField, String::new())),
-            Chosen::NotOpened if plan.is_editor => {
+            Chosen::NotOpened if plan.can_take_a_drop => {
                 hand_over(env, &Handing { pressing, site })?;
             }
             Chosen::NotOpened => return Err(Refusal::NoChooser),
@@ -388,6 +399,7 @@ pub(super) fn settle(
     };
     match watch(env, &watching, staged.ledger)? {
         Watched::Unseen => Ok(None),
+        Watched::Ignored => Ok(Some(Landing::Stuck(Trouble::Ignored))),
         Watched::Nothing => Err(refused(FileWhy::NotDropped, String::new())),
         Watched::Landed(landing) => Ok(Some(landing)),
     }

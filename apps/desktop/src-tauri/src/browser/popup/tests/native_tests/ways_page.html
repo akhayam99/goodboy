@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <title>Files</title>
+  <style>
+    button,
+    .row {
+      display: block;
+      width: 300px;
+      height: 32px;
+    }
+    .row {
+      cursor: pointer;
+    }
+  </style>
+  <h1>Files of Harborline</h1>
+  <div id="place"></div>
+  <ul id="shown"></ul>
+  <script>
+    const asks = new URLSearchParams(location.search);
+    const kind = asks.get('kind');
+    const store = 'STORE';
+    window.taken = [];
+    window.trail = [];
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    const put = (body, tail = '') => fetch(`${store}/bucket${tail}`, { method: 'PUT', body });
+    const byWorker = (file) =>
+      new Promise((done) => {
+        const code = `onmessage = async ({ data }) => { await fetch('${store}/bucket', { method: 'PUT', body: data }); postMessage(1); }`;
+        const worker = new Worker(URL.createObjectURL(new Blob([code])));
+        worker.onmessage = done;
+        worker.postMessage(file);
+      });
+    const byServiceWorker = async (file) => {
+      await navigator.serviceWorker.register('/relay.js');
+      const { active } = await navigator.serviceWorker.ready;
+      await new Promise((done) => {
+        const line = new MessageChannel();
+        line.port1.onmessage = done;
+        active.postMessage({ file, url: `${store}/bucket` }, [line.port2]);
+      });
+    };
+    const byChunks = async (file) => {
+      const size = Math.ceil(file.size / 3);
+      for (let at = 0; at < 3; at += 1) {
+        await put(file.slice(at * size, (at + 1) * size), `?part=${at}`);
+        await wait(300);
+      }
+    };
+    const SENDERS = { worker: byWorker, relay: byServiceWorker, chunks: byChunks };
+    const upload = async (file, line) => {
+      line.textContent = `${file.name} uploading`;
+      await (SENDERS[kind] ?? put)(file);
+      line.textContent = `${file.name} ready`;
+    };
+    const take = (files) => {
+      for (const file of [...files]) {
+        taken.push([file.name, file.size]);
+        const line = document.createElement('li');
+        line.textContent = file.name;
+        shown.append(line);
+        if (kind !== 'send') void upload(file, line);
+      }
+    };
+    const fieldOf = () => {
+      const field = document.createElement('input');
+      field.type = 'file';
+      field.multiple = kind !== 'one';
+      if (kind === 'accept') field.accept = '.jpg';
+      if (kind === 'folder') field.webkitdirectory = true;
+      field.addEventListener('change', (event) => {
+        trail.push(`change ${event.isTrusted}`);
+        if (kind === 'deaf') return;
+        if (kind === 'refused') {
+          const line = document.createElement('p');
+          line.textContent = `${field.files[0].name} is too large, it was not uploaded`;
+          field.value = '';
+          document.body.append(line);
+          return;
+        }
+        if (kind === 'trusted' && !event.isTrusted) return;
+        take(field.files);
+        field.value = '';
+        if (kind === 'react') field.replaceWith(fieldOf());
+      });
+      return field;
+    };
+    const openAtPress = async () => {
+      trail.push(`active ${navigator.userActivation?.isActive}`);
+      if (kind === 'active' && !navigator.userActivation?.isActive) return;
+      if (kind === 'picker') {
+        const held = await window.showOpenFilePicker();
+        take(await Promise.all(held.map((one) => one.getFile())));
+        return;
+      }
+      if (kind === 'late') await wait(700);
+      if (kind === 'later') await wait(3000);
+      const field = fieldOf();
+      if (kind !== 'loose') document.body.append(field);
+      field.click();
+      field.remove();
+      if (kind === 'busy' || kind === 'loose') {
+        const until = performance.now() + 400;
+        setTimeout(() => {
+          while (performance.now() < until) Array.from({ length: 20000 }, (_, i) => ({ i }));
+        }, 0);
+      }
+    };
+    const PARTS = {
+      menuitem:
+        '<div role="menu"><div id="add" class="row" role="menuitem" tabindex="0">Add files</div></div>',
+      div: '<div id="add" class="row">Add files</div>',
+      link: '<a id="add" href="#">Add files</a>',
+      form: '<form><button id="add">Add files</button></form>',
+      marked: '<textarea id="add" aria-label="Add files" cols="60" rows="6"></textarea>',
+      send: '<button id="add" type="button">Add files</button><button id="send" type="button">Send</button>',
+      frame: `<iframe src="${store}/ways?kind=pressed" width="400" height="100"></iframe>`,
+    };
+    const startEditor = (editor) => {
+      const write = (text, from, to) => {
+        editor.focus();
+        editor.setSelectionRange(from, to);
+        document.execCommand('insertText', false, text);
+      };
+      const markOf = (file) => `<!-- Uploading "${file.name}"... -->`;
+      const end = async (file) => {
+        await put(file);
+        const at = editor.value.indexOf(markOf(file));
+        if (at === -1) return;
+        write(`<img alt="${file.name}" src="/assets/42" />`, at, at + markOf(file).length);
+      };
+      const begin = (event, files) => {
+        event.preventDefault();
+        trail.push(event.type);
+        const held = [...files];
+        held.forEach((file) => taken.push([file.name, file.size]));
+        write(held.map(markOf).join('\n'), editor.value.length, editor.value.length);
+        held.forEach(end);
+      };
+      editor.addEventListener('dragover', (event) => event.preventDefault());
+      editor.addEventListener('drop', (event) => begin(event, event.dataTransfer.files));
+      editor.addEventListener('paste', (event) => begin(event, event.clipboardData.files));
+    };
+    const BESIDE = ['trusted', 'deaf', 'refused', 'react', 'beside', 'accept', 'one', 'folder'];
+    const start = (root) => {
+      root.innerHTML = PARTS[kind] ?? '<button id="add" type="button">Add files</button>';
+      const add = root.querySelector('#add');
+      if (add === null) return;
+      if (kind === 'marked') {
+        startEditor(add);
+        return;
+      }
+      if (BESIDE.includes(kind)) {
+        const field = fieldOf();
+        field.style.display = 'none';
+        add.after(field);
+        add.addEventListener('click', () => add.parentNode.querySelector('input').click());
+        return;
+      }
+      add.addEventListener('click', (event) => {
+        event.preventDefault();
+        openAtPress().catch((error) => trail.push(String(error)));
+      });
+    };
+    start(kind === 'closed' ? place.attachShadow({ mode: 'closed' }) : place);
+  </script>
+</html>

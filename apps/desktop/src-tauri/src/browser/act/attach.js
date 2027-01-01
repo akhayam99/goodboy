@@ -4,7 +4,8 @@ const DROP_ZONES =
   '[aria-dropeffect],[ondrop],[ondragover],[data-dropzone],[class*="dropzone" i],[class*="drop-zone" i]';
 const MAX_POINTED_NAME = 160;
 const PART_LEVELS = 4;
-const PRESSABLE = 'button,[role=button],input[type=button]';
+const PRESSABLE = 'button,[role=button],[role=menuitem],input[type=button]';
+const STAYS_HERE = 'a:not([href]),a[href=""],a[href="#"],a[href^="javascript:" i]';
 const FILE_WORDS =
   'file files photo photos picture pictures image images attach attachment attachments upload document documents allega allegato allegati carica immagine immagini foto documento documenti datei dateien bild bilder anhang anhange hochladen fichier fichiers joindre televerser archivo archivos adjuntar subir imagen imagenes arquivo arquivos ficheiro ficheiros anexar anexo imagem imagens bestand bestanden bijlage'.split(
     ' ',
@@ -90,6 +91,11 @@ const fieldsNear = (e) => {
 const isChooser = (e) =>
   matches(e, PRESSABLE) && !matches(e, ':disabled') && !(isSubmitControl(e) && !!formOf(e));
 
+const isSoftChooser = (e) =>
+  !isDropZone(e) &&
+  saysFile(e) &&
+  (matches(e, STAYS_HERE) || (!matches(e, PRESSED) && isPointed(e)));
+
 const saysFile = (e) => tokensOf(nameOf(e)).some((word) => FILE_WORDS.includes(word));
 
 const chooserNear = (e) => {
@@ -116,6 +122,7 @@ const goalOf = (e) => {
   const near = fieldsNear(e);
   if (near.length === 1) return { field: near[0] };
   if (near.length > 1) return noField(near);
+  if (isSoftChooser(e)) return { chooser: e, isSoft: true };
   const others = fieldsBelow(document).filter(isReachable);
   if (isChooser(e) && (saysFile(e) || others.length === 0)) return { chooser: e };
   return matches(e, PRESSED) ? noField(others) : { zone: e };
@@ -153,7 +160,7 @@ const fitOf = (e, files) => {
 const fits = (e, files) => {
   const goal = fitOf(e, files);
   if (goal.error) return goal;
-  return { ok: true, goal: refFor(placeOfGoal(goal)), way: wayOf(goal) };
+  return { ok: true, goal: refFor(placeOfGoal(goal)), way: goal.isSoft ? 'either' : wayOf(goal) };
 };
 
 const stage = (key, at, piece) => {
@@ -229,11 +236,23 @@ const isAsJudged = (e, judged) => {
   return now.sent === judged.sent && now.named === judged.named && now.around === judged.around;
 };
 
+const keepPicker = () => {
+  G.keeping?.abort();
+  G.keeping = new AbortController();
+  G.picker = null;
+  const keep = (event) => {
+    const [first] = event.composedPath();
+    if (isFileField(first)) G.picker = first;
+  };
+  window.addEventListener('click', keep, { capture: true, signal: G.keeping.signal });
+};
+
 const openChooser = (e, judged) => {
   if (!isAsJudged(e, judged) || printOf(e).own !== judged.own) return { error: 'changed' };
   if (!hitOf(e).isClear) return { error: 'covered' };
   pointAt(e);
   if (!isAsJudged(e, judged)) return { error: 'changed' };
+  keepPicker();
   press(e);
   return { ok: true, isChanged: true, way: 'chooser' };
 };

@@ -16,7 +16,7 @@ impl Session {
         let roots = Roots {
             folders: vec![base.join("work")],
             scratch: Some(base.join("scratch")),
-            attached: BTreeSet::new(),
+            ..Roots::default()
         };
         Self { base, roots }
     }
@@ -304,6 +304,23 @@ fn a_copy_an_agent_was_given_stands_for_the_file_he_attached() {
 }
 
 #[test]
+fn a_copy_in_a_folder_that_is_no_mount_stands_for_the_file_the_person_attached() {
+    let mut session = Session::new();
+    let name = format!("{ID}-report.pdf");
+    let copy = session.write(&format!("other/{ATTACH_SUBDIR}/{name}"), "changed since");
+    assert_eq!(session.why(&copy), Some(FileWhy::Outside));
+
+    session.attached(&name);
+    assert_eq!(session.why(&copy), Some(FileWhy::Outside));
+
+    session.write(&format!("scratch/{ATTACH_SUBDIR}/{name}"), "the report");
+    assert_eq!(session.pick(&copy).expect("picked").bytes, b"the report");
+
+    let loose = session.write(&format!("other/{name}"), "loose");
+    assert_eq!(session.why(&loose), Some(FileWhy::Outside));
+}
+
+#[test]
 fn an_attached_file_with_a_secret_name_or_text_stays_out() {
     let mut session = Session::new();
     for (name, body, why) in [
@@ -321,10 +338,25 @@ fn an_attached_file_with_a_secret_name_or_text_stays_out() {
     }
 }
 
+#[test]
+fn a_file_made_in_the_own_folder_of_a_session_goes_only_when_that_folder_is_open() {
+    let mut session = Session::new();
+    let made = session.write("scratch/out/report.pdf", "report");
+    let hidden = session.write("scratch/.notes/report.txt", "report");
+    let stored = session.write("scratch/.goodboy/attachments/i9-other.pdf", "other");
+    assert_eq!(session.why(&made), Some(FileWhy::Outside));
+
+    session.roots.is_scratch_open = true;
+
+    assert_eq!(session.why(&made), None);
+    assert_eq!(session.why(&hidden), Some(FileWhy::Hidden));
+    assert_eq!(session.why(&stored), Some(FileWhy::NotAttached));
+}
+
 fn plan_of(session: &Session, path: &Path) -> Plan {
     Plan {
         way: Way::Field,
-        is_editor: false,
+        can_take_a_drop: false,
         roots: session.roots.clone(),
         stamps: vec![session.pick(path).expect("picked").stamp],
     }

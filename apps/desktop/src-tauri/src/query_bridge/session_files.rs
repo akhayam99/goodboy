@@ -1,5 +1,5 @@
 use std::collections::HashSet;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use rusqlite::{Connection, OptionalExtension};
 use tauri::{AppHandle, Manager};
@@ -7,12 +7,14 @@ use tauri::{AppHandle, Manager};
 use super::auto_child::Peer;
 use super::browser::session_of;
 use super::mount::{session_mounts, MountRow};
+use super::own_folder::{own_folder_of, OwnFolderParams};
 use super::protocol::BridgeError;
 use crate::artifact_mirror::{folders_of, mirror_root};
 use crate::attachment::session_attachments;
 use crate::browser::act::files::Roots;
 use crate::db::Db;
 use crate::scratch_dir::scratch_dir_of;
+use crate::util::native_path::canonicalize;
 
 struct Stored {
     slug: Option<String>,
@@ -59,6 +61,11 @@ fn artifact_folders(stored: &Stored) -> Vec<PathBuf> {
     }
 }
 
+fn is_scratch_turn(working_dir: Option<&Path>, scratch: Option<&Path>) -> bool {
+    let scratch = scratch.and_then(|scratch| canonicalize(scratch).ok());
+    working_dir.is_some() && working_dir == scratch.as_deref()
+}
+
 pub(super) fn roots_of(app: &AppHandle, peer: &Peer) -> Result<Roots, BridgeError> {
     let session_id = session_of(peer)?;
     let workspace_id = peer
@@ -67,19 +74,50 @@ pub(super) fn roots_of(app: &AppHandle, peer: &Peer) -> Result<Roots, BridgeErro
         .and_then(|scope| scope.workspace_id.clone())
         .unwrap_or_default();
     let mounts = session_mounts(app, &workspace_id, &session_id)?;
-    let stored = {
+    let working_dir = peer
+        .scope
+        .as_ref()
+        .and_then(|scope| scope.working_dir.as_deref());
+    let scratch = scratch_dir_of(&session_id).ok();
+    let (stored, own) = {
         let state = app.state::<Db>();
         let conn = state
             .0
             .lock()
             .map_err(|_| BridgeError::from("db mutex poisoned"))?;
-        stored_of(&conn, &session_id).map_err(|error| BridgeError::from(error.to_string()))?
+        let stored =
+            stored_of(&conn, &session_id).map_err(|error| BridgeError::from(error.to_string()))?;
+        let own = match working_dir {
+            Some(working_dir) => own_folder_of(OwnFolderParams {
+                conn: &conn,
+                session_id: &session_id,
+                working_dir,
+                data_root: scratch
+                    .as_deref()
+                    .and_then(Path::parent)
+                    .and_then(Path::parent),
+                home: dirs::home_dir().as_deref(),
+            })
+            .map_err(|error| BridgeError::from(error.to_string()))?,
+            None => None,
+        };
+        (stored, own)
     };
     let mut folders = mount_folders(&mounts);
+    let is_scratch_open = folders.is_empty() && is_scratch_turn(working_dir, scratch.as_deref());
     folders.extend(artifact_folders(&stored));
+    let others = match own {
+        Some(own) => {
+            folders.push(own.root);
+            own.others
+        }
+        None => Vec::new(),
+    };
     Ok(Roots {
         folders,
-        scratch: scratch_dir_of(&session_id).ok(),
+        others,
+        scratch,
+        is_scratch_open,
         attached: stored.attached.into_iter().collect(),
     })
 }
@@ -143,5 +181,20 @@ mod tests {
             stored.attached,
             HashSet::from([".goodboy/attachments/i1-report.pdf".to_string()])
         );
+    }
+
+    #[test]
+    fn the_own_folder_of_a_session_opens_only_for_a_turn_that_works_in_it() {
+        let base = std::env::temp_dir().join(format!("goodboy-own-{}", rand::random::<u64>()));
+        let (mine, other) = (base.join("mine"), base.join("other"));
+        std::fs::create_dir_all(&mine).expect("folder");
+        std::fs::create_dir_all(&other).expect("folder");
+        let real = canonicalize(&mine).expect("real");
+
+        assert!(is_scratch_turn(Some(&real), Some(&mine)));
+        assert!(!is_scratch_turn(Some(&real), Some(&other)));
+        assert!(!is_scratch_turn(Some(&real), Some(&base.join("gone"))));
+        assert!(!is_scratch_turn(None, None));
+        std::fs::remove_dir_all(&base).expect("removed");
     }
 }

@@ -47,7 +47,9 @@ pub(crate) struct FileRefusal {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Roots {
     pub(crate) folders: Vec<PathBuf>,
+    pub(crate) others: Vec<PathBuf>,
     pub(crate) scratch: Option<PathBuf>,
+    pub(crate) is_scratch_open: bool,
     pub(crate) attached: BTreeSet<String>,
 }
 
@@ -80,7 +82,7 @@ pub(crate) enum Way {
 pub(crate) struct Plan {
     pub(crate) roots: Roots,
     pub(crate) way: Way,
-    pub(crate) is_editor: bool,
+    pub(crate) can_take_a_drop: bool,
     pub(crate) stamps: Vec<Stamp>,
 }
 
@@ -189,6 +191,18 @@ fn attachment_of(relative: &Path) -> Option<String> {
     is_one_name.then_some(text)
 }
 
+fn original_of_a_copy(roots: &Roots, path: &Path) -> Option<(PathBuf, PathBuf)> {
+    let folder = path.parent()?;
+    let relative = Path::new(ATTACH_SUBDIR).join(path.file_name()?);
+    let is_attached = roots.attached.contains(relative.to_str()?);
+    if !folder.ends_with(ATTACH_SUBDIR) || !is_attached {
+        return None;
+    }
+    let scratch = canonicalize(roots.scratch.as_deref()?).ok()?;
+    std::fs::symlink_metadata(scratch.join(&relative)).ok()?;
+    Some((scratch, relative))
+}
+
 fn place_of(roots: &Roots, path: &Path) -> Result<Place, FileWhy> {
     if !path.is_absolute() || climbs(path) {
         return Err(FileWhy::Outside);
@@ -199,6 +213,7 @@ fn place_of(roots: &Roots, path: &Path) -> Result<Place, FileWhy> {
         .chain(&roots.scratch)
         .filter_map(|root| below(root, path))
         .max_by_key(|(root, _)| root.components().count())
+        .or_else(|| original_of_a_copy(roots, path))
         .ok_or(FileWhy::Outside)?;
     let scratch = roots
         .scratch
@@ -216,7 +231,7 @@ fn place_of(roots: &Roots, path: &Path) -> Result<Place, FileWhy> {
             is_attachment: true,
         });
     }
-    if scratch.is_some_and(|scratch| scratch == root) {
+    if !roots.is_scratch_open && scratch.is_some_and(|scratch| scratch == root) {
         return Err(FileWhy::Outside);
     }
     Ok(Place {
@@ -359,9 +374,19 @@ fn place_text_of(place: &Place) -> String {
     }
 }
 
+fn is_of_another_project(roots: &Roots, place: &Place, path: &Path) -> bool {
+    roots
+        .others
+        .iter()
+        .any(|other| path.starts_with(other) && !place.root.starts_with(other))
+}
+
 fn pick(roots: &Roots, path: &Path) -> Result<Picked, FileWhy> {
     let place = place_of(roots, path)?;
     let Opened { file, meta, path } = open(&place)?;
+    if is_of_another_project(roots, &place, &path) {
+        return Err(FileWhy::Outside);
+    }
     if meta.len() == 0 {
         return Err(FileWhy::Empty);
     }
@@ -477,7 +502,7 @@ pub(crate) fn question_text_of(stamps: &[Stamp]) -> String {
 
 fn why_text_of(why: FileWhy) -> &'static str {
     match why {
-        FileWhy::Outside => "it is not in a folder of this session. Only a file of a mount, of a saved artifact or one the user attached can go in.",
+        FileWhy::Outside => "it is not in a folder of this session. Only a file of a mount, of the folder you work in, of a saved artifact or one the user attached can go in. Name the file in your report, so the user can attach it to a message.",
         FileWhy::Alias => "it is a link or has a second name, and only the file itself can go in.",
         FileWhy::Hidden => "a hidden file or a file in a hidden folder never goes in.",
         FileWhy::NotAttached => "it was not attached to a message of this session.",
