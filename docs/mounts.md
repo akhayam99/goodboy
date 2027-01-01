@@ -513,7 +513,12 @@ again from the database right before a folder moves or goes, after a merge too
 folder. A worktree in use
 is offered only once its pull request is merged. Remove from session keeps its own removal,
 since it is the act itself. `Not now` hides the row with Undo
-(the proposal stays pending, keyed by its request ids). Paths that
+(the proposal stays pending, keyed by its request ids). Opening a session reads
+its pending proposals again (`loadMountCleanupProposals`), so the offer survives a
+restart. A folder that was closed but kept on disk is read back too. One whose folder
+was removed or changed branch is not, nor is an archive proposal once the session is active
+again. Next leaves out a merge proposal while the branch shows another request, or one
+that is not merged (`isOfferOutdated`). Paths that
 outlive their row move to `retained_worktree_paths` and are probed later;
 anything a worktree scan finds that no row, retained path or unsettled
 operation owns is reported as an orphan.

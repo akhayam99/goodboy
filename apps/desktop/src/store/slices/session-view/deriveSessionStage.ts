@@ -232,6 +232,13 @@ const deriveStage = (params: Params): StageWithoutRequest => {
       attention: null,
     };
   }
+  if (pr === null && prFetchState === 'refused') {
+    return {
+      stage: 'building',
+      reason: `couldn't read ${REVIEW_SOURCE_LABEL[requestHost]}`,
+      attention: null,
+    };
+  }
   if (pr === null && prFetchState === 'unreachable') {
     return {
       stage: 'building',

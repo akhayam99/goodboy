@@ -61,6 +61,7 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
   const moveTrackerItem = vi.fn(async (_params: unknown) => ({ kind: 'gone' }));
   const undoTrackerMove = vi.fn(async (_params: unknown) => undefined);
   const resumeStoppedAgents = vi.fn(async (_params: unknown) => 2);
+  const continueStoppedAgent = vi.fn(async (_params: unknown) => undefined);
   const archiveSessions = vi.fn(
     async (
       _params: unknown,
@@ -98,6 +99,7 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
     moveTrackerItem,
     undoTrackerMove,
     resumeStoppedAgents,
+    continueStoppedAgent,
     openMountTerminal,
     requestReviewLaunch,
   };
@@ -821,25 +823,6 @@ describe('useSuggestionActions', () => {
         kind: 'connections',
         focus: { kind: 'provider', provider: 'anthropic', action: 'login' },
       },
-    });
-  });
-
-  it('retries a failed standalone agent as the same role', () => {
-    const actions = actionsFor({
-      suggestion: {
-        ...suggestionBase,
-        id: 'retry-agent:agent-1',
-        kind: 'retry-agent',
-        payload: { agentId: AGENT_ID, agentKind: 'debugger' },
-      },
-    });
-
-    expect(actions.primary?.label).toBe('Retry');
-    actions.primary?.run();
-
-    expect(spies.spawnAgent).toHaveBeenCalledWith(SESSION_ID, {
-      kindOverride: 'debugger',
-      focus: 'none',
     });
   });
 

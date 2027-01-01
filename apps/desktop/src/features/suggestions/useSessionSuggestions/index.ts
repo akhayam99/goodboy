@@ -27,6 +27,7 @@ import {
 } from '../../../shared/lib/gitStatus';
 import { branchPushStateOf } from '../../../shared/lib/branchPushState';
 import { useCheckChains } from '../hooks/useCheckChains';
+import { useCleanupOffers } from '../hooks/useCleanupOffers';
 import { useSettledMoves } from '../hooks/useSettledMoves';
 import { useSettledMounts } from '../hooks/useSettledMounts';
 import { useReviewMountId } from '../hooks/useReviewMountId';
@@ -42,6 +43,7 @@ import { isMountInUse } from '../../../store/slices/branch-cleanup/mountInUse';
 import type { NextStepSignals, SignalQuietAgent } from '../nextStepSignals';
 import { deriveNextSteps } from '../deriveNextSteps';
 import { isPlanHeldByAuto } from '../../auto/isPlanHeldByAuto';
+import { plannerQuestionsOf } from '../../plans/plannerQuestions';
 import { useWorktreeStatusSnapshot } from '../../session/hooks/useWorktreeStatuses';
 import { useMountReads } from '../../../shared/hooks/useMountReads';
 import type { RetryMountReadParams } from '../../../shared/lib/mountReadOf';
@@ -189,9 +191,7 @@ const useNextStepRead = ({
       ),
     ),
   );
-  const cleanupProposals = useAppStore(
-    (state) => state.mountCleanupProposals[sessionId] ?? EMPTY_ARRAY,
-  );
+  const cleanupProposals = useCleanupOffers({ sessionId });
   const trackerMoves = useAppStore((state) => state.trackerMoves[sessionId] ?? NO_TRACKER_MOVES);
   useTrackerMoveCheck({ sessionId });
   const seriesStrips = useSeriesStrips({ sessionId });
@@ -322,7 +322,9 @@ const useNextStepRead = ({
       .filter((question) => question.status === 'open' && !shownQuestionIds.has(question.id))
       .sort((first, second) => first.createdAt.localeCompare(second.createdAt));
     const firstOffScreen = offScreenQuestions[0] ?? null;
-    const proposedMountIds = new Set<string>(cleanupProposals.map((proposal) => proposal.mountId));
+    const proposedMountIds = new Set<string>(
+      cleanupProposals.filter((offer) => !offer.isOutdated).map((offer) => offer.mountId),
+    );
     const projectNameOf = ({ mount }: ProjectNameParams): string =>
       projectById(projects, mount.projectId)?.name ?? mount.mountName;
     return {
@@ -333,7 +335,8 @@ const useNextStepRead = ({
           title: plan.title,
           status: plan.status,
           isHeldByAuto: isPlanHeldByAuto({ views: autoTreeViews, planId: plan.id }),
-          creatorHasOpenQuestions: openQuestions.some((question) => question.status === 'open'),
+          creatorHasOpenQuestions:
+            plannerQuestionsOf({ questions: openQuestions, plan }).length > 0,
         };
       }),
       consumedPlanIds,
@@ -449,6 +452,7 @@ const useNextStepRead = ({
         prNumber: proposal.request?.prNumber ?? null,
         sizeBytes: proposal.sizeBytes,
         isArchived: proposal.reason === 'archive',
+        isOutdated: proposal.isOutdated,
       })),
       trackerMoves,
       seriesStrips,

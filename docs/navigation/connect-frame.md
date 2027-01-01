@@ -68,7 +68,7 @@ What each host says about a key:
 
 | Tool      | Rights                                                                                                                 | End | Read by                                             |
 | --------- | ---------------------------------------------------------------------------------------------------------------------- | --- | --------------------------------------------------- |
-| GitHub    | `X-OAuth-Scopes` header ([page](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)) | no  | `gh_account_proof`                                  |
+| GitHub    | `X-OAuth-Scopes` header ([page](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)) | no  | `gh_account_proof`, `gh_status`                     |
 | GitLab    | [`GET /personal_access_tokens/self`](https://docs.gitlab.com/api/personal_access_tokens/)                              | yes | `gitlab_token_proof`                                |
 | Slack     | `x-oauth-scopes` header ([page](https://docs.slack.dev/authentication/installing-with-oauth))                          | no  | `slack_token_proof`                                 |
 | Bitbucket | the repositories answer or a 403                                                                                       | no  | `bitbucket_token_proof`                             |

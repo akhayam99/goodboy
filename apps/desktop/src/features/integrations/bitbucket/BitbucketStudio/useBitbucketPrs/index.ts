@@ -5,6 +5,7 @@ import {
   type BitbucketPullRequest,
   type BitbucketRepo,
 } from '../../client';
+import { useLatestFetch } from '../../../hooks/useLatestFetch';
 import { compareIsoDesc } from '../../../../../shared/utils/compareIsoDesc';
 import { bitbucketPrStateKind } from '@goodboy/core/review-source';
 
@@ -70,8 +71,10 @@ export const useBitbucketPrs = ({ repo }: HookParams): Result => {
   const [pullRequests, setPullRequests] = useState<ReadonlyArray<BitbucketPullRequest>>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const beginFetch = useLatestFetch();
 
   const fetchPrs = useCallback(async () => {
+    const isStale = beginFetch();
     if (repo == null) {
       setPullRequests([]);
       setLoading(false);
@@ -81,13 +84,22 @@ export const useBitbucketPrs = ({ repo }: HookParams): Result => {
     setLoading(true);
     setError(null);
     try {
-      setPullRequests(await bitbucketListPullRequests(repo));
+      const rows = await bitbucketListPullRequests(repo);
+      if (isStale()) {
+        return;
+      }
+      setPullRequests(rows);
     } catch (fetchError) {
+      if (isStale()) {
+        return;
+      }
       setError(formatError(fetchError));
     } finally {
-      setLoading(false);
+      if (!isStale()) {
+        setLoading(false);
+      }
     }
-  }, [repo]);
+  }, [beginFetch, repo]);
 
   useEffect(() => {
     void fetchPrs();

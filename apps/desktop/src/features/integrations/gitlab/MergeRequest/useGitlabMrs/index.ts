@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { GitlabIntegrationBinding, WorkspaceId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../../store';
+import { useLatestFetch } from '../../../hooks/useLatestFetch';
 import { gitlabFetchAssignedMrs, type GitlabMergeRequest } from '../../client';
 import { compareIsoDesc } from '../../../../../shared/utils/compareIsoDesc';
 
@@ -70,8 +71,10 @@ export const useGitlabMrs = ({ workspaceId, isEnabled = true }: HookParams): Res
   const [mrs, setMrs] = useState<ReadonlyArray<GitlabMergeRequest>>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const beginFetch = useLatestFetch();
 
   const fetchMrs = useCallback(async () => {
+    const isStale = beginFetch();
     if (!isEnabled) {
       setMrs([]);
       setLoading(false);
@@ -80,18 +83,29 @@ export const useGitlabMrs = ({ workspaceId, isEnabled = true }: HookParams): Res
     }
     if (host == null) {
       setMrs([]);
+      setLoading(false);
+      setError(null);
       return;
     }
     setLoading(true);
     setError(null);
     try {
-      setMrs(await gitlabFetchAssignedMrs(workspaceId, host));
+      const rows = await gitlabFetchAssignedMrs(workspaceId, host);
+      if (isStale()) {
+        return;
+      }
+      setMrs(rows);
     } catch (fetchError) {
+      if (isStale()) {
+        return;
+      }
       setError(formatError(fetchError));
     } finally {
-      setLoading(false);
+      if (!isStale()) {
+        setLoading(false);
+      }
     }
-  }, [host, isEnabled, workspaceId]);
+  }, [beginFetch, host, isEnabled, workspaceId]);
 
   useEffect(() => {
     void fetchMrs();

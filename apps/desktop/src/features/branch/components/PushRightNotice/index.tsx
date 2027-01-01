@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { Notice } from '@goodboy/ui';
-import { useAppStore } from '../../../store';
-import { sessionById } from '../../../store/slices/sessions/sessionIndex';
-import { AccessNotice } from '../../connect/AccessNotice';
-import type { GithubRight } from '../../integrations/github/signIn';
+import { useAppStore } from '../../../../store';
+import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
+import { AccessNotice } from '../../../connect/AccessNotice';
+import type { GithubRight } from '../../../integrations/github/signIn';
 
 type Props = {
   readonly sessionId: SessionId;

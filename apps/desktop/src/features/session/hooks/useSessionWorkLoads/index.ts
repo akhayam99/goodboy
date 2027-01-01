@@ -16,6 +16,7 @@ export const useSessionWorkLoads = ({ sessionId }: Params): void => {
   const loadSessionOpenQuestions = useAppStore((s) => s.loadSessionOpenQuestions);
   const loadSessionAnsweredQuestions = useAppStore((s) => s.loadSessionAnsweredQuestions);
   const loadSessionDismissedQuestions = useAppStore((s) => s.loadSessionDismissedQuestions);
+  const loadMountCleanupProposals = useAppStore((s) => s.loadMountCleanupProposals);
   const reportError = useAppStore((s) => s.reportError);
 
   useEffect(() => {
@@ -28,6 +29,14 @@ export const useSessionWorkLoads = ({ sessionId }: Params): void => {
         void reportError({
           recovery: READ_FAILED,
           title: "Couldn't load the session notes",
+          error,
+          sessionId,
+        });
+      });
+      loadMountCleanupProposals({ sessionId }).catch((error: unknown) => {
+        void reportError({
+          recovery: READ_FAILED,
+          title: "Couldn't check which branches can go",
           error,
           sessionId,
         });
@@ -47,6 +56,7 @@ export const useSessionWorkLoads = ({ sessionId }: Params): void => {
       mountsBySession.set(sessionId, remaining);
     };
   }, [
+    loadMountCleanupProposals,
     loadSessionAnsweredQuestions,
     loadSessionArtifacts,
     loadSessionContextItems,

@@ -173,13 +173,15 @@ Twenty-two kinds ship, in `SUGGESTION_KINDS` (`features/suggestions/types.ts`).
 - approve a pending permission (opens the agent's chat)
 - sign back in after `auth_required` (`openSettings`)
 - **Continue all** for every agent a restart stopped (band 0)
-- retry the last standalone agent that failed
+- retry the last standalone agent that failed: the same agent goes on with its task
+  (`continueStoppedAgent`), and no second one starts
 - **Ask the Implementer what blocks it** (`ask-agent`: quiet from 5 to 30
   minutes, then Needs you takes it)
 
 ### Runs and plans
 
-- run a ready plan. Accepting it raises the Follow toast every start uses
+- run a ready plan, unless the planner that wrote it waits for an answer
+  (`plannerQuestionsOf`). Accepting it raises the Follow toast every start uses
   (`planRunToast`, `docs/navigation/model.md` Follow toasts).
 
 A failed workflow step has no suggestion: its Activity row carries **Retry

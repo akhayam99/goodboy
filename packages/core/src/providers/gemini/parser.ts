@@ -49,6 +49,10 @@ const toRecord = ({ value }: UnknownValueParams): Record<string, unknown> | unde
   return value as Record<string, unknown>;
 };
 
+const OWN_EVENT_START = /^\{\s*"event"\s*:\s*"(?:init|step_update|result)"/;
+
+const isCutEvent = ({ line }: TryParseJsonParams): boolean => OWN_EVENT_START.test(line);
+
 const tryParseJson = ({ line }: TryParseJsonParams): Payload | null => {
   if (!line.startsWith('{') && !line.startsWith('[')) {
     return null;
@@ -56,7 +60,6 @@ const tryParseJson = ({ line }: TryParseJsonParams): Payload | null => {
 
   const parsed = parseJsonAllowingControlChars({ text: line });
   if (!parsed.ok) {
-    devWarn('[gemini-adapter] dropped a json line that does not parse');
     return null;
   }
   if (typeof parsed.value !== 'object' || parsed.value === null) {
@@ -146,6 +149,10 @@ export const parseJsonLine = (line: string, ctx: ParseContext): ReadonlyArray<Tu
   const at = ctx.now();
   const payload = tryParseJson({ line: trimmed });
 
+  if (payload === null && isCutEvent({ line: trimmed })) {
+    devWarn('[gemini-adapter] dropped a json line that does not parse');
+    return [];
+  }
   if (payload === null) {
     return [{ kind: 'assistant_text', runId: ctx.runId, delta: `${trimmed}\n`, at }];
   }

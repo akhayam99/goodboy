@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   brandId,
+  type BitbucketIntegrationBinding,
   type GitlabIntegrationBinding,
   type IntegrationBindingId,
   type IntegrationCredentialId,
@@ -11,7 +12,7 @@ import {
   type SessionMountView,
 } from '@goodboy/types';
 import { aProject, aSession, aWorkspace, TEST_NOW } from '@goodboy/types/testing';
-import type { MountGitlabMrState } from '../mount-request/state';
+import type { MountBitbucketPrState, MountGitlabMrState } from '../mount-request/state';
 import { aMountGithub } from '../github/testing/aMountGithub';
 import type { HostReachability } from '../host-reachability/types';
 import { sessionRequestFetchOf } from './sessionRequestFetchOf';
@@ -48,6 +49,17 @@ const GITLAB: GitlabIntegrationBinding = {
   credentialId: brandId<IntegrationCredentialId>({ value: 'credential-gitlab' }),
   provider: 'gitlab',
   config: { host: 'gitlab.com', userName: 'kenji-w', userId: '7' },
+  createdAt: TEST_NOW,
+  updatedAt: TEST_NOW,
+};
+
+const BITBUCKET: BitbucketIntegrationBinding = {
+  id: brandId<IntegrationBindingId>({ value: 'binding-bitbucket' }),
+  workspaceId: WORKSPACE.id,
+  projectId: null,
+  credentialId: brandId<IntegrationCredentialId>({ value: 'credential-bitbucket' }),
+  provider: 'bitbucket',
+  config: { workspaceSlug: 'harborline', email: 'mara@harborline.test' },
   createdAt: TEST_NOW,
   updatedAt: TEST_NOW,
 };
@@ -98,6 +110,27 @@ const gitlabEntry = ({ fetchedAt, failedAt }: EntryParams): MountGitlabMrState =
   loading: false,
   error: null,
 });
+
+const BITBUCKET_REFUSED: MountBitbucketPrState = {
+  kind: 'bitbucket',
+  mountId: RELAY_MOUNT,
+  projectId: RELAY.id,
+  revision: 1,
+  host: null,
+  repo: null,
+  repository: null,
+  branch: 'ak/notify-relay',
+  prs: [],
+  links: [],
+  checks: null,
+  reviewDecision: null,
+  pr: null,
+  selected: null,
+  fetchedAt: null,
+  failedAt: LATER,
+  loading: false,
+  error: null,
+};
 
 type SessionRequestFetchState = Parameters<typeof sessionRequestFetchOf>[0]['state'];
 
@@ -150,6 +183,32 @@ describe('sessionRequestFetchOf', () => {
   it('does not call GitLab unreachable when it answered with a refusal', () => {
     const state = stateOf({
       mountRequests: { [RELAY_MOUNT]: gitlabEntry({ fetchedAt: EARLIER, failedAt: LATER }) },
+    });
+
+    expect(fetchOf(state)).toEqual({ state: 'known', host: 'gitlab' });
+  });
+
+  it('is refused when the first answer of GitLab was a refusal', () => {
+    const state = stateOf({
+      mountRequests: { [RELAY_MOUNT]: gitlabEntry({ fetchedAt: null, failedAt: LATER }) },
+    });
+
+    expect(fetchOf(state)).toEqual({ state: 'refused', host: 'gitlab' });
+  });
+
+  it('is refused when the first answer of Bitbucket was a refusal', () => {
+    const state = stateOf({
+      workspaceIntegrations: { [WORKSPACE.id]: [BITBUCKET] },
+      mountRequests: { [RELAY_MOUNT]: BITBUCKET_REFUSED },
+    });
+
+    expect(fetchOf(state)).toEqual({ state: 'refused', host: 'bitbucket' });
+  });
+
+  it('forgets the refusal of a GitLab that was disconnected after it', () => {
+    const state = stateOf({
+      workspaceIntegrations: { [WORKSPACE.id]: [] },
+      mountRequests: { [RELAY_MOUNT]: gitlabEntry({ fetchedAt: null, failedAt: LATER }) },
     });
 
     expect(fetchOf(state)).toEqual({ state: 'known', host: 'gitlab' });
