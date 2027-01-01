@@ -513,6 +513,13 @@ either, so only the current workspace's rows carry those decisions. The Mac
 reads the transcript of a blocked agent in the background, so the permission ask
 appears a moment after the agent blocks.
 
+The Mac builds projections only for somebody who can read them: while a phone is
+paired, while the identity file held one (`priorPhoneCount` of `bridge_link_hint`,
+asked at launch and again every 5 seconds until it answers) or while the iPhone
+page is open (`isPhoneExpected`). With no phone nothing is built, and no session
+is loaded ahead for it. `scopeOfState` hands the stage of each session the state
+of the store itself, so the phone and the board share one derivation.
+
 While the main window is open it publishes at least every four seconds. When no
 call reached the bridge for 10 seconds (the window reloaded or closed) the
 phone gets `0x0C` with `isOpen: false` and draws "Goodboy is not open on your
