@@ -517,7 +517,7 @@ export const ChatView = ({
             count={otherAgentQuestionCount}
           />
         ) : null}
-        <ToolNeedDock sessionId={session.id} />
+        <ToolNeedDock sessionId={session.id} slot={tailSlot} />
         {!hasComposer ? (
           composerNotice === undefined ? null : (
             <ConversationColumn className="py-3">{composerNotice}</ConversationColumn>
