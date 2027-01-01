@@ -44,15 +44,11 @@ async fn project_publish_main(project_path: String) -> Result<PublishOutcome, Pu
 }
 
 fn request_of(asked: &Asked) -> InvokeRequest {
-    let address = match cfg!(windows) {
-        true => "http://tauri.localhost",
-        false => "tauri://localhost",
-    };
     InvokeRequest {
         cmd: asked.command.clone(),
         callback: CallbackFn(0),
         error: CallbackFn(1),
-        url: Url::parse(address).expect("the local address parses"),
+        url: Url::parse("tauri://localhost").expect("the local address parses"),
         body: InvokeBody::Json(asked.args.clone()),
         headers: Default::default(),
         invoke_key: INVOKE_KEY.to_string(),
