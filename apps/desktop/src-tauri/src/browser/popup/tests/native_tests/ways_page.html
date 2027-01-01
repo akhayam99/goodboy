@@ -80,10 +80,12 @@
         document.body.append(line);
       }
     };
-    const showOtherPictures = (files) => {
-      for (const file of [...files]) {
+    const DOT =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle r="20" /></svg>';
+    const showOtherPictures = (count) => {
+      for (let at = 0; at < count; at += 1) {
         const picture = document.createElement('img');
-        picture.src = URL.createObjectURL(file);
+        picture.src = URL.createObjectURL(new Blob([DOT], { type: 'image/svg+xml' }));
         picture.style.cssText = 'display:block;width:40px;height:40px';
         document.body.append(picture);
       }
@@ -108,7 +110,7 @@
         trail.push(`change ${event.isTrusted}`);
         if (kind === 'deaf') return;
         if (kind === 'elsewhere') {
-          showOtherPictures(field.files);
+          showOtherPictures(field.files.length);
           return;
         }
         if (kind.startsWith('unsent-')) {
