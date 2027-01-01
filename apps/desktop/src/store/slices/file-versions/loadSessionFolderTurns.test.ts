@@ -11,7 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SessionId } from '@goodboy/types';
+import { brandId, type ProviderRunId, type SessionId } from '@goodboy/types';
 import { aProject, aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -20,6 +20,9 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
+import type { FolderTurnManifest } from '../../../features/file-versions/fileVersions';
+import { testTurn } from '../../../features/file-versions/testing/testTurn';
+import { finalizeFolderCapture } from './finalizeFolderCapture';
 
 const CARDS = 50;
 
@@ -27,7 +30,7 @@ let useAppStore: StoryStore;
 let sessionId: SessionId;
 
 type Answer = {
-  readonly resolve: (turns: ReadonlyArray<never>) => void;
+  readonly resolve: (turns: ReadonlyArray<FolderTurnManifest>) => void;
   readonly reject: (error: Error) => void;
 };
 
@@ -35,7 +38,7 @@ const answers: Array<Answer> = [];
 
 const readFolderTurns = vi.fn(
   () =>
-    new Promise<ReadonlyArray<never>>((resolve, reject) => {
+    new Promise<ReadonlyArray<FolderTurnManifest>>((resolve, reject) => {
       answers.push({ resolve, reject });
     }),
 );
@@ -81,6 +84,29 @@ describe('the turns of a folder, asked for by every reply of a chat', () => {
     await first;
 
     expect(useAppStore.getState().sessionFolderTurns[sessionId]).toBe(kept);
+  });
+
+  it('lists the reply that ended while the first read of the folder still ran', async () => {
+    const turn = testTurn({ runId: 'run-2', changes: [{ relativePath: 'notes.md' }] });
+    stubStoryInvoke({
+      file_versions_folder_list_turns: readFolderTurns,
+      file_versions_folder_finalize: { sessionId, runId: 'run-2', turn, kept: [] },
+    });
+    const first = load();
+    const saved = finalizeFolderCapture({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+      sessionId,
+      runId: brandId<ProviderRunId>({ value: 'run-2' }),
+      folderPaths: [turn.folderPath],
+    });
+    await vi.waitFor(() => expect(readFolderTurns).toHaveBeenCalledTimes(2));
+    const card = load();
+    answers[0]?.resolve([]);
+    answers[1]?.resolve([turn]);
+    await Promise.all([first, saved, card]);
+
+    expect(useAppStore.getState().sessionFolderTurns[sessionId]).toEqual([turn]);
   });
 
   it('asks again after a read that failed', async () => {

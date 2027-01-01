@@ -8,6 +8,7 @@ import { turnChanges } from '../../../features/file-versions/turnChanges';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { historyCandidatesOf } from '../project-mounts/inPlaceFoldersOf';
 import type { SliceDeps } from '../../slice-types';
+import { readingFolderTurns } from './readingFolderTurns';
 
 type Params = Readonly<{
   sessionId: SessionId;
@@ -15,14 +16,13 @@ type Params = Readonly<{
 }>;
 
 const latest = createLatestOnly();
-const reading = new Map<SessionId, Promise<void>>();
 
 export const loadSessionFolderTurns = ({ set, get }: SliceDeps) => {
   return ({ sessionId, isForced = false }: Params): Promise<void> => {
     if (!isForced && get().sessionFolderTurns[sessionId] !== undefined) {
       return Promise.resolve();
     }
-    const running = reading.get(sessionId);
+    const running = readingFolderTurns.get(sessionId);
     if (!isForced && running !== undefined) {
       return running;
     }
@@ -56,11 +56,11 @@ export const loadSessionFolderTurns = ({ set, get }: SliceDeps) => {
       })
       .then(() => undefined)
       .finally(() => {
-        if (reading.get(sessionId) === read) {
-          reading.delete(sessionId);
+        if (readingFolderTurns.get(sessionId) === read) {
+          readingFolderTurns.delete(sessionId);
         }
       });
-    reading.set(sessionId, read);
+    readingFolderTurns.set(sessionId, read);
     return read;
   };
 };
