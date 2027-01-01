@@ -3,7 +3,8 @@ import type { RepoInspection } from './types';
 
 type Params = {
   readonly path: string;
+  readonly isNewFolder?: boolean;
 };
 
-export const inspectRepoTrust = ({ path }: Params): Promise<RepoInspection> =>
-  invokeCommand<RepoInspection>('repo_trust_inspect', { path });
+export const inspectRepoTrust = ({ path, isNewFolder = false }: Params): Promise<RepoInspection> =>
+  invokeCommand<RepoInspection>('repo_trust_inspect', { path, isNewFolder });

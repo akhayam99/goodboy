@@ -23,6 +23,7 @@ use crate::util::native_path::{
     below_text, is_folder_here, is_same_text, is_whole_text, is_windows_text, join_text,
     without_end,
 };
+use crate::util::toml_string::toml_string;
 
 pub const EVENT_NAME: &str = "chat_event";
 
@@ -301,21 +302,6 @@ fn first_confined(
     providers
         .into_iter()
         .find(|provider| is_confined(provider, sandbox_of(provider)))
-}
-
-fn toml_string(value: &str) -> String {
-    let mut quoted = String::with_capacity(value.len() + 2);
-    quoted.push('"');
-    for ch in value.chars() {
-        match ch {
-            '\\' => quoted.push_str("\\\\"),
-            '"' => quoted.push_str("\\\""),
-            ch if ch.is_control() => quoted.push_str(&format!("\\u{:04X}", ch as u32)),
-            ch => quoted.push(ch),
-        }
-    }
-    quoted.push('"');
-    quoted
 }
 
 fn canonical_root(root: &str) -> String {

@@ -44,24 +44,38 @@ runs before a tool call, the app's own ([permission-modes.md](permission-modes.m
 ## Repository agent config
 
 A repository's own agent config can run code (hooks, tool servers), so it loads
-only after you trust it. `repo_trust/config_files.rs` counts these, in the
-working folder and in every folder above it up to the top of the repository:
+only after you trust it. The rule counts everything a provider can load from a
+config folder, unless a short list proves it harmless. A new kind of file is
+unknown, so it counts and asks.
 
-- `.claude/settings.json`, `.claude/settings.local.json`, `.mcp.json`
-- `.cursor/mcp.json`, `.cursor/hooks.json`, `.cursor/cli.json`, `.codex/config.toml`
-- `opencode.json` and `opencode.jsonc`, at the root or in `.opencode/`, and every
-  file under `.opencode/plugin`, `plugins`, `tool` and `tools`, which opencode
-  loads as code without a question
-- `.gemini/settings.json`, and in `.github`, `copilot/settings.json`,
-  `copilot/settings.local.json`, `mcp.json` and every JSON file in `hooks`
-- a skill in `.claude/skills` or a slash command in `.claude/commands` that
-  [can run commands by itself](#skills-and-slash-commands), also in the folders
-  below the working folder
-- the local git config, when it
-  [names a program](#a-git-config-that-runs-programs)
+`repo_trust/provider_walk.rs` walks these, in the working folder and in every
+folder above it up to the top of the repository:
 
-What they contain does not matter: a file that names no hook today counts too.
-Skills and slash commands are the one exception.
+- `.claude`, `.codex`, `.cursor`, `.opencode`, `.gemini`, `.agents`, `.agent`,
+  `.grok`
+- of `.github`, only what an agent reads: `agents`, `copilot`, `extensions`,
+  `hooks` and `skills`. Workflows and templates are not agent config
+- below the working folder, `skills`, `commands` and `agents` of each `.claude`
+
+Besides the folders, `CONFIG_FILES` names `.mcp.json`, `opencode.json`,
+`opencode.jsonc` and, in `.github`, `mcp.json` and `lsp.json`, and the local git
+config counts when it [names a program](#a-git-config-that-runs-programs).
+
+What doesn't count is in `repo_trust/inert.rs`, and nowhere else:
+
+- a text (`.md`, `.mdc`, `.mdx`) that [only explains](#skills-commands-and-agents),
+  and plain text, logs and pictures
+- what lies beside the text of a skill: known text, script and font endings, and
+  everything in its `scripts`, `references`, `assets` and the like. No provider
+  loads these by itself
+- files a tool writes for itself: `.claude/worktrees`, `.claude/launch.json`,
+  `.cursor/worktrees`, `.gemini/config.yaml`, and the packages OpenCode installs
+  in `.opencode`, while `package.json` names nothing but OpenCode's own package
+
+These always count: a link that leaves the repository, a link in a circle, a
+file that can't be read, a text over 512 KB, a folder deeper than 12 levels, and
+a folder past 5,000 entries in all. A link inside the repository is judged by the
+place it stands in and the file it leads to.
 
 - **The key is the content.** The SHA-256 of those files, per repository (the
   common git folder, so a worktree shares its repository). A changed file is a
@@ -92,15 +106,27 @@ Skills and slash commands are the one exception.
 - **Outside code runs no git hook.** Every git command Goodboy runs there, and a
   CLI started there, gets `core.hooksPath=/dev/null`, `.husky` included
 - **Held back, per CLI:** Claude gets `--setting-sources ""` and
-  `--strict-mcp-config`; opencode gets `OPENCODE_DISABLE_PROJECT_CONFIG=1`, for
-  a root `opencode.json` or `opencode.jsonc`;
-  Cursor gets no `--trust`, and a Full access Cursor turn does not start,
-  because `--force` would load the config anyway (`ensure_config_withheld` in
-  `providers/cli_probe.rs`, its error is the first line). Codex keeps its own
-  project trust
-- **Refused, when nothing holds it back.** No flag is proven to stop opencode
-  from loading `.opencode/`, Copilot from loading `.github/`, `.claude/` or
-  `.mcp.json`, or Antigravity from loading `.gemini/`. While such a file is not
+  `--strict-mcp-config`; opencode gets `OPENCODE_DISABLE_PROJECT_CONFIG=1`
+  and `OPENCODE_DISABLE_EXTERNAL_SKILLS=1`, which also leaves out the person's own
+  skills from `~/.claude` and `~/.agents`; Codex gets `-c projects={"<folder>"={trust_level="untrusted"}}` for the working
+  folder and each folder up to the top (`codex_trust_args`), which wins over the
+  trust the person gave in Codex. Cursor gets no `--trust`, and a Full access
+  Cursor turn does not start, because `--force` would load the config anyway
+  (`ensure_config_withheld` in `providers/cli_probe.rs`, its error is the first
+  line)
+- **For code from outside these three are held back always**, also when nothing
+  counted (`withholds_project_config`). So the `CLAUDE.md`, skills and agents of
+  a request don't reach Claude, and its `AGENTS.md` doesn't reach Codex or
+  OpenCode. Codex still lists the skills of `.agents/skills`, and has no switch
+  for it
+- **No switch:** Cursor, Copilot, Antigravity and Gemini can't run without the
+  project's texts. With code from outside they still read its plain rules and
+  skills, and don't start, or get no trust, when anything counted
+- **Refused, when nothing holds it back.** No flag is proven to stop every
+  version of opencode from loading `.opencode/`, Copilot from loading `.github/`,
+  `.claude/`, `.agents/` or `.mcp.json`, or Antigravity and Gemini from loading
+  `.gemini/`, `.agents/` or `.agent/`. Copilot also trusts each folder it gets
+  with `--add-dir`, so those are checked too. While such a file is not
   trusted, a turn or a side job of that CLI in that folder does not start, and
   the error says to trust the config or pick another provider
   (`repo_trust/unheld_config.rs`). An agent you run counts by its command. A turn
@@ -111,33 +137,46 @@ Skills and slash commands are the one exception.
 - **It never changes the level.** Trust only decides whether the config loads.
   The permission mode, the allow rules and the confinement of a role are the same
   either way
-- **Other folders of the turn.** Claude also reads the skills of the folders it
-  gets with `--add-dir`. When one of them holds skills that are not trusted, the
-  turn gets `--disable-slash-commands` (`withholds_skills`)
+- **Other folders of the turn.** Claude also reads the skills and agents of the
+  folders it gets with `--add-dir`, whatever the trust of the working folder.
+  When one of them holds back a skill or an agent (`held_elsewhere`), the turn
+  gets `--disable-slash-commands`. When it is an agent, `Task`, `Agent` and
+  `Workflow` are denied too, and skills go off with them, because a skill can
+  name an agent
 - **Git too.** While the config is not trusted, `proc::git::Git` turns off every
   program the local git config names, so a pinned ssh key of a trusted
   repository keeps working ([git.md](../architecture/git.md#launching-git)). A
   CLI started there gets the same through `GIT_CONFIG_COUNT`
 - **The user sees it** in Workspace, Rules, Permissions, Trusted repositories, and as
-  a note at the start of a turn whose config was held back. Both name what was
-  found in plain words (`repoTrustFoundOf`), such as a skill by its name
+  a note at the start of a turn whose config was held back, or whose skills are
+  off because of another folder (`readTurnTrustNotes`). They name what was found
+  in plain words (`repoTrustFoundOf`), such as a skill by its name
 
-### Skills and slash commands
+### Skills, commands and agents
 
-Most skills only explain, and people edit them often, so those never ask. One
+Most of these only explain, and people edit them often, so those never ask. One
 counts when it can act without the agent's own tool call: its head holds a key
-outside a short list of keys that only explain, its text holds a command mark,
-or its head can't be read line by line (`repo_trust/skills.rs`). A doubt counts.
-For the folders below, the list comes from the git index and is read again when
-the index changes, so a skill there that git doesn't track is not seen. The
-scripts a skill calls don't enter the digest, like the scripts a hook calls.
+outside a short list of harmless keys, its text holds a command mark, or its head
+can't be read line by line (`repo_trust/head.rs`). Each kind of text has its own
+keys: `tools` is harmless for an agent of Claude, where it only narrows, and not
+for one of OpenCode. `hooks`, `mcpServers`, `permissionMode`, `memory` and
+`allowed-tools` are in no list. A doubt counts.
 
-`digest_before_skills` is the digest without skills and without the two newest
-`.github` files, so that an update asks nothing twice. At the first launch
-`seedSkillTrust` gives the new digest the answer the person had already given to
-the old one, a yes or a no, for each project and each folder of an open session.
-It runs once. Code from outside and a repository nobody answered for get no
-answer.
+A folder of a skill that holds a hidden entry, such as `.claude-plugin` or
+`.mcp.json`, is a plugin. Then every file of it counts, its scripts included.
+
+For the folders below, the list comes from the git index and is read again when
+the index changes, so a skill there that git doesn't track is not seen. A folder
+without git is walked instead, five levels and 1,000 folders deep at most
+(`repo_trust/folders_below.rs`). The scripts a skill calls don't enter the
+digest.
+
+`digest_before_skills` is the digest of what counted before this rule, so that an
+update asks nothing twice. At the first launch `seedSkillTrust` gives the new
+digest the answer the person had already given to the old one, a yes or a no, for
+each project, for the folder git would cut from it, and for each folder of an
+open session. It runs until every folder could be looked at, then never again.
+Code from outside and a repository nobody answered for get no answer.
 
 ### A git config that runs programs
 

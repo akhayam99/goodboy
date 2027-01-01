@@ -19,7 +19,6 @@ const MAX_NAMES = 3;
 const LIST = new Intl.ListFormat('en', { type: 'conjunction' });
 
 const WORDS: ReadonlyArray<readonly [ConfigPieceKind, string]> = [
-  ['linkedSkills', 'skills kept outside the repository'],
   ['hooks', 'hooks'],
   ['servers', 'tool servers'],
   ['plugins', 'plugins'],
@@ -43,7 +42,8 @@ const namedPiecesOf = ({ names, one, many }: WordsParams): ReadonlyArray<string>
   const more = names.length - MAX_NAMES;
   const shown = names.slice(0, MAX_NAMES).join(', ');
   const rest = more > 0 ? ` and ${more} more` : '';
-  return [`${names.length === 1 ? one : many} (${shown}${rest})`];
+  const list = shown === '' ? '' : ` (${shown}${rest})`;
+  return [`${names.length === 1 ? one : many}${list}`];
 };
 
 export const repoTrustFoundOf = ({ files }: Params): string =>
@@ -54,9 +54,19 @@ export const repoTrustFoundOf = ({ files }: Params): string =>
       many: 'skills that can run commands by themselves',
     }),
     ...namedPiecesOf({
+      names: pieceNamesOf({ files, kind: 'skillFolder' }),
+      one: 'a skill folder that holds more than a skill',
+      many: 'skill folders that hold more than skills',
+    }),
+    ...namedPiecesOf({
       names: pieceNamesOf({ files, kind: 'command' }),
       one: 'a slash command that can run programs by itself',
       many: 'slash commands that can run programs by themselves',
+    }),
+    ...namedPiecesOf({
+      names: pieceNamesOf({ files, kind: 'agent' }),
+      one: 'an agent that can run commands by itself',
+      many: 'agents that can run commands by themselves',
     }),
     ...WORDS.filter(([kind]) => pieceNamesOf({ files, kind }).length > 0).map(([, words]) => words),
   ]);

@@ -16,17 +16,17 @@ const LOADERS: [Loader; 4] = [
     Loader {
         binary: "copilot",
         label: "Copilot",
-        paths: &[".claude/", ".github/", ".mcp.json"],
+        paths: &[".agents/", ".claude/", ".github/", ".mcp.json"],
     },
     Loader {
         binary: "agy",
         label: "Antigravity",
-        paths: &[".gemini/"],
+        paths: &[".agent/", ".agents/", ".gemini/"],
     },
     Loader {
         binary: "gemini",
         label: "Gemini",
-        paths: &[".gemini/"],
+        paths: &[".agent/", ".agents/", ".gemini/"],
     },
 ];
 

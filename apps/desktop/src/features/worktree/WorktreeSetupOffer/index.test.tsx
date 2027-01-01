@@ -36,6 +36,9 @@ const INSPECTED = {
   digest: null,
   digestBeforeSkills: null,
   isOutside: false,
+  isTextHeld: false,
+  hasHeldSkills: false,
+  hasHeldAgents: false,
 };
 
 const offerJson = (patch: Record<string, unknown> = {}): string =>

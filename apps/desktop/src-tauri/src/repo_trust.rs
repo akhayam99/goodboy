@@ -10,20 +10,29 @@ use std::sync::Mutex;
 mod acts_by_itself;
 mod config_files;
 mod file_stamp;
+mod folders_below;
 mod git_config;
 mod git_program;
+mod head;
+mod inert;
 pub(crate) mod outside_code;
-mod skills;
+mod provider_holds;
+mod provider_walk;
 mod unheld_config;
 
 pub(crate) use acts_by_itself::acts_by_itself;
-use config_files::ConfigFiles;
+use config_files::{repository_folders, ConfigFiles};
 pub use git_program::GitUse;
+pub(crate) use provider_holds::{
+    codex_trust_args, held_elsewhere, withholds_project_config, HeldElsewhere,
+};
+use provider_holds::{held_of, holds_agent_text};
 pub use unheld_config::unheld_config_problem;
 
 pub const ENTRIES_KEY: &str = "repo_trust.entries";
 
 const OPENCODE_DISABLE_PROJECT_CONFIG: &str = "OPENCODE_DISABLE_PROJECT_CONFIG";
+const OPENCODE_DISABLE_EXTERNAL_SKILLS: &str = "OPENCODE_DISABLE_EXTERNAL_SKILLS";
 const UNTRUSTED_GIT_CONFIG: [&str; 6] = [
     "-c",
     "core.fsmonitor=false",
@@ -62,6 +71,9 @@ pub struct Inspection {
     pub digest: Option<String>,
     pub digest_before_skills: Option<String>,
     pub is_outside: bool,
+    pub is_text_held: bool,
+    pub has_held_skills: bool,
+    pub has_held_agents: bool,
 }
 
 static ENTRIES: Mutex<Vec<TrustEntry>> = Mutex::new(Vec::new());
@@ -114,36 +126,44 @@ fn entry_for(repo_key: &str, digest: &str) -> Option<TrustEntry> {
         .cloned()
 }
 
-pub fn inspect(dir: &Path) -> Inspection {
-    let found = ConfigFiles::find(dir);
-    let files = found.shown();
+fn inspect_found(dir: &Path, found: &ConfigFiles) -> Inspection {
     let repo_key = repo_key_of(dir);
     let is_outside = outside_code::holds_outside_code(dir);
-    let digest_before_skills = found.digest_before_skills(dir);
-    let Some(digest) = found.digest(dir) else {
-        return Inspection {
-            repo_key,
-            state: TrustState::None,
-            files,
-            digest: None,
-            digest_before_skills,
-            is_outside,
-        };
+    let digest = found.digest(dir);
+    let answer = digest
+        .as_deref()
+        .and_then(|digest| entry_for(&repo_key, digest));
+    let state = match (&digest, answer) {
+        (None, _) => TrustState::None,
+        (Some(_), _) if is_outside => TrustState::Fork,
+        (Some(_), Some(entry)) if entry.is_trusted => TrustState::Trusted,
+        (Some(_), Some(_)) => TrustState::Declined,
+        (Some(_), None) => TrustState::Ask,
     };
-    let state = match (is_outside, entry_for(&repo_key, &digest)) {
-        (true, _) => TrustState::Fork,
-        (false, Some(entry)) if entry.is_trusted => TrustState::Trusted,
-        (false, Some(_)) => TrustState::Declined,
-        (false, None) => TrustState::Ask,
+    let is_held = is_outside || !matches!(state, TrustState::None | TrustState::Trusted);
+    let held = match is_held {
+        true => held_of(dir, found, is_outside),
+        false => HeldElsewhere::default(),
     };
     Inspection {
         repo_key,
         state,
-        files,
-        digest: Some(digest),
-        digest_before_skills,
+        files: found.shown(),
+        digest,
+        digest_before_skills: found.digest_before_skills(dir),
         is_outside,
+        is_text_held: is_outside && holds_agent_text(dir),
+        has_held_skills: held.has_skills,
+        has_held_agents: held.has_agents,
     }
+}
+
+pub fn inspect(dir: &Path) -> Inspection {
+    inspect_found(dir, &ConfigFiles::find(dir))
+}
+
+fn inspect_a_new_folder(dir: &Path) -> Inspection {
+    inspect_found(dir, &ConfigFiles::find(dir).in_a_new_folder(dir))
 }
 
 pub fn loads_config(dir: &str) -> bool {
@@ -154,10 +174,6 @@ pub fn loads_config(dir: &str) -> bool {
         inspect(Path::new(dir)).state,
         TrustState::None | TrustState::Trusted
     )
-}
-
-pub(crate) fn withholds_skills(dir: &str) -> bool {
-    !loads_config(dir) && ConfigFiles::find(Path::new(dir)).has_skills()
 }
 
 pub fn withholds_git_config(dir: &Path) -> bool {
@@ -223,11 +239,14 @@ pub fn withhold_config_env(command: &mut Command, binary: &str, dir: Option<&str
     if Cli::of_binary(binary) != Some(Cli::Opencode) {
         return;
     }
-    let is_loading = dir.filter(|dir| !dir.is_empty()).is_some_and(loads_config);
-    if is_loading {
+    let dir = dir.filter(|dir| !dir.is_empty());
+    if dir.is_some_and(|dir| !withholds_project_config(dir)) {
         return;
     }
     command.env(OPENCODE_DISABLE_PROJECT_CONFIG, "1");
+    if dir.is_some() {
+        command.env(OPENCODE_DISABLE_EXTERNAL_SKILLS, "1");
+    }
 }
 
 fn newest_entries(entries: Vec<TrustEntry>) -> Vec<TrustEntry> {
@@ -263,11 +282,17 @@ pub fn hydrate(conn: &Connection) {
 }
 
 #[tauri::command]
-pub async fn repo_trust_inspect(path: String) -> Result<Inspection, MessageError> {
+pub async fn repo_trust_inspect(
+    path: String,
+    is_new_folder: Option<bool>,
+) -> Result<Inspection, MessageError> {
     tauri::async_runtime::spawn_blocking(move || {
         let dir = Path::new(&path);
         crate::logging::note_failure("outside branch mark", outside_code::keep_mark(dir));
-        inspect(dir)
+        match is_new_folder {
+            Some(true) => inspect_a_new_folder(dir),
+            _ => inspect(dir),
+        }
     })
     .await
     .map_err(|error| MessageError::Failed(error.to_string()))

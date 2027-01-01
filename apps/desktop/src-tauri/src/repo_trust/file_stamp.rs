@@ -22,6 +22,10 @@ fn changed_of(path: &Path, _metadata: &Metadata) -> (i64, i64, u64) {
 }
 
 impl FileStamp {
+    pub(super) fn size(&self) -> u64 {
+        self.size
+    }
+
     pub(super) fn of(path: &Path) -> Option<Self> {
         let metadata = std::fs::metadata(path).ok()?;
         if !metadata.is_file() {

@@ -68,6 +68,9 @@ const folderIs = ({ isOutside }: FolderParams) =>
       digest: null,
       digestBeforeSkills: null,
       isOutside,
+      isTextHeld: false,
+      hasHeldSkills: false,
+      hasHeldAgents: false,
     },
   });
 

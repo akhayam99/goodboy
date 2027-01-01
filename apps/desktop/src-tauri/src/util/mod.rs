@@ -89,6 +89,7 @@ pub(crate) mod source_scan;
 #[cfg(test)]
 pub(crate) mod test_time;
 mod time;
+pub(crate) mod toml_string;
 #[cfg(test)]
 pub(crate) mod wire_shape;
 

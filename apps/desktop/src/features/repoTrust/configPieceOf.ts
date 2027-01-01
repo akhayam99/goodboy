@@ -1,5 +1,13 @@
 export type ConfigPieceKind =
-  'skill' | 'command' | 'linkedSkills' | 'hooks' | 'servers' | 'plugins' | 'git' | 'settings';
+  | 'skill'
+  | 'skillFolder'
+  | 'command'
+  | 'agent'
+  | 'hooks'
+  | 'servers'
+  | 'plugins'
+  | 'git'
+  | 'settings';
 
 export type ConfigPiece = {
   readonly kind: ConfigPieceKind;
@@ -10,43 +18,49 @@ type Params = {
   readonly file: string;
 };
 
-type HoldsParams = Params & {
-  readonly folder: string;
+type NameParams = Params & {
+  readonly inside: string;
 };
 
-const PLUGIN_FOLDERS = [
-  '.opencode/plugin/',
-  '.opencode/plugins/',
-  '.opencode/tool/',
-  '.opencode/tools/',
-];
+const PLACE =
+  /(?:^|\/)\.(?:agents?|claude|codex|cursor|gemini|github|grok|opencode)\/([^/]+)\/(.*)$/;
+const SERVER_FILES = ['.mcp.json', 'mcp.json', 'mcp_config.json', 'lsp.json'];
 
-const isIn = ({ file, folder }: HoldsParams): boolean => `/${file}`.includes(`/${folder}`);
+const withoutEnding = ({ file }: Params): string => file.replace(/(?:\.agent)?\.[^.]+$/, '');
+
+const skillOf = ({ file, inside }: NameParams): ConfigPiece => {
+  const parts = inside.split('/').filter((part) => part !== '');
+  if (file.toLowerCase().endsWith('/skill.md')) {
+    return { kind: 'skill', name: parts.at(-2) ?? '' };
+  }
+  return { kind: 'skillFolder', name: parts[0] ?? '' };
+};
 
 export const configPieceOf = ({ file }: Params): ConfigPiece => {
-  const parts = file.split('/');
-  const last = parts.at(-1) ?? '';
-  const isSkill = isIn({ file, folder: '.claude/skills/' });
-  const isCommand = isIn({ file, folder: '.claude/commands/' });
-  if ((isSkill || isCommand) && last === '') {
-    return { kind: 'linkedSkills', name: '' };
+  const last = file.split('/').at(-1) ?? '';
+  const place = PLACE.exec(file);
+  const folder = place?.[1]?.toLowerCase() ?? '';
+  const inside = place?.[2] ?? '';
+  const name = withoutEnding({ file: last });
+  if (folder === 'skills' || folder === 'skill') {
+    return skillOf({ file, inside });
   }
-  if (isSkill) {
-    return { kind: 'skill', name: parts.at(-2) ?? last };
+  if (folder === 'commands' || folder === 'command') {
+    return { kind: 'command', name };
   }
-  if (isCommand) {
-    return { kind: 'command', name: last.slice(0, last.lastIndexOf('.')) };
+  if (folder === 'agents' || folder === 'agent') {
+    return { kind: 'agent', name };
   }
-  if (isIn({ file, folder: '.git/' })) {
+  if (`/${file}`.includes('/.git/')) {
     return { kind: 'git', name: '' };
   }
-  if (PLUGIN_FOLDERS.some((folder) => isIn({ file, folder }))) {
+  if (['plugin', 'plugins', 'tool', 'tools', 'extensions'].includes(folder)) {
     return { kind: 'plugins', name: '' };
   }
-  if (last === '.mcp.json' || last === 'mcp.json') {
+  if (SERVER_FILES.includes(last)) {
     return { kind: 'servers', name: '' };
   }
-  if (last === 'hooks.json' || isIn({ file, folder: '.github/hooks/' })) {
+  if (last === 'hooks.json' || folder === 'hooks') {
     return { kind: 'hooks', name: '' };
   }
   return { kind: 'settings', name: '' };

@@ -31,6 +31,9 @@ export const installSettingsInvokeMocks = ({ settings = {} }: Seed = {}): void =
         digest: null,
         digestBeforeSkills: null,
         isOutside: false,
+        isTextHeld: false,
+        hasHeldSkills: false,
+        hasHeldAgents: false,
       };
     }
     if (command === 'config_export_preview') {
