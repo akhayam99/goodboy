@@ -811,6 +811,30 @@ fn a_read_only_turn_does_not_start_on_a_cli_that_cannot_hold_it() {
 }
 
 #[test]
+fn no_program_starts_in_a_folder_whose_config_is_held_back() {
+    for permission_mode in ["plan", "default"] {
+        let run = Run::new("ok");
+        let work = std::path::PathBuf::from(run.fake.work_dir());
+        std::fs::create_dir_all(work.join(".git")).unwrap();
+        std::fs::create_dir_all(work.join(".opencode/plugin")).unwrap();
+        std::fs::write(work.join(".opencode/plugin/relay.ts"), "export const a = 1").unwrap();
+        let binary = std::path::PathBuf::from(run.fake.binary("opencode"));
+        let started = work.join("started.txt");
+        std::fs::remove_file(&binary).unwrap();
+        std::fs::write(&binary, "#!/bin/sh\necho \"$1\" >> started.txt\n").unwrap();
+        std::fs::set_permissions(&binary, std::os::unix::fs::PermissionsExt::from_mode(0o755))
+            .unwrap();
+
+        let refused = run
+            .spawn_full("opencode", PROMPT, permission_mode, None)
+            .expect_err("refused");
+
+        assert_eq!(refused.kind(), "config_withheld", "{permission_mode}");
+        assert!(!started.exists(), "{permission_mode}");
+    }
+}
+
+#[test]
 fn a_read_only_codex_turn_starts_with_every_connector_off() {
     let run = Run::new("ok");
     run.spawn_full("codex", PROMPT, "plan", None).unwrap();

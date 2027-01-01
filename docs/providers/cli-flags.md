@@ -96,7 +96,9 @@ What they contain does not matter: a file that names no hook today counts too.
   `.mcp.json`, or Antigravity from loading `.gemini/`. While such a file is not
   trusted, a turn or a side job of that CLI in that folder does not start, and
   the error says to trust the config or pick another provider
-  (`repo_trust/unheld_config.rs`). An agent you run counts by its command
+  (`repo_trust/unheld_config.rs`). An agent you run counts by its command. A turn
+  asks this before it starts any program in the folder, the Read only proof
+  included
 - **Claude side jobs** always get `--disable-slash-commands`, and the summarizer
   gets `--strict-mcp-config` on a trusted repository too
 - **It never changes the level.** Trust only decides whether the config loads.

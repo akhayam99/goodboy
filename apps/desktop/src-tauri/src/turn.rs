@@ -590,6 +590,11 @@ fn spawn_one<E: TurnEmitter>(
         .custom_run
         .map(crate::custom_provider::env_for)
         .unwrap_or_default();
+    if let Some(problem) =
+        crate::repo_trust::unheld_config_problem(program, std::path::Path::new(args.working_dir))
+    {
+        return Err(TurnError::ConfigWithheld(problem));
+    }
     let hold = match args.acp_run {
         Some(_) => Default::default(),
         None => read_only_hold_of(&args, &custom_env)?,
