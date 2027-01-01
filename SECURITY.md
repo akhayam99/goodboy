@@ -47,7 +47,7 @@ Goodboy runs on your machine with no server in the middle, and the app you downl
 
 ### Network requests
 
-With nothing connected, no `gh` signed in and no project with a remote, Goodboy makes two requests by itself: the update check, and on a Mac with Apple silicon the download of the two models for meeting transcripts. Every other request on this page comes from something you connected, added or pressed.
+With nothing connected, no command line tool of a provider on your computer, no `gh` signed in and no project with a remote, Goodboy makes two requests by itself: the update check, and on a Mac with Apple silicon the download of the two models for meeting transcripts. Every other request on this page comes from something you connected, added or pressed.
 
 What Goodboy asks by itself, while it is open:
 
@@ -167,7 +167,7 @@ For both:
 
 ### Your Slack
 
-Slack is off until you paste your own key. Goodboy reads the channels you follow, about once a minute while it is open.
+Slack is off until you paste your own key. Goodboy reads the channels you follow about once a minute while its window is in front, and every 5 minutes while it isn't.
 
 - The key always asks for `channels:read`, `channels:history` and `users:read` to read public channels with the names of people, and for `chat:write` and `reactions:write` to send what you press
 - Three permissions are your choice when you make the key. `groups:read` and `groups:history` read the private channels you follow. `im:read`, `im:history`, `mpim:read` and `mpim:history` read your direct messages. `usergroups:read` tells which groups you are in, to know when a group means you
