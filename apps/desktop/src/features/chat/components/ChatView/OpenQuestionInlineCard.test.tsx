@@ -26,6 +26,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { QUESTION_DELEGATE_SOURCE_KIND } from '../../../context/questionDelegate';
 import { OpenQuestionInlineCard } from './OpenQuestionInlineCard';
 
 type State = ReturnType<StoryStore['getState']>;
@@ -82,6 +83,7 @@ beforeEach(async () => {
           id: DELEGATE,
           sessionId: SESSION_ID,
           name: 'answer: Use Postgres or SQLite?',
+          sourceKind: QUESTION_DELEGATE_SOURCE_KIND,
           providerOverride: 'anthropic',
           modelOverride: 'claude-sonnet-5-5',
         }),
@@ -150,10 +152,11 @@ describe('OpenQuestionInlineCard', () => {
 });
 
 describe('an answer from the agent that knows the product', () => {
-  it('stays open in the thread, names the agent and its model', () => {
+  it('stays open in the thread and names the model, never the question a second time', () => {
     show(byDelegate());
 
-    screen.getByText('answer: Use Postgres or SQLite? answered for you:');
+    screen.getByText('Agent answered:');
+    expect(screen.getAllByText(/Use Postgres or SQLite\?/)).toHaveLength(1);
     screen.getByText('Sonnet 5.5');
     screen.getByText('Your answer goes as the next turn.');
   });
