@@ -46,7 +46,7 @@ const claiming = new Map<string, Promise<unknown>>();
 const answersTextOf = ({ questions }: Pick<ClaimParams, 'questions'>): string => {
   const lines = ['Answers to open questions:'];
   for (const question of questions) {
-    lines.push(`\n- Q: ${question.text}`);
+    lines.push(`\n- Q: ${question.text.replace(/\s+/g, ' ')}`);
     lines.push(`  A: ${question.userAnswer ?? ''}`);
     if (question.answerSource === 'agent') {
       lines.push(AGENT_PROVENANCE);

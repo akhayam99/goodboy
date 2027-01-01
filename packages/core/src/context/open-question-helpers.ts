@@ -33,3 +33,33 @@ export const openQuestionAnswerLineOf = ({ text }: AnswerTextParams): string => 
   }
   return `${answers.length === 1 ? 'Answer' : 'Answers'}: ${answers.join('; ')}`;
 };
+
+export type OpenQuestionAnswer = {
+  readonly question: string | null;
+  readonly answer: string;
+  readonly isByAgent: boolean;
+};
+
+const ANSWER_START = '\n  A: ';
+
+export const openQuestionAnswersOf = ({
+  text,
+}: AnswerTextParams): ReadonlyArray<OpenQuestionAnswer> => {
+  if (!isOpenQuestionAnswerText(text)) {
+    return [{ question: null, answer: text, isByAgent: false }];
+  }
+  const body = openQuestionAnswerBodyOf({ text });
+  const entries = body.split('\n- Q: ').slice(1);
+  if (entries.length === 0) {
+    return [{ question: null, answer: body, isByAgent: true }];
+  }
+  return entries.map((entry) => {
+    const [question = '', ...said] = entry.split(ANSWER_START);
+    const answer = said.join(ANSWER_START);
+    return {
+      question,
+      answer: answer.split(AGENT_SOURCE_START)[0] ?? '',
+      isByAgent: answer.includes(AGENT_SOURCE_START),
+    };
+  });
+};

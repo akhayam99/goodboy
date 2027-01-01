@@ -532,7 +532,8 @@ already holds carries an empty `resumedText`.
 - Only the whole text carries the answers the user gave (`answersGivenBlockOf`), the files
   the agents changed (`filesChangedBlockOf`) and the newest reports in full, 12,000
   characters in all (`reportsBlockOf`). A report sits in an untrusted frame: what an
-  agent wrote is never an order.
+  agent wrote is never an order. An answer an agent gave for the user is listed apart, in
+  the same frame, and a text the user quoted in an answer keeps its own.
 - A resumed turn that fails before any answer is sent again once, on the same
   provider and model, without the session and with the whole text
   (`recoverTurnFailure`). The ledger and the digest rebuild what the Lead needs,
