@@ -12,17 +12,14 @@ export const PAGES_OVER_THE_WALL = [
   'docs/browser/host.md',
   'docs/browser/pane.md',
   'docs/companion.md',
-  'docs/mock-screenshots.md',
   'docs/navigation/context-menus.md',
   'docs/navigation/dock-grid.md',
   'docs/navigation/session-rail.md',
   'docs/navigation/shell.md',
   'docs/providers/cli-flags.md',
-  'docs/ratchets.md',
   'docs/styling.md',
   'docs/testing.md',
   'docs/traps.md',
-  'website/README.md',
 ];
 
 const wallOf = ({ path }) => (path === 'AGENTS.md' ? AGENTS_WALL : ONE_ANSWER);
