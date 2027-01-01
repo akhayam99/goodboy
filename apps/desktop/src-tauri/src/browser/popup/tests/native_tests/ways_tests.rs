@@ -16,6 +16,7 @@ struct Ways<'a> {
 
 struct Seen {
     answer: Result<Value, String>,
+    took: Duration,
     taken: usize,
     stored: usize,
     text: Value,
@@ -51,6 +52,7 @@ impl Ways<'_> {
         println!("way {kind}: {answer:?} in {took:?}, taken {taken}, stored {stored}, {trail}");
         Seen {
             answer,
+            took,
             taken: taken.as_array().map_or(0, Vec::len),
             stored,
             text,
@@ -165,6 +167,43 @@ fn a_way_that_is_closed_is_refused_with_a_reason(ways: &Ways<'_>) {
         assert!(said.contains(why), "{kind}: {said}");
         assert_eq!((seen.taken, seen.stored), (0, 0), "{kind}");
     }
+}
+
+const BAR_RUNS: Duration = Duration::from_secs(3);
+
+fn said_of(seen: &Seen) -> String {
+    match &seen.answer {
+        Ok(answer) => format!("{} {}", answer["state"], answer["why"]),
+        Err(message) => message.clone(),
+    }
+}
+
+pub(super) fn drive_answers(probe: &Probe) {
+    let ways = Ways {
+        probe,
+        sites: serve(),
+        folder: two_pictures(),
+    };
+    let mut wrong = Vec::new();
+    for (kind, said, least, kept) in [
+        ("elsewhere", "did not react", Duration::ZERO, (0, 0)),
+        ("unsent-en", "Could not upload", Duration::ZERO, (0, 0)),
+        ("unsent-it", "Impossibile caricare", Duration::ZERO, (0, 0)),
+        ("unsent-de", "nicht hochladen", Duration::ZERO, (0, 0)),
+        ("unsent-fr", "chec de l'envoi", Duration::ZERO, (0, 0)),
+        ("bar", "\"attached\"", BAR_RUNS, (2, 0)),
+        ("clock", "\"attached\"", Duration::ZERO, (2, 2)),
+    ] {
+        let seen = ways.try_kind(kind);
+        let answer = said_of(&seen);
+        let is_right =
+            answer.contains(said) && seen.took >= least && (seen.taken, seen.stored) == kept;
+        if !is_right {
+            wrong.push(format!("{kind}: {answer} in {:?}", seen.took));
+        }
+    }
+    let _ = std::fs::remove_dir_all(&ways.folder);
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 pub(super) fn drive_ways(probe: &Probe) {

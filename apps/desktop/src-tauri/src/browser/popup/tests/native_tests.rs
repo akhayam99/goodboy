@@ -1262,6 +1262,10 @@ fn drive(probe: &Probe) {
         ways_tests::drive_ways(probe);
         return;
     }
+    if std::env::var(PART_ENV).as_deref() == Ok("answers") {
+        ways_tests::drive_answers(probe);
+        return;
+    }
     if std::env::var(PART_ENV).as_deref() == Ok("gate") {
         gate_tests::drive_gate(probe);
         return;
@@ -1414,6 +1418,12 @@ fn an_upload_ends_in_real_webkit() {
 #[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
 fn the_ways_sites_take_files_in_real_webkit() {
     run_probe("ways");
+}
+
+#[test]
+#[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
+fn the_ways_sites_get_a_true_answer_in_real_webkit() {
+    run_probe("answers");
 }
 
 #[test]

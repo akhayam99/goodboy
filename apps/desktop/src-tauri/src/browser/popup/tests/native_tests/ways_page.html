@@ -17,7 +17,7 @@
   <ul id="shown"></ul>
   <script>
     const asks = new URLSearchParams(location.search);
-    const kind = asks.get('kind');
+    const kind = asks.get('kind') ?? '';
     const store = 'STORE';
     window.taken = [];
     window.trail = [];
@@ -57,13 +57,45 @@
       await send(file);
       line.textContent = `${file.name} ready`;
     };
+    const moveBar = async (line) => {
+      const bar = document.createElement('div');
+      bar.role = 'progressbar';
+      bar.style.cssText = 'width:200px;height:8px';
+      line.append(bar);
+      for (let done = 0; done <= 100; done += 10) {
+        bar.ariaValueNow = String(done);
+        await wait(300);
+      }
+    };
+    const unsentTextOf = (name) => {
+      if (kind === 'unsent-en') return `Could not upload ${name}`;
+      if (kind === 'unsent-it') return `Impossibile caricare ${name}`;
+      if (kind === 'unsent-de') return `Konnte ${name} nicht hochladen`;
+      return `${name} : \u00e9chec de l'envoi`;
+    };
+    const sayUnsent = (files) => {
+      for (const { name } of [...files]) {
+        const line = document.createElement('p');
+        line.textContent = unsentTextOf(name);
+        document.body.append(line);
+      }
+    };
+    const showOtherPictures = (files) => {
+      for (const file of [...files]) {
+        const picture = document.createElement('img');
+        picture.src = URL.createObjectURL(file);
+        picture.style.cssText = 'display:block;width:40px;height:40px';
+        document.body.append(picture);
+      }
+    };
     const take = (files) => {
       for (const file of [...files]) {
         taken.push([file.name, file.size]);
         const line = document.createElement('li');
         line.textContent = file.name;
         shown.append(line);
-        if (kind !== 'send') void upload(file, line);
+        if (kind === 'bar') void moveBar(line);
+        else if (kind !== 'send') void upload(file, line);
       }
     };
     const fieldOf = () => {
@@ -75,6 +107,15 @@
       field.addEventListener('change', (event) => {
         trail.push(`change ${event.isTrusted}`);
         if (kind === 'deaf') return;
+        if (kind === 'elsewhere') {
+          showOtherPictures(field.files);
+          return;
+        }
+        if (kind.startsWith('unsent-')) {
+          sayUnsent(field.files);
+          field.value = '';
+          return;
+        }
         if (kind === 'refused') {
           const line = document.createElement('p');
           line.textContent = `${field.files[0].name} is too large, it was not uploaded`;
@@ -99,6 +140,12 @@
       }
       if (kind === 'late') await wait(700);
       if (kind === 'later') await wait(3000);
+      if (kind === 'clock') {
+        const clock = document.createElement('div');
+        clock.role = 'progressbar';
+        clock.style.cssText = 'width:200px;height:8px';
+        document.body.append(clock);
+      }
       const field = fieldOf();
       if (kind !== 'loose') document.body.append(field);
       field.click();
@@ -145,7 +192,21 @@
       editor.addEventListener('drop', (event) => begin(event, event.dataTransfer.files));
       editor.addEventListener('paste', (event) => begin(event, event.clipboardData.files));
     };
-    const BESIDE = ['trusted', 'deaf', 'refused', 'react', 'beside', 'accept', 'one', 'folder'];
+    const BESIDE = [
+      'trusted',
+      'deaf',
+      'elsewhere',
+      'refused',
+      'unsent-en',
+      'unsent-it',
+      'unsent-de',
+      'unsent-fr',
+      'react',
+      'beside',
+      'accept',
+      'one',
+      'folder',
+    ];
     const start = (root) => {
       root.innerHTML = PARTS[kind] ?? '<button id="add" type="button">Add files</button>';
       const add = root.querySelector('#add');

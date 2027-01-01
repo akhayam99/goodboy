@@ -340,8 +340,10 @@ requests four times a second, up to 50 seconds, and answers one of three states:
 status, the one that never answered, a page that did not react to files its hidden field holds, the mark the page left in the text, or the page's own
 message. A failure wins over names that show, after three calm seconds in which the page can try
 again by itself. `landed.js` reads an upload mark next to the name of the file, a new picture, address or
-name, a new alert, and words of failure beside the name of a file. It looks around the control first, then for the names and for new `blob:`
-pictures in the whole page, since many pages list their files elsewhere. Take back and Stop are read before every look, so they win in the middle
+name, a new alert, and words of failure before or after the name of a file in the same message. It
+looks around the control first, then in the whole page, since many pages list their files
+elsewhere: for the names, and for new `blob:` pictures and progress bars beside a name. Any other
+new bar of the page holds the answer for ten seconds at most, and a full bar holds nothing. Take back and Stop are read before every look, so they win in the middle
 of an upload. Only `attached` counts as a done step.
 
 A look (`page` or `controls`) first waits for the page (`act/settle.rs`): a quarter of a second
