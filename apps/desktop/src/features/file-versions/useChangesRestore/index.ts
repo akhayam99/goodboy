@@ -33,6 +33,14 @@ export type RestoreOutcome =
       otherWriters: ReadonlyArray<string>;
     }>
   | Readonly<{ kind: 'done'; target: RestoreTarget; restored: ReadonlyArray<Restored> }>
+  | Readonly<{
+      kind: 'partial';
+      target: RestoreTarget;
+      restored: ReadonlyArray<Restored>;
+      restoredCount: number;
+      left: ReadonlyArray<string>;
+    }>
+  | Readonly<{ kind: 'left'; target: RestoreTarget; left: ReadonlyArray<string> }>
   | Readonly<{ kind: 'nothing'; target: RestoreTarget }>
   | Readonly<{ kind: 'failed'; target: RestoreTarget; message: string }>;
 
@@ -57,6 +65,8 @@ export const useChangesRestore = ({ sessionId }: Params): ChangesRestore => {
     async ({ target, isForced }: RunParams): Promise<void> => {
       setBusyId(target.id);
       const restored: Array<Restored> = [];
+      const left: Array<string> = [];
+      let restoredCount = 0;
       try {
         for (const [index, step] of target.steps.entries()) {
           const paths =
@@ -99,9 +109,19 @@ export const useChangesRestore = ({ sessionId }: Params): ChangesRestore => {
             });
             return;
           }
+          left.push(...result.leftBehindLinks);
           if (result.status === 'restored' && result.turn !== null) {
             restored.push({ folderPath: step.folderPath, restoreRunId: result.turn.runId });
+            restoredCount += result.turn.changes.length;
           }
+        }
+        if (left.length > 0) {
+          setOutcome(
+            restored.length === 0
+              ? { kind: 'left', target, left }
+              : { kind: 'partial', target, restored, restoredCount, left },
+          );
+          return;
         }
         if (restored.length === 0) {
           setOutcome({ kind: 'nothing', target });

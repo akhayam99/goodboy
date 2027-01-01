@@ -65,7 +65,7 @@ const stubRestore = () => {
       file_versions_folder_list_turns: [],
       file_versions_folder_restore: ({ args }: RestoreArgs) => {
         restores.push({ runId: args.runId, holder: kit.holders.get(kit.root) });
-        return { status: 'restored', changedSince: [], turn: null, kept: [] };
+        return { status: 'restored', changedSince: [], turn: null, kept: [], leftBehindLinks: [] };
       },
     },
   });

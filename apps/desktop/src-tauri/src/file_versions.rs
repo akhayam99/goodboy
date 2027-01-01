@@ -52,8 +52,8 @@ pub enum FileVersionsError {
     SessionMarkerMismatch,
     #[error("{0} wasn't touched: it is a link now")]
     IsLink(String),
-    #[error("{}", behind_a_link(.0))]
-    BehindLink(Vec<String>),
+    #[error("{0} wasn't touched: its folder is a link now.")]
+    BehindLink(String),
     #[error("staging already exists for run")]
     StagingAlreadyExists,
     #[error("staging is missing for run")]
@@ -87,20 +87,6 @@ pub enum FileVersionsError {
 }
 
 crate::util::impl_error_serialize!(FileVersionsError);
-
-fn behind_a_link(paths: &[String]) -> String {
-    match paths {
-        [] => "a folder is a link now".to_string(),
-        [path] => format!("{path} wasn't touched: its folder is a link now"),
-        [first, second] => {
-            format!("{first} and {second} weren't touched: their folder is a link now")
-        }
-        [first, rest @ ..] => format!(
-            "{first} and {} more files weren't touched: their folder is a link now",
-            rest.len()
-        ),
-    }
-}
 
 impl FileVersionsError {
     fn kind(&self) -> &'static str {
@@ -751,9 +737,7 @@ fn resolve_session_path(
         match fs::symlink_metadata(&current) {
             Ok(found) if found.is_dir() => {}
             Ok(found) if found.file_type().is_symlink() => {
-                return Err(FileVersionsError::BehindLink(vec![
-                    relative_path.to_string()
-                ]));
+                return Err(FileVersionsError::BehindLink(relative_path.to_string()));
             }
             Ok(_) => return Err(FileVersionsError::InvalidRelativePath),
             Err(error) if error.kind() != std::io::ErrorKind::NotFound => {

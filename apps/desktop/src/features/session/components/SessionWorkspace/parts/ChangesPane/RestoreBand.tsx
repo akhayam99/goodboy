@@ -15,9 +15,11 @@ type Props = {
 type SentenceParams = Readonly<{ text: string }>;
 
 const sentenceOf = ({ text }: SentenceParams): string => {
-  const trimmed = text.trim().replace(/[.]$/, '');
-  return `${trimmed.charAt(0).toUpperCase()}${trimmed.slice(1)}.`;
+  const trimmed = text.trim();
+  return trimmed.endsWith('.') ? trimmed : `${trimmed.charAt(0).toUpperCase()}${trimmed.slice(1)}.`;
 };
+
+const NO_CAUSE = { summary: null, detail: null } as const;
 
 export const RestoreBand = ({ outcome, isBusy, onConfirm, onRetry, onUndo, onDismiss }: Props) => {
   const copy = restoreCopyOf({ outcome });
@@ -47,8 +49,9 @@ export const RestoreBand = ({ outcome, isBusy, onConfirm, onRetry, onUndo, onDis
       />
     );
   }
-  if (outcome.kind === 'failed') {
-    const split = splitErrorMessage({ message: outcome.message });
+  if (outcome.kind === 'failed' || outcome.kind === 'left') {
+    const split =
+      outcome.kind === 'left' ? NO_CAUSE : splitErrorMessage({ message: outcome.message });
     const cause = split.summary === null ? '' : `${sentenceOf({ text: split.summary })} `;
     return (
       <Notice
@@ -78,7 +81,7 @@ export const RestoreBand = ({ outcome, isBusy, onConfirm, onRetry, onUndo, onDis
   }
   return (
     <Notice
-      tone="success"
+      tone={outcome.kind === 'partial' ? 'warning' : 'success'}
       placement="inline"
       role="status"
       title={copy.title}

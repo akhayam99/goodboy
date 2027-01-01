@@ -575,6 +575,7 @@ describe('restore and undo restore', () => {
           return {
             status: 'restored',
             changedSince: [],
+            leftBehindLinks: [],
             turn: turnOf({
               sessionId: args.sessionId,
               runId: args.restoreRunId ?? '',
@@ -614,6 +615,7 @@ describe('restore and undo restore', () => {
         file_versions_folder_restore: {
           status: 'changedSince',
           changedSince: ['launch-memo.md'],
+          leftBehindLinks: [],
           turn: null,
           kept: [],
         },
@@ -641,7 +643,13 @@ describe('restore and undo restore', () => {
       overrides: {
         file_versions_folder_restore: async () => {
           await held;
-          return { status: 'nothingToRestore', changedSince: [], turn: null, kept: [] };
+          return {
+            status: 'nothingToRestore',
+            changedSince: [],
+            leftBehindLinks: [],
+            turn: null,
+            kept: [],
+          };
         },
       },
     });
@@ -665,10 +673,17 @@ describe('restore and undo restore', () => {
   it('undo restore restores the restore run, asks when the file moved on, and is safe to repeat', async () => {
     const writer = await startAgent({ goal: 'Tighten the launch memo' });
     const outcomes = [
-      { status: 'changedSince', changedSince: ['launch-memo.md'], turn: null, kept: [] },
+      {
+        status: 'changedSince',
+        changedSince: ['launch-memo.md'],
+        leftBehindLinks: [],
+        turn: null,
+        kept: [],
+      },
       {
         status: 'restored',
         changedSince: ['launch-memo.md'],
+        leftBehindLinks: [],
         turn: turnOf({
           sessionId: writer.sessionId,
           runId: 'run-undo',
@@ -677,7 +692,7 @@ describe('restore and undo restore', () => {
         }),
         kept: [versionOf({ id: 'before-undo', relativePath: 'launch-memo.md' })],
       },
-      { status: 'nothingToRestore', changedSince: [], turn: null, kept: [] },
+      { status: 'nothingToRestore', changedSince: [], leftBehindLinks: [], turn: null, kept: [] },
     ];
     engine({
       overrides: {

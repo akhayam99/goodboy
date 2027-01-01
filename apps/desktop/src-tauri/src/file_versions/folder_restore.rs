@@ -54,6 +54,7 @@ pub enum RestoreStatus {
     Restored,
     ChangedSince,
     NothingToRestore,
+    LeftBehindLinks,
 }
 
 #[derive(Debug, Serialize)]
@@ -61,6 +62,7 @@ pub enum RestoreStatus {
 pub struct FolderRestoreResult {
     pub(super) status: RestoreStatus,
     pub(super) changed_since: Vec<String>,
+    pub(super) left_behind_links: Vec<String>,
     pub(super) turn: Option<TurnManifest>,
     pub(super) kept: Vec<FinalizedVersion>,
 }
@@ -199,7 +201,7 @@ struct Pending<'a> {
 struct Plan<'a> {
     pending: Vec<Pending<'a>>,
     changed_since: Vec<String>,
-    behind_links: Vec<String>,
+    left_behind_links: Vec<String>,
 }
 
 fn plan<'a>(
@@ -208,7 +210,7 @@ fn plan<'a>(
 ) -> Result<Plan<'a>, FileVersionsError> {
     let mut pending = Vec::new();
     let mut changed_since = Vec::new();
-    let mut behind_links = Vec::new();
+    let mut left_behind_links = Vec::new();
     let new_names: HashSet<&str> = changes
         .iter()
         .filter(|change| change.before_hash.is_none())
@@ -216,8 +218,8 @@ fn plan<'a>(
         .collect();
     for change in changes {
         let mut current = match current_of(&folder.root, &change.relative_path) {
-            Err(FileVersionsError::BehindLink(paths)) => {
-                behind_links.extend(paths);
+            Err(FileVersionsError::BehindLink(path)) => {
+                left_behind_links.push(path);
                 continue;
             }
             found => found?,
@@ -240,7 +242,7 @@ fn plan<'a>(
     Ok(Plan {
         pending,
         changed_since,
-        behind_links,
+        left_behind_links,
     })
 }
 
@@ -344,15 +346,17 @@ pub(super) fn restore_folder_turn(
     let Plan {
         pending,
         changed_since,
-        behind_links,
+        left_behind_links,
     } = plan(&folder, select(&folder.root, &turn, &args.relative_paths)?)?;
-    if pending.is_empty() && !behind_links.is_empty() {
-        return Err(FileVersionsError::BehindLink(behind_links));
-    }
     if pending.is_empty() {
+        let status = match left_behind_links.is_empty() {
+            true => RestoreStatus::NothingToRestore,
+            false => RestoreStatus::LeftBehindLinks,
+        };
         return Ok(FolderRestoreResult {
-            status: RestoreStatus::NothingToRestore,
+            status,
             changed_since,
+            left_behind_links,
             turn: None,
             kept: Vec::new(),
         });
@@ -362,6 +366,7 @@ pub(super) fn restore_folder_turn(
         return Ok(FolderRestoreResult {
             status: RestoreStatus::ChangedSince,
             changed_since,
+            left_behind_links,
             turn: None,
             kept: Vec::new(),
         });
@@ -418,12 +423,10 @@ pub(super) fn restore_folder_turn(
     if let Some(error) = failure {
         return Err(error);
     }
-    if !behind_links.is_empty() {
-        return Err(FileVersionsError::BehindLink(behind_links));
-    }
     Ok(FolderRestoreResult {
         status: RestoreStatus::Restored,
         changed_since,
+        left_behind_links,
         kept: kept_of(&manifest),
         turn: Some(manifest),
     })

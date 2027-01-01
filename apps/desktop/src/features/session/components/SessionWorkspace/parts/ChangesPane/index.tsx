@@ -99,7 +99,7 @@ export const ChangesPane = ({ sessionId }: Props) => {
         onRetry={(target) => run({ target, isForced: false })}
         onDismiss={restore.dismiss}
         onUndo={() => {
-          if (outcome.kind !== 'done') {
+          if (outcome.kind !== 'done' && outcome.kind !== 'partial') {
             return;
           }
           run({ target: undoTargetOf({ outcome }), isForced: false });

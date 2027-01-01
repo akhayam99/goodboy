@@ -222,7 +222,7 @@ In a project that works in its folder, with git or without, agents edit in place
    - **Undo changes from this reply** puts back the whole reply.
    - **Remove this new file** takes out a file the agent created.
 
-Each restore first saves the text you have now, so **Undo restore** puts it back. A restore over text that changed after the turn asks in place before it writes. When a later turn of another agent wrote the same file, the question names that agent (**Scout wrote there after turn 3.**).
+Each restore first saves the text you have now, so **Undo restore** puts it back. A file whose folder is a link now is left alone and named, and the others go back. A restore over text that changed after the turn asks in place before it writes. When a later turn of another agent wrote the same file, the question names that agent (**Scout wrote there after turn 3.**).
 
 A file you replaced with a link asks too, and only the link goes: the file it leads to stays as it is.
 
