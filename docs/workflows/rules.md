@@ -52,8 +52,7 @@ workflows and the Lead. The menu also holds the upgrade note.
 
 `useStopsLevel` reads that one key, an unsaved key as the Lead default (3).
 Workflows and the Lead read the same value. A run keeps the copy of its rules
-it started with. m266 removed the old `WorkflowRules.autonomy` copy from the
-workspace and kept the Lead's value. The key reaches other windows on the
+it started with. The key reaches other windows on the
 data-changed bus (`announceWorkspaceChange`, `listenSettingChanges`), and so do
 the overrides and the profile of a workspace. `saveWorkspaceInstructions` reads
 both again before it writes, and answers `changed` instead of writing over a

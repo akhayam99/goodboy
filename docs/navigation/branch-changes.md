@@ -287,12 +287,13 @@ isUntracked }` from `git diff --numstat` and `--name-status` plus `ls-files
 
 ### Big and folded cases
 
-`shared/utils/windowRows.ts`: past 120 visible rows the tree draws only the rows in
-view plus a margin (fixed 28px rows, 44px for a rename), so 512 files scroll like 20. By folder, a change over 300 files starts with its deepest folders over 50 files closed (a
-parent of a big folder stays open), and again when a different set of files
-arrives, not on a reload. The patch parse stays on the main thread because a
-512-file patch parses and becomes a tree in about 2ms (`largeChange.test.ts` fails
-over 100ms).
+`shared/utils/windowRows.ts`: past 120 visible rows the tree draws only the rows
+in view plus a margin (fixed 28px rows, 44px for a rename), so 512 files scroll
+like 20. By folder, a change over 300 files starts with its deepest folders over
+50 files closed (a parent of a big folder stays open), and again when a
+different set of files arrives, not on a reload. The patch parse stays on the
+main thread because a 512-file patch parses and becomes a tree in about 2ms
+(`largeChange.test.ts` fails over 100ms).
 
 ### An empty scope
 
