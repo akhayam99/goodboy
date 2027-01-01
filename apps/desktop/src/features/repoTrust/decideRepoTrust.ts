@@ -12,10 +12,15 @@ type Params = ShownParams & {
 };
 
 const digestOfANewFolder = async ({ path, inspection }: ShownParams): Promise<string | null> => {
-  const fresh = await inspectRepoTrust({ path, isNewFolder: true });
-  const now = await inspectRepoTrust({ path });
-  const isAsShown = now.digest === inspection.digest && fresh.repoKey === inspection.repoKey;
-  return isAsShown && !fresh.isOutside ? fresh.digest : null;
+  const [fresh, now] = await Promise.allSettled([
+    inspectRepoTrust({ path, isNewFolder: true }),
+    inspectRepoTrust({ path }),
+  ]);
+  if (fresh.status === 'rejected' || now.status === 'rejected') {
+    return null;
+  }
+  const isAsShown = now.value.digest === inspection.digest;
+  return isAsShown && !fresh.value.isOutside ? fresh.value.digest : null;
 };
 
 export const decideRepoTrust = async ({ path, inspection, isTrusted }: Params): Promise<void> => {
