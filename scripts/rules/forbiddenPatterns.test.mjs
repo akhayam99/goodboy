@@ -4,6 +4,7 @@ import {
   classifyPath,
   countFor,
   grownOffenses,
+  hintOf,
   isFlatHook,
   ledgerOf,
   ledgerPath,
@@ -836,6 +837,11 @@ describe('every rule id has a flagged and an allowed case', () => {
     const ids = RULES.map((candidate) => candidate.id);
     assert.equal(new Set(ids).size, ids.length);
     assert.deepEqual(Object.keys(FIXTURES).sort(), [...ids].sort());
+  });
+
+  it('tells the fix for every rule it can fail', () => {
+    const silent = RULES.filter(({ id }) => hintOf({ ruleId: id }) === undefined);
+    assert.deepEqual(silent, []);
   });
 
   for (const { id } of RULES) {

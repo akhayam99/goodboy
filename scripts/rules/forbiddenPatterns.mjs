@@ -7,6 +7,7 @@ import { DESIGN_RULES } from './designRules.mjs';
 import { DIFF_FONT_SANS_RULE } from './diffFontSans.mjs';
 import { HAND_WRITTEN_AGE_RULE } from './handWrittenAge.mjs';
 import { MOTION_BYPASS_RULE } from './motionBypass.mjs';
+import { PLAIN_HINTS } from './plainHints.mjs';
 import { paramShapeLines } from './ast/paramShape.mjs';
 import { RAW_COLOR_RULE } from './rawColor.mjs';
 import { SPACING_RULES } from './spacing.mjs';
@@ -131,10 +132,7 @@ export const collectSources = () => {
     ...['src', 'e2e'].map((name) => join(REPO_ROOT, 'apps', 'desktop', name)),
     join(REPO_ROOT, 'apps', 'desktop', 'src-tauri', 'src'),
     join(REPO_ROOT, 'apps', 'desktop', 'src-tauri', 'examples'),
-    join(REPO_ROOT, 'website', 'src'),
-    join(REPO_ROOT, 'scripts'),
-    join(REPO_ROOT, 'docs'),
-    join(REPO_ROOT, '.github'),
+    ...['website/src', 'scripts', 'docs', '.github'].map((path) => join(REPO_ROOT, path)),
     ...packageSources,
   ];
   const fullPaths = [
@@ -597,7 +595,8 @@ export const readBaselines = ({ root = REPO_ROOT, rules = RULES } = {}) =>
     }),
   );
 
-export const hintOf = ({ ruleId }) => RULES.find((rule) => rule.id === ruleId)?.hint;
+export const hintOf = ({ ruleId }) =>
+  RULES.find((rule) => rule.id === ruleId)?.hint ?? PLAIN_HINTS[ruleId];
 
 export const grownOffenses = ({ counts, baselines }) =>
   Object.keys(counts).flatMap((ledger) =>
@@ -637,7 +636,7 @@ export const offensesFor = ({ sources, baselines }) =>
               path: file.path,
               count,
               allowed,
-              hint: rule.hint,
+              hint: hintOf({ ruleId: rule.id }),
               lines: matchedLineNumbers({ rule, file }),
             },
           ]
