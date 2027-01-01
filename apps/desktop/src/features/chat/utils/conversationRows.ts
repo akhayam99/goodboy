@@ -85,6 +85,45 @@ const pushItem = ({ out, item }: PushParams) => {
   out.push({ kind: 'item', key: item.key, item });
 };
 
+type FinishedParams = Pick<SegmentParams, 'segment' | 'checklist' | 'askDock' | 'out'>;
+
+type KeptSegment = Readonly<{
+  segment: ReadonlyArray<TranscriptItem>;
+  rows: ReadonlyArray<ConversationRow>;
+}>;
+
+const keptSegments = new WeakMap<TranscriptItem, KeptSegment>();
+
+const pushFinishedSegment = ({ segment, checklist, askDock, out }: FinishedParams): void => {
+  const first = segment[0];
+  const settled = { segment, checklist, askDock, isSegmentLive: false, isLastSegment: false };
+  if (
+    first === undefined ||
+    segment.some((item) => item.kind === 'permission_request') ||
+    (checklist !== null && segment.some((item) => item.key === checklist.anchorKey))
+  ) {
+    pushSegment({ ...settled, out });
+    return;
+  }
+  const known = keptSegments.get(first);
+  if (
+    known !== undefined &&
+    known.segment.length === segment.length &&
+    known.segment.every((item, index) => item === segment[index])
+  ) {
+    for (const row of known.rows) {
+      out.push(row);
+    }
+    return;
+  }
+  const rows: Array<ConversationRow> = [];
+  pushSegment({ ...settled, out: rows });
+  keptSegments.set(first, { segment, rows });
+  for (const row of rows) {
+    out.push(row);
+  }
+};
+
 const pushSegment = ({
   segment,
   isSegmentLive,
@@ -160,10 +199,8 @@ export const conversationRows = ({
       segment.push(item);
       continue;
     }
-    pushSegment({
+    pushFinishedSegment({
       segment,
-      isSegmentLive: false,
-      isLastSegment: false,
       checklist,
       askDock,
       out,

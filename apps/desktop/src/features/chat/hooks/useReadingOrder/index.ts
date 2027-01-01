@@ -11,8 +11,9 @@ type Params = {
 
 type RegisterParams = {
   readonly key: string;
-  readonly element: HTMLLIElement | null;
 };
+
+type RegisterRow = (element: HTMLLIElement | null) => void;
 
 export const useReadingOrder = ({ rows, activeRunId, scrollerRef }: Params) => {
   const elements = useRef(new Map<string, HTMLLIElement>());
@@ -56,12 +57,18 @@ export const useReadingOrder = ({ rows, activeRunId, scrollerRef }: Params) => {
     return () => viewport.removeEventListener('scroll', foldOffscreen);
   }, [activeRunId, unfoldedKeys, rows, scrollerRef]);
 
-  const register = ({ key, element }: RegisterParams) => {
-    if (element === null) {
-      elements.current.delete(key);
-      return;
+  const refs = useRef(new Map<string, RegisterRow>());
+  const register = ({ key }: RegisterParams): RegisterRow | null => {
+    if (!refs.current.has(key)) {
+      refs.current.set(key, (element) => {
+        if (element === null) {
+          elements.current.delete(key);
+          return;
+        }
+        elements.current.set(key, element);
+      });
     }
-    elements.current.set(key, element);
+    return refs.current.get(key) ?? null;
   };
   return { roles: readingOrderOf({ rows, activeRunId, unfoldedKeys }), register };
 };

@@ -40,7 +40,7 @@ const open = ({ isAbove }: OpenParams) => {
     vi.spyOn(element, 'getBoundingClientRect').mockImplementation(
       () => new DOMRect(0, rectangles.isAbove ? 0 : 120, 400, 50),
     );
-    result.current.register({ key: row.key, element });
+    result.current.register({ key: row.key })?.(element);
   }
   return { result, rerender, viewport, rectangles };
 };

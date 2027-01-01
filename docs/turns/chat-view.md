@@ -71,7 +71,9 @@ memoized, so every function and object it receives keeps its identity while
 events arrive: `useRetryRun` reads the newest events from a ref and never lists
 them as a dependency. `rowsByDeliveryOf` looks a delivery up by its outbox id
 instead of scanning the chat for each row, and `isBlankTextItem` reads the text
-of an item once. `rowDraws.test.tsx` counts the rows drawn while ten words
+of an item once. React does not even visit a finished turn: `conversationRows`
+hands back the same rows for it, and `keptElementsOf` the same element, as long as
+every prop is equal. `rowDraws.test.tsx` counts the rows drawn while ten words
 arrive, and `rowsByDeliveryOf.test.ts` counts the reads of a long chat.
 
 ## Turn footer
