@@ -32,7 +32,7 @@ You talk to the **Lead**. It reads your code, plans the work with you, and asks 
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-run-dark.svg"><img src="./docs/readme/readme-run-light.svg" width="100%" alt="You give the Lead a goal, the Lead asks for a step, Goodboy checks it, starts an agent and reports back what changed"></picture></p>
 
-The agent works on the branch of the task, so your own files don't change. Goodboy checks each step, runs your checks and, at the end, the branch goes online if you say so, or if your level allows it. If a provider reaches its limit halfway, the next one in your order takes over the job.
+The agent works on the branch of the task, so your own files don't change. A project that isn't online has no branches: the agent works in its folder, and you can undo each reply. Goodboy checks each step, runs your checks and, at the end, the branch goes online if you say so, or if your level allows it. If a provider reaches its limit halfway, the next one in your order takes over the job.
 
 <br>
 

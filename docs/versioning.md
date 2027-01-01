@@ -97,6 +97,12 @@ doesn't know it, so it shows the line without its button and marks it as read.
 in the browser. It has no migration. 0.75 opens the same data and shows no steps, and 0.76.0 shows them
 again after you update.
 
+0.77.0 is a minor because of a new setting key, `worktree.places`, which holds the folder you picked for
+new worktrees. It has no migration. 0.76.0 ignores the key: it opens the worktrees in that folder, can't
+remove them, and makes new ones in its own place. A project that works in its folder is a plain folder
+there, so it goes on, but the Lead of 0.76.0 refuses an agent that was waiting to start in one. A step
+in the browser can hold a new reason, such as `uploadFailed`, and 0.76.0 shows that word as it is.
+
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
 quit. See [architecture.md](architecture.md) → Database migrations.

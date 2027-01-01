@@ -12,6 +12,74 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.77.0
+
+This release lets you start a project in a plain folder, work there with the Lead, and put it online when you want.
+
+### New
+
+#### Projects that stay on your computer
+<!-- gb area=sessions screen=settings/workspace/projects image=local-projects pr=0 -->
+
+A project that isn't online works in its own folder, and the Lead can send its agents there. One agent writes at a time while others read, and the files are saved before each reply, so you can undo it. **Start a new one** makes an empty folder, and you don't need git to begin.
+
+If you're used to a branch for each session: a local repository you add from now on works in its folder too, until it's online. Press **Work on branches** in Workspace, Projects to get the branches back. Repositories you already work on keep theirs.
+
+#### Publish a project
+<!-- gb area=sessions screen=settings/workspace/projects image=publish-a-project pr=0 -->
+
+Press **Publish** when you want the project online. Goodboy makes the repository on GitHub, or uses an empty one you already have, and new sessions then work on their own branch.
+
+You see the files first, and only what you agreed to goes online. Files that look like secrets stay out. If an earlier commit may hold one, Goodboy shows it to you before anything leaves your computer.
+
+#### A folder of your choice for worktrees
+<!-- gb area=storage screen=settings/app/storage image=worktree-folder pr=0 -->
+
+In Settings, Storage, you can pick the folder where new worktrees go, on another disk too. The ones you have stay where they are. When that disk isn't connected, Goodboy says so and removes nothing.
+
+### Improved
+
+#### Permissions for the Lead's agents
+<!-- gb area=agents pr=0 -->
+
+When an agent of the Lead asks for your permission, the Lead waits for you, however long you take. Your answer reaches the agent and its work goes on from there.
+
+#### Prompts that start sooner
+<!-- gb area=agents pr=0 -->
+
+With a project in the session, the Lead starts on your message sooner, and you can go on soon after its last word. Your message is in the chat as soon as you send it.
+
+#### Files and forms in the browser
+<!-- gb area=agents pr=0 -->
+
+An agent now attaches files the way you would and waits until the page has them. Its row says **Uploading 4 files**, or why they didn't arrive. It also fills in dates, finds its way through long lists, and says when a page shows nothing new.
+
+#### Questions in the browser
+<!-- gb area=agents pr=0 -->
+
+At level 5, an agent asks you before it says yes to a box that only says "Are you sure?", and before it presses **Continue** on a page about money or access.
+
+#### Slack drafts with your voice
+<!-- gb area=integrations pr=0 -->
+
+When Fido reads something for you and you then ask for a reply in Slack, it asks you before it opens the draft.
+
+#### Installing an agent
+<!-- gb area=providers screen=settings/providers pr=0 -->
+
+Setup now says that an agent is downloading and for how long. Each provider also shows as soon as it answers, without waiting for the slowest one.
+
+### Fixed
+
+- Fixed undo losing a file that an agent had only renamed from small to capital letters. <!-- gb area=sessions pr=0 -->
+- Fixed system files, such as folder thumbnails, going into the first commit of a folder. <!-- gb area=sessions pr=0 -->
+- Fixed a session not updating on your iPhone when an agent's answer had the path of a file in it. <!-- gb area=app pr=0 -->
+- Fixed a saved command running only its first line from the Run menu. <!-- gb area=scripts pr=0 -->
+- Fixed a script you stopped showing as an error. <!-- gb area=scripts pr=0 -->
+- Fixed a branch staying behind when its worktree couldn't be made. <!-- gb area=sessions pr=0 -->
+- Fixed the card that opens the browser having no button when it couldn't read your level. It now has **Retry**. <!-- gb area=agents pr=0 -->
+- Fixed bits of markup showing in an agent's answer. <!-- gb area=agents pr=0 -->
+
 ## Goodboy v0.76.0
 
 This release shows each step of the Lead's work in the browser, and asks you less while it works there.

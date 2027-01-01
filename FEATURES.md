@@ -188,7 +188,7 @@ Watch how much of each plan is left, keep work moving when a provider runs out, 
 
 ## Workspaces and folders
 
-A workspace keeps your folders together, and one session can work across several of them. Each branch an agent works on gets its own worktree, so agents edit in parallel without touching your checkout.
+A workspace keeps your folders together, and one session can work across several of them. A project that is online gives each branch its own worktree, so agents edit in parallel without touching your checkout. A project that isn't online works in its own folder.
 
 - **Workspace with several folders**: Keep your repos together as one workspace, and let one session work across several of them.
 - **Worktrees**: Let agents edit in parallel without touching your checkout.

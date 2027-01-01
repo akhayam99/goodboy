@@ -68,11 +68,11 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Start from scratch',
-        desc: 'Inside New workspace, it makes the folder, starts a git repository with a first commit and opens a first session. Publish later puts it on GitHub.',
+        desc: 'Start a new one, inside New workspace, makes an empty folder. Agents work in it, and Publish puts it on GitHub.',
       },
       {
         term: 'A branch only when needed',
-        desc: 'A folder gets a worktree and branch only when an agent edits it, so your checkout stays as it is. Rules, Branches in Workspace says how branches are named.',
+        desc: 'An online project gets a worktree and branch only when an agent edits it, so your checkout stays as it is. Rules, Branches in Workspace says how branches are named.',
       },
       {
         term: 'Repositories',
@@ -97,8 +97,8 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
   {
     id: 'plain-folders',
     group: 'daily',
-    title: 'Folders without git',
-    lead: 'Agents edit a folder without git in place, and every change can be undone.',
+    title: 'Projects in their folder',
+    lead: "Agents edit a project that isn't online in place, and every change can be undone.",
     points: [
       {
         term: 'Code or Documents',
@@ -118,11 +118,11 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Track it with git',
-        desc: 'Add git for branches and pull requests. The first commit is shown before it happens.',
+        desc: 'Shows the first commit before it happens.',
       },
       {
-        term: 'Git set up outside',
-        desc: 'Code folders move to branches between turns. Documents folders ask first.',
+        term: 'Publish or work on branches',
+        desc: `Both are in ${NAMES.workspacePage}, ${NAMES.projects}. After either, new sessions work on their own branch.`,
       },
     ],
     links: [

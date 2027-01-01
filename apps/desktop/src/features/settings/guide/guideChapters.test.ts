@@ -102,7 +102,7 @@ describe('the chapter list', () => {
       ],
       [
         'Workspaces and projects',
-        'Folders without git',
+        'Projects in their folder',
         'New session',
         'Rail, Sessions and session pages',
         'Agents and roles',

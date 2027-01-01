@@ -1,14 +1,23 @@
 # Workspaces and folders
 
-A workspace keeps your folders together, and one session can work across several of them. Each branch an agent works on gets its own worktree, so agents edit in parallel without touching your checkout.
+A workspace keeps your folders together, and one session can work across several of them. A project that is online gives each branch its own worktree, so agents edit in parallel without touching your checkout. A project that isn't online works in its own folder.
 
 ### Start from scratch
 
-Begin with an empty folder and no repository. **Start a new one**, inside **New workspace**, makes the folder, starts a git repository with a first commit and opens a first session in it. **Publish** later creates a GitHub repository for it, or links one you already have.
+Begin with an empty folder and no git. **Start a new one**, inside **New workspace**, makes the folder and opens **New session**. Agents work in that folder until you press [Publish](#publish).
 
 ### Track a folder with git later
 
 Start in a plain code folder and add git when you want it. When you pick a folder, Goodboy asks whether it is a **Code project** or **Documents**, preselected from what it holds. You can change it later in **Workspace › Projects**.
+
+#### Where a project works
+
+- A project with nothing online works **In the folder**, with git or without. A local repository you add starts this way too.
+- A project that is online works **On branches**, one for each session that edits it.
+- **Work on branches**, in **Workspace › Projects** or in the **⋯** of the project on the Overview, moves a project with git to branches. Commit your files first.
+- **Keep editing in place** brings a local repository back to its folder, while no session has a branch open on it.
+
+The Lead sends its agents to the folder like to any project. One agent writes at a time, and the others can read.
 
 #### Track with git
 
@@ -19,11 +28,24 @@ Start in a plain code folder and add git when you want it. When you pick a folde
 - Files that look like secrets stay out. One that only may hold a secret can be ticked in.
 - Files the system leaves behind, such as folder thumbnails, stay out too.
 
-Nothing leaves your Mac until **Publish to GitHub**.
+The project keeps working in its folder after it. Nothing leaves your Mac until **Publish**.
+
+#### Publish
+
+**Publish** puts a project online, with git or without. It makes a repository on GitHub, or uses the address of an empty one.
+
+- It says how many files go online, and **Show files** lists them. You can leave out the new ones.
+- If a file changes after you looked, nothing goes online and you get the new list.
+- When an earlier commit may hold a secret, you read the file and tick it first. A file with a real key can't go online.
+- If a step fails, **Retry** goes on from there.
+
+After it, new sessions work on their own branch. The sessions you have keep their chat and their undo.
 
 #### Plain folders
 
-A plain folder is edited in place by one session at a time, and the next one waits its turn. Reading is never blocked.
+A project that works in its folder is edited in place by one session at a time. The next one waits its turn and starts by itself. Reading is never blocked.
+
+If you move or rename the folder, its row says **Folder missing**. Press **Choose folder** to pick it again, and its saved versions follow.
 
 Each plain folder row in **Workspace › Projects** opens to its face, the saved versions it uses and a switch between Code project and Documents. Office files and PDFs are read, never rewritten, in a documents folder.
 
@@ -55,7 +77,7 @@ Point agents at the right repo without naming it. Star a folder and give it a on
 
 ### Worktrees
 
-Let agents edit in parallel without touching your checkout. Each branch gets its own worktree, a separate folder with its own changes and pull request. Goodboy names it gb- and six characters, such as gb-7k2q9x, and shows the session and the branch next to it.
+Let agents edit in parallel without touching your checkout. Each branch of a project that works on branches gets its own worktree, a separate folder with its own changes and pull request. Goodboy names it gb- and six characters, such as gb-7k2q9x, and shows the session and the branch next to it.
 
 - **New branch**, in the head of **Branches**, adds one.
 - **Close branch** clears a merged one.

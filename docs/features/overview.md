@@ -131,7 +131,7 @@ Drag a row to the right, and it opens in the dock where the pointer lands. A pul
 
 #### Mount a project
 
-**Mount a project** sits at the head of Branches. It lists the folders an agent asked for, then the workspace, then **Choose a folder…**, which adds a folder to the workspace and mounts it in one step. Agents of the session read and write a mounted folder, and Undo takes back what the mount added.
+**Mount a project** sits at the head of Branches. It lists the folders an agent asked for, then the workspace, then **Choose a folder…**, which adds a folder to the workspace and mounts it in one step. Agents of the session read and write a mounted folder, and Undo takes back what the mount added. A project that works in its folder isn't listed, because every session already works there. In a workspace with no repository, **Add project** stands in its place.
 
 #### Merged branches
 
@@ -211,7 +211,7 @@ See how long a step has left, estimated from your own past runs. Queued steps sh
 
 See and undo what agents changed in a session without a branch.
 
-In a plain folder, agents edit in place. Every writing turn saves what it may change first, including shell commands such as `rm` and `mv` and new files.
+In a project that works in its folder, with git or without, agents edit in place. Every writing turn saves what it may change first, including shell commands such as `rm` and `mv` and new files.
 
 #### Review and restore
 
