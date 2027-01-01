@@ -8,6 +8,7 @@ import {
   MAX_RELATED_PATHS,
   isBaselineFalling,
   isInertPath,
+  lintPartsOf,
   lintScopeOf,
   quickPlanOf,
   shouldRunTests,
@@ -191,6 +192,19 @@ describe('lintScopeOf', () => {
   });
 });
 
+describe('lintPartsOf', () => {
+  it('shares a whole lint between jobs and gives a narrow one to a single job', () => {
+    assert.deepEqual(lintPartsOf({ eventName: 'push', paths: [] }), ['1/2', '2/2']);
+    assert.deepEqual(
+      lintPartsOf({
+        eventName: 'pull_request',
+        paths: ['apps/desktop/src/features/palette/rank.ts'],
+      }),
+      ['changed files'],
+    );
+  });
+});
+
 describe('testPlanOf', () => {
   const selection = ({ desktop, isA11yReached = true }) => ({
     desktop: Array.from({ length: desktop }, (_, index) => `src/t${index}.test.ts`),
@@ -212,11 +226,11 @@ describe('testPlanOf', () => {
 
   it('gives a related run one shard per half a full shard of files', () => {
     assert.deepEqual(
-      testPlanOf({ scope: 'related', selection: selection({ desktop: 30 }) }).desktopShards,
+      testPlanOf({ scope: 'related', selection: selection({ desktop: 20 }) }).desktopShards,
       ['1/1'],
     );
     assert.deepEqual(
-      testPlanOf({ scope: 'related', selection: selection({ desktop: 120 }) }).desktopShards,
+      testPlanOf({ scope: 'related', selection: selection({ desktop: 100 }) }).desktopShards,
       ['1/4', '2/4', '3/4', '4/4'],
     );
     assert.equal(

@@ -1,4 +1,5 @@
 import { DESKTOP_SHARDS } from '../ci-changes.mjs';
+import { LINT_PARTS } from '../lint-ts.mjs';
 
 const proofsOf = ({ workflow, jobs }) =>
   Object.entries(jobs).map(([job, step]) => ({ workflow, job, step }));
@@ -12,13 +13,20 @@ export const TEST_PROOFS = proofsOf({
   workflow: 'ci.yml',
   jobs: {
     ...sharesOf({ name: 'desktop tests', count: DESKTOP_SHARDS, step: 'test' }),
-    'packages tests + a11y': 'a11y',
+    'packages tests': 'test packages',
+    ...sharesOf({ name: 'a11y', count: 2, step: 'a11y' }),
   },
 });
 
 export const RELEASE_PROOFS = [
   ...TEST_PROOFS,
-  ...proofsOf({ workflow: 'ci.yml', jobs: { checks: 'build' } }),
+  ...proofsOf({
+    workflow: 'ci.yml',
+    jobs: {
+      checks: 'build',
+      ...sharesOf({ name: 'typed lint', count: LINT_PARTS, step: 'typed lint' }),
+    },
+  }),
   ...proofsOf({
     workflow: 'rust.yml',
     jobs: {

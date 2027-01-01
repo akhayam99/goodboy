@@ -10,6 +10,7 @@ import {
   testsReadingOf,
   testsSelection,
 } from './ci-related-tests.mjs';
+import { LINT_PARTS } from './lint-ts.mjs';
 
 const WEBSITE_PATHS_READ_BY_TESTS = [
   'website/src/components/Logo.tsx',
@@ -56,7 +57,7 @@ const BASELINES_READ_BY_DOC_REFS = [
 ];
 
 export const MAX_RELATED_PATHS = 40;
-export const DESKTOP_SHARDS = 8;
+export const DESKTOP_SHARDS = 12;
 
 export const isInertPath = ({ path }) =>
   !WEBSITE_PATHS_READ_BY_TESTS.includes(path) &&
@@ -108,6 +109,9 @@ export const lintScopeOf = ({ eventName, paths }) => {
 
 const shardsOf = ({ count }) =>
   Array.from({ length: count }, (_, index) => `${index + 1}/${count}`);
+
+export const lintPartsOf = ({ eventName, paths }) =>
+  lintScopeOf({ eventName, paths }) === 'all' ? shardsOf({ count: LINT_PARTS }) : ['changed files'];
 
 export const testPlanOf = ({ scope, selection }) => {
   const full = {
@@ -281,11 +285,9 @@ const runCli = () => {
   const paths = eventName === 'pull_request' ? readChangedPaths() : [];
   const changed = paths === null ? 'unknown' : paths.length;
   if (process.argv.includes('--lint')) {
-    const lint = lintScopeOf({ eventName, paths });
-    const files =
-      lint === 'all' ? [] : paths.filter((path) => LINTED_SOURCE.test(path) && existsSync(path));
-    console.log(`event=${eventName} changed=${changed} lint=${lint} files=${files.length}`);
-    writeOutputs({ lines: [`lint=${lint}`, 'files<<LINT_FILES_END', ...files, 'LINT_FILES_END'] });
+    printList({
+      files: (paths ?? []).filter((path) => LINTED_SOURCE.test(path) && existsSync(path)),
+    });
     return;
   }
   const isTreeTested = process.env.IS_TREE_TESTED === 'true';
@@ -301,9 +303,7 @@ const runCli = () => {
   const selection = selectionFor({ scope, paths });
   const plan = testPlanOf({ scope, selection });
   const related =
-    selection === null
-      ? ''
-      : ` desktop=${selection.desktop.length}/${selection.desktopTotal}`;
+    selection === null ? '' : ` desktop=${selection.desktop.length}/${selection.desktopTotal}`;
   console.log(
     `event=${eventName} changed=${changed} tests=${plan.tests} scope=${plan.scope} shards=${plan.desktopShards.length} a11y=${plan.a11y}${related}`,
   );
@@ -313,6 +313,7 @@ const runCli = () => {
       `scope=${plan.scope}`,
       `desktop_shards=${JSON.stringify(plan.desktopShards)}`,
       `a11y=${plan.a11y}`,
+      `lint_parts=${JSON.stringify(lintPartsOf({ eventName, paths }))}`,
     ],
   });
 };
