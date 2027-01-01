@@ -58,7 +58,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rows',
-        desc: 'Resting on a row shows Stop and the ⋯ menu; a right click opens the same menu: Open in browser, Pin, Hide and Copy address.',
+        desc: 'Resting on a row shows Stop and the ⋯ menu; a right click opens the same menu: Open in browser, Pin, Hide and Copy URL.',
       },
       {
         term: 'Stop',

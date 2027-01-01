@@ -1,23 +1,12 @@
+import { existsSync } from 'fs';
 import { join } from 'path';
 import { NAMES } from '../../shared/utils/names';
 import { sourceText } from './sourceText';
-import { treeFiles } from './treeFiles';
 
 const SRC = join(__dirname, '..', '..');
-const PACKAGES = join(SRC, '..', '..', '..', 'packages');
-const ROOTS = [SRC, join(PACKAGES, 'ui', 'src'), join(PACKAGES, 'core', 'src')];
-const SKIPPED: ReadonlySet<string> = new Set([
-  '__tests__',
-  'MockScene',
-  'guide',
-  'node_modules',
-  'test',
-  'testing',
-]);
-const NAME_LISTS = /\/(settingRows|settingWords|names)\.ts$/;
-const SEARCH_WORDS = /aliases|formerNames/i;
+const ROOT = join(SRC, '..', '..', '..');
 const WRITTEN =
-  /'([^'\n]{2,80})'|"([^"\n]{2,80})"|`([^`\n$]{2,80})|>([^<>{}\n]{2,80})[<{]|^ *([A-Z][^<>{}=;:()\n]{1,80})$/gm;
+  /'([^'\n]{0,80})'|"([^"\n]{0,80})"|`([^`\n$]{2,80})|>([^<>{}\n]{2,80})[<{]|^ *([A-Z][^<>{}=;:()\n]{1,80})$/gm;
 
 type NamesParams = {
   readonly names: object;
@@ -36,12 +25,13 @@ const usedNamesOf = ({ names, path, text }: NamesParams): ReadonlyArray<string> 
       : [];
   });
 
-export const uiNames = (): ReadonlySet<string> => {
-  const text = ROOTS.flatMap((directory) => treeFiles({ directory, skipped: SKIPPED }))
-    .filter((path) => /\.tsx?$/.test(path) && !path.includes('.test.') && !NAME_LISTS.test(path))
-    .flatMap((path) => sourceText({ path }).split('\n'))
-    .filter((line) => !SEARCH_WORDS.test(line))
-    .join('\n');
+type Params = {
+  readonly path: string;
+};
+
+export const namesIn = ({ path }: Params): ReadonlySet<string> => {
+  const file = join(path.startsWith('packages/') ? ROOT : SRC, path);
+  const text = existsSync(file) ? sourceText({ path: file }) : '';
   const written = Array.from(text.matchAll(WRITTEN), (match) =>
     (match.slice(1).find((group) => group !== undefined) ?? '').trim().replace(/…$/, ''),
   );

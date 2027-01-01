@@ -79,7 +79,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Task links',
-        desc: `A Linked row in the rail opens its task. Its right click menu holds Move to, Remove from this branch and ${NAMES.unlink}, each with Undo; the Log keeps Re-link.`,
+        desc: `A Linked row in the rail opens its task. Its right click menu holds Move to, Remove from this branch and ${NAMES.unlink}, each with Undo; Activity keeps Re-link.`,
       },
       {
         term: 'Integration pages',
@@ -106,7 +106,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Chats',
-        desc: 'The list groups Pinned, Today, This week and Idle, with Archived at the foot.',
+        desc: 'The list groups Pinned, Today, This week and Earlier, with Archived at the foot.',
       },
       {
         term: 'Ask is Chat',
@@ -381,7 +381,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Copy and restore',
-        desc: 'Copy settings from a workspace and Restore defaults, in the menu of Workspace, preview every change before it applies. A field that differs from its default has a dot and a Reset.',
+        desc: 'The menu of Workspace has Copy settings from a workspace and Put every rule back to default. Both show every change before it applies. Reset puts one field back.',
       },
       {
         term: `This ${computerWord()} pages`,

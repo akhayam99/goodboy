@@ -230,7 +230,7 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.sendToLeadReadOnly,
-        desc: "Hands the Lead an agent you started; Take back from the Lead returns it to you. A Lead that can't decide reads Blocked with Retry.",
+        desc: 'Hands the Lead an agent you started; Take back from the Lead returns it to you. A Lead that stops on a problem offers Retry.',
       },
       {
         term: 'Overview',
@@ -345,7 +345,7 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rebase all',
-        desc: 'With two or more branches behind, Rebase all in Branches rebases the clean ones with git and sends conflicts to one Lead run. Rows show Rebasing, Queued or Conflict; the header has Abort.',
+        desc: 'With two or more branches behind, Rebase all in Branches rebases the clean ones with git and sends conflicts to one Lead run. Rows show Rebasing, Waiting or Conflict; the header has Abort.',
       },
       {
         term: 'Force push',
@@ -451,7 +451,7 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Work down Needs you',
-        desc: 'Start with the Needs you cards, then merge what is ready, and let the running ones run.',
+        desc: 'Start with the cards that wait for you, then merge what is ready, and let the running ones run.',
       },
       {
         term: 'One short goal per session',
