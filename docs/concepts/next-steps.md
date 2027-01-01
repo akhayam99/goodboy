@@ -206,7 +206,8 @@ The `checks-log` slice reads a failed check's log once per check
   `branchPushStateOf`: `Not pushed yet` when origin has no copy, and `Branch
 diverged from origin` with **Push over origin** when origin moved on its own,
   and `Review history` beside it (`pushOverOriginAction`)
-- open a pull request once a mount is pushed, ahead and with none yet
+- open a pull request once a mount is pushed, ahead and with no open request
+  ([Open requests](#open-requests))
 - **Merge … in order** for a series of two or more open pull requests on hosts
   that let Goodboy pick the merge method (`merge-series`,
   `seriesMergeSuggestionOf`)
@@ -222,7 +223,7 @@ diverged from origin` with **Push over origin** when origin moved on its own,
   schema, `nextScriptRulesOf`)
 - **Remove from session** a folder no turn touched for seven days (`unmount-folder`)
 - close a worktree (`close-worktree`: a merged pull request at once, or a clean
-  worktree with nothing to push, no pull request and no change for seven days)
+  worktree with nothing to push, no open request and no change for seven days)
 - **Archive this session** once its branches are merged or closed and nothing is
   live (`archive-session`, `archiveSuggestionOf`)
 
@@ -265,6 +266,13 @@ diverged from origin` with **Push over origin** when origin moved on its own,
 - close-worktree arms a confirm on the row; every other kind runs on one click.
 - Push and open-pr act on the mount their suggestion names, never the session's
   active mount.
+
+### Open requests
+
+`useOpenRequests` names the branches with an open request on GitHub, GitLab or
+Bitbucket, from the live read or the last saved link when the host can't be
+asked. A branch in it gets neither **Open a pull request** nor the offer to remove
+its idle worktree (`useSessionSuggestions/settledWork.test.tsx`).
 
 ### Command safety
 

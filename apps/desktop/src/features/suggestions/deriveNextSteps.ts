@@ -68,6 +68,7 @@ export type SuggestionMount = {
   readonly aheadOfBase: number | null;
   readonly isClean: boolean | null;
   readonly pr: PullRequestState | null;
+  readonly hasOpenPr?: boolean;
   readonly fetchedAt: string | null;
   readonly scribe?: ScribeRequestState | null;
   readonly scribeError?: string | null;
@@ -423,6 +424,7 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
       isPushed &&
       !isPushHeldBack &&
       mount.pr == null &&
+      mount.hasOpenPr !== true &&
       mount.aheadOfBase != null &&
       mount.aheadOfBase > 0
     ) {

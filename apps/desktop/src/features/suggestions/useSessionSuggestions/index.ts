@@ -28,6 +28,7 @@ import {
 import { branchPushStateOf } from '../../../shared/lib/branchPushState';
 import { useCheckChains } from '../hooks/useCheckChains';
 import { useCleanupOffers } from '../hooks/useCleanupOffers';
+import { useOpenRequests } from '../hooks/useOpenRequests';
 import { useSettledMoves } from '../hooks/useSettledMoves';
 import { useSettledMounts } from '../hooks/useSettledMounts';
 import { useReviewMountId } from '../hooks/useReviewMountId';
@@ -199,6 +200,7 @@ const useNextStepRead = ({
     sessionId,
     mounts,
   });
+  const openRequestMountIds = useOpenRequests({ mounts: rebaseMounts });
   const checkChains = useCheckChains({ sessionId, rebaseMounts });
   const projects = useAppStore(
     useShallow((state) =>
@@ -434,6 +436,7 @@ const useNextStepRead = ({
               isClean:
                 status == null ? null : isWorkingTreeClean({ workingTree: status.workingTree }),
               pr: githubState?.pr ?? null,
+              hasOpenPr: openRequestMountIds.includes(mount.mountId),
               fetchedAt: githubState?.fetchedAt ?? null,
               ...scribeRequestOf({ scribeWork, mountId: mount.mountId }),
               failedChecks: checkSignals.failedChecks[mount.mountId] ?? NO_FAILED_CHECKS,
@@ -493,14 +496,13 @@ const useNextStepRead = ({
             projectNameOf,
             facts: rebaseMounts.map((mount) => {
               const status = worktreeStatuses.get(mount.worktreePath) ?? null;
-              const pr = mountGithubByMountId[mount.mountId]?.pr ?? null;
               return {
                 mountId: mount.mountId,
                 isRepo: projectById(projects, mount.projectId)?.kind === 'repo',
                 isClean:
                   status == null ? null : isWorkingTreeClean({ workingTree: status.workingTree }),
                 push: status == null ? null : branchPushStateOf({ status }),
-                hasOpenPr: pr !== null && pr.state !== 'merged' && pr.state !== 'closed',
+                hasOpenPr: openRequestMountIds.includes(mount.mountId),
               };
             }),
           })
@@ -532,6 +534,7 @@ const useNextStepRead = ({
     github,
     scribeWork,
     mountGithubByMountId,
+    openRequestMountIds,
     openQuestions,
     session.goal,
     planConsumptions,

@@ -178,11 +178,11 @@ Next never merges. You merge on the pull request page when you choose. After the
 
 #### Pull requests and cleanup
 
-- **Open a pull request** names the branch it opens. With several branches still without one, the row of the branch furthest ahead offers it.
+- **Open a pull request** names the branch it opens. A branch that already has an open one on GitHub, GitLab or Bitbucket never gets it. With several branches still without one, the row of the branch furthest ahead offers it.
 - Once a pull request merges, **Remove the payments-api worktree** is offered with the reason and its size (`#418 merged · 412 MB`). Goodboy never offers a worktree that a running agent or a working Lead still uses. A Lead that answered and waits for you, or is done, doesn't count, and neither does a finished agent.
 - When the last branch is merged or closed and a linked Linear or Jira item isn't done, **Move HBL-412 to Done** is offered. The toast has **Undo**.
 - **Archive this session** shows with the reason "All branches merged". It needs every branch merged or closed and nothing running, waiting or asking. The toast offers **Undo**.
-- A folder no turn touched for 7 days offers **Remove from session**. A clean worktree with nothing to push, no pull request and no change for 7 days offers **Remove the ledger-core worktree**.
+- A folder no turn touched for 7 days offers **Remove from session**. A clean worktree with nothing to push, no open request on any host and no change for 7 days offers **Remove the ledger-core worktree**.
 
 #### Agents that go quiet
 

@@ -18,11 +18,12 @@ vi.mock('../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { anAgent } from '@goodboy/types/testing';
-import type { MountId } from '@goodboy/types';
+import type { MountId, MountPullRequestLink } from '@goodboy/types';
 import type { GitlabMergeRequest } from '../../integrations/gitlab/client';
 import type { BitbucketPullRequest } from '../../integrations/bitbucket/client';
 import type { MountGithubState } from '../../../store/types';
 import type { MountRequestState } from '../../../store/slices/mount-request/state';
+import { resetWorktreeStatusCache } from '../../../store/runtime/worktreeStatuses/cache';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -38,7 +39,7 @@ import {
   paymentsApi,
   sessionOf,
 } from '../../workspace/testing/sessionColumn';
-import { useSessionSuggestions } from '.';
+import { useSessionMoves, useSessionSuggestions } from '.';
 
 let useAppStore: StoryStore;
 
@@ -205,6 +206,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  resetWorktreeStatusCache();
   stubStoryInvoke({
     worktree_status: () => ({
       branch: mount.branch,
@@ -224,6 +226,103 @@ afterEach(() => {
 });
 
 const HOSTS: ReadonlyArray<Host> = ['github', 'gitlab', 'bitbucket'];
+
+const DAY_MS = 86_400_000;
+
+type IdleParams = {
+  readonly ahead: number;
+};
+
+const pushAndLeaveIdle = ({ ahead }: IdleParams) => {
+  stubStoryInvoke({
+    worktree_status: () => ({
+      branch: mount.branch,
+      head: 'a41c9e2b7d3f',
+      headSubject: 'Fix the payout redirect',
+      upstream: `origin/${mount.branch}`,
+      mainDistance: { kind: 'known', ahead, behind: 0 },
+      upstreamDistance: { kind: 'known', ahead: 0, behind: 0 },
+      workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0, changed: 0 },
+      inProgress: null,
+    }),
+  });
+  useAppStore.setState({
+    turnFiles: {
+      [session.id]: [
+        {
+          mountId,
+          paths: ['src/redirect.ts'],
+          recordedAtMs: Date.now() - 9 * DAY_MS,
+        },
+      ],
+    },
+    refreshTurnFiles: async () => undefined,
+  });
+};
+
+const quietKinds = async () => {
+  const { result } = renderHook(() => useSessionMoves({ session, agents: [] }));
+  await waitFor(() => expect(result.current.isReading).toBe(false));
+  return result.current.moves.map((move) => move.kind);
+};
+
+const savedLink = (): MountPullRequestLink => ({
+  id: 'link-318',
+  mountId,
+  provider: 'github',
+  host: 'github.com',
+  repoSlug: 'harborline/payments-api',
+  prNumber: 318,
+  url: 'https://github.com/harborline/payments-api/pull/318',
+  baseBranch: 'main',
+  headBranch: mount.branch,
+  state: 'open',
+  snapshot: null,
+  lastObservedAt: at('2026-10-04T09:00:00.000Z'),
+  createdAt: at('2026-10-01T09:00:00.000Z'),
+  updatedAt: at('2026-10-04T09:00:00.000Z'),
+});
+
+describe('Next for a pushed branch nobody touched for days', () => {
+  it('offers to open a request when it has none', async () => {
+    seed({ host: 'github', state: 'open' });
+    useAppStore.setState({
+      mountGithub: { [mountId]: { ...githubOf({ state: 'open' }), pr: null } },
+    });
+    pushAndLeaveIdle({ ahead: 1 });
+
+    expect(await quietKinds()).toEqual(['open-pr']);
+  });
+
+  it('offers to remove its worktree when nothing on it is new', async () => {
+    seed({ host: 'github', state: 'open' });
+    useAppStore.setState({
+      mountGithub: { [mountId]: { ...githubOf({ state: 'open' }), pr: null } },
+    });
+    pushAndLeaveIdle({ ahead: 0 });
+
+    expect(await quietKinds()).toEqual(['close-worktree']);
+  });
+
+  it.each(HOSTS)('offers neither while its %s request is open', async (host) => {
+    seed({ host, state: 'open' });
+    pushAndLeaveIdle({ ahead: 1 });
+
+    expect(await quietKinds()).toEqual([]);
+  });
+
+  it('offers neither while GitHub is signed out and the saved link is open', async () => {
+    seed({ host: 'github', state: 'open' });
+    useAppStore.setState({
+      mountGithub: {},
+      githubStatus: { mode: 'gh-cli', available: false },
+      mountPrLinks: { [mountId]: savedLink() },
+    });
+    pushAndLeaveIdle({ ahead: 1 });
+
+    expect(await quietKinds()).toEqual([]);
+  });
+});
 
 describe('Next for work whose pull request settled', () => {
   it.each(HOSTS)('offers Review the changes while the %s request is open', async (host) => {
