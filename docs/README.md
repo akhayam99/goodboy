@@ -24,6 +24,8 @@ the code is right: fix the page in the same commit.
 - Adding, renaming or removing a feature in the guides: [recipes/feature-doc.md](recipes/feature-doc.md)
 - Reviewing a change, yours too: [REVIEW.md](../REVIEW.md)
 - Reading a red check: [CONVENTIONS.md](../CONVENTIONS.md#ci-pipeline), [ratchets.md](ratchets.md) for a count that grew
+- Fixing a test that fails only sometimes: [testing.md](testing.md#tests-do-not-depend-on-the-hour) for the clock, [testing.md](testing.md#no-stopwatch-in-the-gate) for a time limit, [traps/toolchain.md](traps/toolchain.md) for the tools
+- Fixing a path, a command or a folder on Windows: [traps/git.md](traps/git.md#on-windows), [concepts/permissions/windows.md](concepts/permissions/windows.md) for a rule, [ci/windows.md](ci/windows.md) for the build
 - About to fix something that looks wrong: [traps.md](traps.md) first
 - Sending a first pull request: [CONTRIBUTING.md](../CONTRIBUTING.md)
 
@@ -47,13 +49,17 @@ the code is right: fix the page in the same commit.
 Straight to a subject that has its own folder:
 
 - [auto/chat.md](auto/chat.md): what the chat of a Lead draws: cards, rows, the plan, the message box
-- [auto/permissions.md](auto/permissions.md): what a level lets a Lead do, and every ask
+- [auto/permissions.md](auto/permissions.md): what a level lets a Lead do without asking, and how a Lead waits for an answer
 - [auto/roles.md](auto/roles.md): what each job of the Lead may run
-- [concepts/permissions.md](concepts/permissions.md): permission rules, and how an ask is answered
+- [concepts/permissions.md](concepts/permissions.md): a tool call of any agent: the rules, the card, what Allow does
 - [architecture/git.md](architecture/git.md): how Rust runs git, a diff, a publish, a folder that is deleted
 - [architecture/board.md](architecture/board.md): the Board, Home, and what counts as needs you
 - [architecture/voice-commands.md](architecture/voice-commands.md): Fido: commands, plans, dictation, reading aloud
 - [architecture/meeting-recorder.md](architecture/meeting-recorder.md): calls, recording, transcript, speakers
+- [features/mail.md](features/mail.md#under-the-hood): Mail: how mail is read, sorted, answered and connected
+- [architecture/team-reader.md](architecture/team-reader.md): Team: reading Slack; [team-rows.md](architecture/team-rows.md) for who waits, [team-threads.md](architecture/team-threads.md) for drafts and tasks
+- [architecture/calendar-sources.md](architecture/calendar-sources.md): Calendar: where events come from
+- [navigation/undo-and-toasts.md](navigation/undo-and-toasts.md): Undo and the toast that offers it
 - [navigation/shell.md](navigation/shell.md): the top bar, the sidebar, the menu bar, the call chip
 
 ## What a person sees

@@ -4,7 +4,7 @@
 > inside a window, what such a page may reach, or a button or link that opens
 > one. Start here, then open the one page below that names your change. **Not
 > for** what a user is told about their data ([SECURITY.md](../SECURITY.md)) or
-> how a Scout uses a lent tab ([auto.md](auto.md)).
+> when a Lead starts a Scout in a tab ([browser-work.md](auto/browser-work.md)).
 
 A browser tab is a native webview that Rust places inside a Goodboy window,
 next to the app's own page. Rust owns every tab. The window asks for a tab

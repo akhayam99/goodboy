@@ -27,7 +27,7 @@ A provider is one row of two tables that a test keeps equal, plus the catalog, t
 
 ## Docs that move
 
-[providers.md](../providers.md) (the table of providers, Commands per provider, Connect tiers, The provider table), [features/providers.md](../features/providers.md) when a person sees the provider, and the matching line of `FEATURES.md`.
+[sign-in-checks.md](../providers/sign-in-checks.md) (the provider table, the connect tiers, the commands per provider), [connect.md](../providers/connect.md) (what a person does to connect it), [features/providers.md](../features/providers.md) when a person sees the provider, and the matching line of `FEATURES.md`.
 
 ## Failure-mode rows that apply
 

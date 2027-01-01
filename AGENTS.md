@@ -62,7 +62,7 @@ A shell answer holds 30,000 characters. Find the line first, then read around it
 
 - `CHANGELOG.md`, `docs/changelog/`, `website/src/data/releases/`: records of old releases, never the truth of today. Search without them: `git grep -n "text" -- ':!CHANGELOG.md' ':!website/src/data/releases'`.
 - `*.baseline.json`, `eslint-suppressions.json`, lock files and `*.generated.*`: search for the name you need.
-- [SECURITY.md](./SECURITY.md), [docs/testing.md](./docs/testing.md) and [CONVENTIONS.md](./CONVENTIONS.md): long, so open the section you need.
+- [SECURITY.md](./SECURITY.md), [docs/testing.md](./docs/testing.md), [docs/styling.md](./docs/styling.md) and [CONVENTIONS.md](./CONVENTIONS.md): long. List the headings with `grep -n "^#"`, then open the section you need.
 
 ## Before you write code
 
@@ -93,10 +93,14 @@ A shell answer holds 30,000 characters. Find the line first, then read around it
 | a screen                        | [DESIGN.md](./DESIGN.md), then [DESIGN-SYSTEM.md](./packages/ui/DESIGN-SYSTEM.md) for values, [styling.md](./docs/styling.md) for classes |
 | words on a screen               | [tone-of-voice.md](./docs/tone-of-voice.md)                                                                                               |
 | a setting                       | [add-a-setting.md](./docs/recipes/add-a-setting.md)                                                                                       |
+| a button or a menu              | [actions.md](./packages/ui/design/actions.md), [context-menus.md](./docs/navigation/context-menus.md)                                     |
 | the store                       | [store-slice-action.md](./docs/recipes/store-slice-action.md)                                                                             |
 | Rust                            | [rust.md](./docs/rust.md)                                                                                                                 |
 | a table or stored data          | [migration.md](./docs/recipes/migration.md)                                                                                               |
 | the Lead, or a turn             | [auto.md](./docs/auto.md), [turns.md](./docs/turns.md)                                                                                    |
+| a permission, an ask            | [concepts/permissions.md](./docs/concepts/permissions.md), for a Lead [auto/permissions.md](./docs/auto/permissions.md)                   |
+| a provider CLI, a model         | [providers.md](./docs/providers.md)                                                                                                       |
+| the browser, a lent tab         | [browser.md](./docs/browser.md)                                                                                                           |
 | a worktree or a folder          | [mounts.md](./docs/mounts.md)                                                                                                             |
 | GitHub, GitLab, Bitbucket       | [hosts.md](./docs/hosts.md)                                                                                                               |
 | a network request, a secret     | [SECURITY.md](./SECURITY.md)                                                                                                              |

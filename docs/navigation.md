@@ -135,7 +135,8 @@ never from its own state.
 ### Session
 
 - [session-rail.md](navigation/session-rail.md): the page tabs, the head, the back button,
-  Esc, moving between sessions, several on one screen, the Board model.
+  Esc, moving between sessions, several on one screen, how branches group on the
+  Overview.
 - [overview.md](navigation/overview.md): where a session stands, Needs you, Now, Next,
   Branches, how a question is answered.
 - [lens-surfaces.md](navigation/lens-surfaces.md): Artifacts, an issue, an agent page,
