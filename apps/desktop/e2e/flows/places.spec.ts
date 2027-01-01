@@ -59,3 +59,21 @@ test('open a place beside a terminal and keep the keys out of the shell', async 
   }
   await page.getByRole('button', { name: 'New terminal' }).click();
 });
+
+test('keep the browser as wide as its panel when the place changes', async ({ page }) => {
+  await openScene({ page, scene: 'hero-desk' });
+  const browser = page.getByRole('region', { name: 'Browser' });
+  await expect(browser).toBeVisible();
+
+  for (const name of ['Mail', 'Chat']) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await expect
+      .poll(() =>
+        browser.evaluate((pane) => {
+          const panel = pane.closest('[data-container="drawer"]');
+          return (panel?.getBoundingClientRect().right ?? 0) - pane.getBoundingClientRect().right;
+        }),
+      )
+      .toBeLessThan(3);
+  }
+});
