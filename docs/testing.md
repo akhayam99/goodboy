@@ -226,7 +226,7 @@ Layer two runs the product path with the real provider CLI: control words, the f
 
 ## App smoke: the real page on the real backend
 
-Every other suite stops at the Tauri boundary. The desktop tests and the mock scenes answer `invoke` with a fake, the Rust tests call the code behind a command with no page, and the `launch` job of `macos-pr.yml` starts the binary on a stub page. The app smoke is the one test where the shipped page and the shipped commands run together.
+Every other suite stops at the Tauri boundary. The desktop tests and the mock scenes answer `invoke` with a fake, the Rust tests call the code behind a command with no page, and the last step of `macos-pr.yml` starts the binary on a stub page. The app smoke is the one test where the shipped page and the shipped commands run together.
 
 - `apps/desktop/smoke/tauri.conf.json` is merged over `tauri.conf.json` by the Tauri CLI. It embeds a page built with `apps/desktop/smoke/vite.config.ts`, which is the app's own Vite config plus one script tag for `smoke/driver.ts`. Nothing under `src/` or `src-tauri/` knows the driver exists, and neither `vite.config.ts` nor `release.yml` reads the `smoke/` folder, so a shipped build holds no driver, port or test command.
 - `scripts/app-smoke.mjs` starts that binary in a new home folder that holds one Git repository, with a copy of the fake `claude` first on the path. The driver clicks through the first launch as a user does: one agent is ready and picked by itself, use the folder it found, write the first task, start. Then it waits for the recorded reply on screen and saves its result in the `smoke.result` setting.
