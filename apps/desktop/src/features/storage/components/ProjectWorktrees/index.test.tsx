@@ -269,7 +269,7 @@ describe('the worktrees of a project', () => {
 
     await vi.waitFor(() =>
       expect(storySpies.removeWorktreeChecked).toHaveBeenCalledWith(
-        expect.objectContaining({ worktreePath: EXPORT.worktreePath }),
+        expect.objectContaining({ worktreePath: EXPORT.worktreePath, isFromStorage: true }),
       ),
     );
     expect(storySpies.removeWorktreeChecked).not.toHaveBeenCalledWith(
@@ -330,6 +330,24 @@ describe('the worktrees of a project', () => {
     await show();
     const sheet = await openSheet();
     await within(sheet).findByText('May belong to another repository');
+
+    const remove = within(sheet).getByRole('button', {
+      name: `Remove worktree: ${EXPORT.branchName}`,
+    });
+    expect(remove.hasAttribute('disabled')).toBe(true);
+  });
+
+  it('offers no removal of a folder a project uses', async () => {
+    folderFacts.mockImplementation(async (request: FactsRequest) =>
+      factsFor(request).map((fact) => ({
+        ...fact,
+        reasons: ['used-by-project'],
+        verdict: 'unavailable',
+      })),
+    );
+    await show();
+    const sheet = await openSheet();
+    await within(sheet).findByText('A project uses this folder');
 
     const remove = within(sheet).getByRole('button', {
       name: `Remove worktree: ${EXPORT.branchName}`,

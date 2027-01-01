@@ -7,10 +7,10 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, waitFor } from '@testing-library/react';
-import { brandId, type Agent, type AgentId, type StepId } from '@goodboy/types';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { brandId, type Agent, type AgentId, type Project, type StepId } from '@goodboy/types';
 import type { RunState } from '@goodboy/core/run-state';
-import { anAgent } from '@goodboy/types/testing';
+import { anAgent, aProject } from '@goodboy/types/testing';
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { aDelegation, aPlanRow, aView, FIXTURE_ROOT } from '../../../auto/testing/autoViewFixtures';
 import { NOW_SESSION, NOW_STARTED_AT, aNowAgent } from '../../central/now/testing/nowModelOf';
@@ -216,7 +216,11 @@ const homeOf = ({ scene }: HomeParams): ReadonlyArray<string> => {
 const ROW =
   '[data-testid^="now-row-"], [data-move], [data-needs-you-question], [data-overview-recent] > *';
 
-const show = async ({ scene }: HomeParams) => {
+type ShowParams = HomeParams & {
+  readonly projects?: ReadonlyArray<Project>;
+};
+
+const show = async ({ scene, projects }: ShowParams) => {
   seedCentralColumn({ kind: 'mid' });
   const agents = [scene.agent, ...(scene.replacement === null ? [] : [scene.replacement])].map(
     (agent) => ({ ...agent, sessionId: COLUMN_SESSION_ID }),
@@ -230,6 +234,8 @@ const show = async ({ scene }: HomeParams) => {
     sessionMounts: { [COLUMN_SESSION_ID]: [] },
     sessionEvents: { [COLUMN_SESSION_ID]: [] },
     sessionPlans: { [COLUMN_SESSION_ID]: [] },
+    sessionFolderTurns: { [COLUMN_SESSION_ID]: [] },
+    ...(projects !== undefined && { projects }),
   });
   const session = useAppStore
     .getState()
@@ -254,5 +260,49 @@ describe('work with no branch', () => {
       );
       expect(homes.some((home) => home != null && homeOf({ scene }).includes(home))).toBe(true);
     });
+  });
+});
+
+type KindsParams = {
+  readonly kinds: ReadonlyArray<Project['kind']>;
+};
+
+const AT_REST = agentScene({ name: 'an agent completed', run: 'over', status: 'completed' });
+
+const projectsOf = ({ kinds }: KindsParams): ReadonlyArray<Project> => {
+  seedCentralColumn({ kind: 'mid' });
+  const session = useAppStore
+    .getState()
+    .sessions.find((candidate) => candidate.id === COLUMN_SESSION_ID);
+  if (session === undefined) {
+    throw new Error('The seed must hold the session');
+  }
+  return kinds.map((kind, index) =>
+    aProject({
+      workspaceId: session.workspaceId,
+      name: index === 0 ? 'acme-notes' : 'ledger-core',
+      rootPath: `/mock/Code/${index === 0 ? 'acme-notes' : 'ledger-core'}`,
+      kind,
+    }),
+  );
+};
+
+describe('a workspace that works in its folder', () => {
+  it('has no Branches and one Add project, in Folder', async () => {
+    await show({ scene: AT_REST, projects: projectsOf({ kinds: ['folder'] }) });
+
+    const folder = within(await screen.findByRole('region', { name: 'Folder' }));
+    folder.getByRole('button', { name: 'Add project' });
+    expect(screen.queryAllByRole('region', { name: /^Branches/ })).toHaveLength(0);
+    expect(screen.getAllByRole('button', { name: 'Add project' })).toHaveLength(1);
+  });
+
+  it('keeps Branches and its one Mount a project when a repository is there too', async () => {
+    await show({ scene: AT_REST, projects: projectsOf({ kinds: ['folder', 'repo'] }) });
+
+    await screen.findByRole('region', { name: 'Folder' });
+    const branches = within(screen.getByRole('region', { name: /^Branches/ }));
+    branches.getByRole('button', { name: 'Mount a project' });
+    expect(screen.getAllByRole('button', { name: 'Mount a project' })).toHaveLength(1);
   });
 });

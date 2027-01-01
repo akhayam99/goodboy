@@ -1,5 +1,6 @@
 use super::facts::{FieldRead, Verb};
 use super::files::Plan;
+use super::landing::Landing;
 use super::step::StepNow;
 use super::wire::{ActView, Ask, AskEnd, LastAct};
 use crate::query_bridge::TurnId;
@@ -20,6 +21,7 @@ pub(crate) struct Planned {
     pub(crate) step: StepNow,
     pub(crate) is_save: bool,
     pub(crate) is_covered: bool,
+    pub(crate) is_page_read: bool,
     pub(crate) files: Option<Plan>,
 }
 
@@ -30,6 +32,7 @@ pub(crate) struct Done {
     pub(crate) is_changed: bool,
     pub(crate) field: Option<FieldRead>,
     pub(crate) is_unread: bool,
+    pub(crate) landing: Option<Landing>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -218,6 +221,7 @@ mod tests {
             step: read_step("st-1".into(), 5),
             is_save: false,
             is_covered: false,
+            is_page_read: false,
             files: None,
         }
     }
@@ -235,6 +239,7 @@ mod tests {
                 fields: vec![],
                 more_fields: 0,
                 is_replacing: false,
+                because: None,
             },
             planned: planned(),
         }
@@ -327,6 +332,7 @@ mod tests {
             is_changed: true,
             field: None,
             is_unread: false,
+            landing: None,
         };
 
         held.desk().resolve("a1", Resolution::Done(done.clone()));

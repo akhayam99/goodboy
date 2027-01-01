@@ -130,12 +130,11 @@
     "features/workspace-chat/components/ChatList/ChatPurgeConfirm.tsx": 1,
     "features/workspace/components/GoodboyIgnoreCard/index.tsx": 1,
     "features/workspace/components/goodboyIgnoreChoices.ts": 1,
-    "features/workspace/components/TrackWithGitFlow/FolderGitCard.tsx": 1,
     "features/workspace/components/WorkspaceLauncher/WorkspaceRow.tsx": 1,
     "features/workspace/folderFaceCopy.ts": 2,
     "shared/components/DeletedSessionTag.tsx": 1,
-    "shared/components/FolderGitNotice.tsx": 2,
-    "shared/components/NewWorkspaceForm/InsideRepositoryChoice.tsx": 2
+    "shared/components/FolderGitNotice.tsx": 1,
+    "shared/components/NewWorkspaceForm/InsideRepositoryChoice.tsx": 1
   },
   "description-two-facts": {
     "app/components/PanelBoundary/PanelFallback.tsx": 1,
@@ -154,7 +153,6 @@
     "features/auto/level/levelCopy.ts": 1,
     "features/backup/components/BackupPage/ExportGroupsSection.tsx": 1,
     "features/bootstrap/MoveReport/index.tsx": 1,
-    "features/bootstrap/PublishPanel/index.tsx": 1,
     "features/browser/consoleAttachmentOf.ts": 1,
     "features/browser/devicePresets.ts": 1,
     "features/browser/elementAttachmentOf.ts": 1,
@@ -203,14 +201,13 @@
     "features/workspace-chat/components/TurnIntoWorkPanel/UnlinkedNotice.tsx": 1,
     "features/workspace/components/GoodboyIgnoreCard/index.tsx": 1,
     "features/workspace/components/goodboyIgnoreChoices.ts": 2,
-    "features/workspace/components/TrackWithGitFlow/FolderGitCard.tsx": 1,
     "features/workspace/components/WorkspaceLauncher/WorkspaceRow.tsx": 1,
     "features/workspace/components/WorkspaceSwitcher/WorkspaceOpenConfirm.tsx": 1,
     "features/workspace/folderFaceCopy.ts": 2,
     "features/workTreeModel/estimateBasis.ts": 1,
     "shared/components/DeletedSessionTag.tsx": 1,
-    "shared/components/FolderGitNotice.tsx": 2,
-    "shared/components/NewWorkspaceForm/InsideRepositoryChoice.tsx": 2
+    "shared/components/FolderGitNotice.tsx": 1,
+    "shared/components/NewWorkspaceForm/InsideRepositoryChoice.tsx": 1
   },
   "description-section-hint": {
     "features/budget/components/spend/ProviderPanel.tsx": 1,

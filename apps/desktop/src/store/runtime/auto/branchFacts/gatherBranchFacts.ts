@@ -2,6 +2,8 @@ import {
   AUTO_FACTS_FETCH_MS,
   type BranchFacts,
   type BranchFactsPart,
+  folderHasNoBranchesLineOf,
+  isFolderPlace,
   type PickableMount,
 } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
@@ -12,7 +14,7 @@ export type MountLabelParams = {
 };
 
 export const mountLabelOf = ({ mount }: MountLabelParams): string =>
-  `${mount.id} (${mount.mountName ?? 'unnamed'}, branch ${mount.branch})`;
+  `${mount.id} (${mount.mountName ?? 'unnamed'}, ${isFolderPlace({ mount }) ? 'in its folder' : `branch ${mount.branch}`})`;
 
 export type GatherBranchFactsParams = Readonly<{
   ports: Pick<AutoPorts, 'readBranchFacts'>;
@@ -57,6 +59,35 @@ const timed = ({ read, timeoutMs }: TimedParams): Promise<BranchFactsParts> =>
     );
   });
 
+type ReadOneParams = Pick<GatherBranchFactsParams, 'ports' | 'sessionId'> & {
+  readonly mount: PickableMount;
+  readonly timeoutMs: number;
+};
+
+const factsOfMount = ({
+  ports,
+  sessionId,
+  mount,
+  timeoutMs,
+}: ReadOneParams): Promise<BranchFactsParts> => {
+  if (isFolderPlace({ mount })) {
+    const reason = folderHasNoBranchesLineOf({ name: mount.mountName ?? 'This project' });
+    return Promise.resolve(unavailableOf({ reason }));
+  }
+  if (mount.worktreePath === null) {
+    return Promise.resolve(unavailableOf({ reason: 'this mount has no folder on disk' }));
+  }
+  return timed({
+    read: ports.readBranchFacts({
+      sessionId,
+      mountId: mount.id,
+      worktreePath: mount.worktreePath,
+      branch: mount.branch,
+    }),
+    timeoutMs,
+  });
+};
+
 export const gatherBranchFacts = async ({
   ports,
   sessionId,
@@ -75,17 +106,7 @@ export const gatherBranchFacts = async ({
   const facts = await Promise.all(
     picked.map(async (mount) => ({
       mountLabel: mountLabelOf({ mount }),
-      ...(mount.worktreePath === null
-        ? unavailableOf({ reason: 'this mount has no folder on disk' })
-        : await timed({
-            read: ports.readBranchFacts({
-              sessionId,
-              mountId: mount.id,
-              worktreePath: mount.worktreePath,
-              branch: mount.branch,
-            }),
-            timeoutMs,
-          })),
+      ...(await factsOfMount({ ports, sessionId, mount, timeoutMs })),
     })),
   );
   return { kind: 'ok', facts };

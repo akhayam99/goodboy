@@ -4,6 +4,7 @@ import type { ConnectStep } from '../../../connect/connectStep';
 import { ACTIVE_CONNECT_PHASES } from '../../../../store/slices/providers/types';
 import type { AgentFacts } from './agentFacts';
 import { InstallCommand } from './InstallCommand';
+import { ElapsedSince } from '../../../../shared/components/ElapsedSince';
 import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Params = {
@@ -18,6 +19,7 @@ type Params = {
 
 const ID = 'install';
 const NO_REASON = 'It stopped without printing a reason.';
+const DOWNLOADING = 'Downloading. It can take a few minutes.';
 const QUIET = 'It went quiet. If it asks you something, answer here.';
 const OFFICIAL = 'The official command, run when you press Install.';
 
@@ -38,12 +40,15 @@ export const installStepOf = ({
       id: ID,
       status: 'working',
       title: `Installing ${label}`,
-      help: isQuiet ? QUIET : 'This can take a minute.',
+      help: isQuiet ? QUIET : DOWNLOADING,
       body: isQuiet ? terminal : null,
       end: (
-        <Button size="xs" variant="quiet" aria-label={`Cancel ${label}`} onClick={onCancel}>
-          Cancel
-        </Button>
+        <>
+          {connect.startedAt === null ? null : <ElapsedSince startedAt={connect.startedAt} />}
+          <Button size="xs" variant="quiet" aria-label={`Cancel ${label}`} onClick={onCancel}>
+            Cancel
+          </Button>
+        </>
       ),
     };
   }

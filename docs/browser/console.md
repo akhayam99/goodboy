@@ -39,6 +39,8 @@ so a busy network cannot push the one error out:
   `isResponseBodyCut`). A request for a local file drops the grant from its path
   at capture (`pathOf`). All bodies together stay under 2 million characters,
   oldest dropped first.
+- The reader also names the requests that still run (`running`), for the wait of an `attach`.
+  They stay in Rust and never reach the app window or an agent's console file.
 - A rejected `fetch`, a network error, a timeout and a failed resource are
   status 0. Status 0 or 400 and up also adds an error linked to the request id.
 - A fetch is noted at its headers and again, same id, when its body is read. A

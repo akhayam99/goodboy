@@ -121,7 +121,7 @@ A run's initiative is one level from 1 to 5: how much the Lead or a workflow doe
 - **4 Asks only when unclear**: approves its own plan, changes dependencies and edits protected files.
 - **5 Free to act**: asks once for each website or where a rule says so, and closes the work. An agent that knows the product settles doubts.
 
-In the browser, level 5 asks once for each site before the job starts. After that it asks only before it pays, deletes, merges, shares, signs in, invites or messages people. The levels below ask before every save too.
+In the browser, level 5 asks once for each site before the job starts. After that it asks when a button or a page says that it pays, deletes, merges, shares, signs in, invites or messages people. It goes by words, so [it doesn't catch everything](keyboard.md#let-the-lead-work-in-a-tab). The levels below ask before every save too.
 
 A higher level never asks for more than a lower one.
 

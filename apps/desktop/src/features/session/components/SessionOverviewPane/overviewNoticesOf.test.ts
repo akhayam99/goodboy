@@ -65,23 +65,8 @@ describe('overviewNoticesOf', () => {
         dismissedKeys: NO_MOUNTS,
         rebaseCardMountIds: NO_MOUNTS,
         failedMountIds: NO_MOUNTS,
-        isPublishShown: false,
       }).map((notice) => notice.id),
     ).toEqual(['mismatch:mount-mismatch', 'foreign:mount-foreign']);
-  });
-
-  it('counts the publish notice of a first lap project', () => {
-    expect(
-      overviewNoticesOf({
-        rows: [],
-        statusOf: noStatus,
-        foreignMountIds: NO_MOUNTS,
-        dismissedKeys: NO_MOUNTS,
-        rebaseCardMountIds: NO_MOUNTS,
-        failedMountIds: NO_MOUNTS,
-        isPublishShown: true,
-      }),
-    ).toEqual([{ id: 'publish', kind: 'publish', mountId: null }]);
   });
 
   it('counts nothing for a matched branch or a mismatch you dismissed', () => {
@@ -98,7 +83,6 @@ describe('overviewNoticesOf', () => {
         ]),
         rebaseCardMountIds: NO_MOUNTS,
         failedMountIds: NO_MOUNTS,
-        isPublishShown: false,
       }),
     ).toEqual([]);
   });
@@ -123,7 +107,6 @@ describe('overviewNoticesOf', () => {
         ]),
         rebaseCardMountIds: NO_MOUNTS,
         failedMountIds: NO_MOUNTS,
-        isPublishShown: false,
       }).map((notice) => notice.id),
     ).toEqual(['mismatch:mount-later']);
   });
@@ -140,7 +123,6 @@ describe('overviewNoticesOf', () => {
         dismissedKeys: NO_MOUNTS,
         rebaseCardMountIds: params.told,
         failedMountIds: NO_MOUNTS,
-        isPublishShown: false,
       }).map((notice) => notice.id),
     ).toEqual(params.expected);
   });
@@ -154,7 +136,6 @@ describe('overviewNoticesOf', () => {
         dismissedKeys: NO_MOUNTS,
         rebaseCardMountIds: NO_MOUNTS,
         failedMountIds: new Set(['mount-closed']),
-        isPublishShown: false,
       }).map((notice) => notice.id),
     ).toEqual(['failure:mount-closed']);
   });

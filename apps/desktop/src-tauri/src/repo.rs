@@ -5,6 +5,11 @@ use crate::worktree::{GitDistance, GitOperation, GitUnknownReason, GitWorkingTre
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+mod child_repos;
+mod on_disk;
+
+use child_repos::scan_child_repos_blocking;
+
 use crate::ignore_file::GOODBOY_IGNORE_ENTRY;
 use crate::util::native_path::{from_git, is_folder_here, refusal_of, FolderRefusal};
 const CONVERSION_IGNORE_ENTRIES: [&str; 2] = [GOODBOY_IGNORE_ENTRY, "/sessions/"];
@@ -96,6 +101,8 @@ pub enum RepoInitError {
     AlreadyExists(String),
     #[error("git still does not ignore {0}, so the first commit could carry session data")]
     IgnoreNotApplied(String),
+    #[error("The .gitignore here is a link, so git does not read it. Put a file in its place, then retry.")]
+    IgnoreIsLink,
     #[error("{message}")]
     RollbackFailed { message: String },
     #[error("git failed: {message}")]
@@ -124,6 +131,7 @@ impl RepoInitError {
             RepoInitError::InvalidName(_) => "invalid_name",
             RepoInitError::AlreadyExists(_) => "already_exists",
             RepoInitError::IgnoreNotApplied(_) => "ignore_not_applied",
+            RepoInitError::IgnoreIsLink => "ignore_is_link",
             RepoInitError::RollbackFailed { .. } => "rollback_failed",
             RepoInitError::Git { .. } => "git",
             RepoInitError::Io(_) => "io",
@@ -202,7 +210,10 @@ fn access_problem(error: &std::io::Error, path: &str) -> (GitRepoErrorKind, Stri
     }
 }
 
-pub(crate) fn local_default_branch(root: &Path) -> Option<String> {
+fn local_default_branch(root: &Path) -> Option<String> {
+    if let Some(found) = on_disk::read(root) {
+        return found.default_branch;
+    }
     crate::worktree::resolve_origin_head(root)
         .or_else(|| crate::worktree::current_branch_name(root))
 }
@@ -380,7 +391,7 @@ fn candidate_directories(parent: &Path) -> Vec<PathBuf> {
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.is_dir() && is_repo_root(&path) {
+        if path.join(".git").exists() && is_repo_root(&path) {
             candidates.push(path);
         }
     }
@@ -467,39 +478,6 @@ pub async fn scan_child_repos(path: String) -> Vec<ChildRepo> {
         .unwrap_or_default()
 }
 
-fn scan_child_repos_blocking(path: String) -> Vec<ChildRepo> {
-    let parent = Path::new(path.trim());
-    if refusal_of(parent).is_some() {
-        return Vec::new();
-    }
-    let Ok(entries) = std::fs::read_dir(parent) else {
-        return Vec::new();
-    };
-    let mut repos: Vec<ChildRepo> = Vec::new();
-    for entry in entries.flatten() {
-        let name = entry.file_name().to_string_lossy().into_owned();
-        if name.starts_with('.') {
-            continue;
-        }
-        let Ok(resolved) = crate::util::native_path::canonicalize(entry.path()) else {
-            continue;
-        };
-        if !resolved.is_dir() || !resolved.join(".git").exists() {
-            continue;
-        }
-        if !is_repo_root(&resolved) {
-            continue;
-        }
-        repos.push(ChildRepo {
-            name,
-            default_branch: local_default_branch(&resolved),
-            path: resolved.to_string_lossy().into_owned(),
-        });
-    }
-    repos.sort();
-    repos
-}
-
 #[tauri::command]
 pub async fn project_git_status(project_path: String) -> WorkspaceGitStatus {
     tauri::async_runtime::spawn_blocking(move || project_git_status_blocking(project_path))
@@ -512,12 +490,17 @@ fn project_git_status_blocking(project_path: String) -> WorkspaceGitStatus {
     if !is_folder_here(root) {
         return blank_status("missing");
     }
-    if !is_repo_root(root) {
+    let on_disk = on_disk::read(root);
+    if on_disk.is_none() && !is_repo_root(root) {
         return blank_status("absent");
     }
     let working_tree = crate::worktree::read_working_tree(root);
-    let branch = crate::worktree::current_branch_name(root);
-    if !has_commit(root) {
+    let is_born = on_disk.as_ref().is_some_and(|found| found.has_commit) || has_commit(root);
+    let branch = match on_disk {
+        Some(found) => found.branch,
+        None => crate::worktree::current_branch_name(root),
+    };
+    if !is_born {
         return WorkspaceGitStatus {
             state: "unborn",
             branch,
@@ -613,7 +596,14 @@ fn blank_status(state: &'static str) -> WorkspaceGitStatus {
 }
 
 pub(crate) fn is_repo_root(root: &Path) -> bool {
-    let check = check_folder(&root.to_string_lossy());
+    let path = root.to_string_lossy();
+    if folder_problem(root, &path).is_some() {
+        return false;
+    }
+    if on_disk::read(root).is_some() {
+        return true;
+    }
+    let check = check_folder(&path);
     let Some(toplevel) = check.root_path.filter(|found| !found.is_empty()) else {
         return false;
     };
@@ -712,7 +702,16 @@ pub(crate) fn repo_state(root: &Path) -> Result<RepoState, RepoInitError> {
     Ok(RepoState::Nested(toplevel))
 }
 
+fn refuse_linked_ignore(root: &Path) -> Result<(), RepoInitError> {
+    let file = root.join(".gitignore");
+    if std::fs::symlink_metadata(file).is_ok_and(|meta| meta.is_symlink()) {
+        return Err(RepoInitError::IgnoreIsLink);
+    }
+    Ok(())
+}
+
 fn create_repo(root: &Path) -> Result<InitializedRepo, RepoInitError> {
+    refuse_linked_ignore(root)?;
     let snapshot = GitignoreSnapshot::capture(root);
     run_git(root, &["init"])?;
     match scaffold_repo(root) {
@@ -734,6 +733,7 @@ fn scaffold_repo(root: &Path) -> Result<(), RepoInitError> {
 
 fn adopt_repo(root: &Path) -> Result<InitializedRepo, RepoInitError> {
     if !has_commit(root) {
+        refuse_linked_ignore(root)?;
         let snapshot = GitignoreSnapshot::capture(root);
         if let Err(err) = apply_ignore_entries(root) {
             return Err(undo_ignore(root, &snapshot, err));
@@ -1056,6 +1056,31 @@ mod tests {
         std::fs::remove_dir_all(root).unwrap();
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_gitignore_is_refused_and_nothing_is_written_through_it() {
+        for has_git in [false, true] {
+            let root = test_root("repo-init-link");
+            let outside = test_root("repo-init-link-outside").join("profile");
+            std::fs::write(&outside, "export A=1\n").unwrap();
+            std::os::unix::fs::symlink(&outside, root.join(".gitignore")).unwrap();
+            if has_git {
+                git_output(&root, &["init", "--quiet"]);
+            }
+
+            let refused = convert(&root).unwrap_err();
+
+            assert!(matches!(refused, RepoInitError::IgnoreIsLink));
+            assert_eq!(std::fs::read_to_string(&outside).unwrap(), "export A=1\n");
+            assert_eq!(root.join(".git").exists(), has_git);
+            assert!(std::fs::symlink_metadata(root.join(".gitignore"))
+                .unwrap()
+                .is_symlink());
+            std::fs::remove_dir_all(root).unwrap();
+            std::fs::remove_dir_all(outside.parent().unwrap()).unwrap();
+        }
+    }
+
     #[test]
     fn a_gitignore_that_is_not_utf_8_keeps_its_bytes_through_the_conversion() {
         let root = test_root("repo-init-bytes");
@@ -1216,18 +1241,34 @@ mod tests {
         std::fs::remove_dir_all(root).unwrap();
     }
 
-    #[cfg(unix)]
     #[test]
     fn removes_the_ignore_file_it_created_when_the_conversion_fails() {
         let root = test_root("repo-init-rollback");
+        let snapshot = super::GitignoreSnapshot::capture(&root);
+        git_output(&root, &["init", "--quiet"]);
+        super::apply_ignore_entries(&root).unwrap();
+
+        let cause = RepoInitError::IgnoreNotApplied("sessions/".to_string());
+        let err = super::undo_creation(&root, &snapshot, cause);
+
+        assert!(matches!(err, RepoInitError::IgnoreNotApplied(_)));
+        assert!(!root.join(".git").exists());
+        assert!(!root.join(".gitignore").exists());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_gitignore_linked_to_nowhere_is_refused_and_kept() {
+        let root = test_root("repo-init-dangling");
         std::os::unix::fs::symlink(root.join("missing").join("target"), root.join(".gitignore"))
             .unwrap();
 
         let err = convert(&root).unwrap_err();
 
-        assert!(matches!(err, RepoInitError::Io(_)));
+        assert!(matches!(err, RepoInitError::IgnoreIsLink));
         assert!(!root.join(".git").exists());
-        assert!(std::fs::symlink_metadata(root.join(".gitignore")).is_err());
+        assert!(std::fs::symlink_metadata(root.join(".gitignore")).is_ok());
         std::fs::remove_dir_all(root).unwrap();
     }
 

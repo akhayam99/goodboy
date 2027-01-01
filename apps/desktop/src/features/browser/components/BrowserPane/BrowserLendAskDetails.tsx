@@ -1,6 +1,6 @@
 import { ScrollFade } from '@goodboy/ui';
 import type { BrowserLendAsk } from '../../../../store/slices/browser-lend/types';
-import { MAX_ASK_FIELDS, moreFieldsTextOf } from '../../lendWords';
+import { MAX_ASK_FIELDS, askCauseTextOf, moreFieldsTextOf } from '../../lendWords';
 
 type Props = {
   readonly ask: BrowserLendAsk;
@@ -11,6 +11,11 @@ export const BrowserLendAskDetails = ({ ask }: Props) => {
   const hidden = ask.fields.length - shown.length + ask.moreFields;
   return (
     <div data-browser-ask-details="" className="flex min-w-0 flex-col gap-tight text-meta">
+      {ask.because === null ? null : (
+        <p data-browser-ask-cause="" className="min-w-0 wrap-anywhere text-muted-foreground">
+          {askCauseTextOf({ because: ask.because })}
+        </p>
+      )}
       {(ask.text ?? '').trim() === '' ? null : (
         <ScrollFade className="max-h-24 rounded-md bg-subtle" isPageScroller={false}>
           <p

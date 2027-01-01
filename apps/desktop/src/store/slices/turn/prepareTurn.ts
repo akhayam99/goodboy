@@ -26,8 +26,7 @@ import type { GetFn, SetFn, SendTurnInput, TurnPhaseValue } from './types';
 import { sessionById } from '../sessions/sessionIndex';
 import { fullTranscriptOf } from '../transcripts/fullTranscriptOf';
 import { projectById } from '../projects/projectIndex';
-import { selectFirstLapProject } from '../bootstrap/firstLap';
-import { inPlaceFoldersOf } from '../project-mounts/inPlaceFoldersOf';
+import { turnFoldersOf } from './folderLease/turnFoldersOf';
 import { turnsBeforeRequest } from './priorTurns/turnsBeforeRequest';
 import { turnDone, turnReady } from './turnPhase';
 import { NOT_BLOCKED } from './notBlocked';
@@ -49,6 +48,7 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
     agentId,
     mountId,
     mountTarget,
+    folderTarget,
     resolveCopyPath,
     content,
     attachments,
@@ -138,9 +138,11 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
       ? null
       : rewriterCopyFor({ state: before, sessionId, agentId: rewriterAgentId });
   const selectedMount =
-    rewriterCopy !== null ? null : (aimedMount ?? selectActiveMount({ state: before, sessionId }));
+    rewriterCopy !== null || folderTarget !== undefined
+      ? null
+      : (aimedMount ?? selectActiveMount({ state: before, sessionId }));
   const activeMount =
-    rewriterCopy !== null
+    rewriterCopy !== null || folderTarget !== undefined
       ? undefined
       : (selectedMount ?? selectAutomaticTurnMount({ state: before, sessionId }) ?? undefined);
   const turnTarget =
@@ -155,16 +157,9 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
   const turnMountRevision = turnTarget?.mountRevision ?? null;
   const copyPath = rewriterCopy === null ? (resolveCopyPath ?? launchCopy?.copyPath ?? null) : null;
   const copyBase = copyPath === launchCopy?.copyPath ? launchCopy.base : null;
-  const firstLapProject =
-    rewriterCopy === null && copyPath === null && activeMount === undefined
-      ? selectFirstLapProject({ state: before, sessionId })
-      : null;
   const inPlaceFolders =
-    rewriterCopy === null &&
-    copyPath === null &&
-    activeMount === undefined &&
-    firstLapProject === null
-      ? inPlaceFoldersOf({ state: before, sessionId })
+    rewriterCopy === null && copyPath === null && activeMount === undefined
+      ? await turnFoldersOf({ state: before, sessionId, folderTarget })
       : [];
   const inPlaceFolder = inPlaceFolders[0] ?? null;
   const workingDir =
@@ -174,11 +169,9 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
         ? copyPath
         : activeMount !== undefined
           ? activeMount.worktreePath
-          : firstLapProject !== null
-            ? firstLapProject.rootPath
-            : inPlaceFolder !== null
-              ? inPlaceFolder.rootPath
-              : await scratchDirPrepare({ sessionId });
+          : inPlaceFolder !== null
+            ? inPlaceFolder.rootPath
+            : await scratchDirPrepare({ sessionId });
   const isPlainSessionDir =
     activeMount !== undefined && isBranchlessSession({ branch: activeMount.branch });
   if (isPlainSessionDir) {
@@ -217,26 +210,16 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
       [activeAgentId]: resolveWriteDestination({
         mount: activeMount ?? null,
         projectName: turnDestinationProjectName,
-        scratchPath:
-          activeMount === undefined && firstLapProject === null && inPlaceFolder === null
-            ? workingDir
-            : null,
+        scratchPath: activeMount === undefined && inPlaceFolder === null ? workingDir : null,
         root:
-          firstLapProject !== null
+          inPlaceFolder !== null
             ? {
-                projectId: firstLapProject.id,
-                projectName: firstLapProject.name,
-                path: firstLapProject.rootPath,
-                branch: 'main',
+                projectId: inPlaceFolder.id,
+                projectName: inPlaceFolder.name,
+                path: inPlaceFolder.rootPath,
+                branch: null,
               }
-            : inPlaceFolder !== null
-              ? {
-                  projectId: inPlaceFolder.id,
-                  projectName: inPlaceFolder.name,
-                  path: inPlaceFolder.rootPath,
-                  branch: null,
-                }
-              : null,
+            : null,
       }),
     },
   }));
@@ -282,9 +265,8 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
             rewriterCopy === null &&
             copyPath === null &&
             activeMount === undefined &&
-            firstLapProject === null &&
             inPlaceFolder === null,
-          ...((firstLapProject !== null || inPlaceFolder !== null) &&
+          ...(inPlaceFolder !== null &&
             attachmentInputs.length > 0 && {
               attachmentDir: await scratchDirPrepare({ sessionId }),
             }),
@@ -410,7 +392,6 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
       turnMountRevision,
       copyPath,
       copyBase,
-      firstLapProject,
       inPlaceFolders,
       workingDir,
       now,

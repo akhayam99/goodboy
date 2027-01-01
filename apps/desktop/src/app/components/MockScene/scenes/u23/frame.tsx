@@ -2,7 +2,6 @@ import { mockIPC } from '@tauri-apps/api/mocks';
 import { ImpactStudio } from '../../../../../features/impact/components/ImpactStudio';
 import { WorkflowsTab } from '../../../WorkspacePage/WorkflowsTab';
 import { useAppStore } from '../../../../../store';
-import { FirstLapFrame } from '../audit/FirstLapFrame';
 import { WORKSPACE_ID } from '../flow-audit/fixtures';
 import { FramedStudioScene } from './FramedStudioScene';
 
@@ -30,5 +29,4 @@ export const U23_FRAME_SCENES = {
       <ImpactStudio workspaceId={WORKSPACE_ID} onClose={noop} />
     </FramedStudioScene>
   ),
-  'frame-first-lap-notice': () => <FirstLapFrame state="lap" isOverview />,
 };

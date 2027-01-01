@@ -32,8 +32,8 @@ export const LeadSite = ({ id, sessionId, action, ask }: Props) => {
           ? null
           : {
               label: model.label,
-              busyLabel: 'Opening',
-              isBusy: model.isStarting,
+              busyLabel: model.isReadingAgain ? 'Retrying' : 'Opening',
+              isBusy: model.isStarting || model.isReadingAgain,
               isDisabled: false,
             }
       }

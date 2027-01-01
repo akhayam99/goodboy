@@ -1,10 +1,12 @@
 import type { ProviderFailureClass } from '@goodboy/core/providers';
 import { formatError } from '@goodboy/ui';
+import type { AgentId, SessionId } from '@goodboy/types';
 import type { SendTurnInput, SendTurnResult } from '../../slices/turn/types';
 import { turnRefusalMessage } from '../../slices/turn/refusal/turnRefusalMessage';
 import { turnRefusalOf } from '../../slices/turn/refusal/turnRefusalOf';
 import type { DeliveryRun, LookupDeliveryRunParams, TurnExit } from './ports';
 
+const NOT_IN_TIME = 'The turn did not start in time.';
 const DELIVERED_TURN_POLL_MS = 50;
 const DELIVERED_TURN_FAST_POLLS = 40;
 const DELIVERED_TURN_SLOW_POLL_MS = 500;
@@ -34,15 +36,19 @@ export type ReadRunCostParams = Readonly<{ runId: string }>;
 
 export type SleepParams = Readonly<{ ms: number }>;
 
+export type CancelStartParams = Readonly<{ sessionId: SessionId; agentId: AgentId }>;
+
 export type DeliveredTurnDeps = Readonly<{
   sendTurn: (input: SendTurnInput) => Promise<SendTurnResult>;
   lookupDeliveryRun: (params: LookupDeliveryRunParams) => Promise<DeliveryRun | null>;
   readRunCostUsd: (params: ReadRunCostParams) => Promise<number | null>;
   sleep: (params: SleepParams) => Promise<void>;
   nowMs: () => number;
+  cancelStart?: (params: CancelStartParams) => Promise<boolean>;
 }>;
 
 type DeliveredTurnEnded = Readonly<{
+  earlierRunIds: ReadonlyArray<string>;
   assistantText: string;
   exit: TurnExit;
   failure: string | null;
@@ -161,6 +167,7 @@ export const startDeliveredTurn = async ({
     const failure =
       captured === null ? (sendFailure ?? held.refusal?.message ?? null) : captured.failure;
     onEnded({
+      earlierRunIds: captured?.earlierRunIds ?? [],
       assistantText: captured?.assistantText ?? '',
       exit: captured?.exit ?? (failure === null ? 'ok' : 'error'),
       failure,
@@ -223,5 +230,26 @@ export const startDeliveredTurn = async ({
     }
     await deps.sleep({ ms: pollIntervalOf({ poll }) });
   }
-  return { kind: 'refused', message: 'The turn did not start in time.', isLeaseDenied: false };
+  if (deps.cancelStart === undefined || input.agentId === undefined) {
+    return { kind: 'refused', message: NOT_IN_TIME, isLeaseDenied: false };
+  }
+  const isWaitCancelled = await deps.cancelStart({
+    sessionId: input.sessionId,
+    agentId: input.agentId,
+  });
+  const late = await deps.lookupDeliveryRun({ deliveryId });
+  if (late !== null) {
+    isAccepted = late.runId === runId;
+    void reportEnd();
+    return isAccepted
+      ? { kind: 'started', runId: late.runId }
+      : { kind: 'duplicate', runId: late.runId };
+  }
+  return isWaitCancelled
+    ? {
+        kind: 'refused',
+        message: turnRefusalMessage({ refusal: 'folder_busy' }),
+        isLeaseDenied: true,
+      }
+    : { kind: 'refused', message: NOT_IN_TIME, isLeaseDenied: false };
 };

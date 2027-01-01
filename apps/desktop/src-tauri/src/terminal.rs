@@ -791,6 +791,8 @@ mod tests {
 
         crate::proc::pty::terminate_session(leader_pid);
         crate::logging::note_kill_failure("terminal probe kill", child.kill());
+        drop(reader);
+        drop(pair.master);
         let _ = child.wait();
 
         let mut still_alive = true;

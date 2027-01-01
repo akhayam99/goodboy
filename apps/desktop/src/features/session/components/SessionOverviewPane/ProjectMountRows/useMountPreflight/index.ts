@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { formatError } from '@goodboy/ui';
 import type { MountId, Project, SessionId } from '@goodboy/types';
-import { worktreesParentOf } from '../../../../../worktree/worktreesParentOf';
+import { newWorktreesParent } from '../../../../../worktree/worktreePlace';
 import { listBranchNames, worktreeBranchHolder } from '../../../../../worktree/worktree';
 import { loadOutsideGoal } from '../../../../../../store/runtime/outsideText/loadOutsideGoal';
 import { useAppStore } from '../../../../../../store';
@@ -70,11 +70,14 @@ export const useMountPreflight = ({
       listBranchNames({ repoPath: project.rootPath })
         .then((repoBranches) => ({ repoBranches, error: null }))
         .catch((error: unknown) => ({ repoBranches: [], error: formatError(error) })),
-      allocateMountDirName({
-        mountId: plan.mountId,
-        repoPath: project.rootPath,
-        parentDir: worktreesParentOf({ rootPath: project.rootPath }),
-      }),
+      newWorktreesParent({ repoPath: project.rootPath }).then(async (parentDir) => ({
+        parentDir,
+        dirName: await allocateMountDirName({
+          mountId: plan.mountId,
+          repoPath: project.rootPath,
+          parentDir,
+        }),
+      })),
       resolveSessionEnglishSlug({
         set: useAppStore.setState,
         get: useAppStore.getState,
@@ -82,7 +85,7 @@ export const useMountPreflight = ({
       }),
       loadOutsideGoal({ get: useAppStore.getState, sessionId }),
     ])
-      .then(([scan, dirName]) => {
+      .then(([scan, folder]) => {
         if (!isCurrent) {
           return;
         }
@@ -92,7 +95,8 @@ export const useMountPreflight = ({
           projectId,
           mountId: plan.mountId,
           knownBranches: scan.repoBranches,
-          dirName,
+          dirName: folder.dirName,
+          parentDir: folder.parentDir,
         });
         if (allocated === null) {
           return;

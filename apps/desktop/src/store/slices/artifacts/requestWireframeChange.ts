@@ -43,16 +43,8 @@ const putDraft = ({
 }: {
   readonly set: SetFn;
   readonly artifactId: ArtifactId;
-  readonly draft: WireframeDraft | null;
-}) =>
-  set((state) => {
-    const next = { ...state.wireframeDrafts };
-    if (draft === null) {
-      delete next[artifactId];
-      return { wireframeDrafts: next };
-    }
-    return { wireframeDrafts: { ...next, [artifactId]: draft } };
-  });
+  readonly draft: WireframeDraft;
+}) => set((state) => ({ wireframeDrafts: { ...state.wireframeDrafts, [artifactId]: draft } }));
 
 export const requestWireframeChange = (set: SetFn, get: GetFn) => {
   return async ({
@@ -136,8 +128,4 @@ export const requestWireframeChange = (set: SetFn, get: GetFn) => {
     });
     putDraft({ set, artifactId: artifact.id, draft: { ...base, status: 'failed', ...failure } });
   };
-};
-
-export const settleWireframeDraft = (set: SetFn) => {
-  return (artifactId: ArtifactId): void => putDraft({ set, artifactId, draft: null });
 };

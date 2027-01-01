@@ -2,6 +2,7 @@ import { WorkspaceDisconnectBand } from '../../../features/settings/components/S
 import { WorkspaceProjectsSection } from '../../../features/settings/components/SettingsStudio/WorkspaceProjectsSection';
 import { useAppStore } from '../../../store';
 import {
+  isAddProjectSection,
   isDetailsSection,
   isFolderOptionsSection,
   isTrackWithGitSection,
@@ -29,6 +30,7 @@ export const ProjectsTab = ({ workspaceId, section, requestClose }: WorkspaceTab
         workspaceId={workspaceId}
         isTrackWithGit={isTrackWithGitSection({ section })}
         isFolderOptions={isFolderOptionsSection({ section })}
+        isAddProject={isAddProjectSection({ section })}
         focusedProjectId={projectIdOfSection({ section })}
       />
       <WorkspaceDisconnectBand workspaceId={workspaceId} requestClose={requestClose} />

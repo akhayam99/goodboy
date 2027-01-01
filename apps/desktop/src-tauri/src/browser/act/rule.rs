@@ -5,7 +5,7 @@ use super::cover_words::is_heavy_label;
 use super::facts::{Control, Verb};
 use super::never::origin_of_text;
 use super::press_words::{
-    acts_by_name, cancels, closes, is_harmless_name, opens_to_all, sends_a_text,
+    acts_by_name, cancels, closes, has_unread_letters, is_harmless_name, opens_to_all, sends_a_text,
 };
 use super::words::{is_risky, is_risky_entry, is_risky_path};
 
@@ -57,7 +57,7 @@ fn entry_asks(control: &Control, lang: &str) -> bool {
         true => control.has_popup || is_in_link(control),
         false => !control.has_hook && has_submit_form(control),
     };
-    !is_harmless || is_risky_entry(&control.name) || is_lang_without_words(lang)
+    !is_harmless || is_risky_entry(&control.name) || is_unread(control, lang)
 }
 
 fn shows(control: &Control, is_known: impl Fn(&str) -> bool) -> bool {
@@ -85,6 +85,13 @@ pub(super) fn is_lang_without_words(lang: &str) -> bool {
         .trim()
         .to_lowercase();
     !primary.is_empty() && !LANGS_WITH_WORDS.contains(&primary.as_str())
+}
+
+pub(super) fn is_unread(control: &Control, lang: &str) -> bool {
+    is_lang_without_words(lang)
+        || control.langs.iter().any(|lang| is_lang_without_words(lang))
+        || shows(control, has_unread_letters)
+        || control.pressed.iter().any(|text| has_unread_letters(text))
 }
 
 fn is_odd_target(control: &Control) -> bool {
@@ -145,7 +152,7 @@ fn is_harmless_button(control: &Control, lang: &str) -> bool {
     if !is_button(control) || control.is_forwarded || control.has_method || is_tick(control) {
         return false;
     }
-    if is_lang_without_words(lang) {
+    if is_unread(control, lang) {
         return false;
     }
     says(control, is_harmless_name)

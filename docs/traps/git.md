@@ -32,6 +32,16 @@ A branch cut from a remote-tracking ref (`worktree add -b <b> <path> origin/main
 
 Goodboy keeps a session branch tracking origin when the remote branch exists, so a plain `git push` works in the terminal. `branch_remote::ensure_upstream` sets it after every push (`git_push`, `git_push_with_lease`, branch restore) and on every `worktree_status` read, only when the branch has no upstream, HEAD is attached and `refs/remotes/origin/<branch>` exists. It is local only: no fetch, no push, no commit moves.
 
+### A git process costs a person time
+
+On Windows one git process takes about 130 ms, so what runs between a prompt and
+the agent counts processes. `worktree_branch` reads the branch from `HEAD`, and
+`worktree_inspect` proves a healthy linked worktree from the files git keeps
+(`registered_on_disk`); anything unusual goes to git. `worktree_status` runs its
+independent reads side by side (`read_beside`). Nothing is remembered between
+two prompts, so nothing can be stale.
+`apps/desktop/src/store/store.sqlite-lead-turn-speed.test.ts` fails when the wait grows past a second.
+
 ### A commit list and its count share one base
 
 `worktree_status` (`mainDistance`) and `worktree_commits` take the mount's resolved base branch, and a caller that holds it passes it to `listBranchCommits` (`useSessionDiff`, `loadHistoryDraft`, `collectReportDiffEvidence`). Without it Rust uses the repository default and the numbers disagree.
@@ -51,6 +61,22 @@ Then `worktree_repo_default_base_branch` returns nothing and the base branch pic
 ### A new branch is cut from `origin/<base>`
 
 `worktree/create.rs` prefers the remote base, so a stale local `main` never leaks commits, then `origin/master` when the base is `main` and only `master` exists, then the local branch. "origin has no such branch" and "origin could not be reached" are told apart: only the first lets a caller cut the branch itself, because an outage that silently became a fresh branch would diverge from the real one.
+
+### A worktree that fails takes its new branch away
+
+`git worktree add -b` makes the branch before the files, so a file name Windows refuses (`aux`) leaves the branch behind. `NewBranch` (`worktree/new_branch.rs`) deletes it only when this call made it and it still points where it was made.
+
+### A worktree in a chosen folder is locked
+
+`git worktree prune` forgets every worktree it can't see, so one run by hand while a disk is unplugged would lose them all. A worktree made or restored in a folder chosen in Settings is locked right after (`place_lock.rs`), and `git worktree list` shows why.
+
+- `lock_of` knows our lock by its reason, word for word. Keep the sentence: another one turns the locks already on disk into locks of a person.
+- Our own lock is no lock for `worktree_inspect` or a removal: `forget_with` takes it off just before git forgets the worktree and puts it back when git refuses. A lock of a person stays and keeps the folder.
+- An older git does not print the lock in `worktree list`, so the reason is read from the record when the list is silent (`lock_on_disk`).
+- A worktree that was there before is left as it is.
+- To delete one in the terminal, run `git worktree unlock <path>` first.
+
+`forget_away_worktree_with` is the only path that forgets a worktree on a folder that is away. It answers one person's click for one worktree, and keeps it when its commits are on no branch, because git would delete them.
 
 ### There is one push verb
 
@@ -102,6 +128,16 @@ If the entry disappears before verification, `find_stash` searches commit object
 
 The writer lease covers cooperating Goodboy writers, not an editor writing during git's capture and reset; it is not a filesystem lock. A cleanup failure keeps the stash rather than restoring again.
 
+### A Mac spells an accent in two ways
+
+A Mac disk keeps the name a program wrote: `Città.md` can hold one letter or a letter and a separate accent. Git on a Mac always answers with the joined form (`core.precomposeunicode`), so an exact comparison takes an edited file for a deleted one.
+
+- `is_spelled_so` answers for a name from git: the accent may differ, the case may not. Snapshot, turn files and Restore ask it.
+- `path_on_disk` and `give_spelling` keep the exact name of the disk. A saved folder version uses them, because there both names come from the disk.
+- `same` and `is_inside` in `native_path` accept both forms on a Mac: git prints the joined path of a worktree on a disk that is away.
+- A repository made elsewhere can hold the separate form. `git_as_written` asks for such a name as it is, else git joins it and finds nothing.
+- Linux and Windows keep two names for the two forms, and `composed_name.rs` leaves them alone there.
+
 ## Dependencies and push fixes
 
 ### An install never goes through a link
@@ -116,7 +152,7 @@ A **Fix with an agent** card can unmount or reload while the agent works, so `br
 
 ### On Windows a worktree is removed by renaming it first
 
-`git worktree remove` on Windows can delete the `.git` file, fail on a locked file and still unregister the worktree, which leaves a half deleted folder git no longer knows. So a checked removal on Windows renames the folder to a `.trash-` sibling (retried at 250, 500, 1000 and 2000 ms while a file inside is in use), runs `git worktree remove` on the path that is now gone, with no `--force` so git still checks a folder that came back there, then deletes the trash with the same retries (`remove_through_trash` in `worktree/remove.rs`). Never `git worktree prune`: it forgets every worktree whose folder is missing, one on a disconnected disk too. Git refuses to forget a locked worktree, so a locked one is kept before the rename. If the rename never succeeds, the folder and its registration stay as they were and the error says the folder is in use. A trash folder that cannot be deleted is deleted at the next start (`worktree/left_trash.rs`), and Storage never lists it. A history copy goes the same way (`history/reservation.rs`), and its own lock is let go right before the rename, since an open file inside is enough to refuse it. `std::fs::remove_dir_all` removes a junction without following it, unlike reports of `git worktree remove --force`.
+`git worktree remove` on Windows can delete the `.git` file, fail on a locked file and still unregister the worktree, which leaves a half deleted folder git no longer knows. So a checked removal on Windows renames the folder to a `.trash-` sibling (retried at 250, 500, 1000 and 2000 ms while a file inside is in use), runs `git worktree remove` on the path that is now gone, with no `--force` so git still checks a folder that came back there, then deletes the trash with the same retries (`remove_through_trash` in `worktree/remove.rs`). Never `git worktree prune`: it forgets every worktree whose folder is missing, one on a disconnected disk too. For the same reason a Mac or Linux computer goes this way once a folder for new worktrees was chosen (`is_by_rename` in `worktree/places.rs`). Git refuses to forget a locked worktree, so a locked one is kept before the rename. If the rename never succeeds, the folder and its registration stay as they were and the error says the folder is in use. A trash folder that cannot be deleted is deleted at the next start (`worktree/left_trash.rs`), and Storage never lists it. A history copy goes the same way (`history/reservation.rs`), and its own lock is let go right before the rename, since an open file inside is enough to refuse it. `std::fs::remove_dir_all` removes a junction without following it, unlike reports of `git worktree remove --force`.
 
 ### On Windows every git call turns long paths on
 

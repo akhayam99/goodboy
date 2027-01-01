@@ -2,6 +2,7 @@ import { updateSessionMountLifecycle } from '@goodboy/db';
 import type { IsoDateTime, SessionMountView } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { worktreePlaceAwayLine } from '../../../features/worktree/worktreePlaceAwayLine';
 import { worktreesParentOf } from '../../../features/worktree/worktreesParentOf';
 import {
   createWorktree,
@@ -30,6 +31,9 @@ type ReuseParams = {
   readonly isRepo: boolean;
 };
 
+const isFolderGivenUp = ({ view }: Pick<ReuseParams, 'view'>): boolean =>
+  view.worktreePath === null && (view.diskState === 'removed' || view.diskState === 'missing');
+
 const canReusePath = async ({ view, path, isRepo }: ReuseParams): Promise<boolean> => {
   if (!isRepo) {
     return sessionDirExists({ path });
@@ -39,6 +43,16 @@ const canReusePath = async ({ view, path, isRepo }: ReuseParams): Promise<boolea
     throw mountError({
       code: 'repository-unavailable',
       message: `repository unavailable: ${view.repoRoot}`,
+      mountId: view.id,
+    });
+  }
+  if (inspection.kind === 'place-away') {
+    if (isFolderGivenUp({ view })) {
+      return false;
+    }
+    throw mountError({
+      code: 'place-away',
+      message: worktreePlaceAwayLine({ path }),
       mountId: view.id,
     });
   }

@@ -36,7 +36,7 @@ fn roots(home: &Path) -> ToolRoots {
         claude: Some(home.join(".claude")),
         codex: Some(home.join(".codex")),
         cursor: Some(home.join(".cursor")),
-        goodboy: Some(home.join(".goodboy")),
+        goodboy: vec![home.join(".goodboy"), home.join("Fast disk")],
         home: Some(home.to_path_buf()),
     }
 }

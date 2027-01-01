@@ -23,6 +23,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { describeProjectAdoption } from '@goodboy/db';
 import {
   NEW_WORKSPACE_PERMISSION_MODE,
+  type FolderGitProbe,
   type FolderSignals,
   type GitRepoCheck,
 } from '@goodboy/types';
@@ -37,6 +38,7 @@ import {
 } from '../../../store/storyHarness';
 import { SETTING_NEW_PROJECT_PARENT } from '../../../features/settings/settings';
 import type { CreateWorkspaceWithFoldersParams } from '../../../store/slices/workspaces/createWorkspaceWithFolders';
+import { FOLDER_FACE_COPY } from '../../../features/workspace/folderFaceCopy';
 import { DEFAULT_MODE_COPY } from '../../copy/defaultModeCopy';
 import { NewWorkspaceForm } from './index';
 import { FirstRunForm } from './testing/FirstRunForm';
@@ -99,6 +101,20 @@ const refusedAt = ({ path, code }: RefusedParams): GitRepoCheck => ({
   errorKind: code,
 });
 
+type TrackedParams = PathParams & {
+  readonly isOnline: boolean;
+};
+
+const trackedAt = ({ path, isOnline }: TrackedParams): FolderGitProbe => ({
+  path,
+  state: 'tracked',
+  rootPath: path,
+  branch: 'main',
+  remoteUrl: null,
+  commitCount: 4,
+  hasRemoteBranch: isOnline,
+});
+
 const CHECKS: Readonly<Record<string, GitRepoCheck>> = {
   [WSL]: refusedAt({ path: WSL, code: 'wsl_folder' }),
   [SHARE]: refusedAt({ path: SHARE, code: 'network_folder' }),
@@ -157,19 +173,25 @@ const FIRST_COMMIT_PLAN = {
       sample: [],
       isLeftOut: false,
       canToggle: false,
-      ignore: null,
+      isChanged: false,
+      ignore: [],
     },
   ],
   hasIgnoreFile: false,
+  secretsInHistory: [],
+  nested: [],
 };
 
 const pathOf = (args: unknown): string =>
   typeof args === 'object' && args !== null && 'path' in args ? String(args.path) : '';
 
 let useAppStore: StoryStore;
+const probe = vi.fn(async ({ path }: PathParams): Promise<FolderGitProbe> =>
+  trackedAt({ path, isOnline: true }),
+);
 const createWorkspaceWithFolders = vi.fn();
 const openWorkspace = vi.fn();
-const ensureFirstLapSession = vi.fn();
+const openSessionDraft = vi.fn();
 const addWorkspace = vi.fn();
 const onCreated = vi.fn();
 const onCancel = vi.fn();
@@ -186,10 +208,12 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   dialog.picks = [];
+  probe.mockReset().mockImplementation(async ({ path }) => trackedAt({ path, isOnline: true }));
   stubStoryInvoke({
     validate_git_repo: (args: unknown) => CHECKS[pathOf(args)] ?? plainAt({ path: pathOf(args) }),
     scan_child_repos: (args: unknown) => CHILDREN[pathOf(args)] ?? [],
     repo_identity: { rootCommits: [], remoteUrl: null },
+    folder_git_probe: (args: unknown) => probe({ path: pathOf(args) }),
     open_privacy_settings: null,
     find_code_folders: { lookedIn: [], cut: null, folders: [] },
     read_folder_signals: (args: unknown) =>
@@ -204,7 +228,7 @@ beforeEach(async () => {
       movedSessionCount: 0,
     }));
   openWorkspace.mockReset().mockResolvedValue({ kind: 'here' });
-  ensureFirstLapSession.mockReset().mockResolvedValue({ id: 'session-first-lap' });
+  openSessionDraft.mockReset();
   addWorkspace.mockReset().mockResolvedValue(NORTHWIND);
   onCreated.mockReset();
   onCancel.mockReset();
@@ -213,7 +237,7 @@ beforeEach(async () => {
     projects: [],
     createWorkspaceWithFolders,
     openWorkspace,
-    ensureFirstLapSession,
+    openSessionDraft,
     addWorkspace,
   });
 });
@@ -277,6 +301,56 @@ describe('NewWorkspaceForm', () => {
       'Acme web',
     );
     expect(screen.getByText('1 folder')).toBeDefined();
+  });
+
+  it('promises no branch for a repository that nothing online knows, and says nothing until that is read', async () => {
+    let answer: (found: FolderGitProbe) => void = () => undefined;
+    probe.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    await renderFirstRun();
+    await chooseFolder({ path: ACME_WEB });
+
+    expect(screen.getByRole('button', { name: /^Use/ })).toHaveProperty('disabled', false);
+    expect(screen.queryByText(FOLDER_FACE_COPY.branchTrust)).toBeNull();
+    expect(screen.queryByText(FOLDER_FACE_COPY.inPlaceTrust)).toBeNull();
+
+    answer(trackedAt({ path: ACME_WEB, isOnline: false }));
+
+    await screen.findByText(FOLDER_FACE_COPY.inPlaceTrust);
+    expect(screen.queryByText(FOLDER_FACE_COPY.branchTrust)).toBeNull();
+  });
+
+  it('promises a branch for a repository that is online', async () => {
+    await renderFirstRun();
+    await chooseFolder({ path: ACME_WEB });
+
+    await screen.findByText(FOLDER_FACE_COPY.branchTrust);
+  });
+
+  it('says both when some of the picked repositories are online, and follows the ticks', async () => {
+    probe.mockImplementation(async ({ path }) =>
+      trackedAt({ path, isOnline: !path.endsWith('ledger-core') }),
+    );
+    await renderFirstRun();
+    await chooseFolder({ path: HARBORLINE });
+
+    await screen.findByText(FOLDER_FACE_COPY.mixedTrust);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Include ledger-core' }));
+
+    screen.getByText(FOLDER_FACE_COPY.branchTrust);
+  });
+
+  it('draws no promise when the repository could not be read', async () => {
+    probe.mockRejectedValue(new Error('git is not here'));
+    await renderFirstRun();
+    await chooseFolder({ path: ACME_WEB });
+    await waitFor(() => expect(probe).toHaveBeenCalled());
+
+    expect(screen.queryByText(FOLDER_FACE_COPY.branchTrust)).toBeNull();
+    expect(screen.queryByText(FOLDER_FACE_COPY.inPlaceTrust)).toBeNull();
   });
 
   it.each([
@@ -625,7 +699,7 @@ describe('NewWorkspaceForm', () => {
       { kind: 'scratch', parentPath: '/mock/Code', name: 'acme-api' },
     ]);
     expect(openWorkspace).not.toHaveBeenCalled();
-    expect(ensureFirstLapSession).not.toHaveBeenCalled();
+    expect(openSessionDraft).not.toHaveBeenCalled();
   });
 
   it('offers to reconnect a disconnected workspace found at the picked folder', async () => {

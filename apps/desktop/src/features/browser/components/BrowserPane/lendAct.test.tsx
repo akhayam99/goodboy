@@ -57,6 +57,7 @@ const askOf = (patch: Partial<BrowserLendAsk>): BrowserLendAsk => ({
   to: null,
   moreFields: 0,
   isReplacing: false,
+  because: null,
   fields: [],
   ...patch,
 });
@@ -247,6 +248,28 @@ describe('an ask on the line', () => {
     expect(lineText()).toBe(
       'Your turn: let the Scout press "Delete report" and open "#/reports/12/delete"?',
     );
+  });
+
+  it.each([
+    [{ kind: 'money', quote: 'Total 240 EUR' }, 'This page mentions money: "Total 240 EUR".'],
+    [
+      { kind: 'access', quote: 'wants access to your account' },
+      'This page mentions access: "wants access to your account".',
+    ],
+    [{ kind: 'address', quote: '/checkout' }, 'It leads to "/checkout".'],
+    [{ kind: 'unread' }, "Part of this page can't be read."],
+    [{ kind: 'money', quote: '<b>Total</b>' }, 'This page mentions money: "<b>Total</b>".'],
+  ] as const)('says under the question why it asks: %#', (because, text) => {
+    show(lendOf({ ask: askOf({ label: 'Continue', because }) }));
+
+    expect(lineText()).toBe('Your turn: let the Scout press "Continue"?');
+    expect(document.querySelector('[data-browser-ask-cause]')?.textContent).toBe(text);
+  });
+
+  it('gives no reason when the ask came with none', () => {
+    show(lendOf({ ask: askOf({ label: 'Send invoice' }) }));
+
+    expect(document.querySelector('[data-browser-ask-cause]')).toBeNull();
   });
 
   it('adds the fields the page script did not list to the count', () => {

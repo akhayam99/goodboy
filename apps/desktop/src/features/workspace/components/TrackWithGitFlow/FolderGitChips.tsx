@@ -1,5 +1,6 @@
 import { Chip, ICON_SIZE } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { folderPlaceCopy } from '../../../../shared/copy/folderPlaceCopy';
 import type { FolderGitRow } from './folderGitRowOf';
 
 type Props = {
@@ -7,43 +8,26 @@ type Props = {
   readonly branch: string | null;
 };
 
-const STATE_LABEL: Record<FolderGitRow, string | null> = {
-  hidden: null,
-  'no-git': 'No git yet',
-  'no-commits': 'No commits yet',
-  found: 'Found outside the app',
-  'in-place': 'Edits in place',
-  inside: 'Inside a repository',
-  local: 'Not published',
-};
-
-const HAS_GIT: ReadonlySet<FolderGitRow> = new Set<FolderGitRow>([
-  'no-commits',
-  'found',
-  'in-place',
-  'local',
-]);
-
 export const FolderGitChips = ({ row, branch }: Props) => {
-  const label = STATE_LABEL[row];
   const BranchIcon = CONCEPT_ICONS.branch;
+  const hasCommits = row === 'in-place' || row === 'local';
   return (
-    <span className="flex shrink-0 items-center gap-1">
-      {HAS_GIT.has(row) ? (
-        <Chip className="rounded-md" kind="state" tone="neutral" label="Git" />
-      ) : null}
-      {HAS_GIT.has(row) && branch !== null ? (
+    <span className="flex min-w-0 items-center gap-1">
+      {hasCommits && branch !== null ? (
         <Chip
-          className="rounded-md"
+          className="min-w-0 rounded-md"
           kind="state"
           tone="neutral"
           icon={<BranchIcon size={ICON_SIZE.row} aria-hidden />}
           label={branch}
         />
       ) : null}
-      {label === null ? null : (
-        <Chip className="rounded-md" kind="state" tone="neutral" label={label} />
-      )}
+      <Chip
+        className="shrink-0 rounded-md"
+        kind="state"
+        tone="neutral"
+        label={row === 'local' ? folderPlaceCopy.onBranches : folderPlaceCopy.inTheFolder}
+      />
     </span>
   );
 };

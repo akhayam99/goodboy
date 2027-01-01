@@ -139,6 +139,7 @@ export type FolderStatus = Readonly<{
   folderPath: string;
   isReady: boolean;
   isTurnOpen: boolean;
+  firstCopy?: Readonly<{ savedCount: number; totalCount: number }> | null;
   fileCount: number;
   keptBytes: number;
   skipped: ReadonlyArray<FolderSkip>;
@@ -196,11 +197,12 @@ export type StagedFolderRun = Readonly<{
   startedAtMs: number;
 }>;
 
-type FolderRestoreStatus = 'restored' | 'changedSince' | 'nothingToRestore';
+type FolderRestoreStatus = 'restored' | 'changedSince' | 'nothingToRestore' | 'leftBehindLinks';
 
 export type FolderRestoreResult = Readonly<{
   status: FolderRestoreStatus;
   changedSince: ReadonlyArray<string>;
+  leftBehindLinks: ReadonlyArray<string>;
   turn: FolderTurnManifest | null;
   kept: ReadonlyArray<FinalizedVersion>;
 }>;

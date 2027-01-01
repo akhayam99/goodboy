@@ -8,7 +8,7 @@ import { useRecentProjectIds } from '../../../../../shared/components/ProjectPic
 
 import { NAMES } from '../../../../../shared/utils/names';
 import { lazyNamed } from '../../../../../shared/lib/lazyNamed';
-import { isProjectInFirstLap } from '../../../../../store/slices/bootstrap/firstLap';
+import { openAddProject } from './openAddProject';
 
 const MountProjectList = lazyNamed({
   load: () => import('./MountProjectList'),
@@ -33,7 +33,7 @@ export const MountProjectAction = ({ sessionId, workspaceId }: Props) => {
       return state.projects.filter(
         (project) =>
           project.workspaceId === workspaceId &&
-          !isProjectInFirstLap({ state, projectId: project.id }) &&
+          project.kind === 'repo' &&
           mounts.every((mount) => mount.projectId !== project.id),
       );
     }),
@@ -44,13 +44,23 @@ export const MountProjectAction = ({ sessionId, workspaceId }: Props) => {
     () => pendingMountProposals({ events }).map((proposal) => proposal.projectId),
     [events],
   );
-  const hasWorkspaceProjects = useAppStore((state) =>
-    state.projects.some((project) => project.workspaceId === workspaceId),
+  const hasRepo = useAppStore((state) =>
+    state.projects.some(
+      (project) => project.workspaceId === workspaceId && project.kind === 'repo',
+    ),
   );
   const toggle = () => {
     setIsComplete(false);
     dropdown.toggle();
   };
+
+  if (!hasRepo) {
+    return (
+      <Button variant="quiet" size="sm" isFlush onClick={openAddProject}>
+        {NAMES.addProject}
+      </Button>
+    );
+  }
 
   return (
     <AnchoredPopover
@@ -81,11 +91,7 @@ export const MountProjectAction = ({ sessionId, workspaceId }: Props) => {
             projects={availableProjects}
             recentIds={recentIds}
             requestedIds={requestedIds}
-            emptyHint={
-              hasWorkspaceProjects
-                ? 'Every workspace folder is already mounted.'
-                : 'This workspace has no folder yet.'
-            }
+            emptyHint="Every repository is already mounted."
             onDone={() => {
               setIsComplete(true);
               dropdown.close();

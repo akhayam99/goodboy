@@ -109,28 +109,26 @@ fn prefixed_paths(
 fn folders_that_stay(
     connection: &Connection,
     project_id: &str,
-    short_root: Option<&str>,
+    shared_roots: &[String],
 ) -> Result<usize, ProjectRelocationError> {
-    let Some(short_root) = short_root else {
-        return Ok(0);
-    };
     let mut statement = connection.prepare(
         "SELECT worktree_path FROM session_worktrees WHERE project_id = ? AND worktree_path IS NOT NULL",
     )?;
     let rows = statement.query_map([project_id], |row| row.get::<_, String>(0))?;
     Ok(rows
         .filter_map(Result::ok)
-        .filter(|path| has_prefix(path, short_root))
+        .filter(|path| shared_roots.iter().any(|root| has_prefix(path, root)))
         .count())
 }
 
 fn count_folders_that_stay(db: &Db, project_id: &str) -> usize {
-    let short_root = crate::worktree::short_root().map(|root| root.to_string_lossy().into_owned());
+    let shared_roots: Vec<String> = crate::worktree::shared_roots()
+        .iter()
+        .map(|root| root.to_string_lossy().into_owned())
+        .collect();
     db.0.lock()
         .ok()
-        .and_then(|connection| {
-            folders_that_stay(&connection, project_id, short_root.as_deref()).ok()
-        })
+        .and_then(|connection| folders_that_stay(&connection, project_id, &shared_roots).ok())
         .unwrap_or_default()
 }
 
@@ -406,6 +404,14 @@ fn destination_verified(
     }
 }
 
+fn way_back_verified(restored: &str, expected: &Expected) -> Result<(), ProjectRelocationError> {
+    let is_gone = !std::path::Path::new(restored).exists();
+    match expected {
+        Expected::AnyFolder if is_gone => Ok(()),
+        _ => destination_verified(restored, expected),
+    }
+}
+
 fn relocate_with_connection(
     connection: &mut Connection,
     args: &ProjectRelocateArgs,
@@ -549,7 +555,7 @@ fn undo_blocking(
         return Err(ProjectRelocationError::WriterActive);
     }
     let result = expectation_of(db, &project_id)
-        .and_then(|expected| destination_verified(&restored_root, &expected))
+        .and_then(|expected| way_back_verified(&restored_root, &expected))
         .and_then(|()| {
             db.0.lock()
                 .map_err(|_| ProjectRelocationError::DatabaseUnavailable)
@@ -806,11 +812,11 @@ mod tests {
             ),
             folder
         );
-        let count = |root: Option<&str>| {
-            folders_that_stay(&connection, "ledger", root).expect("folders count")
+        let count = |roots: &[String]| {
+            folders_that_stay(&connection, "ledger", roots).expect("folders count")
         };
-        assert_eq!(count(Some(short)), 1);
-        assert_eq!(count(None), 0);
+        assert_eq!(count(&[short.to_string()]), 1);
+        assert_eq!(count(&[]), 0);
     }
 
     #[test]
@@ -1369,6 +1375,24 @@ mod tests {
         for path in [repo, other, plain] {
             std::fs::remove_dir_all(path).expect("test root removes");
         }
+    }
+
+    #[test]
+    fn a_wrong_pick_goes_back_to_a_folder_that_is_still_gone() {
+        let gone = "/does/not/exist/harborline";
+        let file = test_root("way-back").join("harborline");
+        std::fs::write(&file, "a file").expect("file writes");
+
+        assert!(way_back_verified(gone, &Expected::AnyFolder).is_ok());
+        assert!(matches!(
+            way_back_verified(gone, &Expected::RepoWithRootCommit("abc".to_string())),
+            Err(ProjectRelocationError::DestinationMissing)
+        ));
+        assert!(matches!(
+            way_back_verified(&file.to_string_lossy(), &Expected::AnyFolder),
+            Err(ProjectRelocationError::DestinationMissing)
+        ));
+        std::fs::remove_dir_all(file.parent().expect("file has a parent")).expect("removes");
     }
 
     #[test]

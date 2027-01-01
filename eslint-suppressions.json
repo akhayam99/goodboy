@@ -1543,11 +1543,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/bootstrap/hooks/useBootstrapWatch/index.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 3
-    }
-  },
   "apps/desktop/src/features/branch/branchTabs.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -6519,24 +6514,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/store/slices/bootstrap/ensureFirstLapSession.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/bootstrap/firstLap.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
-    }
-  },
-  "apps/desktop/src/store/slices/bootstrap/firstLap.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/store/slices/bootstrap/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
@@ -6545,11 +6522,6 @@
   "apps/desktop/src/store/slices/bootstrap/moveToBootstrap.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/store/slices/bootstrap/moveToBootstrap.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "apps/desktop/src/store/slices/bootstrap/phase.ts": {
@@ -6563,11 +6535,6 @@
     }
   },
   "apps/desktop/src/store/slices/bootstrap/probeProjectRemote.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/bootstrap/publishFirstLap.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
@@ -7356,11 +7323,6 @@
       "count": 3
     }
   },
-  "apps/desktop/src/store/slices/project-mounts/ensureProjectMounted.firstLap.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/store/slices/project-mounts/ensureProjectMounted.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -7645,11 +7607,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/store/slices/projects/convertProjectToRepo.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/store/slices/projects/fastForwardProjectCheckout.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
@@ -7660,24 +7617,9 @@
       "count": 5
     }
   },
-  "apps/desktop/src/store/slices/projects/linkProjectRemote.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/projects/linkProjectRemote.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/store/slices/projects/loadProjectGitStatus.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/projects/publishProjectMain.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
     }
   },
   "apps/desktop/src/store/slices/projects/removeProject.ts": {

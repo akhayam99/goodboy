@@ -1,6 +1,7 @@
 import { updateSessionMountLifecycle } from '@goodboy/db';
 import type { SessionMount } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { USED_BY_PROJECT_REASON } from '../../../features/worktree/usedByProjectReason';
 import { forgetMount, type ForgetMountResult } from './forgetMount';
 import { withoutMountBranchGone } from './mountBranchGone';
 import { applyMountViews, loadMountViews, requireMountView } from './mountViews';
@@ -23,8 +24,9 @@ export const removeGoneMount = ({ set, get }: SliceDeps) => {
     const { project } = requireMountContext({ get, sessionId, projectId: view.projectId });
     const isOnDisk = view.diskState !== 'missing' && view.diskState !== 'removed';
     const folder = view.worktreePath ?? view.lastWorktreePath;
-    const isFolderRemoved = isOnDisk && folder !== null && view.worktreePath === null;
-    if (isFolderRemoved) {
+    const canRemoveFolder = isOnDisk && folder !== null && view.worktreePath === null;
+    let isFolderRemoved = canRemoveFolder;
+    if (canRemoveFolder) {
       const cleanup = await runMountRemoval({
         get,
         mode: 'safe',
@@ -68,7 +70,13 @@ export const removeGoneMount = ({ set, get }: SliceDeps) => {
           });
         },
       });
-      if (cleanup.decision.kind === 'kept' || cleanup.decision.kind === 'failed') {
+      const isUsedByProject =
+        cleanup.decision.kind === 'kept' && cleanup.decision.reason === USED_BY_PROJECT_REASON;
+      isFolderRemoved = !isUsedByProject;
+      if (
+        !isUsedByProject &&
+        (cleanup.decision.kind === 'kept' || cleanup.decision.kind === 'failed')
+      ) {
         return {
           kind: cleanup.decision.kind,
           reason: cleanup.decision.reason,

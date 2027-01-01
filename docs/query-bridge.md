@@ -153,7 +153,7 @@ Every response has the shape `{ok, data, error}`. When the bridge refuses, it ca
 
 New codes can be added over time. The response shape stays the same.
 
-The catalog also has verbs outside the integrations. `project materialize` adds a workspace project to the session as a mount with its own worktree and branch. `browser tabs`, `browser page --tab <id>`, `browser console --tab <id> [--since <cursor>]` and `browser controls --tab <id> [--ref <ref>]` read a tab you lent to the session, and `browser click`, `type`, `choose`, `enter`, `attach`, `scroll` and `wait` act in it. `attach` takes `--file <path>` once for each file, and a relative path starts at the folder of the call (see **Browser reads** below).
+The catalog also has verbs outside the integrations. `project materialize` adds a workspace project to the session as a mount with its own worktree and branch. For a project that works in its folder it mounts nothing and its `message` reads "harborline works in its folder, at <path>. Go on there."; a turn that holds no saved copy of that folder is refused instead ([traps/folders.md](traps/folders.md)). `browser tabs`, `browser page --tab <id>`, `browser console --tab <id> [--since <cursor>]` and `browser controls --tab <id> [--ref <ref>]` read a tab you lent to the session, and `browser click`, `type`, `choose`, `enter`, `attach`, `scroll` and `wait` act in it. `attach` takes `--file <path>` once for each file, and a relative path starts at the folder of the call (see **Browser reads** below).
 
 ### Mounts
 

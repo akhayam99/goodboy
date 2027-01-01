@@ -25,6 +25,7 @@ const RUNNER_ONLY =
   'windows-app installs and removes the real app, so it runs on a Windows runner of GitHub only';
 const CALL_TAIL = 1_500;
 const LOG_TAIL = 4_000;
+const WORDS_TAIL = 6_000;
 const APP_LOG = join(process.env.LOCALAPPDATA ?? '', 'com.goodboy.desktop', 'logs', 'goodboy.log');
 
 const argumentOf = ({ name }) => {
@@ -46,6 +47,8 @@ const explain = async ({ stage, part }) => {
     stage.pictures.ofScreen({ name: `failure-${part}` });
     return;
   }
+  const words = await stage.pictures.wordsOn({ page: stage.app.page });
+  process.stderr.write(`on screen: ${words.slice(-WORDS_TAIL)}\n`);
   const processes = treeOf({ processes: processesNow(), root: stage.app.id });
   process.stderr.write(`processes: ${listed({ processes })}\n`);
   await stage.pictures.ofBoth({ page: stage.app.page, name: `failure-${part}` });
@@ -95,7 +98,11 @@ const run = async ({ installers, pictures }) => {
     pictures: picturesIn({ folder: resolve(pictures) }),
     windowsBefore: windowsNow(),
     agent: await stageAgent({ root }),
-    project: stageProject(),
+    project: stageProject({
+      place: 'Progetti città',
+      name: 'ledger-core',
+      origin: join(root, 'origin', 'ledger-core.git'),
+    }),
     installed: null,
     app: null,
   };

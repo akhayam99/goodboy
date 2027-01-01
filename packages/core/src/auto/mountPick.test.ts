@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickAutoMount, primaryMountIdOf, type PickableMount } from './mountPick';
+import { describeMounts, pickAutoMount, primaryMountIdOf, type PickableMount } from './mountPick';
 
 const mount = (overrides: Partial<PickableMount> & { readonly id: string }): PickableMount => ({
   mountName: 'ledger-core',
@@ -178,5 +178,86 @@ describe('choosing the primary mount of a Lead', () => {
       'mount-notify',
     );
     expect(primaryMountIdOf({ agentMountId: null, mounts: [gone] })).toBeNull();
+  });
+});
+
+describe('a folder place next to the mounts', () => {
+  const notes = mount({
+    id: 'folder:project-acme-notes',
+    mountName: 'acme-notes',
+    branch: '',
+    projectId: 'project-acme-notes',
+    worktreePath: '/work/acme-notes',
+    revision: 0,
+  });
+
+  it('never takes the only folder for a writer that names nothing', () => {
+    const outcome = pickAutoMount({
+      role: 'implementer',
+      requested: null,
+      mounts: [notes],
+      primaryMountId: null,
+    });
+    expect(outcome).toMatchObject({ kind: 'refused', code: 'mount_missing' });
+  });
+
+  it('does not make the one mount ambiguous', () => {
+    expect(
+      pickAutoMount({
+        role: 'implementer',
+        requested: null,
+        mounts: [notes, ledger],
+        primaryMountId: null,
+      }),
+    ).toMatchObject({ kind: 'picked', mount: { id: 'mount-ledger' }, source: 'only' });
+  });
+
+  it('picks the folder a writer names, by name and by id', () => {
+    for (const requested of ['Acme-Notes', notes.id]) {
+      expect(
+        pickAutoMount({
+          role: 'implementer',
+          requested,
+          mounts: [ledger, notes],
+          primaryMountId: 'mount-ledger',
+        }),
+      ).toMatchObject({ kind: 'picked', mount: { id: notes.id }, source: 'named' });
+    }
+  });
+
+  it('sends a missing folder back to the Lead with what the user has to do', () => {
+    expect(
+      pickAutoMount({
+        role: 'implementer',
+        requested: 'acme-notes',
+        mounts: [{ ...notes, diskState: 'missing' }],
+        primaryMountId: null,
+      }),
+    ).toMatchObject({
+      kind: 'refused',
+      code: 'spec_invalid',
+      message: 'The folder of acme-notes is gone. The user has to choose it again.',
+    });
+  });
+
+  it.each(['git', 'scribe'] as const)('has nothing for a %s to do', (role) => {
+    expect(
+      pickAutoMount({ role, requested: notes.id, mounts: [notes], primaryMountId: null }),
+    ).toMatchObject({
+      kind: 'refused',
+      code: 'spec_invalid',
+      message: 'acme-notes is not online, so there is no pull request or branch to change.',
+    });
+  });
+
+  it('is never the primary mount of a tree, which is a row of the session worktrees', () => {
+    expect(primaryMountIdOf({ agentMountId: notes.id, mounts: [notes] })).toBeNull();
+    expect(primaryMountIdOf({ agentMountId: null, mounts: [notes, ledger] })).toBe('mount-ledger');
+  });
+
+  it('is listed without a branch', () => {
+    expect(describeMounts({ mounts: [notes] })).toBe(
+      'Mounts you can name: folder:project-acme-notes (acme-notes, in its folder).',
+    );
   });
 });

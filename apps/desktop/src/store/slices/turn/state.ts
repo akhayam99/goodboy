@@ -1,12 +1,14 @@
 import type { SessionId, AgentId, IsoDateTime, ProviderRunId } from '@goodboy/types';
 import type { ExecutedAgentRouting } from './executedAgentRouting';
+import type { FirstCopyProgress } from './inPlaceSnapshot';
 
-type WriterWait = Readonly<{
+export type WriterWait = Readonly<{
   sessionId: SessionId;
   blockedPath: string;
   blockedBy: string | null;
   blockedPart?: string;
   canAnswerReadOnly?: boolean;
+  firstCopy?: FirstCopyProgress | null;
   since: IsoDateTime;
 }>;
 

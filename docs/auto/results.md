@@ -31,6 +31,21 @@ both sides of a rename).
   when the diff cannot be read. The Reviewer floor sums it
   ([roles.md](roles.md#reviewer-floor)).
 
+### In a folder
+
+An agent in a folder ([projects.md](projects.md#a-project-that-works-in-its-folder)) has no
+branch to compare, so `folderAttributionOf` reads the saved turn of each of its runs
+(`readRunChanges`, store action `readFolderTurnOfRun`), with git in the folder or without.
+
+- Several runs count as one change per file, from the first text to the last
+  (`netFolderChangesOf`). Files that were already changed before the run are not in it.
+- Lines are counted with `textChangesOf`, the function Changes uses. `changedTotals` covers
+  every file, also past the 50 of the list.
+- The list reaches the file rules (`landingRefusalOf`) and [Outside the job](#outside-the-job).
+- One run that was not saved makes the list unknown: `isChangeListUnsaved` is true and the Lead
+  reads "The list of changes could not be saved", never that nothing changed.
+- No check runs, `remote` is empty and there is no end head.
+
 ## Outside the job
 
 After each attempt the app sorts the changed paths by file kind (`kindOf`: code,
@@ -176,15 +191,20 @@ asks for it (`OUTCOME_EXPECTED_NOTE`). The Lead writes one only to answer a
 question about the state of the work. A turn of the Lead that only decides is one
 line of at most 120 characters, a turn that answers the user at most 5 lines
 (`READING_ORDER_RULE`).
-`core/auto/outcome.ts` owns it: `parseOutcomeLine` takes the last block,
+`packages/core/src/context/scanOutcome.ts` is the one reader of the marker. On it,
+`core/auto/outcome.ts` builds the rest: `parseOutcomeLine` takes the last block,
 `stripOutcomeLine` removes the blocks from the prose, `outcomeLineOf` decides the
-line shown.
+line shown. `stripControlMarkers` uses the same reader, so a title, a preview and
+the prose hide the same text.
 
-Markers are read tolerantly, because models mistype the close: an `outcome` word
+Markers are read tolerantly, because models mistype them: an `outcome` word
 led by up to six `<` or `/` and closed by up to three `>` is a marker, a slash
 makes it a close, a second open ends the block, a stray close is dropped, and an
-open with nothing after it hides the rest. The scan is one linear walk with no
-regular expression. `AssistantText` strips the outcome before other markers.
+open with nothing after it hides the rest. A marker may carry attributes
+(`<<outcome verdict="not_ok">>`), with any quotes or none, up to 600 characters:
+they belong to the marker and are never shown, also while the stream is cut in
+the middle of one. The scan is one linear walk. `AssistantText` strips the
+outcome before other markers.
 
 The model never overrides the facts: red checks give "Checks failed: n", and a
 failed, declined or put back push gives `publishTextOf`'s "Not pushed" text. With

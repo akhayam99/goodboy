@@ -19,6 +19,7 @@ import { requestOpenLink } from '../../../shared/lib/requestOpenLink';
 import { clearStallTimer, disposeConnectRun, getConnectRun, openConnectRun } from './connectRuns';
 import type { ConnectRun } from './connectRuns';
 import { detectAuthUrl } from './detectAuthUrl';
+import { isAskingForAnswer } from './isAskingForAnswer';
 import { recordProviderSignedIn } from './recordProviderSignedIn';
 import { base64Bytes } from '../../../shared/utils/base64Bytes';
 import { stripAnsi } from '../../../shared/utils/stripAnsi';
@@ -34,6 +35,7 @@ import {
 } from './types';
 
 const STALL_MS = 15_000;
+const INSTALL_SILENCE_MS = 300_000;
 const HANDOFF_LONG_MS = 30_000;
 const HANDOFF_FALLBACK_MS = 120_000;
 const PROBE_DELAYS_MS = [3_000, 6_000, 12_000, 24_000] as const;
@@ -161,7 +163,11 @@ const failRun = ({ set, get, providerId, run }: StepParams): void => {
   void get().refreshProviders({ isFresh: true });
 };
 
-const armStall = ({ set, get, providerId, run }: StepParams): void => {
+type StallParams = StepParams & {
+  readonly afterMs?: number;
+};
+
+const armStall = ({ set, get, providerId, run, afterMs = STALL_MS }: StallParams): void => {
   clearStallTimer({ run });
   run.stallTimer = window.setTimeout(() => {
     run.stallTimer = null;
@@ -172,7 +178,13 @@ const armStall = ({ set, get, providerId, run }: StepParams): void => {
       return;
     }
     patchConnect({ set, providerId, patch: { phase: 'stall' } });
-  }, STALL_MS);
+  }, afterMs);
+};
+
+const armInstallStall = ({ set, get, providerId, run }: StepParams): void => {
+  const isAsking = isAskingForAnswer({ tail: run.outputTail });
+  const afterMs = isAsking ? STALL_MS : INSTALL_SILENCE_MS;
+  armStall({ set, get, providerId, run, afterMs });
 };
 
 const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<boolean> => {
@@ -194,7 +206,7 @@ const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<bo
       onOutput: (chunk) => {
         run.outputTail = (run.outputTail + chunk).slice(-OUTPUT_TAIL_CAP);
         if (isOwnedRun({ providerId, run })) {
-          armStall({ set, get, providerId, run });
+          armInstallStall({ set, get, providerId, run });
         }
       },
       onExit: (payload) => {
@@ -224,7 +236,7 @@ const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<bo
       return false;
     }
     patchConnect({ set, providerId, patch: { runId } });
-    armStall({ set, get, providerId, run });
+    armInstallStall({ set, get, providerId, run });
   } catch (err) {
     disposeConnectRun({ providerId });
     patchConnect({ set, providerId, patch: failedPatch({ err }) });

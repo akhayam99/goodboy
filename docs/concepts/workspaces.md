@@ -8,8 +8,9 @@
 A **workspace** holds your profile, your connected tools, one or more folders
 and every session. The screen calls what it holds a **folder**; the code, the
 database and the technical docs call it a **project** (`Project`, the
-`projects` table). A folder has a root path on disk and is a git repository
-(kind `repo`) or a plain folder (kind `folder`). It belongs to one workspace and
+`projects` table). A folder has a root path on disk and one of two kinds: `repo`
+works on branches, `folder` works in the folder itself. Only a repository that is
+online starts as `repo` ([Where a folder works](#where-a-folder-works)). It belongs to one workspace and
 keeps only what is specific to that place: its scripts, its own settings and,
 if you want, its own connection to a tool.
 
@@ -29,7 +30,11 @@ workspace in place.
 ### Detection is read only
 
 `validate_git_repo` and `scan_child_repos` (`src-tauri/src/repo.rs`) write
-nothing. A failed check says why in `errorKind`: `not_found`,
+nothing. The list of folders starts no process for an ordinary checkout or a linked
+worktree: `repo/on_disk.rs` reads `HEAD`, the refs and the config, and answers only
+when git would say the same. A submodule, a git folder kept elsewhere, a config that
+moves the tree or includes a file, or a folder of another user goes to git, four at
+a time (`repo/child_repos.rs`). A failed check says why in `errorKind`: `not_found`,
 `permission_denied` (macOS will not let Goodboy open it), `not_a_directory`,
 `not_a_repository` or `git_failed`. Each repository reports its `defaultBranch`,
 read on disk only (where `origin/HEAD` points, else the current branch, else
@@ -44,18 +49,44 @@ the form made beforehand, the name, the folders and the folders to move here:
 1. It refuses a move while agents run in that folder (naming the count and the
    other workspace), and a folder another workspace holds, before touching the
    disk.
-2. It runs `git init` for a plain folder you chose to track, or creates the
-   folder for Start a new one, before any database write. A git failure
-   writes nothing and shows git's message.
-3. It writes the workspace, every folder, a new folder's first-lap phase and a
-   plain folder's face in one transaction (`insertWorkspaceWithProjects`). A
-   failed insert leaves no row.
+2. It makes the first commit of a plain folder you chose to track, or creates an
+   empty folder for Start a new one, before any database write. A failure
+   writes nothing and shows its message. Start a new one makes no git and no file.
+3. It reads the git of every folder (`startingPlaceOf`) and writes the workspace,
+   the folders, their face and their place in one transaction
+   (`insertWorkspaceWithProjects`). A failed insert leaves no row and removes the
+   empty folder this try made.
 4. Only then the store shows them, and the moves run through `adoptProject`,
    which refuses on its own while agents run there.
 
 Retry is safe: the workspace id and the `root_path UNIQUE` column (m119) make a
 second try reuse what the first left, and a scratch folder the first try created
 is picked up instead of refused.
+
+## Where a folder works
+
+`Project.kind` is the only switch, and `startingPlaceOf`
+(`store/slices/folder-purpose/`) is the one rule for a folder that is added:
+
+| Git in the folder                            | Kind                                | A session works   |
+| -------------------------------------------- | ----------------------------------- | ----------------- |
+| none, or only in a folder above              | `folder`                            | in the folder     |
+| no commit yet, or commits and nothing online | `folder`, `folder.git` = `in-place` | in the folder     |
+| a remote branch                              | `repo`                              | on its own branch |
+
+"Online" is `hasRemoteBranch` of the probe, never the address alone. After that
+only a person moves a folder from one side to the other, in its Git line:
+
+- **Publish** ([../architecture/git.md](../architecture/git.md#publish)) ends with
+  the folder on branches.
+- **Work on branches** (`workOnBranches`) needs every file committed and, once
+  online, every commit pushed; otherwise it says what is missing.
+- **Keep editing in place** (`keepFolderInPlace`) is refused while a session has
+  a branch open on it.
+
+A repository with commits that was in the app before and is not online stays
+`repo`: its branches may hold work. `isGitProject` (`shared/lib/`) answers "does
+this folder have git", for a reader that needs git and not branches.
 
 ## The two faces of a plain folder
 
@@ -158,6 +189,7 @@ that moved meanwhile is recognized by repository identity, and Goodboy offers to
 locate it the same way as a moved connected folder.
 
 Moving a folder on disk loses nothing either. The rows stay but point at the old
-path, so the project reads `Folder not found` until you **locate** it (the new
-folder, or its parent to locate several at once). See
+path, so the project reads `Folder missing` until you press **Choose folder** on
+its card or in its row. Several moved repositories are located at once from their
+parent. Nothing is ever created again at the old path. See
 [../architecture.md](../architecture.md#moving-a-projects-folder).

@@ -68,7 +68,7 @@ export const storyOf = ({
   return {
     firstLine: told ?? stateWord,
     verdict,
-    made: madeOf({ result: latest.result, view, gitlabHosts }),
+    made: madeOf({ delegation: latest, view, gitlabHosts }),
     startedBy,
     ...ran,
     spendUsd,

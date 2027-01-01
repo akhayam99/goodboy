@@ -230,3 +230,74 @@ describe('scrolling with no control named', () => {
     expect(pressed).toEqual(['window']);
   });
 });
+
+describe('the list of controls', () => {
+  const namesNow = async (): Promise<ReadonlyArray<unknown>> => {
+    const { controls = [] } = await runActScript({ op: 'controls' });
+    return controls.map((control) => control.name);
+  };
+
+  it('holds a plain box the page made clickable, and not the text or the box around it', async () => {
+    document.body.innerHTML = `
+      <p>Plain text</p>
+      <div id="card" style="cursor: pointer">Pick a team <span style="cursor: pointer">now</span></div>
+      <div style="cursor: pointer">Card <button>Open card</button></div>`;
+
+    expect(await namesNow()).toEqual(['Pick a team now', 'Open card']);
+  });
+
+  it('goes on from the part in sight when it does not fit, and keeps the head of the page', async () => {
+    document.body.innerHTML = Array.from(
+      { length: 400 },
+      (_, index) => `<button>Order ${index + 1}</button>`,
+    ).join('');
+    const buttons = [...document.querySelectorAll('button')];
+    const first = await runActScript({ op: 'controls' });
+    expect(first.controls).toHaveLength(200);
+    expect(first.controls?.at(-1)?.name).toBe('Order 200');
+
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const index = this instanceof HTMLButtonElement ? buttons.indexOf(this) : 0;
+      return new DOMRect(0, (index - 199) * 24, 100, 20);
+    });
+    const names = await namesNow();
+
+    expect(names).toHaveLength(200);
+    expect(names[0]).toBe('Order 1');
+    expect(names).toContain('Order 200');
+    expect(names.at(-1)).toBe('Order 349');
+  });
+});
+
+describe('a field for a date or a time', () => {
+  const write = async ({ text, to = '' }: { readonly text: string; readonly to?: string }) => {
+    const { controls = [] } = await runActScript({ op: 'controls' });
+    const ref = String(controls[0]?.ref ?? '');
+    const { bound = '' } = await runActScript({ op: 'facts', ref, text, to });
+    return runActScript({ op: 'type', ref, text, to, expect: bound });
+  };
+
+  beforeEach(() => {
+    document.body.innerHTML = '<input type="date" id="due" aria-label="Due date">';
+    showOnTop({ hit: byId({ id: 'due' }) });
+  });
+
+  it('takes a date and tells the page', async () => {
+    byId({ id: 'due' }).addEventListener('change', () => pressed.push('change'));
+
+    expect(await write({ text: '2027-01-31' })).toMatchObject({
+      ok: true,
+      field: { text: '2027-01-31', isAsTyped: true },
+    });
+    expect(pressed).toEqual(['change']);
+  });
+
+  it('keeps a date it holds until it is told to replace it', async () => {
+    await write({ text: '2027-01-31' });
+
+    expect(await write({ text: '2027-02-01' })).toMatchObject({ error: 'holds_text' });
+    expect(await write({ text: '2027-02-01', to: 'all' })).toMatchObject({ ok: true });
+  });
+});

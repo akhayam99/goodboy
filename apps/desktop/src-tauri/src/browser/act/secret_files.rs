@@ -1,51 +1,8 @@
-use crate::folder_git::is_secret_name;
-
-const MORE_SECRET_NAMES: [&str; 17] = [
-    "*.env",
-    "*.ppk",
-    "*.keychain*",
-    "*.kdbx",
-    "*.secret",
-    "id_rsa*",
-    "id_dsa*",
-    "id_ecdsa*",
-    "id_ed25519*",
-    "credentials*",
-    "secrets*",
-    "client_secret*",
-    "passwords*",
-    "kubeconfig*",
-    "*.p8",
-    "*.tfvars*",
-    "*.tfstate*",
-];
-
-fn is_like(name: &str, pattern: &str) -> bool {
-    let parts: Vec<&str> = pattern.split('*').collect();
-    let (Some(first), Some(last)) = (parts.first(), parts.last()) else {
-        return false;
-    };
-    if parts.len() == 1 {
-        return name == pattern;
-    }
-    let Some(rest) = name.strip_prefix(first) else {
-        return false;
-    };
-    if !rest.ends_with(last) {
-        return false;
-    }
-    let middle = &rest[..rest.len() - last.len()];
-    parts[1..parts.len() - 1]
-        .iter()
-        .all(|part| middle.contains(part))
-}
+use crate::folder_git::{is_likely_secret_name, is_secret_name};
 
 pub(super) fn is_secret_file(name: &str) -> bool {
-    let name = name.trim().to_lowercase();
-    is_secret_name(&name)
-        || MORE_SECRET_NAMES
-            .iter()
-            .any(|pattern| is_like(&name, pattern))
+    let name = name.trim();
+    is_secret_name(name) || is_likely_secret_name(name)
 }
 
 #[cfg(test)]
@@ -84,6 +41,9 @@ mod tests {
             "prod.auto.tfvars.json",
             "terraform.tfstate",
             "terraform.tfstate.backup",
+            ".git-credentials",
+            "service-account.json",
+            ".env copy",
         ] {
             assert!(is_secret_file(name), "{name}");
         }

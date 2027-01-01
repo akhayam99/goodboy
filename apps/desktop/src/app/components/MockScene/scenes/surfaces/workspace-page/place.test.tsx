@@ -39,6 +39,7 @@ beforeEach(async () => {
       branch: null,
       commitCount: 0,
       remoteUrl: null,
+      hasRemoteBranch: false,
     }),
   });
 });

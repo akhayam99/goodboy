@@ -32,7 +32,7 @@ You talk to the **Lead**. It reads your code, plans the work with you, and asks 
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-run-dark.svg"><img src="./docs/readme/readme-run-light.svg" width="100%" alt="You give the Lead a goal, the Lead asks for a step, Goodboy checks it, starts an agent and reports back what changed"></picture></p>
 
-The agent works on the branch of the task, so your own files don't change. Goodboy checks each step, runs your checks and, at the end, the branch goes online if you say so, or if your level allows it. If a provider reaches its limit halfway, the next one in your order takes over the job.
+The agent works on the branch of the task, so your own files don't change. In a project that isn't online the agent works in the folder itself, and you can undo each reply. Goodboy checks each step, runs your checks and, at the end, the branch goes online if you say so, or if your level allows it. If a provider reaches its limit halfway, the next one in your order takes over the job.
 
 <br>
 
@@ -42,7 +42,7 @@ An agent asks Goodboy for what it needs, and Goodboy makes the call with your co
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-tools-dark.svg"><img src="./docs/readme/readme-tools-light.svg" width="100%" alt="An agent asks Goodboy, which calls the tool: issues, pull requests, errors, messages, the browser or the repositories"></picture></p>
 
-Agents started by the Lead can read, comment and reply. They can't push or merge: Goodboy does that itself, after its checks. Before a Scout buys or deletes anything in the browser, or messages people, it asks you.
+Agents started by the Lead can read, comment and reply. They can't push or merge: Goodboy does that itself, after its checks. In the browser, a Scout asks you before a button that says it buys, deletes or messages people.
 
 <br>
 

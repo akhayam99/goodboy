@@ -18,11 +18,13 @@ export const useWorkspaceBitbucketRepo = ({
   isEnabled,
 }: Params): BitbucketRepo | null => {
   const rootPath = useAppStore((state) => {
-    return (
-      state.projects?.find(
-        (project) => project.workspaceId === workspaceId && project.kind === 'repo',
-      )?.rootPath ?? null
+    const owned = (state.projects ?? EMPTY_ARRAY).filter(
+      (project) => project.workspaceId === workspaceId,
     );
+    const found =
+      owned.find((project) => project.kind === 'repo') ??
+      owned.find((project) => state.folderGit[project.id]?.remoteUrl != null);
+    return found?.rootPath ?? null;
   });
   const config = useAppStore((state) => {
     const integration = (state.workspaceIntegrations[workspaceId] ?? EMPTY_ARRAY).find(

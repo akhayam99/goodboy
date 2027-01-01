@@ -5,6 +5,7 @@ use crate::browser::act::acts::{act, answer, log_line, Answer, Answering, Reques
 use crate::browser::act::desk::Resolution;
 use crate::browser::act::facts::Verb;
 use crate::browser::act::wait::{poll_once, Poll, Polled};
+use crate::browser::act::wire::AskCause;
 
 #[test]
 fn a_same_origin_link_is_clicked_at_once_with_the_facts_it_was_read_with() {
@@ -734,4 +735,36 @@ impl Page for CoverEnds<'_> {
     fn rest(&self, step: Duration) {
         self.0.rest(step);
     }
+}
+
+#[test]
+fn going_on_runs_on_a_plain_page_and_says_why_it_asks_near_money() {
+    let reading = |money: &str| {
+        with(
+            control("Continue"),
+            &[(
+                "reading",
+                json!({ "says": format!("Step 2 of 5 {money}"), "money": money }),
+            )],
+        )
+    };
+    let covered = |control: Value| {
+        let rig = Rig::new(true, control);
+        rig.registry
+            .update_lend("t1", |lend| lend.is_covered = true);
+        rig
+    };
+
+    let plain = covered(reading(""));
+    assert!(matches!(plain.act(Verb::Click, None), Ok(Answer::Done(_))));
+
+    let total = covered(reading("Total 240 EUR"));
+    assert!(matches!(total.act(Verb::Click, None), Ok(Answer::Asked(_))));
+    assert!(!total.page.pressed());
+    let lend = total.lend().expect("a lend");
+    assert_eq!(
+        lend.act.ask.expect("an ask").because,
+        Some(AskCause::Money("Total 240 EUR".into()))
+    );
+    assert!(lend.pending.expect("a pending").planned.is_page_read);
 }

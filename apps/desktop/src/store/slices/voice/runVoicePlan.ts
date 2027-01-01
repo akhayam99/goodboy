@@ -219,9 +219,10 @@ const gateStep = ({
     risk === 'confirm'
       ? { text, verb: confirmVerbOf({ command }) }
       : (command.confirmNow?.({ args, state }) ?? null);
-  const isOutside = !isSaid && (isForcedNow || isForcedByMemory);
+  const isHeld = command.isHeldAfterOutsideText === true && isForcedNow;
+  const isOutside = isHeld || (!isSaid && (isForcedNow || isForcedByMemory));
   const isUnsaid = command.isSaid !== undefined && !isSaid;
-  const isQuoteHidden = isUnsaid && told.quoted !== null && !text.includes(told.quoted);
+  const isQuoteHidden = (isUnsaid || isHeld) && told.quoted !== null && !text.includes(told.quoted);
   const forced: PendingConfirm | null =
     asked === null && (isOutside || isUnsaid)
       ? {

@@ -158,6 +158,9 @@ export const DelegationResult = ({
       {result.remoteText === null ? null : (
         <p className="text-meta text-warning">{result.remoteText}</p>
       )}
+      {result.changesText === null ? null : (
+        <p className="text-meta text-warning">{result.changesText}</p>
+      )}
       <DelegationResultChips
         chips={chipsOf({
           result,

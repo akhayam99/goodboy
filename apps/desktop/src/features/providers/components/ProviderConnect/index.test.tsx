@@ -180,6 +180,25 @@ describe('an agent that is not on this Mac', () => {
     expect(cancelProviderConnect).toHaveBeenCalledWith('anthropic');
   });
 
+  it('says that it downloads and for how long, with no terminal', () => {
+    vi.setSystemTime(new Date('2026-12-31T10:02:05.000Z'));
+    seed({
+      version: null,
+      connect: {
+        phase: 'working',
+        step: 'install',
+        runId: 'run-1',
+        startedAt: Date.parse('2026-12-31T10:00:00.000Z'),
+      },
+    });
+    mount();
+
+    screen.getByText('Downloading. It can take a few minutes.');
+    expect(screen.getByRole('timer').textContent).toBe('2m 5s');
+    expect(screen.queryByText('live terminal')).toBeNull();
+    vi.useRealTimers();
+  });
+
   it('opens the terminal by itself when the install goes quiet, and can still be stopped', () => {
     seed({ version: null, connect: { phase: 'stall', step: 'install', runId: 'run-1' } });
     mount();

@@ -35,15 +35,20 @@ const SECRET_SEGMENTS: ReadonlySet<string> = new Set([
   '.netrc',
   '.npmrc',
   '.pgpass',
+  '.pypirc',
   'credentials',
   'credentials.json',
   'id_dsa',
+  'id_dsa.pub',
   'id_ecdsa',
+  'id_ecdsa.pub',
   'id_ed25519',
+  'id_ed25519.pub',
   'id_rsa',
+  'id_rsa.pub',
 ]);
 
-const SECRET_ENDINGS: ReadonlyArray<string> = ['.key', '.p12', '.pem', '.pfx'];
+const SECRET_ENDINGS: ReadonlyArray<string> = ['.jks', '.key', '.keystore', '.p12', '.pem', '.pfx'];
 
 type InputParams = {
   readonly input: unknown;
@@ -118,12 +123,14 @@ const hasSecretEnding = ({ name }: NameParams): boolean =>
   SECRET_ENDINGS.some((ending) => name.endsWith(ending));
 
 export const isSecretPath = ({ path, isWindows }: SystemPathParams): boolean => {
+  const reading = path.toUpperCase().toLowerCase();
   if (!isWindows) {
     return (
-      hasSecretEnding({ name: path }) || path.split('/').some((name) => isSecretName({ name }))
+      hasSecretEnding({ name: reading }) ||
+      reading.split('/').some((name) => isSecretName({ name }))
     );
   }
-  const written = path.toLowerCase().split(/[\\/]/);
+  const written = reading.split(/[\\/]/);
   const opened = written.map((name) => openedNameOf({ name }));
   return (
     [written.at(-1) ?? '', opened.at(-1) ?? ''].some((name) => hasSecretEnding({ name })) ||

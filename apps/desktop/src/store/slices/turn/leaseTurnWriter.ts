@@ -1,7 +1,7 @@
 import { isReadOnlyEnforced } from '@goodboy/core/auto';
 import { getAgentById } from '@goodboy/db';
 import { formatError } from '@goodboy/ui';
-import { brandId, type ProviderRunId } from '@goodboy/types';
+import { brandId, type Project, type ProviderRunId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { kindWritesFiles } from '../../../features/session/agent-kind';
 import {
@@ -19,8 +19,17 @@ import { releaseTurnWriteSet } from './releaseTurnWriteSet';
 import { resolveTurnWritableRoots } from './resolveTurnWritableRoots';
 import { turnWriteSet } from './turnWriteSet';
 import { isConfinedWriterRole } from './isConfinedWriterRole';
-import { inPlaceSnapshot, type InPlaceSnapshotParams } from './inPlaceSnapshot';
+import { inPlaceSnapshot } from './inPlaceSnapshot';
+import { FolderGone } from './ownFailure/FolderGone';
 import { TurnTargetGone } from './ownFailure/TurnTargetGone';
+import { checkTurnPlace } from './folderLease/checkTurnPlace';
+import { folderLeasePathsOf } from './folderLease/folderLeasePathsOf';
+import { leaseKeeper } from './folderLease/leaseKeeper';
+import { mountPublishedFolder } from './folderLease/mountPublishedFolder';
+import { waitForFirstCopy } from './folderLease/waitForFirstCopy';
+import { isReportedError } from '../notifications/reportedError';
+import { waitingTurnRow } from '../agentQueue/waitingTurnRow';
+import { missingFoldersOf } from './folderLease/missingFoldersOf';
 import type { PreparedTurn } from './prepareTurn';
 import type { RoutedTurn } from './routeTurn';
 
@@ -31,15 +40,29 @@ type Params = Readonly<{
   ctx: WithInput & PreparedTurn & RoutedTurn;
 }>;
 
+type WaitingRowParams = Readonly<{ folderName: string | null }>;
+
 const REWRITE_COPY_GONE =
   'The copy this rewrite worked in is gone. Retry the rewrite from Activity.';
 
 const FOLDER_LIST = new Intl.ListFormat('en', { type: 'conjunction' });
 
-const beginInPlaceSnapshot = async ({ sessionId, runId, folders }: InPlaceSnapshotParams) => {
+type SaveFirstParams<T> = Readonly<{
+  folders: ReadonlyArray<Project>;
+  save: () => Promise<T>;
+}>;
+
+const saveFirst = async <T>({ folders, save }: SaveFirstParams<T>): Promise<T> => {
   try {
-    return await inPlaceSnapshot.begin({ sessionId, runId, folders });
+    return await save();
   } catch (error) {
+    if (isReportedError(error)) {
+      throw error;
+    }
+    const [missing] = await missingFoldersOf({ folders });
+    if (missing !== undefined) {
+      throw new FolderGone({ projectId: missing.id, name: missing.name });
+    }
     const names = FOLDER_LIST.format(folders.map((folder) => folder.name));
     throw new Error(
       `Couldn't save ${names} before this turn, so the agent did not start. ${formatError(error)}`,
@@ -148,6 +171,16 @@ export const leaseTurnWriter = async ({ set, get, lease, ctx }: Params) => {
     confinedRole === undefined
       ? kindWritesFiles({ kind: turnAgentKind })
       : isConfinedWriterRole({ role: confinedRole });
+  const isLeadChild = ctx.childTurn !== null || ctx.input.origin === 'delegation';
+  if (
+    canWriteFiles &&
+    !isIsolatedTurn &&
+    !isLeadChild &&
+    turnAgentKind !== 'auto' &&
+    ctx.activeMount === undefined
+  ) {
+    await mountPublishedFolder({ get, sessionId });
+  }
   const isInPlaceWriter = !isIsolatedTurn && inPlaceFolders.length > 0 && canWriteFiles;
   const writableRoots = isInPlaceWriter
     ? Array.from(
@@ -161,6 +194,10 @@ export const leaseTurnWriter = async ({ set, get, lease, ctx }: Params) => {
     : resolvedRoots.writableRoots;
   const isWriteSetTurn =
     !isIsolatedTurn && (isConfinedWriterRole({ role: confinedRole }) || isInPlaceWriter);
+  const writeSet = turnWriteSet({ workingDir: ctx.workingDir, writableRoots });
+  const folderName = inPlaceFolders[0]?.name ?? ctx.activeMount?.mountName ?? null;
+  const keepWaitingRow = ({ folderName: name }: WaitingRowParams): Promise<void> =>
+    waitingTurnRow.hold({ set, get, agentId: activeAgentId, input: ctx.input, folderName: name });
   let isReadOnlyAnswer = false;
   const turnBeforeLease = get().agentTurnState[activeAgentId];
   if (isWriteSetTurn) {
@@ -170,9 +207,16 @@ export const leaseTurnWriter = async ({ set, get, lease, ctx }: Params) => {
       get,
       sessionId,
       agentId: activeAgentId,
-      paths: turnWriteSet({ workingDir: ctx.workingDir, writableRoots }),
+      paths: isInPlaceWriter
+        ? Array.from(
+            new Set(writeSet.flatMap((path) => folderLeasePathsOf({ state: get(), path }))),
+          )
+        : writeSet,
+      folderName,
       lease,
       canAnswerReadOnly: isReadOnlyEnforced({ provider }),
+      isLeadChild,
+      onWaiting: () => keepWaitingRow({ folderName }),
     });
     if (acquisition === 'cancelled') {
       return turnDone({ result: NOT_BLOCKED });
@@ -183,13 +227,43 @@ export const leaseTurnWriter = async ({ set, get, lease, ctx }: Params) => {
     isReadOnlyAnswer = acquisition === 'read_only';
   }
   const hasFolderLease = isInPlaceWriter && !isReadOnlyAnswer;
+  if (hasFolderLease) {
+    await checkTurnPlace({
+      set,
+      get,
+      sessionId,
+      folders: inPlaceFolders,
+      isLeadChild,
+      freeLease: () => releaseTurnWriteSet({ get, sessionId, lease }),
+    });
+    const firstCopy = await saveFirst({
+      folders: inPlaceFolders,
+      save: () =>
+        waitForFirstCopy({
+          set,
+          get,
+          sessionId,
+          agentId: activeAgentId,
+          folders: inPlaceFolders,
+          onWaiting: keepWaitingRow,
+        }),
+    });
+    if (firstCopy === 'cancelled') {
+      return turnDone({ result: NOT_BLOCKED });
+    }
+    leaseKeeper.throwIfLost({ holder: activeAgentId });
+  }
   const reservedRunId = hasFolderLease
     ? (ctx.input.runId ?? brandId<ProviderRunId>({ value: crypto.randomUUID() }))
     : null;
   const inPlaceCapture =
     reservedRunId === null
       ? null
-      : await beginInPlaceSnapshot({ sessionId, runId: reservedRunId, folders: inPlaceFolders });
+      : await saveFirst({
+          folders: inPlaceFolders,
+          save: () =>
+            inPlaceSnapshot.begin({ sessionId, runId: reservedRunId, folders: inPlaceFolders }),
+        });
   const writeSetLease =
     lease.writeSetHolder === null || lease.writeSet.length === 0
       ? undefined

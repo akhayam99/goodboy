@@ -92,6 +92,10 @@ pub(crate) fn is_skipped_in_walk(name: &str) -> bool {
     matches!(scope_of(name), Some(Scope::Dependency | Scope::Output))
 }
 
+pub(crate) fn is_tool_cache(name: &str) -> bool {
+    TOOL_CACHE_DIRS.contains(&name)
+}
+
 pub(crate) fn is_reproducible_at_top(name: &str) -> bool {
     scope_of(name).is_some()
 }
@@ -121,7 +125,9 @@ const REBUILT_INSIDE: &[(&str, &str)] = &[(".husky", "_")];
 
 const GENERATED_DIRS: &[&str] = &["generated", "__generated__"];
 
-const REBUILT_FILES: &[&str] = &[".DS_Store", ".eslintcache", "next-env.d.ts"];
+const REBUILT_FILES: &[&str] = &[".eslintcache", "next-env.d.ts"];
+
+const SYSTEM_FILES: &[&str] = &[".DS_Store", "Thumbs.db", "desktop.ini"];
 
 const REBUILT_EXTENSION: &str = ".tsbuildinfo";
 
@@ -137,8 +143,17 @@ pub(crate) fn is_rebuilt_inside(parent: &str, name: &str) -> bool {
     REBUILT_INSIDE.contains(&(parent, name))
 }
 
+pub(crate) fn system_file_of(name: &str) -> Option<&'static str> {
+    SYSTEM_FILES
+        .iter()
+        .find(|known| known.eq_ignore_ascii_case(name))
+        .copied()
+}
+
 pub(crate) fn is_rebuilt_file(name: &str) -> bool {
-    REBUILT_FILES.contains(&name) || name.ends_with(REBUILT_EXTENSION)
+    REBUILT_FILES.contains(&name)
+        || name.ends_with(REBUILT_EXTENSION)
+        || system_file_of(name).is_some()
 }
 
 #[cfg(test)]
@@ -211,6 +226,8 @@ mod tests {
         }
         for name in [
             ".DS_Store",
+            "Thumbs.db",
+            "Desktop.ini",
             ".eslintcache",
             "next-env.d.ts",
             "tsconfig.tsbuildinfo",

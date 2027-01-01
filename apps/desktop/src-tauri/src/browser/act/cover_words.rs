@@ -1,4 +1,5 @@
 use super::press_words::{ends_with, has_phrase, is_whole, starts_with, Phrases};
+use super::result_words::words_to_watch;
 use super::words::tokens;
 
 const PAYS: Phrases = &[
@@ -41,6 +42,9 @@ const PAYS: Phrases = &[
     &["make", "payment"],
     &["make", "a", "payment"],
     &["proceed", "to", "payment"],
+    &["continue", "to", "payment"],
+    &["submit", "payment"],
+    &["submit", "order"],
     &["place", "your", "order"],
     &["confirm", "order"],
     &["upgrade", "now"],
@@ -189,6 +193,34 @@ const MERGES: Phrases = &[
     &["fusionar"],
     &["mesclar"],
     &["unire"],
+];
+
+const HEAVY_PLACES: Phrases = &[
+    &["cart"],
+    &["basket"],
+    &["payment"],
+    &["payments"],
+    &["billing"],
+    &["subscribe"],
+    &["subscription"],
+    &["subscriptions"],
+    &["consent"],
+    &["oauth"],
+    &["oauth2"],
+    &["carrello"],
+    &["cassa"],
+    &["pagamento"],
+    &["abbonamento"],
+    &["warenkorb"],
+    &["kasse"],
+    &["zahlung"],
+    &["panier"],
+    &["caisse"],
+    &["paiement"],
+    &["carrito"],
+    &["pago"],
+    &["carrinho"],
+    &["assinatura"],
 ];
 
 const PLAIN_NOUNS: Phrases = &[
@@ -430,30 +462,6 @@ const SHORT_LINK_STARTS: Phrases = &[
     &["continuar", "com"],
 ];
 
-const BARE_YES: Phrases = &[
-    &["yes"],
-    &["ok"],
-    &["okay"],
-    &["confirm"],
-    &["continue"],
-    &["proceed"],
-    &["i", "understand"],
-    &["si"],
-    &["conferma"],
-    &["continua"],
-    &["procedi"],
-    &["ja"],
-    &["bestatigen"],
-    &["weiter"],
-    &["fortfahren"],
-    &["oui"],
-    &["confirmer"],
-    &["continuer"],
-    &["confirmar"],
-    &["continuar"],
-    &["sim"],
-];
-
 const MESSAGE_BOX: Phrases = &[
     &["message"],
     &["messaggio"],
@@ -527,10 +535,6 @@ pub(super) fn is_heavy_link(text: &str, has_hook: bool) -> bool {
         || (has_hook && words.len() <= MAX_HOOKED_WORDS && is_heavy_name(text))
 }
 
-pub(super) fn is_bare_yes(text: &str) -> bool {
-    is_whole(&tokens(text), BARE_YES)
-}
-
 pub(super) fn is_message_box(text: &str) -> bool {
     let words = tokens(text);
     has_phrase(&words, MESSAGE_BOX) && !has_phrase(&words, COMMIT_BOX)
@@ -541,11 +545,32 @@ pub(super) fn is_heavy_label(text: &str) -> bool {
     words.len() <= MAX_SHORT_WORDS && is_on_the_edge(&words)
 }
 
+pub(super) fn is_heavy_place(text: &str) -> bool {
+    let words = words_of(text);
+    words.len() <= MAX_SHORT_WORDS
+        && (starts_with(&words, HEAVY_PLACES) || ends_with(&words, HEAVY_PLACES))
+}
+
+pub(super) fn closed_words_json() -> String {
+    let phrases: Vec<String> = CLOSED_LIST
+        .iter()
+        .flat_map(|table| table.iter())
+        .map(|phrase| phrase.join(" "))
+        .chain(words_to_watch())
+        .collect();
+    serde_json::to_string(&phrases).unwrap_or_else(|_| "[]".to_string())
+}
+
 pub(super) fn says_removal(text: &str) -> bool {
     let words = words_of(text);
     [PAYS, REMOVES, MERGES]
         .iter()
         .any(|table| has_phrase(&words, table))
+}
+
+pub(super) fn says_the_closed_list(text: &str) -> bool {
+    let words = words_of(text);
+    sets_public(&words) || CLOSED_LIST.iter().any(|table| has_phrase(&words, table))
 }
 
 pub(super) fn says_who_sees(text: &str) -> bool {

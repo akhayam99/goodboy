@@ -1,6 +1,9 @@
 use super::{put_back_file, restore_file, FileRestoreOutcome, PutBackFileArgs, RestoreFileArgs};
+use crate::util::path_spelling::does_the_disk_ignore_case;
 use crate::worktree::git::git;
 use std::path::{Path, PathBuf};
+
+mod accents;
 
 fn git_ok(cwd: &Path, args: &[&str]) -> String {
     git(cwd, args)
@@ -44,7 +47,12 @@ fn restore(root: &Path, path: &str) -> FileRestoreOutcome {
 }
 
 fn put_back(root: &Path, path: &str, done: FileRestoreOutcome) -> FileRestoreOutcome {
-    let FileRestoreOutcome::Restored { before, after } = done else {
+    let FileRestoreOutcome::Restored {
+        before,
+        after,
+        held_as,
+    } = done
+    else {
         panic!("nothing was restored: {done:?}");
     };
     put_back_file(&PutBackFileArgs {
@@ -53,6 +61,7 @@ fn put_back(root: &Path, path: &str, done: FileRestoreOutcome) -> FileRestoreOut
         path: path.into(),
         before,
         after,
+        held_as,
     })
     .unwrap()
 }
@@ -241,4 +250,92 @@ fn never_takes_a_link_or_a_file_away_that_stands_where_the_folder_was() {
         FileRestoreOutcome::FolderReplaced
     );
     assert_eq!(read(&root, "config"), "one file now\n");
+}
+
+fn names_in(folder: &Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .filter(|name| name != ".git")
+        .collect();
+    names.sort();
+    names
+}
+
+fn renamed_by_case(name: &str) -> PathBuf {
+    let root = repo(name);
+    git_ok(&root, &["mv", "ledger.ts", "Ledger.ts"]);
+    std::fs::write(root.join("Ledger.ts"), "branch\n").unwrap();
+    git_ok(&root, &["commit", "--quiet", "-am", "a new name"]);
+    root
+}
+
+#[test]
+fn a_file_renamed_by_case_gets_its_text_and_its_name_back_and_undo_gives_both_again() {
+    let root = renamed_by_case("case-old-name");
+    let is_one_file = does_the_disk_ignore_case(&root);
+
+    let done = restore(&root, "ledger.ts");
+
+    assert_eq!(read(&root, "ledger.ts"), "main\n");
+    if is_one_file {
+        assert_eq!(names_in(&root), ["ledger.ts"]);
+    }
+    put_back(&root, "ledger.ts", done);
+    assert_eq!(names_in(&root), ["Ledger.ts"]);
+    assert_eq!(read(&root, "Ledger.ts"), "branch\n");
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn restoring_the_new_name_of_a_rename_by_case_never_deletes_the_only_file() {
+    let root = renamed_by_case("case-new-name");
+    let is_one_file = does_the_disk_ignore_case(&root);
+
+    let done = restore(&root, "Ledger.ts");
+
+    if is_one_file {
+        assert_eq!(names_in(&root), ["ledger.ts"]);
+        assert_eq!(read(&root, "ledger.ts"), "main\n");
+    }
+    put_back(&root, "Ledger.ts", done);
+    assert_eq!(names_in(&root), ["Ledger.ts"]);
+    assert_eq!(read(&root, "Ledger.ts"), "branch\n");
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_rename_by_case_alone_is_not_taken_for_the_same_file() {
+    let root = repo("case-only");
+    git_ok(&root, &["mv", "ledger.ts", "Ledger.ts"]);
+    git_ok(&root, &["commit", "--quiet", "-m", "a new name"]);
+
+    let done = restore(&root, "ledger.ts");
+
+    assert_ne!(done, FileRestoreOutcome::SameAlready);
+    assert!(names_in(&root).contains(&"ledger.ts".to_string()));
+    put_back(&root, "ledger.ts", done);
+    assert_eq!(names_in(&root), ["Ledger.ts"]);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+fn clean_up_as_git_does(root: &Path) {
+    git_ok(root, &["reflog", "expire", "--expire=now", "--all"]);
+    git_ok(root, &["gc", "--quiet", "--prune=now"]);
+}
+
+#[test]
+fn the_text_a_restore_replaced_outlives_a_clean_up_of_git() {
+    for (name, path) in [("tracked", "ledger.ts"), ("new", "src/notes.md")] {
+        let root = repo(&format!("kept-{name}"));
+        std::fs::create_dir_all(root.join("src")).unwrap();
+        std::fs::write(root.join(path), "only here\n").unwrap();
+
+        let done = restore(&root, path);
+        clean_up_as_git_does(&root);
+
+        put_back(&root, path, done);
+        assert_eq!(read(&root, path), "only here\n", "{name}");
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

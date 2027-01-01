@@ -12,7 +12,8 @@ import { useAppStore, type AppStore } from '../../store';
 import type { GetFn, SetFn } from '../../slice-types';
 
 const h = vi.hoisted(() => ({
-  setSetting: vi.fn(async () => undefined),
+  setProjectPlace: vi.fn(async () => 'written'),
+  prepareFolder: vi.fn(async () => undefined),
   prepare: vi.fn(),
   apply: vi.fn(),
   clearRoot: vi.fn(),
@@ -24,7 +25,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('@goodboy/db', async () =>
-  (await import('../../../test/dbMock')).createDbMock({ setSetting: h.setSetting }),
+  (await import('../../../test/dbMock')).createDbMock({ setProjectPlace: h.setProjectPlace }),
 );
 vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));
 vi.mock('../../../shared/lib/repo', () => ({
@@ -44,6 +45,7 @@ vi.mock('../../runtime/live-work/selectLiveWork', () => ({
 
 import { CommandError } from '../../../shared/lib/invokeCommand';
 import { moveToBootstrap, resumeBootstrapMove } from './moveToBootstrap';
+import { bootstrapPhaseKey } from './phase';
 
 const PROJECT_ID = 'proj-cascadia' as ProjectId;
 const LAP_SESSION = aSession({ goal: 'First lap' });
@@ -127,6 +129,7 @@ const makeStore = ({
       renameTask,
       archiveTask,
       loadProjectGitStatus,
+      prepareFolderVersions: h.prepareFolder,
     },
   };
   const set: SetFn = (partial) => {
@@ -150,6 +153,25 @@ const makeStore = ({
     dismissBootstrapReport: useAppStore.getState().dismissBootstrapReport,
   };
   return { store, set, get, createSession, renameTask, archiveTask };
+};
+
+type ReturnedParams = {
+  readonly state: AppStore;
+};
+
+const expectReturnedToFolder = ({ state }: ReturnedParams): void => {
+  expect(state.bootstrapPhase[PROJECT_ID]).toBeUndefined();
+  expect(state.projects[0]?.kind).toBe('folder');
+  expect(h.setProjectPlace).toHaveBeenCalledWith(
+    expect.objectContaining({
+      projectId: PROJECT_ID,
+      kind: 'folder',
+      gitChoice: 'in-place',
+      purpose: 'code',
+      droppedSettingKey: bootstrapPhaseKey(PROJECT_ID),
+    }),
+  );
+  expect(h.prepareFolder).toHaveBeenCalledTimes(1);
 };
 
 beforeEach(() => {
@@ -322,7 +344,7 @@ describe('moveToBootstrap', () => {
     expect(store.state.bootstrapPhase[PROJECT_ID]?.stage).toBe('done');
   });
 
-  it('drops the branch and returns to the first lap when the session cannot start', async () => {
+  it('drops the branch and works in the folder when the session cannot start', async () => {
     const { store, set, get, createSession } = makeStore();
     createSession.mockRejectedValue(new Error('no provider'));
 
@@ -337,7 +359,7 @@ describe('moveToBootstrap', () => {
     });
     expect(h.apply).not.toHaveBeenCalled();
     expect(h.clearRoot).not.toHaveBeenCalled();
-    expect(store.state.bootstrapPhase[PROJECT_ID]?.stage).toBe('first-lap');
+    expectReturnedToFolder({ state: store.state });
   });
 
   it('drops the branch when the moving phase cannot be stored', async () => {
@@ -381,7 +403,7 @@ describe('moveToBootstrap', () => {
       expectedTip: prepared.branchTip,
     });
     expect(h.clearRoot).not.toHaveBeenCalled();
-    expect(store.state.bootstrapPhase[PROJECT_ID]?.stage).toBe('first-lap');
+    expectReturnedToFolder({ state: store.state });
   });
 
   it('names what the undo could not take back in the message the user reads', async () => {
@@ -400,7 +422,7 @@ describe('moveToBootstrap', () => {
 
     expect(result).toMatchObject({ kind: 'refused', reason: 'refused' });
     expect(result.kind === 'refused' ? result.message : '').toContain(
-      'Not undone: the branch goodboy/bootstrap was kept because it has new commits; the bootstrap folder could not be removed (the folder is locked).',
+      'Not undone: the branch goodboy/bootstrap was kept because it has new commits; the new folder could not be removed (the folder is locked).',
     );
   });
 
@@ -461,7 +483,7 @@ describe('resumeBootstrapMove', () => {
     expect(result).toMatchObject({ kind: 'refused', reason: 'failed' });
     expect(h.rollback).toHaveBeenCalledTimes(1);
     expect(h.clearRoot).not.toHaveBeenCalled();
-    expect(store.state.bootstrapPhase[PROJECT_ID]?.stage).toBe('first-lap');
+    expectReturnedToFolder({ state: store.state });
   });
 
   it('undoes a move that was interrupted before the session had its worktree filled', async () => {
@@ -484,7 +506,7 @@ describe('resumeBootstrapMove', () => {
       branch: prepared.branch,
       expectedTip: prepared.branchTip,
     });
-    expect(store.state.bootstrapPhase[PROJECT_ID]?.stage).toBe('first-lap');
+    expectReturnedToFolder({ state: store.state });
   });
 
   it('hands a move saved before the tip was recorded to the rollback with no expected tip', async () => {

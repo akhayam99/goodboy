@@ -1,7 +1,7 @@
 import { getSetting, setSetting } from '@goodboy/db';
 import { tauriDatabase } from '../../shared/lib/db';
 import { inspectRepoTrust } from './inspectRepoTrust';
-import { listRepoProjects } from './listRepoProjects';
+import { listTrustProjects } from './listTrustProjects';
 import { SETTING_REPO_SETUP_SEEDED, SETUP_DIGEST } from './repoTrustKeys';
 import { saveTrustEntries } from './saveTrustEntries';
 
@@ -11,7 +11,7 @@ export const seedSetupTrust = async (): Promise<void> => {
   if ((await getSetting(tauriDatabase, SETTING_REPO_SETUP_SEEDED)) !== null) {
     return;
   }
-  const projects = await listRepoProjects();
+  const projects = await listTrustProjects();
   const inspections = await Promise.all(
     projects.map((project) =>
       inspectRepoTrust({ path: project.rootPath }).catch(() => NOT_INSPECTED),

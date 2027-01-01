@@ -1,4 +1,4 @@
-use super::{create_project_folder, is_valid_folder_name};
+use super::{create_project_folder, is_valid_folder_name, remove_empty_folder};
 use crate::repo::RepoInitError;
 use crate::worktree::git;
 use std::path::{Path, PathBuf};
@@ -24,24 +24,38 @@ fn git_ok(cwd: &Path, args: &[&str]) -> String {
 }
 
 #[test]
-fn a_new_project_folder_holds_a_repository_with_one_first_commit_on_main() {
+fn a_new_project_folder_is_empty_and_has_no_git() {
     let parent = temp_root("create");
 
     let created = create_project_folder(parent.to_str().unwrap(), "cascadia").unwrap();
 
     let folder = parent.join("cascadia");
     assert_eq!(created.root_path, folder.to_string_lossy());
-    assert_eq!(created.branch, "main");
+    assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 0);
+    std::fs::remove_dir_all(&parent).unwrap();
+}
+
+#[test]
+fn only_an_empty_folder_is_taken_back() {
+    let parent = temp_root("take-back");
+    let empty = parent.join("harborline");
+    let full = parent.join("cascadia");
+    std::fs::create_dir(&empty).unwrap();
+    std::fs::create_dir(&full).unwrap();
+    std::fs::write(full.join("keep.txt"), "mine").unwrap();
+
+    let taken = remove_empty_folder(empty.to_str().unwrap());
+    let kept = remove_empty_folder(full.to_str().unwrap());
+    let gone = remove_empty_folder(empty.to_str().unwrap());
+    let relative = remove_empty_folder("cascadia");
+
+    assert!(taken.is_ok() && gone.is_ok());
+    assert!(kept.is_err() && relative.is_err());
+    assert!(!empty.exists());
     assert_eq!(
-        git_ok(&folder, &["rev-parse", "--abbrev-ref", "HEAD"]),
-        "main"
+        std::fs::read_to_string(full.join("keep.txt")).unwrap(),
+        "mine"
     );
-    assert_eq!(git_ok(&folder, &["rev-list", "--count", "HEAD"]), "1");
-    assert_eq!(
-        git_ok(&folder, &["show", "--name-only", "--format=", "HEAD"]),
-        ".gitignore"
-    );
-    assert_eq!(git_ok(&folder, &["status", "--porcelain"]), "");
     std::fs::remove_dir_all(&parent).unwrap();
 }
 

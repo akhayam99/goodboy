@@ -33,10 +33,10 @@ export const resolveTurnWritableRoots = async ({
     };
   }
   const mounts = selectWritableMounts({ state: get(), sessionId });
-  const gitDirs = await resolveGitCommonDirs({ repoRoots: repoRootsForTurn({ mounts }) });
-  const worktreeGitDirs = await resolveWorktreeGitDirs({
-    worktreePaths: worktreePathsForTurn({ mounts }),
-  });
+  const [gitDirs, worktreeGitDirs] = await Promise.all([
+    resolveGitCommonDirs({ repoRoots: repoRootsForTurn({ mounts }) }),
+    resolveWorktreeGitDirs({ worktreePaths: worktreePathsForTurn({ mounts }) }),
+  ]);
   return {
     isolatedCopyPath,
     writableRoots: buildTurnWritableRoots({ mounts, workingDir, gitDirs, worktreeGitDirs }),

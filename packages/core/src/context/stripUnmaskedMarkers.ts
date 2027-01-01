@@ -1,6 +1,7 @@
 import { canonicalizeMarkers } from './canonicalizeMarkers';
 import { findMarkerClose } from './findMarkerClose';
 import { MARKER_NAMES } from './markerNames';
+import { withoutOutcome } from './withoutOutcome';
 
 const BLOCK_MARKER_ALT = MARKER_NAMES.block.join('|');
 const SELF_MARKER_ALT = [
@@ -52,7 +53,9 @@ export const stripUnmaskedMarkers = ({ text: rawText }: StripParams): string => 
   const text = canonicalizeMarkers({ text: rawText });
   CONTROL_BLOCK_STRIP_RE.lastIndex = 0;
   CONTROL_STRAY_TAG_RE.lastIndex = 0;
-  const stripped = stripSelfMarkers({ text: text.replace(CONTROL_BLOCK_STRIP_RE, '') })
+  const stripped = withoutOutcome({
+    text: stripSelfMarkers({ text: text.replace(CONTROL_BLOCK_STRIP_RE, '') }),
+  })
     .replace(UNSUMMARIZED_STEP_OUTPUT_RE, '')
     .replace(CONTROL_OPEN_TAIL_RE, '')
     .replace(CONTROL_STRAY_TAG_RE, '');

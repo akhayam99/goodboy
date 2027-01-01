@@ -184,6 +184,7 @@ beforeEach(async () => {
     sessions: [session],
     sessionPhaseRuns: Object.fromEntries(await listAgentsForSessions(db, [SESSION_ID])),
     authResults: {},
+    providerProbeSeq: 1,
     limitStopsWorkspaceId: HARBORLINE,
   });
 });
@@ -482,12 +483,12 @@ describe('starting a scheduled continue', () => {
 
   it('waits until the sign-in of the providers is known', async () => {
     await recordAndSchedule();
-    useAppStore.setState({ authResults: null });
+    useAppStore.setState({ providerProbeSeq: 0 });
     goTo(DUE_MS);
     await slice().startDueLimitStops();
     expect(sendTurn).not.toHaveBeenCalled();
 
-    useAppStore.setState({ authResults: {} });
+    useAppStore.setState({ providerProbeSeq: 1 });
     await slice().startDueLimitStops();
     expect(sendTurn).toHaveBeenCalledOnce();
   });

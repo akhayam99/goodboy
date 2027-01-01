@@ -65,6 +65,24 @@ impl TempIndex {
         Ok(Self { path })
     }
 
+    pub(crate) fn copy_of_the_real_one(cwd: &Path, label: &str) -> Result<Self, WorktreeError> {
+        let index = Self::new(cwd, label)?;
+        let own = index.path.with_file_name("index");
+        if own.is_file() {
+            std::fs::copy(own, &index.path)?;
+        }
+        Ok(index)
+    }
+
+    pub(crate) fn note_from_disk(&self, cwd: &Path, paths: &[String]) -> Result<(), WorktreeError> {
+        self.feed(
+            cwd,
+            &["update-index", "--add", "--info-only", "-z", "--stdin"],
+            nul_joined(paths),
+        )
+        .map(|_| ())
+    }
+
     pub(crate) fn run(&self, cwd: &Path, args: &[&str]) -> Result<String, WorktreeError> {
         Git::new()
             .cwd(cwd)
@@ -367,7 +385,7 @@ pub(super) fn write_journal(
             entry.tip.as_deref().unwrap_or_default()
         ),
     )?;
-    std::fs::rename(&pending, journal)?;
+    crate::proc::rename::replace(&pending, journal)?;
     Ok(())
 }
 

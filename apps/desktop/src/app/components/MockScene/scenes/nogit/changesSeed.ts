@@ -180,6 +180,7 @@ export const CHANGES_TITLES: ReadonlyArray<TurnTitle> = [
 type World = {
   turns: Array<FolderTurnManifest>;
   changedSince: Array<string>;
+  behindLinks: ReadonlyArray<string>;
   restores: number;
 };
 
@@ -215,6 +216,7 @@ export const changesWorld = (): World => ({
     }),
   ],
   changedSince: [],
+  behindLinks: [],
   restores: 0,
 });
 
@@ -243,10 +245,15 @@ export const changesRestore = ({
   relativePaths,
 }: RestoreParams): FolderRestoreResult => {
   const target = world.turns.find((turn) => turn.runId === runId);
-  const paths = relativePaths ?? target?.changes.map((change) => change.relativePath) ?? [];
+  const asked = relativePaths ?? target?.changes.map((change) => change.relativePath) ?? [];
+  const paths = asked.filter((path) => !world.behindLinks.includes(path));
+  const leftBehindLinks = asked.filter((path) => world.behindLinks.includes(path));
   const blocked = world.changedSince.filter((path) => paths.includes(path));
   if (blocked.length > 0 && !isForced) {
-    return { status: 'changedSince', changedSince: blocked, turn: null, kept: [] };
+    return { status: 'changedSince', changedSince: blocked, leftBehindLinks, turn: null, kept: [] };
+  }
+  if (paths.length === 0) {
+    return { status: 'leftBehindLinks', changedSince: [], leftBehindLinks, turn: null, kept: [] };
   }
   world.changedSince = [];
   world.restores += 1;
@@ -258,5 +265,5 @@ export const changesRestore = ({
     changes: paths.map((relativePath) => ({ relativePath, change: 'modified' })),
   });
   world.turns = [manifest, ...world.turns];
-  return { status: 'restored', changedSince: blocked, turn: manifest, kept: [] };
+  return { status: 'restored', changedSince: blocked, leftBehindLinks, turn: manifest, kept: [] };
 };

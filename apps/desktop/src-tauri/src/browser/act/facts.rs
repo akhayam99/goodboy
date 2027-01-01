@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use super::landing::Sight;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum Verb {
@@ -70,8 +72,27 @@ pub(crate) struct FormFacts {
 pub(crate) struct Surround {
     pub(crate) has_field: bool,
     pub(crate) is_in_dialog: bool,
+    pub(crate) is_partly_read: bool,
     pub(crate) says: String,
+    pub(crate) langs: Vec<String>,
     pub(crate) buttons: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct Reading {
+    pub(crate) says: String,
+    pub(crate) near: String,
+    pub(crate) is_partly_read: bool,
+    pub(crate) langs: Vec<String>,
+    pub(crate) money: String,
+    pub(crate) access: String,
+    pub(crate) has_lone_contact: bool,
+    pub(crate) has_amount: bool,
+    pub(crate) has_amount_in_name: bool,
+    pub(crate) has_other_site: bool,
+    pub(crate) dialog_money: String,
+    pub(crate) dialog_access: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -91,6 +112,8 @@ pub(crate) struct Control {
     pub(crate) options: Vec<String>,
     pub(crate) picks: String,
     pub(crate) pressed: Vec<String>,
+    pub(crate) langs: Vec<String>,
+    pub(crate) frames: Vec<String>,
     pub(crate) is_on: bool,
     pub(crate) is_disabled: bool,
     pub(crate) is_covered: bool,
@@ -112,6 +135,7 @@ pub(crate) struct Control {
     pub(crate) is_secret: bool,
     pub(crate) form: Option<FormFacts>,
     pub(crate) surround: Surround,
+    pub(crate) reading: Option<Reading>,
     pub(crate) adds: Option<usize>,
     pub(crate) carriers: Vec<Control>,
 }
@@ -157,6 +181,8 @@ pub(crate) struct ActOutcome {
     pub(crate) field: Option<FieldRead>,
     pub(crate) error: Option<String>,
     pub(crate) goal: String,
+    pub(crate) way: String,
+    pub(crate) landed: Option<Sight>,
     pub(crate) name: String,
     pub(crate) refs: Vec<String>,
     pub(crate) is_changed: bool,

@@ -19,7 +19,6 @@
     "apps/desktop/src/features/attachments/components/AttachmentChip/index.tsx": 2,
     "apps/desktop/src/features/backup/components/BackupPage/ExportGroupsSection.tsx": 1,
     "apps/desktop/src/features/backup/components/BackupPage/ImportPreviewSection.tsx": 1,
-    "apps/desktop/src/features/bootstrap/hooks/useBootstrapWatch/index.ts": 1,
     "apps/desktop/src/features/budget/components/spend/TurnsTable.tsx": 1,
     "apps/desktop/src/features/budget/components/SpendLimitFields.tsx": 1,
     "apps/desktop/src/features/bug-report/components/ReportComposer.tsx": 4,

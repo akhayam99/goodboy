@@ -13,12 +13,12 @@ const REFLOG_CHUNK: u64 = 8192;
 const MAX_CACHED_RENAMES: usize = 256;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct GitDirs {
-    head_dir: PathBuf,
-    common_dir: PathBuf,
+pub(crate) struct GitDirs {
+    pub(crate) head_dir: PathBuf,
+    pub(crate) common_dir: PathBuf,
 }
 
-fn resolve_from(base: &Path, value: &str) -> PathBuf {
+pub(crate) fn resolve_from(base: &Path, value: &str) -> PathBuf {
     let path = Path::new(value.trim());
     if path.is_absolute() {
         return path.to_path_buf();
@@ -26,7 +26,7 @@ fn resolve_from(base: &Path, value: &str) -> PathBuf {
     base.join(path)
 }
 
-fn dirs_of_dot_git(owner: &Path, dot_git: &Path) -> Option<GitDirs> {
+pub(crate) fn dirs_of_dot_git(owner: &Path, dot_git: &Path) -> Option<GitDirs> {
     if dot_git.is_dir() {
         return Some(GitDirs {
             head_dir: dot_git.to_path_buf(),
@@ -58,7 +58,7 @@ fn git_dirs(path: &Path) -> Option<GitDirs> {
     })
 }
 
-fn is_plain_branch_name(name: &str) -> bool {
+pub(crate) fn is_plain_branch_name(name: &str) -> bool {
     !name.is_empty()
         && !name.starts_with('/')
         && name
@@ -76,7 +76,7 @@ pub(crate) fn branch_at(path: &Path) -> Option<String> {
     Some(name)
 }
 
-fn has_ref(common_dir: &Path, name: &str) -> bool {
+pub(crate) fn has_ref(common_dir: &Path, name: &str) -> bool {
     if !is_plain_branch_name(name) {
         return false;
     }

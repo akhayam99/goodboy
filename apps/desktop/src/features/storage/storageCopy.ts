@@ -1,6 +1,8 @@
 import type { ArtifactKind, WorktreeRemovalReason } from '@goodboy/types';
 import { countNoun } from '../../shared/utils/countNoun';
 import { ANOTHER_REPOSITORY_REASON } from '../worktree/anotherRepositoryReason';
+import { PLACE_AWAY_REASON } from '../worktree/placeAwayReason';
+import { USED_BY_PROJECT_REASON } from '../worktree/usedByProjectReason';
 import { COMMITS_ON_NO_BRANCH_REASON } from '../worktree/commitsOnNoBranchReason';
 import { IGNORED_FILES_REASON } from '../worktree/ignoredFilesReason';
 import type {
@@ -9,6 +11,8 @@ import type {
   StorageFolderWhy,
 } from '../../store/slices/storage/types';
 import { isOfAnotherRepository } from './isOfAnotherRepository';
+import { isPlaceAway } from './isPlaceAway';
+import { isUsedByProject } from './isUsedByProject';
 import { computerWord } from '../../shared/platform/computerWord';
 
 const WHY_LABEL = {
@@ -50,6 +54,9 @@ type StatusParams = FolderParams & {
 };
 
 export const folderStatusLabel = ({ folder, status, liveTerminals }: StatusParams): string => {
+  if (isPlaceAway({ folder })) {
+    return "Folder isn't there now";
+  }
   switch (status) {
     case 'in-use':
       return 'In use';
@@ -76,7 +83,9 @@ export const folderStatusLabel = ({ folder, status, liveTerminals }: StatusParam
         ? 'May belong to another repository'
         : "Git doesn't track this folder";
     case 'unavailable':
-      return "Couldn't check this folder";
+      return isUsedByProject({ folder })
+        ? 'A project uses this folder'
+        : "Couldn't check this folder";
     default: {
       const exhaustive: never = status;
       return exhaustive;
@@ -102,6 +111,7 @@ export const ARTIFACT_KIND_LABEL = {
 
 const REASON_COPY: ReadonlyArray<readonly [WorktreeRemovalReason, string]> = [
   ['writer-lease-held', 'an agent is writing there'],
+  ['used-by-project', USED_BY_PROJECT_REASON],
   ['operation-in-progress', 'a git operation is in progress'],
   ['unmerged-conflicts', 'it has unresolved conflicts'],
   ['staged-changes', 'it has changes not committed'],
@@ -110,6 +120,7 @@ const REASON_COPY: ReadonlyArray<readonly [WorktreeRemovalReason, string]> = [
   ['ignored-files', IGNORED_FILES_REASON],
   ['commits-on-no-branch', COMMITS_ON_NO_BRANCH_REASON],
   ['different-repository', ANOTHER_REPOSITORY_REASON],
+  ['place-away', PLACE_AWAY_REASON],
   ['not-registered', "git doesn't track it"],
   ['locked', 'git locked it'],
   ['status-unavailable', "its git status couldn't be read"],

@@ -13,6 +13,7 @@ import { NewSessionStartForm } from '../StartForm/NewSessionStartForm';
 import { useDraftStartKind } from '../StartForm/useDraftStartKind';
 import { isStartDraftHeld } from './isStartDraftHeld';
 import { StartBranchNotice } from './StartBranchNotice';
+import { StartFolderLine } from './StartFolderLine';
 import { StartTaskField } from './StartTaskField';
 import { useHydrateSessionDraft } from './useHydrateSessionDraft';
 import { useStartShape } from './useStartShape';
@@ -133,6 +134,7 @@ export const SessionKickoff = ({ workspaceId, notice, fold }: Props) => {
               onSubmit={() => lastWords.submit({ mode: 'start' })}
             />
             <StartBranchNotice workspaceId={workspaceId} isDisabled={isBusy} />
+            {isFolded ? null : <StartFolderLine workspaceId={workspaceId} />}
           </>
         )}
       />

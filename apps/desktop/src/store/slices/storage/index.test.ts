@@ -267,6 +267,7 @@ describe('removeStorageFolders', () => {
       repoPath: '/repo',
       worktreePath: '/repo/.goodboy/worktrees/archived',
       mode: 'safe',
+      isFromStorage: true,
     });
     expect(updateSessionMountLifecycle).toHaveBeenCalledWith(
       expect.objectContaining({ mountId: 'wt-archived', worktreePath: null, expectedRevision: 3 }),
@@ -612,6 +613,7 @@ describe('removeStorageFolders', () => {
       sessionId: ARCHIVED_SESSION,
       mountId: 'wt-archived',
       mode: 'safe',
+      isFromStorage: true,
       expected: {
         worktreePath: '/repo/.goodboy/worktrees/live',
         branch: 'goodboy/live',

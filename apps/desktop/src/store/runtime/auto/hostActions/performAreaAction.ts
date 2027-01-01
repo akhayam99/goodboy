@@ -3,7 +3,8 @@ import { formatError } from '@goodboy/ui';
 import type { MountId, SessionId, SessionMountView } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
 import { branchHeadSha, listProjectBranches } from '../../../../features/worktree/branchCleanup';
-import { worktreeRemoteHead, worktreeStatus } from '../../../../features/worktree/worktree';
+import { worktreeBranch, worktreeRemoteHead } from '../../../../features/worktree/worktree';
+import { USED_BY_PROJECT_REASON } from '../../../../features/worktree/usedByProjectReason';
 import { areasNamedBy } from './areasNamedBy';
 import { areaToRename } from './areaToRename';
 import { nameOneOfAreas } from './nameOneOfAreas';
@@ -41,7 +42,7 @@ type DiskParams = {
 };
 
 const diskBranchOf = ({ view }: DiskParams): Promise<string | null> =>
-  readDiskBranch({ view, readStatus: worktreeStatus });
+  readDiskBranch({ view, readBranch: worktreeBranch });
 
 const renameOutcomeOf = async ({
   getState,
@@ -116,6 +117,12 @@ const dropOutcomeOf = async ({
     onKeptFolder: 'refuse',
     isByLead: true,
   });
+  if (unmounted.kept && unmounted.reason === USED_BY_PROJECT_REASON) {
+    return {
+      kind: 'done',
+      line: `Dropped ${name}: unmounted, kept its folder because a project uses it, and kept branch ${branch}`,
+    };
+  }
   if (unmounted.kept) {
     return {
       kind: 'failed',

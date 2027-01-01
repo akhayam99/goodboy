@@ -73,11 +73,12 @@ workspace, project or session, and the most specific rule that fits wins.
   the Add rule form says why. A rule saved before this stays until you remove it,
   unless it would split the CLI's list.
 - On an agent that Auto started, the grant travels with the continue into the
-  retried child's start (`permissionOnceAllows`), and the answer counts as a
-  retry: after `returnsPerDelegation` it is refused and the card stays with the
-  reason. The decision is written once the turn is accepted, so a refused turn
-  leaves the card open. A card of a run that finished, or of an agent a later
-  attempt took over, is closed by the app (`retireAsks`).
+  retried child's start (`permissionOnceAllows`). The Lead waits for the answer
+  ([permissions.md](../auto/permissions.md#a-tool-ask-of-a-child)), and an answer
+  to an open ask is never refused for too many returns. The decision is written
+  once the turn is accepted, so a refused turn leaves the card open. A card of a
+  run that was stopped, or of an agent a later attempt took over, is closed by the
+  app (`retireAsks`).
 - The words follow the tool (`toolClassOf`): "commands" only for Bash, "edits"
   only for an edit tool, "reads in <folder>" for Read, Grep and Glob, the tool
   name for the rest.

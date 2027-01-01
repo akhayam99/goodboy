@@ -3,7 +3,7 @@ import type { AgentId, Session, SessionId } from '@goodboy/types';
 import { cn, useEscapeLayer, PaneBannerContext, PaneSwap, UnderTrailContext } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import type { LensKind } from '../../../../store';
-import { FirstLapBanner } from '../../../bootstrap/FirstLapBanner';
+import { BootstrapMoveBanner } from '../../../bootstrap/BootstrapMoveBanner';
 import { useAskOpenShortcut } from '../../ask/useAskOpenShortcut';
 import { AgentOverlay } from './parts/AgentOverlay';
 import { SessionLensPane } from './parts/SessionLensPane';
@@ -68,7 +68,7 @@ export const SessionWorkspace = ({ session }: Props) => {
 
   useEscapeLayer(() => escapeLadder({}), isCurrent, true);
 
-  const banner = <FirstLapBanner sessionId={sessionId} />;
+  const banner = <BootstrapMoveBanner sessionId={sessionId} />;
 
   const lensLayers = keptSurfaces.map((target) => ({
     key: target,

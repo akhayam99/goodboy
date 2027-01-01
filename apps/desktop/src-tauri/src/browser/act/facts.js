@@ -6,6 +6,7 @@ const G = (globalThis[store] ??= {
   scene: null,
   prints: new Map(),
   staged: null,
+  watch: null,
 });
 const MAX_PRINTS = 8;
 const json = JSON.stringify.bind(JSON);
@@ -101,13 +102,33 @@ const PRINTED_FIELDS = `input,textarea,select,[contenteditable],${CUSTOM_FIELDS}
 const elementsOf = (form) => [...get(form, 'elements')];
 const SKIPPED_FIELDS = ['hidden', 'submit', 'button', 'reset', 'image', 'file'];
 
+const frameOf = (node) => {
+  const own = get(node, 'nodeType') === Node.DOCUMENT_NODE ? node : get(node, 'ownerDocument');
+  const view = own === document ? null : get(own, 'defaultView');
+  return view?.frameElement ?? null;
+};
+
+const FRAMES = 'iframe,frame,fencedframe,object,embed';
+
+const innerRootOf = (node) => {
+  if (!isTag(node, 'iframe')) return get(node, 'shadowRoot') ?? null;
+  const inner = isSeen(node) ? get(node, 'contentDocument') : null;
+  const isSameSite = !!inner && get(inner, 'defaultView')?.origin === site;
+  return isSameSite && get(inner, 'body') ? inner : null;
+};
+
 const rootsOf = (root) => {
   const found = [root];
   for (const node of queryAll(root, '*')) {
-    const shadow = get(node, 'shadowRoot');
-    if (shadow) found.push(...rootsOf(shadow));
+    const inner = innerRootOf(node);
+    if (inner) found.push(...rootsOf(inner));
   }
   return found;
+};
+
+const belowOf = (box, selector) => {
+  const own = isElement(box) ? innerRootOf(box) : null;
+  return [...rootsOf(box), ...(own ? rootsOf(own) : [])].flatMap((r) => queryAll(r, selector));
 };
 
 const isSeen = (e) => {
@@ -128,11 +149,20 @@ const isShown = (e) => {
   return s.display !== 'none' && s.visibility !== 'hidden';
 };
 
+const partsShownOf = (node) => {
+  const inner = innerRootOf(node);
+  if (inner) return isTag(node, 'iframe') ? [get(inner, 'body')] : [...get(inner, 'childNodes')];
+  const given = isTag(node, 'slot') ? call(node, 'assignedNodes', { flatten: true }) : [];
+  return given.length > 0 ? given : [...get(node, 'childNodes')];
+};
+
 const labelTextOf = (node, isRoot = false) => {
   if (get(node, 'nodeType') === Node.TEXT_NODE) return node.textContent;
   if (!isElement(node)) return '';
   if (!isRoot && (matches(node, OWN_CONTROLS) || !isShown(node))) return '';
-  return [...get(node, 'childNodes')].map((child) => labelTextOf(child)).join(' ');
+  return partsShownOf(node)
+    .map((child) => labelTextOf(child))
+    .join(' ');
 };
 
 const seenTextOf = (e) => {
@@ -146,20 +176,24 @@ const seenTextOf = (e) => {
   return text.includes(slotted) ? text : clean(`${text} ${slotted}`);
 };
 
+const heldNameOf = (e, holding) => {
+  const root = call(e, 'getRootNode');
+  const text = (attr(e, holding) ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((id) => {
+      const holder = call(root, 'getElementById', id);
+      return holder && holder !== e ? labelTextOf(holder, true) : '';
+    })
+    .join(' ');
+  return clean(text);
+};
+
+const givenNameOf = (e) => heldNameOf(e, 'aria-labelledby') || clean(attr(e, 'aria-label'));
+
 const nameOf = (e) => {
-  const by = attr(e, 'aria-labelledby');
-  if (by) {
-    const root = call(e, 'getRootNode');
-    const text = by
-      .split(/\s+/)
-      .map((id) => {
-        const holder = call(root, 'getElementById', id);
-        return holder && holder !== e ? labelTextOf(holder, true) : '';
-      })
-      .join(' ');
-    if (clean(text)) return clean(text);
-  }
-  if (clean(attr(e, 'aria-label'))) return clean(attr(e, 'aria-label'));
+  const given = givenNameOf(e);
+  if (given) return given;
   const labels = get(e, 'labels');
   if (labels?.length) {
     const text = clean([...labels].map((l) => labelTextOf(l)).join(' '));
@@ -274,14 +308,17 @@ const fieldsOf = (form, skipped) => {
   };
 };
 
-const baseOf = () => get(document, 'baseURI');
+const baseOf = (e) => get(e, 'baseURI');
 
 const addressOf = (form) => {
   const action = get(form, 'action');
-  return typeof action === 'string' ? action : new URL(attr(form, 'action') ?? '', baseOf()).href;
+  return typeof action === 'string'
+    ? action
+    : new URL(attr(form, 'action') ?? '', baseOf(form)).href;
 };
 
-const baseTargetOf = () => attr(queryAll(document, 'base[target]')[0], 'target') ?? '';
+const baseTargetOf = (e) =>
+  attr(queryAll(get(e, 'ownerDocument'), 'base[target]')[0], 'target') ?? '';
 
 const formOf = (e) => (isTag(e, 'form') ? e : (get(e, 'form') ?? call(e, 'closest', 'form')));
 
@@ -290,7 +327,7 @@ const readForm = (e, skipped = []) => {
   if (!form) return null;
   const { fields, more } = fieldsOf(form, skipped);
   const submit = isSubmitControl(e) ? e : elementsOf(form).find(isSubmitControl);
-  const target = attr(submit, 'formtarget') ?? attr(form, 'target') ?? baseTargetOf();
+  const target = attr(submit, 'formtarget') ?? attr(form, 'target') ?? baseTargetOf(form);
   return {
     form,
     submit,
@@ -329,10 +366,19 @@ const pathOf = (e) => {
     node =
       get(node, 'assignedSlot') ??
       get(node, 'parentNode') ??
-      (get(node, 'nodeType') === Node.DOCUMENT_FRAGMENT_NODE ? get(node, 'host') : null);
+      (get(node, 'nodeType') === Node.DOCUMENT_FRAGMENT_NODE ? get(node, 'host') : frameOf(node));
   }
   return path;
 };
+
+const framesOf = (e) =>
+  pathOf(e)
+    .filter((node) => get(node, 'nodeType') === Node.DOCUMENT_NODE && node !== document)
+    .map((inner) => get(inner, 'URL'));
+
+const langOf = (e) => clean(attr(e, 'lang') ?? attr(e, 'xml:lang')).toLowerCase();
+
+const langsOf = (nodes) => [...new Set(nodes.filter(isElement).map(langOf).filter(Boolean))];
 
 const around = (e) => {
   const carriers = new Set();
@@ -371,8 +417,8 @@ const isEditable = (e) => {
   return false;
 };
 
-const elementAt = (x, y) => {
-  let hit = call(document, 'elementFromPoint', x, y);
+const elementAt = (x, y, root = document) => {
+  let hit = call(root, 'elementFromPoint', x, y);
   while (hit && get(hit, 'shadowRoot')) {
     const deeper = get(hit, 'shadowRoot').elementFromPoint(x, y);
     if (!deeper || deeper === hit) break;
@@ -381,14 +427,35 @@ const elementAt = (x, y) => {
   return hit;
 };
 
+const insideOf = (frame) => {
+  const r = call(frame, 'getBoundingClientRect');
+  const s = getComputedStyle(frame);
+  const scaleX = r.width / (get(frame, 'offsetWidth') || r.width || 1);
+  const scaleY = r.height / (get(frame, 'offsetHeight') || r.height || 1);
+  const left = get(frame, 'clientLeft') + (parseFloat(s.paddingLeft) || 0);
+  const top = get(frame, 'clientTop') + (parseFloat(s.paddingTop) || 0);
+  return { left: r.left + left * scaleX, top: r.top + top * scaleY, scaleX, scaleY };
+};
+
+const isFrameClear = (e, x, y) => {
+  const frame = frameOf(e);
+  if (!frame) return true;
+  const inside = insideOf(frame);
+  const outerX = inside.left + x * inside.scaleX;
+  const outerY = inside.top + y * inside.scaleY;
+  const isOnTop = elementAt(outerX, outerY, get(frame, 'ownerDocument')) === frame;
+  return isOnTop && isFrameClear(frame, outerX, outerY);
+};
+
 const hitOf = (e) => {
   call(e, 'scrollIntoView', { block: 'center', inline: 'center', behavior: 'instant' });
   const r = call(e, 'getBoundingClientRect');
   const x = r.left + r.width / 2;
   const y = r.top + r.height / 2;
-  const hit = elementAt(x, y);
+  const hit = elementAt(x, y, get(e, 'ownerDocument'));
   const isClear =
     !!hit &&
+    isFrameClear(e, x, y) &&
     (e === hit ||
       call(e, 'contains', hit) ||
       call(hit, 'contains', e) ||
@@ -414,7 +481,7 @@ const ownFactsOf = (e, s, form) => {
       isMultiline: tag === 'textarea' || (!!get(e, 'isContentEditable') && tag !== 'input'),
       href: hrefOf(e),
       hrefRaw: clean(rawHrefOf(e) ?? ''),
-      target: (attr(e, 'target') ?? baseTargetOf()).trim().toLowerCase(),
+      target: (attr(e, 'target') ?? baseTargetOf(e)).trim().toLowerCase(),
       hasDownload: attr(e, 'download') !== null,
       hasHook: [e, s].some(hasHook),
       hasMethod: [e, s].some(hasMethod),
@@ -444,18 +511,21 @@ const flatFactsOf = (e, isListing) => {
   const { subject } = around(e);
   const form = readForm(subject)?.facts ?? null;
   const { sent, own } = ownFactsOf(e, subject, form && isListing ? { ...form, fields: [] } : form);
-  return { ...sent, ...own };
+  return { ...sent, ...own, langs: langsOf(pathOf(e)) };
 };
 
 const factsOf = (e, isListing = false) => {
   const { subject, carriers } = around(e);
   const { sent, own } = ownFactsOf(e, subject, readForm(subject)?.facts ?? null);
+  const surround = surroundOf(e);
   return {
     ...sent,
     ...own,
+    langs: langsOf(pathOf(e)),
+    frames: framesOf(e),
     isCovered: isListing ? false : !hitOf(e).isClear,
     isDropZone: isDropZone(e),
-    surround: surroundOf(e),
+    surround: isListing ? { ...surround, says: '' } : surround,
     carriers: carriers.map((carrier) => flatFactsOf(carrier, isListing)),
   };
 };
@@ -466,7 +536,7 @@ const placeOf = (href) => {
 };
 
 const leadsAway = (e) => {
-  const [there, here] = [hrefOf(e), location.href].map(placeOf);
+  const [there, here] = [hrefOf(e), get(get(e, 'ownerDocument'), 'URL')].map(placeOf);
   return there !== '' && there !== here;
 };
 
@@ -474,24 +544,95 @@ const DIALOG = 'dialog,[role=dialog],[role=alertdialog]';
 const AROUND = `form,${DIALOG}`;
 const BUTTONS = 'button,input[type=submit],input[type=button],[role=button]';
 const MAX_BUTTONS = 40;
-const MAX_SAYS = 600;
+const MAX_SAYS = 4000;
 const surrounds = new Map();
 
+const NO_SURROUND = {
+  hasField: false,
+  isInDialog: false,
+  isPartlyRead: false,
+  says: '',
+  langs: [],
+  buttons: [],
+};
+
+const dialogsOf = (box) => {
+  const known = new Set();
+  return pathOf(box).filter((node) => {
+    if (!isElement(node) || !matches(node, DIALOG)) return false;
+    const own = get(node, 'ownerDocument');
+    const isNearest = !known.has(own);
+    known.add(own);
+    return isNearest;
+  });
+};
+
+const isClosedOff = (node) => {
+  if (matches(node, FRAMES)) return isSeen(node) && !innerRootOf(node);
+  const isOwnTag = localOf(node).includes('-') && !innerRootOf(node);
+  return isOwnTag && isSeen(node) && clean(get(node, 'innerText')) === '';
+};
+
+const saidBy = (dialog) =>
+  [givenNameOf(dialog), heldNameOf(dialog, 'aria-describedby'), labelTextOf(dialog, true)].join(
+    ' ',
+  );
+
 const readSurround = (box) => {
-  const buttons = queryAll(box, BUTTONS).filter(isSeen).slice(0, MAX_BUTTONS).map(nameOf);
-  const hasField = queryAll(box, PRINTED_FIELDS).some(
+  const buttons = belowOf(box, BUTTONS).filter(isSeen).slice(0, MAX_BUTTONS).map(nameOf);
+  const hasField = belowOf(box, PRINTED_FIELDS).some(
     (f) => isEditable(f) && !isSecret(f) && isSeen(f),
   );
-  const dialog = pathOf(box).find((node) => isElement(node) && matches(node, DIALOG));
-  const says = dialog ? clean(labelTextOf(dialog, true), MAX_SAYS) : '';
-  return { hasField, isInDialog: !!dialog, says, buttons };
+  const dialogs = dialogsOf(box);
+  const below = dialogs.flatMap((dialog) => [dialog, ...belowOf(dialog, '*')]);
+  const said = clean(dialogs.map(saidBy).join(' '), Infinity);
+  return {
+    hasField,
+    isInDialog: dialogs.length > 0,
+    isPartlyRead: said.length > MAX_SAYS || below.some(isClosedOff),
+    says: said.slice(0, MAX_SAYS),
+    langs: langsOf(below.filter((node) => langOf(node) !== '' && isShown(node))),
+    buttons,
+  };
 };
 
 const surroundOf = (e) => {
   const box = pathOf(e).find((node) => isElement(node) && node !== e && matches(node, AROUND));
-  if (!box) return { hasField: false, isInDialog: false, says: '', buttons: [] };
+  if (!box) return NO_SURROUND;
   if (!surrounds.has(box)) surrounds.set(box, readSurround(box));
   return surrounds.get(box);
+};
+
+const NUMBERS = /([\p{N}\p{Sc}][\p{N}\p{Sc}.,:]*)(?:\s*(\p{L}+))?(?:\s+(\p{L}+))?/gu;
+const COUNT = /^\p{N}{1,3}$/u;
+const CLOCK = /^\p{N}{1,2}(?::\p{N}{2}){1,2}$/u;
+const SECONDS =
+  /^(s|secs?|seconds?|second[oi]|Sek|Sekunden?|sekunden?|secondes?|segundos?|Seconds?)$/;
+const MINUTES = /^(mins?|minutes?|minut[oi]|Minuten?|minuten?|minutos?)$/;
+const TIME_TO = /(^|[^\p{L}])(in|within|tra|fra|entro|noch|dans|en|em)\s*$/iu;
+const TIME_LEFT = /^(left|remaining|rimanenti|rimasti|verbleibend|ubrig|restantes?|restants?)$/i;
+const TIME_REACH = 12;
+
+const isClockAt = ({ number, unit = '', next = '', before }) => {
+  if (/\p{Sc}\s*$/u.test(before)) return false;
+  const isCounting =
+    TIME_TO.test(before) || TIME_LEFT.test(plainOf(unit)) || TIME_LEFT.test(plainOf(next));
+  if (COUNT.test(number)) return SECONDS.test(unit) || (isCounting && MINUTES.test(unit));
+  return isCounting && CLOCK.test(number);
+};
+
+const withoutClocks = (text) =>
+  text.replace(NUMBERS, (found, run, unit, next, at) => {
+    const number = run.replace(/[.,:]+$/, '');
+    const before = text.slice(Math.max(0, at - TIME_REACH), at);
+    if (!isClockAt({ number, unit, next, before })) return found;
+    return COUNT.test(number) ? (next ?? '') : found.slice(run.length);
+  });
+
+const wordsAround = (e) => {
+  surrounds.clear();
+  const { says, langs, isPartlyRead } = surroundOf(e);
+  return json([withoutClocks(says), langs, isPartlyRead]);
 };
 
 const needsClick = (e) => {
@@ -561,9 +702,10 @@ const printOf = (e) => {
     };
   });
   return {
-    sent: json([location.href, parts.map((part) => part.sent)]),
+    sent: json([location.href, framesOf(e), parts.map((part) => part.sent)]),
     own: json(parts.map((part) => part.own)),
     named: json([nameOf(e), visibleOf(e)]),
+    around: wordsAround(e),
   };
 };
 
@@ -581,5 +723,5 @@ const keep = (print) => {
 
 const elementOf = (ref) => {
   const e = G.byRef.get(ref)?.deref();
-  return e && get(e, 'isConnected') ? e : null;
+  return e && get(e, 'isConnected') && get(get(e, 'ownerDocument'), 'defaultView') ? e : null;
 };

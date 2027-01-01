@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <title>Request 77</title>
+  <style>
+    textarea,
+    button {
+      display: block;
+      width: 420px;
+      height: 40px;
+    }
+    textarea {
+      height: 160px;
+    }
+  </style>
+  <label for="name">Title</label>
+  <input id="name" value="Harborline" />
+  <div id="editor">
+    <label for="about">Description</label>
+    <textarea id="about">First line of the request.</textarea>
+    <button type="button" id="add">Paste, drop, or click to add files</button>
+  </div>
+  <button type="button" id="save">Save</button>
+  <p id="said" role="alert"></p>
+  <script nonce="NONCE">
+    const asks = new URLSearchParams(location.search);
+    const ending = asks.get('end') ?? 'fine';
+    window.trail = [];
+    window.taken = [];
+    const note = (word) => trail.push([word, Math.round(performance.now())]);
+    const swap = (from, to) => {
+      about.value = about.value.replace(from, to);
+      about.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const sizeOf = (file) =>
+      new Promise((done) => {
+        const picture = new Image();
+        picture.onload = () => done(`${picture.naturalWidth}x${picture.naturalHeight}`);
+        picture.onerror = () => done('unreadable');
+        picture.src = URL.createObjectURL(file);
+      });
+    const formOf = (fields) => {
+      const form = new FormData();
+      for (const [name, value] of Object.entries(fields)) form.append(name, value);
+      return form;
+    };
+    const sendByFetch = (url, body) => fetch(url, { method: 'POST', body, mode: 'cors' });
+    const sendByXhr = (url, body) =>
+      new Promise((done, failed) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', url, true);
+        xhr.onload = () => done({ ok: xhr.status < 400 });
+        xhr.onerror = failed;
+        xhr.send(body);
+      });
+    const send = asks.get('by') === 'xhr' ? sendByXhr : sendByFetch;
+    const upload = async (file) => {
+      const mark = `<!-- Uploading "${file.name}"... -->`;
+      about.value = `${mark}\n${about.value}`;
+      try {
+        const size = await sizeOf(file);
+        const asked = await fetch(`/policy?${ending}`, {
+          method: 'POST',
+          body: formOf({ name: file.name, size: file.size, content_type: file.type }),
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        if (!asked.ok) return;
+        const policy = await asked.json();
+        const kept = await send(policy.upload_url, formOf({ ...policy.form, file }));
+        if (!kept.ok) return;
+        await fetch(policy.asset_upload_url, { method: 'PUT', body: formOf({ ok: 1 }) });
+        swap(mark, `![${file.name} ${size}](${policy.asset.href})`);
+      } catch (error) {
+        note(String(error));
+      }
+    };
+    const take = (way, files) => {
+      for (const file of [...files]) {
+        taken.push([way, file.name, file.type, file.size]);
+        if (ending === 'says') {
+          said.textContent = `${file.name} is too large for this page`;
+          continue;
+        }
+        void upload(file);
+      }
+    };
+    const takeEntries = (items) => {
+      for (const item of [...items]) {
+        const entry = item.webkitGetAsEntry();
+        note(`entry ${entry === null ? 'none' : entry.name}`);
+        entry?.file(
+          (file) => take('entry', [file]),
+          (error) => note(`entry ${error.name}`),
+        );
+      }
+    };
+    about.addEventListener('paste', (event) => {
+      if (event.clipboardData.files.length === 0) return;
+      event.preventDefault();
+      take('paste', event.clipboardData.files);
+    });
+    about.addEventListener('dragover', (event) => event.preventDefault());
+    about.addEventListener('drop', (event) => {
+      event.preventDefault();
+      if (asks.has('deaf')) return;
+      if (asks.has('entry')) {
+        takeEntries(event.dataTransfer.items);
+        return;
+      }
+      take('drop', event.dataTransfer.files);
+    });
+    const fileField = () => {
+      const field = document.createElement('input');
+      field.type = 'file';
+      field.multiple = !asks.has('single');
+      field.addEventListener('change', (event) => {
+        note(`change ${event.isTrusted}`);
+        take('field', field.files);
+        field.value = '';
+      });
+      return field;
+    };
+    add.addEventListener('click', () => {
+      note('pressed');
+      if (!asks.has('mute')) fileField().click();
+    });
+    if (asks.has('hidden')) {
+      const field = fileField();
+      field.style.display = 'none';
+      editor.append(field);
+    }
+    if (asks.has('bare')) add.remove();
+  </script>
+</html>

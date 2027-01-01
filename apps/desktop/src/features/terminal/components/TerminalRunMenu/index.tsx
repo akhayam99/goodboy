@@ -18,6 +18,7 @@ import { openWebLink } from '../../../browser/openWebLink';
 import { stopScriptRun } from '../../../scripts/stopScriptRun';
 import type { RunMenuRow } from '../../runMenuGroupsOf';
 import { RUN_MENU_EVENT, consumeRunMenuRequest, registerRunMenu } from '../../runMenuRequest';
+import { savedInvocationOf } from '../../savedInvocationOf';
 import { showTerminalTab } from '../../showTerminalTab';
 import { startScriptRun } from '../../startScriptRun';
 import { startWorkspaceScriptRun } from '../../startWorkspaceScriptRun';
@@ -88,10 +89,17 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
     }
   }, [dropdown.open, stopCommands]);
 
-  const runScript = ({ script }: ScriptParams): void => {
+  const runScript = ({ script: chosen }: ScriptParams): void => {
     if (group === undefined) {
       return;
     }
+    const saved = useAppStore
+      .getState()
+      .projectScripts[workspaceId]?.find((candidate) => candidate.id === chosen.savedId);
+    const script =
+      saved === undefined
+        ? chosen
+        : { ...chosen, invocation: savedInvocationOf({ body: saved.body }) };
     if (sessionId === null) {
       startWorkspaceScriptRun({
         state: useAppStore.getState(),

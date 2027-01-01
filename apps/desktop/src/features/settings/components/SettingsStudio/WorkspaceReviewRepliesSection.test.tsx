@@ -17,6 +17,7 @@ const { state, learn, remotes } = vi.hoisted(() => ({
     current: new Map<string, string>(),
   },
   state: {
+    folderGit: {},
     workspaceIntegrations: Object.fromEntries<ReadonlyArray<unknown>>([]),
     workspaces: [] as ReadonlyArray<unknown>,
     workspaceOverrides: {} as Record<string, OverrideSettings>,

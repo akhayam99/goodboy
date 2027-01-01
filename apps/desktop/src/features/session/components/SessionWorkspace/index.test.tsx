@@ -245,7 +245,7 @@ vi.mock('../../../branch/components/BranchPage', async () => {
     ),
   };
 });
-vi.mock('../../../bootstrap/FirstLapBanner', () => ({ FirstLapBanner: () => null }));
+vi.mock('../../../bootstrap/BootstrapMoveBanner', () => ({ BootstrapMoveBanner: () => null }));
 vi.mock('./parts/QuestionsPane', () => ({ QuestionsPane: () => null }));
 vi.mock('./parts/FilesPane', () => ({ FilesPane: () => null }));
 vi.mock('./parts/IntegrationPane', () => ({

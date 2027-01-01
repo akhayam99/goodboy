@@ -1,3 +1,6 @@
+import { folderPlaceRefusalOf } from './folderPlaceRefusalOf';
+import { isFolderPlace } from './isFolderPlace';
+import { placeLabelOf } from './placeLabelOf';
 import { isAutoWriterRole, type AutoDelegationRole } from './roles';
 
 export type PickableMount = Readonly<{
@@ -19,7 +22,7 @@ export type PickMountParams = Readonly<{
   primaryMountId: string | null;
 }>;
 
-export type MountPickRefusalCode = 'mount_missing' | 'mount_ambiguous';
+export type MountPickRefusalCode = 'mount_missing' | 'mount_ambiguous' | 'spec_invalid';
 
 export type MountPickOutcome =
   | Readonly<{
@@ -50,11 +53,8 @@ type PrimaryParams = {
 };
 
 export const primaryMountIdOf = ({ agentMountId, mounts }: PrimaryParams): string | null => {
-  const own = mounts.find((mount) => mount.id === agentMountId);
-  if (own !== undefined && isUsableMount({ mount: own })) {
-    return own.id;
-  }
-  return mounts.find((mount) => isUsableMount({ mount }))?.id ?? null;
+  const usable = mounts.filter((mount) => isUsableMount({ mount }) && !isFolderPlace({ mount }));
+  return (usable.find((mount) => mount.id === agentMountId) ?? usable[0])?.id ?? null;
 };
 
 type DescribeParams = {
@@ -64,9 +64,7 @@ type DescribeParams = {
 export const describeMounts = ({ mounts }: DescribeParams): string =>
   mounts.length === 0
     ? 'No folder is attached to this conversation yet. The project the task names is attached, or the user picks the folder, so delegate again naming the project, or send a mount block.'
-    : `Mounts you can name: ${mounts
-        .map((mount) => `${mount.id} (${mount.mountName ?? 'unnamed'}, branch ${mount.branch})`)
-        .join('; ')}.`;
+    : `Mounts you can name: ${mounts.map((mount) => placeLabelOf({ mount })).join('; ')}.`;
 
 export type MountRefusalParams = {
   readonly code: MountPickRefusalCode;
@@ -140,6 +138,10 @@ export const pickAutoMount = ({
         mounts: matches,
       });
     }
+    const placeRefusal = folderPlaceRefusalOf({ role, mount: first });
+    if (placeRefusal !== null) {
+      return { kind: 'refused', code: 'spec_invalid', message: placeRefusal, allowed: [] };
+    }
     if (!isUsableMount({ mount: first })) {
       return mountRefusalOf({
         code: 'mount_missing',
@@ -149,8 +151,9 @@ export const pickAutoMount = ({
     }
     return { kind: 'picked', mount: first, source: 'named' };
   }
+  const attached = mounts.filter((mount) => !isFolderPlace({ mount }));
   if (isAutoWriterRole({ role })) {
-    const usable = mounts.filter((mount) => isUsableMount({ mount }));
+    const usable = attached.filter((mount) => isUsableMount({ mount }));
     const only = usable[0];
     if (usable.length === 1 && only !== undefined) {
       return { kind: 'picked', mount: only, source: 'only' };
@@ -168,8 +171,8 @@ export const pickAutoMount = ({
       mounts,
     });
   }
-  const primary = mounts.find((mount) => mount.id === primaryMountId);
-  const usableForRead = mounts.filter((mount) => isUsableMount({ mount }));
+  const primary = attached.find((mount) => mount.id === primaryMountId);
+  const usableForRead = attached.filter((mount) => isUsableMount({ mount }));
   const [onlyForRead] = usableForRead;
   if (
     (primary === undefined || !isUsableMount({ mount: primary })) &&

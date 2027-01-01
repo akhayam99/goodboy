@@ -11,11 +11,25 @@ type Props = {
   readonly terminals: ReadonlyArray<TerminalTab>;
   readonly target: WorktreeActionTarget;
   readonly onEditor: () => void;
+  readonly onForget: () => void;
 };
 
-export const WorktreeRowActions = ({ folder, status, terminals, target, onEditor }: Props) => (
+export const WorktreeRowActions = ({
+  folder,
+  status,
+  terminals,
+  target,
+  onEditor,
+  onForget,
+}: Props) => (
   <span className={STORAGE_COLUMN.actions}>
-    <RowPrimaryAction folder={folder} status={status} terminals={terminals} onEditor={onEditor} />
+    <RowPrimaryAction
+      folder={folder}
+      status={status}
+      terminals={terminals}
+      onEditor={onEditor}
+      onForget={onForget}
+    />
     <span data-slot="worktree-row-actions" className="row-actions flex w-7 justify-center">
       <ObjectOverflowMenu
         target={target}

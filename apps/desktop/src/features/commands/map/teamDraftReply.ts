@@ -64,6 +64,7 @@ export const TEAM_DRAFT_REPLY: AnyVoiceCommand = commandFromStoreWrite<DraftArgs
     effect: 'write',
     risk: 'act',
     undo: 'none',
+    isHeldAfterOutsideText: true,
     phrases: {
       it: ['rispondi al thread che va bene venerdì', 'scrivi una bozza di risposta su Slack'],
       en: ['reply to the thread that Friday works', 'draft a reply in Slack'],

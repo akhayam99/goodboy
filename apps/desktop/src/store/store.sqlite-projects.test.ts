@@ -73,7 +73,18 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  stubStoryInvoke({ gh_run: { stdout: '', stderr: 'no git remotes found', exitCode: 1 } });
+  stubStoryInvoke({
+    gh_run: { stdout: '', stderr: 'no git remotes found', exitCode: 1 },
+    folder_git_probe: {
+      path: '/tmp/storefront-web',
+      state: 'tracked',
+      rootPath: '/tmp/storefront-web',
+      branch: 'main',
+      commitCount: 4,
+      remoteUrl: 'https://github.com/northwind/storefront-web.git',
+      hasRemoteBranch: true,
+    },
+  });
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace: harborline });
   await insertWorkspace({ db, workspace: northwind });
@@ -120,7 +131,7 @@ describe('store on sqlite: projects', () => {
       useAppStore
         .getState()
         .addProject({ workspaceId: HARBORLINE_ID, rootPath: '/tmp/storefront-web' }),
-    ).rejects.toThrow('disk full');
+    ).rejects.toThrow('story_fault_no_such_table');
 
     expect((await projectWorkspaces()).map((row) => row.id)).toEqual([LEDGER_ID, RELAY_ID]);
     expect(storedProjectIds()).toEqual([LEDGER_ID, RELAY_ID]);

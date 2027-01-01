@@ -142,6 +142,34 @@ describe('the message a new Lead was started with', () => {
     expect(placed({ rows: [] }).rows.map((row) => row.key)).toEqual(['claimed-echo-outbox-1']);
   });
 
+  it('shows a prompt from the click and once, before the Lead has it and after', () => {
+    const turn = {
+      id: 'turn-1',
+      agentId: LEAD,
+      content: CLAIMED.text,
+      attachments: [],
+      override: undefined,
+      status: 'sending' as const,
+      isDirect: true,
+      createdAt: brandId<IsoDateTime>({ value: new Date(SENT_AT).toISOString() }),
+    };
+    useAppStore.setState({
+      autoTreeViews: { [SESSION]: [aView({ phase: 'answering' })] },
+      agentQueue: { [LEAD]: [turn] },
+    });
+    expect(textsOf(placed({ rows: [] }).rows)).toEqual([CLAIMED.text]);
+
+    useAppStore.setState({
+      autoTreeViews: {
+        [SESSION]: [{ ...aView({ phase: 'deciding' }), claimedMessages: [CLAIMED] }],
+      },
+    });
+    expect(textsOf(placed({ rows: [] }).rows)).toEqual([CLAIMED.text]);
+
+    useAppStore.setState({ agentQueue: {} });
+    expect(textsOf(placed({ rows: [echoRow] }).rows)).toEqual([CLAIMED.text]);
+  });
+
   it('shows the echo of a typed message once, not a second copy', () => {
     useAppStore.setState({ autoTreeViews: { [SESSION]: [claimedView()] } });
 

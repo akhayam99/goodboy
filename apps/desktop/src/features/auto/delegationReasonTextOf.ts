@@ -1,4 +1,5 @@
 import { AUTO_CHILD_IDLE_MINUTES } from '@goodboy/core/auto';
+import { PLACE_LOST_REASON } from './placeLostReason';
 
 const REASON_TEXT: ReadonlyMap<string, string> = new Map([
   ['deadline_passed', 'It ran out of time.'],
@@ -41,6 +42,7 @@ type Params = {
 };
 
 const PROSE = /^[A-Z]/;
+const PLACE_LOST = `${PLACE_LOST_REASON}: `;
 
 export const delegationReasonTextOf = ({ reason }: Params): string | null => {
   if (reason === null) {
@@ -49,6 +51,9 @@ export const delegationReasonTextOf = ({ reason }: Params): string | null => {
   const known = REASON_TEXT.get(reason);
   if (known !== undefined) {
     return known;
+  }
+  if (reason.startsWith(PLACE_LOST)) {
+    return reason.slice(PLACE_LOST.length);
   }
   return PROSE.test(reason) ? reason : null;
 };

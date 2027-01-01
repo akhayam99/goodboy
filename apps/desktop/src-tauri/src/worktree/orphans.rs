@@ -3,6 +3,7 @@ use super::git::git;
 use super::inspect::parse_porcelain;
 use super::left_trash::trashed_name;
 use super::link::is_linked_both_ways;
+use super::places::is_away;
 use super::root::WorktreeHome;
 use super::types::WorktreeDirectorySize;
 use serde::Serialize;
@@ -83,11 +84,12 @@ fn worktree_directory_size_blocking(path: String) -> WorktreeDirectorySize {
     let metadata = match std::fs::symlink_metadata(target) {
         Ok(found) => found,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            let is_place_away = is_away(target);
             return WorktreeDirectorySize {
                 path,
                 size_bytes: None,
-                is_partial: false,
-                exists: false,
+                is_partial: is_place_away,
+                exists: is_place_away,
             };
         }
         Err(_) => {
@@ -143,8 +145,8 @@ fn collect_orphans_in(
     registered: &[String],
     known_paths: &[String],
 ) -> Vec<OrphanWorktree> {
-    let parent = home.parent.clone();
-    let parent_key = canonical_key(&parent);
+    let parents = home.parents();
+    let parent_keys: Vec<String> = parents.iter().map(|parent| canonical_key(parent)).collect();
     let claimed: std::collections::HashSet<String> = known_paths
         .iter()
         .map(|p| canonical_key(Path::new(p)))
@@ -153,19 +155,17 @@ fn collect_orphans_in(
         .iter()
         .map(|p| canonical_key(Path::new(p)))
         .collect();
-    let mut candidates: Vec<PathBuf> = std::fs::read_dir(&parent)
-        .map(|entries| {
-            entries
-                .flatten()
-                .map(|entry| entry.path())
-                .filter(|path| path.is_dir())
-                .collect()
-        })
-        .unwrap_or_default();
+    let mut candidates: Vec<PathBuf> = parents
+        .iter()
+        .filter_map(|parent| std::fs::read_dir(parent).ok())
+        .flat_map(|entries| entries.flatten())
+        .map(|entry| entry.path())
+        .filter(|path| path.is_dir())
+        .collect();
     for path in registered.iter().map(PathBuf::from) {
         let inside = path
             .parent()
-            .map(|dir| canonical_key(dir) == parent_key || home.is_beside(dir))
+            .map(|dir| parent_keys.contains(&canonical_key(dir)) || home.is_beside(dir))
             .unwrap_or(false);
         if !inside || !path.is_dir() {
             continue;
@@ -205,7 +205,7 @@ pub async fn worktree_orphans(
     tauri::async_runtime::spawn_blocking(move || {
         let repo = Path::new(&repo_path);
         let home = WorktreeHome::of(repo);
-        if !home.parent.is_dir() && !home.is_there() {
+        if !home.is_there() && !home.parents().iter().any(|parent| parent.is_dir()) {
             return Ok(Vec::new());
         }
         let registered: Vec<String> = git(repo, &["worktree", "list", "--porcelain"])

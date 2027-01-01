@@ -1,4 +1,4 @@
-use super::cover::{asks_under_cover, CoverParams};
+use super::cover::{under_cover, CoverParams, Covered};
 use super::facts::{Control, PageFacts, Verb};
 use super::files::{message_of, FileRefusal};
 use super::never::{never, Never, NeverParams};
@@ -7,6 +7,7 @@ use super::sign_in::is_sign_in_page;
 use super::text::{
     checked_text, has_mask, is_blank, is_cut, is_masked, TextRefusal, TypedText, IN_PLACE_OF_ALL,
 };
+use super::wire::AskCause;
 use crate::browser::lend::TabLend;
 use crate::browser::registry::TabState;
 use crate::query_bridge::protocol::{BridgeError, ACT_REFUSED, ASK_PENDING, AWAY, TAB_ASLEEP};
@@ -30,6 +31,7 @@ pub(crate) enum Refusal {
     NoEnd,
     NoOption,
     NotTypable,
+    WrongFormat,
     NotChoosable,
     Changed,
     Moved,
@@ -39,6 +41,9 @@ pub(crate) enum Refusal {
     NoAnswer,
     File(FileRefusal),
     NoFileField(Vec<String>),
+    NoChooser,
+    OtherSite(String),
+    OpensChooser,
 }
 
 pub(crate) struct EarlyInput<'a> {
@@ -103,6 +108,15 @@ pub(crate) struct Judged {
     pub(crate) is_ask: bool,
     pub(crate) text: Option<String>,
     pub(crate) unasked: usize,
+    pub(crate) because: Option<AskCause>,
+    pub(crate) is_page_read: bool,
+}
+
+pub(super) fn is_in_a_sign_in(control: &Control) -> bool {
+    control
+        .frames
+        .iter()
+        .any(|address| is_sign_in_page(address, false))
 }
 
 pub(crate) fn judge(
@@ -119,7 +133,7 @@ pub(crate) fn judge(
         is_passkey_busy,
     }: JudgeInput<'_>,
 ) -> Result<Judged, Refusal> {
-    if is_sign_in_page(&page.url, page.has_password) {
+    if is_sign_in_page(&page.url, page.has_password) || control.is_some_and(is_in_a_sign_in) {
         return Err(Refusal::SignIn);
     }
     let Some(control) = control else {
@@ -128,6 +142,8 @@ pub(crate) fn judge(
                 is_ask: false,
                 text: None,
                 unasked: 0,
+                because: None,
+                is_page_read: false,
             }),
             _ => Err(Refusal::Gone),
         };
@@ -185,13 +201,14 @@ pub(crate) fn judge(
             || is_masked(&control.whole)
             || is_cut(&control.whole, control.holds, true));
     let own = match is_covered {
-        true => asks_under_cover(CoverParams {
+        true => under_cover(CoverParams {
             control,
             verb,
             lang: &page.lang,
+            address: &page.url,
         }),
-        false => {
-            is_clearing
+        false => Covered {
+            is_ask: is_clearing
                 || needs_ask(AskParams {
                     control,
                     verb,
@@ -202,14 +219,17 @@ pub(crate) fn judge(
                     control,
                     text: written,
                     typed_before,
-                })
-        }
+                }),
+            ..Covered::default()
+        },
     };
-    let is_ask = own || is_losing_more;
+    let is_ask = own.is_ask || is_losing_more;
     Ok(Judged {
         is_ask,
         unasked: unasked_chars(control, written),
         text: typed,
+        because: own.because,
+        is_page_read: own.is_page_read,
     })
 }
 
@@ -231,8 +251,19 @@ pub(crate) fn error_of(refusal: &Refusal) -> BridgeError {
         ),
         Refusal::File(refused) => BridgeError::coded(ACT_REFUSED, message_of(refused)),
         Refusal::NoFileField(refs) => BridgeError::coded(ACT_REFUSED, no_file_field(refs)),
+        Refusal::OtherSite(site) => BridgeError::coded(ACT_REFUSED, other_site(site)),
         other => BridgeError::coded(ACT_REFUSED, refusal_message(other)),
     }
+}
+
+fn other_site(site: &str) -> String {
+    let named = match site.is_empty() {
+        true => "another site".to_string(),
+        false => format!("another site, {site}"),
+    };
+    format!(
+        "that control opened a file field of {named}, so no file was handed over. Only the user can give a file to it: tell them."
+    )
 }
 
 fn no_file_field(refs: &[String]) -> String {
@@ -285,7 +316,13 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
             "that field takes no text after what it holds, so nothing was typed. Read it and use --replace with the whole new text."
         }
         Refusal::NoOption => "choose needs --option.",
+        Refusal::OpensChooser => {
+            "that button opens a file chooser, so no file was chosen. Run attach with this ref and the files."
+        }
         Refusal::NotTypable => "that control does not take text.",
+        Refusal::WrongFormat => {
+            "that field takes a date or a time only: 2027-01-31, 09:30, 2027-01-31T09:30, 2027-01 or 2027-W05."
+        }
         Refusal::NotChoosable => "that control is not a select. Click it, then click an option.",
         Refusal::Changed => {
             "the page changed before the act was finished, so it was stopped. Run controls and look before you repeat it."
@@ -301,12 +338,16 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
         Refusal::NoAnswer => {
             "the page gave no answer, so the act may have gone through. Look at the page before you repeat it."
         }
+        Refusal::NoChooser => {
+            "that control was pressed and opened no file field, so no file was handed over. Run controls: if a menu opened, attach to its entry for files."
+        }
         Refusal::NotLent
         | Refusal::SiteLeft
         | Refusal::WentAway
         | Refusal::Asleep
         | Refusal::File(_)
         | Refusal::NoFileField(_)
+        | Refusal::OtherSite(_)
         | Refusal::Busy => "refused.",
     }
 }
@@ -314,6 +355,7 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::browser::act::stillness::Stillness;
     use crate::browser::act::wire::ActView;
     use crate::query_bridge::protocol::NOT_LENT;
 
@@ -333,6 +375,7 @@ mod tests {
             },
             pending: None,
             typed: 0,
+            stillness: Stillness::default(),
             is_covered: false,
         }
     }
@@ -442,6 +485,7 @@ mod tests {
                     fields: vec![],
                     more_fields: 0,
                     is_replacing: false,
+                    because: None,
                 },
                 planned: Planned {
                     generation: 1,
@@ -458,6 +502,7 @@ mod tests {
                     step: read_step("st-1".into(), 1),
                     is_save: false,
                     is_covered: false,
+                    is_page_read: false,
                     files: None,
                 },
             })
@@ -594,7 +639,9 @@ mod tests {
             Ok(Judged {
                 is_ask: false,
                 text: None,
-                unasked: 0
+                unasked: 0,
+                because: None,
+                is_page_read: false,
             })
         );
     }

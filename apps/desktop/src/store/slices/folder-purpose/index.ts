@@ -1,6 +1,6 @@
 import { createKeyedQueue } from '../../../shared/utils/keyedQueue';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
-import { dismissFolderGitNotice } from './dismissFolderGitNotice';
+import { checkFolderPresence } from './checkFolderPresence';
 import { hydrateFolderPurposes } from './hydrateFolderPurposes';
 import { keepFolderInPlace } from './keepFolderInPlace';
 import { loadFirstCommitPlan } from './loadFirstCommitPlan';
@@ -10,6 +10,7 @@ import { scanFolderSignals } from './scanFolderSignals';
 import { setFolderPurpose } from './setFolderPurpose';
 import { folderPurposeInitialState } from './state';
 import { switchFolderToRepo } from './switchFolderToRepo';
+import { workOnBranches } from './workOnBranches';
 import type { FolderPurposeSlice } from './types';
 import type { SliceDeps } from '../../slice-types';
 
@@ -23,10 +24,11 @@ export const createFolderPurposeSlice = ({ set, get }: SliceDeps): FolderPurpose
     setFolderPurpose: setFolderPurpose({ set, get, queue }),
     scanFolderSignals: scanFolderSignals({ set, get, latest }),
     probeFolderGit: probeFolderGit({ set, get, latest }),
+    checkFolderPresence: checkFolderPresence({ set, get, latest }),
     loadFirstCommitPlan: loadFirstCommitPlan({ set, get, latest }),
     keepFolderInPlace: keepFolderInPlace({ set, get }),
     switchFolderToRepo: switchFolderToRepo({ set, get }),
-    dismissFolderGitNotice: dismissFolderGitNotice({ set, get }),
+    workOnBranches: workOnBranches({ set, get }),
   };
 };
 export { folderPurposeInitialState } from './state';

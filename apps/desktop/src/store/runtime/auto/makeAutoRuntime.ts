@@ -9,6 +9,7 @@ import {
   worktreeDiffRange,
   worktreeRemoteHead,
   worktreeSnapshot,
+  worktreeBranch,
   worktreeStatus,
 } from '../../../features/worktree/worktree';
 import { worktreeDiffFromMergeBase } from '../../../features/worktree/worktreeDiffFromMergeBase';
@@ -75,7 +76,8 @@ export const makeAutoRuntime = ({
     worktreeDiffFromMergeBase,
     worktreeCommitRange,
     repoDefaultBaseBranch,
-    worktreeStatus: ({ worktreePath }) => worktreeStatus({ worktreePath }),
+    worktreeStatus: ({ worktreePath, baseBranch }) => worktreeStatus({ worktreePath, baseBranch }),
+    worktreeBranch,
     worktreeRemoteHead,
     listLiveRunIds,
     isPlanApprovalRequired: () => true,

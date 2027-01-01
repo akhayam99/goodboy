@@ -6,6 +6,7 @@ import {
   type ScriptRunRecord,
   type ScriptRunResult,
 } from '../../../features/scripts/scripts';
+import { endedRunStatusOf } from '../../../features/scripts/endedRunStatusOf';
 import { collapseCarriageReturns } from '../../../features/scripts/collapseCarriageReturns';
 import { dispatchWindowEvent } from '../../../shared/lib/dispatchWindowEvent';
 import { base64Bytes } from '../../../shared/utils/base64Bytes';
@@ -136,7 +137,7 @@ export const registerScriptRunListeners = async ({
     const wasStopped = current.status === 'cancelled';
     writeRun({
       record: {
-        status: current.status === 'cancelled' ? 'cancelled' : exitCode === 0 ? 'ok' : 'error',
+        status: wasStopped ? 'cancelled' : endedRunStatusOf({ exitCode }),
         result: completed,
         runId,
         startedAt,

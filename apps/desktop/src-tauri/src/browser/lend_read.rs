@@ -87,6 +87,8 @@ pub(crate) struct LentPage {
     pub(crate) url: String,
     pub(crate) title: String,
     pub(crate) text: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) next: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -253,6 +255,7 @@ where
         lend,
         body: LentPage {
             url: redact_text(&url),
+            next: None,
             text: format!(
                 "{PAGE_NOTE}\n\nTitle: {title}\n\n{}",
                 redact_text(&page.text)
@@ -779,6 +782,7 @@ mod tests {
             watermark: entries.last().map_or(0, |entry| entry.seq),
             entries,
             is_heard: true,
+            running: vec![],
         }
     }
 

@@ -1,6 +1,8 @@
 use std::path::{Path, PathBuf};
 
-use crate::repo::{init_repo_at, repo_state, InitializedRepo, RepoInitError, RepoState};
+use serde::Serialize;
+
+use crate::repo::{repo_state, RepoInitError, RepoState};
 use crate::util::native_path::{is_name_windows_keeps, refusal_of};
 
 const MAX_NAME_LENGTH: usize = 64;
@@ -16,14 +18,16 @@ fn is_valid_folder_name(name: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
 }
 
-fn discard_new_folder(folder: &Path) {
-    let _ = std::fs::remove_dir_all(folder);
+#[derive(Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct CreatedFolder {
+    pub root_path: String,
 }
 
 pub(crate) fn create_project_folder(
     parent: &str,
     name: &str,
-) -> Result<InitializedRepo, RepoInitError> {
+) -> Result<CreatedFolder, RepoInitError> {
     let name = name.trim();
     if !is_valid_folder_name(name) || is_name_windows_keeps(name) {
         return Err(RepoInitError::InvalidName(name.to_string()));
@@ -52,12 +56,19 @@ pub(crate) fn create_project_folder(
         ));
     }
     std::fs::create_dir(&folder)?;
-    match init_repo_at(&folder.to_string_lossy()) {
-        Ok(initialized) => Ok(initialized),
-        Err(error) => {
-            discard_new_folder(&folder);
-            Err(error)
-        }
+    Ok(CreatedFolder {
+        root_path: folder.to_string_lossy().into_owned(),
+    })
+}
+
+pub(crate) fn remove_empty_folder(path: &str) -> Result<(), RepoInitError> {
+    let folder = Path::new(path.trim());
+    if !folder.is_absolute() {
+        return Err(RepoInitError::DirNotFound(path.to_string()));
+    }
+    match std::fs::remove_dir(folder) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),
+        _ => Ok(()),
     }
 }
 
@@ -65,8 +76,15 @@ pub(crate) fn create_project_folder(
 pub async fn project_folder_create(
     parent_path: String,
     name: String,
-) -> Result<InitializedRepo, RepoInitError> {
+) -> Result<CreatedFolder, RepoInitError> {
     tauri::async_runtime::spawn_blocking(move || create_project_folder(&parent_path, &name))
+        .await
+        .map_err(|error| RepoInitError::Io(std::io::Error::other(error.to_string())))?
+}
+
+#[tauri::command]
+pub async fn project_folder_remove_empty(path: String) -> Result<(), RepoInitError> {
+    tauri::async_runtime::spawn_blocking(move || remove_empty_folder(&path))
         .await
         .map_err(|error| RepoInitError::Io(std::io::Error::other(error.to_string())))?
 }

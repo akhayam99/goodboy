@@ -449,12 +449,23 @@ describe('interrupted mount recovery', () => {
     expect(h.mounts.get('mount-one')?.revision).toBe(0);
   });
 
-  it('marks a nonexistent seeded path unavailable before hydration or restoration projects it', async () => {
-    const mount = mountFixture();
-    h.mounts.set('mount-one', mount);
-    h.inspection = { kind: 'missing', path: mount.worktreePath };
+  it('keeps a removal uncertain while the disk of the worktree is away', async () => {
+    h.mounts.set('mount-one', mountFixture());
+    h.operations.set('request-remove', removalFixture({ finish: 'clear-path' }));
+    h.inspection = { kind: 'place-away', path: '/Volumes/Fast/worktrees/1a2b3c4d/mount-one' };
 
-    const { available, missing } = await verifyAvailableWorktrees({
+    const settled = await recovery()({ sessionId: SESSION_ID });
+
+    expect(settled).toBe(0);
+    expect(h.operations.get('request-remove')).toMatchObject({
+      status: 'uncertain',
+      errorCode: 'place-away',
+    });
+    expect(h.mounts.get('mount-one')?.revision).toBe(0);
+  });
+
+  const verifyOne = async ({ mount }: { readonly mount: ReturnType<typeof mountFixture> }) =>
+    verifyAvailableWorktrees({
       sessionId: SESSION_ID,
       candidates: [
         {
@@ -467,6 +478,13 @@ describe('interrupted mount recovery', () => {
       projects: makeState()['projects'] as never,
     });
 
+  it('marks a nonexistent seeded path unavailable before hydration or restoration projects it', async () => {
+    const mount = mountFixture();
+    h.mounts.set('mount-one', mount);
+    h.inspection = { kind: 'missing', path: mount.worktreePath };
+
+    const { available, missing } = await verifyOne({ mount });
+
     expect(available).toEqual([]);
     expect(missing).toEqual(['mount-one']);
     expect(h.mounts.get('mount-one')).toMatchObject({
@@ -474,6 +492,18 @@ describe('interrupted mount recovery', () => {
       isAttached: false,
       diskState: 'missing',
     });
+  });
+
+  it('keeps the path of a mount whose disk is away and does not run in it', async () => {
+    const mount = mountFixture();
+    h.mounts.set('mount-one', mount);
+    h.inspection = { kind: 'place-away', path: mount.worktreePath };
+
+    const { available, missing } = await verifyOne({ mount });
+
+    expect(available).toEqual([]);
+    expect(missing).toEqual([]);
+    expect(h.mounts.get('mount-one')?.worktreePath).toBe(mount.worktreePath);
   });
 
   it('does not expose a mount as runnable while its repository cannot be inspected', async () => {

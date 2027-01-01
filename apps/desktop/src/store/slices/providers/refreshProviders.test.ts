@@ -173,6 +173,48 @@ describe('refreshProviders', () => {
     expect(cursorInfo()?.connection).toBe('connected');
     expect(useAppStore.getState().authResults?.cursor?.state).toBe('connected');
   });
+
+  it('shows each provider as soon as it answered, while a slow one is still read', async () => {
+    let release: (answer: AuthAnswer) => void = () => undefined;
+    script.cursorAuth = () =>
+      new Promise<AuthAnswer>((resolve) => {
+        release = resolve;
+      });
+    const connectionOf = (id: string) =>
+      useAppStore.getState().providers.find((provider) => provider.id === id)?.connection;
+    const slow = refresh();
+
+    await vi.waitFor(() => expect(connectionOf('anthropic')).toBe('connected'));
+    expect(useAppStore.getState().providerAvailability.anthropic?.state).toBe('available');
+    expect(connectionOf('cursor')).toBe('unknown');
+    expect(useAppStore.getState().providerProbeSeq).toBe(0);
+
+    release(CONNECTED);
+    await slow;
+    expect(connectionOf('cursor')).toBe('connected');
+    expect(useAppStore.getState().providerProbeSeq).toBeGreaterThan(0);
+  });
+
+  it('keeps the answers of the others when one provider was read again meanwhile', async () => {
+    let release: (answer: AuthAnswer) => void = () => undefined;
+    script.cursorAuth = () =>
+      new Promise<AuthAnswer>((resolve) => {
+        release = resolve;
+      });
+    const slow = refresh();
+    await vi.waitFor(() => expect(callsTo('check_provider_auth')).toBeGreaterThan(0));
+    applyProviderProbe({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+      seq: takeProbeSeq(),
+      statuses: { codex: ALL_OK.codex },
+      authResults: { codex: CONNECTED },
+      only: ['codex'],
+    });
+    release(CONNECTED);
+    await slow;
+    expect(cursorInfo()?.connection).toBe('connected');
+  });
 });
 
 describe('a provider whose sign in was refused', () => {

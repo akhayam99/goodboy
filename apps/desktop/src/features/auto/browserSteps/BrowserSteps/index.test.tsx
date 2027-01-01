@@ -51,6 +51,7 @@ const ASK: BrowserLendAsk = {
   to: null,
   moreFields: 0,
   isReplacing: false,
+  because: null,
   fields: [{ label: 'Customer', value: 'Northwind' }],
 };
 

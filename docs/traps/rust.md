@@ -46,6 +46,18 @@ The per-scope configuration stays on the binding, or a shared credential would o
 
 `util::write_atomic` writes a synced temporary file next to the target and renames it over, removing it on failure. Use it for every file a second reader can open during the write: an export, the zsh startup files, the folder version index, and the Cursor Max Mode config two Cursor turns share. A plain `fs::write` truncates first, so the reader sees an empty or half file.
 
+### A file goes in place of another through one function
+
+On Windows an antivirus or the search index can hold a file for a moment, and a plain rename then fails. `proc::rename::replace` tries again for under a second, and a test in `proc/rename.rs` refuses a direct `fs::rename` elsewhere. Whole folders wait on their own (`worktree/remove.rs`, `history/reservation.rs`).
+
+### A secret name reads the same in Rust and in TypeScript
+
+`is_secret_name` (`folder_git/secret_names.rs`) and `isSecretPath` (`packages/core`) are two lists, both tested against `secret-name.fixture.json`. Case never counts. A name goes in both lists and in the fixture. Names that only may hold a secret (`secrets.yaml`, `prod.env`) are the second list of the same Rust file, `is_likely_secret_name`: a page never gets one, and a commit leaves one out until the person ticks it. A line for `.gitignore` is written in small letters and as the file spells it, because git can tell case apart.
+
+### A Rust test has a data folder of its own
+
+`app_paths::data_dir` answers a temporary folder in a test build, so no test writes in the folder of the person who runs it.
+
 ### Mail answers two kinds of questions
 
 Mail reads `id`, `date received` and `message size` from its index, so a script may ask them of `every message`: 13,787 mails take under a second. Everything else (`message id`, `source`, `all headers`, `reply to`, `mail attachments`, `content`) comes from the mail itself, and Mail fetches a missing one from the server on the thread that draws its window, so ask it only of one mail named by its id. A time limit ends our wait and not the work of Mail: after one, `mac_run` sends nothing until Mail answers `alive.applescript`.

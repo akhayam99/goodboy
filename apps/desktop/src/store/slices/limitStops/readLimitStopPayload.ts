@@ -6,6 +6,7 @@ import {
   type ModelSelection,
   type MountId,
   type MountTargetSnapshot,
+  type ProjectId,
   type SessionId,
   type TurnProviderOverride,
 } from '@goodboy/types';
@@ -20,6 +21,8 @@ type ValueParams = {
 };
 
 type Origin = NonNullable<SendTurnInput['origin']>;
+
+type FolderTarget = NonNullable<SendTurnInput['folderTarget']>;
 
 type Retry = NonNullable<SendTurnInput['retry']>;
 
@@ -103,6 +106,14 @@ const mountTargetOf = ({ value }: ValueParams): MountTargetSnapshot => {
   };
 };
 
+const folderTargetOf = ({ value }: ValueParams): FolderTarget => {
+  const record = storedPartOf({ value });
+  return {
+    projectId: brandId<ProjectId>({ value: storedTextOf({ value: record.projectId }) }),
+    path: storedTextOf({ value: record.path }),
+  };
+};
+
 const attachmentOf = ({ value }: ValueParams): MessageAttachment => {
   const record = storedPartOf({ value });
   return {
@@ -152,6 +163,9 @@ const parsedPayloadOf = ({ payload }: Params): LimitStopPayload => {
       ...(input.override !== undefined && { override: overrideOf({ value: input.override }) }),
       ...(input.mountTarget !== undefined && {
         mountTarget: mountTargetOf({ value: input.mountTarget }),
+      }),
+      ...(input.folderTarget !== undefined && {
+        folderTarget: folderTargetOf({ value: input.folderTarget }),
       }),
       retry: retryOf({ value: input.retry }),
     },

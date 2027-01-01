@@ -153,6 +153,7 @@ mod tests {
                         fields: vec![],
                         more_fields: 0,
                         is_replacing: false,
+                        because: None,
                     },
                     planned: Planned {
                         generation: 1,
@@ -169,6 +170,7 @@ mod tests {
                         step: read_step("st-1".into(), 3),
                         is_save: false,
                         is_covered: false,
+                        is_page_read: false,
                         files: None,
                     },
                 })
@@ -207,6 +209,7 @@ mod tests {
                     is_changed: false,
                     field: None,
                     is_unread: false,
+                    landing: None,
                 }),
             );
         });

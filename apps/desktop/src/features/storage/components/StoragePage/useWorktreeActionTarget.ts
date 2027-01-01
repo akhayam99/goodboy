@@ -29,12 +29,13 @@ export const useWorktreeActionTarget = ({ folder, status, onRemove }: Params) =>
 
   const onEditor = () => void openFolder({ path: folder.path });
 
+  const bucket = storageFolderBucket({ folder, now: Date.now() });
   const target: WorktreeActionTarget = {
     kind: 'worktree',
     facts: {
       path: folder.path,
-      isInUse: folder.origin === 'in-use',
-      isKept: storageFolderBucket({ folder, now: Date.now() }) === 'kept',
+      isInUse: bucket === 'in-use',
+      isKept: bucket === 'kept',
       removeIntent: worktreeRemoveIntentOf({ folder, status }),
       onReveal: () =>
         attempt({

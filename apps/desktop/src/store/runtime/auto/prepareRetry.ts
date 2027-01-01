@@ -19,6 +19,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type ArtifactId, type AutoDelegationId } from '@goodboy/types';
 import type { AutoContinue, AutoContinueSource } from '../../../features/auto/delegationContinueOf';
+import { openAskRefusalOf } from './asks/openAskRefusalOf';
 import { isStartFailure } from './childRouting/isStartFailure';
 import type { ChildRefusal } from './resolveChild/resolvedDelegateChild';
 import { rebriefCountOf, type RebriefLink } from './returns/rebriefCountOf';
@@ -58,6 +59,7 @@ export type PrepareRetryParams = Readonly<{
   isConfirmGated: boolean;
   from?: AutoContinueSource;
   isPermissionRetry?: boolean;
+  declinedIds?: ReadonlySet<string>;
 }>;
 
 type TextParams = {
@@ -166,6 +168,7 @@ export const prepareRetry = async ({
   isConfirmGated,
   from = 'auto',
   isPermissionRetry = false,
+  declinedIds,
 }: PrepareRetryParams): Promise<PreparedRetry> => {
   if (child.retryOf === null) {
     return refuse({ slot, code: 'spec_invalid', message: 'a retry names no earlier agent' });
@@ -181,7 +184,9 @@ export const prepareRetry = async ({
       message: 'that agent does not belong to this conversation',
     });
   }
-  const siblings = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
+  const siblings = (await listAutoDelegations({ db: ctx.db, treeId: tree.id })).filter(
+    ({ id }) => declinedIds?.has(id) !== true,
+  );
   const chain =
     from === 'user'
       ? ({ kind: 'latest', delegation: named } as const)
@@ -221,7 +226,14 @@ export const prepareRetry = async ({
   const isPerson = from === 'user';
   const targetRefusal = isPerson
     ? null
-    : targetRefusalOf({ target: original, delegations: siblings, slot });
+    : (targetRefusalOf({ target: original, delegations: siblings, slot }) ??
+      (await openAskRefusalOf({
+        ctx,
+        tree,
+        delegation: original,
+        delegations: siblings,
+        slot,
+      })));
   if (targetRefusal !== null) {
     return { kind: 'refused', refusal: targetRefusal };
   }

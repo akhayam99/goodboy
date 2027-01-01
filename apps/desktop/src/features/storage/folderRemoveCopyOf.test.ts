@@ -119,3 +119,23 @@ describe('a folder that may belong to another repository', () => {
     expect(worktreeRemoveIntentOf({ folder: forgotten, status: 'not-tracked' })).toBe('untracked');
   });
 });
+
+describe('a folder a project uses', () => {
+  const used = folderWith({
+    facts: {
+      changedFiles: 1,
+      reasons: ['unstaged-changes', 'used-by-project'],
+      verdict: 'unavailable',
+    },
+  });
+
+  it('says so in the row and in the notice, and is never offered for removal', () => {
+    expect(folderStatusLabel({ folder: used, status: 'unavailable', liveTerminals: 0 })).toBe(
+      'A project uses this folder',
+    );
+    expect(
+      keptReasonPhrase({ reasons: ['unstaged-changes', 'used-by-project'], message: null }),
+    ).toBe('a project uses this folder');
+    expect(worktreeRemoveIntentOf({ folder: used, status: 'unavailable' })).toBeNull();
+  });
+});

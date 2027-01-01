@@ -13,7 +13,7 @@ export type PlainOutcome = Readonly<{
 }>;
 
 export const plainOutcomeOf = ({ params, envelope }: PlainOutcomeParams): PlainOutcome => {
-  const { ended, delegation, closing, attribution } = params;
+  const { ended, delegation, closing, attribution, hasOpenAsk } = params;
   if (ended.exit === 'error' && ended.failure !== undefined) {
     return { outcome: 'failed', reason: ended.failure };
   }
@@ -22,6 +22,9 @@ export const plainOutcomeOf = ({ params, envelope }: PlainOutcomeParams): PlainO
   }
   if (closing.question !== null && ended.exit === 'ok' && isOverQuestionLimit({ delegation })) {
     return { outcome: 'blocked', reason: 'question_limit' };
+  }
+  if (closing.question !== null && ended.exit === 'ok' && hasOpenAsk) {
+    return { outcome: 'blocked', reason: 'permission_asked' };
   }
   return { outcome: envelope.outcome, reason: envelope.reason };
 };

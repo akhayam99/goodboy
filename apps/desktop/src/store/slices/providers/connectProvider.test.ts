@@ -277,11 +277,23 @@ describe('connectProvider', () => {
     expect(h.phase()).toBe('stall');
   });
 
-  it('shows the terminal of an install that goes quiet, until the sign in starts', async () => {
+  it('keeps an install that downloads in silence at work for minutes', async () => {
+    const h = harness();
+    void h.connect('anthropic', 'install');
+    await vi.advanceTimersByTimeAsync(290_000);
+    expect(h.phase()).toBe('working');
+    h.emitOutput('Setting up Claude Code\r\n');
+    await vi.advanceTimersByTimeAsync(290_000);
+    expect(h.phase()).toBe('working');
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(h.phase()).toBe('stall');
+  });
+
+  it('shows the terminal of an install that asks, until the sign in starts', async () => {
     const h = harness();
     void h.connect('codex', 'install');
     await vi.advanceTimersByTimeAsync(14_000);
-    h.emitOutput('Downloading');
+    h.emitOutput('Replace the copy that is here? [y/N] ');
     await vi.advanceTimersByTimeAsync(14_000);
     expect(h.phase()).toBe('working');
     await vi.advanceTimersByTimeAsync(2_000);

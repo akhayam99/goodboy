@@ -615,6 +615,21 @@ const REGISTRY_TARGETS: ReadonlyArray<readonly [string, ObjectTarget, ReadonlyAr
     ['Open in Tasks', 'Check again', 'Disconnect'],
   ],
   [
+    'workFolder',
+    {
+      kind: 'workFolder',
+      facts: {
+        name: 'harborline',
+        isBusy: false,
+        onOpen: vi.fn(async () => undefined),
+        onTrack: vi.fn(),
+        onPublish: vi.fn(),
+        onBranches: vi.fn(),
+      },
+    },
+    ['Open folder', 'Track with git', 'Publish', 'Work on branches'],
+  ],
+  [
     'branch',
     {
       kind: 'branch',

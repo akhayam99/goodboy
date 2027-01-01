@@ -1,12 +1,13 @@
 import {
   EMPTY_USER_FACTS,
+  isFolderPlace,
   isResultsPayload,
   isUsableMount,
   storedResultOf,
-  waitingPlanOf,
   type UserFacts,
   type UserOrigin,
   type UserPayload,
+  waitingPlanOf,
 } from '@goodboy/core/auto';
 import { ownWordsOf } from '@goodboy/core/ownWordsOf';
 import { AUTO_BRANCH_MERGED_REASON } from '@goodboy/core/auto/branch-merged-reason';
@@ -62,8 +63,8 @@ const endHeldOf = async ({ ctx, tree, origin }: HeldParams): Promise<HeldEnd | n
   if (origin !== undefined && origin !== 'operator') {
     return null;
   }
-  const mounts = (await ctx.ports.loadMounts({ sessionId: tree.sessionId })).filter((mount) =>
-    isUsableMount({ mount }),
+  const mounts = (await ctx.ports.loadMounts({ sessionId: tree.sessionId })).filter(
+    (mount) => isUsableMount({ mount }) && !isFolderPlace({ mount }),
   );
   if (mounts.length === 0) {
     return null;

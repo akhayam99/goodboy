@@ -1,3 +1,4 @@
+import { chooseProjectFolder } from './chooseProjectFolder';
 import { findMovedProjects } from './findMovedProjects';
 import { projectRelocationInitialState } from './state';
 import { relocateProjects } from './relocateProjects';
@@ -6,6 +7,7 @@ import type { SliceDeps } from '../../slice-types';
 
 export const createProjectRelocationSlice = ({ set, get }: SliceDeps) => ({
   ...projectRelocationInitialState,
+  chooseProjectFolder: chooseProjectFolder({ set, get }),
   findMovedProjects: findMovedProjects(set, get),
   relocateProjects: relocateProjects(set, get),
   undoRelocation: undoRelocation(set, get),

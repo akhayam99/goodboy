@@ -1,12 +1,14 @@
 import {
-  isAutoWriterRole,
-  isUsableMount,
-  mountRefusalOf,
-  pickAutoMount,
   type AutoDelegationRole,
+  folderHasNoBranchesLineOf,
+  isAutoWriterRole,
+  isFolderPlace,
+  isUsableMount,
   type LeadPermissionValue,
   type MountPickOutcome,
+  mountRefusalOf,
   type PickableMount,
+  pickAutoMount,
 } from '@goodboy/core/auto';
 import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
 import type { AutoPorts } from '../ports';
@@ -88,10 +90,19 @@ export const pickBranchMount = async ({
   reason,
 }: Params): Promise<MountPickOutcome> => {
   const mounts = await ports.loadMounts({ sessionId });
+  const inArea = mountsOfArea({ requested, mounts });
+  const onBranches = inArea.filter((mount) => !isFolderPlace({ mount }));
+  const [place] = inArea;
+  if (onBranches.length === 0 && place !== undefined) {
+    return {
+      kind: 'refused',
+      code: 'spec_invalid',
+      message: folderHasNoBranchesLineOf({ name: place.mountName ?? 'This project' }),
+      allowed: [],
+    };
+  }
   const projectIds = new Set(
-    mountsOfArea({ requested, mounts }).flatMap((mount) =>
-      mount.projectId === null ? [] : [mount.projectId],
-    ),
+    onBranches.flatMap((mount) => (mount.projectId === null ? [] : [mount.projectId])),
   );
   const [projectId] = projectIds;
   if (projectIds.size > 1) {

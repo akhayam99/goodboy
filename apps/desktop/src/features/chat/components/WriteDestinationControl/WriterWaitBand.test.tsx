@@ -86,7 +86,7 @@ describe('WriterWaitBand', () => {
     const band = screen.getByRole('status');
     expect(band.textContent).toContain('Waiting to write in acme-notes.');
     expect(band.textContent).toContain(
-      'Tighten the launch memo is writing there now. One session writes in a folder at a time.',
+      '"Tighten the launch memo" is writing there now. This reply starts by itself when it finishes.',
     );
     screen.getByRole('button', { name: 'Answer without editing' });
     screen.getByRole('button', { name: 'Cancel' });
@@ -129,6 +129,31 @@ describe('WriterWaitBand', () => {
       'Answer without editing needs a provider that enforces read only, so this agent waits for the folder.',
     );
     screen.getByRole('button', { name: 'Cancel' });
+  });
+
+  it('shows a first copy with its count and Cancel only', () => {
+    act(() => {
+      useAppStore.setState({
+        agentWriterWait: {
+          [waiter.id]: {
+            sessionId: waiting.id,
+            blockedPath: NOTES,
+            blockedBy: null,
+            canAnswerReadOnly: false,
+            firstCopy: { savedCount: 1240, totalCount: 3100 },
+            since: SINCE,
+          },
+        },
+      });
+    });
+    render(<WriterWaitBand sessionId={waiting.id} agentId={waiter.id} />);
+
+    const band = screen.getByRole('status');
+    expect(band.textContent).toContain(
+      'Saving acme-notes before the first reply. 1,240 of 3,100 files.',
+    );
+    expect(band.textContent).not.toContain('Answer without editing');
+    expect(screen.getAllByRole('button').map(({ textContent }) => textContent)).toEqual(['Cancel']);
   });
 
   it('falls back to the plain writer line when the blocked path is no plain folder', () => {

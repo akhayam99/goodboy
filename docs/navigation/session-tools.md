@@ -141,8 +141,10 @@ through `buildSessionScripts`, so saved and manifest scripts show together.
   folder (`package.json`, `Makefile`, `justfile`, `Cargo.toml`, `pyproject.toml`,
   `composer.json`, **Saved commands**). A script shows once: pinned ones leave their
   source group.
-- A row shows a state glyph (running, passed, failed), the name, the invocation, and
-  the last result in words (`describeLastRun`). **Run** or **Stop**, and **Pin** or
+- A row shows a state glyph (running, passed, stopped, failed), the name, the
+  invocation, and the last result in words (`describeLastRun`). A run you stopped is
+  never red: `isStopExitCode` knows the codes of Ctrl-C and of a polite stop on every
+  system (130, 143 and Windows' `0xC000013A`). A crash or a forced kill stays red. **Run** or **Stop**, and **Pin** or
   **Unpin**, sit on its right edge. A service that runs shows **Stop**, which sends
   Ctrl-C to its terminal (`stopTerminalRun`).
 - A running row shows its port as a link (`TerminalRun.url`, opened through
@@ -177,7 +179,9 @@ through `buildSessionScripts`, so saved and manifest scripts show together.
   the same command of the same workspace. Manifest scripts have no `⋯`.
 - **Run** goes through `startScriptRun`: it opens a shell in the mount's worktree,
   types the command, and records the run in `recordTerminalScriptRun`. A command
-  typed by hand is recorded too (`typedCommandTrackerOf`).
+  typed by hand is recorded too (`typedCommandTrackerOf`). A saved command of several
+  lines is typed whole (`savedInvocationOf`), not only the line the row shows. Several
+  lines report no last result, because the shell's mark carries one line.
 - History is the in-memory `terminalRuns` and `scriptRuns`. It resets when the app
   quits, as the Scripts pane did.
 

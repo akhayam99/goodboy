@@ -2,7 +2,6 @@ import { CHECK_STATE } from '../notifications/errorRecovery';
 import {
   brandId,
   NEW_WORKSPACE_PERMISSION_MODE,
-  type BootstrapPhase,
   type ClaudePermissionMode,
   type FolderPurpose,
   type IsoDateTime,
@@ -22,26 +21,20 @@ import {
   setWorkspacePermissionDefault,
 } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
-import { CommandError } from '../../../shared/lib/invokeCommand';
-import { projectFolderCreate, validateGitRepo } from '../../../shared/lib/repo';
-import { makeFirstCommit } from '../../../shared/lib/folderGit';
 import { invokeWorkflowList } from '../../../features/workflows/workflows';
-import {
-  bootstrapPhaseKey,
-  freshBootstrapPhase,
-  serializeBootstrapPhase,
-} from '../bootstrap/phase';
 import { projectById } from '../projects/projectIndex';
 import { prepareLinkedFolder } from '../file-versions/prepareLinkedFolder';
+import { startingValuesOf } from '../folder-purpose/startingValuesOf';
+import { storeStartingValues } from '../folder-purpose/storeStartingValues';
 import { refuseAdoptionWhileAgentsRun } from '../projects/refuseAdoptionWhileAgentsRun';
 import { nowIso } from '../project-mounts/nowIso';
 import { folderName } from '../terminal/terminalOwner';
 import { carryAnswers } from './carryAnswers';
 import { lastUsedWorkspaceOf } from './lastUsedWorkspaceOf';
+import { prepareFolder, type PreparedFolder } from './prepareFolder';
+import { removeScratchFolders } from './removeScratchFolders';
 import { workspaceSlug } from './slug';
 import type { GetFn, SetFn } from './types';
-import { isSamePlace } from '../../../shared/utils/nativePath/isSamePlace';
-import { childPathOf } from '../../../shared/utils/nativePath/childPathOf';
 
 export type NewWorkspaceFolder =
   | {
@@ -72,14 +65,6 @@ export type CreatedWorkspace = {
   readonly movedSessionCount: number;
 };
 
-type PreparedFolder = {
-  readonly rootPath: string;
-  readonly kind: Project['kind'];
-  readonly baseBranch: string | null;
-  readonly isScratch: boolean;
-  readonly purpose: FolderPurpose | null;
-};
-
 const EMPTY_OVERRIDES: OverrideSettings = {
   defaultProviderId: null,
   defaultBranchPrefix: null,
@@ -98,99 +83,6 @@ const EMPTY_OVERRIDES: OverrideSettings = {
   resolveCommitStyle: null,
   afterMerge: null,
   defaultBranchTemplate: null,
-};
-
-const ALREADY_EXISTS = 'already_exists';
-
-type ScratchParams = {
-  readonly parentPath: string;
-  readonly name: string;
-};
-
-const resumeScratchFolder = async ({
-  parentPath,
-  name,
-}: ScratchParams): Promise<PreparedFolder> => {
-  const path = childPathOf({ folder: parentPath, relPath: name });
-  const check = await validateGitRepo(path);
-  const isAtItsRoot =
-    check.isRepo &&
-    check.rootPath !== null &&
-    check.resolvedPath !== null &&
-    isSamePlace({ path: check.rootPath, other: check.resolvedPath });
-  if (!isAtItsRoot || check.rootPath === null) {
-    throw new Error(`${name} already exists in ${parentPath}. Pick another name.`);
-  }
-  return {
-    rootPath: check.rootPath,
-    kind: 'repo',
-    baseBranch: check.defaultBranch,
-    isScratch: true,
-    purpose: null,
-  };
-};
-
-const createScratchFolder = async ({
-  parentPath,
-  name,
-}: ScratchParams): Promise<PreparedFolder> => {
-  const trimmed = name.trim();
-  try {
-    const created = await projectFolderCreate({ parentPath, name: trimmed });
-    return {
-      rootPath: created.rootPath,
-      kind: 'repo',
-      baseBranch: created.branch,
-      isScratch: true,
-      purpose: null,
-    };
-  } catch (error) {
-    if (error instanceof CommandError && error.kind === ALREADY_EXISTS) {
-      return resumeScratchFolder({ parentPath, name: trimmed });
-    }
-    throw error;
-  }
-};
-
-type PrepareParams = {
-  readonly folder: NewWorkspaceFolder;
-};
-
-const prepareFolder = async ({ folder }: PrepareParams): Promise<PreparedFolder> => {
-  switch (folder.kind) {
-    case 'repository':
-      return {
-        rootPath: folder.rootPath,
-        kind: 'repo',
-        baseBranch: folder.defaultBranch,
-        isScratch: false,
-        purpose: null,
-      };
-    case 'plain':
-      return {
-        rootPath: folder.rootPath,
-        kind: 'folder',
-        baseBranch: null,
-        isScratch: false,
-        purpose: folder.purpose ?? null,
-      };
-    case 'git-init': {
-      const committed = await makeFirstCommit({ path: folder.rootPath, include: [] });
-      return {
-        rootPath: committed.rootPath,
-        kind: 'repo',
-        baseBranch: committed.branch,
-        isScratch: false,
-        purpose: null,
-      };
-    }
-    case 'scratch':
-      return createScratchFolder({ parentPath: folder.parentPath, name: folder.name });
-    default: {
-      const unreachable: never = folder;
-      return unreachable;
-    }
-  }
 };
 
 type CheckMoveParams = {
@@ -259,15 +151,7 @@ const newProjectRow = ({ workspaceId, folder, now }: NewRowParams): Project => (
   lastAccessedAt: now,
 });
 
-type FirstLap = {
-  readonly projectId: ProjectId;
-  readonly phase: BootstrapPhase;
-};
-
-type ChosenPurpose = {
-  readonly projectId: ProjectId;
-  readonly purpose: FolderPurpose;
-};
+type StartingValues = Parameters<typeof startingValuesOf>[0];
 
 export const createWorkspaceWithFolders = (set: SetFn, get: GetFn) => {
   return async ({
@@ -293,75 +177,78 @@ export const createWorkspaceWithFolders = (set: SetFn, get: GetFn) => {
       }
     }
 
-    const prepared: PreparedFolder[] = [];
-    for (const folder of folders) {
-      prepared.push(await prepareFolder({ folder }));
-    }
+    const scratchPaths: string[] = [];
+    const register = async () => {
+      const prepared: PreparedFolder[] = [];
+      for (const folder of folders) {
+        const ready = await prepareFolder({ folder });
+        prepared.push(ready);
+        if (folder.kind === 'scratch') {
+          scratchPaths.push(ready.rootPath);
+        }
+      }
 
-    const now = nowIso({});
-    const storedWorkspace =
-      get().workspaces.find((workspace) => workspace.id === workspaceId) ??
-      (await getWorkspaceById({ db: tauriDatabase, id: workspaceId }));
-    const lastUsed = lastUsedWorkspaceOf({ workspaces: get().workspaces });
-    const isNewWorkspace = storedWorkspace === null || storedWorkspace === undefined;
-    const savedWorkspace: Workspace = storedWorkspace ?? {
-      id: workspaceId,
-      name: trimmedName,
-      slug: workspaceSlug({ name: trimmedName, id: workspaceId }),
-      overrides: EMPTY_OVERRIDES,
-      defaultPermissionMode: defaultPermissionMode ?? NEW_WORKSPACE_PERMISSION_MODE,
-      createdAt: now,
-      updatedAt: now,
-      lastAccessedAt: now,
+      const now = nowIso({});
+      const storedWorkspace =
+        get().workspaces.find((workspace) => workspace.id === workspaceId) ??
+        (await getWorkspaceById({ db: tauriDatabase, id: workspaceId }));
+      const lastUsed = lastUsedWorkspaceOf({ workspaces: get().workspaces });
+      const isNewWorkspace = storedWorkspace === null || storedWorkspace === undefined;
+      const savedWorkspace: Workspace = storedWorkspace ?? {
+        id: workspaceId,
+        name: trimmedName,
+        slug: workspaceSlug({ name: trimmedName, id: workspaceId }),
+        overrides: EMPTY_OVERRIDES,
+        defaultPermissionMode: defaultPermissionMode ?? NEW_WORKSPACE_PERMISSION_MODE,
+        createdAt: now,
+        updatedAt: now,
+        lastAccessedAt: now,
+      };
+      const repickedMode =
+        defaultPermissionMode === savedWorkspace.defaultPermissionMode
+          ? undefined
+          : defaultPermissionMode;
+      const workspace: Workspace =
+        repickedMode === undefined
+          ? savedWorkspace
+          : { ...savedWorkspace, defaultPermissionMode: repickedMode, updatedAt: now };
+
+      const kept: Project[] = [];
+      const inserted: Project[] = [];
+      const starting: StartingValues[] = [];
+      for (const folder of prepared) {
+        if ([...kept, ...inserted].some((row) => row.rootPath === folder.rootPath)) {
+          continue;
+        }
+        const existing = await existingRowFor({ get, workspaceId, rootPath: folder.rootPath });
+        if (existing !== null) {
+          kept.push(existing);
+          continue;
+        }
+        const project = newProjectRow({ workspaceId, folder, now });
+        inserted.push(project);
+        starting.push({
+          projectId: project.id,
+          gitChoice: folder.gitChoice,
+          purpose: folder.purpose,
+        });
+      }
+
+      await insertWorkspaceWithProjects({
+        db: tauriDatabase,
+        workspace: isNewWorkspace ? workspace : null,
+        projects: inserted,
+        settings: [],
+        projectValues: starting.flatMap((values) => startingValuesOf(values)),
+      });
+
+      return { workspace, isNewWorkspace, repickedMode, lastUsed, kept, inserted, starting };
     };
-    const repickedMode =
-      defaultPermissionMode === savedWorkspace.defaultPermissionMode
-        ? undefined
-        : defaultPermissionMode;
-    const workspace: Workspace =
-      repickedMode === undefined
-        ? savedWorkspace
-        : { ...savedWorkspace, defaultPermissionMode: repickedMode, updatedAt: now };
-
-    const kept: Project[] = [];
-    const inserted: Project[] = [];
-    const firstLaps: FirstLap[] = [];
-    const purposes: ChosenPurpose[] = [];
-    for (const folder of prepared) {
-      if ([...kept, ...inserted].some((row) => row.rootPath === folder.rootPath)) {
-        continue;
-      }
-      const existing = await existingRowFor({ get, workspaceId, rootPath: folder.rootPath });
-      if (existing !== null) {
-        kept.push(existing);
-        continue;
-      }
-      const project = newProjectRow({ workspaceId, folder, now });
-      inserted.push(project);
-      if (folder.isScratch) {
-        firstLaps.push({ projectId: project.id, phase: freshBootstrapPhase(now) });
-      }
-      if (folder.purpose !== null) {
-        purposes.push({ projectId: project.id, purpose: folder.purpose });
-      }
-    }
-
-    await insertWorkspaceWithProjects({
-      db: tauriDatabase,
-      workspace: isNewWorkspace ? workspace : null,
-      projects: inserted,
-      settings: [
-        ...firstLaps.map(({ projectId, phase }) => ({
-          key: bootstrapPhaseKey(projectId),
-          value: serializeBootstrapPhase(phase),
-        })),
-      ],
-      projectValues: purposes.map(({ projectId, purpose }) => ({
-        projectId,
-        key: 'folder.purpose' as const,
-        value: purpose,
-      })),
-    });
+    const { workspace, isNewWorkspace, repickedMode, lastUsed, kept, inserted, starting } =
+      await register().catch(async (error: unknown) => {
+        await removeScratchFolders({ get, paths: scratchPaths });
+        throw error;
+      });
 
     if (repickedMode !== undefined) {
       await setWorkspacePermissionDefault({
@@ -373,16 +260,13 @@ export const createWorkspaceWithFolders = (set: SetFn, get: GetFn) => {
 
     const projects = [...kept, ...inserted];
     const projectIds = new Set<ProjectId>(projects.map((project) => project.id));
-    const phases = Object.fromEntries(firstLaps.map(({ projectId, phase }) => [projectId, phase]));
-    const chosen = Object.fromEntries(
-      purposes.map(({ projectId, purpose }) => [projectId, purpose]),
-    );
     set((state) => ({
       workspaces: [workspace, ...state.workspaces.filter((item) => item.id !== workspaceId)],
       projects: [...projects, ...state.projects.filter((item) => !projectIds.has(item.id))],
-      bootstrapPhase: { ...state.bootstrapPhase, ...phases },
-      folderPurpose: { ...state.folderPurpose, ...chosen },
     }));
+    for (const values of starting) {
+      storeStartingValues({ set, ...values });
+    }
 
     for (const project of inserted) {
       prepareLinkedFolder({ get, project });

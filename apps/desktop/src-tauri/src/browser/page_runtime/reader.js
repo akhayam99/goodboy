@@ -13,6 +13,15 @@ const freshAfter = (after) => {
   return fresh.sort((left, right) => left.seq - right.seq);
 };
 
+const runningNow = () => {
+  const list = [];
+  for (let index = 0; index < running.length; index += 1) {
+    const { id, method, address } = running[index];
+    list[list.length] = { id, method, address: pathOf(address) };
+  }
+  return list;
+};
+
 const answerAfter = (after) => {
   const fresh = freshAfter(after);
   const parts = [];
@@ -25,7 +34,15 @@ const answerAfter = (after) => {
     parts[parts.length] = part;
     size += part.length + 1;
   }
-  return '{"doc":' + stringify(doc) + ',"entries":[' + parts.join(',') + ']}';
+  return (
+    '{"doc":' +
+    stringify(doc) +
+    ',"running":' +
+    stringify(runningNow()) +
+    ',"entries":[' +
+    parts.join(',') +
+    ']}'
+  );
 };
 
 window.addEventListener(

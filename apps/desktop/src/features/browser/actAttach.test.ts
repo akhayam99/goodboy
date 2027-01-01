@@ -108,18 +108,33 @@ const fit = async ({ id, files }: FilesParams): Promise<Answer> => {
   return run({ op: 'fits', ref, expect: bound, text: listed({ files }), to: '' });
 };
 
+const printOf = async ({ ref }: { readonly ref: string }): Promise<string> => {
+  const { bound = '{}' } = await run({ op: 'facts', ref });
+  return String(JSON.parse(bound).print);
+};
+
 const send = async ({ id, files, between }: SendParams): Promise<Answer> => {
   const ref = await refOf({ id });
   const { bound = '' } = await run({ op: 'facts', ref, expect: 'attach', to: '' });
   const text = listed({ files });
-  const { goal = '' } = await run({ op: 'fits', ref, expect: bound, text, to: '' });
-  for (const [at, { body }] of files.entries()) {
+  const { goal = '', way } = await run({ op: 'fits', ref, expect: bound, text, to: '' });
+  const staged = way === 'chooser' ? [] : files;
+  for (const [at, { body }] of staged.entries()) {
     for (const piece of [body.slice(0, 4), body.slice(4)]) {
       await run({ op: 'stage', to: 'k1', option: String(at), text: btoa(piece) });
     }
   }
+  const wayIn = way === 'chooser' ? ` ${await printOf({ ref: goal })}` : '';
   between?.();
-  return run({ op: 'attach', ref, expect: bound, text, option: goal, to: 'k1' });
+  return run({ op: 'attach', ref, expect: bound, text, option: `${goal}${wayIn}`, to: 'k1' });
+};
+
+const putOnTop = ({ id }: { readonly id: string }) => {
+  let owner: Document = document;
+  while (!Object.hasOwn(owner, 'elementFromPoint')) {
+    owner = Object.getPrototypeOf(owner);
+  }
+  vi.spyOn(owner, 'elementFromPoint').mockReturnValue(byId({ id }));
 };
 
 beforeEach(() => {
@@ -220,7 +235,8 @@ describe('a file put into a field', () => {
     expect(await fit({ id: 'many', files: [rows] })).toMatchObject({ ok: true });
   });
 
-  it('names the file fields when a button could mean two of them, or none', async () => {
+  it('names the file fields when a button could mean two of them, or says nothing of files', async () => {
+    byId({ id: 'lost' }).textContent = 'Preview';
     const [many, cover, one] = [
       await refOf({ id: 'many' }),
       await refOf({ id: 'cover' }),
@@ -305,6 +321,150 @@ describe('a file put into a field', () => {
   });
 });
 
+describe('the file field a place owns', () => {
+  const EDITOR = `
+    <input id="name" aria-label="Title">
+    <div id="part"><textarea id="note" aria-label="Note"></textarea>
+      <div><button type="button" id="add">Paste, drop, or click to add files</button></div></div>`;
+
+  it('is the hidden field of the same part, for its editor and for its button', async () => {
+    document.body.innerHTML = EDITOR;
+    byId({ id: 'part' }).insertAdjacentHTML('beforeend', '<input type="file" id="pics" hidden>');
+
+    expect(await send({ id: 'note', files: [SHOT] })).toMatchObject({ ok: true });
+    expect(namesIn({ id: 'pics' })).toEqual(['shot.png']);
+    fieldOf({ id: 'pics' }).value = '';
+    expect(await send({ id: 'add', files: [SHOT] })).toMatchObject({ ok: true });
+    expect(namesIn({ id: 'pics' })).toEqual(['shot.png']);
+  });
+
+  it('is the one a button names, or the one inside its shadow root', async () => {
+    document.body.innerHTML = `
+      <button type="button" id="named" aria-controls="far">Go</button>
+      <div><input type="file" id="far" hidden></div><div><input type="file" id="other" hidden></div>
+      <div id="host"></div>`;
+    byId({ id: 'host' }).attachShadow({ mode: 'open' }).innerHTML =
+      '<input type="file" multiple hidden>';
+    byId({ id: 'host' }).setAttribute('role', 'button');
+
+    expect(await send({ id: 'named', files: [SHOT] })).toMatchObject({ ok: true });
+    expect(namesIn({ id: 'far' })).toEqual(['shot.png']);
+    expect(await fit({ id: 'host', files: [SHOT, REPORT] })).toMatchObject({ way: 'field' });
+  });
+
+  it('is behind a button that opens the chooser, for the button and for its editor', async () => {
+    document.body.innerHTML = EDITOR;
+    const pressed: Array<string> = [];
+    byId({ id: 'add' }).addEventListener('click', () => pressed.push('add'));
+    const add = await refOf({ id: 'add' });
+
+    expect(await fit({ id: 'note', files: [SHOT] })).toMatchObject({ way: 'chooser' });
+    expect(await fit({ id: 'add', files: [SHOT] })).toEqual({
+      ok: true,
+      goal: add,
+      way: 'chooser',
+    });
+    expect(pressed).toEqual([]);
+    putOnTop({ id: 'add' });
+    expect(await send({ id: 'add', files: [SHOT] })).toMatchObject({ ok: true, way: 'chooser' });
+    expect(pressed).toEqual(['add']);
+
+    const renames = () => {
+      byId({ id: 'add' }).textContent = 'Delete all files';
+    };
+    expect(await send({ id: 'add', files: [SHOT], between: renames })).toEqual({
+      error: 'changed',
+    });
+    byId({ id: 'add' }).textContent = 'Add files';
+    byId({ id: 'add' }).addEventListener('pointerdown', renames);
+    expect(await send({ id: 'add', files: [SHOT] })).toEqual({ error: 'changed' });
+    expect(pressed).toEqual(['add']);
+  });
+
+  it('is never a button that sends the form, and never one of another editor', async () => {
+    document.body.innerHTML = `
+      <form><div><textarea id="note" aria-label="Note"></textarea><button id="keep">Upload file</button></div></form>
+      <textarea id="lone" aria-label="Lone"></textarea>`;
+
+    expect(await fit({ id: 'note', files: [SHOT] })).toMatchObject({ way: 'zone' });
+    expect(await fit({ id: 'keep', files: [SHOT] })).toMatchObject({ error: 'no_file_field' });
+    expect(await fit({ id: 'lone', files: [SHOT] })).toMatchObject({ way: 'zone' });
+  });
+});
+
+describe('what the page shows after the files went in', () => {
+  const landedNow = async () => (await run({ op: 'landed' })).landed;
+
+  const takeWith = async ({ text }: { readonly text: string }) => {
+    document.body.innerHTML = `<p role="alert" id="said"></p>
+      <div><textarea id="note" aria-label="Note">Order 42</textarea></div>`;
+    const note = byId({ id: 'note' });
+    note.addEventListener('paste', (event) => {
+      event.preventDefault();
+      if (note instanceof HTMLTextAreaElement) {
+        note.value = text;
+      }
+    });
+    await send({ id: 'note', files: [SHOT] });
+    return landedNow();
+  };
+
+  it.each([
+    ['<!-- Uploading "shot.png"... -->\nOrder 42'],
+    ['![Uploading shot.png…]()\nOrder 42'],
+    ['![shot.png]()\nOrder 42'],
+    ['Caricamento di shot.png\nOrder 42'],
+    ['shot.png wird hochgeladen'],
+    ['Téléversé: shot.png'],
+  ])('reads %s as an upload that goes on', async (text) => {
+    expect(await takeWith({ text })).toMatchObject({ pending: 1, shown: 0, isTouched: true });
+  });
+
+  it.each([['![shot.png](/uploads/1)'], ['<img alt="shot" src="/uploads/1">'], ['shot.png']])(
+    'reads %s as a file that is there',
+    async (text) => {
+      expect(await takeWith({ text })).toMatchObject({ pending: 0, shown: 1 });
+    },
+  );
+
+  it('tells a new complaint from one that was there before', async () => {
+    expect(await takeWith({ text: 'Order 42' })).toMatchObject({
+      message: '',
+      isTouched: false,
+      shown: 0,
+    });
+    byId({ id: 'said' }).textContent = 'shot.png is too large';
+
+    expect(await landedNow()).toMatchObject({ message: 'shot.png is too large' });
+  });
+
+  it('hears a failure in the words beside the name of a file', async () => {
+    expect(await takeWith({ text: 'shot.png Upload failed. Retry' })).toMatchObject({
+      shown: 1,
+      message: 'shot.png Upload failed. Retry',
+    });
+    expect(await takeWith({ text: 'shot.png Envoi échoué' })).toMatchObject({
+      message: 'shot.png Envoi échoué',
+    });
+    expect(await takeWith({ text: 'shot.png 6 bytes' })).toMatchObject({ message: '' });
+  });
+
+  it('takes no praise for a complaint once every file shows', async () => {
+    await takeWith({ text: 'shot.png' });
+    byId({ id: 'said' }).textContent = 'Your file is ready';
+    expect(await landedNow()).toMatchObject({ shown: 1, message: '' });
+
+    byId({ id: 'said' }).textContent = 'The upload failed';
+    expect(await landedNow()).toMatchObject({ message: 'The upload failed' });
+  });
+
+  it('says that a field still holds the files', async () => {
+    await send({ id: 'one', files: [REPORT] });
+
+    expect(await landedNow()).toMatchObject({ isHeld: true, pending: 0 });
+  });
+});
+
 describe('a file handed to a place with no field', () => {
   it('drops it on a zone that accepts a drop', async () => {
     const zone = byId({ id: 'zone' });
@@ -329,6 +489,24 @@ describe('a file handed to a place with no field', () => {
 
     expect(await send({ id: 'note', files: [SHOT] })).toMatchObject({ ok: true });
     expect(got).toEqual(['shot.png']);
+  });
+
+  it('drops once, and pastes only when the same file is attached again', async () => {
+    const note = byId({ id: 'note' });
+    const got: Array<string> = [];
+    note.addEventListener('dragover', (event) => event.preventDefault());
+    note.addEventListener('drop', () => got.push('drop'));
+    note.addEventListener('paste', (event) => {
+      event.preventDefault();
+      got.push('paste');
+    });
+
+    expect(await send({ id: 'note', files: [SHOT] })).toMatchObject({ ok: true, way: 'drop' });
+    expect(got).toEqual(['drop']);
+    await send({ id: 'note', files: [REPORT] });
+    expect(got).toEqual(['drop', 'drop']);
+    expect(await send({ id: 'note', files: [REPORT] })).toMatchObject({ way: 'paste' });
+    expect(await send({ id: 'note', files: [REPORT] })).toMatchObject({ way: 'drop' });
   });
 
   it('says so when a zone or an editor takes no file', async () => {

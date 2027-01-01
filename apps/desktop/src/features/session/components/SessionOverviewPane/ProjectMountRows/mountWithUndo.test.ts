@@ -141,6 +141,20 @@ describe('mountWithUndo', () => {
     expect(await viewsOf({ projectId: REPO_ID })).toHaveLength(0);
   });
 
+  it('Undo only lets go of the folder when a project uses it', async () => {
+    await mount({ project: repo, isAdded: false });
+    const kept = {
+      kind: 'kept',
+      path: '/tmp/ledger-core/.goodboy/worktrees/ledger-export',
+      reasons: ['used-by-project'],
+    };
+    storySpies.removeWorktreeChecked.mockResolvedValueOnce(kept);
+
+    expect(await undo()).toBe(true);
+
+    expect(await viewsOf({ projectId: REPO_ID })).toHaveLength(0);
+  });
+
   it('offers no Undo when the project was already mounted', async () => {
     await mount({ project: repo, isAdded: false });
     const stack = useAppStore.getState().undoStack.length;

@@ -20,6 +20,11 @@ use super::folder_turns::{
 };
 use super::{FileVersionsError, DEFAULT_SIZE_CAP_BYTES};
 
+mod left_out_tests;
+mod link_tests;
+mod spelling_tests;
+mod temp_tests;
+
 const SESSION: &str = "11111111-1111-4111-8111-111111111111";
 const OTHER_SESSION: &str = "55555555-5555-4555-8555-555555555555";
 const RUN_1: &str = "22222222-2222-4222-8222-222222222222";
@@ -532,10 +537,7 @@ fn a_link_that_leaves_the_folder_is_never_followed_or_written_through() {
     let folder = locate_folder(&fx.store, &fx.path()).unwrap();
     assert!(!folder.mirror_path("linked/secret.md").exists());
     let escaped = super::resolve_session_path(&fx.folder, "linked/secret.md", true);
-    assert!(matches!(
-        escaped,
-        Err(FileVersionsError::PathEscapesSession)
-    ));
+    assert!(matches!(escaped, Err(FileVersionsError::BehindLink(_))));
 }
 
 #[test]

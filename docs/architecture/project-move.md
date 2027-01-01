@@ -71,6 +71,18 @@ on both. A leftover without a `.git` in the old short folder is in no list.
   its mounts.
 - **`mount_operations` JSON** is parsed and rewritten value by value.
 
+## Choosing one folder
+
+**Choose folder** (`chooseProjectFolder`, on the folder card and in the project row)
+takes the folder the person picked for one project and moves it through
+`relocateProjects`. A folder project has no identity to compare, so the pick is
+trusted, and `Undo move` puts the old path back even when nothing is there. A repo
+project still refuses a different repository. A failure leaves the relocation list
+of Settings as it was.
+
+`checkFolderPresence` says whether a folder is there. Only `missing` draws `Folder
+missing`: an answer that failed is unknown, and draws nothing.
+
 ## Finding moved projects
 
 `find_moved_projects` reads one level under a chosen parent, computes

@@ -16,9 +16,9 @@ const TURN_COUNT = 40;
 
 const SESSION = ACTIVITY_QUESTION_SESSION;
 
-type Lead = 'stopped' | 'firstlap' | 'all';
+type Lead = 'stopped' | 'context' | 'all';
 
-const LEADS: ReadonlyArray<Lead> = ['stopped', 'firstlap', 'all'];
+const LEADS: ReadonlyArray<Lead> = ['stopped', 'context', 'all'];
 
 const leadFromAddress = (): Lead => {
   const value = sceneParam({ key: 'lead' });
@@ -113,11 +113,11 @@ const AgentLeadScene = () => {
           isChatActive
           onBack={() => undefined}
           context={
-            lead === 'firstlap' || lead === 'all' ? (
+            lead === 'context' || lead === 'all' ? (
               <Notice
                 tone="info"
                 placement="inline"
-                title="First lap"
+                title="Started from a fix"
                 body="This agent started from the ledger-core rounding fix in Harborline."
               />
             ) : undefined

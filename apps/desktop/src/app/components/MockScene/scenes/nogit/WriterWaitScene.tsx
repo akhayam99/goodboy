@@ -17,8 +17,16 @@ import {
 import { ChatView } from '../../../../../features/chat/components/ChatView';
 import { useAppStore } from '../../../../../store';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
+import { folderPlaceCopy } from '../../../../../shared/copy/folderPlaceCopy';
+import type { AgentQueuedTurn } from '../../../../../store/slices/agentQueue/types';
+import type { WriterWait } from '../../../../../store/slices/turn/state';
+import { sceneParam } from '../audit/sceneParams';
 import { ShellFrame, seedShellChrome } from '../shellChrome';
 import { studioOnlyNavigate } from '../studioOnlyNavigate';
+
+const STATES = ['busy', 'long', 'saving', 'counting', 'gone', 'gone-late'] as const;
+
+type SceneState = (typeof STATES)[number];
 
 const MINUTE = 60_000;
 const SCENE_MINUTES = 40;
@@ -157,23 +165,75 @@ const WAITER_TRANSCRIPT: ReadonlyArray<TurnEvent> = [
   },
 ];
 
+const LONG_NAME = 'harborline-price-list-and-boat-catalogue-for-the-northwind-fair';
+const LONG_GOAL =
+  'Build a page that lists our boats with the price, the length and the harbour of each one';
+const GONE = folderPlaceCopy.folderGone({ name: NOTES.name });
+
+type StateParams = Readonly<{ state: SceneState }>;
+
+const waitOf = ({ state }: StateParams): WriterWait | null => {
+  const wait = { sessionId: WAITING_ID, blockedPath: NOTES_PATH, since: at({ minute: 39 }) };
+  if (state === 'gone' || state === 'gone-late') {
+    return null;
+  }
+  if (state === 'saving' || state === 'counting') {
+    const firstCopy = state === 'saving' ? { savedCount: 1240, totalCount: 3100 } : null;
+    return { ...wait, blockedBy: null, canAnswerReadOnly: false, firstCopy };
+  }
+  return { ...wait, blockedBy: WRITER_ID };
+};
+
+const queueOf = ({ state }: StateParams): ReadonlyArray<AgentQueuedTurn> => {
+  if (state === 'gone-late') {
+    return [];
+  }
+  const row = {
+    id: 'mock-nogit-row',
+    agentId: WAITER_ID,
+    content: 'Write the summary into interviews/summary.md',
+    attachments: [],
+    override: undefined,
+    createdAt: at({ minute: 39 }),
+  };
+  if (state === 'gone') {
+    return [{ ...row, status: 'queued', hold: { reason: GONE } }];
+  }
+  const waitingFor = state === 'long' ? LONG_NAME : NOTES.name;
+  return [{ ...row, status: 'sending', waitingFor }];
+};
+
+const LATE_RUN = brandId<ProviderRunId>({ value: 'mock-nogit-run-late' });
+
+const LATE_FAILURE: ReadonlyArray<TurnEvent> = [
+  {
+    kind: 'user_text',
+    runId: LATE_RUN,
+    text: 'Write the summary into interviews/summary.md',
+    at: at({ minute: 38 }),
+  },
+  { kind: 'error', runId: LATE_RUN, message: GONE, retryable: true, at: at({ minute: 39 }) },
+];
+
 type Props = {
   readonly theme: 'dark' | 'light';
 };
 
 export const WriterWaitScene = ({ theme }: Props) => {
   const [isReady, setIsReady] = useState(false);
+  const state = STATES.find((name) => name === sceneParam({ key: 'state' })) ?? 'busy';
 
   useEffect(() => {
     applyDocumentTheme({ theme });
+    const wait = waitOf({ state });
     useAppStore.setState({
       workspaces: [WORKSPACE],
       currentWorkspaceId: WORKSPACE_ID,
-      projects: [NOTES],
+      projects: [state === 'long' ? { ...NOTES, name: LONG_NAME } : NOTES],
     });
     seedShellChrome({
       session: WAITING,
-      siblings: [WRITING, FAQ],
+      siblings: [state === 'long' ? { ...WRITING, goal: LONG_GOAL } : WRITING, FAQ],
       branches: {},
       telemetryAt: at({ minute: 31 }),
       lens: 'workflows',
@@ -181,23 +241,23 @@ export const WriterWaitScene = ({ theme }: Props) => {
     useAppStore.setState({
       selectedAgentId: { [WAITING_ID]: WAITER_ID, [WRITING_ID]: WRITER_ID },
       sessionPhaseRuns: { [WAITING_ID]: [WAITER], [WRITING_ID]: [WRITER] },
-      transcripts: { [WAITER_ID]: WAITER_TRANSCRIPT, [WRITER_ID]: WRITER_TRANSCRIPT },
+      transcripts: {
+        [WAITER_ID]: [...WAITER_TRANSCRIPT, ...(state === 'gone-late' ? LATE_FAILURE : [])],
+        [WRITER_ID]: WRITER_TRANSCRIPT,
+      },
       agentTurnState: {
-        [WAITER_ID]: { kind: 'starting', startedAt: at({ minute: 39 }) },
+        [WAITER_ID]:
+          wait === null
+            ? { kind: 'idle', lastActivityAt: at({ minute: 39 }) }
+            : { kind: 'starting', startedAt: at({ minute: 39 }) },
         [WRITER_ID]: {
           kind: 'running',
           runId: runId({ value: 'mock-nogit-run-memo-3' }),
           startedAt: at({ minute: 38 }),
         },
       },
-      agentWriterWait: {
-        [WAITER_ID]: {
-          sessionId: WAITING_ID,
-          blockedPath: NOTES_PATH,
-          blockedBy: WRITER_ID,
-          since: at({ minute: 39 }),
-        },
-      },
+      agentWriterWait: wait === null ? {} : { [WAITER_ID]: wait },
+      agentQueue: { [WAITER_ID]: queueOf({ state }) },
       sessionEvents: { [WAITING_ID]: [] },
       sessionProjectMounts: { [WAITING_ID]: [], [WRITING_ID]: [] },
       sessionWorktrees: { [WAITING_ID]: [] },
@@ -223,10 +283,11 @@ export const WriterWaitScene = ({ theme }: Props) => {
       recordSessionEvent: async () => undefined,
       answerWithoutEditing: () => true,
       cancelWriterWait: () => true,
+      chooseProjectFolder: async () => 'cancelled',
     });
     seedEntryReads();
     setIsReady(true);
-  }, [theme]);
+  }, [state, theme]);
 
   if (!isReady) {
     return null;

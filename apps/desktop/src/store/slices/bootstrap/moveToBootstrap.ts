@@ -1,14 +1,6 @@
-import type {
-  BootstrapNotUndone,
-  BootstrapPhase,
-  Project,
-  ProjectId,
-  Session,
-} from '@goodboy/types';
+import type { BootstrapNotUndone, Project, ProjectId, Session } from '@goodboy/types';
 import { buildBranchName } from '@goodboy/core/slug';
 import { formatError } from '@goodboy/ui';
-import { setSetting } from '@goodboy/db';
-import { tauriDatabase } from '../../../shared/lib/db';
 import {
   bootstrapAlignMain,
   bootstrapApply,
@@ -24,7 +16,7 @@ import { projectById } from '../projects/projectIndex';
 import { branchNamingSettings } from '../sessions/branchNamingSettings';
 import { discardUncreatedSession } from '../sessions/discardUncreatedSession';
 import { sessionById } from '../sessions/sessionIndex';
-import { bootstrapPhaseKey, freshBootstrapPhase, serializeBootstrapPhase } from './phase';
+import { returnToFolder } from './returnToFolder';
 import type { BootstrapMoveReport } from './state';
 
 const SESSION_NAME = 'bootstrap';
@@ -68,21 +60,6 @@ const REFUSAL_KINDS: ReadonlySet<string> = new Set([
 const failureOf = (error: unknown): MoveToBootstrapResult =>
   refused(REFUSAL_KINDS.has(errorKind(error)) ? 'refused' : 'failed', formatError(error));
 
-type RevertParams = {
-  readonly set: SetFn;
-  readonly projectId: ProjectId;
-  readonly previous: BootstrapPhase;
-};
-
-const revertToFirstLap = async ({ set, projectId, previous }: RevertParams) => {
-  const reverted: BootstrapPhase = {
-    ...freshBootstrapPhase(new Date().toISOString() as BootstrapPhase['updatedAt']),
-    firstLapSessionId: previous.firstLapSessionId,
-  };
-  await setSetting(tauriDatabase, bootstrapPhaseKey(projectId), serializeBootstrapPhase(reverted));
-  set((state) => ({ bootstrapPhase: { ...state.bootstrapPhase, [projectId]: reverted } }));
-};
-
 type UndoParams = {
   readonly set: SetFn;
   readonly get: GetFn;
@@ -101,11 +78,11 @@ const describeNotUndone = ({ branch, item }: DescribeNotUndoneParams): string =>
     case 'branch-tip-unknown':
       return `the branch ${branch} was kept because its starting point is not known`;
     case 'worktree-not-removed':
-      return `the bootstrap folder could not be removed (${item.message})`;
+      return `the new folder could not be removed (${item.message})`;
     case 'folder-not-removed':
-      return `the bootstrap folder is still on disk (${item.message})`;
+      return `the new folder is still on disk (${item.message})`;
     case 'prune-failed':
-      return `git kept a stale record of the bootstrap folder (${item.message})`;
+      return `git kept a stale record of the new folder (${item.message})`;
     case 'branch-not-deleted':
       return `the branch ${branch} could not be deleted (${item.message})`;
     default: {
@@ -164,7 +141,7 @@ const undoMove = async ({ set, get, projectId }: UndoParams): Promise<string> =>
           branch: phase.branch,
           expectedTip: phase.branchTip ?? null,
         });
-  await revertToFirstLap({ set, projectId, previous: phase });
+  await returnToFolder({ set, get, project });
   return note;
 };
 
@@ -273,7 +250,7 @@ const continueMove = async ({
   } catch (error) {
     return refused(
       'failed',
-      `Your work is safe in the bootstrap session, but the folder was not cleared. ${formatError(error)}`,
+      `Your work is safe on its new branch, but the folder was not cleared. ${formatError(error)}`,
     );
   }
   const aligned = await bootstrapAlignMain({ projectPath: project.rootPath, baseBranch }).catch(

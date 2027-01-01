@@ -1,4 +1,5 @@
 import type { mockIPC } from '@tauri-apps/api/mocks';
+import { FIRST_COMMIT_PLAN } from './nogit/firstCommitSeed';
 import { LINEAR_PICKER_ANSWERS } from './linearPickerAnswers';
 
 export type IpcHandler = Parameters<typeof mockIPC>[0];
@@ -21,6 +22,18 @@ const EMPTY_ANSWERS: Readonly<Record<string, () => unknown>> = {
   worktree_carry_candidates: () => [],
   cleanup_scan: () => ({ offered: [], kept: [] }),
   overlap_read: () => [],
+  file_versions_folder_presence: () => 'present',
+  folder_git_probe: () => ({
+    path: '/mock/Documents/acme-notes',
+    state: 'none',
+    rootPath: null,
+    branch: null,
+    commitCount: 0,
+    remoteUrl: null,
+    hasRemoteBranch: false,
+  }),
+  folder_git_publish_plan: () => FIRST_COMMIT_PLAN,
+  worktree_place: () => ({ path: null, isThere: true, hasLostMark: false, defaultPath: null }),
   worktree_setup_proposal: () => null,
   worktree_deps_check: () => ({
     state: 'not-applicable',

@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Project, SessionId, WorktreeStatus } from '@goodboy/types';
+import type { SessionId, WorktreeStatus } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { mountRunKeyOf } from '../../../../actions/mountRunKeyOf';
-import { useLapProject } from '../../../../bootstrap/useLapProject';
 import type { RemoteBranchState } from '../../../../worktree/worktree';
 import { useWorktreeStatusSnapshot } from '../../../hooks/useWorktreeStatuses';
 import { worktreeStatusTargetsOf } from '../../../worktreeStatusTargetsOf';
@@ -29,9 +28,6 @@ type StatusParams = {
 
 export type OverviewNoticesView = {
   readonly rows: ReadonlyArray<MountRowView>;
-  readonly lapProject: Project | null;
-  readonly lapStage: 'first-lap' | 'moving' | null;
-  readonly isPublishShown: boolean;
   readonly statusOf: (params: StatusParams) => WorktreeStatus | null;
   readonly foreignOf: (params: MountParams) => RemoteBranchState | null;
   readonly isDismissed: (params: StatusParams) => boolean;
@@ -49,11 +45,7 @@ export const useOverviewNotices = ({
   rebaseCardMountIds,
 }: Params): OverviewNoticesView => {
   const groups = useMountRows({ sessionId });
-  const lap = useLapProject({ sessionId });
   const projects = useAppStore((state) => state.projects);
-  const probe = useAppStore((state) =>
-    lap.project === null ? null : (state.bootstrapRemoteProbe[lap.project.id]?.probe ?? null),
-  );
   const rows = useMemo(
     () => (isEnabled ? groups.flatMap((group) => group.rows) : NO_ROWS),
     [groups, isEnabled],
@@ -86,13 +78,6 @@ export const useOverviewNotices = ({
     (): ReadonlySet<string> => new Set(failedKey === '' ? [] : failedKey.split(SEPARATOR)),
     [failedKey],
   );
-  const isPublishShown =
-    isEnabled &&
-    lap.project !== null &&
-    lap.stage !== null &&
-    lap.stage !== 'moving' &&
-    groups.length === 0 &&
-    probe?.kind !== 'main-present';
   const foreignMountIds = useMemo(() => new Set(foreignByMount.keys()), [foreignByMount]);
   const notices = useMemo(
     () =>
@@ -103,17 +88,8 @@ export const useOverviewNotices = ({
         dismissedKeys,
         rebaseCardMountIds,
         failedMountIds,
-        isPublishShown,
       }),
-    [
-      dismissedKeys,
-      failedMountIds,
-      foreignMountIds,
-      isPublishShown,
-      rebaseCardMountIds,
-      rows,
-      statusOf,
-    ],
+    [dismissedKeys, failedMountIds, foreignMountIds, rebaseCardMountIds, rows, statusOf],
   );
   const foreignOf = useCallback(
     ({ mountId }: MountParams) => foreignByMount.get(mountId) ?? null,
@@ -135,9 +111,6 @@ export const useOverviewNotices = ({
 
   return {
     rows,
-    lapProject: lap.project,
-    lapStage: lap.stage,
-    isPublishShown,
     statusOf,
     foreignOf,
     isDismissed,

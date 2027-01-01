@@ -4,6 +4,7 @@ import {
   brandId,
   type Agent,
   type AgentId,
+  type FolderGitProbe,
   type IsoDateTime,
   type Project,
   type ProjectId,
@@ -18,6 +19,7 @@ import { SessionWorkspace } from '../../../../../features/session/components/Ses
 import { ChatView } from '../../../../../features/chat/components/ChatView';
 import { useAppStore, type LensKind } from '../../../../../store';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
+import { NAMES } from '../../../../../shared/utils/names';
 import { mockSceneIpc } from '../mockSceneIpc';
 import { ShellFrame, seedShellChrome } from '../shellChrome';
 import {
@@ -29,8 +31,19 @@ import {
   changesWorld,
 } from './changesSeed';
 import { studioOnlyNavigate } from '../studioOnlyNavigate';
+import { useSceneSteps } from './useSceneSteps';
 
-type ChangesSceneView = 'list' | 'conflict' | 'restored' | 'added' | 'overview' | 'chat';
+type ChangesSceneView =
+  | 'list'
+  | 'conflict'
+  | 'restored'
+  | 'partial'
+  | 'added'
+  | 'overview'
+  | 'code'
+  | 'missing'
+  | 'chat'
+  | 'chat-partial';
 
 type Props = {
   readonly theme: 'dark' | 'light';
@@ -88,6 +101,16 @@ const NOTES: Project = {
   overrides: OVERRIDES,
   createdAt: at({ minutesAgo: 90 }),
   updatedAt: at({ minutesAgo: 2 }),
+};
+
+const TRACKED: FolderGitProbe = {
+  path: CHANGES_NOTES_PATH,
+  state: 'tracked',
+  rootPath: CHANGES_NOTES_PATH,
+  branch: 'main',
+  commitCount: 3,
+  remoteUrl: null,
+  hasRemoteBranch: false,
 };
 
 type SessionParams = Readonly<{ id: SessionId; goal: string; minutesAgo: number }>;
@@ -178,37 +201,35 @@ const flagField = ({ payload, name }: FieldParams): boolean => {
   return typeof args === 'object' && args !== null && Reflect.get(args, name) === true;
 };
 
-type Step = Readonly<{ label: string }>;
-
-const STEPS: Readonly<Record<ChangesSceneView, ReadonlyArray<Step>>> = {
+const STEPS: Readonly<Record<ChangesSceneView, ReadonlyArray<string>>> = {
   list: [],
-  conflict: [{ label: 'Restore to before reply 3' }],
-  restored: [{ label: 'Restore to before reply 3' }, { label: 'Restore anyway' }],
-  added: [{ label: 'interviews/summary.md, reply 2' }],
+  conflict: ['Restore to before reply 3'],
+  restored: ['Restore to before reply 3', 'Restore anyway'],
+  partial: [NAMES.undoReply],
+  added: ['interviews/summary.md, reply 2'],
   overview: [],
+  code: [],
+  missing: [],
   chat: [],
+  'chat-partial': [NAMES.undoReply],
 };
 
 const LENS_OF = {
   list: 'files',
   conflict: 'files',
   restored: 'files',
+  partial: 'files',
   added: 'files',
   overview: null,
+  code: null,
+  missing: null,
   chat: 'workflows',
+  'chat-partial': 'workflows',
 } as const satisfies Record<ChangesSceneView, LensKind | null>;
 
-type FindParams = Readonly<{ label: string }>;
+const CHATS: ReadonlySet<ChangesSceneView> = new Set(['chat', 'chat-partial']);
 
-const buttonFor = ({ label }: FindParams): HTMLButtonElement | null =>
-  Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(
-    (button) =>
-      !button.disabled &&
-      (button.getAttribute('aria-label') === label || button.textContent?.trim() === label),
-  ) ?? null;
-
-const DRIVE_EVERY_MS = 120;
-const DRIVE_TRIES = 60;
+const PARTIALS: ReadonlySet<ChangesSceneView> = new Set(['partial', 'chat-partial']);
 
 export const ChangesScene = ({ theme, view }: Props) => {
   const [isReady, setIsReady] = useState(false);
@@ -216,8 +237,12 @@ export const ChangesScene = ({ theme, view }: Props) => {
   useEffect(() => {
     applyDocumentTheme({ theme });
     const world = changesWorld();
-    if (view !== 'list' && view !== 'added') {
+    if (view !== 'list' && view !== 'added' && !PARTIALS.has(view)) {
       world.changedSince = ['launch-memo.md'];
+    }
+    if (PARTIALS.has(view)) {
+      world.turns = world.turns.slice(0, 1);
+      world.behindLinks = ['faq.md'];
     }
     mockSceneIpc((command, payload) => {
       if (command === 'file_versions_folder_list_turns') {
@@ -239,6 +264,12 @@ export const ChangesScene = ({ theme, view }: Props) => {
           relativePaths: pathsField({ payload, name: 'relativePaths' }),
         });
       }
+      if (command === 'worktree_write_set_acquire') {
+        return { isGranted: true, entries: [], blockedPath: null, blockedBy: null };
+      }
+      if (command === 'worktree_write_set_release') {
+        return [];
+      }
       if (command === 'file_versions_folder_size') {
         return {
           folderPath: CHANGES_NOTES_PATH,
@@ -256,7 +287,9 @@ export const ChangesScene = ({ theme, view }: Props) => {
       workspaces: [WORKSPACE],
       currentWorkspaceId: WORKSPACE_ID,
       projects: [NOTES],
-      folderPurpose: { [NOTES_ID]: 'documents' },
+      folderPurpose: { [NOTES_ID]: view === 'code' ? 'code' : 'documents' },
+      folderPresence: { [NOTES_ID]: view === 'missing' ? 'missing' : 'present' },
+      folderGit: view === 'code' ? { [NOTES_ID]: TRACKED } : {},
     });
     seedShellChrome({
       session: MEMO,
@@ -266,7 +299,7 @@ export const ChangesScene = ({ theme, view }: Props) => {
       lens: LENS_OF[view],
     });
     useAppStore.setState({
-      ...(view === 'chat' && { selectedAgentId: { [CHANGES_SESSION_ID]: WRITER_ID } }),
+      ...(CHATS.has(view) && { selectedAgentId: { [CHANGES_SESSION_ID]: WRITER_ID } }),
       sessionPhaseRuns: { [CHANGES_SESSION_ID]: [WRITER] },
       sessionPlans: { [CHANGES_SESSION_ID]: [] },
       transcripts: { [WRITER_ID]: TRANSCRIPT },
@@ -299,28 +332,7 @@ export const ChangesScene = ({ theme, view }: Props) => {
     setIsReady(true);
   }, [theme, view]);
 
-  useEffect(() => {
-    if (!isReady) {
-      return;
-    }
-    const steps = [...STEPS[view]];
-    let tries = 0;
-    const timer = window.setInterval(() => {
-      tries += 1;
-      const step = steps[0];
-      if (step === undefined || tries > DRIVE_TRIES) {
-        window.clearInterval(timer);
-        return;
-      }
-      const button = buttonFor({ label: step.label });
-      if (button === null) {
-        return;
-      }
-      button.click();
-      steps.shift();
-    }, DRIVE_EVERY_MS);
-    return () => window.clearInterval(timer);
-  }, [isReady, view]);
+  useSceneSteps({ isReady, labels: STEPS[view] });
 
   if (!isReady) {
     return null;
@@ -329,7 +341,7 @@ export const ChangesScene = ({ theme, view }: Props) => {
   return (
     <ShellFrame
       session={MEMO}
-      main={view === 'chat' ? <ChatView session={MEMO} /> : <SessionWorkspace session={MEMO} />}
+      main={CHATS.has(view) ? <ChatView session={MEMO} /> : <SessionWorkspace session={MEMO} />}
     />
   );
 };

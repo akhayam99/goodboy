@@ -63,6 +63,7 @@ const BRIDGE_CODE: Readonly<Record<string, string>> = {
   'directory-busy': 'unsafe_cleanup',
   'directory-occupied': 'unsafe_cleanup',
   'mount-missing': 'mount_unavailable',
+  'place-away': 'mount_unavailable',
   'project-missing': 'mount_unavailable',
   'repository-unavailable': 'mount_unavailable',
   'revision-conflict': 'request_conflict',

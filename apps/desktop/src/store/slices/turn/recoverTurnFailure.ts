@@ -51,6 +51,7 @@ import { selectNoAccessModels } from '../providers/selectNoAccessModels';
 import type { GetFn, SendTurnResult, SetFn, SendTurnInput, TurnLease } from './types';
 import { limitResetWordsOf } from '../../../features/chat/limitResetWordsOf';
 import type { TurnContext } from './turnContext';
+import { leaseLostMessage } from './folderLease/leaseLostMessage';
 import { liveEnabledProviders } from '../../runtime/models/liveEnabledProviders';
 import { withProviderStrike } from '../providerLimits/providerStrikes';
 
@@ -82,6 +83,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     onWritingUserText,
     onSettled,
     permissionOnceAllows,
+    folderTarget,
   } = ctx.input;
   const {
     session,
@@ -136,7 +138,8 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     err instanceof CommandError && err.kind === 'working_dir_missing'
       ? await settleMissingFolder({ get, ctx })
       : null;
-  const isOwnFailure = isAppError || missingFolder !== null;
+  const isLeaseLost = err instanceof CommandError && err.kind === 'writer_lease_not_owned';
+  const isOwnFailure = isAppError || isLeaseLost || missingFolder !== null;
   const isAlreadySent = err instanceof CommandError && err.kind === 'delivery_duplicate';
   if (isAlreadySent) {
     onStarted?.();
@@ -264,18 +267,20 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     ? appTurnError.message
     : missingFolder !== null
       ? missingFolder.message
-      : maxModeFailure != null
-        ? cursorMaxModeMessage(maxModeFailure)
-        : resolveErrorTurnMessage({
-            message: rawMessage,
-            providerId: provider,
-            identity: get().authResults?.[provider]?.identity ?? null,
-            model: spawnModel,
-            fallbackModel:
-              fallbackPlan != null && fallbackPlan.provider === provider
-                ? fallbackPlan.model
-                : null,
-          });
+      : isLeaseLost
+        ? leaseLostMessage({ folderName: ctx.inPlaceFolders[0]?.name ?? null })
+        : maxModeFailure != null
+          ? cursorMaxModeMessage(maxModeFailure)
+          : resolveErrorTurnMessage({
+              message: rawMessage,
+              providerId: provider,
+              identity: get().authResults?.[provider]?.identity ?? null,
+              model: spawnModel,
+              fallbackModel:
+                fallbackPlan != null && fallbackPlan.provider === provider
+                  ? fallbackPlan.model
+                  : null,
+            });
   const toldMessage = failure.kind === 'read_only_unheld' ? message : rawMessage;
   const retryTurn = async ({
     provider: retryProvider,
@@ -304,6 +309,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
         ...(origin !== undefined && { origin }),
         ...(ownText !== undefined && { ownText }),
         ...(turnTarget !== null && { mountTarget: turnTarget }),
+        ...(folderTarget !== undefined && { folderTarget }),
         ...(copyPath !== null && { resolveCopyPath: copyPath }),
         ...(onStarted !== undefined && !progress.hasSpawned && { onStarted }),
         ...(onWritingUserText !== undefined && !progress.hasSpawned && { onWritingUserText }),
@@ -422,6 +428,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
             ...(origin !== undefined && { origin }),
             ...(ownText !== undefined && { ownText }),
             ...(turnTarget !== null && { mountTarget: turnTarget }),
+            ...(folderTarget !== undefined && { folderTarget }),
             retry: {
               attempt: 0,
               provider,
@@ -499,7 +506,11 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   }
   progress.lastError = createTranscriptOwnedTurnError({ message: toldMessage, cause: err });
   progress.isCopyMissing = missingFolder?.isCopy === true;
-  progress.failureReason = isAppError ? 'app_error' : turnFailureReasonOf({ message: rawMessage });
+  progress.failureReason = isAppError
+    ? 'app_error'
+    : missingFolder?.isInPlace === true
+      ? 'folder_gone'
+      : turnFailureReasonOf({ message: rawMessage });
   progress.providerFailure = failureClass;
   if (!cancelledBeforeFailure && assistantText.length > 0) {
     try {

@@ -1,3 +1,4 @@
+import { retireAsks } from './asks/retireAsks';
 import { checkMergeHolds } from './asks/mergeHold/checkMergeHolds';
 import { isAutoGateBlock } from '@goodboy/core/auto';
 import { getAutoDelegation, getAutoTree, listAutoTreesToRecover, type AutoTree } from '@goodboy/db';
@@ -184,6 +185,7 @@ export const createAutoRuntime = ({
       const outcome = await stopTree({ ctx, treeId });
       const stopped = await getAutoTree({ db: ctx.db, treeId });
       if (stopped !== null) {
+        await retireAsks({ ctx, tree: stopped });
         track(checkMergeHolds({ ctx, trees: [stopped] }).then(() => undefined));
       }
       await drive(treeId);

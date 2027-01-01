@@ -5,6 +5,7 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { projectGitStatus, repoIdentity } from '../../../shared/lib/repo';
 import type { GetFn, SetFn } from './types';
 import { projectById } from './projectIndex';
+import { settleUnbornRepo } from './settleUnbornRepo';
 
 type Input = {
   readonly projectId: ProjectId;
@@ -26,15 +27,26 @@ export const loadProjectGitStatus = (set: SetFn, get: GetFn) => {
     if (project === undefined || project.kind !== 'repo') {
       return;
     }
+    const hasMoved = (): boolean => {
+      const current = projectById(get().projects, projectId);
+      return current?.rootPath !== project.rootPath || current.kind !== project.kind;
+    };
     const status = await projectGitStatus({ projectPath: project.rootPath }).catch(
       () => UNREACHABLE,
     );
+    if (hasMoved()) {
+      return;
+    }
     set((state) => ({ projectGitStatus: { ...state.projectGitStatus, [projectId]: status } }));
+    if (status.state === 'unborn') {
+      await settleUnbornRepo({ set, get, project });
+      return;
+    }
     if (status.state !== 'ready' || project.identityCheckedAt !== undefined) {
       return;
     }
     const identity = await repoIdentity({ path: project.rootPath }).catch(() => null);
-    if (identity === null) {
+    if (identity === null || hasMoved()) {
       return;
     }
     const checkedAt = new Date().toISOString() as IsoDateTime;

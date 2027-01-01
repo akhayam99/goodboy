@@ -50,4 +50,36 @@ describe('restoreCopyOf', () => {
       'Your current text is saved as a version before the reply goes back.',
     );
   });
+
+  const partial = (patch: Partial<RestoreTarget>, left: ReadonlyArray<string>) =>
+    restoreCopyOf({
+      outcome: { kind: 'partial', target: target(patch), restored: [], restoredCount: 2, left },
+    });
+
+  it('counts what went back and names the file that stayed, with its name as it is', () => {
+    const copy = partial({}, ['faq.md']);
+
+    expect(copy.title).toBe('Restored 2 of 3 files');
+    expect(copy.body).toBe("faq.md wasn't touched: its folder is a link now.");
+  });
+
+  it('names two files and counts many', () => {
+    expect(partial({}, ['docs/new.md', 'docs/plan.md']).body).toBe(
+      "docs/new.md and docs/plan.md weren't touched: their folder is a link now.",
+    );
+    expect(partial({}, ['a.md', 'b.md', 'c.md', 'd.md', 'e.md']).body).toBe(
+      "a.md, b.md and 3 more files weren't touched: their folder is a link now.",
+    );
+  });
+
+  it('says it about an undo too', () => {
+    expect(partial({ scope: 'undo' }, ['faq.md']).title).toBe('Undid the restore of 2 of 3 files');
+  });
+
+  it('says that the restore failed when no file went back', () => {
+    const copy = restoreCopyOf({ outcome: { kind: 'left', target: target({}), left: ['faq.md'] } });
+
+    expect(copy.title).toBe("Couldn't restore reply 3");
+    expect(copy.body).toBe("faq.md wasn't touched: its folder is a link now.");
+  });
 });

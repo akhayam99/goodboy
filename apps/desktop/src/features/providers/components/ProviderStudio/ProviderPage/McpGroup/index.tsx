@@ -2,6 +2,7 @@ import { providerFlags } from '@goodboy/core/providers';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../../../../store';
+import { isGitProject } from '../../../../../../shared/lib/isGitProject';
 import { McpRepoBand } from './McpRepoBand';
 
 type Props = {
@@ -15,7 +16,7 @@ export const McpGroup = ({ providerId, workspaceId }: Props) => {
       state.projects.filter(
         (project) =>
           project.workspaceId === workspaceId &&
-          project.kind === 'repo' &&
+          isGitProject({ project, probe: state.folderGit[project.id] }) &&
           project.disconnectedAt === undefined,
       ),
     ),

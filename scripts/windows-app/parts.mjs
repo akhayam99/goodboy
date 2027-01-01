@@ -11,6 +11,7 @@ import { startAgain } from './parts/startAgain.mjs';
 import { stopTree } from './parts/stopTree.mjs';
 import { uninstallIt } from './parts/uninstallIt.mjs';
 import { useTerminal } from './parts/useTerminal.mjs';
+import { workInFolder } from './parts/workInFolder.mjs';
 
 export const PARTS = [
   { name: 'install', run: installIt, limitMs: 240_000, isNeeded: true },
@@ -25,5 +26,6 @@ export const PARTS = [
   { name: 'folder-in-use', run: removeHeld, limitMs: 240_000 },
   { name: 'kill-hard', run: killHard, limitMs: 180_000 },
   { name: 'install-again', run: installAgain, limitMs: 240_000 },
+  { name: 'no-remote', run: workInFolder, limitMs: 180_000 },
   { name: 'uninstall', run: uninstallIt, limitMs: 240_000 },
 ];

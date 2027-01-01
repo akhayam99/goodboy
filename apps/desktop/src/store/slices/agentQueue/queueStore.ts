@@ -45,6 +45,13 @@ export const writeAgentQueue = ({ set, agentId, queue }: WriteParams): void => {
   });
 };
 
+const holdReasonOf = ({ hold, waitingFor }: AgentQueuedTurn): string | null => {
+  if (hold !== undefined) {
+    return hold.reason;
+  }
+  return waitingFor === undefined ? null : `The app closed while this waited for ${waitingFor}.`;
+};
+
 const toRecord = (turn: AgentQueuedTurn): AgentQueuedMessageRecord => ({
   id: turn.id,
   agentId: turn.agentId,
@@ -52,7 +59,7 @@ const toRecord = (turn: AgentQueuedTurn): AgentQueuedMessageRecord => ({
   attachments: turn.attachments,
   override: turn.override ?? null,
   createdAt: turn.createdAt,
-  holdReason: turn.hold?.reason ?? null,
+  holdReason: holdReasonOf(turn),
   writtenTexts: turn.writtenTexts ?? 0,
   sourceThreadId: turn.sourceThreadId ?? null,
   ownText: turn.ownText ?? null,

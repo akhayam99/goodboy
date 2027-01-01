@@ -10,6 +10,8 @@ import { formatAge } from '../../../../shared/utils/time/formatAge';
 import { openSessionTerminal } from '../../../terminal/openSessionTerminal';
 import type { WorktreeTrack, WorktreeVerdict } from '../../../track/tracksOfWorkspace';
 import { isOfAnotherRepository } from '../../isOfAnotherRepository';
+import { isPlaceAway } from '../../isPlaceAway';
+import { isUsedByProject } from '../../isUsedByProject';
 import { folderWhyLine } from '../../storageCopy';
 import { worktreeStateLabel } from '../../worktreeStateLabel';
 import { FolderNode } from '../StoragePage/FolderNode';
@@ -30,6 +32,9 @@ const TerminalIcon = CONCEPT_ICONS.terminal;
 type IntentParams = Pick<WorktreeTrack, 'folder' | 'verdict'>;
 
 const removeIntentOf = ({ folder, verdict }: IntentParams): RemoveIntent | null => {
+  if (isPlaceAway({ folder }) || isUsedByProject({ folder })) {
+    return null;
+  }
   if (verdict === 'safe') {
     return 'safe';
   }

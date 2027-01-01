@@ -68,9 +68,19 @@ pub(crate) struct Picked {
     pub(crate) bytes: Vec<u8>,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Way {
+    #[default]
+    Field,
+    Chooser,
+    Zone,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Plan {
     pub(crate) roots: Roots,
+    pub(crate) way: Way,
+    pub(crate) is_editor: bool,
     pub(crate) stamps: Vec<Stamp>,
 }
 
@@ -482,7 +492,7 @@ fn why_text_of(why: FileWhy) -> &'static str {
         FileWhy::Changed => "the file changed since the user was asked, so nothing was attached. Attach it again and the user is asked again.",
         FileWhy::NotTaken => "that field does not take this kind of file.",
         FileWhy::TooManyForField => "that field takes one file, so nothing was attached. Attach one.",
-        FileWhy::NotDropped => "the page did not say that it took the file. Look at the page first, then attach to a file field, or tell the user.",
+        FileWhy::NotDropped => "the page did not say that it took the file. Look at the page first. If the file is not there, attach it once more to try another way, or tell the user.",
     }
 }
 

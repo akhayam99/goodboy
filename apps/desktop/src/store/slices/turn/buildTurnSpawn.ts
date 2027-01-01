@@ -72,7 +72,6 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     turnMountId,
     copyPath,
     copyBase,
-    firstLapProject,
     inPlaceFolders,
     isReadOnlyAnswer,
     hasFolderLease,
@@ -256,7 +255,6 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     isWindows: isWindows(),
     isSessionDirScope,
     isAutoChild,
-    firstLapProject,
     inPlaceFolders: inPlaceFolders.map((folder) => ({
       folder,
       purpose: folderPurposes[folder.id] ?? null,

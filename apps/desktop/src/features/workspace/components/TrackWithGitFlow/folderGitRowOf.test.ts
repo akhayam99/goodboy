@@ -18,16 +18,17 @@ const FOLDER: Project = aProject({
 
 type ProbeParams = {
   readonly state: FolderGitProbe['state'];
-  readonly remoteUrl?: string | null;
+  readonly hasRemoteBranch?: boolean;
 };
 
-const probe = ({ state, remoteUrl = null }: ProbeParams): FolderGitProbe => ({
+const probe = ({ state, hasRemoteBranch = false }: ProbeParams): FolderGitProbe => ({
   path: FOLDER.rootPath,
   state,
   rootPath: FOLDER.rootPath,
   branch: 'main',
   commitCount: 2,
-  remoteUrl,
+  remoteUrl: 'https://example.com/acme/acme-notes.git',
+  hasRemoteBranch,
 });
 
 type Case = {
@@ -35,9 +36,9 @@ type Case = {
   readonly kind: Project['kind'];
   readonly purpose: FolderPurpose | null;
   readonly state: FolderGitProbe['state'] | null;
-  readonly remoteUrl?: string | null;
+  readonly hasRemoteBranch?: boolean;
   readonly isInPlace?: boolean;
-  readonly isFirstLap?: boolean;
+  readonly isMoving?: boolean;
   readonly row: FolderGitRow;
 };
 
@@ -49,7 +50,13 @@ const CASES: ReadonlyArray<Case> = [
     state: 'none',
     row: 'no-git',
   },
-  { name: 'a folder never probed', kind: 'folder', purpose: null, state: null, row: 'no-git' },
+  {
+    name: 'nothing for a folder that was not read yet',
+    kind: 'folder',
+    purpose: null,
+    state: null,
+    row: 'hidden',
+  },
   {
     name: 'a documents folder never says git',
     kind: 'folder',
@@ -72,11 +79,11 @@ const CASES: ReadonlyArray<Case> = [
     row: 'no-commits',
   },
   {
-    name: 'git found in a code folder while a session writes',
+    name: 'git found in a code folder',
     kind: 'folder',
     purpose: 'code',
     state: 'tracked',
-    row: 'found',
+    row: 'in-place',
   },
   {
     name: 'git found, kept in place',
@@ -103,7 +110,7 @@ const CASES: ReadonlyArray<Case> = [
     row: 'inside',
   },
   {
-    name: 'tracked on this Mac only',
+    name: 'a repository with an address and nothing online',
     kind: 'repo',
     purpose: 'code',
     state: 'tracked',
@@ -114,29 +121,29 @@ const CASES: ReadonlyArray<Case> = [
     kind: 'repo',
     purpose: 'code',
     state: 'tracked',
-    remoteUrl: 'https://github.com/acme/acme-web.git',
+    hasRemoteBranch: true,
     row: 'hidden',
   },
   {
-    name: 'a first lap project',
+    name: 'a project whose old move is not finished',
     kind: 'repo',
     purpose: null,
     state: 'tracked',
-    isFirstLap: true,
+    isMoving: true,
     row: 'hidden',
   },
 ];
 
 describe('folderGitRowOf', () => {
-  it.each(CASES)('$name', ({ kind, purpose, state, remoteUrl, isInPlace, isFirstLap, row }) => {
+  it.each(CASES)('$name', ({ kind, purpose, state, hasRemoteBranch, isInPlace, isMoving, row }) => {
     expect(
       folderGitRowOf({
         project: { ...FOLDER, kind },
         purpose,
-        probe: state === null ? null : probe({ state, remoteUrl }),
+        probe: state === null ? null : probe({ state, hasRemoteBranch }),
         choice: isInPlace === true ? 'in-place' : null,
         notice: null,
-        isFirstLap: isFirstLap === true,
+        isMoving: isMoving === true,
       }),
     ).toBe(row);
   });

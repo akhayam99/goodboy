@@ -2,6 +2,7 @@ import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { SessionId } from '@goodboy/types';
 import { releaseWriteSet } from '../../../features/worktree/worktree';
 import type { GetFn, TurnLease } from './types';
+import { leaseKeeper } from './folderLease/leaseKeeper';
 import { writerWaiters } from './writerWaiters';
 
 type Params = Readonly<{
@@ -15,6 +16,7 @@ export const releaseTurnWriteSet = async ({ get, sessionId, lease }: Params): Pr
   if (writeSet.length === 0 || writeSetHolder === null) {
     return;
   }
+  leaseKeeper.stop({ holder: writeSetHolder });
   lease.writeSet = [];
   lease.writeSetHolder = null;
   try {

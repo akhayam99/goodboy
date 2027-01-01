@@ -115,6 +115,13 @@ fn remove_empty_parents(root: &Path, file: &Path) {
     }
 }
 
+fn is_behind_link(root: &Path, relative: &str) -> bool {
+    Path::new(relative).ancestors().skip(1).any(|folder| {
+        std::fs::symlink_metadata(root.join(folder))
+            .is_ok_and(|found| !folder.as_os_str().is_empty() && found.file_type().is_symlink())
+    })
+}
+
 pub(crate) fn verified_worktree(
     root: &Path,
     worktree: &Path,
@@ -148,7 +155,7 @@ pub(crate) fn clear_root(
     let mut kept: Vec<String> = Vec::new();
     for change in &changes {
         let content = current.get(&change.path).cloned().unwrap_or(None);
-        if matches_snapshot(&modes, change, &content) {
+        if !is_behind_link(root, &change.path) && matches_snapshot(&modes, change, &content) {
             clear.push(change);
             continue;
         }
@@ -270,11 +277,15 @@ pub(crate) fn recover(
 }
 
 pub(crate) fn worktree_under_goodboy(root: &Path, worktree_path: &Path) -> Option<PathBuf> {
-    let parent = crate::worktree::worktrees_parent(root);
     let resolved = crate::util::native_path::canonical(worktree_path)
         .unwrap_or_else(|| worktree_path.to_path_buf());
-    let parent = crate::util::native_path::canonical(&parent).unwrap_or(parent);
-    let is_below = crate::util::native_path::is_inside(&resolved, &parent)
-        && !crate::util::native_path::same(&resolved, &parent);
+    let is_below = crate::worktree::WorktreeHome::of(root)
+        .parents()
+        .into_iter()
+        .map(|parent| crate::util::native_path::canonical(&parent).unwrap_or(parent))
+        .any(|parent| {
+            crate::util::native_path::is_inside(&resolved, &parent)
+                && !crate::util::native_path::same(&resolved, &parent)
+        });
     is_below.then_some(resolved)
 }

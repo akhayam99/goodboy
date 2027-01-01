@@ -1,4 +1,5 @@
 use std::cell::RefCell;
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
@@ -7,10 +8,12 @@ use tauri::{LogicalPosition, LogicalSize, Rect, Url};
 use super::acts::{act, Actor, Answer, Env, Outbox, Page, Request, Script};
 use super::facts::Verb;
 use super::step::StepNote;
+use super::traffic::Traffic;
 use crate::browser::guard::AppOrigins;
 use crate::browser::lend::TabLend;
 use crate::browser::profile::ProfileId;
 use crate::browser::registry::{BrowserRegistry, LendRequest, NewTab};
+use crate::platform::web_chooser::Chosen;
 use crate::util::MessageError;
 
 pub(super) const ORIGIN: &str = "https://acme.test";
@@ -61,6 +64,13 @@ pub(super) struct Fake {
     pub(super) loads_for: RefCell<usize>,
     pub(super) did_read_while_loading: RefCell<bool>,
     pub(super) rested_ms: RefCell<u128>,
+    pub(super) landed: RefCell<Option<Value>>,
+    pub(super) way: RefCell<&'static str>,
+    pub(super) chosen: RefCell<Chosen>,
+    pub(super) offered: RefCell<Vec<PathBuf>>,
+    pub(super) offered_to: RefCell<String>,
+    pub(super) traffic: RefCell<Traffic>,
+    pub(super) slow_by: Duration,
 }
 
 impl Fake {
@@ -79,6 +89,13 @@ impl Fake {
             loads_for: RefCell::new(0),
             did_read_while_loading: RefCell::new(false),
             rested_ms: RefCell::new(0),
+            landed: RefCell::new(None),
+            way: RefCell::new("field"),
+            chosen: RefCell::new(Chosen::NotOpened),
+            offered: RefCell::default(),
+            offered_to: RefCell::default(),
+            traffic: RefCell::default(),
+            slow_by: Duration::ZERO,
         }
     }
 
@@ -105,6 +122,25 @@ impl Fake {
 }
 
 impl Page for Fake {
+    fn offer_files(&self, paths: Vec<PathBuf>, site: &str) -> bool {
+        self.offered.borrow_mut().extend(paths);
+        *self.offered_to.borrow_mut() = site.to_string();
+        true
+    }
+
+    fn chosen(&self) -> Chosen {
+        self.chosen.borrow().clone()
+    }
+
+    fn end_offer(&self) -> Chosen {
+        self.chosen()
+    }
+
+    fn traffic(&self) -> Traffic {
+        std::thread::sleep(self.slow_by);
+        self.traffic.borrow().clone()
+    }
+
     fn run(&self, script: &Script<'_>) -> Result<String, MessageError> {
         self.calls
             .borrow_mut()
@@ -119,6 +155,12 @@ impl Page for Fake {
         }
         if matches!(script.op, "hold" | "release" | "stage" | "unstage") {
             return Ok(json!({ "ok": true }).to_string());
+        }
+        if script.op == "fits" && *self.way.borrow() != "field" {
+            return Ok(json!({ "ok": true, "goal": "e1", "way": *self.way.borrow() }).to_string());
+        }
+        if script.op == "landed" {
+            return Ok(json!({ "ok": true, "landed": *self.landed.borrow() }).to_string());
         }
         if script.op == "page" {
             return Ok(json!({ "page": self.page_json() }).to_string());

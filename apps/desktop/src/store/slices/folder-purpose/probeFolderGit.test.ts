@@ -9,7 +9,6 @@ import {
   resetStoryStore,
   rowsOf,
   STORE_IMPORT_TIMEOUT_MS,
-  storySpies,
   storySqlite,
   stubStoryInvoke,
   type StoryStore,
@@ -61,20 +60,7 @@ const tracked = ({ commitCount = 3 }: TrackedParams = {}): FolderGitProbe => ({
   branch: 'main',
   commitCount,
   remoteUrl: null,
-});
-
-type WriterParams = {
-  readonly holder: string | null;
-};
-
-const writerAt = ({ holder }: WriterParams) => ({
-  path: WEB_PATH,
-  holder,
-  token: null,
-  runId: null,
-  isGranted: false,
-  hasExited: false,
-  waiting: [],
+  hasRemoteBranch: false,
 });
 
 type Deferred<Value> = {
@@ -100,6 +86,14 @@ const storedKind = async (): Promise<string | null> =>
     })
   )[0]?.kind ?? null;
 
+const storedChoice = async (): Promise<string | null> =>
+  (
+    await rowsOf<{ readonly value: string }>({
+      sql: 'SELECT value FROM project_values WHERE project_id = ? AND key = ?',
+      params: [WEB, 'folder.git'],
+    })
+  )[0]?.value ?? null;
+
 const kindInStore = (): string | null =>
   useAppStore.getState().projects.find((project) => project.id === WEB)?.kind ?? null;
 
@@ -121,50 +115,47 @@ beforeEach(async () => {
   await insertWorkspace({ db, workspace });
   await insertProject({ db, project });
   useAppStore.setState({ workspaces: [workspace], projects: [project] });
-  storySpies.worktreeWriterStatus.mockImplementation(async () => writerAt({ holder: null }));
 });
 
 describe('probeFolderGit', () => {
-  it('switches a code folder only between turns', async () => {
+  it('git init in a turn never moves the project', async () => {
     stubStoryInvoke({ folder_git_probe: () => tracked() });
     useAppStore.setState({ folderPurpose: { [WEB]: 'code' } });
-    storySpies.worktreeWriterStatus.mockImplementation(async () =>
-      writerAt({ holder: 'agent-writing' }),
-    );
 
+    await useAppStore.getState().probeFolderGit({ projectId: WEB });
     await useAppStore.getState().probeFolderGit({ projectId: WEB });
 
     expect(kindInStore()).toBe('folder');
     expect(await storedKind()).toBe('folder');
     expect(useAppStore.getState().folderGitNotice[WEB]).toBeUndefined();
-
-    storySpies.worktreeWriterStatus.mockImplementation(async () => writerAt({ holder: null }));
-    await useAppStore.getState().probeFolderGit({ projectId: WEB });
-
-    expect(kindInStore()).toBe('repo');
-    expect(await storedKind()).toBe('repo');
-    expect(useAppStore.getState().folderGitNotice[WEB]).toMatchObject({
-      kind: 'switched',
-      commitCount: 3,
-      branch: 'main',
-    });
+    expect(useAppStore.getState().folderGitChoice[WEB]).toBe('in-place');
+    expect(await storedChoice()).toBe('in-place');
   });
 
-  it('asks a documents folder once and keeps it in place', async () => {
+  it('asks nothing for a documents folder with git and keeps it in place', async () => {
     stubStoryInvoke({ folder_git_probe: () => tracked() });
     useAppStore.setState({ folderPurpose: { [WEB]: 'documents' } });
 
     await useAppStore.getState().probeFolderGit({ projectId: WEB });
 
     expect(kindInStore()).toBe('folder');
-    expect(useAppStore.getState().folderGitNotice[WEB]?.kind).toBe('ask');
-
-    await useAppStore.getState().keepFolderInPlace({ projectId: WEB });
-    await useAppStore.getState().probeFolderGit({ projectId: WEB });
-
     expect(useAppStore.getState().folderGitNotice[WEB]).toBeUndefined();
-    expect(useAppStore.getState().folderGitChoice[WEB]).toBe('in-place');
-    expect(kindInStore()).toBe('folder');
+    expect(await storedChoice()).toBe('in-place');
+  });
+
+  it('drops the answer for a path the project no longer has', async () => {
+    const slow = deferred<FolderGitProbe>();
+    stubStoryInvoke({ folder_git_probe: () => slow.promise });
+
+    const late = useAppStore.getState().probeFolderGit({ projectId: WEB });
+    useAppStore.setState((state) => ({
+      projects: state.projects.map((project) => ({ ...project, rootPath: '/work/moved/acme-web' })),
+    }));
+    slow.resolve(tracked());
+
+    expect(await late).toBeNull();
+    expect(useAppStore.getState().folderGit[WEB]).toBeUndefined();
+    expect(await storedChoice()).toBeNull();
   });
 
   it('drops a late probe for the same folder', async () => {
@@ -179,24 +170,6 @@ describe('probeFolderGit', () => {
 
     expect(await late).toBeNull();
     expect(useAppStore.getState().folderGit[WEB]?.commitCount).toBe(5);
-  });
-
-  it('keeps editing in place after a switch, and the next probe leaves it alone', async () => {
-    stubStoryInvoke({ folder_git_probe: () => tracked() });
-    useAppStore.setState({ folderPurpose: { [WEB]: 'code' } });
-    await useAppStore.getState().probeFolderGit({ projectId: WEB });
-    expect(kindInStore()).toBe('repo');
-
-    await useAppStore.getState().keepFolderInPlace({ projectId: WEB });
-    await useAppStore.getState().probeFolderGit({ projectId: WEB });
-
-    expect(kindInStore()).toBe('folder');
-    expect(await storedKind()).toBe('folder');
-    const choice = await rowsOf<{ readonly value: string }>({
-      sql: 'SELECT value FROM project_values WHERE project_id = ? AND key = ?',
-      params: [WEB, 'folder.git'],
-    });
-    expect(choice[0]?.value).toBe('in-place');
   });
 
   it('switches to the repository a documents folder sits in when asked', async () => {

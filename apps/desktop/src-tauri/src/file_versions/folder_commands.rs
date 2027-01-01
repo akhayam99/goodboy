@@ -1,3 +1,6 @@
+use std::time::SystemTime;
+
+use super::folder_links::settle_left_temps;
 use super::folder_prune::{
     folder_size, list_folder_sessions, prune_folder, FolderPruneArgs, FolderPruneResult, FolderSize,
 };
@@ -14,7 +17,7 @@ use super::folder_turns::{
 };
 use super::FileVersionsError;
 
-async fn blocking<T, F>(job: F) -> Result<T, FileVersionsError>
+pub(super) async fn blocking<T, F>(job: F) -> Result<T, FileVersionsError>
 where
     T: Send + 'static,
     F: FnOnce(&Store) -> Result<T, FileVersionsError> + Send + 'static,
@@ -45,6 +48,7 @@ pub async fn file_versions_folder_status(
 pub async fn file_versions_folder_begin(
     args: FolderBeginArgs,
 ) -> Result<FolderBeginResult, FileVersionsError> {
+    crate::proc::orphan_sweep::wait().await;
     blocking(move |store| begin_folder_turn(store, args)).await
 }
 
@@ -79,11 +83,23 @@ pub async fn file_versions_folder_check(
     blocking(move |store| check_folder_restore(store, args)).await
 }
 
+pub(super) fn restore_and_tidy(
+    store: &Store,
+    args: FolderRestoreArgs,
+    now: SystemTime,
+) -> Result<FolderRestoreResult, FileVersionsError> {
+    crate::logging::note_failure(
+        "the entries left by an undo that crashed",
+        settle_left_temps(store, &args.folder_path, now),
+    );
+    restore_folder_turn(store, args)
+}
+
 #[tauri::command]
 pub async fn file_versions_folder_restore(
     args: FolderRestoreArgs,
 ) -> Result<FolderRestoreResult, FileVersionsError> {
-    blocking(move |store| restore_folder_turn(store, args)).await
+    blocking(move |store| restore_and_tidy(store, args, crate::util::system_now())).await
 }
 
 #[tauri::command]

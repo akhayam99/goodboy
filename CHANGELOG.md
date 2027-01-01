@@ -12,6 +12,76 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.77.0
+
+This release lets you start a project in a plain folder, work there with the Lead, and put it online when you want.
+
+### New
+
+#### Projects that stay on your computer
+<!-- gb area=sessions screen=settings/workspace/projects image=local-projects pr=3031 -->
+
+A project that isn't online works in its own folder, and the Lead can send its agents there. One agent writes at a time while others read, and the files are saved before each reply, so you can undo it. **Start a new one** makes an empty folder, and you don't need git to begin.
+
+If you're used to a branch for each session: a local repository you add from now on works in its folder too. To get the branches back, publish it or press **Work on branches** in Workspace, Projects. Repositories you already work on keep theirs.
+
+#### Publish a project
+<!-- gb area=sessions screen=settings/workspace/projects image=publish-a-project pr=3031 -->
+
+Press **Publish** when you want the project online. Goodboy makes the repository on GitHub, or uses an empty one you already have, and new sessions then work on their own branch.
+
+You see the files first. If one changes after you looked, you get the new list and nothing goes online. Files named like a secret stay out. Earlier commits go online too, so when one holds such a file you look at it first. Goodboy goes by the names of files: it doesn't find a key pasted in your code.
+
+#### A folder of your choice for worktrees
+<!-- gb area=storage screen=settings/app/storage image=worktree-folder pr=3031 -->
+
+In Settings, Storage, you can pick the folder where new worktrees go, on another disk too. The ones you have stay where they are. When that disk isn't connected, Goodboy says so and removes nothing.
+
+### Improved
+
+#### Permissions for the Lead's agents
+<!-- gb area=agents pr=3031 -->
+
+When an agent of the Lead asks for your permission, the Lead waits for you, however long you take. Your answer reaches the agent and its work goes on from there.
+
+#### Prompts that start sooner
+<!-- gb area=agents pr=3031 -->
+
+With a project in the session, the Lead starts on your message sooner, and you can go on soon after its last word. Your message shows in its chat as soon as you send it.
+
+#### Files and forms in the browser
+<!-- gb area=agents pr=3031 -->
+
+An agent now attaches files the way you would and waits for the page to take them. Its row says **Uploading 4 files**, or why they didn't arrive. It also fills in dates, finds its way through long lists, and says when a page shows nothing new.
+
+#### Questions in the browser
+<!-- gb area=agents pr=3031 -->
+
+At level 5, an agent asks you a little more often than before, near money, access and things that are hard to take back. It asks before it says yes to a box that only says "Are you sure?" or that speaks of money or access. It also asks before it presses **Continue** on such a page, or a button with an amount on it.
+
+Goodboy looks for words it knows, in six languages, so it doesn't catch everything. Keep an eye on a page where a press can cost you something.
+
+#### Slack drafts with your voice
+<!-- gb area=integrations pr=3031 -->
+
+If one request has Fido read something and then write a reply in Slack, it asks you before it opens the draft.
+
+#### Installing an agent
+<!-- gb area=providers screen=settings/providers pr=3031 -->
+
+Setup now says that an agent is downloading and for how long. Each provider also shows as soon as it answers, without waiting for the slowest one.
+
+### Fixed
+
+- Fixed undo losing a file that an agent had only renamed from small to capital letters. <!-- gb area=sessions pr=3031 -->
+- Fixed system files, such as folder thumbnails, going into the first commit of a folder. <!-- gb area=sessions pr=3031 -->
+- Fixed a session not updating on your iPhone when an agent's answer had the path of a file in it. <!-- gb area=app pr=3031 -->
+- Fixed a saved command running only its first line from the Run menu. <!-- gb area=scripts pr=3031 -->
+- Fixed a script you stopped showing as an error. <!-- gb area=scripts pr=3031 -->
+- Fixed a branch staying behind when its worktree couldn't be made. <!-- gb area=sessions pr=3031 -->
+- Fixed the card that opens the browser having no button when it couldn't read your level. It now has **Retry**. <!-- gb area=agents pr=3031 -->
+- Fixed bits of markup showing in an agent's answer. <!-- gb area=agents pr=3031 -->
+
 ## Goodboy v0.76.0
 
 This release shows each step of the Lead's work in the browser, and asks you less while it works there.

@@ -6,5 +6,7 @@ export type ConversationDecision = Readonly<{
   beforeMs?: number | null;
   isBlocking: boolean;
   isSending?: boolean;
+  isRetry?: boolean;
+  isAgentAsk?: boolean;
   node: ReactNode;
 }>;

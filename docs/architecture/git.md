@@ -123,10 +123,8 @@ changing their own wire shape.
   asks `ls-remote --symref origin HEAD` with a 15 second timeout, fetches the
   default branch only on a hit and sets `origin/HEAD`. Its four answers
   (`no-remote`, `unreachable`, `reachable-no-main`, `main-present`) fail
-  closed: a timeout or a failed step is `unreachable`. It runs from
-  `useBootstrapWatch` only while a project is in its first lap, on window focus
-  and every 60 seconds (five minutes after three unreachable answers). That
-  pace is `hostPollDelayMs`, the one backoff the host state below reuses.
+  closed: a timeout or a failed step is `unreachable`. No screen asks for it
+  today; it goes with the bootstrap move ([mounts.md](../mounts.md#the-bootstrap-move)).
 - **Stage info is derived once per session.** `cachedStageInfoOf` keeps one
   derivation per session and the reads it made, and every caller (the board,
   the top bar, the sidebar, the rows) shares it. A write re-derives only the
@@ -152,6 +150,56 @@ rules this layer adds:
 - `noteHostAnswer` writes only when the host state changes. Its late-answer
   guard sits in a record the slice owns, which an unchanged answer advances in
   place, so an older answer is still dropped.
+
+## Publish
+
+`publishProject` (`store/slices/bootstrap/publishProject/`) is the one way a folder
+goes online. It holds the folder for the whole time (`withFolderLease`), so no
+session writes in it meanwhile. Each step runs only after the one before it:
+
+1. **Read.** `folder_git_publish_plan` reads the files and every commit again. Its
+   `listId` is a digest of every path, its state and the commit the folder is at. A list
+   that changed since the person looked goes back to them (`changed`) and nothing is
+   done. A file with the name of a secret in any commit needs a look first (see
+   "A secret name in the history").
+2. **Commit.** `folder_git_commit_all` takes the `listId` and reads again. It refuses
+   another list, a staged or committed name that was not in it, and a parent commit that
+   was not there when the list was read. A failure puts the folder back as it was, but a
+   commit that an editor made meanwhile stays.
+3. **Create.** The repository is created on GitHub, only for a new repository and
+   only with the visibility the person picked. A repository that exists already is
+   never taken over.
+4. **Link.** `project_link_remote` writes `origin` and asks the address what it
+   holds. One with branches is refused.
+5. **Push.** `project_publish_main` takes the sha that step 2 answered and pushes that
+   one, never forced. When the folder is at another commit it pushes nothing and answers
+   `changed`: the panel shows the new list. Then it sets `origin/HEAD`.
+6. **Finish.** `setProjectPlace` turns the folder into `repo` in one transaction.
+
+- **A failure keeps the kind.** The folder still works in place, with its commit. A
+  link this try added is taken back (`project_unlink_remote`) unless `main` is up.
+- **Retry goes on from where it stopped.** A repository that was created is kept as
+  an address, so a second one is never made. Retry sends the same commit, only while the
+  plan says that it still holds the whole list (`settledCommit`). Otherwise the panel
+  shows the new list and **Publish** in the place of **Retry**. When `main` is up, Retry
+  only finishes.
+  It sends only the ticks that the list, read again, still offers (`offeredChoiceOf`).
+- **A secret name in the history** (`folder_git/history.rs`) is listed with every
+  version of it, the one not committed yet included. The person reads the text and ticks
+  the file. The tick is the path and the blob ids, lives while the panel is open and is
+  never saved, so a changed file asks again. Rust checks it before the commit, on what
+  the commit holds and before the push. A version that holds a private key or a token we
+  know has no tick, and Rust refuses it whatever it is sent
+  (`folder_git/secret_contents.rs`).
+- **A new file that may hold a secret** (`secrets.yaml`, `prod.env`) has a row of its own
+  in the list, left out until it is ticked. Its tick counts for the push too. One that
+  holds a real key can't be ticked.
+- **A password never leaves Rust.** The address comes back without one, and a replaced
+  `origin` waits in the git config of the folder as `goodboy.previousorigin`.
+
+`folder_git/publish_tests.rs`, `folder_git/publish_exact_tests.rs` and
+`publish/tests.rs` prove it against repositories on disk;
+`publishProject.test.ts` has a test for each failure.
 
 ## The version of a file you viewed
 
@@ -197,10 +245,12 @@ its Undo, Restore a file and its Undo. The commands live in
   hook that says no leaves HEAD and the index as they were, with its output.
 - `worktree_undo_commit` moves the branch back one commit and leaves the files as they
   are. It refuses when the commit is not the last one or is on a remote.
-- `worktree_restore_file` (`file_restore.rs`) keeps the text of the file as a git object
-  first, untracked text too, then writes the version of the merge base or deletes the
-  file. `worktree_put_back_file` writes the kept text back, only while the file is still
-  what the restore wrote.
+- `worktree_restore_file` (`file_restore.rs`) keeps the text of the file first, untracked
+  text too, then writes the version of the merge base or deletes the file. The text stays
+  30 days under `refs/goodboy/restored/<time>` (`restored_text.rs`), so a clean up of git
+  never takes it: `git show <ref>:<path>` reads it when Undo is gone. `worktree_put_back_file`
+  writes it back, only while the file is still what the restore wrote. A file renamed by
+  case only gets its old name back with its text.
 - Not every disk keeps the mark of a script or a link: Windows keeps none, and git says so
   in `core.fileMode` and `core.symlinks`. Where a file is compared with its git version,
   here and when work moves to a worktree, `disk_modes.rs` compares only what that disk

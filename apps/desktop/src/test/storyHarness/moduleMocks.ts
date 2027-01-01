@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 import type {
   AcquireWriteSetParams,
   ReleaseWriteSetParams,
-} from '../../features/worktree/worktree';
+} from '../../features/worktree/writeSetTypes';
 import type { invokeWorkflowNodeRoutingUpdate } from '../../features/workflows/workflows';
 import { createDbMock } from '../dbMock';
 import { storyDbStubs } from './dbStubs';
@@ -191,6 +191,7 @@ export const worktreeModuleMock = () => ({
   carryIntoWorktree: vi.fn(async () => []),
   worktreeSetupProposal: vi.fn(async () => null),
   worktreeStatus: (path: string) => storySpies.worktreeStatus(path),
+  worktreeBranch: storySpies.worktreeBranch,
   gitCommonDirectory: (args: { readonly repoPath: string }) => storySpies.gitCommonDirectory(args),
   worktreeGitDirectory: ({ worktreePath }: WorktreeBaseArgs) =>
     storySpies.worktreeGitDirectory({ worktreePath }),
@@ -225,6 +226,7 @@ export const worktreeModuleMock = () => ({
   worktreeIsAncestor: vi.fn(async () => true),
   worktreeRemoteHead: vi.fn(async () => ''),
   repoDefaultBaseBranch: vi.fn(async () => null),
+  tidyRepoGoodboyDir: vi.fn(async () => undefined),
   worktreeDiffRange: vi.fn(async () => ''),
   worktreeCommitRange: vi.fn(async () => []),
 });

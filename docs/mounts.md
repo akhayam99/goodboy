@@ -37,11 +37,25 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
   instead, so a deep repository stays under the 260 character limit that
   some tools still keep. The eight characters come from the repository's own
   path. The app still asks for `<repo>/.goodboy/worktrees` and Rust moves that
-  request to the short folder (`worktree/root.rs`); the Path row in the mount
-  preview shows the in-repository path until the worktree exists.
+  request to the short folder (`worktree/root.rs`). The Path row in the mount
+  preview asks Rust for the real parent (`worktree_new_parent`).
   Windows keeps names like `aux` and `con` for itself, so a session with one of
   them gets the folder and the branch `aux-` (`folder_name_of`).
-- On Windows a worktree goes by a rename, then a delete, since a folder a program
+- The person can choose another folder for new worktrees, on any system. They go
+  to `<folder>/<8 chars>/gb-<6 chars>`, with the same eight characters. The
+  settings row `worktree.places` holds the chosen folder and every folder ever
+  used, so older worktrees keep working and Storage keeps finding them. Rust
+  holds a copy (`worktree/places.rs`): it reads the row at start and again on
+  `worktree_places_reload`.
+- A chosen folder holds a `.goodboy-worktrees` file. Without it the folder counts
+  as away, since a disk that is not connected can leave an empty folder behind.
+  While it is away nothing is created there or anywhere else, its worktrees read
+  `place-away` and keep their rows, and nothing is removed or forgotten by itself.
+- A folder that holds files but not that one asks to be chosen again. Worktrees
+  made there are locked in git with a reason, so a prune by hand keeps them, and
+  our own removal unlocks them. While the folder is away, only **Forget worktree**
+  in Storage makes git forget one.
+- On Windows, and on any system once a folder was chosen, a worktree goes by a rename, then a delete, since a folder a program
   still uses can't be renamed. While the rename waits, the checks run again
   before each new try, so a file written meanwhile keeps the folder
   (`remove_by_rename_with`). Git then forgets that worktree only, never every
@@ -135,6 +149,8 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
   and the guard keeps every write inside it ([turns.md](turns.md#where-a-turn-writes)).
   `ensureProjectMounted` answers `in-place` for a folder project and
   `createProjectMount` refuses one, so no path cuts a `sessions/` folder.
+  A Lead sends its agents there as a place
+  ([auto/projects.md](auto/projects.md#a-project-that-works-in-its-folder)).
 - A session an older build gave a folder mount at
   `<project-root>/sessions/<name>` keeps it and keeps writing there: moving an
   agent's earlier output into the user's files would be a write nobody asked
@@ -167,15 +183,15 @@ folders the task needs, and it is the one rule for this: `createSession` runs it
   spend one of the two.
 - **A failure keeps the session.** A folder that cannot be mounted leaves the session on the
   workspace and reports "Couldn't add <folder> to this session"; the agent can still ask for it
-  later. A project in its first lap is never picked.
-- The first-lap session and a blank session (`startBlankSession`) do not pass
-  `shouldPickFolders` and start with nothing mounted.
+  later. A `folder` project is never picked: it has nothing to mount.
+- A blank session (`startBlankSession`) does not pass `shouldPickFolders` and starts with
+  nothing mounted.
 
 ## A new worktree starts usable
 
-A new worktree is a clean checkout, so it lacks what git ignores: the `.env`, the local config, the installed dependencies. Each repository folder has a **Worktree setup** section in Settings, Workspace, Projects (`NewWorktreesField`) with two settings rows per project, never columns, like the first lap phase:
+A new worktree is a clean checkout, so it lacks what git ignores: the `.env`, the local config, the installed dependencies. Each repository folder has a **Worktree setup** section in Settings, Workspace, Projects (`NewWorktreesField`) with two settings rows per project, never columns:
 
-- **Carry into every new branch** (`worktree.carry` in `project_values`, a JSON list). The page lists the git-ignored files and folders at the repository (`worktree_carry_candidates`), none ticked. A secret (`is_secret_name`: `.env*`, `*.pem`, `*.key`, `id_rsa` and the like) reads **secret: only when ticked**; dependency and build folders are left out, and a large tree cannot be ticked.
+- **Carry into every new branch** (`worktree.carry` in `project_values`, a JSON list). The page lists the git-ignored files and folders at the repository (`worktree_carry_candidates`), none ticked. A secret (`is_secret_name`: every name that starts with `.env`, `*.pem`, `*.key`, `id_rsa` and the like) reads **secret: only when ticked**; dependency and build folders are left out, and a large tree cannot be ticked.
 - **Setup after creation** (`worktree.setup` in `project_values`), prefilled from a lockfile next to its manifest (`worktree_setup_proposal`: `pnpm install`, `yarn install`, `npm install`, `bun install`, `composer install`) with **proposed from pnpm-lock.yaml** until you save. A saved empty value means no setup, an unsaved one means the proposal.
 
 When a session cuts a worktree for a project (`createProjectMount`, `forkMount`; reattaching a removed one carries nothing), `prepareNewWorktree` runs `worktree_carry_into` with exactly the ticked paths and never for a reused worktree. The command only works on a registered worktree of that repository that is not the main checkout, and each path obeys these rules (`worktree/carry.rs`): git must ignore it; a file or folder already there is never overwritten or merged into; a link is never followed, in the main checkout or among the folders of the target; a path that is absolute, climbs with `..` or enters `.git` or `.goodboy` is refused; a file over 5 MiB, a dependency folder, and a folder holding a dependency folder, more than 500 files or more than 10 MiB are never byte copied and are left to the setup step; inside a ticked folder, files with a secret name stay behind unless their own path is ticked. Each path comes back `copied` or `skipped` with its reason, and a failure never fails the mount.
@@ -190,32 +206,19 @@ The app runs that setup by itself only in a project the person allowed (`readSet
 
 A folder with code from outside the repository ([cli-flags.md](providers/cli-flags.md#repository-agent-config)) gets no setup and none of the ticked files, in an allowed project too. Its agent is told not to install unless the person asks for it, and **Run** there allows nothing for the project.
 
-## The first lap and the bootstrap move
+## The bootstrap move
 
-A project made from the empty screen starts in its **first lap**. The phase is
-one settings row per project (`bootstrap.phase.<project-id>`: `first-lap`,
-`moving`, `done`), never a column, and it only moves forward. While it is
-`first-lap`:
+A project made by an older version could be halfway through its move into a worktree
+session named `bootstrap`. That move is the only thing left of the **first lap**. At
+start `convertFirstLaps` turns every project still in its first lap into a folder that
+works in place ([concepts/workspaces.md](concepts/workspaces.md#where-a-folder-works)),
+and no screen starts a move. The phase is one settings row per project
+(`bootstrap.phase.<project-id>`: `first-lap`, `moving`, `done`), never a column, and it
+only moves forward.
 
-- One session, the first lap session, writes directly in the project folder
-  on `main`. Its turns get a write destination of kind `root`
-  (`writeDestination.ts`), and the scope guard says nothing is committed or
-  pushed for it. There is no mount and no worktree.
-- Files you attach to its messages are written to the session's scratch
-  folder (`scratch_dir_prepare`), never under the project folder, and the
-  prompt names them by full path (`persistAttachments`, `attachmentDir`), so
-  the bootstrap move never picks up an attachment as work.
-- Every path that cuts a worktree for that project refuses with one typed
-  message (`ensureProjectMounted`, `FIRST_LAP_REFUSAL`): the first-turn rule,
-  the + project chip, workflow steps and the query bridge. Starting a session
-  opens the first lap session instead of a draft.
-
-Publishing pushes `main` with an upstream and sets `origin/HEAD`
-(`project_publish_main`). `project_remote_probe` answers `no-remote`,
-`unreachable`, `reachable-no-main` or `main-present` and never acts on a guess.
-Once `main` is on the remote, the bootstrap move runs on one click. Uncommitted
-work goes into a worktree session named `bootstrap` in this order, and the
-project folder is untouched until the copy is verified:
+`BootstrapMoveBanner` finishes a move saved as `moving` when its session opens
+(`resumeBootstrapMove`). The project folder is untouched until the copy is verified. The
+move runs in this order:
 
 1. A temporary index records the folder as one commit object (`refs/goodboy/bootstrap/<project>` keeps it).
 2. A branch named by the workspace template with the slug `bootstrap` and no task (`<prefix>/bootstrap` by default) is cut from `origin/<default branch>` and nothing else changes.
@@ -225,7 +228,9 @@ project folder is untouched until the copy is verified:
 6. Local `main` is aligned only when it is still Goodboy's single `.gitignore` commit.
 
 A crash leaves the phase at `moving`; the next start verifies the copy and
-finishes, or undoes it. A second move is not possible: the phase ends at `done`.
+finishes, or undoes it. A finished move ends at `done`. An undone one leaves the project
+working in its folder (`returnToFolder`): kind, `folder.git` and the phase row change in
+one transaction, and the banner keeps the reason.
 
 Undoing is as careful as doing. `bootstrap_prepare` returns the tip of the
 branch it cut (`branchTip`) and the phase row keeps it. `bootstrap_rollback`
@@ -255,35 +260,28 @@ A plain folder gets git only when you ask, or when git shows up by itself.
   scratch git dir outside the folder, so the folder's own `.gitignore` and
   git's global excludes count, and groups it into what goes in, dependency and
   build folders left out by default (they can be ticked back in), and files
-  that look like secrets (`.env*`, `*.pem`, `*.key`, `id_rsa` and the like),
-  which are always left out and never offered. Goodboy's own `.goodboy` and
+  that look like secrets (every name that starts with `.env`, `*.pem`, `*.key`, `id_rsa` and the like),
+  which are always left out and never offered. A name that may hold a secret (`secrets.yaml`, `prod.env`, `kubeconfig`) is left out in a row of its own and can be ticked, unless it holds a real key. An env file that is an example by its
+  name (`.env.example`, `.env.local.example`, and the same with `.sample`, `.template`
+  or `.dist`) goes in like any other file (`is_secret_to_commit`), and it does not stop
+  a publish. An agent still asks before it reads one. Goodboy's own `.goodboy` and
   old `sessions/` folders stay out too.
 - `Make the first commit` (`folder_git_make_first_commit`) runs `git init` on
   `main` (an empty repository keeps its branch), writes the left out paths to
   `.gitignore`, checks git really ignores them, stages, refuses if a staged
   path still looks like a secret, and commits as git's own identity, or as
-  `Goodboy <goodboy@localhost>` when git has none, the same fallback the
-  first lap uses. Any failure removes the new `.git` and restores
+  `Goodboy <goodboy@localhost>` when git has none. Any failure removes the new `.git` and restores
   `.gitignore` (or the index of an empty repository). No remote is set.
-- `convertProjectToRepo` takes the folder's write lease first, so the commit
-  never runs while a session writes in place; the error names that session.
-  The project becomes `repo` only after the commit and `validate_git_repo`
-  resolved. New sessions then cut their branch from local `main`, which works
-  with no `origin` (`worktree/create.rs` falls back to the local branch).
-  A `repo` project whose git status is `unborn` (no commit yet) takes the same
-  path, only to make the first commit: its kind stays `repo` and the status is
-  read again. The empty board offers it as **Make the first commit**.
-- **Publish to GitHub** on a repository with no remote is the first lap's
-  `PublishPanel` and `publishFirstLap`: create on GitHub or link an address,
-  then push `main`.
-- Git set up outside the app is noticed by `probeFolderGit`
-  (`folder_git_probe`, read only) on workspace open, on window focus, when a
-  turn ends and when the Git band opens (`useFolderGitProbe`). A code folder with commits becomes `repo` by itself,
-  only while no session holds its write lease, and the band says so with
-  `Keep editing in place`. A documents folder, or a folder inside another
-  repository, keeps writing in place and asks once. The answer to keep
-  editing in place is one `project_values` row, key `folder.git` =
-  `in-place`, and the probe leaves that folder alone after it.
+- Tracking keeps the folder a folder: `trackFolderWithGit` holds the folder, makes
+  the commit and leaves the kind alone. **Publish** and **Work on branches** are the
+  two ways to branches ([architecture/git.md](architecture/git.md#publish),
+  [concepts/workspaces.md](concepts/workspaces.md#where-a-folder-works)).
+- Git set up outside the app is noticed by `probeFolderGit` (`folder_git_probe`,
+  read only) on workspace open, on window focus, when a turn ends and when the Git
+  line opens. Its `hasRemoteBranch` is true only when git has a remote branch in the
+  folder: an address alone is not online. The probe never moves a folder to branches:
+  it saves `folder.git` = `in-place`. A folder inside another repository asks once
+  (`FolderGitNotice`).
 
 ## Hiding .goodboy from git
 
@@ -308,7 +306,9 @@ the entry (`GOODBOY_IGNORE_ENTRY`, `/.goodboy/`) and reads the older spellings
 file that is not UTF-8 keeps every byte; it writes a temp file and renames it,
 through a link to the real file; and it refuses, leaving the file as it was,
 when the file cannot be read, is read only, or is a link to nowhere. The refusal
-shows as `read_only` or `io` in the Git band.
+shows as `read_only` or `io` in the Git band. Only the global ignore file may be a
+link: git does not read a linked `.gitignore`, so the first commit, Publish, **Start a
+repository** and the project choice all refuse one and write nothing.
 
 ## Rows and disk
 
@@ -532,7 +532,8 @@ never blocks a mount or a retained transfer from taking its path: the owner
 replaces it.
 
 Removing an orphan only touches a direct child of `<repo>/.goodboy/worktrees/`
-(on Windows, of the repository's short folder).
+(on Windows, of the repository's short folder) or of the repository's folder in
+a place that was chosen.
 A symlink, a nested path, a folder in any other worktree root and a clone of
 another repository are refused. On Windows the short folder outlives the
 repository, and a second repository at the same place gets the same one. Git's
@@ -798,8 +799,7 @@ out of menus (`placement: 'palette'`) and reached as the confirm's alternative.
 The navigation rules live in [navigation/session-rail.md](navigation/session-rail.md#session-page-tabs).
 
 What a worktree asks the user to decide shows once, as the first rows of Next on
-the Overview (`OverviewNotices`, one `MountNotices` per open mount, the first lap
-`LapPublishNotice` with Publish before any mount exists). A closed worktree and the
+the Overview (`OverviewNotices`, one `MountNotices` per open mount). A closed worktree and the
 **Also in** chip sit under Branches:
 
 - **A closed worktree** keeps its row under Branches. `useClosedBranch` words its state:

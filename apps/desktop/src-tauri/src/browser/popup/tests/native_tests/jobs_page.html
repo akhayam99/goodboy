@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <title>Northwind desk</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+    label,
+    input,
+    select,
+    textarea,
+    button,
+    main a {
+      display: block;
+      min-width: 160px;
+      min-height: 24px;
+    }
+    .box {
+      width: 240px;
+      min-height: 28px;
+      cursor: pointer;
+    }
+    iframe {
+      width: 420px;
+      height: 200px;
+    }
+  </style>
+  <main id="main"></main>
+  <script nonce="NONCE">
+    const job = new URLSearchParams(location.search).get('job');
+    const at = (id) => document.getElementById(id);
+    const main = at('main');
+    window.saved = null;
+    const field = (name, body) => `<label>${name}${body}</label>`;
+    const jobs = {
+      form: () => {
+        const names = ['Customer', 'Contact', 'Street', 'City', 'Postal area', 'Reference'];
+        main.innerHTML = `<form id="form">
+          ${names.map((name) => field(name, `<input name="${name}">`)).join('')}
+          ${field('Mail', '<input type="email" name="Mail">')}
+          ${field('Amount', '<input type="number" name="Amount">')}
+          ${field('Due date', '<input type="date" name="Due date">')}
+          ${field('Meeting time', '<input type="time" name="Meeting time">')}
+          ${field('Status', '<select name="Status"><option>Open</option><option>Paid</option></select>')}
+          ${field('Urgent', '<input type="checkbox" name="Urgent">')}
+          ${field('Notes', '<textarea name="Notes"></textarea>')}
+          <button>Save changes</button></form>`;
+        at('form').addEventListener('submit', (event) => {
+          event.preventDefault();
+          window.saved = Object.fromEntries(new FormData(at('form')));
+          document.title = 'Saved';
+        });
+      },
+      list: () => {
+        main.innerHTML = Array.from(
+          { length: 400 },
+          (_, i) => `<a href="/jobs?job=item&n=${i + 1}">Order ${i + 1}</a>`,
+        ).join('');
+      },
+      item: () => {
+        document.title = `Order ${new URLSearchParams(location.search).get('n')}`;
+        main.innerHTML = '<h1>One order</h1>';
+      },
+      late: () => {
+        main.innerHTML = '<a href="/jobs/invoices" id="go">Invoices</a><div id="view"></div>';
+        at('go').addEventListener('click', (event) => {
+          event.preventDefault();
+          history.pushState({}, '', '/jobs/invoices');
+          document.title = 'Invoices';
+          at('view').innerHTML = '<p>Loading</p>';
+          setTimeout(async () => {
+            const rows = await fetch('/slow').then((answer) => answer.json());
+            at('view').innerHTML = rows.map((row) => `<button>${row}</button>`).join('');
+            at('view').onclick = (press) => (window.saved = press.target.textContent);
+          }, 50);
+        });
+      },
+      widgets: () => {
+        main.innerHTML = `
+          <button id="more" aria-haspopup="menu" aria-expanded="false">More actions</button>
+          <div id="menu" role="menu" hidden><div role="menuitem" class="box">Copy link</div></div>
+          <div id="owner" role="combobox" aria-label="Owner" aria-expanded="false" tabindex="0" class="box">Pick one</div>
+          <div id="owners" role="listbox" hidden><div role="option" class="box">Acme</div><div role="option" class="box">Cascadia</div></div>
+          <div id="team" class="box" tabindex="0">Pick a team</div>
+          <ul id="teams" hidden><li class="box">ledger-core</li><li class="box">notify-relay</li></ul>
+          <div id="drop" class="box">Delete team</div>
+          ${field('Start date', '<input type="date" id="start">')}
+          <div id="note" contenteditable="true" role="textbox" aria-label="Note" class="box"></div>
+          <iframe id="inner" src="/jobs?job=inner" title="Billing"></iframe>`;
+        const opens = (button, list, done) => {
+          at(button).addEventListener('click', () => {
+            at(list).hidden = false;
+            at(button).setAttribute('aria-expanded', 'true');
+          });
+          at(list).addEventListener('click', (event) => {
+            done(event.target.textContent);
+            at(list).hidden = true;
+          });
+        };
+        window.removed = false;
+        at('drop').onclick = () => (window.removed = true);
+        window.picked = {};
+        opens('more', 'menu', (text) => (picked.menu = text));
+        opens('owner', 'owners', (text) => (at('owner').textContent = picked.owner = text));
+        opens('team', 'teams', (text) => (at('team').textContent = picked.team = text));
+      },
+      inner: () => {
+        main.innerHTML = `${field('Tax code', '<input id="tax">')}<button id="keep">Keep tax code</button><button id="gone">Delete tax code</button>`;
+        at('gone').onclick = () => (window.removed = true);
+        at('keep').onclick = () => (window.saved = at('tax').value);
+      },
+    };
+    for (const [name, play] of Object.entries(jobs)) {
+      if (name === job) play();
+    }
+  </script>
+</html>

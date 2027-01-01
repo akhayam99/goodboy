@@ -56,8 +56,9 @@ fn what_an_earlier_removal_left_is_deleted_and_nothing_else() {
     let beside = place.folder("code/.trash-ledger-core-fix-0a1b2c3d");
     let stranger = place.folder("code/.trash-photos-0a1b2c3d");
     let recorded = [place.0.join("code").join("ledger-core-fix")];
+    let roots = [data.join("wt")];
 
-    assert_eq!(delete_left_trash_in(&data, &temp, &recorded), 4);
+    assert_eq!(delete_left_trash_in(&data, &roots, &temp, &recorded), 4);
 
     assert_eq!(
         [own, check, copy, beside].map(|gone| gone.exists()),
@@ -67,7 +68,7 @@ fn what_an_earlier_removal_left_is_deleted_and_nothing_else() {
         [live, other, foreign, stranger].map(|kept| kept.exists()),
         [true; 4]
     );
-    assert_eq!(delete_left_trash_in(&data, &temp, &recorded), 0);
+    assert_eq!(delete_left_trash_in(&data, &roots, &temp, &recorded), 0);
 }
 
 #[test]

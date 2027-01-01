@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { ProjectId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { isGitProject } from '../../../../shared/lib/isGitProject';
 import { usePickFolder } from '../../../../shared/hooks/usePickFolder';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { ProjectLinkList } from '../../../../shared/components/ProjectLinkList';
@@ -31,6 +33,7 @@ type Props = {
   readonly workspaceId: WorkspaceId;
   readonly isTrackWithGit?: boolean;
   readonly isFolderOptions?: boolean;
+  readonly isAddProject?: boolean;
   readonly focusedProjectId?: ProjectId | null;
 };
 
@@ -38,6 +41,7 @@ export const WorkspaceProjectsSection = ({
   workspaceId,
   isTrackWithGit = false,
   isFolderOptions = false,
+  isAddProject = false,
   focusedProjectId = null,
 }: Props) => {
   const hasProjects = useAppStore((state) =>
@@ -46,6 +50,13 @@ export const WorkspaceProjectsSection = ({
   const hasSentry = useAppStore((state) =>
     (state.workspaceIntegrations[workspaceId] ?? []).some(
       (binding) => binding.provider === 'sentry',
+    ),
+  );
+  const gitIds = useAppStore(
+    useShallow((state) =>
+      state.projects
+        .filter((project) => isGitProject({ project, probe: state.folderGit[project.id] }))
+        .map((project) => project.id),
     ),
   );
   const { openId, noticeIds } = useFolderGitOpening({
@@ -109,6 +120,7 @@ export const WorkspaceProjectsSection = ({
       <ProjectLinkList
         workspaceId={workspaceId}
         emptyHint="No projects yet"
+        isInitiallyAdding={isAddProject}
         heading={() => <h2 className="text-heading text-foreground">Projects</h2>}
         focusedProjectId={focusedProjectId}
         statusLine={<RepoStatusLine status={repoStatus} />}
@@ -138,7 +150,7 @@ export const WorkspaceProjectsSection = ({
           project.id === openId || project.id === focusedProjectId || noticeIds.includes(project.id)
         }
         editorExtra={({ project }) =>
-          project.kind === 'repo' ? <GoodboyIgnoreField project={project} /> : null
+          gitIds.includes(project.id) ? <GoodboyIgnoreField project={project} /> : null
         }
         rowBadge={({ project }) => <SentryLinkedBadge project={project} />}
         editorScripts={({ project }) => (
@@ -155,7 +167,7 @@ export const WorkspaceProjectsSection = ({
                   row={repoStatus.rows.get(project.id)}
                   status={statuses.find((entry) => entry.project.id === project.id)?.status ?? null}
                 />
-                <FolderGitCard projectId={project.id} isInitiallyOpen={false} isEmbedded />
+                <FolderGitCard projectId={project.id} isInitiallyOpen={false} />
               </>
             )}
             <ProjectScriptsField project={project} />

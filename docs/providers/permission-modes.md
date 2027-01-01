@@ -322,8 +322,8 @@ public hooks and permissions pages of the CLI. No real turn has exercised it.
 
 - A new workspace writes the mode picked in `NewWorkspaceForm`
   (`workspaces.default_permission_mode`), preselected on Full access
-  (`NEW_WORKSPACE_PERMISSION_MODE`). `createWorkspaceWithFolders`, `addWorkspace`,
-  `createWorkspace` and `createNewProject` take it as `defaultPermissionMode` and
+  (`NEW_WORKSPACE_PERMISSION_MODE`). `createWorkspaceWithFolders`, `addWorkspace`
+  and `createWorkspace` take it as `defaultPermissionMode` and
   write Full access when no mode is given. A reconnected workspace keeps its own.
   An import that adds a workspace writes no mode, so it takes the column default, and
   the import says it (`importWorkspaceLineOf`)

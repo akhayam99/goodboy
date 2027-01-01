@@ -1,5 +1,6 @@
 import { AUTO_REFUSAL_TEXT, AUTO_TREE_LIMITS, type DelegateChildSpec } from '@goodboy/core/auto';
 import { listAutoDelegations, type AutoTree } from '@goodboy/db';
+import { openAskRefusalOf } from '../asks/openAskRefusalOf';
 import { delegationReplacesOf } from '../../../../features/auto/delegationReplacesOf';
 import { rebriefCountOf, type RebriefLink } from './rebriefCountOf';
 import { targetRefusalOf } from './targetRefusalOf';
@@ -42,7 +43,9 @@ export const prepareReplace = async ({
       message: 'the agent named in "replaces" has not finished, so it cannot be replaced yet',
     };
   }
-  const targetRefusal = targetRefusalOf({ target: replaced, delegations, slot });
+  const targetRefusal =
+    targetRefusalOf({ target: replaced, delegations, slot }) ??
+    (await openAskRefusalOf({ ctx, tree, delegation: replaced, delegations, slot }));
   if (targetRefusal !== null) {
     return targetRefusal;
   }

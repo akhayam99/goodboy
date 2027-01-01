@@ -657,3 +657,96 @@ fn a_mount_whose_branch_exists_nowhere_creates_it_from_the_base() {
     );
     std::fs::remove_dir_all(root).unwrap();
 }
+
+fn hold_a_path_this_system_refuses(root: &Path) {
+    let blob = git_ok(root, &["rev-parse", "HEAD:a.txt"]);
+    git_ok(root, &["config", "core.protectNTFS", "false"]);
+    git_ok(
+        root,
+        &[
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            &format!("100644,{blob},notes/git~1"),
+        ],
+    );
+    git_ok(root, &["commit", "-m", "a name this system refuses"]);
+    git_ok(root, &["config", "core.protectNTFS", "true"]);
+}
+
+fn asked(root: &Path, name: &str) -> CreateArgs {
+    CreateArgs {
+        repo_path: root.to_string_lossy().into_owned(),
+        branch_name: name.to_string(),
+        parent_dir: None,
+        existing_branch: None,
+        fallback_ref: None,
+        base_branch: None,
+        dir_name: None,
+    }
+}
+
+fn branches(root: &Path) -> String {
+    git_ok(
+        root,
+        &["for-each-ref", "--format=%(refname:short)", "refs/heads"],
+    )
+}
+
+#[test]
+fn a_worktree_that_could_not_be_made_leaves_no_branch_behind() {
+    let root = crate::util::native_path::canonicalize(init_repo("branch-left")).unwrap();
+    commit(&root, "a.txt", "a\n", "first");
+    hold_a_path_this_system_refuses(&root);
+
+    let failed = worktree_create_blocking(asked(&root, "ak/retry-cap"));
+
+    assert!(matches!(failed, Err(WorktreeError::Git { .. })));
+    assert_eq!(branches(&root), "main");
+    assert!(!worktrees_parent(&root).join("ak-retry-cap").exists());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_branch_taken_from_origin_goes_too_when_its_worktree_could_not_be_made() {
+    let root = crate::util::native_path::canonicalize(init_repo("remote-left")).unwrap();
+    commit(&root, "a.txt", "a\n", "first");
+    hold_a_path_this_system_refuses(&root);
+    push_to_new_remote(&root);
+    git_ok(&root, &["push", "origin", "main:refs/heads/ak/on-origin"]);
+    git_ok(&root, &["push", "origin", "main:refs/pull/7/head"]);
+
+    let new = worktree_create_blocking(asked(&root, "ak/on-origin"));
+    let taken = worktree_create_blocking(CreateArgs {
+        existing_branch: Some("ak/on-origin".to_string()),
+        ..asked(&root, "ak/on-origin")
+    });
+    let fetched = worktree_create_blocking(CreateArgs {
+        existing_branch: Some("ak/from-a-fork".to_string()),
+        fallback_ref: Some("pull/7/head".to_string()),
+        ..asked(&root, "ak/from-a-fork")
+    });
+
+    assert!(new.is_err() && taken.is_err() && fetched.is_err());
+    assert_eq!(branches(&root), "main");
+    assert!(git(&root, &["config", "--get-regexp", "^branch\\.ak/"]).is_err());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_branch_that_was_there_before_stays_when_its_worktree_could_not_be_made() {
+    let root = crate::util::native_path::canonicalize(init_repo("branch-kept")).unwrap();
+    commit(&root, "a.txt", "a\n", "first");
+    hold_a_path_this_system_refuses(&root);
+    git_ok(&root, &["branch", "ak/mine"]);
+
+    let opened = worktree_create_blocking(CreateArgs {
+        existing_branch: Some("ak/mine".to_string()),
+        ..asked(&root, "ak/mine")
+    });
+    let named_again = worktree_create_blocking(asked(&root, "ak/mine"));
+
+    assert!(opened.is_err() && named_again.is_err());
+    assert_eq!(branches(&root), "ak/mine\nmain");
+    std::fs::remove_dir_all(root).unwrap();
+}

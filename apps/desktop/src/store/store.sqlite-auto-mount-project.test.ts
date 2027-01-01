@@ -43,6 +43,7 @@ vi.mock('../features/budget/budget', async () =>
 );
 vi.mock('../features/worktree/worktree', async () => ({
   ...(await import('./storyHarness')).worktreeModuleMock(),
+  worktreeBranch: async ({ worktreePath }: DiskParams) => diskBranches.get(worktreePath) ?? null,
   worktreeStatus: async ({ worktreePath }: DiskParams) => ({
     branch: diskBranches.get(worktreePath) ?? null,
     workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0 },
@@ -177,6 +178,22 @@ describe('mountAutoProject on the real store', () => {
     });
     expect(outcome).toEqual({ kind: 'mounted', name: 'notify-relay', branch: BRANCH });
     expect(await mountedProjects(sessionId)).toEqual([{ projectId: relay.id, branch: BRANCH }]);
+  });
+
+  it('answers with the place of a project that works in its folder and attaches nothing', async () => {
+    const folder = { ...projectNamed('harborline-app'), kind: 'folder' as const };
+    await insertProject({ db: storySqlite(), project: folder });
+    useAppStore.setState((state) => ({ projects: [...state.projects, folder] }));
+    const sessionId = await bootSession();
+
+    const outcome = await call({ sessionId, name: 'Harborline-App', mode: 'ask' });
+
+    expect(outcome).toEqual({
+      kind: 'in-folder',
+      name: 'harborline-app',
+      path: folder.rootPath,
+    });
+    expect((await mountedProjects(sessionId)).map((row) => row.projectId)).not.toContain(folder.id);
   });
 
   it('never reaches a project of another workspace', async () => {

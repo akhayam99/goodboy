@@ -2018,8 +2018,9 @@ mod tests {
                 .to_string()
         });
         assert_eq!(socket_directory.is_some(), cfg!(unix));
-        let data = dirs::home_dir().expect("a home directory").join(".goodboy");
+        let data = crate::app_paths::data_dir().expect("a data dir");
         let protected = [
+            dirs::home_dir().expect("a home directory").join(".goodboy"),
             data.clone(),
             crate::db::resolve_db_path().expect("a database path"),
             crate::history::reservations_dir().expect("a reservations folder"),

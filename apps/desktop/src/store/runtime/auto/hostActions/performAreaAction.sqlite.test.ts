@@ -15,9 +15,8 @@ const disk: { branches: Record<string, string>; remote: string | Error } = vi.ho
 }));
 vi.mock('../../../../features/worktree/worktree', async () => ({
   ...(await import('../../../storyHarness')).worktreeModuleMock(),
-  worktreeStatus: async ({ worktreePath }: { worktreePath: string }) => ({
-    branch: disk.branches[worktreePath] ?? null,
-  }),
+  worktreeBranch: async ({ worktreePath }: { worktreePath: string }) =>
+    disk.branches[worktreePath] ?? null,
   worktreeRemoteHead: async () => {
     if (disk.remote instanceof Error) {
       throw disk.remote;
@@ -128,9 +127,7 @@ const pickableMounts = async (): Promise<ReadonlyArray<PickableMount>> =>
         branch:
           (await diskBranchOf({
             view,
-            readStatus: async ({ worktreePath }) => ({
-              branch: disk.branches[worktreePath] ?? null,
-            }),
+            readBranch: async ({ worktreePath }) => disk.branches[worktreePath] ?? null,
           })) ?? view.branch,
         projectId: view.projectId,
         worktreePath: view.worktreePath,
@@ -472,6 +469,28 @@ describe('dropping an area', () => {
         restoredAt: null,
       }),
     ]);
+  });
+
+  it('drops it and keeps its folder and branch when a project uses the folder', async () => {
+    const kept = { kind: 'kept', path: API_TREE, reasons: ['used-by-project'] };
+    storySpies.removeWorktreeChecked.mockResolvedValueOnce(kept);
+
+    const outcome = await performAreaAction({
+      getState,
+      sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
+      action: { kind: 'dropArea', mount: 'payments-api' },
+    });
+
+    expect(outcome).toEqual({
+      kind: 'done',
+      line: 'Dropped payments-api: unmounted, kept its folder because a project uses it, and kept branch hl/refunds-total',
+    });
+    expect(commandsCalled()).not.toContain('branch_delete_checked');
+    expect(await storedBranches()).toContainEqual(
+      expect.objectContaining({ name: 'payments-api', isAttached: false }),
+    );
+    expect(buildMountsLine({ mounts: await pickableMounts() })).not.toContain('payments-api');
   });
 
   it('restores the deleted empty branch through the normal restore', async () => {

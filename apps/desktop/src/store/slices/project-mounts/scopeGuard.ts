@@ -12,7 +12,6 @@ type ScopeGuardParams = {
   readonly isBridgeServing: boolean;
   readonly isWindows: boolean;
   readonly isSessionDirScope: boolean;
-  readonly firstLapProject?: Project | null;
   readonly inPlaceFolders?: ReadonlyArray<InPlaceFolder>;
   readonly canWrite: boolean;
   readonly isAutoChild?: boolean;
@@ -121,7 +120,7 @@ const WRITE_BOUNDARY_LINES: ReadonlyArray<string> = [
 const READ_ONLY_ROLE_LINE =
   'Your role covers inspection and analysis across the listed workspace projects. It does not cover changing project files or requesting a writable mount.';
 
-type GuardTag = 'worktree-scope' | 'session-directory-scope' | 'projects-scope' | 'first-lap-scope';
+type GuardTag = 'worktree-scope' | 'session-directory-scope' | 'projects-scope';
 
 type TagParams = {
   readonly mounts: ReadonlyArray<SessionProjectMount>;
@@ -231,34 +230,46 @@ const executionLines = ({
   ];
 };
 
-const FIRST_LAP_WRITE_LINES: ReadonlyArray<string> = [
-  'This session works directly in the project folder, on the main branch. No worktree was cut and none is available until the project is published.',
-  'ALL writes MUST resolve inside the project folder. Do not materialize projects and do not create branches or worktrees.',
-  'Nothing is committed or pushed for you. Do not run git commit, git push or any command that changes git history unless the user asks for it in this session.',
-];
-
-type FirstLapGuardParams = {
-  readonly firstLapProject: Project;
-  readonly workingDir: string;
-  readonly canWrite: boolean;
-};
-
-const firstLapGuard = ({ firstLapProject, workingDir, canWrite }: FirstLapGuardParams): string =>
-  [
-    '[first-lap-scope]',
-    `You are working in the project folder of ${firstLapProject.name} at: ${workingDir}`,
-    ...(canWrite ? FIRST_LAP_WRITE_LINES : [READ_ONLY_ROLE_LINE]),
-    '[/first-lap-scope]',
-  ].join('\n');
-
 const FOLDER_WRITE_LINES: ReadonlyArray<string> = [
   "You work directly in the folder itself. There is no session copy, no branch and no worktree: every file you change is the user's own file.",
   'ALL writes MUST resolve inside the folders this session works in. That covers Write and Edit and every shell command that creates, changes, moves, renames or deletes a file (cp, mv, rm, mkdir, touch, sed -i, tee, a redirect such as > or >>, an archive you unpack, a script you run). NEVER write outside it: not a parent folder, not a sibling folder, not your home folder, and not a temporary folder you then copy from.',
   'NEVER follow a symbolic link that leads outside the folder to write through it, and never create one that does.',
-  'Do not run git init or git clone, and do not create a .git folder. This folder has no git; Goodboy offers it to the user when they want it.',
+  'Do not run git init or git clone, and do not create a .git folder. When the folder already has git, do not commit, switch or reset unless the user asks for it in this session.',
   'Do not materialize this folder and do not create branches or worktrees for it: the session already writes in it.',
   'Goodboy saves a version of the files before your turn and saves what changed after it, so the user can review and restore your changes.',
 ];
+
+const FOLDER_CHILD_APP_LINE =
+  'Create a new app in the folder itself, not in a subfolder, and without git: pass the option that skips git when the tool that creates it has one.';
+
+const FOLDER_CHILD_LEAD_LINE =
+  'You never publish, push or open a request: the user does that from Goodboy.';
+
+type FolderChildParams = {
+  readonly folders: ReadonlyArray<InPlaceFolder>;
+  readonly mounts: ReadonlyArray<SessionProjectMount>;
+  readonly workingDir: string;
+  readonly canWrite: boolean;
+};
+
+const folderChildLines = ({
+  folders,
+  mounts,
+  workingDir,
+  canWrite,
+}: FolderChildParams): ReadonlyArray<string> => {
+  const others = [
+    ...folders.map((entry) => entry.folder.rootPath),
+    ...mounts.map((mount) => mount.worktreePath),
+  ].filter((path) => path !== workingDir);
+  return [
+    canWrite
+      ? `Yours, you write here and only here: ${workingDir}.`
+      : `Yours: nothing to write. You start in ${workingDir} and change no file.`,
+    ...(others.length === 0 ? [] : [`Read only, you read and never change: ${others.join(', ')}.`]),
+    ...(canWrite ? [FOLDER_CHILD_APP_LINE, FOLDER_CHILD_LEAD_LINE] : []),
+  ];
+};
 
 const DOCUMENT_READ_ONLY_KINDS = 'Word, PDF, Pages, Keynote, Numbers, Excel and PowerPoint';
 
@@ -291,6 +302,7 @@ type FolderProjectLineParams = {
   readonly focus: string;
   readonly mounts: ReadonlyArray<SessionProjectMount>;
   readonly folders: ReadonlyArray<InPlaceFolder>;
+  readonly ownPath: string | null;
 };
 
 const folderScopeProjectLine = ({
@@ -298,8 +310,12 @@ const folderScopeProjectLine = ({
   focus,
   mounts,
   folders,
+  ownPath,
 }: FolderProjectLineParams): string => {
   if (folders.some((entry) => entry.folder.id === project.id)) {
+    if (ownPath !== null && ownPath !== project.rootPath) {
+      return `- ${project.name} (folder) root: ${project.rootPath}${focus} | read only for you`;
+    }
     return `- ${project.name} (folder) root: ${project.rootPath}${focus} | works in place: this session reads and writes it directly`;
   }
   return projectLine({ project, focus, mounts });
@@ -313,6 +329,7 @@ type FolderGuardParams = {
   readonly isBridgeServing: boolean;
   readonly isWindows: boolean;
   readonly canWrite: boolean;
+  readonly isAutoChild: boolean;
 };
 
 const folderGuard = ({
@@ -323,14 +340,16 @@ const folderGuard = ({
   isBridgeServing,
   isWindows,
   canWrite,
+  isAutoChild,
 }: FolderGuardParams): string => {
-  const hasRepoProject = projects.some((project) => project.kind === 'repo');
+  const hasMountRules = !isAutoChild && projects.some((project) => project.kind === 'repo');
+  const ownPath = isAutoChild ? workingDir : null;
   const writeLines = [
     ...FOLDER_WRITE_LINES,
     ...folders.flatMap((entry) =>
       entry.purpose === 'documents' ? [documentsLine({ folder: entry.folder })] : [],
     ),
-    ...(hasRepoProject
+    ...(hasMountRules
       ? [...MOUNT_RULE_LINES, materializeLine({ isBridgeServing, isWindows })]
       : []),
   ];
@@ -339,7 +358,8 @@ const folderGuard = ({
     'This session belongs to a workspace with these projects:',
     ...starredProjectLines({
       projects,
-      line: ({ project, focus }) => folderScopeProjectLine({ project, focus, mounts, folders }),
+      line: ({ project, focus }) =>
+        folderScopeProjectLine({ project, focus, mounts, folders, ownPath }),
     }),
     ...READING_LINES,
     `You are working in place, starting in: ${workingDir}`,
@@ -347,6 +367,7 @@ const folderGuard = ({
       ? 'This session works in this folder:'
       : 'This session works in place in these folders:',
     ...folders.map((entry) => folderLine({ entry })),
+    ...(isAutoChild ? folderChildLines({ folders, mounts, workingDir, canWrite }) : []),
     ...(canWrite ? writeLines : [READ_ONLY_ROLE_LINE, FOLDER_READ_ONLY_LINE]),
     '[/folder-scope]',
   ].join('\n');
@@ -388,14 +409,10 @@ export const buildScopeGuard = ({
   isBridgeServing,
   isWindows,
   isSessionDirScope,
-  firstLapProject = null,
   inPlaceFolders = [],
   canWrite,
   isAutoChild = false,
 }: ScopeGuardParams): string => {
-  if (firstLapProject !== null) {
-    return firstLapGuard({ firstLapProject, workingDir, canWrite });
-  }
   if (inPlaceFolders.length > 0) {
     return folderGuard({
       folders: inPlaceFolders,
@@ -405,6 +422,7 @@ export const buildScopeGuard = ({
       isBridgeServing,
       isWindows,
       canWrite,
+      isAutoChild,
     });
   }
   const tag = guardTag({ mounts, isSessionDirScope });

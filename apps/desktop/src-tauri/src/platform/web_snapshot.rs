@@ -10,7 +10,7 @@ const PNG_FILE_TYPE: usize = 4;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct Point {
+pub(super) struct Point {
     x: f64,
     y: f64,
 }

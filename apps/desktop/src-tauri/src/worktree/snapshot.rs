@@ -1,5 +1,7 @@
 use super::error::WorktreeError;
 use super::git::git;
+use super::many_paths::hashes_of;
+use super::names_on_disk::NamesOnDisk;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
@@ -41,13 +43,22 @@ pub(super) fn dirty_paths(porcelain_z: &str) -> Vec<String> {
     paths
 }
 
-pub(super) fn hash_of(cwd: &Path, path: &str) -> String {
-    if !cwd.join(path).is_file() {
-        return DELETED.to_string();
-    }
-    git(cwd, &["hash-object", "--", path])
-        .map(|out| out.trim().to_string())
-        .unwrap_or_else(|_| DELETED.to_string())
+pub(super) fn entries_of(cwd: &Path, names: &NamesOnDisk, paths: &[String]) -> Vec<SnapshotEntry> {
+    let present: Vec<&str> = paths
+        .iter()
+        .map(String::as_str)
+        .filter(|path| names.holds_file(path))
+        .collect();
+    let mut hashes = hashes_of(cwd, &present);
+    paths
+        .iter()
+        .map(|path| SnapshotEntry {
+            path: path.clone(),
+            hash: hashes
+                .remove(path.as_str())
+                .unwrap_or_else(|| DELETED.to_string()),
+        })
+        .collect()
 }
 
 pub(super) fn worktree_snapshot_blocking(
@@ -64,16 +75,10 @@ pub(super) fn worktree_snapshot_blocking(
         p,
         &["status", "--porcelain=v1", "-z", "--untracked-files=all"],
     )?;
-    let paths = dirty_paths(&porcelain);
+    let mut paths = dirty_paths(&porcelain);
     let is_partial = paths.len() > SNAPSHOT_FILE_LIMIT;
-    let entries = paths
-        .iter()
-        .take(SNAPSHOT_FILE_LIMIT)
-        .map(|path| SnapshotEntry {
-            path: path.clone(),
-            hash: hash_of(p, path),
-        })
-        .collect();
+    paths.truncate(SNAPSHOT_FILE_LIMIT);
+    let entries = entries_of(p, &NamesOnDisk::of(p), &paths);
     Ok(WorktreeSnapshot {
         head,
         entries,
@@ -122,6 +127,12 @@ mod tests {
         sh(&dir, &["add", "-A"]);
         sh(&dir, &["commit", "-q", "-m", "first"]);
         dir
+    }
+
+    fn hash_of(cwd: &Path, path: &str) -> String {
+        entries_of(cwd, &NamesOnDisk::of(cwd), &[path.to_string()])
+            .remove(0)
+            .hash
     }
 
     #[test]
@@ -184,6 +195,46 @@ mod tests {
         assert_eq!(first, again);
         assert_ne!(first.entries[0].hash, later.entries[0].hash);
         std::fs::remove_dir_all(&dir).expect("cleanup");
+    }
+
+    #[test]
+    fn the_old_name_of_a_rename_by_case_is_gone() {
+        let root = repo("case-rename");
+        std::fs::write(root.join("ledger.md"), "ledger").unwrap();
+        sh(&root, &["add", "."]);
+        sh(&root, &["commit", "-m", "ledger"]);
+        sh(&root, &["mv", "ledger.md", "Ledger.md"]);
+
+        assert_eq!(hash_of(&root, "ledger.md"), DELETED);
+        assert_ne!(hash_of(&root, "Ledger.md"), DELETED);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_file_with_its_accent_written_apart_is_there() {
+        let root = repo("accent");
+        if !crate::util::path_spelling::does_the_disk_join_accents(&root) {
+            return;
+        }
+        std::fs::write(root.join("Citt\u{e0}.md"), "first").unwrap();
+        std::fs::write(root.join("gi\u{e0}.md"), "second").unwrap();
+        sh(&root, &["add", "."]);
+        sh(&root, &["commit", "-q", "-m", "words"]);
+        std::fs::remove_file(root.join("Citt\u{e0}.md")).unwrap();
+        std::fs::write(root.join("Citta\u{300}.md"), "edited").unwrap();
+        std::fs::write(root.join("caffe\u{300}.md"), "new").unwrap();
+        sh(&root, &["mv", "gi\u{e0}.md", "Gi\u{e0}.md"]);
+        std::fs::remove_file(root.join("Gi\u{e0}.md")).unwrap();
+        std::fs::write(root.join("Gia\u{300}.md"), "renamed").unwrap();
+
+        let snapshot = worktree_snapshot_blocking(root.to_string_lossy().into_owned()).expect("ok");
+
+        for name in ["Citt\u{e0}.md", "caff\u{e8}.md", "Gi\u{e0}.md"] {
+            let entry = snapshot.entries.iter().find(|entry| entry.path == name);
+            assert_eq!(entry.map(|entry| entry.hash.len()), Some(40), "{name}");
+        }
+        assert_eq!(hash_of(&root, "gi\u{e0}.md"), DELETED);
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

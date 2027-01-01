@@ -1,15 +1,13 @@
-import { CHECK_STATE, READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
+import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   brandId,
   NEW_WORKSPACE_PERMISSION_MODE,
   type FolderPurpose,
-  type ProjectId,
   type WorkspaceId,
 } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
-import { sessionPlace } from '../../../../store/slices/navigation/place';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
 import type { ReconnectCandidate } from '../../../../store/slices/workspaces/checkReconnectCandidate';
 import type { PickerMode } from '../../../copy/modeCopy';
@@ -19,7 +17,7 @@ import { SETTING_NEW_PROJECT_PARENT } from '../../../../features/settings/settin
 import { nameFromFolder } from '../../../utils/nameFromFolder';
 import { folderName } from '../../../../store/slices/terminal/terminalOwner';
 import { firstCommitPlan } from '../../../lib/folderGit';
-import { firstCommitCount } from '../../../../features/workspace/components/TrackWithGitFlow/firstCommitCount';
+import { firstCommitCount } from '../../../../features/workspace/first-commit/firstCommitCount';
 import { createBlock } from '../createBlock';
 import { createRequest } from '../createRequest';
 import { draftFolders } from '../draftFolders';
@@ -88,10 +86,6 @@ type PurposeParams = {
 type ScopeParams = {
   readonly path: string;
   readonly scope: RepositoryScope;
-};
-
-type FirstLapParams = {
-  readonly projectId: ProjectId;
 };
 
 type DropParams = {
@@ -191,8 +185,8 @@ export const useWorkspaceDraft = ({
   const reconnectMovedProject = useAppStore((state) => state.reconnectMovedProject);
   const addWorkspace = useAppStore((state) => state.addWorkspace);
   const openWorkspace = useAppStore((state) => state.openWorkspace);
-  const ensureFirstLapSession = useAppStore((state) => state.ensureFirstLapSession);
-  const navigate = useAppStore((state) => state.navigate);
+  const openSessionDraft = useAppStore((state) => state.openSessionDraft);
+  const patchSessionDraft = useAppStore((state) => state.patchSessionDraft);
   const saveSetting = useAppStore((state) => state.saveSetting);
   const reportError = useAppStore((state) => state.reportError);
   const targetName = useAppStore((state) =>
@@ -456,20 +450,6 @@ export const useWorkspaceDraft = ({
     setDraft(EMPTY);
   };
 
-  const startFirstLap = async ({ projectId }: FirstLapParams) => {
-    try {
-      const session = await ensureFirstLapSession({ projectId });
-      navigate({ to: sessionPlace({ sessionId: session.id }) });
-    } catch (cause) {
-      await reportError({
-        recovery: CHECK_STATE,
-        title: "The first session didn't start",
-        error: cause,
-        workspaceId,
-      });
-    }
-  };
-
   const createWith = async ({ folders, name: workspaceName }: CreateParams) => {
     setIsCreating(true);
     setError(null);
@@ -502,7 +482,13 @@ export const useWorkspaceDraft = ({
       onCreated?.({ workspaceId: created.workspace.id });
       const firstProject = created.projects[0];
       if (mode === 'new' && isScratch && firstProject !== undefined) {
-        await startFirstLap({ projectId: firstProject.id });
+        patchSessionDraft({
+          workspaceId: created.workspace.id,
+          patch: { projectIds: [firstProject.id] },
+        });
+        if (useAppStore.getState().currentWorkspaceId === created.workspace.id) {
+          openSessionDraft();
+        }
       }
     } catch (cause) {
       setError(isReportedError(cause) ? null : formatError(cause));

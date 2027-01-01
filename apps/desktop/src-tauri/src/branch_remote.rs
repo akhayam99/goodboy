@@ -38,15 +38,28 @@ pub(crate) fn ensure_upstream(cwd: &Path, branch: &str) {
     if branch.is_empty() || crate::worktree::current_branch_name(cwd).is_none() {
         return;
     }
+    adopt_upstream(cwd, branch);
+}
+
+pub(crate) fn never_pushed() -> BranchRemote {
+    BranchRemote {
+        tracking: None,
+        distance: GitDistance::Unknown {
+            reason: GitUnknownReason::NoUpstream,
+        },
+    }
+}
+
+pub(crate) fn adopt_upstream(cwd: &Path, branch: &str) -> bool {
+    let own = format!("{DEFAULT_REMOTE}/{branch}");
+    if tracking_sha(cwd, &own).is_none() {
+        return false;
+    }
     let has_upstream = git(cwd, &["config", "--get", &format!("branch.{branch}.merge")])
         .map(|found| !found.trim().is_empty())
         .unwrap_or(false);
     if has_upstream {
-        return;
-    }
-    let own = format!("{DEFAULT_REMOTE}/{branch}");
-    if tracking_sha(cwd, &own).is_none() {
-        return;
+        return true;
     }
     let _ = git(
         cwd,
@@ -56,6 +69,7 @@ pub(crate) fn ensure_upstream(cwd: &Path, branch: &str) {
             branch,
         ],
     );
+    true
 }
 
 pub(crate) fn tracking_sha(cwd: &Path, tracking: &str) -> Option<String> {
@@ -108,12 +122,7 @@ pub(crate) fn branch_remote(
                     reason: GitUnknownReason::UpstreamGone,
                 },
             },
-            false => BranchRemote {
-                tracking: None,
-                distance: GitDistance::Unknown {
-                    reason: GitUnknownReason::NoUpstream,
-                },
-            },
+            false => never_pushed(),
         };
     }
     let distance = match rev_list_left_right(cwd, &format!("refs/remotes/{own}"), "HEAD") {

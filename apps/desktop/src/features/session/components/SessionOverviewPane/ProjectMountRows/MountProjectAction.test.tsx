@@ -8,10 +8,10 @@ beforeAll(async () => {
   await import('./MountProjectList');
 });
 
-const { store } = vi.hoisted(() => ({
+const { store, openWorkspacePage } = vi.hoisted(() => ({
+  openWorkspacePage: vi.fn(),
   store: {
     projects: [] as ReadonlyArray<Record<string, unknown>>,
-    bootstrapPhase: {},
     sessionProjectMounts: {} as Record<string, ReadonlyArray<Record<string, unknown>>>,
     sessions: [],
     ensureProjectMounted: vi.fn(async () => ({ status: 'already-mounted', mountIds: [] })),
@@ -24,6 +24,8 @@ vi.mock('../../../../../store', () => ({
     getState: () => store,
   }),
 }));
+
+vi.mock('../../../../workspace/openWorkspacePage', () => ({ openWorkspacePage }));
 
 import { MountProjectAction } from './MountProjectAction';
 
@@ -54,20 +56,13 @@ describe('MountProjectAction', () => {
   });
   afterEach(cleanup);
 
-  it('renders a single labelled action regardless of mount state', async () => {
+  it('opens the form that adds a project when the workspace has only folders', () => {
+    store.projects = [{ ...project({ id: 'notes', name: 'acme-notes' }), kind: 'folder' }];
     render(<MountProjectAction sessionId={SESSION_ID} workspaceId={WORKSPACE_ID} />);
 
-    expect(screen.getByRole('button', { name: 'Mount a project' })).toBeDefined();
-  });
-
-  it('tells the workspace has no projects and offers to connect one in the same picker', async () => {
-    store.projects = [];
-    render(<MountProjectAction sessionId={SESSION_ID} workspaceId={WORKSPACE_ID} />);
-    await openPicker();
-
-    expect(screen.getByText('This workspace has no folder yet.')).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Choose a folder…' })).toBeDefined();
-    expect(screen.queryByRole('button', { name: 'Add workspace project' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Mount a project' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Add project' }));
+    expect(openWorkspacePage).toHaveBeenCalledWith({ section: 'add-project' });
   });
 
   it('says every project is already in and still offers to connect a new one', async () => {
@@ -79,7 +74,7 @@ describe('MountProjectAction', () => {
 
     await openPicker();
     expect(screen.queryByRole('button', { name: 'Project actions' })).toBeNull();
-    expect(screen.getByText('Every workspace folder is already mounted.')).toBeDefined();
+    expect(screen.getByText('Every repository is already mounted.')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Choose a folder…' })).toBeDefined();
   });
 

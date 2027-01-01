@@ -64,7 +64,9 @@ The set is the files committed or edited since the snapshot, minus those only
 the base branch changed (kept as `fromBase` so a row can say how many it hid),
 plus any file whose hash moved while dirty; a file that was dirty and
 unchanged is left out. Counts come from the numstat
-against the starting head. Nothing is recorded for a turn that ran beside
+against the starting head. Both commands ask git once for all files
+(`worktree/many_paths.rs`), never once per file: a git process takes 130 ms on
+some computers, and a test holds the number of calls. Nothing is recorded for a turn that ran beside
 another agent (`isTurnShared`), and a failure is reported, never fatal.
 
 ## Measured time and estimates

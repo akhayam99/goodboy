@@ -1,7 +1,8 @@
 import {
-  isAutoWriterRole,
-  publishOfRequest,
   type ChecksVerdict,
+  isAutoWriterRole,
+  isFolderPlace,
+  publishOfRequest,
   type ResultPublish,
 } from '@goodboy/core/auto';
 import { remoteOf } from '../attemptBaseline';
@@ -34,6 +35,9 @@ export const publishRecordOf = async ({
     isAutoWriterRole({ role: delegationRoleOf({ delegation }) }) &&
     delegationRoleOf({ delegation }) !== 'scribe';
   if (!isPublisher || typeof mountId !== 'string' || typeof worktreePath !== 'string') {
+    return null;
+  }
+  if (isFolderPlace({ mount: { id: mountId } })) {
     return null;
   }
   const { push, forcePush } = await readPublishPermissions({

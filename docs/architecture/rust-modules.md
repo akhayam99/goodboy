@@ -89,5 +89,7 @@ single files or subfolders inside it, only a `Dependency` folder or a tool cache
 database in it can be the project's own. Tool caches (`TOOL_CACHE_DIRS`),
 generated code folders (`GENERATED_DIRS`) and rebuilt files (`is_rebuilt_file`,
 such as the types file Next.js writes) are known to this check only. A file with a
-secret name listed on its own never counts as rebuilt. A copy identical to the main checkout is no loss, up to 500 entries
+secret name listed on its own never counts as rebuilt. `system_file_of` knows
+the files a system leaves behind (`.DS_Store`, `Thumbs.db`, `desktop.ini`) for
+this check, the first commit and the saved versions of a folder. A copy identical to the main checkout is no loss, up to 500 entries
 and 10 MiB compared.

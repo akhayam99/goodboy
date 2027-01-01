@@ -2,7 +2,7 @@ import { controlsOn } from './controlsOn.mjs';
 import { waitFor } from './waitFor.mjs';
 
 const FIND_MS = 30_000;
-const SETTLE_MS = 150;
+const SETTLE_MS = 500;
 const LEFT = { button: 'left', clickCount: 1 };
 
 const PLACE_ON_TOP = `function () {

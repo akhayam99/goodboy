@@ -2,6 +2,7 @@ import { openQuestionAnswerLineOf } from '@goodboy/core/context';
 import type { MessageAttachment } from '@goodboy/types';
 import type { AttachmentStripItem } from '../../../attachments/AttachmentStrip';
 import { pendingMessageLineOf } from '../../../auto/chat/pendingMessageOf';
+import { takenTurnsOf } from '../../../auto/chat/takenTurnsOf';
 import type { QueuedRow } from '../../queuedMessages/queuedRow';
 import type { AutoPendingMessage, AutoTreeView } from '../../../../store/slices/auto-view/state';
 import type { AgentQueuedTurn } from '../../../../store/slices/agentQueue/types';
@@ -49,7 +50,9 @@ type TrayLine = Pick<QueuedRow, 'status' | 'statusText' | 'reason' | 'action'>;
 
 const trayLineOf = ({ turn, isAgentStopped }: TrayRowParams): TrayLine => {
   if (turn.status === 'sending') {
-    return { status: 'sending', statusText: AGENT_SENDING_TEXT, reason: null, action: null };
+    const statusText =
+      turn.waitingFor === undefined ? AGENT_SENDING_TEXT : `Waiting for ${turn.waitingFor}`;
+    return { status: 'sending', statusText, reason: null, action: null };
   }
   if (turn.hold !== undefined) {
     return {
@@ -160,13 +163,15 @@ export const queuedRowsOf = ({
   nowMs,
 }: Params): ReadonlyArray<QueuedRow> => {
   const autoRows = view === null ? [] : autoRowsOf({ view });
+  const taken = takenTurnsOf({ queue, view });
   return [
-    ...autoRows,
+    ...autoRows.filter((row) => !taken.some((turn) => turn.content === row.content)),
     ...queue
       .filter(
         (turn) =>
           !isHandedOff({ turn, autoRows, view }) &&
           !isInTranscript({ turn }) &&
+          !taken.includes(turn) &&
           isRevealed({ turn, nowMs }),
       )
       .map((turn) => trayRowOf({ turn, isAgentStopped })),

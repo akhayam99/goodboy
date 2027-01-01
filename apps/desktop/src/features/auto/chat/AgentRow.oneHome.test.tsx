@@ -9,7 +9,15 @@ vi.mock('@tauri-apps/api/event', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { brandId, type AgentId, type IsoDateTime, type ProviderRunId } from '@goodboy/types';
+import { folderPlaceIdOf } from '@goodboy/core/auto';
+import type { AutoDelegation } from '@goodboy/db';
+import {
+  brandId,
+  type AgentId,
+  type IsoDateTime,
+  type ProjectId,
+  type ProviderRunId,
+} from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../shared/components/Toast';
 import { ObjectMenuProvider } from '../../actions/components/ObjectMenuProvider';
@@ -60,10 +68,15 @@ afterEach(cleanup);
 
 type ShowParams = {
   readonly onOpen?: (agentId: AgentId) => void;
+  readonly delegation?: AutoDelegation;
+  readonly isAskOwner?: boolean;
 };
 
-const show = ({ onOpen = vi.fn() }: ShowParams = {}) => {
-  const delegation = aDelegation({ key: 'impl', role: 'implementer', state: 'running' });
+const show = ({
+  onOpen = vi.fn(),
+  delegation = aDelegation({ key: 'impl', role: 'implementer', state: 'running' }),
+  isAskOwner = false,
+}: ShowParams = {}) => {
   render(
     <ToastProvider>
       <ObjectMenuProvider>
@@ -83,6 +96,7 @@ const show = ({ onOpen = vi.fn() }: ShowParams = {}) => {
           waitText="Waiting"
           estimateKey={null}
           artifacts={[]}
+          isAskOwner={isAskOwner}
           onOpen={onOpen}
           onOpenArtifact={vi.fn()}
         />
@@ -91,6 +105,88 @@ const show = ({ onOpen = vi.fn() }: ShowParams = {}) => {
   );
   return screen.getByRole('button', { name: /^Open Post one credit per retry/ });
 };
+
+describe('the row of an agent that changed files in a folder', () => {
+  it('says how many files, opens Changes and leaves the agent closed', () => {
+    const navigate = vi.fn();
+    const onOpen = vi.fn();
+    act(() => {
+      useAppStore.setState({ navigate });
+    });
+    show({
+      onOpen,
+      delegation: {
+        ...aDelegation({
+          key: 'impl',
+          role: 'implementer',
+          state: 'settled',
+          outcome: 'completed',
+          result: {
+            outcome: 'completed',
+            verified: {
+              changedFiles: [{ path: 'src/booking.ts', ownership: 'attempt', runId: 'run-1' }],
+              changedTotals: { files: 3, added: 40, removed: 2 },
+            },
+          },
+        }),
+        target: {
+          mountId: folderPlaceIdOf({
+            projectId: brandId<ProjectId>({ value: 'project-harborline' }),
+          }),
+          mountName: 'harborline',
+          worktreePath: '/work/harborline',
+          branch: '',
+        },
+      },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open 3 files changed' }));
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(screen.queryByText(/pushed/i)).toBeNull();
+  });
+});
+
+describe('the row of an agent that ended with a request open', () => {
+  it('says that it waits for you, not that the Lead is on it', () => {
+    const runId = brandId<ProviderRunId>({ value: 'run-impl' });
+    act(() => {
+      useAppStore.setState({
+        agentTurnState: { [CHILD]: { kind: 'blocked', runId, blockedAt: STARTED } },
+        transcripts: {
+          [CHILD]: [
+            {
+              kind: 'permission_request',
+              runId,
+              toolUseId: 'tool-check',
+              toolName: 'Bash',
+              input: { command: 'node scripts/check-entries.mjs' },
+              at: STARTED,
+            },
+          ],
+        },
+      });
+    });
+
+    show({
+      isAskOwner: true,
+      delegation: {
+        ...aDelegation({
+          key: 'impl',
+          role: 'implementer',
+          state: 'settled',
+          outcome: 'failed',
+        }),
+        reason: 'no_closing_envelope',
+      },
+    });
+
+    screen.getByText('Waits for your answer');
+    expect(screen.queryByText(/The Lead is on it/)).toBeNull();
+    expect(screen.queryByText(/without saying whether/)).toBeNull();
+  });
+});
 
 describe('the one home of Open and Stop on an agent row', () => {
   it('is one Open button for the child, with no Transcript link, no Changes link and no Stop', () => {

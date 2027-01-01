@@ -1,14 +1,15 @@
 import {
+  type AutoDelegationRole,
   composeAnswerKickoff,
   composeCloseNudgeKickoff,
   composeFailoverKickoff,
   isAutoProviderResuming,
   isAutoWriterRole,
+  isFolderPlace,
   launchGuardBriefOf,
   MODEL_REFUSAL,
   NO_CLOSING_REASON,
   storedLaunchGuardOf,
-  type AutoDelegationRole,
 } from '@goodboy/core/auto';
 import {
   getAutoAttempt,
@@ -25,6 +26,8 @@ import type { MessageAttachment } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { AGENT_NOT_CREATED_REASON } from '../../../features/auto/agentNotCreatedReason';
 import { isWindows } from '../../../shared/platform/isWindows';
+import { textFieldOf } from '../../../shared/utils/textFieldOf';
+import { PLACE_LOST_REASON } from '../../../features/auto/placeLostReason';
 import { isStartRowHeld } from './admission/isStartRowHeld';
 import {
   closeNudgeOf,
@@ -45,6 +48,7 @@ import { launchFailover } from './failover/launchFailover';
 import { launchImagesOf } from './launchSnapshot/launchImagesOf';
 import { launchSnapshotFor } from './launchSnapshot/launchSnapshotFor';
 import { readLaunchPermissions } from './level/readLaunchPermissions';
+import { launchPlaceOf } from './mount/launchPlaceOf';
 import type { ChildMountTarget, ChildStartOutcome, ChildTurnEnded } from './ports';
 import { routedModelOf } from '../../slices/turn/childTurn/routedModelOf';
 import { dropOrphanHelpers } from './slots/dropOrphanHelpers';
@@ -114,18 +118,27 @@ const attemptToLaunch = async ({
   target,
 }: AttemptToLaunchParams): Promise<AutoAttempt | null> => {
   const isWriter = isAutoWriterRole({ role });
+  const isOnBranch = !isFolderPlace({ mount: { id: target.mountId } });
   const attempts = await listAutoAttemptsOfDelegation({ db: ctx.db, delegationId: delegation.id });
   const latest = attempts[attempts.length - 1];
   if (delegation.state === 'accepted' && latest === undefined) {
     if (await isStartRowHeld({ ctx, delegation, role })) {
       return null;
     }
-    const carried = await carriedSnapshot({ ctx, delegation, worktreePath: target.worktreePath });
-    const snapshot =
-      carried ?? (await readSnapshot({ ports: ctx.ports, worktreePath: target.worktreePath }));
-    const remote = isWriter
-      ? await ctx.ports.readRemoteHead({ worktreePath: target.worktreePath, branch: target.branch })
+    const carried = isOnBranch
+      ? await carriedSnapshot({ ctx, delegation, worktreePath: target.worktreePath })
       : null;
+    const snapshot =
+      carried === null && isOnBranch
+        ? await readSnapshot({ ports: ctx.ports, worktreePath: target.worktreePath })
+        : carried;
+    const remote =
+      isWriter && isOnBranch
+        ? await ctx.ports.readRemoteHead({
+            worktreePath: target.worktreePath,
+            branch: target.branch,
+          })
+        : null;
     const launchSnapshot = await launchSnapshotFor({ ctx, tree, delegation });
     const started = await ctx.scheduler.startAttempt({
       treeId: tree.id,
@@ -154,8 +167,9 @@ const attemptToLaunch = async ({
       return null;
     }
   }
-  const isSnapshotMissing = snapshotOf({ baseline: latest.baseline }) === null;
-  const isRemoteMissing = isWriter && remoteOf({ baseline: latest.baseline }) === null;
+  const isSnapshotMissing = isOnBranch && snapshotOf({ baseline: latest.baseline }) === null;
+  const isRemoteMissing =
+    isWriter && isOnBranch && remoteOf({ baseline: latest.baseline }) === null;
   if (isSnapshotMissing || isRemoteMissing) {
     const snapshot = isSnapshotMissing
       ? await readSnapshot({ ports: ctx.ports, worktreePath: target.worktreePath })
@@ -412,10 +426,20 @@ const launchOne = async ({
   onChildEnded,
 }: LaunchOneParams): Promise<void> => {
   const role = delegationRoleOf({ delegation: queued });
-  const target = mountTargetOf({ delegation: queued });
-  if (target === null) {
+  const stored = mountTargetOf({ delegation: queued });
+  if (stored === null) {
     return;
   }
+  const place = isFolderPlace({ mount: { id: stored.mountId } })
+    ? await launchPlaceOf({
+        ports: ctx.ports,
+        sessionId: tree.sessionId,
+        role,
+        placeId: stored.mountId,
+        name: textFieldOf({ source: queued.target, key: 'mountName' }) ?? 'This project',
+      })
+    : null;
+  const target = place?.kind === 'ready' ? { ...stored, worktreePath: place.path } : stored;
   const setupFact = await ctx.ports.waitForMount({ mountId: target.mountId });
   const rechecked = (await isFirstQueuedStart({ ctx, delegation: queued }))
     ? await recheckQueuedRouting({ ctx, tree, delegation: queued, role })
@@ -431,6 +455,17 @@ const launchOne = async ({
   });
   const attempt = await attemptToLaunch({ ctx, tree, delegation, role, target });
   if (attempt === null) {
+    return;
+  }
+  if (place?.kind === 'lost') {
+    await failAttempt({
+      ctx,
+      delegation,
+      attempt,
+      generation: tree.generation,
+      reason: reasonOf({ code: PLACE_LOST_REASON, message: place.message }),
+      outcome: 'blocked',
+    });
     return;
   }
   if (rechecked.kind === 'blocked') {

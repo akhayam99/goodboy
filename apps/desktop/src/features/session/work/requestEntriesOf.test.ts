@@ -410,6 +410,24 @@ describe('requestEntriesOf', () => {
     expect(second?.results.requests).toEqual([]);
   });
 
+  it('counts the files past the end of a cut list too', () => {
+    const cut = {
+      outcome: 'completed',
+      verified: {
+        changedFiles: [{ path: 'src/booking.ts', ownership: 'attempt' }],
+        changedTotals: { files: 212, added: 900, removed: 4 },
+      },
+    };
+    const [entry] = entriesOf({
+      view: gView({
+        delegations: [gDelegation({ key: 'a', at: AT + MINUTE, runId: 'run-1', result: cut })],
+      }),
+      agents: [gAgent({ key: 'a' })],
+    });
+
+    expect(entry?.results.files).toMatchObject({ count: 212, added: 900, removed: 4 });
+  });
+
   it('finds the pull request the Lead opened itself in what it says', () => {
     const entries = entriesOf({ view: gView({}), said: [[3, 'I opened #318 for the credit.']] });
 

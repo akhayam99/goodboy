@@ -133,7 +133,7 @@ This session works in this folder:
 You work directly in the folder itself. There is no session copy, no branch and no worktree: every file you change is the user's own file.
 ALL writes MUST resolve inside the folders this session works in. That covers Write and Edit and every shell command that creates, changes, moves, renames or deletes a file (cp, mv, rm, mkdir, touch, sed -i, tee, a redirect such as > or >>, an archive you unpack, a script you run). NEVER write outside it: not a parent folder, not a sibling folder, not your home folder, and not a temporary folder you then copy from.
 NEVER follow a symbolic link that leads outside the folder to write through it, and never create one that does.
-Do not run git init or git clone, and do not create a .git folder. This folder has no git; Goodboy offers it to the user when they want it.
+Do not run git init or git clone, and do not create a .git folder. When the folder already has git, do not commit, switch or reset unless the user asks for it in this session.
 Do not materialize this folder and do not create branches or worktrees for it: the session already writes in it.
 Goodboy saves a version of the files before your turn and saves what changed after it, so the user can review and restore your changes.
 Harborline notes holds documents. Edit Markdown and plain text files there. Word, PDF, Pages, Keynote, Numbers, Excel and PowerPoint files are read only: read them, and never write, convert over, rename or delete them.

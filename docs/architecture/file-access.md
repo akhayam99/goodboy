@@ -61,7 +61,9 @@ The answers:
 
 - `session_dir_remove` takes the session id and removes a directory only when
   it is a direct child of a `sessions` folder (or a mount inside one) whose
-  `.goodboy` marker names that session, and never through a symlink.
+  `.goodboy` marker names that session, and never through a symlink. A folder
+  that a project uses or that holds a worktree stays
+  ([folders.md](../traps/folders.md#a-session-folder-is-removed-only-by-its-own-session)).
 - `worktree_scratch_remove` takes only a direct child of the temp folder named
   `goodboy-check-*`.
 

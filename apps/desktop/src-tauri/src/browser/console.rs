@@ -58,6 +58,7 @@ const PAGE_REFUSAL_TEXT: &str = "This page tried to call Goodboy and was refused
 const READ_NAME_SLOT: &str = "__GOODBOY_CONSOLE_READ__";
 const SKIP_HOSTS_SLOT: &str = "__GOODBOY_SKIP_HOSTS__";
 pub(crate) const HOOK_SKIPPED_HOSTS: &[&str] = &[];
+const MAX_RUNNING: usize = 50;
 const READ_TIMEOUT: Duration = Duration::from_secs(1);
 
 static READ_NAME: LazyLock<String> =
@@ -192,6 +193,15 @@ pub(crate) struct ConsoleRead {
     pub(crate) entries: Vec<ConsoleEntry>,
     pub(crate) watermark: u64,
     pub(crate) is_heard: bool,
+    #[serde(skip)]
+    pub(crate) running: Vec<Running>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub(crate) struct Running {
+    pub(crate) id: String,
+    pub(crate) method: String,
+    pub(crate) address: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -200,7 +210,23 @@ pub(crate) struct Cursor {
     after: u64,
 }
 
+impl Cursor {
+    pub(crate) fn start() -> Self {
+        Self {
+            doc: None,
+            after: 0,
+        }
+    }
+}
+
 impl ConsoleRead {
+    pub(crate) fn next_cursor(&self) -> Cursor {
+        Cursor {
+            doc: self.doc.clone(),
+            after: self.watermark,
+        }
+    }
+
     pub(crate) fn token(&self) -> Option<String> {
         self.doc
             .as_ref()
@@ -237,6 +263,8 @@ impl Cursor {
 struct RawAnswer {
     doc: String,
     entries: Vec<serde_json::Value>,
+    #[serde(default)]
+    running: Vec<Running>,
 }
 
 #[derive(Deserialize)]
@@ -533,12 +561,27 @@ pub(crate) fn reader_script(cursor: &Cursor) -> String {
     )
 }
 
+fn running_of(raw: Vec<Running>) -> Vec<Running> {
+    raw.into_iter()
+        .filter(|one| is_request_id(&one.id))
+        .filter_map(|one| {
+            Some(Running {
+                method: method_of(Some(one.method))?,
+                address: clipped(&one.address, MAX_TEXT_CHARS),
+                id: one.id,
+            })
+        })
+        .take(MAX_RUNNING)
+        .collect()
+}
+
 fn unheard() -> ConsoleRead {
     ConsoleRead {
         doc: None,
         entries: Vec::new(),
         watermark: 0,
         is_heard: false,
+        running: Vec::new(),
     }
 }
 
@@ -586,6 +629,7 @@ pub(crate) fn answer_of(raw: &str, cursor: &Cursor) -> Option<ConsoleRead> {
         entries: newest_of_each_ring(entries),
         watermark,
         is_heard: true,
+        running: running_of(answer.running),
     })
 }
 
@@ -743,6 +787,7 @@ mod tests {
                 ],
                 watermark: 5,
                 is_heard: true,
+                running: vec![],
             },
             json!({
                 "doc": "k3x9",

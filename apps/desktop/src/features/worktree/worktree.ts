@@ -1,6 +1,8 @@
+import type { WorktreeRestoreRefusal } from './worktreeRestoreRefusal';
 import type { CarryOutcome } from './carryOutcome';
 import type { RangeCommit } from './rangeCommit';
 import type { SplitCandidate } from './splitCandidate';
+import type { AcquireWriteSetParams, ReleaseWriteSetParams, WriteSetLease } from './writeSetTypes';
 import { invokeCommand } from '../../shared/lib/invokeCommand';
 import type { IntegrateCandidateParams, IntegratedWorktreeCandidate } from './integrateTypes';
 import type {
@@ -184,33 +186,16 @@ export const abandonWorktreeWriter = async ({
   );
 };
 
-export type WriteSetEntry = {
-  readonly path: string;
-  readonly token: string | null;
-};
-
-export type WriteSetLease = {
-  readonly isGranted: boolean;
-  readonly entries: ReadonlyArray<WriteSetEntry>;
-  readonly blockedPath: string | null;
-  readonly blockedBy: string | null;
-};
-
-export type AcquireWriteSetParams = {
-  readonly paths: ReadonlyArray<string>;
-  readonly holder: string;
-};
-
 export const acquireWriteSet = async ({
   paths,
   holder,
+  isInLine = false,
 }: AcquireWriteSetParams): Promise<WriteSetLease> =>
-  invokeCommand<WriteSetLease>('worktree_write_set_acquire', { paths, holder });
-
-export type ReleaseWriteSetParams = {
-  readonly entries: ReadonlyArray<WriteSetEntry>;
-  readonly holder: string;
-};
+  invokeCommand<WriteSetLease>('worktree_write_set_acquire', {
+    paths,
+    holder,
+    ...(isInLine && { isInLine }),
+  });
 
 export const releaseWriteSet = async ({
   entries,
@@ -274,19 +259,19 @@ export const inspectWorktree = async ({
 
 type RemoveWorktreeCheckedParams = WorktreePathParams & {
   readonly mode: WorktreeRemovalMode;
+  readonly isFromStorage?: boolean;
 };
 
 export const removeWorktreeChecked = async ({
   repoPath,
   worktreePath,
-  mode,
-}: RemoveWorktreeCheckedParams): Promise<WorktreeRemovalResult> => {
-  return invokeCommand<WorktreeRemovalResult>('worktree_remove_checked', {
+  ...how
+}: RemoveWorktreeCheckedParams): Promise<WorktreeRemovalResult> =>
+  invokeCommand<WorktreeRemovalResult>('worktree_remove_checked', {
     repoPath,
     worktreePath,
-    mode,
+    ...how,
   });
-};
 
 type DetachAssessmentParams = {
   readonly worktreePath: string;
@@ -311,13 +296,13 @@ export const gitCommonDirectory = async ({
   return invokeCommand<string | null>('worktree_git_common_dir', { repoPath });
 };
 
-type WorktreeGitDirectoryParams = {
+type FolderParams = {
   readonly worktreePath: string;
 };
 
 export const worktreeGitDirectory = async ({
   worktreePath,
-}: WorktreeGitDirectoryParams): Promise<string | null> => {
+}: FolderParams): Promise<string | null> => {
   return invokeCommand<string | null>('worktree_git_dir', { worktreePath });
 };
 
@@ -430,9 +415,6 @@ export const worktreeSetupProposal = async ({
   );
   return proposal ?? null;
 };
-
-export type WorktreeRestoreRefusal =
-  'outside-worktree-folder' | 'path-taken' | 'branch-missing' | 'branch-in-use' | 'trash-missing';
 
 export type WorktreeRestoreResult =
   | { readonly kind: 'restored'; readonly path: string }
@@ -576,13 +558,9 @@ export type WorktreeSnapshot = {
   readonly isPartial: boolean;
 };
 
-type WorktreeSnapshotParams = {
-  readonly worktreePath: string;
-};
-
 export const worktreeSnapshot = async ({
   worktreePath,
-}: WorktreeSnapshotParams): Promise<WorktreeSnapshot> => {
+}: FolderParams): Promise<WorktreeSnapshot> => {
   return invokeCommand<WorktreeSnapshot>('worktree_snapshot', { worktreePath });
 };
 
@@ -640,11 +618,7 @@ export const worktreeIsAncestor = async ({
   return invokeCommand<boolean>('worktree_is_ancestor', { worktreePath, sha, head });
 };
 
-type AbortRebaseParams = {
-  readonly worktreePath: string;
-};
-
-export const worktreeAbortRebase = async ({ worktreePath }: AbortRebaseParams): Promise<void> => {
+export const worktreeAbortRebase = async ({ worktreePath }: FolderParams): Promise<void> => {
   await invokeCommand<void>('worktree_abort_rebase', { worktreePath });
 };
 
@@ -663,9 +637,7 @@ export const worktreeStartRebase = async ({
 }: StartRebaseParams): Promise<RebaseStep> =>
   invokeCommand<RebaseStep>('worktree_start_rebase', { worktreePath, onto, branch });
 
-export const worktreeContinueRebase = async ({
-  worktreePath,
-}: AbortRebaseParams): Promise<RebaseStep> =>
+export const worktreeContinueRebase = async ({ worktreePath }: FolderParams): Promise<RebaseStep> =>
   invokeCommand<RebaseStep>('worktree_continue_rebase', { worktreePath });
 
 export type RebaseConflictFile = {
@@ -676,7 +648,7 @@ export type RebaseConflictFile = {
 
 export const worktreeRebaseConflicts = async ({
   worktreePath,
-}: AbortRebaseParams): Promise<ReadonlyArray<RebaseConflictFile>> =>
+}: FolderParams): Promise<ReadonlyArray<RebaseConflictFile>> =>
   invokeCommand<ReadonlyArray<RebaseConflictFile>>('worktree_rebase_conflicts', { worktreePath });
 
 export type CommitRangeParams = {
@@ -898,6 +870,9 @@ export const worktreeStatus = async ({
     baseBranch: baseBranch ?? null,
   });
 };
+
+export const worktreeBranch = ({ worktreePath }: FolderParams): Promise<string | null> =>
+  invokeCommand<string | null>('worktree_branch', { worktreePath });
 
 export type LocalBranchInfo = {
   readonly name: string;

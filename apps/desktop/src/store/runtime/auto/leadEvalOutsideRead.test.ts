@@ -80,6 +80,7 @@ const portsOf = () =>
     worktreeCommitRange: vi.fn(),
     repoDefaultBaseBranch: vi.fn(),
     worktreeStatus: vi.fn(),
+    worktreeBranch: vi.fn(),
     worktreeRemoteHead: vi.fn(),
     listLiveRunIds: vi.fn(),
     isPlanApprovalRequired: () => true,

@@ -9,6 +9,9 @@ type TargetParams = Readonly<{ target: RestoreTarget }>;
 type AskParams = TargetParams &
   Readonly<{ changedSince: ReadonlyArray<string>; otherWriters: ReadonlyArray<string> }>;
 
+type PartialParams = TargetParams &
+  Readonly<{ left: ReadonlyArray<string>; restoredCount: number }>;
+
 type WritersParams = Readonly<{ names: ReadonlyArray<string>; turnNumber: number | null }>;
 
 export type RestoreCopy = Readonly<{
@@ -104,24 +107,35 @@ const nothingOf = ({ target }: TargetParams): RestoreCopy => ({
   confirm: '',
 });
 
-const failedOf = ({ target }: TargetParams): RestoreCopy => {
+const failedTitleOf = ({ target }: TargetParams): string => {
   if (target.scope === 'turn') {
-    return {
-      title: `Couldn't restore reply ${target.turnNumber}`,
-      body: 'Files restored before the error read Restored in the list.',
-      confirm: '',
-    };
+    return `Couldn't restore reply ${target.turnNumber}`;
   }
   if (target.scope === 'undo') {
-    return {
-      title: `Couldn't undo the restore of ${target.subject}`,
-      body: 'The file is as it was.',
-      confirm: '',
-    };
+    return `Couldn't undo the restore of ${target.subject}`;
   }
+  return `Couldn't ${target.isNewFile ? 'remove' : 'restore'} ${target.subject}`;
+};
+
+const failedOf = ({ target }: TargetParams): RestoreCopy => ({
+  title: failedTitleOf({ target }),
+  body:
+    target.scope === 'turn'
+      ? 'Files restored before the error read Restored in the list.'
+      : 'The file is as it was.',
+  confirm: '',
+});
+
+const leftLineOf = ({ paths }: ListParams): string =>
+  paths.length === 1
+    ? `${listOf({ paths })} wasn't touched: its folder is a link now.`
+    : `${listOf({ paths })} weren't touched: their folder is a link now.`;
+
+const partialOf = ({ target, left, restoredCount }: PartialParams): RestoreCopy => {
+  const count = `${restoredCount} of ${restoredCount + left.length} files`;
   return {
-    title: `Couldn't ${target.isNewFile ? 'remove' : 'restore'} ${target.subject}`,
-    body: 'The file is as it was.',
+    title: target.scope === 'undo' ? `Undid the restore of ${count}` : `Restored ${count}`,
+    body: leftLineOf({ paths: left }),
     confirm: '',
   };
 };
@@ -136,6 +150,18 @@ export const restoreCopyOf = ({ outcome }: Params): RestoreCopy => {
       });
     case 'done':
       return doneOf({ target: outcome.target });
+    case 'partial':
+      return partialOf({
+        target: outcome.target,
+        left: outcome.left,
+        restoredCount: outcome.restoredCount,
+      });
+    case 'left':
+      return {
+        title: failedTitleOf({ target: outcome.target }),
+        body: leftLineOf({ paths: outcome.left }),
+        confirm: '',
+      };
     case 'nothing':
       return nothingOf({ target: outcome.target });
     case 'failed':

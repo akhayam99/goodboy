@@ -3,8 +3,10 @@ import { updateProjectIdentity } from '@goodboy/db';
 import type { IsoDateTime } from '@goodboy/types';
 import { projectRelocationUndo } from '../../../features/workspace/projectRelocation';
 import { tauriDatabase } from '../../../shared/lib/db';
-import { repoIdentity } from '../../../shared/lib/repo';
 import type { GetFn, SetFn } from '../../slice-types';
+import { projectById } from '../projects/projectIndex';
+import { identityAt } from './identityAt';
+import { refreshMovedFolder } from './refreshMovedFolder';
 
 export const undoRelocation = (set: SetFn, get: GetFn) => {
   return async (): Promise<void> => {
@@ -28,7 +30,10 @@ export const undoRelocation = (set: SetFn, get: GetFn) => {
             ),
           }));
         }
-        const identity = await repoIdentity({ path: relocation.fromRoot });
+        const identity = await identityAt({
+          kind: projectById(get().projects, relocation.projectId)?.kind,
+          path: relocation.fromRoot,
+        });
         const checkedAt = new Date().toISOString() as IsoDateTime;
         const rootCommit = identity.rootCommits[0] ?? null;
         await updateProjectIdentity({
@@ -61,6 +66,7 @@ export const undoRelocation = (set: SetFn, get: GetFn) => {
         projectRelocationCompleted: [],
         projectRelocationPhase: 'idle',
       });
+      await Promise.all(completed.map(({ projectId }) => refreshMovedFolder({ get, projectId })));
     } catch (error: unknown) {
       set({
         projectRelocationPhase: 'error',

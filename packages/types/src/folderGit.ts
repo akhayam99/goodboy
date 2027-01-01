@@ -8,10 +8,11 @@ export type FirstCommitEntry = Readonly<{
   sample: ReadonlyArray<string>;
   isLeftOut: boolean;
   canToggle: boolean;
-  ignore: string | null;
+  isChanged: boolean;
+  ignore: ReadonlyArray<string>;
 }>;
 
-export type FirstCommitStart = 'no_git' | 'no_commits';
+export type FirstCommitStart = 'no_git' | 'no_commits' | 'changes';
 
 export type FirstCommitAuthor = Readonly<{
   name: string;
@@ -26,6 +27,8 @@ export type FirstCommitPlan = Readonly<{
   author: FirstCommitAuthor;
   entries: ReadonlyArray<FirstCommitEntry>;
   hasIgnoreFile: boolean;
+  secretsInHistory: ReadonlyArray<string>;
+  nested: ReadonlyArray<string>;
 }>;
 
 export type FirstCommit = Readonly<{
@@ -44,4 +47,5 @@ export type FolderGitProbe = Readonly<{
   branch: string | null;
   commitCount: number;
   remoteUrl: string | null;
+  hasRemoteBranch: boolean;
 }>;

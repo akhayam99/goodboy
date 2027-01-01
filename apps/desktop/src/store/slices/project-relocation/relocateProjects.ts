@@ -3,8 +3,9 @@ import { updateProjectIdentity } from '@goodboy/db';
 import type { IsoDateTime } from '@goodboy/types';
 import { projectRelocate } from '../../../features/workspace/projectRelocation';
 import { tauriDatabase } from '../../../shared/lib/db';
-import { repoIdentity } from '../../../shared/lib/repo';
 import type { GetFn, SetFn } from '../../slice-types';
+import { projectById } from '../projects/projectIndex';
+import { identityAt } from './identityAt';
 import { isPendingRelocation } from './isPendingRelocation';
 import type { CompletedProjectRelocation } from './state';
 
@@ -29,6 +30,7 @@ export const relocateProjects = (set: SetFn, get: GetFn) => {
         if (toRoot === null) {
           continue;
         }
+        const kind = projectById(get().projects, candidate.projectId)?.kind;
         const relocationId = crypto.randomUUID();
         const result = await projectRelocate({
           relocationId,
@@ -36,7 +38,7 @@ export const relocateProjects = (set: SetFn, get: GetFn) => {
           fromRoot: candidate.fromRoot,
           toRoot,
         });
-        const identity = candidate.identity ?? (await repoIdentity({ path: toRoot }));
+        const identity = candidate.identity ?? (await identityAt({ kind, path: toRoot }));
         const checkedAt = new Date().toISOString() as IsoDateTime;
         const rootCommit = identity.rootCommits[0] ?? null;
         await updateProjectIdentity({
@@ -59,18 +61,20 @@ export const relocateProjects = (set: SetFn, get: GetFn) => {
                 }
               : project,
           ),
-          projectGitStatus: {
-            ...state.projectGitStatus,
-            [candidate.projectId]: {
-              state: 'ready',
-              branch: null,
-              headSubject: null,
-              upstreamDistance: { kind: 'unknown', reason: 'rev-list-failed' },
-              workingTree: { kind: 'unknown', reason: 'status-read-failed' },
-              upstream: null,
-              inProgress: null,
+          ...(kind !== 'folder' && {
+            projectGitStatus: {
+              ...state.projectGitStatus,
+              [candidate.projectId]: {
+                state: 'ready',
+                branch: null,
+                headSubject: null,
+                upstreamDistance: { kind: 'unknown', reason: 'rev-list-failed' },
+                workingTree: { kind: 'unknown', reason: 'status-read-failed' },
+                upstream: null,
+                inProgress: null,
+              },
             },
-          },
+          }),
           projectRelocationCandidates: state.projectRelocationCandidates.map((entry) =>
             entry.projectId === candidate.projectId ? { ...entry, status: 'done' } : entry,
           ),

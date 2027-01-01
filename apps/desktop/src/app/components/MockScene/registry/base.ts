@@ -105,12 +105,7 @@ import { ModelPickerAutoScene } from '../scenes/ModelPickerAutoScene';
 
 import { FrameScene } from '../scenes/audit/FrameScene';
 import { FirstRunScene } from '../scenes/audit/FirstRunScene';
-import { FirstLapScene } from '../scenes/audit/FirstLapScene';
-import { FirstLapOverviewScene } from '../scenes/audit/FirstLapOverviewScene';
-import { FirstLapPublishScene } from '../scenes/audit/FirstLapPublishScene';
-import { FirstLapMoveScene } from '../scenes/audit/FirstLapMoveScene';
-import { FirstLapMovingScene } from '../scenes/audit/FirstLapMovingScene';
-import { FirstLapReportScene } from '../scenes/audit/FirstLapReportScene';
+import { BootstrapMovingScene } from '../scenes/audit/BootstrapMovingScene';
 import { BoardStatesScene } from '../scenes/audit/BoardStatesScene';
 import { SessionStatesScene } from '../scenes/audit/SessionStatesScene';
 import { SessionHoverScene } from '../scenes/sessions/SessionHoverScene';
@@ -199,6 +194,7 @@ import { FixRunScene } from '../scenes/FixRunScene';
 import { CrashReportScene } from '../scenes/audit/ReportScenes';
 import { BrandTileScene } from '../scenes/onboarding/BrandTileScene';
 import { WriterWaitScene } from '../scenes/nogit/WriterWaitScene';
+import { NewFolderSessionScene } from '../scenes/nogit/NewFolderSessionScene';
 import { NOGIT_CHANGES_SCENES } from '../scenes/nogit/changesScenes';
 import { GitLaterScene, type GitLaterState } from '../scenes/nogit/GitLaterScene';
 import { PickScene, type PickSceneState } from '../scenes/nogit/PickScene';
@@ -299,11 +295,25 @@ const GIT_LATER_STATES: ReadonlyArray<GitLaterState> = [
   'none',
   'review',
   'tracked',
-  'detected',
+  'local',
   'empty',
+  'missing',
+  'publish',
+  'publish-secret',
+  'publish-looks',
+  'publish-key',
+  'publish-key-waits',
+  'publish-failed',
 ];
 
-const PICK_STATES: ReadonlyArray<PickSceneState> = ['code', 'docs', 'inside', 'big'];
+const PICK_STATES: ReadonlyArray<PickSceneState> = [
+  'code',
+  'docs',
+  'inside',
+  'big',
+  'local',
+  'mixed',
+];
 
 const FOLDERS_STATES: ReadonlyArray<FoldersSceneState> = ['home', 'settings'];
 
@@ -318,6 +328,10 @@ const NOGIT_SCENES: Readonly<Record<string, ComponentType>> = Object.fromEntries
       render: ({ theme }) => createElement(GitLaterScene, { state, theme }),
     }),
   ),
+  ...themed({
+    id: 'u26-nogit-new-session',
+    render: ({ theme }) => createElement(NewFolderSessionScene, { theme }),
+  }),
   ...PICK_STATES.flatMap((state) =>
     themed({
       id: `u26-nogit-pick-${state}`,
@@ -439,12 +453,7 @@ export const BASE_SCENES = {
   'model-picker-triggers': ModelPickerTriggersScene,
   frame: FrameScene,
   'first-run': FirstRunScene,
-  'first-lap': FirstLapScene,
-  'overview-first-lap': FirstLapOverviewScene,
-  'first-lap-publish': FirstLapPublishScene,
-  'first-lap-move': FirstLapMoveScene,
-  'first-lap-moving': FirstLapMovingScene,
-  'first-lap-report': FirstLapReportScene,
+  'bootstrap-moving': BootstrapMovingScene,
   'board-states': BoardStatesScene,
   'session-states': SessionStatesScene,
   'sessions-menu': SessionsMenuScene,

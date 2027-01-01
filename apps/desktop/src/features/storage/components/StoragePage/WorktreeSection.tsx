@@ -10,8 +10,8 @@ import {
 } from '@goodboy/ui';
 import { useAppStore, useWorkspaces } from '../../../../store';
 import {
+  isSafeWithOthers,
   isStorageFolderSuggested,
-  storageFolderStatus,
 } from '../../../../store/slices/storage/classifyStorageFolder';
 import type { StorageFilter, StorageScope } from '../../../../store/slices/storage/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
@@ -24,6 +24,7 @@ import { StorageOutcomeNotice } from './StorageOutcomeNotice';
 import { StorageSuggestAfterRow } from './StorageSuggestAfterRow';
 import { WorktreeColumns } from './WorktreeColumns';
 import { WorktreeGroup } from './WorktreeGroup';
+import { WorktreePlaceRow } from './WorktreePlaceRow';
 import { WorktreeRemoveButton } from './WorktreeRemoveButton';
 import type { ToggleFolderParams } from './types';
 
@@ -98,12 +99,8 @@ export const WorktreeSection = ({ scope }: Props) => {
     () =>
       groups
         .flatMap((group) => group.folders)
-        .filter(
-          (folder) =>
-            storageFolderStatus({
-              folder,
-              liveTerminals: terminals.get(folder.path)?.length ?? 0,
-            }) === 'safe',
+        .filter((folder) =>
+          isSafeWithOthers({ folder, liveTerminals: terminals.get(folder.path)?.length ?? 0 }),
         )
         .map((folder) => folder.path),
     [groups, terminals],
@@ -219,6 +216,7 @@ export const WorktreeSection = ({ scope }: Props) => {
           </div>
         )}
         <ScanRepositoryRow />
+        <WorktreePlaceRow />
         <StorageSuggestAfterRow />
       </Band>
       {filter === 'review' ? (

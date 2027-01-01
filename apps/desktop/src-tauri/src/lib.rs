@@ -146,6 +146,8 @@ mod worktree_writer;
 mod command_threading;
 
 #[cfg(test)]
+mod folder_walk_tests;
+#[cfg(test)]
 mod test_support;
 
 #[cfg(target_os = "macos")]
@@ -236,6 +238,7 @@ pub fn run() {
     };
     if let Some(database) = &database {
         repo_trust::hydrate(&util::lock_or_recover(&database.0));
+        worktree::hydrate_places(&util::lock_or_recover(&database.0));
     }
     let bridge_state = bridge::BridgeState::new();
     let turn_registry = turn::TurnRegistry::new();
@@ -429,7 +432,8 @@ pub fn run() {
                 );
             }
             std::thread::spawn(history::clean_stale_copies);
-            if cfg!(windows) {
+            std::thread::spawn(browser::sweep_old_copies);
+            if worktree::is_by_rename() {
                 let trash_handle = app.handle().clone();
                 std::thread::spawn(move || {
                     worktree::delete_left_trash(&trash_handle.state::<db::Db>().0);
@@ -451,16 +455,9 @@ pub fn run() {
                     proc::reap::STALE_TURN_DIR_AGE,
                 );
             });
-            let sweep_handle = app.handle().clone();
-            std::thread::spawn(move || {
-                use tauri::Emitter;
-                let count = proc::reap::sweep_orphans();
-                if count == 0 {
-                    return;
-                }
-                log::info!("[reap] startup sweep stopped {count} orphaned processes");
-                let _ = sweep_handle.emit("orphans-swept", serde_json::json!({ "count": count }));
-            });
+            proc::orphan_sweep::start(app.handle().clone());
+            #[cfg(target_os = "macos")]
+            platform::person_press::install();
             #[cfg(target_os = "macos")]
             app_menu::install(app.handle())?;
             #[cfg(desktop)]
@@ -637,6 +634,10 @@ pub fn run() {
             goodboy_ignore::goodboy_ignore_status,
             goodboy_ignore::goodboy_ignore_apply,
             worktree::worktree_orphans,
+            worktree::worktree_place,
+            worktree::worktree_place_prepare,
+            worktree::worktree_places_reload,
+            worktree::worktree_new_parent,
             worktree::worktree_carry_candidates,
             worktree::worktree_carry_into,
             worktree::worktree_folder_remove,
@@ -707,6 +708,7 @@ pub fn run() {
             history::resolve_copy_prepare,
             history::history_copy_git_dirs,
             worktree::worktree_diff_working,
+            worktree::worktree_branch,
             worktree::worktree_status,
             worktree::worktree_lead_edit_apply,
             worktree::worktree_lead_edit_undo,
@@ -796,6 +798,9 @@ pub fn run() {
             worktree_writer::worktree_writer_status,
             worktree_writer::worktree_write_set_acquire,
             worktree_writer::worktree_write_set_release,
+            worktree_writer::worktree_write_set_cancel,
+            worktree_writer::worktree_write_set_renew,
+            proc::orphan_sweep::orphans_sweep_wait,
             query_bridge::query_bridge_serving,
             query_bridge::project::project_materialize_result,
             query_bridge::tool_need::tool_need_answer,
@@ -825,6 +830,7 @@ pub fn run() {
             file_versions::folder_commands::file_versions_folder_prune,
             file_versions::folder_commands::file_versions_folder_size,
             file_versions::folder_commands::file_versions_folder_forget,
+            file_versions::folder_presence::file_versions_folder_presence,
             summarize::summarize_session,
             summarize::summarize_cancel,
             voice_warm::voice_warm_start,
@@ -843,6 +849,7 @@ pub fn run() {
             repo::project_fetch,
             remote_probe::project_remote_probe,
             publish::project_link_remote,
+            publish::project_unlink_remote,
             bootstrap::bootstrap_prepare,
             bootstrap::bootstrap_apply,
             bootstrap::bootstrap_clear_root,
@@ -852,6 +859,7 @@ pub fn run() {
             publish::project_publish_main,
             repo::repo_init,
             project_folder::project_folder_create,
+            project_folder::project_folder_remove_empty,
             repo::scan_child_repos,
             code_folders::find_code_folders,
             repo_clone::clone_probe,
@@ -862,6 +870,8 @@ pub fn run() {
             folder_git::folder_git_make_first_commit,
             folder_git::folder_git_author_name,
             folder_git::folder_git_probe,
+            folder_git::publish_plan::folder_git_publish_plan,
+            folder_git::publish_plan::folder_git_commit_all,
             folder_signals::read_folder_signals,
             repo::repo_identity,
             repo::find_moved_projects,

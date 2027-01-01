@@ -321,7 +321,7 @@ on acme.test for this session." So a job there has one question, before it start
 gets the wide card once, also when its tab is still lent (`keptTabOf`), and never in the middle of
 a job. A lower level makes the open tabs and the kept answers narrow again (`endBrowserCover`), and
 a start reads the level once more before it lends (`isSessionCovered`). A level that could not be
-read draws no button on the card (`useStartCover`).
+read says so on the card and offers **Retry** in place of the yes (`useStartCover`).
 
 A site is one exact origin. **Take back** and **Not now** leave a no for the site, which stands
 until you press a card again, and ends every lend the session has there. The answers live in memory in Rust (`browser/site_answers.rs`), one set for all windows, checked

@@ -59,7 +59,7 @@ export const ADE_GUIDE = {
         label: 'Where each agent works',
         ide: 'In your open checkout',
         terminal: 'In the folder you started it in',
-        ade: 'In a git worktree for each branch, or one at a time in a folder without git',
+        ade: "In a git worktree for each branch, or one at a time in the folder of a project that isn't online",
       },
       {
         label: 'How context carries between agents',
@@ -92,7 +92,7 @@ export const ADE_GUIDE = {
         id: 'isolation',
         title: 'Isolate each task',
         need: 'Agents never edit the same files at the same time.',
-        how: 'In a git repository, each branch an agent works on gets its own worktree, so your checkout stays untouched. A folder without commits is edited in place by one session at a time. One session can work across several repositories.',
+        how: "In a repository that is online, each branch an agent works on gets its own worktree, so your checkout stays untouched. A project that isn't online is edited in its folder by one session at a time. One session can work across several repositories.",
         links: [{ label: 'Worktrees', href: `${SITE.doc('workspace')}#worktrees` }],
       },
       {

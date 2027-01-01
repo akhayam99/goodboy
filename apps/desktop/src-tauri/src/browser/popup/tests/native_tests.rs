@@ -1,3 +1,8 @@
+mod gate_tests;
+mod jobs_tests;
+mod upload_site_tests;
+mod upload_tests;
+
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
@@ -34,6 +39,7 @@ use crate::query_bridge::protocol::BridgeError;
 use crate::util::{lock_or_recover, now_ms, uuid_v4};
 
 const PROBE_ENV: &str = "GOODBOY_POPUP_PROBE";
+const PART_ENV: &str = "GOODBOY_POPUP_PART";
 const CHILD_LIMIT: Duration = Duration::from_secs(170);
 const STEP_LIMIT: Duration = Duration::from_secs(12);
 const QUIET: Duration = Duration::from_millis(1200);
@@ -1049,7 +1055,10 @@ fn a_covered_scout_edits_a_request_from_start_to_end_with_no_question(probe: &Pr
     done(scout.click(&scout.ref_of("Description")));
     done(scout.click(&scout.ref_of("Cancel")));
     done(scout.click(&scout.ref_of("Edit description")));
-    done(scout.attach(&scout.ref_of("Add pictures"), &folder, &names));
+    let attached = scout
+        .attach(&scout.ref_of("Add pictures"), &folder, &names)
+        .expect("attached");
+    assert_eq!(attached["state"], "attached", "{attached}");
     wait_for("the uploads", || {
         (probe.try_eval(&scout.tab, "uploads")? == 0).then_some(())
     });
@@ -1232,6 +1241,18 @@ fn popups_beside_busy_tabs(probe: &Probe) {
 }
 
 fn drive(probe: &Probe) {
+    if std::env::var(PART_ENV).as_deref() == Ok("uploads") {
+        upload_tests::drive_uploads(probe);
+        return;
+    }
+    if std::env::var(PART_ENV).as_deref() == Ok("gate") {
+        gate_tests::drive_gate(probe);
+        return;
+    }
+    if std::env::var(PART_ENV).as_deref() == Ok("jobs") {
+        jobs_tests::drive_jobs(probe);
+        return;
+    }
     a_sign_in_popup_finishes(probe);
     a_blank_popup_keeps_its_page_and_finishes(
         probe,
@@ -1348,15 +1369,37 @@ extern "C" fn run_in_child() {
     std::process::exit(i32::from(ended.is_err()));
 }
 
-#[test]
-#[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
-fn a_popup_keeps_its_thread_in_real_webkit() {
+fn run_probe(part: &str) {
     let mut command = std::process::Command::new(std::env::current_exe().expect("test binary"));
-    command.env(PROBE_ENV, "1");
+    command.env(PROBE_ENV, "1").env(PART_ENV, part);
     let output =
         crate::proc::probe::run(command, Instant::now() + CHILD_LIMIT).expect("probe starts");
     println!("{}", output.stdout);
     println!("{}", output.stderr);
     assert!(!output.timed_out, "probe timed out");
     assert_eq!(output.code, Some(0));
+}
+
+#[test]
+#[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
+fn a_popup_keeps_its_thread_in_real_webkit() {
+    run_probe("popups");
+}
+
+#[test]
+#[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
+fn an_upload_ends_in_real_webkit() {
+    run_probe("uploads");
+}
+
+#[test]
+#[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
+fn the_usual_jobs_end_in_real_webkit() {
+    run_probe("jobs");
+}
+
+#[test]
+#[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
+fn an_act_is_judged_by_all_it_touches_in_real_webkit() {
+    run_probe("gate");
 }

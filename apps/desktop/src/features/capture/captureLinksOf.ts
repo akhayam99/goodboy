@@ -50,7 +50,6 @@ export const captureLinksOf = ({
       : (projects
           .filter(
             (project) =>
-              project.kind === 'repo' &&
               project.disconnectedAt === undefined &&
               hasWord({ word: repoWord, text: project.name }),
           )

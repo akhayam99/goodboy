@@ -23,10 +23,7 @@ export const RepoTrustSection = ({ workspaceId }: Props) => {
   const projects = useAppStore(
     useShallow((state) =>
       state.projects.filter(
-        (project) =>
-          project.workspaceId === workspaceId &&
-          project.kind === 'repo' &&
-          project.disconnectedAt === undefined,
+        (project) => project.workspaceId === workspaceId && project.disconnectedAt === undefined,
       ),
     ),
   );

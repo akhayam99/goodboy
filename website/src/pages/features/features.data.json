@@ -831,7 +831,7 @@
         },
         {
           "title": "Start from scratch",
-          "text": "Begin with an empty folder. Goodboy starts the repository, a first session works in it, and Publish puts main on GitHub when you are ready.",
+          "text": "Begin with an empty folder and no git. Agents work in it, you can undo each reply, and Publish puts the project on GitHub when you are ready.",
           "group": "Workspaces and folders",
           "also": "start from scratch"
         },

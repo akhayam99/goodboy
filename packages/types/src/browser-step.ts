@@ -31,7 +31,12 @@ export type BrowserStepReason =
   | 'notFileField'
   | 'oneFileOnly'
   | 'noAnswer'
-  | 'disabled';
+  | 'disabled'
+  | 'uploadFailed'
+  | 'uploadUnfinished'
+  | 'fileTurnedDown'
+  | 'stillUploading'
+  | 'nothingNew';
 
 export type BrowserStepFacts = {
   readonly stepId: string;

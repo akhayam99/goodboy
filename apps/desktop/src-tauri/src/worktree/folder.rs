@@ -1,6 +1,9 @@
 use super::error::WorktreeError;
+use super::forget_away::forget_away_worktree_with;
 use super::git::{git, RunGit};
 use super::inspect::{canonical_path, inspect_worktree_with};
+use super::places::is_away;
+use super::project_roots::ProjectRoots;
 use super::remove::{
     foreign_directory_reason_with, forget_missing_with, has_git_link, remove_by_rename_with,
     remove_dir_all_retrying, remove_worktree_checked_with, status_removal_reasons_with,
@@ -119,6 +122,9 @@ fn remove_folder_in(
     is_lease_live: &mut dyn FnMut(&Path) -> bool,
 ) -> Result<WorktreeRemovalResult, WorktreeError> {
     let repo_path = home.repo_path.as_path();
+    if is_away(target) {
+        return Ok(kept_folder(target, WorktreeRemovalReason::PlaceAway));
+    }
     let outside = || kept_folder(target, WorktreeRemovalReason::OutsideWorktreeFolder);
     if !home.is_there() {
         return Ok(outside());
@@ -160,6 +166,9 @@ fn remove_folder_in(
         }
         WorktreeInspection::Missing { path } => {
             return Ok(WorktreeRemovalResult::Missing { path });
+        }
+        WorktreeInspection::PlaceAway { .. } => {
+            return Ok(kept_folder(&folder, WorktreeRemovalReason::PlaceAway));
         }
         WorktreeInspection::RepositoryUnavailable { .. } => {
             return Ok(kept_folder(
@@ -211,18 +220,31 @@ pub async fn worktree_folder_remove(
     path: String,
     mode: Option<WorktreeRemovalMode>,
     allow_local_commits: Option<bool>,
+    is_forgetting: Option<bool>,
 ) -> Result<WorktreeRemovalResult, WorktreeError> {
     let registry = leases.0.clone();
     let selected = mode.unwrap_or(WorktreeRemovalMode::Safe);
     tauri::async_runtime::spawn_blocking(move || {
-        remove_worktree_folder_allowing(
-            Path::new(&repo_path),
-            Path::new(&path),
-            selected,
-            allow_local_commits.unwrap_or(false),
-            &mut |cwd, args| git(cwd, args),
-            &mut |target| crate::turn::is_folder_held(&app, &registry, target),
-        )
+        if is_forgetting == Some(true) {
+            return forget_away_worktree_with(
+                Path::new(&repo_path),
+                Path::new(&path),
+                &mut |cwd, args| git(cwd, args),
+                &mut |target| crate::turn::is_folder_held(&app, &registry, target),
+            );
+        }
+        let (repo, folder) = (Path::new(&repo_path), Path::new(&path));
+        let projects = ProjectRoots::of_app(&app)?.still_in_the_app();
+        projects.unless_used(repo, folder, &mut |cwd, args| git(cwd, args), || {
+            remove_worktree_folder_allowing(
+                repo,
+                folder,
+                selected,
+                allow_local_commits.unwrap_or(false),
+                &mut |cwd, args| git(cwd, args),
+                &mut |target| crate::turn::is_folder_held(&app, &registry, target),
+            )
+        })
     })
     .await
     .map_err(|e| WorktreeError::Io(std::io::Error::other(e.to_string())))?

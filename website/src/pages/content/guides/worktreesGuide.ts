@@ -135,9 +135,9 @@ export const WORKTREES_GUIDE = {
         },
         {
           id: 'git-first',
-          title: 'A repository needs a first commit',
+          title: 'A repository that is only on your computer',
           paragraphs: [
-            'A session branches from the latest commit, so a repository with no commit holds sessions back. The board offers Make the first commit and shows what goes in before it happens.',
+            'When you add a repository with nothing online, agents edit its folder, one session at a time. Press Work on branches in Workspace, Projects when you want a worktree for each branch.',
           ],
           links: [
             {
@@ -192,7 +192,7 @@ export const WORKTREES_GUIDE = {
       {
         question: 'Do agents change my open checkout?',
         answer:
-          'No. In a git repository each agent edits in its own worktree, so your checkout and its uncommitted changes stay as you left them.',
+          'No, when the repository is online: each agent edits in its own worktree, so your checkout and its uncommitted changes stay as you left them.',
       },
       {
         question: 'Does Goodboy delete worktrees on its own?',

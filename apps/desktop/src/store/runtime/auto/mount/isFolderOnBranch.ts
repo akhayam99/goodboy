@@ -1,5 +1,5 @@
 import type { SessionMountView, SessionProjectMount } from '@goodboy/types';
-import { worktreeStatus } from '../../../../features/worktree/worktree';
+import { worktreeBranch } from '../../../../features/worktree/worktree';
 import { diskBranchOf } from './diskBranchOf';
 
 type Params = {
@@ -16,7 +16,7 @@ export const isFolderOnBranch = async ({ folder }: Params): Promise<boolean> => 
   }
   const onDisk = await diskBranchOf({
     view: { worktreePath, isAttached },
-    readStatus: worktreeStatus,
+    readBranch: worktreeBranch,
   });
   return onDisk === branch;
 };

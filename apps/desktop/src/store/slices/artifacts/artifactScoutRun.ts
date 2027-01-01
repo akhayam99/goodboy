@@ -57,6 +57,7 @@ import { invokeAgentList, invokeAgentUpdateStatus } from '../../../features/work
 import { selectMountById } from '../project-mounts/selectors';
 import { startFanOutChildren } from '../workflows/scoutTree';
 import { openTurnStartWindow } from '../turn/turnStartWindow';
+import { isStalledArtifactRun } from './isStalledArtifactRun';
 import type { GetFn, SetFn } from './types';
 import { sessionById } from '../sessions/sessionIndex';
 
@@ -122,8 +123,6 @@ const probeRelPath = ({ root, relPath }: Readonly<{ root: string; relPath: strin
 };
 
 const TERMINAL: ReadonlyArray<Agent['status']> = ['completed', 'failed', 'skipped'];
-
-const RECOVERABLE_KINDS: ReadonlyArray<Agent['kind']> = ['wireframe', 'report'];
 
 type ChildrenParams = Readonly<{ agents: ReadonlyArray<Agent>; containerId: AgentId }>;
 
@@ -792,11 +791,6 @@ const recoveryFor = ({
   }
 };
 
-const isStalledContainer = ({ container }: Readonly<{ container: Agent }>): boolean =>
-  RECOVERABLE_KINDS.includes(container.kind) &&
-  container.deletedAt == null &&
-  !TERMINAL.includes(container.status);
-
 const rearmDeadline = ({
   get,
   sessionId,
@@ -824,7 +818,7 @@ export const recoverArtifactScouts = (set: SetFn, get: GetFn) => {
     const agents = get().sessionPhaseRuns?.[sessionId] ?? [];
     const stalled = agents.filter(
       (agent) =>
-        isStalledContainer({ container: agent }) &&
+        isStalledArtifactRun({ agent }) &&
         !containers.has(agent.id) &&
         liveChildrenOf({ agents, containerId: agent.id }).length > 0,
     );

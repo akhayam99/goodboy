@@ -2,7 +2,6 @@ import type { AgentId, SessionId, SessionProjectMount } from '@goodboy/types';
 import { classifyAgent } from '../../../features/session/agent-kind';
 import { isBranchlessSession } from '../../../shared/utils/isBranchlessSession';
 import type { AppState } from '../../types';
-import { selectFirstLapProject } from '../../slices/bootstrap/firstLap';
 import { rewriterCopyFor } from '../../slices/history/rewriterCopyFor';
 import { inPlaceFoldersOf } from '../../slices/project-mounts/inPlaceFoldersOf';
 import { selectActiveMount, selectMountById } from '../../slices/project-mounts/selectors';
@@ -60,8 +59,7 @@ export const runSpotOf = ({ state, sessionId, agentId }: Params): RunSpot | null
       folder: isInCopy ? null : mount.worktreePath,
     };
   }
-  const folder =
-    selectFirstLapProject({ state, sessionId }) ?? inPlaceFoldersOf({ state, sessionId })[0];
+  const folder = inPlaceFoldersOf({ state, sessionId })[0];
   return folder === undefined
     ? { place: SESSION_FOLDER, name: '', folder: null }
     : { place: `In ${folder.name}`, name: folder.name, folder: folder.rootPath };

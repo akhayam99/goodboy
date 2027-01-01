@@ -54,7 +54,7 @@ type Case = {
   readonly mounts: ReadonlyArray<SessionProjectMount>;
   readonly views?: ReadonlyArray<SessionMountView>;
   readonly fallback: SessionProjectMount | null;
-  readonly isFirstLap?: boolean;
+  readonly isInFolder?: boolean;
   readonly scratchPath?: string | null;
   readonly expected: ExploreTarget;
 };
@@ -157,11 +157,11 @@ const CASES: ReadonlyArray<Case> = [
     expected: { kind: 'none' },
   },
   {
-    name: 'shows the project folder during the first lap',
+    name: 'shows the folder a session works in',
     requestedPath: null,
     mounts: [],
     fallback: null,
-    isFirstLap: true,
+    isInFolder: true,
     expected: { kind: 'root', path: '/work/ledger-core', projectName: 'ledger-core' },
   },
   {
@@ -173,11 +173,11 @@ const CASES: ReadonlyArray<Case> = [
     expected: { kind: 'scratch', path: '/scratch/session-harborline' },
   },
   {
-    name: 'prefers a mount over the first lap folder',
+    name: 'prefers a mount over the folder',
     requestedPath: null,
     mounts: [NOTIFY],
     fallback: NOTIFY,
-    isFirstLap: true,
+    isInFolder: true,
     expected: NOTIFY_TARGET,
   },
 ];
@@ -191,7 +191,7 @@ describe('selectExploreMount', () => {
         views: scenario.views ?? scenario.mounts.map((mount) => viewOf(mount)),
         fallback: scenario.fallback,
         projects: PROJECTS,
-        firstLapProject: scenario.isFirstLap === true ? LEDGER_PROJECT : null,
+        folder: scenario.isInFolder === true ? LEDGER_PROJECT : null,
         scratchPath: scenario.scratchPath ?? null,
       }),
     ).toEqual(scenario.expected);

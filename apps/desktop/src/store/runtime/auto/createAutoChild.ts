@@ -1,3 +1,4 @@
+import { isFolderPlace } from '@goodboy/core/auto';
 import { getAgentById, insertAgent, type AutoDelegation, type Database } from '@goodboy/db';
 import { brandId, type Agent, type AgentId, type MountId, type SessionId } from '@goodboy/types';
 import { autoChildRoutingOf } from '../../../features/auto/autoChildRoutingOf';
@@ -42,7 +43,8 @@ export const createAutoChild = async ({
   if (existing !== null) {
     return { kind: 'exists', agent: existing };
   }
-  const mountId = delegationMountIdOf({ delegation });
+  const target = delegationMountIdOf({ delegation });
+  const mountId = target !== null && isFolderPlace({ mount: { id: target } }) ? null : target;
   try {
     const agent = await insertAgent(db, {
       id: delegation.childAgentId,

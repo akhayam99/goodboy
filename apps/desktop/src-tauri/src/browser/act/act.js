@@ -9,6 +9,19 @@ const TIP_INSET = 6;
 
 const isCalm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+const rectOnTopOf = (e) => {
+  const r = call(e, 'getBoundingClientRect');
+  const rect = { left: r.left, top: r.top, width: r.width, height: r.height };
+  for (let frame = frameOf(e); frame; frame = frameOf(frame)) {
+    const inside = insideOf(frame);
+    rect.left = inside.left + rect.left * inside.scaleX;
+    rect.top = inside.top + rect.top * inside.scaleY;
+    rect.width *= inside.scaleX;
+    rect.height *= inside.scaleY;
+  }
+  return rect;
+};
+
 const layerOf = (child) => {
   const host = call(document, 'createElement', 'div');
   call(host, 'setAttribute', 'aria-hidden', 'true');
@@ -22,7 +35,7 @@ const drawMark = (e) => {
   box.style.cssText = `position:absolute;inset:-2px;outline:2px solid ${BLUE};border-radius:4px;box-sizing:border-box`;
   const host = layerOf(box);
   const place = () => {
-    const r = call(e, 'getBoundingClientRect');
+    const r = rectOnTopOf(e);
     host.style.cssText = `${OVER_PAGE}left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
   };
   return { host, place };
@@ -62,10 +75,10 @@ const middleOf = (e) => {
 const within = (value, most) => Math.max(0, Math.min(value, most));
 
 const tipOf = (e) => {
-  const r = call(e, 'getBoundingClientRect');
+  const r = rectOnTopOf(e);
   return {
     x: within(r.left + r.width / 2, innerWidth - ARROW_BOX.width),
-    y: within(r.bottom - Math.min(TIP_INSET, r.height / 2), innerHeight - ARROW_BOX.height),
+    y: within(r.top + r.height - Math.min(TIP_INSET, r.height / 2), innerHeight - ARROW_BOX.height),
   };
 };
 
@@ -137,7 +150,8 @@ const hold = (e) => {
 };
 
 const isFiling =
-  ['fits', 'point', 'attach'].includes(op) || (op === 'facts' && expect === 'attach');
+  ['fits', 'point', 'attach', 'hand', 'paste'].includes(op) ||
+  (op === 'facts' && expect === 'attach');
 
 const isLate = () => Number(deadline) > 0 && Date.now() > Number(deadline);
 const target = ref ? elementOf(ref) : null;
@@ -157,16 +171,27 @@ const differenceOf = () => {
   return now.own === approved.own ? '' : 'reacted';
 };
 
+const isPageRead = watched === 'yes';
+
+const hasNewWordsAround = () => {
+  if (!['click', 'enter'].includes(op)) return false;
+  if (wordsAround(judged) !== approved.around) return true;
+  if (approved.dialog !== undefined && dialogPrintOf(signsInDialogs(judged)) !== approved.dialog)
+    return true;
+  return isPageRead && readingOf(judged).print !== approved.reading;
+};
+
 const stopOf = () => {
   const stopped = pageStop();
   if (stopped) return stopped;
   if (differenceOf()) return 'changed';
+  if (hasNewWordsAround()) return 'changed';
   if (isFiling) return '';
   return hitOf(target).isClear ? '' : 'covered';
 };
 
 const reactionOf = () => {
-  const stopped = pageStop() || differenceOf();
+  const stopped = pageStop() || differenceOf() || (hasNewWordsAround() ? 'changed' : '');
   if (stopped) return stopped;
   return hitOf(target).isClear ? '' : 'reacted';
 };
@@ -191,7 +216,7 @@ const press = (e) => {
   );
 };
 
-const click = (e) => {
+const pointAt = (e) => {
   const p = hitOf(e);
   const o = {
     bubbles: true,
@@ -218,14 +243,18 @@ const click = (e) => {
     new PointerEvent('pointerup', { ...o, pointerId: 1, isPrimary: true, pointerType: 'mouse' }),
   );
   fire(e, new MouseEvent('mouseup', o));
+};
+
+const click = (e) => {
+  pointAt(e);
   const reaction = reactionOf();
   if (reaction) return settled(e, reaction);
   press(e);
   return { ok: true };
 };
 
-const activeOf = () => {
-  let active = get(document, 'activeElement');
+const activeOf = (e) => {
+  let active = get(get(e, 'ownerDocument'), 'activeElement');
   while (active) {
     const deeper = get(active, 'shadowRoot')?.activeElement;
     if (!deeper) break;
@@ -255,10 +284,11 @@ const readBack = async (e, wanted, read, same) => {
 
 const canPlaceCaret = (e, to) => {
   if (get(e, 'isContentEditable')) {
-    getSelection().selectAllChildren(e);
+    const selection = call(get(e, 'ownerDocument'), 'getSelection');
+    selection.selectAllChildren(e);
     if (to === 'all') return true;
-    if (getSelection().rangeCount === 0) return to === '';
-    getSelection().collapseToEnd();
+    if (selection.rangeCount === 0) return to === '';
+    selection.collapseToEnd();
     return true;
   }
   e.select?.();
@@ -271,19 +301,37 @@ const canPlaceCaret = (e, to) => {
   }
 };
 
+const PICKED_TYPES = ['date', 'time', 'datetime-local', 'month', 'week'];
+
+const isPicked = (e) => isTag(e, 'input') && PICKED_TYPES.includes(get(e, 'type'));
+
+const pickMoment = (e, text, to) => {
+  if (to === 'end') return { error: 'no_end' };
+  const held = e.value;
+  e.value = text;
+  if (e.value === '' && text !== '') {
+    e.value = held;
+    return { error: 'wrong_format' };
+  }
+  fire(e, new Event('input', { bubbles: true, composed: true }));
+  fire(e, new Event('change', { bubbles: true }));
+  return readBack(e, text, wholeOf, exact);
+};
+
 const type = async (e, text, to) => {
   if (!isEditable(e)) return { error: 'not_typable' };
   const held = rawOf(e);
   if ((held.trim() !== '' || holdsMore(e)) && to === '') return { error: 'holds_text' };
   focusOn(e);
-  if (activeOf() !== e) return { error: 'not_focused' };
+  if (activeOf(e) !== e) return { error: 'not_focused' };
   const stopped = strictReactionOf();
   if (stopped) return { error: stopped };
+  if (isPicked(e)) return pickMoment(e, text.trim(), to);
   if (!canPlaceCaret(e, to)) return { error: 'no_end' };
   const didType =
     text === ''
-      ? call(document, 'execCommand', 'delete')
-      : call(document, 'execCommand', 'insertText', false, text);
+      ? call(get(e, 'ownerDocument'), 'execCommand', 'delete')
+      : call(get(e, 'ownerDocument'), 'execCommand', 'insertText', false, text);
   if (!didType) return { error: 'not_typable' };
   return readBack(e, to === 'end' ? `${held}${text}` : text, wholeOf, sameFor(e, to));
 };
@@ -371,6 +419,20 @@ const scroll = (e, to) => {
   return { ok: true };
 };
 
+const MAX_LISTED = 200;
+const FIRST_LISTED = 40;
+const BEHIND = 10;
+
+const keptOf = (seen) => {
+  if (seen.length <= MAX_LISTED) return seen;
+  const first = seen.slice(0, FIRST_LISTED);
+  const rest = seen.slice(FIRST_LISTED);
+  const inView = rest.findIndex((e) => rectOnTopOf(e).top + rectOnTopOf(e).height > 0);
+  const room = MAX_LISTED - FIRST_LISTED;
+  const from = within((inView === -1 ? rest.length : inView) - BEHIND, rest.length - room);
+  return [...first, ...rest.slice(from, from + room)];
+};
+
 if (!['release', 'leave', 'unstage'].includes(op) && location.origin !== site)
   return json({ error: 'away' });
 
@@ -383,9 +445,9 @@ if (op === 'controls' && ref) {
 
 if (op === 'controls') {
   const seen = rootsOf(document)
-    .flatMap((r) => queryAll(r, LISTED))
+    .flatMap((r) => queryAll(r, '*'))
     .filter(isListable);
-  const kept = seen.slice(0, 200).map((e) => ({ ref: refFor(e), ...factsOf(e, true) }));
+  const kept = keptOf(seen).map((e) => ({ ref: refFor(e), ...factsOf(e, true) }));
   return json({ page: pageOf(), controls: kept, isCut: seen.length > kept.length });
 }
 
@@ -395,6 +457,7 @@ if (op === 'facts') {
   const page = pageOf();
   if (!target) return json({ page, control: null, bound: '' });
   const facts = factsOf(judged);
+  const reading = isPageRead ? readingOf(judged) : null;
   const changed = isFiling ? {} : changeOf(target, text, to);
   const control = {
     ref,
@@ -403,8 +466,10 @@ if (op === 'facts') {
     whole: capped(wholeOf(judged)),
     picks: clean(optionOf(target, option)?.text),
     ...changed,
+    reading: reading?.facts ?? null,
   };
-  return json({ page, control, bound: keep(printOf(judged)) });
+  const print = { ...printOf(judged), reading: reading?.print, dialog: reading?.dialog };
+  return json({ page, control, bound: keep(print) });
 }
 
 if (op === 'leave') {
@@ -421,6 +486,8 @@ if (op === 'unstage') {
   unstage(to);
   return json({ ok: true });
 }
+
+if (op === 'landed') return json(landed());
 
 if (ref && !target) return json({ error: 'gone' });
 
@@ -469,6 +536,7 @@ const doers = {
   enter: () => enter(target),
   scroll: () => scroll(target, to),
   attach: () => attach(target, JSON.parse(text), { key: to, wanted: option }),
+  hand: () => hand(target, JSON.parse(text), { key: to }),
 };
 const run = await doers[op]?.();
 if (!run) return json({ error: 'op' });

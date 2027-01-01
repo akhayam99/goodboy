@@ -3,6 +3,7 @@ import { deleteAllSessionFileVersions } from './deleteAllSessionFileVersions';
 import { forgetFolderVersions } from './forgetFolderVersions';
 import { loadFolderHistorySize } from './loadFolderHistorySize';
 import { loadSessionFolderTurns } from './loadSessionFolderTurns';
+import { readFolderTurnOfRun } from './readFolderTurnOfRun';
 import { readFolderVersion } from './readFolderVersion';
 import { prepareFolderVersions } from './prepareFolderVersions';
 import { pruneFolderVersions } from './pruneFolderVersions';
@@ -26,6 +27,7 @@ export const createFileVersionsSlice = ({ set, get }: SliceDeps) => {
     restoreFolderChange: restoreFolderChange({ set, get }),
     undoFolderRestore: undoFolderRestore({ set, get }),
     checkFolderRestore: checkFolderRestore(),
+    readFolderTurnOfRun: readFolderTurnOfRun({ get }),
     readFolderVersion: readFolderVersion(),
     loadFolderHistorySize: loadFolderHistorySize({ set, get }),
     retryFolderCapture: retryFolderCapture({ set, get }),

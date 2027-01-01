@@ -1,4 +1,5 @@
 import {
+  type AdmissionSubstep,
   AUTO_BRIEF_VERSION,
   AUTO_DELEGATION_DEADLINE_MINUTES,
   browserActLineOf,
@@ -6,12 +7,12 @@ import {
   composeBriefDecisions,
   composeDelegationKickoff,
   delegateCardWordsOf,
+  type DelegateChildSpec,
   delegationDepthOf,
+  isFolderPlace,
+  type PickableMount,
   sameBriefRelaunchRefusalOf,
   substepLinkOf,
-  type AdmissionSubstep,
-  type DelegateChildSpec,
-  type PickableMount,
 } from '@goodboy/core/auto';
 import {
   getPausedAutoDelegationOfQuestion,
@@ -42,6 +43,7 @@ import { stepOfChild } from './plan/stepOfChild';
 import { writerFamilyOf } from './childRouting/writerFamilyOf';
 import type { AgentVerbContext } from './verbContext';
 import type { ResolvedDelegateChild } from './resolveChild/resolvedDelegateChild';
+import { changedInFolderOf } from './resolveChild/changedInFolderOf';
 import { inputsOf } from './resolveChild/inputsOf';
 import { refuse } from './resolveChild/refuse';
 import { repairedChildOf } from './resolveChild/repairedChildOf';
@@ -68,19 +70,23 @@ export type ResolveDelegateChildParams = Readonly<{
 }>;
 
 type RetryNoteParams = {
+  readonly isInFolder: boolean;
   readonly retry: AutoDelegation;
   readonly hasInstructions: boolean;
 };
 
-const retryNoteOf = ({ retry, hasInstructions }: RetryNoteParams): string => {
+const retryNoteOf = ({ isInFolder, retry, hasInstructions }: RetryNoteParams): string => {
+  const where = isInFolder ? 'folder' : 'worktree';
+  const kept = isInFolder ? 'the changed files' : 'the commits, the changed files';
+  const left = isInFolder ? 'the changed files stay' : 'the commits and the changed files stay';
   const ended = `The earlier attempt ended ${retry.outcome ?? 'without a result'} (${retry.reason ?? 'no reason recorded'}).`;
   if (hasInstructions) {
-    return `${ended} Its work is still in this worktree: the commits, the changed files and your earlier report stay. Keep what is already done and follow the new instructions below on top of it. Do not start over.`;
+    return `${ended} Its work is still in this ${where}: ${kept} and your earlier report stay. Keep what is already done and follow the new instructions below on top of it. Do not start over.`;
   }
   if (retry.outcome === 'completed') {
     return `${ended} Do the work again from the start of the task below.`;
   }
-  return `${ended} Its work is still in this worktree: the commits and the changed files stay. Look at what is already done, keep it, and continue from where it stopped until the task below is done. Do not start over.`;
+  return `${ended} Its work is still in this ${where}: ${left}. Look at what is already done, keep it, and continue from where it stopped until the task below is done. Do not start over.`;
 };
 
 type BriefVersionParams = {
@@ -320,6 +326,13 @@ export const resolveDelegateChild = async ({
     return refuse({ slot, code: routing.code, message: routing.message });
   }
   const mount = picked.mount;
+  const isInFolder = isFolderPlace({ mount });
+  const canPublish = !isInFolder;
+  if (isInFolder && (child.publish !== null || child.isMergeAsked)) {
+    notes.push(
+      `child ${slot + 1}: ${mount.mountName ?? 'This project'} is not online, so there is no pull request or branch to change. It works without the push`,
+    );
+  }
   if (revise === null && retry === null && continueWith === null && !isProposal) {
     const earlier = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
     const relaunch = sameBriefRelaunchRefusalOf({
@@ -346,6 +359,15 @@ export const resolveDelegateChild = async ({
   const factsText = [
     gathered === null ? null : composeBranchFacts({ facts: gathered.facts }),
     mount.setupFact ?? null,
+    isInFolder && role === 'reviewer'
+      ? changedInFolderOf({
+          name: mount.mountName ?? 'this folder',
+          changes: await ctx.ports.readSessionChanges({
+            sessionId: grant.sessionId,
+            placeId: mount.id,
+          }),
+        })
+      : null,
   ]
     .filter((line): line is string => line !== null)
     .join('\n\n');
@@ -358,11 +380,14 @@ export const resolveDelegateChild = async ({
     inputs: inputs.bodies,
     revise: revise === null ? null : revise.revise,
     mountLabel: mountLabelOf({ mount }),
+    isInFolder,
     isWindows: isWindows(),
     facts: factsText === '' ? null : factsText,
     decisions,
     retryNote:
-      retry === null ? null : retryNoteOf({ retry, hasInstructions: continueWith !== null }),
+      retry === null
+        ? null
+        : retryNoteOf({ isInFolder, retry, hasInstructions: continueWith !== null }),
     instructions: continueWith?.text ?? null,
     guidance: lead.guidance,
     stepLine: step.line,
@@ -434,8 +459,8 @@ export const resolveDelegateChild = async ({
               depth: delegationDepthOf({ request: parent.request }) + 1,
             },
           }),
-        ...(child.publish !== null && { publish: child.publish }),
-        ...(child.isMergeAsked && { merge: true }),
+        ...(canPublish && child.publish !== null && { publish: child.publish }),
+        ...(canPublish && child.isMergeAsked && { merge: true }),
         ...(child.isMore === true && { more: true }),
         ...(continueWith !== null && { continueWith }),
       },

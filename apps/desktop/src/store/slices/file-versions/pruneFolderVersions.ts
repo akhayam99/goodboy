@@ -46,13 +46,7 @@ const pruneOneFolder = async ({ folderPath, nowMs }: FolderParams): Promise<numb
 
 export const pruneFolderVersions = ({ get }: SliceDeps) => {
   return async ({ nowMs }: Params): Promise<PruneSummary> => {
-    const folderPaths = [
-      ...new Set(
-        get()
-          .projects.filter((project) => project.kind === 'folder')
-          .map((project) => project.rootPath),
-      ),
-    ];
+    const folderPaths = [...new Set(get().projects.map((project) => project.rootPath))];
     let prunedCount = 0;
     let lastError: unknown = null;
     for (const folderPath of folderPaths) {

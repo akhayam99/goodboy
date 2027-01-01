@@ -9,16 +9,36 @@ use crate::worktree::types::{ChangeBranchArgs, CreateArgs};
 use std::path::{Path, PathBuf};
 
 fn temp_root(name: &str) -> PathBuf {
-    let root = std::env::temp_dir().join(format!(
-        "goodboy-{name}-{}-{}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
-    ));
-    std::fs::create_dir_all(&root).unwrap();
+    let root = std::env::temp_dir().join(format!("goodboy-{name}-{}", crate::util::uuid_v4()));
+    std::fs::create_dir(&root).unwrap();
     root
+}
+
+#[test]
+fn two_tests_that_ask_at_the_same_moment_get_two_folders() {
+    const ASKING: usize = 8;
+    let start = std::sync::Barrier::new(ASKING);
+    let found: Vec<PathBuf> = std::thread::scope(|scope| {
+        let asking: Vec<_> = (0..ASKING)
+            .map(|_| {
+                scope.spawn(|| {
+                    start.wait();
+                    (0..200)
+                        .map(|_| temp_root("same-moment"))
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        asking
+            .into_iter()
+            .flat_map(|one| one.join().unwrap())
+            .collect()
+    });
+    let apart: std::collections::BTreeSet<&PathBuf> = found.iter().collect();
+    for root in &apart {
+        std::fs::remove_dir(root).unwrap();
+    }
+    assert_eq!(apart.len(), found.len());
 }
 
 fn git_ok(cwd: &Path, args: &[&str]) -> String {

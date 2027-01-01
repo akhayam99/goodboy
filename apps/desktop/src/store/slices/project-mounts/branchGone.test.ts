@@ -320,6 +320,28 @@ describe('removeGoneMount', () => {
     expect(h.deleteSessionMount).not.toHaveBeenCalled();
   });
 
+  it('forgets the row and leaves the folder when a project uses it', async () => {
+    const store = makeStore();
+    const { set, get } = wire({ store });
+    h.removeWorktreeChecked.mockImplementation(async () => ({
+      kind: 'kept',
+      path: '/kept/payments-api',
+      reasons: ['used-by-project'],
+    }));
+
+    const result = await removeGoneMount({ set, get })(KEY);
+
+    expect(result).toEqual({
+      kind: 'forgotten',
+      reason: null,
+      removed: null,
+      isFolderRemoved: false,
+    });
+    expect(h.deleteSessionMount).toHaveBeenCalledWith(
+      expect.objectContaining({ mountId: MOUNT_ID }),
+    );
+  });
+
   it('aborts without deleting when the mount was reopened while waiting for the lock', async () => {
     const store = makeStore();
     const { set, get } = wire({ store });

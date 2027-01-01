@@ -7,6 +7,7 @@ import type {
   MessageAttachment,
   MountId,
   MountTargetSnapshot,
+  ProjectId,
   ProviderId,
   ProviderRunId,
   SessionId,
@@ -15,7 +16,7 @@ import type {
 } from '@goodboy/types';
 import type { AnsweredAsk } from '../../../features/permissions/askBatchOf';
 import type { OpenPermissionAsk } from '../../../features/permissions/openPermissionAsksOf';
-import type { WriteSetEntry } from '../../../features/worktree/worktree';
+import type { WriteSetEntry } from '../../../features/worktree/writeSetTypes';
 export type { SetFn, GetFn } from '../../slice-types';
 
 export type SendTurnResult = Readonly<{
@@ -33,7 +34,8 @@ export type AutoChildRefusal = 'auto_child_unread' | 'auto_child_off_route' | 'a
 
 export type TurnRefusal = 'provider_limit' | 'folder_busy' | 'turn_running' | AutoChildRefusal;
 
-export type TurnFailureReason = 'model_not_available' | 'authentication' | 'app_error';
+export type TurnFailureReason =
+  'model_not_available' | 'authentication' | 'app_error' | 'folder_gone';
 
 type TurnSettledInfo = Readonly<{
   runId: ProviderRunId;
@@ -51,6 +53,7 @@ export type SendTurnInput = Readonly<{
   agentId?: AgentId;
   mountId?: MountId;
   mountTarget?: MountTargetSnapshot;
+  folderTarget?: Readonly<{ projectId: ProjectId; path: string }>;
   resolveCopyPath?: string;
   resolveThreadIds?: ReadonlyArray<string>;
   onStarted?: () => void;

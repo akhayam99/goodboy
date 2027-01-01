@@ -6,7 +6,7 @@ use super::{
 };
 use std::path::{Path, PathBuf};
 
-fn temp_root(name: &str) -> PathBuf {
+pub(super) fn temp_root(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!(
         "goodboy-folder-git-{name}-{}-{}",
         std::process::id(),
@@ -19,13 +19,13 @@ fn temp_root(name: &str) -> PathBuf {
     crate::util::native_path::canonicalize(root).unwrap()
 }
 
-fn write(root: &Path, relative: &str, body: &str) {
+pub(super) fn write(root: &Path, relative: &str, body: &str) {
     let path = root.join(relative);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, body).unwrap();
 }
 
-fn git_out(cwd: &Path, args: &[&str]) -> String {
+pub(super) fn git_out(cwd: &Path, args: &[&str]) -> String {
     let out = crate::path_env::command("git")
         .args(args)
         .current_dir(cwd)
@@ -35,7 +35,7 @@ fn git_out(cwd: &Path, args: &[&str]) -> String {
     String::from_utf8(out.stdout).unwrap().trim().to_string()
 }
 
-fn acme_web(name: &str) -> PathBuf {
+pub(super) fn acme_web(name: &str) -> PathBuf {
     let root = temp_root(name);
     write(&root, "package.json", "{}");
     write(&root, "README.md", "# acme-web");
@@ -63,7 +63,7 @@ fn args(root: &Path, include: &[&str]) -> FirstCommitArgs {
     }
 }
 
-fn committed(root: &Path) -> Vec<String> {
+pub(super) fn committed(root: &Path) -> Vec<String> {
     git_out(root, &["ls-tree", "-r", "--name-only", "HEAD"])
         .lines()
         .map(str::to_string)
@@ -99,7 +99,7 @@ fn the_plan_groups_what_goes_in_and_what_stays_out() {
             (EntryKind::Dependencies, "node_modules/", 1, true),
             (EntryKind::Output, "dist/", 1, true),
             (EntryKind::Secret, "*.pem", 2, false),
-            (EntryKind::Secret, ".env*", 2, false),
+            (EntryKind::Secret, ".env", 2, false),
             (EntryKind::System, ".DS_Store", 1, false),
         ]
     );
@@ -163,7 +163,14 @@ fn the_first_commit_keeps_every_secret_out_and_writes_the_ignore_file() {
     assert_eq!(made.branch, "main");
     assert_eq!(git_out(&root, &["symbolic-ref", "--short", "HEAD"]), "main");
     let ignore = std::fs::read_to_string(root.join(".gitignore")).unwrap();
-    for line in ["node_modules/", "/dist/", ".env*", "*.pem", ".DS_Store"] {
+    for line in [
+        "node_modules/",
+        "/dist/",
+        ".env",
+        ".env.*",
+        "*.pem",
+        ".DS_Store",
+    ] {
         assert!(ignore.lines().any(|found| found == line), "missing {line}");
     }
     assert!(git_out(&root, &["remote"]).is_empty());
@@ -200,7 +207,7 @@ fn an_ignore_file_that_is_not_utf_8_keeps_its_bytes_in_the_first_commit() {
 fn a_secret_can_never_be_asked_into_the_first_commit() {
     let root = acme_web("ask-secret");
 
-    let refused = make_first_commit_blocking(&args(&root, &[".env*"])).unwrap_err();
+    let refused = make_first_commit_blocking(&args(&root, &[".env"])).unwrap_err();
 
     assert!(matches!(refused, FolderGitError::UnknownEntry(_)));
     assert!(!root.join(".git").exists());
@@ -359,6 +366,36 @@ fn the_probe_tells_no_git_an_empty_repository_commits_and_a_repository_above() {
 }
 
 #[test]
+fn the_probe_tells_a_remote_with_a_branch_from_an_address_alone() {
+    let root = temp_root("probe-remote-branch");
+    let path = root.to_string_lossy().into_owned();
+    write(&root, "notes.md", "hello");
+    let has_branch = || probe_blocking(&path).unwrap().has_remote_branch;
+
+    assert!(!has_branch());
+    git_out(&root, &["init", "-q"]);
+    assert!(!has_branch());
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+    git_out(
+        &root,
+        &["remote", "add", "origin", "https://example.com/acme.git"],
+    );
+    assert!(!has_branch());
+    git_out(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    assert!(has_branch());
+    git_out(
+        &root,
+        &[
+            "symbolic-ref",
+            "refs/remotes/origin/HEAD",
+            "refs/remotes/origin/main",
+        ],
+    );
+    assert!(has_branch());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn the_probe_writes_nothing_in_the_folder() {
     let root = temp_root("probe-read-only");
     write(&root, "notes.md", "hello");
@@ -384,6 +421,7 @@ fn a_repository_nested_in_the_folder_stays_out_of_the_first_commit() {
     let plan = first_commit_plan_blocking(&root.to_string_lossy()).unwrap();
     make_first_commit_blocking(&args(&root, &[])).unwrap();
 
+    assert_eq!(plan.nested, ["widgets"]);
     assert!(plan
         .entries
         .iter()
@@ -407,5 +445,300 @@ fn the_name_in_git_is_read_and_an_empty_one_is_none() {
     );
     git_out(&root, &["config", "user.name", " "]);
     assert_eq!(author_name_blocking(&path).unwrap(), None);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+const SHARED_NAMES: &str =
+    include_str!("../../../../../packages/core/src/auto/secret-name.fixture.json");
+
+#[derive(serde::Deserialize)]
+struct SecretNames {
+    #[serde(rename = "secret")]
+    held: Vec<String>,
+    plain: Vec<String>,
+}
+
+#[test]
+fn a_secret_name_is_told_apart_as_in_the_list_the_typescript_side_is_tested_against() {
+    let names: SecretNames = serde_json::from_str(SHARED_NAMES).unwrap();
+
+    assert!(!names.held.is_empty() && !names.plain.is_empty());
+    for name in &names.held {
+        assert!(super::is_secret_name(name), "{name}");
+    }
+    for name in &names.plain {
+        assert!(!super::is_secret_name(name), "{name}");
+    }
+}
+
+#[test]
+fn a_secret_in_capital_letters_stays_out_on_a_disk_that_tells_case_apart_too() {
+    let root = temp_root("capital-secrets");
+    git_out(&root, &["init", "-q"]);
+    git_out(&root, &["config", "core.ignorecase", "false"]);
+    write(&root, "README.md", "# ledger-core");
+    let kept_out = [
+        ".ENV",
+        "config/.Env.Local",
+        "keys/DEPLOY.PEM",
+        "keys/Cert.PFX",
+        "keys/server.pem",
+        "keys/ID_RSA",
+        "keys/Credentials.JSON",
+    ];
+    for name in kept_out {
+        write(&root, name, "northwind");
+    }
+
+    let plan = first_commit_plan_blocking(&root.to_string_lossy()).unwrap();
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    let shown: Vec<(&str, u32)> = plan
+        .entries
+        .iter()
+        .filter(|entry| entry.kind == EntryKind::Secret)
+        .map(|entry| (entry.key.as_str(), entry.files))
+        .collect();
+    assert_eq!(
+        shown,
+        [
+            ("*.pem", 2),
+            (".env", 2),
+            ("*.pfx", 1),
+            ("credentials.json", 1),
+            ("id_rsa", 1),
+        ]
+    );
+    assert_eq!(committed(&root), [".gitignore", "README.md"]);
+    for name in kept_out {
+        assert!(super::is_ignored(&root, name).unwrap(), "{name}");
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_folder_named_like_a_secret_goes_in_as_the_preview_says() {
+    let root = temp_root("secret-folders");
+    let inside = [
+        "src/Credentials/form.ts",
+        "src/credentials/deep/id_rsa/[draft] a.ts",
+        "docs/old.key/notes.md",
+        "deploy/.env.d/readme.md",
+    ];
+    let kept_out = [
+        "credentials",
+        "src/Credentials/credentials",
+        "tls.key",
+        "docs/old.key/tls.key",
+        ".env",
+        "deploy/.env.d/.env.local",
+        "id_rsa",
+    ];
+    for name in inside.iter().chain(&kept_out) {
+        write(&root, name, "northwind");
+    }
+
+    let plan = first_commit_plan_blocking(&root.to_string_lossy()).unwrap();
+    let shown: u32 = plan
+        .entries
+        .iter()
+        .filter(|entry| !entry.is_left_out)
+        .map(|entry| entry.files)
+        .sum();
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    let files = committed(&root);
+    assert_eq!(shown, 4);
+    assert_eq!(files.len(), 5, "{files:?}");
+    for name in kept_out {
+        assert!(super::is_ignored(&root, name).unwrap(), "{name}");
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_file_with_a_star_in_its_name_goes_in_from_a_folder_named_like_a_secret() {
+    let root = temp_root("secret-folder-star");
+    let name = "src/id_rsa/[draft] *.ts";
+    write(&root, name, "northwind");
+    write(&root, "id_rsa", "northwind");
+
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    assert_eq!(committed(&root), [".gitignore", name]);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_look_counts_for_the_version_git_add_writes_also_with_windows_line_ends() {
+    let root = super::publish_tests::harborline("look-line-ends");
+    git_out(&root, &["config", "core.autocrlf", "false"]);
+    for name in [".npmrc", "app/.npmrc"] {
+        write(&root, name, "registry=https://example.com\r\n");
+    }
+    super::publish_tests::save(&root, "Add registry");
+    git_out(&root, &["config", "core.autocrlf", "true"]);
+    write(&root, ".npmrc", "registry=https://example.com/dana\r\n");
+    write(&root, "app/.npmrc", "registry=https://example.com/app\r\n");
+    let objects = || git_out(&root, &["count-objects"]);
+    let before = objects();
+
+    let plan = super::publish_plan::publish_plan_blocking(&root.to_string_lossy()).unwrap();
+    let seen: Vec<super::history::LookedAt> = plan
+        .history_secrets
+        .iter()
+        .map(|secret| super::history::LookedAt {
+            path: secret.path.clone(),
+            blobs: secret
+                .versions
+                .iter()
+                .map(|version| version.blob.clone())
+                .collect(),
+        })
+        .collect();
+    let written = objects();
+    let made = super::publish_plan::commit_looked_at(&root.to_string_lossy(), &[], &seen);
+
+    assert_eq!(written, before);
+    assert!(made.is_ok(), "{:?}", made.err());
+    assert!(plan.history_secrets.iter().all(|file| {
+        git_out(&root, &["rev-parse", &format!("HEAD:{}", file.path)]) == file.versions[0].blob
+    }));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn twelve_secret_files_are_read_with_as_many_git_calls_as_one() {
+    use super::secret_contents::{read_blobs, HeldKey, SecretHint};
+    use crate::worktree::git_argv_log;
+    let root = super::publish_tests::harborline("read-at-once");
+    let key = format!("-----BEGIN {} KEY-----\nabc\n", "PRIVATE");
+    let mut texts: Vec<String> = (0..12).map(|index| format!("registry={index}\n")).collect();
+    texts.extend([String::new(), key, "no line end".to_string()]);
+    for (index, text) in texts.iter().enumerate() {
+        write(&root, &format!("app{index}/.npmrc"), text);
+    }
+    std::fs::write(root.join("bytes"), [0, 10, 255, 10]).unwrap();
+    super::publish_tests::save(&root, "registries");
+    let blob_of = |path: &str| git_out(&root, &["rev-parse", &format!("HEAD:{path}")]);
+    let mut blobs: Vec<String> = (0..texts.len())
+        .map(|index| blob_of(&format!("app{index}/.npmrc")))
+        .collect();
+    blobs.extend([
+        blob_of("bytes"),
+        blob_of("app0"),
+        "0".repeat(40),
+        blob_of("bytes"),
+    ]);
+    let asked: Vec<&str> = blobs.iter().map(String::as_str).collect();
+
+    git_argv_log::reset();
+    let found = read_blobs(&root, &asked).unwrap();
+
+    assert_eq!(git_argv_log::recorded().len(), 2);
+    assert_eq!(found.len(), blobs.len() - 1);
+    for (index, blob) in blobs.iter().enumerate() {
+        let held = (index == 13).then_some(HeldKey::PrivateKey);
+        let hint = (index > 14).then_some(SecretHint::Unreadable);
+        assert_eq!(found[blob].held, held, "{index}");
+        if index != 13 {
+            assert_eq!(found[blob].hint, hint, "{index}");
+        }
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn every_name_that_begins_like_an_env_file_stays_out() {
+    let root = temp_root("envoy");
+    for name in [
+        ".envoy.yaml",
+        ".environment.md",
+        "env.md",
+        ".env",
+        ".envrc",
+        ".envrc.local",
+        ".env-old",
+        ".env_ci",
+    ] {
+        write(&root, name, "northwind");
+    }
+
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    assert_eq!(committed(&root), [".gitignore", "env.md"]);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn an_env_file_that_is_an_example_by_its_name_goes_in_and_the_real_ones_stay_out() {
+    let root = temp_root("env-example");
+    let examples = [
+        ".env.dist",
+        ".env.example",
+        ".env.local.example",
+        "app/.env.sample",
+        "app/.env.template",
+    ];
+    let kept_out = [
+        ".env",
+        ".env.local",
+        ".env.production",
+        ".env.example.local",
+        "app/.env",
+    ];
+    for name in examples.iter().chain(&kept_out) {
+        write(&root, name, "TOKEN=northwind");
+    }
+
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    let mut expected: Vec<&str> = examples.to_vec();
+    expected.push(".gitignore");
+    expected.sort_unstable();
+    assert_eq!(committed(&root), expected);
+    for name in examples.iter().chain(&kept_out) {
+        assert!(
+            super::is_secret_name(name.rsplit('/').next().unwrap()),
+            "{name} is still kept from an agent"
+        );
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn the_files_a_system_leaves_behind_stay_out_and_go_in_the_ignore_file() {
+    let root = temp_root("system-files");
+    git_out(&root, &["init", "-q"]);
+    git_out(&root, &["config", "core.ignorecase", "false"]);
+    write(&root, "README.md", "# ledger-core");
+    let left = [
+        ".DS_Store",
+        "docs/Thumbs.db",
+        "docs/desktop.ini",
+        "photos/Desktop.ini",
+    ];
+    for name in left {
+        write(&root, name, "system");
+    }
+
+    let plan = first_commit_plan_blocking(&root.to_string_lossy()).unwrap();
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    let shown: Vec<(&str, u32)> = plan
+        .entries
+        .iter()
+        .filter(|entry| entry.kind == EntryKind::System)
+        .map(|entry| (entry.key.as_str(), entry.files))
+        .collect();
+    assert_eq!(
+        shown,
+        [("desktop.ini", 2), (".DS_Store", 1), ("Thumbs.db", 1)]
+    );
+    assert_eq!(committed(&root), [".gitignore", "README.md"]);
+    for name in left {
+        assert!(super::is_ignored(&root, name).unwrap(), "{name}");
+    }
     std::fs::remove_dir_all(root).unwrap();
 }

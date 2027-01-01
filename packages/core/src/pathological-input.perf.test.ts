@@ -9,6 +9,7 @@ import { stripControlMarkers } from './context/marker-parsing';
 import { parseToolPattern } from './permissions/matcher';
 import { parseCliVersion } from './providers/cliVersion';
 import { parseClaudeUsageText } from './providers/limits/parseClaudeUsageText';
+import { findSecretMatches } from './secret-scan';
 import { extractJson } from './summarizer/extract-json';
 import { parseIssueBrief } from './summarizer/issue-brief';
 
@@ -115,6 +116,10 @@ const CASES: ReadonlyArray<Case> = [
     name: 'extractJson on a json tag and spaces before trailing text',
     run: () => extractJson({ raw: `\`\`\`json${' '.repeat(100_000)}x` }),
     budgetMs: 50,
+  },
+  {
+    name: 'findSecretMatches on repeated jwt heads without a payload',
+    run: () => findSecretMatches({ text: 'eyJaaaaa-'.repeat(22_000) }),
   },
   {
     name: 'parseToolPattern matches a six-wildcard rule on a hostile command',

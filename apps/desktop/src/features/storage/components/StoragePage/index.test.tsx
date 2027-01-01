@@ -220,6 +220,23 @@ describe('StoragePage', () => {
     expect(screen.getByText(/idle under 30 days/)).toBeDefined();
   });
 
+  it('puts a folder that a project uses in In use, with its name, and out of To review', () => {
+    const path = '/repos/ledger-core/.goodboy/worktrees/used-tree';
+    const used = folder('used-tree', {
+      facts: facts(path, { reasons: ['used-by-project'], verdict: 'unavailable' }),
+    });
+    state.storageFolders = [used, recent];
+    state.projects = [aProject({ name: 'ledger-exports', rootPath: path })];
+    render(<StoragePage />);
+
+    expect(screen.queryByText('goodboy/used-tree')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: /In use/ }));
+
+    screen.getByText('goodboy/used-tree');
+    screen.getByText('ledger-exports uses this folder');
+    expect(screen.queryByText('Deleted session')).toBeNull();
+  });
+
   it('names a windows folder by its name, its whole place on hover', async () => {
     const path = 'C:\\Users\\Rowan Vale\\.goodboy\\wt\\1a2b3c4d';
     state.storageFolders = [
@@ -380,6 +397,81 @@ describe('StoragePage', () => {
     expect(cells.length).toBeGreaterThan(0);
   });
 
+  describe('a worktree on a disk that is away', () => {
+    const awayPath = '/Volumes/Fast/worktrees/ledger-core-1a2b/retry';
+    const away = folder('retry', {
+      path: awayPath,
+      sizeBytes: null,
+      facts: facts(awayPath, {
+        lastCommitAt: null,
+        reasons: ['place-away'],
+        verdict: 'unavailable',
+      }),
+    });
+
+    const askToForget = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Forget worktree' }));
+      return within(screen.getByRole('group', { name: 'Forget this worktree?' }));
+    };
+
+    it('offers to forget it in the row, says what stays, and does nothing on Cancel', () => {
+      state.storageFolders = [away, safeIdle];
+      state.forgetAwayFolder = vi.fn();
+      render(<StoragePage />);
+      screen.getByText("Folder isn't there now");
+
+      const confirm = askToForget();
+      confirm.getByText(
+        'You can use goodboy/retry again, with all its commits. The files on its disk stay there.',
+      );
+      expect(screen.queryByRole('dialog')).toBeNull();
+      fireEvent.click(confirm.getByRole('button', { name: 'Cancel' }));
+
+      expect(state.forgetAwayFolder).not.toHaveBeenCalled();
+      screen.getByRole('button', { name: 'Forget worktree' });
+    });
+
+    it('says why nothing was forgotten and takes a second try', async () => {
+      state.storageFolders = [away];
+      const forgetAwayFolder = vi
+        .fn()
+        .mockResolvedValueOnce({
+          kind: 'kept',
+          path: awayPath,
+          reasons: ['commits-on-no-branch'],
+          message: null,
+        })
+        .mockResolvedValueOnce({ kind: 'failed', path: awayPath, message: 'git said no' })
+        .mockResolvedValueOnce({ kind: 'removed', path: awayPath, sizeBytes: 0, restore: null });
+      state.forgetAwayFolder = forgetAwayFolder;
+      render(<StoragePage />);
+      const confirm = askToForget();
+      const retry = () => fireEvent.click(confirm.getByRole('button', { name: 'Forget worktree' }));
+
+      retry();
+      await confirm.findByText(/^Nothing was forgotten: the folder has commits on no branch/);
+      retry();
+      await confirm.findByText('git said no');
+      retry();
+      await waitFor(() =>
+        expect(screen.queryByRole('group', { name: 'Forget this worktree?' })).toBeNull(),
+      );
+
+      expect(forgetAwayFolder).toHaveBeenCalledTimes(3);
+      expect(forgetAwayFolder).toHaveBeenLastCalledWith({ path: awayPath });
+    });
+
+    it('offers it for a folder in use too, and never for one that is there', () => {
+      state.storageFolders = [{ ...away, origin: 'in-use', why: 'active-session' }, safeIdle];
+      render(<StoragePage />);
+      expect(screen.queryByRole('button', { name: 'Forget worktree' })).toBeNull();
+
+      fireEvent.click(screen.getByText('In use'));
+
+      askToForget().getByText(/The session stays, without this folder\./);
+    });
+  });
+
   it('bulk removes only clean idle folders and never offers the dirty or untracked ones', () => {
     render(<StoragePage />);
 
@@ -404,6 +496,27 @@ describe('StoragePage', () => {
       mode: 'safe',
       isSkippingKept: true,
     });
+  });
+
+  it('removes a folder that was a project once only from its own row', () => {
+    const former = folder('study-plan', {
+      facts: facts('/repos/ledger-core/.goodboy/worktrees/study-plan', {
+        reasons: ['used-by-removed-project'],
+      }),
+    });
+    state.storageFolders = [former];
+    render(<StoragePage />);
+
+    expect(screen.queryByRole('button', { name: /safe folder/ })).toBeNull();
+    expect(screen.queryByText(/safe to remove$/)).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: `Select ${former.branch}` })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Remove/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Remove this folder?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
+
+    expect(state.removeStorageFolders).toHaveBeenCalledWith({ paths: [former.path], mode: 'safe' });
   });
 
   it('floats a selection bar from a row checkbox and confirms above it', () => {

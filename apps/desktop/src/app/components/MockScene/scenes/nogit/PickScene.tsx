@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
 import type { InvokeArgs } from '@tauri-apps/api/core';
-import type { FirstCommitPlan, FolderFileKind, FolderSignals, GitRepoCheck } from '@goodboy/types';
+import type {
+  FirstCommitPlan,
+  FolderFileKind,
+  FolderGitProbe,
+  FolderSignals,
+  GitRepoCheck,
+} from '@goodboy/types';
 import { NewWorkspaceForm } from '../../../../../shared/components/NewWorkspaceForm';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { SETTING_NEW_PROJECT_PARENT } from '../../../../../features/settings/settings';
 import { useAppStore } from '../../../../../store';
 import { mockSceneIpc } from '../mockSceneIpc';
 
-export type PickSceneState = 'code' | 'docs' | 'inside' | 'big';
+export type PickSceneState = 'code' | 'docs' | 'inside' | 'big' | 'local' | 'mixed';
 
 type Props = {
   readonly state: PickSceneState;
@@ -20,6 +26,9 @@ const ACME_NOTES = `${HOME}/Documents/acme-notes`;
 const HARBORLINE = `${HOME}/Code/harborline`;
 const HANDBOOK = `${HARBORLINE}/handbook`;
 const ACME_RESEARCH = `${HOME}/Documents/acme-research`;
+const NORTHWIND = `${HOME}/Code/northwind`;
+const LEDGER = `${HOME}/Code/ledger-core`;
+const CHILDREN = ['ledger-core', 'notify-relay', 'payments-api'] as const;
 const GB = 1024 * 1024 * 1024;
 
 const PICK = {
@@ -27,6 +36,8 @@ const PICK = {
   docs: ACME_NOTES,
   inside: HANDBOOK,
   big: ACME_RESEARCH,
+  local: LEDGER,
+  mixed: NORTHWIND,
 } as const satisfies Record<PickSceneState, string>;
 
 const NO_FILES: Readonly<Record<FolderFileKind, number>> = {
@@ -92,6 +103,8 @@ const FIRST_COMMIT: FirstCommitPlan = {
   branch: 'main',
   author: { name: 'Dana Reyes', email: 'dana@acme.dev', isFallback: false },
   hasIgnoreFile: false,
+  secretsInHistory: [],
+  nested: [],
   entries: [
     {
       key: 'src/',
@@ -100,7 +113,8 @@ const FIRST_COMMIT: FirstCommitPlan = {
       sample: ['src/'],
       isLeftOut: false,
       canToggle: false,
-      ignore: null,
+      isChanged: false,
+      ignore: [],
     },
   ],
 };
@@ -118,7 +132,25 @@ const plainAt = ({ path }: PathParams): GitRepoCheck => ({
   errorKind: 'not_a_repository',
 });
 
+const probeOf = ({ path }: PathParams): FolderGitProbe => ({
+  path,
+  state: 'tracked',
+  rootPath: path,
+  branch: 'main',
+  commitCount: 38,
+  remoteUrl: null,
+  hasRemoteBranch: !path.endsWith('ledger-core'),
+});
+
 const CHECKS: Readonly<Record<string, GitRepoCheck>> = {
+  [LEDGER]: {
+    isRepo: true,
+    rootPath: LEDGER,
+    resolvedPath: LEDGER,
+    defaultBranch: 'main',
+    error: null,
+    errorKind: null,
+  },
   [HANDBOOK]: {
     isRepo: true,
     rootPath: HARBORLINE,
@@ -157,7 +189,11 @@ const answerFor =
       case 'validate_git_repo':
         return CHECKS[pathOf(payload)] ?? plainAt({ path: pathOf(payload) });
       case 'scan_child_repos':
-        return [];
+        return pathOf(payload) === NORTHWIND
+          ? CHILDREN.map((name) => ({ name, path: `${NORTHWIND}/${name}`, defaultBranch: 'main' }))
+          : [];
+      case 'folder_git_probe':
+        return probeOf({ path: pathOf(payload) });
       case 'repo_identity':
         return { rootCommits: [], remoteUrl: null };
       case 'read_folder_signals':

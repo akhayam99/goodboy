@@ -6,6 +6,7 @@ import {
   branchHeadSha,
   deleteBranchChecked,
 } from '../../../features/worktree/branchCleanup';
+import { USED_BY_PROJECT_REASON } from '../../../features/worktree/usedByProjectReason';
 import { projectFetch } from '../../../shared/lib/repo';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { loadMountViews } from '../project-mounts/mountViews';
@@ -119,6 +120,9 @@ export const runAfterMergeCleanup = (set: SetFn, get: GetFn) => {
     }
     if (unmounted.kept) {
       const { reason } = unmounted;
+      if (reason === USED_BY_PROJECT_REASON) {
+        return { kind: 'kept', keptBecause: keptBecauseFolder({ branch, reason }) };
+      }
       const ignoredFiles = await ignoredFilesOf({
         reason,
         repoRoot: view.repoRoot,

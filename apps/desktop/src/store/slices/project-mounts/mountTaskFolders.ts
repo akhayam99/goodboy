@@ -1,5 +1,4 @@
 import type { AgentId, Project, ProjectId, ProviderRunId, SessionId } from '@goodboy/types';
-import { isProjectInFirstLap } from '../bootstrap/firstLap';
 import { admitProjectMount } from './admitProjectMount';
 import { runMaterializationBatch } from './materializationGate';
 import { taskFolderCandidates } from './taskFolderCandidates';
@@ -48,7 +47,7 @@ export const mountTaskFolders = async ({
     pinnedProjectIds,
     linkedProjectIds,
     text,
-  }).filter((project) => !isProjectInFirstLap({ state: get(), projectId: project.id }));
+  }).filter((project) => project.kind === 'repo');
   if (candidates.length === 0) {
     return { mounted: [], asked: [], failed: [] };
   }

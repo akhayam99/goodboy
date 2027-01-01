@@ -287,12 +287,63 @@ or link around it when its name says more, and shows the form it sends. The carr
 in the fingerprint, and a different element in their place is `changed`. A shadow root
 the page made closed cannot be read, so a link inside one is not seen.
 
-`attach` puts files of the session into a file field, with no system panel. `controls` lists
-a file input, also a hidden one behind its label, with the kind `file`, and a drop zone with
-the kind `dropzone`. A label or a button stands for the one file input of its form. With none
-or several the answer names the refs of the file fields. Where there is no input, the page
-gets a `drop`, or a `paste` in an editor, and only when it accepts one. A click on a file
-input stays refused.
+`attach` puts files of the session into a page the way a person would, with no system panel.
+`controls` lists a file input, also a hidden one behind its label, with the kind `file`, and a
+drop zone with the kind `dropzone`. A label, a button, a drop area or a text box stands for the
+one file input it owns: the one it names (`for`, `aria-controls`, `aria-owns`), the one in its
+shadow root, the one of its form, or the hidden one in the same part of the page, up to the
+box that holds a second editor. With several the answer names their refs.
+
+The page script picks the way (`fits` in `attach.js`), and Rust holds it (`Way` in `files.rs`):
+
+1. `field`: the file input takes the files.
+2. `chooser`: there is no input yet, and a button that speaks of files makes one when it is
+   pressed. The act presses that button, and `platform/web_chooser.rs` answers the open panel of
+   the page with the approved files, so none is drawn. WebKit reads a chosen file from disk,
+   so `act/handed.rs` writes the checked bytes to a private folder in the system's temporary
+   folder. The folder goes at once when the page took nothing, else a day later, at a start of the
+   app or at the next such upload. A button that submits, one of the closed list, or one that
+   changed since it was judged is never pressed for this. The files go only to a chooser of the
+   lent site: for a frame of another site the answer names that site and nothing is handed over.
+3. `zone`: a `drop`, or a `paste` in an editor, only when the page accepts one. A scripted drop
+   has a flaw in WebKit: `webkitGetAsEntry()` gives an entry with a name and no bytes, so a page
+   that reads it gets `NotFoundError`. A drop that leaves no trace is not repeated, because an
+   upload from a worker or a foreign frame is not heard. The answer says to look first, and a
+   second `attach` of the same files to the same editor is a paste.
+
+A click on a file input stays refused. A press of the agent that opens a chooser shows no panel:
+the page gets no file, and the answer says to run `attach` with the same ref. A click or a key of
+the person in that tab wins for a second (`platform/person_press.rs`): their panel opens as always
+and gets none of the agent's files.
+
+`attach` ends when the page does. `act/landing.rs` looks at the page and at its running
+requests four times a second, up to 50 seconds, and answers one of three states: `attached`;
+`uploading`, when a request still runs; or `stuck`, with `why`: the request that failed with its
+status, the one that never answered, the mark the page left in the text, or the page's own
+message. A failure wins over names that show, after three calm seconds in which the page can try
+again by itself. `landed.js` reads an upload mark next to the name of the file, a new picture, address or
+name, a new alert, and words of failure beside the name of a file. Take back and Stop are read before every look, so they win in the middle
+of an upload. Only `attached` counts as a done step.
+
+A look (`page` or `controls`) first waits for the page (`act/settle.rs`): a quarter of a second
+after an act, then until the requests that run have ended, 2.5 seconds at most. A request that
+outlives one wait, like a stream, is not waited for again.
+
+`controls` also lists a box the page made clickable with no role (its own pointer cursor, a name,
+no control inside), and what is inside a frame of the same site. A frame of another site stays
+closed to it, also when both pages set `document.domain`. Every rule reads through the frame: the
+words, fields and buttons of the dialog around it, the language, what covers it, a sign in address
+or a password field in it. A page with more than 200 controls gives the first 40 and the 160 from the
+part in sight on, and `next` says to scroll to the last ref and look again. `type` sets a date or
+a time field from `2027-01-31`, `09:30` and the like, and says the format when the page refuses.
+
+An agent that goes round in circles hears it (`act/stillness.rs`). When four looks of the same
+kind (`page`, or `controls` with the same ref) find the same text and a minute has passed since
+the last change, the answer carries `next`: nothing new for so many minutes, take the next step
+or end the turn as blocked, which is how the Lead gets the fact. The step keeps the reason
+`nothingNew`, and its row reads **Nothing new on the page for 4 minutes**. An act that ends the
+same way three times in a row, with nothing new on the page in between, is told not to try again. The lend keeps a hash of what was seen
+and tried, never the text. A page with a running clock is always new, so it is not caught.
 
 `browser/act/files.rs` decides which files go. The folders come from the turn's session
 (`query_bridge/session_files.rs`): its mounts, its artifacts and the files attached to its
@@ -382,11 +433,59 @@ send a message or a mail. The list is read on the seen and the accessible name o
 text included, and on both names of the button a label presses. It is read on a link of at most three
 words, on a longer one that starts like Sign in with, and on one of up to five words that runs a
 script. It is also read on the parts of an address, on the whole text of a picked option, and on the
-box around a bare Yes or Confirm that speaks of a removal. Comment, Post and Reply stay ordinary
-work, Send reply asks. Enter asks in a longer box with no form and in a field whose name speaks of a
-message, since it can send one. An unknown or a missing name asks nothing. An act on its way stops
-when the yes gets narrower under it.
-On a page whose language is not one of the six, every button asks. Emptying a field asks nothing, but
+box around a button that speaks of a removal. A bare Yes, OK, Confirm or Accept, on a button, a
+link or a plain box, asks unless a dialog around it says in words we know what it agrees to and that
+is not on the list (`consent_words.rs`). Words of consent joined by and, please or all ("Agree and
+continue", "Accept all") are one bare yes. "Are you sure?", "Please confirm", "Warning", "Do you want
+to continue?" and theirs explain nothing, and neither does a number. Beside a bare "Are you sure?" a
+title like "Order 42" is not enough: the box must name an act we know, such as leave, rename or
+unsaved changes. Words of no way back (cannot be undone, permanent, irreversible) ask by themselves,
+for every button of the dialog but Cancel and Close. A sign of money or access in the text of the
+dialog itself (`signs.js`, below) asks too, so Confirm under "Your card will be charged 240 EUR" is
+yours, and OK on "Import finished" runs whatever the page around it says. A button with no name asks in a dialog that only
+asks for a yes, and is pressed elsewhere. In a dialog that can be read only in part (a frame of another site, more than
+4,000 characters, another language) all but Cancel and Close ask. The dialog is read again right
+before the press, and new words or another number in it stop the act: a yes to 40 never pays 4000.
+Only a clock may run on: seconds, and minutes or 4:59 beside a word such as in or left.
+Comment, Post and Reply stay ordinary work, Send reply asks. Enter asks in a longer box with no form
+and in a field whose name speaks of a message, since it can send one. Elsewhere an unknown or a
+missing name asks nothing. An act on its way stops when the yes gets narrower under it.
+
+Continue, Proceed, Next and theirs, for a click and for Enter, follow the page they stand on
+(`going_on.rs`, `reading.js`, `signs.js`). In a dialog that explains nothing they ask like a Yes.
+Everywhere they ask when one of these holds, and run with no question otherwise:
+
+- The visible page has a sign of money (an amount with its currency, price, fee, charge, payment,
+  invoice, subscription, IBAN and theirs) or of access (access, permission). Card, order, plan,
+  account and transfer count only with a companion within four words on the same line: "your card",
+  "order no. 1182", "choose an account", and not "move the card to Doing". "Total" counts with an
+  amount, or with a bare number that ends its line. `output`, fixed fields and picked options count,
+  and what is typed in a field doesn't. Names of links and buttons outside the form or dialog count
+  only when they show an amount, or as a part of a sentence. "In order", "floor plan" and a few more
+  never count.
+- The page tells what will happen to others (`result_words.rs`): "will be deleted", "anyone with the
+  link", "400 customers get this by email", "Dana joins the team", "Continue as Dana".
+- The form or dialog around them, or the whole page when that says nothing, has a word of the closed
+  list or of no way back, or the page asks a bare "Are you sure?".
+- The address of the page, its frame, the form or the link is a heavy one: the closed list, and cart,
+  payment, billing, subscribe, consent and oauth.
+- The only text field is an email, a phone or a username.
+- The page can't be read: another language, a frame of another site, an element that hides its words,
+  or more than 20,000 characters.
+
+"Next" as a plain link follows the same rule, since a page can listen without showing it. Submit,
+Finish, Done and theirs ask beside a sign of money, or beside a frame of another site in their own
+form. So does a name of up to five words that commits (`pay_words.rs`: Confirm booking, Reserve now,
+Save and continue) when the page shows an amount or such a frame is there. A button whose own name
+holds an amount always asks; a plain link, a choice and a long row don't. All of these read the page again right
+before the press, and a new sign, another amount or a new word of the closed list stops it. Under
+the question one line says why, with a short quote of the page that goes to you and never to the
+agent: `This page mentions money: "Total 240 EUR".` An amount inside a picture, and one a style
+sheet draws, are not read. The lists are words, so a page can say a heavy thing in words they don't
+know: `tests/gate_pages.json` holds the pages of both sides, and the ones known to pass.
+What is in none of the six languages asks, whatever the element is, except a plain link and a click in a
+text field. The language is the strictest one of the page, the frame and the element, and letters
+outside the Latin alphabet count as unread. Emptying a field asks nothing, but
 replacing a picture or a masked secret still does. The never list, the sign in page and the
 checks before each act hold as they are. Goodboy judges by the name and the form, and a page that lies about
 a button can fool it.

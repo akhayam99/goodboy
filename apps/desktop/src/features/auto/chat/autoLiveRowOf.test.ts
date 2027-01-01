@@ -55,6 +55,31 @@ describe('autoLiveRowOf', () => {
     expect(row).toMatchObject({ state: 'working', phrase: 'Deciding what to do next' });
   });
 
+  it('says nothing beside the request of an agent the Lead waits for', () => {
+    const at = { rootTurn: null, rootAgent: AGENT, lastItem: undefined, project: null };
+    const settled = aDelegation({
+      key: 'notify',
+      role: 'implementer',
+      state: 'settled',
+      outcome: 'blocked',
+    });
+    const view = aView({ phase: 'waiting', delegations: [settled] });
+
+    expect(autoLiveRowOf({ ...at, view, isRunAsking: true })).toBeNull();
+    expect(autoLiveRowOf({ ...at, view, isRunAsking: false })).not.toBeNull();
+  });
+
+  it('says it from the click, before the Lead has the prompt', () => {
+    const at = { rootTurn: null, rootAgent: AGENT, lastItem: undefined, project: null };
+    const view = aView({ phase: 'answering' });
+
+    expect(autoLiveRowOf({ ...at, view })).toBeNull();
+    expect(autoLiveRowOf({ ...at, view, isPromptTaken: true })).toEqual({
+      state: 'working',
+      phrase: 'Deciding what to do next',
+    });
+  });
+
   it('says Thinking while the Lead turn runs with no tool', () => {
     const row = autoLiveRowOf({
       view: aView({ phase: 'deciding' }),

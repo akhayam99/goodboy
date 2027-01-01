@@ -1,6 +1,7 @@
 import { updateSessionActiveProject, updateSessionMountLifecycle } from '@goodboy/db';
 import type { IsoDateTime } from '@goodboy/types';
 import { tauriDatabase } from '../../../../shared/lib/db';
+import { USED_BY_PROJECT_REASON } from '../../../../features/worktree/usedByProjectReason';
 import { cleanupMountDirectory } from '../../mount-cleanup';
 import { mountError } from '../mountErrors';
 import { withRepositoryAndMountLock } from '../mountLocks';
@@ -70,7 +71,8 @@ export const unmountMount = (set: SetFn, get: GetFn) => {
         if (
           onKeptFolder === 'refuse' &&
           decision !== null &&
-          (decision.kind === 'kept' || decision.kind === 'failed')
+          (decision.kind === 'kept' || decision.kind === 'failed') &&
+          decision.reason !== USED_BY_PROJECT_REASON
         ) {
           await failMountOperation({ operation, errorCode: 'cleanup-failed' });
           throw new Error(`The folder stayed: ${decision.reason}`);

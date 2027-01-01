@@ -224,12 +224,6 @@ describe('Overview capabilities from the session Overview', () => {
     expect(attempts).toHaveLength(2);
   });
 
-  it('keeps the first lap Publish on the Overview', async () => {
-    await mountScene({ name: 'frame-first-lap-notice' });
-
-    expect(screen.getAllByRole('button', { name: 'Publish' }).length).toBeGreaterThan(0);
-  });
-
   it('keeps the unassigned notes on the Overview', async () => {
     render(
       <ToastProvider>

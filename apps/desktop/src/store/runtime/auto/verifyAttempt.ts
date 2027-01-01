@@ -1,8 +1,9 @@
 import {
-  isAutoWriterRole,
-  notCheckedOf,
   type ChecksVerdict,
   type ChildClosing,
+  isAutoWriterRole,
+  isFolderPlace,
+  notCheckedOf,
 } from '@goodboy/core/auto';
 import type { AutoDelegation, AutoTree } from '@goodboy/db';
 import { delegationRoleOf } from './attemptEnvelope';
@@ -34,6 +35,9 @@ export const verifyAttempt = async ({
   const mountId = delegation.target['mountId'];
   const worktreePath = delegation.target['worktreePath'];
   if (typeof mountId !== 'string' || typeof worktreePath !== 'string') {
+    return null;
+  }
+  if (isFolderPlace({ mount: { id: mountId } })) {
     return null;
   }
   if (endHead === null) {

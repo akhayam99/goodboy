@@ -161,14 +161,14 @@ afterEach(() => {
 });
 
 describe('a provider process that stays alive after its result', () => {
-  it('ends the turn after the grace period and stops the process', async () => {
+  it('ends an answered turn right after its result and stops the process', async () => {
     const turn = startTurn();
     await vi.advanceTimersByTimeAsync(0);
     emitLine(initLine('session-1'));
     emitLine(textLine('Scouting done.\n<<handoff kind=planner reason="plan the fix">>\n'));
     emitLine(textLine('<<step-done id="agent-harborline-scout">>'));
     emitLine(resultLine(12755));
-    await vi.advanceTimersByTimeAsync(TURN_END_MS.grace - 1);
+    await vi.advanceTimersByTimeAsync(TURN_END_MS.answered - 1);
     expect(turn.outcome.isFinished).toBe(false);
 
     await vi.advanceTimersByTimeAsync(1);
@@ -193,6 +193,28 @@ describe('a provider process that stays alive after its result', () => {
     expect(calledCommands()).toContain('turn_release');
   });
 
+  it('ends an answered turn at once when its command was asked to run in front', async () => {
+    const turn = startTurn();
+    await vi.advanceTimersByTimeAsync(0);
+    emitLine(initLine('session-1'));
+    const input = { command: 'pnpm test', run_in_background: false };
+    emitLine(
+      JSON.stringify({
+        type: 'assistant',
+        message: {
+          id: 'msg-tool',
+          content: [{ type: 'tool_use', id: 'toolu_1', name: 'Bash', input }],
+        },
+      }),
+    );
+    emitLine(textLine('The tests pass.'));
+    emitLine(resultLine(9));
+    await vi.advanceTimersByTimeAsync(TURN_END_MS.answered);
+    expect(calledCommands()).toContain('turn_cancel');
+    emitEnd();
+    await turn.finished;
+  });
+
   it('ends the turn even when the process never reports its end', async () => {
     const turn = startTurn();
     await vi.advanceTimersByTimeAsync(0);
@@ -205,6 +227,45 @@ describe('a provider process that stays alive after its result', () => {
     expect(turn.outcome.error).toBeNull();
     expect(turn.seen.at(-1)?.kind).toBe('done');
     expect(calledCommands()).toContain('turn_release');
+  });
+
+  it.each([
+    ['a helper agent', { name: 'Agent', input: { prompt: 'read notify-relay' } }],
+    ['a watch', { name: 'Monitor', input: { command: 'tail -f relay.txt' } }],
+    [
+      'a command in the background',
+      { name: 'Bash', input: { command: 'pnpm dev', run_in_background: true } },
+    ],
+  ])('gives a turn that started %s the longer wait', async (_name, tool) => {
+    const turn = startTurn();
+    await vi.advanceTimersByTimeAsync(0);
+    emitLine(initLine('session-1'));
+    emitLine(
+      JSON.stringify({
+        type: 'assistant',
+        message: { id: 'msg-tool', content: [{ type: 'tool_use', id: 'toolu_1', ...tool }] },
+      }),
+    );
+    emitLine(textLine('It is running.'));
+    emitLine(resultLine(9));
+    await vi.advanceTimersByTimeAsync(TURN_END_MS.grace - 1);
+    expect(calledCommands()).not.toContain('turn_cancel');
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(calledCommands()).toContain('turn_cancel');
+    emitEnd();
+    await turn.finished;
+  });
+
+  it('gives a result with no words the longer wait', async () => {
+    const turn = startTurn();
+    await vi.advanceTimersByTimeAsync(0);
+    emitLine(initLine('session-1'));
+    emitLine(resultLine(0));
+    await vi.advanceTimersByTimeAsync(TURN_END_MS.grace - 1);
+    expect(calledCommands()).not.toContain('turn_cancel');
+    emitEnd();
+    await turn.finished;
   });
 
   it('keeps reading when the process starts another turn after the result', async () => {

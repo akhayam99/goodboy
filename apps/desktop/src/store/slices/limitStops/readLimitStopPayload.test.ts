@@ -4,6 +4,7 @@ import {
   brandId,
   type AgentId,
   type MountId,
+  type ProjectId,
   type ProviderRunId,
   type SessionId,
 } from '@goodboy/types';
@@ -38,6 +39,10 @@ const STOP = {
       mountId: brandId<MountId>({ value: 'mount-ledger-core' }),
       mountRevision: 4,
       worktreePath: 'worktrees/ledger-core',
+    },
+    folderTarget: {
+      projectId: brandId<ProjectId>({ value: 'project-harborline' }),
+      path: '/work/harborline',
     },
     retry: {
       attempt: 0,

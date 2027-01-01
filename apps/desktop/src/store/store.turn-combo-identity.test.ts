@@ -209,7 +209,7 @@ describe('sendTurn keeps the executed combo across a retry', () => {
         isAgentRunning: false,
       },
     ]);
-    useAppStore.setState({ limitStopsWorkspaceId: WORKSPACE_ID });
+    useAppStore.setState({ limitStopsWorkspaceId: WORKSPACE_ID, providerProbeSeq: 1 });
     await useAppStore.getState().continueAfterLimit({ runId: stop.runId });
 
     await vi.waitFor(() => {

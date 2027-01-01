@@ -527,9 +527,8 @@ fn beside(control: Control, has_field: bool, buttons: &[&str]) -> Control {
     Control {
         surround: crate::browser::act::facts::Surround {
             has_field,
-            is_in_dialog: false,
-            says: String::new(),
             buttons: buttons.iter().map(|name| (*name).to_string()).collect(),
+            ..Default::default()
         },
         ..control
     }

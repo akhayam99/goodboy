@@ -8,6 +8,7 @@ import {
   type AutoPhase,
   type AutoTree,
 } from '@goodboy/db';
+import { holdForAsks } from './asks/holdForAsks';
 import { readLatestUserAt } from './returns/readLatestUserAt';
 import { readIsLeadClosing } from './level/readIsLeadClosing';
 import { isStepRunning } from './returns/isStepRunning';
@@ -145,13 +146,14 @@ export const advancePhase = async ({ ctx, treeId }: AdvancePhaseParams): Promise
     (row) => row.generation === tree.generation,
   );
   const next = await readNextToStart({ db: ctx.db, treeId, open });
+  const { free, held } = await holdForAsks({ ctx, tree, pending: waiting });
   const pending = rowsOfSettledStep({
-    pending: waiting,
-    isRunning: isStepRunning({ open, next }),
+    pending: free,
+    isRunning: held.length > 0 || isStepRunning({ open, next }),
   });
   const target = targetPhaseOf({
     tree,
-    openCount: open.length,
+    openCount: open.length + held.length,
     launchableCount: next.starting.length + next.queued.length,
     pendingResultsCount: pending.filter((row) => row.kind === 'results').length,
     pendingCount: pending.length,

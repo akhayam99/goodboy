@@ -461,6 +461,16 @@ describe('runAfterMergeCleanup', () => {
     expect(h.deleteBranchChecked).not.toHaveBeenCalled();
   });
 
+  it('keeps the branch without asking when a project uses its folder', async () => {
+    const context = makeStore({ keptReason: 'a project uses this folder' });
+
+    expect(await run(context)).toEqual({
+      kind: 'kept',
+      keptBecause: `Kept ${BRANCH}: a project uses this folder`,
+    });
+    expect(h.deleteBranchChecked).not.toHaveBeenCalled();
+  });
+
   it('names the files git ignores that keep the folder', async () => {
     const context = makeStore({
       keptReason: 'The folder stayed: it has files git ignores that exist only there',

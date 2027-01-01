@@ -419,5 +419,8 @@ a passkey, and a log line never holds a key, an id, a user or page text.
   through `open_tab` and the delegate, with two local sites that play a site
   and its sign-in provider (`cargo test --lib popup::tests::native_tests -- --ignored
 --nocapture`). It also lets a Scout read, click and type in a lent tab, retry after a
-  reload and meet a closed tab. CI skips it: run it after a change to popups or to the
+  reload and meet a closed tab, and hand files to a page that uploads them to another
+  origin (`an_upload_ends_in_real_webkit`) and do five usual jobs, counting steps and dead
+  ends (`the_usual_jobs_end_in_real_webkit`). `an_act_is_judged_by_all_it_touches_in_real_webkit`
+  tries to slip past the gate: frames, languages, other sites, late changes. CI skips it: run it after a change to popups or to the
   act path (`browser/act/`, `platform/web_act.rs`), or a Tauri bump.

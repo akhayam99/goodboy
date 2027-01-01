@@ -18,7 +18,7 @@ Goodboy runs the coding agents already on this Mac, and one ready agent is enoug
 
 An agent connects in three steps, in the page: install it, sign in, see the proof.
 
-- **Install** shows the official command first and runs it only when you press. No agent needs Node on a Mac.
+- **Install** shows the official command first and runs it only when you press. A download can take a few minutes, and the step shows how long it has been going. No agent needs Node on a Mac.
 - **Sign in** opens your browser. Goodboy never sees your password. **Open the page again** shows after four seconds, a terminal after two minutes.
 - The proof is your name, your plan and how much of the week is left. A plan without the agent says so, with **Use another account**.
 - Copilot can't say who is signed in, so its line says that.
@@ -81,7 +81,7 @@ The first launch only says the line. You can change the mode later in **Workspac
 - A network failure offers **Retry**.
 - When it is done the workspace is made by itself.
 
-**Start a new one** makes an empty repository instead.
+**Start a new one** makes an empty folder instead, with no git.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-workspace-dark.webp">

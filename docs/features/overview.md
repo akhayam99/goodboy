@@ -131,7 +131,7 @@ Drag a row to the right, and it opens in the dock where the pointer lands. A pul
 
 #### Mount a project
 
-**Mount a project** sits at the head of Branches. It lists the folders an agent asked for, then the workspace, then **Choose a folder…**, which adds a folder to the workspace and mounts it in one step. Agents of the session read and write a mounted folder, and Undo takes back what the mount added.
+**Mount a project** sits at the head of Branches. It lists the folders an agent asked for, then the workspace, then **Choose a folder…**, which adds a folder to the workspace and mounts it in one step. Agents of the session read and write a mounted folder, and Undo takes back what the mount added. A project that works in its folder isn't listed, because every session already works there. In a workspace with no repository there is no Branches: **Add project**, at the head of Folder, opens the form that adds one.
 
 #### Merged branches
 
@@ -211,7 +211,7 @@ See how long a step has left, estimated from your own past runs. Queued steps sh
 
 See and undo what agents changed in a session without a branch.
 
-In a plain folder, agents edit in place. Every writing turn saves what it may change first, including shell commands such as `rm` and `mv` and new files.
+In a project that works in its folder, with git or without, agents edit in place. Every writing turn saves what it may change first, including shell commands such as `rm` and `mv` and new files.
 
 #### Review and restore
 
@@ -222,7 +222,9 @@ In a plain folder, agents edit in place. Every writing turn saves what it may ch
    - **Undo changes from this reply** puts back the whole reply.
    - **Remove this new file** takes out a file the agent created.
 
-Each restore first saves the text you have now, so **Undo restore** puts it back. A restore over text that changed after the turn asks in place before it writes. When a later turn of another agent wrote the same file, the question names that agent (**Scout wrote there after turn 3.**).
+Each restore first saves the text you have now, so **Undo restore** puts it back. A file whose folder is a link now is left alone and named, and the others go back. A restore over text that changed after the turn asks in place before it writes. When a later turn of another agent wrote the same file, the question names that agent (**Scout wrote there after turn 3.**).
+
+A file you replaced with a link asks too, and only the link goes: the file it leads to stays as it is.
 
 Each writing turn in the chat ends in a card with **Open in Changes** and **Undo changes from this reply**.
 

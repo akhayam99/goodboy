@@ -38,6 +38,7 @@ vi.mock('../features/budget/budget', async () =>
 );
 vi.mock('../features/worktree/worktree', async () => ({
   ...(await import('./storyHarness')).worktreeModuleMock(),
+  worktreeBranch: async ({ worktreePath }: DiskParams) => diskBranches.get(worktreePath) ?? null,
   worktreeStatus: async ({ worktreePath }: DiskParams) => ({
     branch: diskBranches.get(worktreePath) ?? null,
     workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0 },

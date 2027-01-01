@@ -286,6 +286,7 @@ describe('inside an Auto tree a second writer on the same folder waits for the f
     expect(storySpies.acquireWriteSet).toHaveBeenCalledWith({
       paths: [spawn?.workingDir, ...(spawn?.writableRoots ?? [])],
       holder: first.agentId,
+      isInLine: true,
     });
   });
 
@@ -319,23 +320,6 @@ describe('inside an Auto tree a second writer on the same folder waits for the f
     expect(waitOf(first.agentId)).toBeUndefined();
     expect(useAppStore.getState().agentTurnState[first.agentId]?.kind).toBe('draft');
     expect(storySpies.releaseWriteSet).not.toHaveBeenCalled();
-  });
-
-  it('gives up after the wait limit and answers that the writer lease was denied', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-10-14T10:00:00.000Z'));
-    storySpies.acquireWriteSet.mockResolvedValue(deniedBy('agent-elsewhere'));
-    const turn = send(first);
-    await vi.waitFor(() => expect(waitOf(first.agentId)).toBeDefined());
-
-    vi.setSystemTime(new Date('2026-10-14T10:31:00.000Z'));
-    writerWaiters.wake();
-    const result = await turn;
-
-    expect(result).toEqual({ blockedOverBudget: false, isWriterLeaseDenied: true });
-    expect(storySpies.runTurn).not.toHaveBeenCalled();
-    expect(waitOf(first.agentId)).toBeUndefined();
-    expect(useAppStore.getState().agentTurnState[first.agentId]?.kind).toBe('draft');
   });
 
   it('Send and deny on a busy folder denies the ask once the folder is free', async () => {

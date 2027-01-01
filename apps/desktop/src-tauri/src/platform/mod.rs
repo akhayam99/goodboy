@@ -14,6 +14,8 @@ pub(crate) mod audio_system;
 #[cfg(windows)]
 pub(crate) mod browser_keys;
 #[cfg(target_os = "macos")]
+pub(crate) mod composed_text;
+#[cfg(target_os = "macos")]
 pub(crate) mod contacts;
 #[cfg(windows)]
 pub(crate) mod disk_space;
@@ -33,12 +35,15 @@ pub(crate) mod passkey_enclave;
 #[cfg(target_os = "macos")]
 pub(crate) mod passkey_handler;
 #[cfg(target_os = "macos")]
+pub(crate) mod person_press;
+#[cfg(target_os = "macos")]
 pub(crate) mod process_owner;
 #[cfg(target_os = "macos")]
 pub(crate) mod public_suffix;
 #[cfg(target_os = "macos")]
 pub(crate) mod quiet_window;
 pub(crate) mod web_act;
+pub(crate) mod web_chooser;
 pub(crate) mod web_corners;
 pub(crate) mod web_history;
 pub(crate) mod web_inspect;

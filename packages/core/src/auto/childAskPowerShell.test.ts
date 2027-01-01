@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { childAskCallOf, childAskVerdictOf, isSecretPath } from './childAskVerdictOf';
+import fixture from './secret-name.fixture.json';
 import { hopelessAskFactOf } from './hopelessAskFactOf';
 
 const mountRoots = ['C:\\work\\ledger-core'];
@@ -68,18 +69,29 @@ describe('a secret path on Windows', () => {
   });
 });
 
+describe('a secret name', () => {
+  it.each([true, false])('reads as in the list the Rust side is tested against', (isWindows) => {
+    const isSecret = (name: string): boolean =>
+      isSecretPath({ path: `/work/ledger-core/${name}`, isWindows });
+
+    expect(fixture.secret.filter((name) => !isSecret(name))).toEqual([]);
+    expect(fixture.plain.filter(isSecret)).toEqual([]);
+  });
+});
+
 describe('a secret path on a Mac and on Linux', () => {
-  it.each(['/home/rowan/.ssh/id_rsa', '/work/ledger-core/.env.local', '/work/server.pem'])(
-    '%s is told apart',
-    (path) => {
-      expect(isSecretPath({ path, isWindows: false })).toBe(true);
-    },
-  );
+  it.each([
+    '/home/rowan/.ssh/id_rsa',
+    '/home/rowan/.SSH/config',
+    '/work/ledger-core/.env.local',
+    '/work/server.pem',
+    '/work/ledger-core/server.PEM',
+  ])('%s is told apart', (path) => {
+    expect(isSecretPath({ path, isWindows: false })).toBe(true);
+  });
 
   it.each([
-    '/work/ledger-core/src/Credentials/form.ts',
     '/work/ledger-core/src/note:server.pem.ts',
-    '/work/ledger-core/server.PEM',
     '/work/ledger-core/id_rsa.',
     '/work/ledger-core/ENV~1',
   ])('%s stays a plain file, as before', (path) => {

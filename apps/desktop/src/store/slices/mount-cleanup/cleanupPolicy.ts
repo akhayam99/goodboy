@@ -13,6 +13,8 @@ import { terminalsInFolder } from '../../../features/terminal/terminalsInFolder'
 import { ANOTHER_REPOSITORY_REASON } from '../../../features/worktree/anotherRepositoryReason';
 import { COMMITS_ON_NO_BRANCH_REASON } from '../../../features/worktree/commitsOnNoBranchReason';
 import { IGNORED_FILES_REASON } from '../../../features/worktree/ignoredFilesReason';
+import { PLACE_AWAY_REASON } from '../../../features/worktree/placeAwayReason';
+import { USED_BY_PROJECT_REASON } from '../../../features/worktree/usedByProjectReason';
 import { removeWorktreeChecked } from '../../../features/worktree/worktree';
 import type { AppState } from '../../types';
 import { isPathInside } from '../../../shared/utils/nativePath/isPathInside';
@@ -54,6 +56,7 @@ type CleanupParams = {
   readonly target: CleanupTarget;
   readonly keepDirectory?: boolean;
   readonly mode?: WorktreeRemovalMode;
+  readonly isFromStorage?: boolean;
 };
 
 const LEASING_ATTEMPT_PHASES: ReadonlyArray<ResolveAttemptPhase> = ['running', 'waiting'];
@@ -142,6 +145,8 @@ const REASON_WORDS: Readonly<Partial<Record<WorktreeRemovalReason, string>>> = {
   'ignored-files': IGNORED_FILES_REASON,
   'commits-on-no-branch': COMMITS_ON_NO_BRANCH_REASON,
   'different-repository': ANOTHER_REPOSITORY_REASON,
+  'place-away': PLACE_AWAY_REASON,
+  'used-by-project': USED_BY_PROJECT_REASON,
 };
 
 const removalReasonOf = ({ reasons }: RemovalReasonParams): string =>
@@ -152,6 +157,7 @@ export const cleanupMountDirectory = async ({
   target,
   keepDirectory = false,
   mode = 'safe',
+  isFromStorage = false,
 }: CleanupParams): Promise<MountCleanupResult> => {
   const path = target.worktreePath;
   const kept = (reason: string): MountCleanupResult => ({
@@ -178,6 +184,7 @@ export const cleanupMountDirectory = async ({
       repoPath: target.repoRoot,
       worktreePath: path,
       mode,
+      ...(isFromStorage ? { isFromStorage } : {}),
     });
     if (result.kind === 'kept') {
       return {

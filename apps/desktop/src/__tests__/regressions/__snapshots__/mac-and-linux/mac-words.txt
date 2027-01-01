@@ -1,4 +1,4 @@
-, on this Mac only. New sessions get their own branch from
+, on this Mac only.
 , only on this Mac
 . Nothing leaves this Mac.
 . Nothing leaves this Mac: there is no remote until you publish.

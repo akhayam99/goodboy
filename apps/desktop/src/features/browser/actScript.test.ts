@@ -34,6 +34,10 @@ type HtmlParams = {
   readonly html: string;
 };
 
+type SaysParams = {
+  readonly text: string;
+};
+
 type ActParams = NameParams & {
   readonly op: string;
   readonly between?: () => void;
@@ -77,6 +81,8 @@ const showOnTop = ({ hit }: HitParams): void => {
 const showHtml = ({ html }: HtmlParams): void => {
   document.body.innerHTML = html;
 };
+
+const showSays = ({ text }: SaysParams): void => byId({ id: 'says' }).replaceChildren(text);
 
 const carriersOf = async ({ name }: NameParams): Promise<ReadonlyArray<unknown>> => {
   const { control } = await factsOf({ name });
@@ -715,13 +721,17 @@ describe('what stands around a control', () => {
     expect((await factsOf({ name: 'Cancel' })).control?.surround).toEqual({
       hasField: true,
       isInDialog: true,
+      isPartlyRead: false,
       says: '',
+      langs: [],
       buttons: ['Cancel', 'Reply'],
     });
     expect((await factsOf({ name: 'Close' })).control?.surround).toEqual({
       hasField: false,
       isInDialog: false,
+      isPartlyRead: false,
       says: '',
+      langs: [],
       buttons: [],
     });
   });
@@ -734,6 +744,120 @@ describe('what stands around a control', () => {
       isInDialog: true,
       says: 'Are you sure? This will delete the request.',
     });
+  });
+
+  it('reads the name of a dialog and the words inside its own elements', async () => {
+    document.body.innerHTML =
+      '<div role="dialog" aria-label="Delete Harborline"><div id="host"></div><button>Yes</button></div>';
+    const host = document.querySelector('#host');
+    if (host === null) {
+      throw new Error('no host');
+    }
+    host.attachShadow({ mode: 'open' }).innerHTML = '<p>All 40 orders go too.</p>';
+
+    expect((await factsOf({ name: 'Yes' })).control?.surround).toMatchObject({
+      isPartlyRead: false,
+      says: 'Delete Harborline All 40 orders go too.',
+    });
+  });
+
+  it('says when a dialog is too long to read whole, or speaks another language', async () => {
+    document.body.innerHTML = `<div role="dialog"><p>${'word '.repeat(1_200)}</p><button>Yes</button></div>`;
+    expect((await factsOf({ name: 'Yes' })).control?.surround).toMatchObject({
+      isPartlyRead: true,
+    });
+
+    document.body.innerHTML =
+      '<div lang="EN" role="dialog"><p lang="ja">Northwind</p><button lang="nl">Yes</button></div>';
+    expect((await factsOf({ name: 'Yes' })).control).toMatchObject({
+      langs: ['nl', 'en'],
+      surround: { langs: ['en', 'ja', 'nl'] },
+    });
+  });
+
+  it('presses nothing once the words of the dialog changed', async () => {
+    document.body.innerHTML =
+      '<div role="dialog"><p>Leave in <b>9</b> seconds?</p><button type="button">Yes</button></div>';
+    const { bound = '', control } = await factsOf({ name: 'Yes' });
+    const outline = () => run({ op: 'click', ref: String(control?.ref), expect: bound });
+    const [count, words] = [document.querySelector('b'), document.querySelector('p')];
+    if (count === null || words === null) {
+      throw new Error('no dialog');
+    }
+    count.textContent = '8';
+    expect(await outline()).not.toEqual({ error: 'changed' });
+
+    words.lang = 'ja';
+    expect(await outline()).toEqual({ error: 'changed' });
+    words.removeAttribute('lang');
+    expect(await outline()).not.toEqual({ error: 'changed' });
+    words.textContent = 'Delete Harborline?';
+    expect(await outline()).toEqual({ error: 'changed' });
+
+    words.textContent = 'Leave this page?';
+    const pressed: Array<string> = [];
+    const yes = document.querySelector('button');
+    yes?.addEventListener('click', () => pressed.push('yes'));
+    yes?.addEventListener('pointerdown', () => {
+      words.textContent = 'Delete Harborline?';
+    });
+    expect(await act({ op: 'click', name: 'Yes' })).toEqual({ error: 'changed' });
+    expect(pressed).toEqual([]);
+  });
+
+  it.each([
+    ['Pay 40 EUR to Cascadia?', 'Pay 4000 EUR to Cascadia?'],
+    ['Pay $40?', 'Pay $4,000?'],
+    ['Pay $ 40 s', 'Pay $ 400 s'],
+    ['Pay 4,000 s', 'Pay 40,000 s'],
+    ['Pay 40 to Cascadia?', 'Pay 4000 to Cascadia?'],
+    ['Transfer 40 SEK now?', 'Transfer 400 SEK now?'],
+    ['Transfer $40 m?', 'Transfer $400 m?'],
+    ['Buy 40 minutes of calls?', 'Buy 400 minutes of calls?'],
+    ['Delete 3 orders?', 'Delete 300 orders?'],
+    ['Invite Northwind at 10:00?', 'Invite Northwind at 11:00?'],
+    ['Delete in 9 seconds 3 orders?', 'Delete in 8 seconds 300 orders?'],
+  ])('stops the press when "%s" turned into "%s"', async (before, after) => {
+    showHtml({
+      html: `<div role="dialog"><p id="says">${before}</p><button type="button">OK</button></div>`,
+    });
+
+    expect(
+      await act({ op: 'click', name: 'OK', between: () => showSays({ text: after }) }),
+    ).toEqual({
+      error: 'changed',
+    });
+    expect(
+      await act({ op: 'enter', name: 'OK', between: () => showSays({ text: before }) }),
+    ).toEqual({
+      error: 'changed',
+    });
+  });
+
+  it.each([
+    ['Leave in 9 seconds?', 'Leave in 8 seconds?'],
+    ['Leave? (10s)', 'Leave? (9s)'],
+    ['Leave? 30 sec', 'Leave? 5 sec'],
+    ['Your session ends in 5 minutes', 'Your session ends in 4 minutes'],
+    ['Your session ends in 1 min 2 s.', 'Your session ends in 0 min 58 s.'],
+    ['The offer ends in 4:59.', 'The offer ends in 0:07.'],
+    ['04:59 left', '04:58 left'],
+    ['Esci tra 10 secondi?', 'Esci tra 9 secondi?'],
+    ['Abmeldung in 10 Sekunden', 'Abmeldung in 9 Sekunden'],
+    ['Sortie dans 2 minutes', 'Sortie dans 1 minute'],
+    ['Sales en 10 segundos', 'Sales en 9 segundos'],
+    ['Sair em 10 segundos', 'Sair em 9 segundos'],
+  ])('goes on when only a clock went from "%s" to "%s"', async (before, after) => {
+    showHtml({
+      html: `<div role="dialog"><p id="says">${before}</p><button type="button" id="ok">OK</button></div>`,
+    });
+    byId({ id: 'ok' }).addEventListener('click', () => pressed.push('ok'));
+    showOnTop({ hit: byId({ id: 'ok' }) });
+
+    const answer = await act({ op: 'click', name: 'OK', between: () => showSays({ text: after }) });
+
+    expect(answer).toMatchObject({ ok: true });
+    expect(pressed).toEqual(['ok']);
   });
 
   it('knows a form in a dialog from one on the page', async () => {

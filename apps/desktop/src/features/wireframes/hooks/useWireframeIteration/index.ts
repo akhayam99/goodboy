@@ -98,7 +98,7 @@ export const useWireframeIteration = ({
     setPicked([]);
     clearFiles();
     const timer = window.setTimeout(
-      () => settleWireframeDraft(artifact.id),
+      () => settleWireframeDraft({ artifactId: artifact.id }),
       Math.max(0, draft.settledAt + READY_OFFER_MS - Date.now()),
     );
     return () => window.clearTimeout(timer);
@@ -128,7 +128,7 @@ export const useWireframeIteration = ({
     draft,
     send,
     askAgain,
-    dismiss: () => settleWireframeDraft(artifact.id),
+    dismiss: () => settleWireframeDraft({ artifactId: artifact.id }),
     restore,
     restoreError,
   };

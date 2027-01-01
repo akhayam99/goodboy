@@ -5,11 +5,13 @@ const IGNORED: [char; 17] = [
 ];
 
 pub(crate) fn as_the_disk_reads(name: &str) -> String {
-    name.chars()
+    let read: String = name
+        .chars()
         .filter(|letter| !IGNORED.contains(letter))
         .flat_map(char::to_uppercase)
         .flat_map(char::to_lowercase)
-        .collect()
+        .collect();
+    super::composed_name::composed(&read)
 }
 
 #[cfg(test)]

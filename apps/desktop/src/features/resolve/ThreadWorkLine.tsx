@@ -1,12 +1,12 @@
 import { Button, Tooltip, WorkNode } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { usePendingAction } from '../../shared/hooks/usePendingAction';
+import { ElapsedSince } from '../../shared/components/ElapsedSince';
 import { useShowToast } from '../../shared/components/Toast/useShowToast';
 import { NAMES } from '../../shared/utils/names';
 import { useAppStore } from '../../store';
 import { agentStepPhraseOf } from '../live-state/itemWork/agentStepPhraseOf';
 import { AGENT_KIND_META } from '../session/agent-kind';
-import { ElapsedSince } from './ElapsedSince';
 import { FIX_STOPPED_MESSAGE } from './fixStoppedMessage';
 import { FIX_STARTS, LANE_QUEUED_SENTENCE, TAKE_BACK } from './laneCopy';
 import { useReadyFixFirst } from './hooks/useReadyFixFirst';

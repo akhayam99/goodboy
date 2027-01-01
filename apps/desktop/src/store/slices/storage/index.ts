@@ -17,6 +17,8 @@ export const createStorageSlice = ({ set, get }: SliceDeps) => {
     load: async () => (await import('./storageActions')).createStorageActions({ set, get }),
   });
   return {
+    changeWorktreePlace: later((actions) => actions.changeWorktreePlace),
+    forgetAwayFolder: later((actions) => actions.forgetAwayFolder),
     loadStorage: later((actions) => actions.loadStorage),
     loadStorageArtifacts: loadStorageArtifacts(set, get),
     measureStorageSizes: later((actions) => actions.measureStorageSizes),

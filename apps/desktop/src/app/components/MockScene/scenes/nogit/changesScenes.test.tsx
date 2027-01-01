@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/core', async () => {
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -87,6 +87,26 @@ describe('the Changes scenes of acme-notes', () => {
     ).not.toContain('Restored');
   });
 
+  it.each(['u26-nogit-changes-partial-light', 'u26-nogit-session-chat-partial-dark'] as const)(
+    '%s names the file that an undo left and takes the other one back',
+    async (name) => {
+      await mount({ name });
+
+      const band = screen
+        .getByText('Restored 1 of 2 files')
+        .closest<HTMLElement>('[role="status"]');
+      if (band === null) {
+        throw new Error('the band is missing');
+      }
+      screen.getByText("faq.md wasn't touched: its folder is a link now.");
+      expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+      fireEvent.click(within(band).getByRole('button', { name: 'Undo restore' }));
+      await settle();
+
+      expect(screen.queryByText('Restored 1 of 2 files')).toBeNull();
+    },
+  );
+
   it('picks the new summary.md and offers to remove it', async () => {
     await mount({ name: 'u26-nogit-changes-added-dark' });
 
@@ -97,8 +117,22 @@ describe('the Changes scenes of acme-notes', () => {
   it('shows the folder on the overview with the changes so far', async () => {
     await mount({ name: 'u26-nogit-session-overview-light' });
 
-    screen.getByText(/^Agents write in the folder itself, one session at a time\./);
     screen.getByText('4 files over 3 replies');
+    screen.getByRole('button', { name: 'Open folder acme-notes' });
+  });
+
+  it('shows the branch of a code folder, and its menu', async () => {
+    await mount({ name: 'u26-nogit-session-code-light' });
+
+    expect(screen.getAllByText('main').length).toBeGreaterThan(0);
+    screen.getByRole('button', { name: 'More for acme-notes' });
+  });
+
+  it('says the folder is missing and offers to choose it', async () => {
+    await mount({ name: 'u26-nogit-session-missing-light' });
+
+    screen.getByText('Folder missing');
+    screen.getByRole('button', { name: 'Choose folder' });
   });
 
   it('ends each writing turn in the chat with what it changed', async () => {

@@ -1,5 +1,6 @@
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { NAMES } from '../../../shared/utils/names';
+import { USED_BY_PROJECT_REASON } from '../../worktree/usedByProjectReason';
 import type { ActionDefinition } from '../types';
 import { closeMountKeepingFolder } from './closeMountKeepingFolder';
 import { hasWorkOnlyInFolderOf } from './hasWorkOnlyInFolderOf';
@@ -28,6 +29,10 @@ export const MOUNT_CLOSE_ACTION: ActionDefinition<MountFacts> = {
         mountId: facts.mountId,
         mode: 'safe',
       });
+      if (result.reason === USED_BY_PROJECT_REASON) {
+        await closeMountKeepingFolder({ facts, env });
+        return;
+      }
       if (result.kind === 'kept' || result.kind === 'failed') {
         throw new Error(result.reason ?? `The worktree for ${facts.label} stayed.`);
       }
