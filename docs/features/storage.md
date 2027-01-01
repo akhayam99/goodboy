@@ -36,7 +36,7 @@ Free disk space from the checkout folders of archived, deleted or gone sessions.
 - **Remove** for one folder sits in its **⋯**, and **Remove 3 safe folders in Harborline** clears them together.
 - Goodboy skips folders with changes, running agents or a process inside, and says why.
 - It also skips a folder with ignored files that exist only there, such as `.env.local` or a local database. **Remove anyway** names them first. Dependencies, build output and exact copies from the main checkout don't count.
-- A folder you added as a project, or with a project inside or around it, reads **A project uses this folder** and always stays. Its own repository doesn't count.
+- A folder you added as a project, or with a project inside or around it, reads **A project uses this folder** and always stays. Its own repository, and a project around that repository, don't count.
 - Goodboy only proposes and never removes anything by itself. Nothing goes until you click, and a notice after a removal names what it freed.
 - **Suggest cleanup after**, the last row of **Worktrees**, sets how long a clean folder sits idle before it counts as safe to remove.
 - **Folder for new worktrees** keeps new worktrees in a folder you pick, on another disk too. The ones you have stay where they are, and the row can go back to the default.

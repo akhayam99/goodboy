@@ -44,7 +44,11 @@ impl Fixture {
     }
 
     fn worktree(&self, name: &str) -> PathBuf {
-        let target = worktrees_parent(&self.repo).join(name);
+        self.worktree_in(&worktrees_parent(&self.repo), name)
+    }
+
+    fn worktree_in(&self, parent: &Path, name: &str) -> PathBuf {
+        let target = parent.join(name);
         let branch = format!("goodboy/{name}");
         let path = target.to_string_lossy();
         git_ok(&self.repo, &["worktree", "add", "-b", &branch, &path]);
@@ -117,11 +121,11 @@ fn is_kept_for_a_project(result: &WorktreeRemovalResult) -> bool {
 #[test]
 fn a_worktree_a_project_uses_is_never_removed() {
     let fixture = Fixture::new("used");
-    let worktree = fixture.worktree("study-plan");
+    let trees = fixture.base.join("trees");
+    let worktree = fixture.worktree_in(&trees, "study-plan");
     let inside = worktree.join("docs");
-    let code = fixture.base.join("code");
 
-    for root in [&worktree, &inside, &code] {
+    for root in [&worktree, &inside, &trees] {
         for (workspace, disconnected_at) in [
             (HERE, None),
             (HERE, Some(1)),
@@ -170,6 +174,36 @@ fn an_ordinary_worktree_goes_as_before() {
     ));
     assert!(!first.exists() && !second.exists());
     assert!(other.exists());
+}
+
+#[test]
+fn a_project_around_the_repository_itself_does_not_hold_its_worktrees() {
+    let fixture = Fixture::new("around");
+    let code = fixture.base.join("code");
+
+    for disconnected_at in [None, Some(1)] {
+        let roots = roots_of(&[
+            (&fixture.repo, HERE, None),
+            (&code, ELSEWHERE, disconnected_at),
+        ]);
+        let first = fixture.worktree("study-plan");
+        let second = fixture.worktree("study-plan-2");
+
+        let results = [
+            as_the_session_removes(&roots, &fixture.repo, &first, WorktreeRemovalMode::Safe),
+            as_storage_removes(&roots, &fixture.repo, &second, WorktreeRemovalMode::Safe),
+        ];
+
+        assert!(
+            results
+                .iter()
+                .all(|result| matches!(result, WorktreeRemovalResult::Removed { .. })),
+            "{results:?}"
+        );
+        for branch in ["goodboy/study-plan", "goodboy/study-plan-2"] {
+            git_ok(&fixture.repo, &["branch", "-D", branch]);
+        }
+    }
 }
 
 #[test]

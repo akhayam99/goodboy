@@ -56,7 +56,7 @@ impl ProjectRoots {
             return false;
         }
         self.use_folder(worktree, &mut |root| {
-            native_path::same(root, &repo) || is_same_repository(root, &repo, run_git)
+            native_path::is_inside(&repo, root) || is_same_repository(root, &repo, run_git)
         })
     }
 

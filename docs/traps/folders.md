@@ -29,7 +29,7 @@ An old session folder can be somebody's project by now. `ProjectRoots` (`worktre
 
 ### A worktree can be a project too
 
-`worktree_remove_checked`, `worktree_folder_remove` and `bootstrap_rollback` ask the same `ProjectRoots` first, in every mode, and answer `used-by-project`. Only a project that is a checkout of the worktree's own repository does not count when it is around it. A new command that removes a worktree asks it too: a test reads the source. The callers then only detach the mount, with no notice and no question: compare with `USED_BY_PROJECT_REASON`.
+`worktree_remove_checked`, `worktree_folder_remove` and `bootstrap_rollback` ask the same `ProjectRoots` first, in every mode, and answer `used-by-project`. A project around the worktree does not count when it is a checkout of its own repository or is around that repository too: with `~/code` and `~/code/ledger-core` both added, the worktrees of ledger-core still go. A new command that removes a worktree asks it too: a test reads the source. The callers then only detach the mount, with no notice and no question: compare with `USED_BY_PROJECT_REASON`.
 
 ### Windows moves a folder whole or keeps it
 
