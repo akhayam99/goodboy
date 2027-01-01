@@ -3,6 +3,7 @@ import { joinFacts } from '../../shared/utils/joinFacts';
 import { fullHostOf } from './fullHostOf';
 import type { BrowserWorker } from './types';
 import type {
+  BrowserAskCause,
   BrowserAskEnd,
   BrowserAskKind,
   BrowserLend,
@@ -30,6 +31,10 @@ type AskedParams = LendParams & AskParams;
 
 type AskKindParams = {
   readonly kind: BrowserAskKind;
+};
+
+type CauseParams = {
+  readonly because: BrowserAskCause;
 };
 
 type CountParams = {
@@ -151,6 +156,16 @@ export const lendWaitingTextOf = ({ lend }: LendParams): string => {
     return `The Scout asks to ${attachingTextOf({ ask })} on ${host}`;
   }
   return `The Scout asks to ${writingTextOf({ ask })} on ${host}`;
+};
+
+export const askCauseTextOf = ({ because }: CauseParams): string => {
+  if (because.kind === 'unread') {
+    return "Part of this page can't be read.";
+  }
+  if (because.kind === 'address') {
+    return `It leads to "${because.quote}".`;
+  }
+  return `This page mentions ${because.kind}: "${because.quote}".`;
 };
 
 export const moreFieldsTextOf = ({ count }: CountParams): string =>

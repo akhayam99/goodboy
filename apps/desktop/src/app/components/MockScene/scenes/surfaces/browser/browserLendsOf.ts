@@ -34,6 +34,7 @@ const PAY_ASK: BrowserLendAsk = {
   to: null,
   moreFields: 0,
   isReplacing: false,
+  because: null,
   fields: [
     { label: 'Customer', value: 'Northwind' },
     { label: 'Amount', value: '$85.00' },
@@ -51,6 +52,7 @@ const WRITE_ASK: BrowserLendAsk = {
   to: null,
   moreFields: 0,
   isReplacing: false,
+  because: null,
   fields: [],
 };
 

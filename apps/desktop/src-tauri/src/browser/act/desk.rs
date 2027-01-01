@@ -21,6 +21,7 @@ pub(crate) struct Planned {
     pub(crate) step: StepNow,
     pub(crate) is_save: bool,
     pub(crate) is_covered: bool,
+    pub(crate) is_page_read: bool,
     pub(crate) files: Option<Plan>,
 }
 
@@ -220,6 +221,7 @@ mod tests {
             step: read_step("st-1".into(), 5),
             is_save: false,
             is_covered: false,
+            is_page_read: false,
             files: None,
         }
     }
@@ -237,6 +239,7 @@ mod tests {
                 fields: vec![],
                 more_fields: 0,
                 is_replacing: false,
+                because: None,
             },
             planned: planned(),
         }

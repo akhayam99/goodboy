@@ -80,6 +80,18 @@ pub(crate) struct Surround {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
+pub(crate) struct Reading {
+    pub(crate) says: String,
+    pub(crate) near: String,
+    pub(crate) is_partly_read: bool,
+    pub(crate) langs: Vec<String>,
+    pub(crate) money: String,
+    pub(crate) access: String,
+    pub(crate) has_lone_contact: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 pub(crate) struct Control {
     #[serde(rename = "ref")]
     pub(crate) reference: String,
@@ -118,6 +130,7 @@ pub(crate) struct Control {
     pub(crate) is_secret: bool,
     pub(crate) form: Option<FormFacts>,
     pub(crate) surround: Surround,
+    pub(crate) reading: Option<Reading>,
     pub(crate) adds: Option<usize>,
     pub(crate) carriers: Vec<Control>,
 }

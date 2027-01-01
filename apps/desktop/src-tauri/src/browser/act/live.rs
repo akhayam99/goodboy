@@ -9,6 +9,7 @@ use tauri::{AppHandle, Emitter, EventTarget, Manager, Runtime, Url, Webview};
 
 use super::acts::{self, Actor, Answer, Answering, Env, Outbox, Page, Request, Script};
 use super::controls::{self, Listing};
+use super::cover_words::closed_words_json;
 use super::desk::DeskRefusal;
 use super::facts::Verb;
 use super::files::PickParams;
@@ -39,6 +40,10 @@ const ACT_SCRIPT: &str = concat!(
     include_str!("dom.js"),
     "\n",
     include_str!("facts.js"),
+    "\n",
+    include_str!("signs.js"),
+    "\n",
+    include_str!("reading.js"),
     "\n",
     include_str!("attach.js"),
     "\n",
@@ -76,7 +81,8 @@ impl<R: Runtime> Page for LivePage<R> {
         };
         let deadline = web_act::deadline_after(now_ms()).to_string();
         let secrets = secret_words_json();
-        let asked = match script.is_asked {
+        let closed = closed_words_json();
+        let yes_if = |is_so: bool| match is_so {
             true => "yes",
             false => "",
         };
@@ -93,7 +99,9 @@ impl<R: Runtime> Page for LivePage<R> {
                     ("expect", script.expect),
                     ("site", script.site),
                     ("store", &STORE),
-                    ("asked", asked),
+                    ("asked", yes_if(script.is_asked)),
+                    ("watched", yes_if(script.is_page_read)),
+                    ("closed", &closed),
                     ("deadline", &deadline),
                     ("secrets", &secrets),
                 ],
@@ -190,6 +198,7 @@ fn paint<R: Runtime>(
             expect: "",
             site: &site,
             is_asked: false,
+            is_page_read: false,
         });
     }));
 }

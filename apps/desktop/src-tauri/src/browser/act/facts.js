@@ -603,10 +603,36 @@ const surroundOf = (e) => {
   return surrounds.get(box);
 };
 
+const NUMBERS = /([\p{N}\p{Sc}][\p{N}\p{Sc}.,:]*)(?:\s*(\p{L}+))?(?:\s+(\p{L}+))?/gu;
+const COUNT = /^\p{N}{1,3}$/u;
+const CLOCK = /^\p{N}{1,2}(?::\p{N}{2}){1,2}$/u;
+const SECONDS =
+  /^(s|secs?|seconds?|second[oi]|Sek|Sekunden?|sekunden?|secondes?|segundos?|Seconds?)$/;
+const MINUTES = /^(mins?|minutes?|minut[oi]|Minuten?|minuten?|minutos?)$/;
+const TIME_TO = /(^|[^\p{L}])(in|within|tra|fra|entro|noch|dans|en|em)\s*$/iu;
+const TIME_LEFT = /^(left|remaining|rimanenti|rimasti|verbleibend|ubrig|restantes?|restants?)$/i;
+const TIME_REACH = 12;
+
+const isClockAt = ({ number, unit = '', next = '', before }) => {
+  if (/\p{Sc}\s*$/u.test(before)) return false;
+  const isCounting =
+    TIME_TO.test(before) || TIME_LEFT.test(plainOf(unit)) || TIME_LEFT.test(plainOf(next));
+  if (COUNT.test(number)) return SECONDS.test(unit) || (isCounting && MINUTES.test(unit));
+  return isCounting && CLOCK.test(number);
+};
+
+const withoutClocks = (text) =>
+  text.replace(NUMBERS, (found, run, unit, next, at) => {
+    const number = run.replace(/[.,:]+$/, '');
+    const before = text.slice(Math.max(0, at - TIME_REACH), at);
+    if (!isClockAt({ number, unit, next, before })) return found;
+    return COUNT.test(number) ? (next ?? '') : found.slice(run.length);
+  });
+
 const wordsAround = (e) => {
   surrounds.clear();
   const { says, langs, isPartlyRead } = surroundOf(e);
-  return json([says.replace(/\p{N}+/gu, ''), langs, isPartlyRead]);
+  return json([withoutClocks(says), langs, isPartlyRead]);
 };
 
 const needsClick = (e) => {

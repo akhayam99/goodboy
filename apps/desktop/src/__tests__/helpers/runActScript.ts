@@ -16,6 +16,8 @@ const SCRIPT = [
 
 const SECRETS = JSON.stringify([{ words: ['otp'], prefix: false }]);
 
+const CLOSED = JSON.stringify(['delete', 'sign in']);
+
 export type ActScriptAnswer = {
   readonly error?: string;
   readonly goal?: string;
@@ -51,12 +53,13 @@ export type ActScriptParams = {
   readonly site?: string;
   readonly store?: string;
   readonly isAsked?: boolean;
+  readonly isPageRead?: boolean;
 };
 
 type Runner = (args: Readonly<Record<string, string>>) => Promise<string>;
 
 const RUNNER: Runner = runInThisContext(
-  `(async ({ op, ref, text, option, to, expect, deadline, secrets, site, store, asked }) => {\n${SCRIPT}\n})`,
+  `(async ({ op, ref, text, option, to, expect, deadline, secrets, site, store, asked, watched, closed }) => {\n${SCRIPT}\n})`,
 );
 
 export const runActScript = async ({
@@ -69,6 +72,7 @@ export const runActScript = async ({
   site = location.origin,
   store = 'store-1',
   isAsked = false,
+  isPageRead = false,
 }: ActScriptParams): Promise<ActScriptAnswer> =>
   JSON.parse(
     await RUNNER({
@@ -83,5 +87,7 @@ export const runActScript = async ({
       site,
       store,
       asked: isAsked ? 'yes' : '',
+      watched: isPageRead ? 'yes' : '',
+      closed: CLOSED,
     }),
   );

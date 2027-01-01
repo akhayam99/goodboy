@@ -171,8 +171,13 @@ const differenceOf = () => {
   return now.own === approved.own ? '' : 'reacted';
 };
 
-const hasNewWordsAround = () =>
-  ['click', 'enter'].includes(op) && wordsAround(judged) !== approved.around;
+const isPageRead = watched === 'yes';
+
+const hasNewWordsAround = () => {
+  if (!['click', 'enter'].includes(op)) return false;
+  if (wordsAround(judged) !== approved.around) return true;
+  return isPageRead && readingOf(judged).print !== approved.reading;
+};
 
 const stopOf = () => {
   const stopped = pageStop();
@@ -450,6 +455,7 @@ if (op === 'facts') {
   const page = pageOf();
   if (!target) return json({ page, control: null, bound: '' });
   const facts = factsOf(judged);
+  const reading = isPageRead ? readingOf(judged) : null;
   const changed = isFiling ? {} : changeOf(target, text, to);
   const control = {
     ref,
@@ -458,8 +464,10 @@ if (op === 'facts') {
     whole: capped(wholeOf(judged)),
     picks: clean(optionOf(target, option)?.text),
     ...changed,
+    reading: reading?.facts ?? null,
   };
-  return json({ page, control, bound: keep(printOf(judged)) });
+  const print = { ...printOf(judged), reading: reading?.print };
+  return json({ page, control, bound: keep(print) });
 }
 
 if (op === 'leave') {

@@ -433,14 +433,45 @@ send a message or a mail. The list is read on the seen and the accessible name o
 text included, and on both names of the button a label presses. It is read on a link of at most three
 words, on a longer one that starts like Sign in with, and on one of up to five words that runs a
 script. It is also read on the parts of an address, on the whole text of a picked option, and on the
-box around a button that speaks of a removal. A bare Yes, OK, Continue or Accept, on a button, a
+box around a button that speaks of a removal. A bare Yes, OK, Confirm or Accept, on a button, a
 link or a plain box, asks unless a dialog around it says in words we know what it agrees to and that
-is not on the list. In a dialog that can be read only in part (a frame of another site, more than
+is not on the list (`consent_words.rs`). Words of consent joined by and, please or all ("Agree and
+continue", "Accept all") are one bare yes. "Are you sure?", "Please confirm", "Warning", "Do you want
+to continue?" and theirs explain nothing, and neither does a number. Beside a bare "Are you sure?" a
+title like "Order 42" is not enough: the box must name an act we know, such as leave, rename or
+unsaved changes. Words of no way back (cannot be undone, permanent, irreversible) ask by themselves,
+for every button of the dialog but Cancel and Close. A button with no name asks in a dialog that only
+asks for a yes, and is pressed elsewhere. In a dialog that can be read only in part (a frame of another site, more than
 4,000 characters, another language) all but Cancel and Close ask. The dialog is read again right
-before the press, and new words in it stop the act. Comment, Post and Reply stay ordinary
-work, Send reply asks. Enter asks in a longer box with no form and in a field whose name speaks of a
-message, since it can send one. An unknown or a missing name asks nothing. An act on its way stops
-when the yes gets narrower under it.
+before the press, and new words or another number in it stop the act: a yes to 40 never pays 4000.
+Only a clock may run on: seconds, and minutes or 4:59 beside a word such as in or left.
+Comment, Post and Reply stay ordinary work, Send reply asks. Enter asks in a longer box with no form
+and in a field whose name speaks of a message, since it can send one. Elsewhere an unknown or a
+missing name asks nothing. An act on its way stops when the yes gets narrower under it.
+
+Continue, Proceed, Next and theirs, for a click and for Enter, follow the page they stand on
+(`going_on.rs`, `reading.js`, `signs.js`). In a dialog that explains nothing they ask like a Yes.
+Everywhere they ask when one of these holds, and run with no question otherwise:
+
+- The visible page has a sign of money (an amount with its currency, total, card, order, invoice,
+  plan, subscription, IBAN and theirs) or of access (access, permission, account). `output`, fixed
+  fields and picked options count, and what is typed in a field doesn't. Names of links and buttons
+  in a nav, a header or a footer don't count unless that part holds the button or they show an
+  amount. "In order to", "floor plan", "sort order" and a few more don't count by themselves.
+- The form or dialog around them, or the whole page when that says nothing, has a word of the closed
+  list or of no way back, or the page asks a bare "Are you sure?".
+- The address of the page, its frame, the form or the link is a heavy one: the closed list, and cart,
+  payment, billing, subscribe, consent and oauth.
+- The only text field is an email, a phone or a username.
+- The page can't be read: another language, a frame of another site, an element that hides its words,
+  or more than 20,000 characters.
+
+"Next" as a plain link follows the same rule, since a page can listen without showing it. Submit,
+Finish, Done and theirs ask beside a sign of money only. All of these read the page again right
+before the press, and a new sign, another amount or a new word of the closed list stops it. Under
+the question one line says why, with a short quote of the page that goes to you and never to the
+agent: `This page mentions money: "Total 240 EUR".` An amount inside a picture, and one a style
+sheet draws, are not read.
 What is in none of the six languages asks, whatever the element is, except a plain link and a click in a
 text field. The language is the strictest one of the page, the frame and the element, and letters
 outside the Latin alphabet count as unread. Emptying a field asks nothing, but

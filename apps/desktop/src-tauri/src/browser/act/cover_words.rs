@@ -1,4 +1,4 @@
-use super::press_words::{cancels, closes, ends_with, has_phrase, is_whole, starts_with, Phrases};
+use super::press_words::{ends_with, has_phrase, is_whole, starts_with, Phrases};
 use super::words::tokens;
 
 const PAYS: Phrases = &[
@@ -41,6 +41,9 @@ const PAYS: Phrases = &[
     &["make", "payment"],
     &["make", "a", "payment"],
     &["proceed", "to", "payment"],
+    &["continue", "to", "payment"],
+    &["submit", "payment"],
+    &["submit", "order"],
     &["place", "your", "order"],
     &["confirm", "order"],
     &["upgrade", "now"],
@@ -189,6 +192,34 @@ const MERGES: Phrases = &[
     &["fusionar"],
     &["mesclar"],
     &["unire"],
+];
+
+const HEAVY_PLACES: Phrases = &[
+    &["cart"],
+    &["basket"],
+    &["payment"],
+    &["payments"],
+    &["billing"],
+    &["subscribe"],
+    &["subscription"],
+    &["subscriptions"],
+    &["consent"],
+    &["oauth"],
+    &["oauth2"],
+    &["carrello"],
+    &["cassa"],
+    &["pagamento"],
+    &["abbonamento"],
+    &["warenkorb"],
+    &["kasse"],
+    &["zahlung"],
+    &["panier"],
+    &["caisse"],
+    &["paiement"],
+    &["carrito"],
+    &["pago"],
+    &["carrinho"],
+    &["assinatura"],
 ];
 
 const PLAIN_NOUNS: Phrases = &[
@@ -430,63 +461,6 @@ const SHORT_LINK_STARTS: Phrases = &[
     &["continuar", "com"],
 ];
 
-const BARE_YES: Phrases = &[
-    &["yes"],
-    &["ok"],
-    &["okay"],
-    &["confirm"],
-    &["accept"],
-    &["agree"],
-    &["i", "accept"],
-    &["i", "agree"],
-    &["i", "confirm"],
-    &["i", "m", "sure"],
-    &["i", "am", "sure"],
-    &["sure"],
-    &["go", "ahead"],
-    &["do", "it"],
-    &["accetta"],
-    &["accetto"],
-    &["confermo"],
-    &["va", "bene"],
-    &["vai", "avanti"],
-    &["d", "accordo"],
-    &["sono", "sicuro"],
-    &["sono", "sicura"],
-    &["akzeptieren"],
-    &["zustimmen"],
-    &["einverstanden"],
-    &["accepter"],
-    &["j", "accepte"],
-    &["je", "confirme"],
-    &["d", "accord"],
-    &["aceptar"],
-    &["acepto"],
-    &["de", "acuerdo"],
-    &["seguir"],
-    &["aceitar"],
-    &["aceito"],
-    &["concordo"],
-    &["prosseguir"],
-    &["continue"],
-    &["proceed"],
-    &["i", "understand"],
-    &["si"],
-    &["conferma"],
-    &["continua"],
-    &["procedi"],
-    &["ja"],
-    &["bestatigen"],
-    &["weiter"],
-    &["fortfahren"],
-    &["oui"],
-    &["confirmer"],
-    &["continuer"],
-    &["confirmar"],
-    &["continuar"],
-    &["sim"],
-];
-
 const MESSAGE_BOX: Phrases = &[
     &["message"],
     &["messaggio"],
@@ -560,39 +534,6 @@ pub(super) fn is_heavy_link(text: &str, has_hook: bool) -> bool {
         || (has_hook && words.len() <= MAX_HOOKED_WORDS && is_heavy_name(text))
 }
 
-fn yes_words_in(words: &[String]) -> usize {
-    BARE_YES
-        .iter()
-        .filter(|phrase| words.len() >= phrase.len() && words[..phrase.len()] == ***phrase)
-        .map(|phrase| phrase.len())
-        .max()
-        .unwrap_or_default()
-}
-
-pub(super) fn is_bare_yes(text: &str) -> bool {
-    let words = tokens(text);
-    let mut at = 0;
-    while at < words.len() {
-        match yes_words_in(&words[at..]) {
-            0 => return false,
-            count => at += count,
-        }
-    }
-    !words.is_empty()
-}
-
-const BARE_NO: [&str; 4] = ["no", "nein", "non", "nao"];
-
-pub(super) fn explains(text: &str) -> bool {
-    text.split_whitespace().any(|word| {
-        let is_answer = is_bare_yes(word) || cancels(word) || closes(word);
-        !is_answer
-            && tokens(word)
-                .iter()
-                .any(|token| !BARE_NO.contains(&token.as_str()))
-    })
-}
-
 pub(super) fn is_message_box(text: &str) -> bool {
     let words = tokens(text);
     has_phrase(&words, MESSAGE_BOX) && !has_phrase(&words, COMMIT_BOX)
@@ -601,6 +542,21 @@ pub(super) fn is_message_box(text: &str) -> bool {
 pub(super) fn is_heavy_label(text: &str) -> bool {
     let words = words_of(text);
     words.len() <= MAX_SHORT_WORDS && is_on_the_edge(&words)
+}
+
+pub(super) fn is_heavy_place(text: &str) -> bool {
+    let words = words_of(text);
+    words.len() <= MAX_SHORT_WORDS
+        && (starts_with(&words, HEAVY_PLACES) || ends_with(&words, HEAVY_PLACES))
+}
+
+pub(super) fn closed_words_json() -> String {
+    let phrases: Vec<String> = CLOSED_LIST
+        .iter()
+        .flat_map(|table| table.iter())
+        .map(|phrase| phrase.join(" "))
+        .collect();
+    serde_json::to_string(&phrases).unwrap_or_else(|_| "[]".to_string())
 }
 
 pub(super) fn says_removal(text: &str) -> bool {
@@ -766,30 +722,6 @@ mod tests {
             "How to delete old branches in five minutes",
             true
         ));
-    }
-
-    #[test]
-    fn knows_a_word_of_consent_that_names_nothing() {
-        for name in [
-            "Yes",
-            "OK",
-            "Yes, continue",
-            "I'm sure",
-            "S\u{ec}",
-            "Va bene",
-            "D'accord",
-            "Aceptar",
-            "Weiter",
-        ] {
-            assert!(is_bare_yes(name), "{name}");
-        }
-        for name in ["", "Continue editing", "Accept suggestion", "Yesterday"] {
-            assert!(!is_bare_yes(name), "{name}");
-        }
-        assert!(explains("Leave this page?"));
-        for text in ["", "Yes", "OK Cancel", "Yes No"] {
-            assert!(!explains(text), "{text}");
-        }
     }
 
     #[test]

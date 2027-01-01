@@ -69,6 +69,7 @@ fn seen_of(env: &Env<'_>, lend: &TabLend) -> Option<Seen> {
         expect: "",
         site: &place,
         is_asked: false,
+        is_page_read: false,
     };
     let page = parse::<ControlRead>(&env.page.run(&script).ok()?)?.page;
     if origin_of_text(&page.url).as_ref() != Some(&place) || env.page.is_loading() {

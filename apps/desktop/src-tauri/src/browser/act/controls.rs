@@ -194,6 +194,7 @@ pub(crate) fn controls(
         expect: "",
         site: &lend.origin,
         is_asked: false,
+        is_page_read: false,
     };
     let raw = env
         .page

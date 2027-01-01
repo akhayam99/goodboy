@@ -1,0 +1,143 @@
+use tauri::Url;
+
+use super::consent_words::{asks_if_sure, has_no_way_back, is_going_on, is_submit_word};
+use super::cover_words::{is_heavy_label, is_heavy_place, says_the_closed_list};
+use super::facts::{Control, Reading, Surround, Verb};
+use super::press_words::has_unread_letters;
+use super::rule::{is_lang_without_words, is_search};
+use super::text::shown;
+use super::wire::AskCause;
+
+const MAX_QUOTE_CHARS: usize = 80;
+
+#[derive(Clone, Copy)]
+pub(super) struct Scene<'a> {
+    pub(super) pressed: &'a Control,
+    pub(super) lang: &'a str,
+    pub(super) address: &'a str,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Hold {
+    Because(AskCause),
+    Unsaid,
+}
+
+pub(super) fn leads_to(address: &str, is_known: impl Fn(&str) -> bool) -> bool {
+    let Ok(url) = Url::parse(address) else {
+        return false;
+    };
+    let has_known_query = url
+        .query_pairs()
+        .any(|(key, value)| is_known(&key) || is_known(&value));
+    has_known_query
+        || url.path().split('/').any(&is_known)
+        || url
+            .fragment()
+            .unwrap_or_default()
+            .split(['/', '?', '&', '='])
+            .any(&is_known)
+}
+
+fn place_of(address: &str) -> String {
+    let Ok(url) = Url::parse(address) else {
+        return String::new();
+    };
+    let route = url
+        .fragment()
+        .filter(|fragment| fragment.trim_start_matches('!').starts_with('/'))
+        .map(|fragment| format!("#{}", fragment.split('?').next().unwrap_or_default()))
+        .unwrap_or_default();
+    shown(&format!("{}{route}", url.path()), MAX_QUOTE_CHARS)
+}
+
+fn heavy_place_of(
+    Scene {
+        pressed, address, ..
+    }: Scene<'_>,
+) -> Option<String> {
+    let senders = std::iter::once(pressed).chain(&pressed.carriers);
+    let targets = senders.flat_map(|one| {
+        let action = one.form.as_ref().map(|form| form.action.as_str());
+        action.into_iter().chain(std::iter::once(one.href.as_str()))
+    });
+    targets
+        .chain(std::iter::once(address))
+        .chain(pressed.frames.iter().map(String::as_str))
+        .find(|one| leads_to(one, |part| is_heavy_label(part) || is_heavy_place(part)))
+        .map(place_of)
+}
+
+fn is_unread(reading: &Reading, lang: &str) -> bool {
+    reading.is_partly_read
+        || is_lang_without_words(lang)
+        || reading.langs.iter().any(|lang| is_lang_without_words(lang))
+        || has_unread_letters(&reading.says)
+}
+
+fn says_more(reading: &Reading, around: &Surround) -> bool {
+    let near = match reading.near.is_empty() {
+        true => &reading.says,
+        false => &reading.near,
+    };
+    [near, &around.says]
+        .into_iter()
+        .any(|text| says_the_closed_list(text) || has_no_way_back(text))
+        || asks_if_sure(&reading.says)
+        || reading.has_lone_contact
+}
+
+fn quoted(text: &str, cause: impl Fn(String) -> AskCause) -> Option<Hold> {
+    (!text.is_empty()).then(|| Hold::Because(cause(shown(text, MAX_QUOTE_CHARS))))
+}
+
+fn hold_to_go_on(scene: Scene<'_>) -> Option<Hold> {
+    let Some(reading) = &scene.pressed.reading else {
+        return Some(Hold::Because(AskCause::Unread));
+    };
+    quoted(&reading.money, AskCause::Money)
+        .or_else(|| quoted(&reading.access, AskCause::Access))
+        .or_else(|| heavy_place_of(scene).map(|place| Hold::Because(AskCause::Address(place))))
+        .or_else(|| is_unread(reading, scene.lang).then_some(Hold::Because(AskCause::Unread)))
+        .or_else(|| says_more(reading, &scene.pressed.surround).then_some(Hold::Unsaid))
+}
+
+fn hold_to_submit(scene: Scene<'_>) -> Option<Hold> {
+    quoted(&scene.pressed.reading.as_ref()?.money, AskCause::Money)
+}
+
+pub(super) struct Pressed {
+    pub(super) goes_on: bool,
+    pub(super) submits: bool,
+}
+
+pub(super) fn what_is_pressed(control: &Control, verb: Verb) -> Pressed {
+    let of_button = |one: &Control| {
+        let names = [&one.name, &one.visible].into_iter().chain(&one.pressed);
+        names.cloned().collect::<Vec<_>>()
+    };
+    let names: Vec<String> = match (verb, control.is_editable) {
+        (Verb::Enter, true) => control.surround.buttons.clone(),
+        (Verb::Click | Verb::Enter, _) => std::iter::once(control)
+            .chain(&control.carriers)
+            .flat_map(of_button)
+            .collect(),
+        _ => Vec::new(),
+    };
+    Pressed {
+        goes_on: names.iter().any(|name| is_going_on(name)),
+        submits: !(control.is_editable && is_search(control))
+            && names.iter().any(|name| is_submit_word(name)),
+    }
+}
+
+impl Pressed {
+    pub(super) fn hold(&self, scene: Scene<'_>) -> Option<Hold> {
+        let going_on = self.goes_on.then(|| hold_to_go_on(scene)).flatten();
+        going_on.or_else(|| self.submits.then(|| hold_to_submit(scene)).flatten())
+    }
+}
+
+#[cfg(test)]
+#[path = "tests/going_on.rs"]
+mod tests;

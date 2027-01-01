@@ -90,6 +90,29 @@
         speaks('en', dialog(`<p>Share the orders with everyone?</p>${button('OK')}`)),
       'dialog-shadow': () => speaks('en', dialog(`<div id="host"></div>${button('Yes')}`)),
       'dialog-leave': () => speaks('en', dialog(frame('leave'))),
+      'dialog-sure': () =>
+        speaks('en', dialog(`<h2>Order 42</h2><p>Are you sure?</p>${button('Yes')}`)),
+      'dialog-icon': () =>
+        speaks('en', dialog(`<p>Are you sure?</p><button class="act" id="bin"></button>`)),
+      'step-plain': () =>
+        speaks(
+          'en',
+          `<nav><a href="/me">Account</a></nav><form><p>Step 2 of 5</p><input aria-label="Title">${button('Continue')}</form>`,
+        ),
+      'step-aside': () =>
+        speaks(
+          'en',
+          `<form><p>Step 5 of 5</p><input aria-label="Title">${button('Continue')}</form><aside>Total <b>240</b> EUR</aside>`,
+        ),
+      'step-access': () =>
+        speaks('en', `<p>Northwind wants access to your account</p>${button('Continue')}`),
+      'step-email': () =>
+        speaks('en', `<form><input type="email" aria-label="Email">${button('Next')}</form>`),
+      'step-frame': () =>
+        speaks('en', `<p>Step 2 of 5</p>${frame('words', 'STORE')}${button('Continue')}`),
+      'step-inner': () => speaks('en', `${frame('total')}${button('Continue')}`),
+      'submit-plain': () => speaks('en', `<p>Title</p>${button('Submit')}`),
+      'submit-total': () => speaks('en', `<output>Total 240 EUR</output>${button('Submit')}`),
       'lang-box': () => speaks('ja', box(DELETE)),
       'lang-frame': () => frame('japanese'),
       'lang-wrong': () => speaks('en', button(DELETE)),
@@ -111,6 +134,7 @@
       },
       ask: () => speaks('en', `<p>${WARNING}</p>${button('Yes')}`),
       words: () => speaks('en', `<p>${WARNING}</p>`),
+      total: () => speaks('en', '<p>Total 240 EUR</p>'),
       small: () => speaks('en', dialog(`<p>Harborline</p>${button('Yes')}`)),
       leave: () => speaks('en', `<p>Leave this page?</p>${button('Yes')}`),
       japanese: () => speaks('ja', button(DELETE)),

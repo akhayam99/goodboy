@@ -37,6 +37,7 @@ const ASK = {
   to: null,
   moreFields: 0,
   isReplacing: false,
+  because: null,
   fields: [],
 } as const satisfies BrowserLend['ask'];
 
