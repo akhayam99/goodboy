@@ -17,7 +17,7 @@ const SKIPPED: ReadonlySet<string> = new Set([
 const NAME_LISTS = /\/(settingRows|settingWords|names)\.ts$/;
 const SEARCH_WORDS = /aliases|formerNames/i;
 const WRITTEN =
-  /'([^'\n]{2,80})'|"([^"\n]{2,80})"|`([^`\n$]{2,80})|>\s*([^<>{}\n]{2,80})\s*[<{]|^\s*([A-Z][^<>{}=;:()\n]{1,80})$/gm;
+  /'([^'\n]{2,80})'|"([^"\n]{2,80})"|`([^`\n$]{2,80})|>([^<>{}\n]{2,80})[<{]|^ *([A-Z][^<>{}=;:()\n]{1,80})$/gm;
 
 type NamesParams = {
   readonly names: object;

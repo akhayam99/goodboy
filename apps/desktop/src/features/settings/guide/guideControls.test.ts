@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { uiNames } from '../../../__tests__/helpers/uiNames';
 import { GUIDE_CHAPTERS } from './guideChapters';
+import { GUIDE_CONTROLS } from './guideControls.rows';
 
 const PLAIN_WORDS: ReadonlySet<string> = new Set(
   [
@@ -33,11 +34,11 @@ type NamesParams = PointParams & {
 };
 
 const POINTS: ReadonlyArray<PointText> = GUIDE_CHAPTERS.flatMap((chapter) =>
-  chapter.points.map(({ term, desc, controls = [] }) => ({
+  chapter.points.map(({ term, desc }) => ({
     chapter: chapter.id,
     term,
     desc,
-    controls,
+    controls: GUIDE_CONTROLS[chapter.id]?.[term] ?? [],
   })),
 );
 

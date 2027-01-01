@@ -15,7 +15,6 @@ export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Setup',
         desc: 'The first launch is one page: the agent that works first, your code and a first task. It fills itself in. Set up later closes it, and Go on opens it where you stopped.',
-        controls: ['Go on'],
       },
     ],
     links: [],

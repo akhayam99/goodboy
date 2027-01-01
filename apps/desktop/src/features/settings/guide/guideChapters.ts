@@ -18,7 +18,6 @@ export type GuideExtra = 'stages' | 'shortcuts' | 'listens' | 'legend';
 type GuidePoint = {
   readonly term: string;
   readonly desc: string;
-  readonly controls?: ReadonlyArray<string>;
   readonly needs?: SystemThing;
 };
 
@@ -70,7 +69,6 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'Start from scratch',
         desc: 'Start a new one, inside New workspace, makes an empty folder. Agents work in it, and Publish puts it on GitHub.',
-        controls: ['New workspace', 'Publish'],
       },
       {
         term: 'A branch only when needed',
@@ -113,7 +111,6 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'Changes',
         desc: `Open in Changes on a reply, or ${shortcutGlyphs('lens.files')}, lists each reply's files. Restore a file or a whole reply, then Undo restore if you change your mind.`,
-        controls: ['Undo restore'],
       },
       {
         term: 'Saved versions',
@@ -156,17 +153,14 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'Start from Tasks',
         desc: `${NAMES.start}, on an issue in Tasks, opens New session with the issue linked and its goal written in. Pick from Tasks does the same on the page, with a tab per source.`,
-        controls: ['New session'],
       },
       {
         term: 'Pin folders',
         desc: 'The folders chip reads Auto picks: an agent adds the folder it must edit. Pin folders there from Starred, Recent or All projects, and star a row to keep it on top.',
-        controls: ['Auto picks', 'Starred', 'Recent', 'All projects'],
       },
       {
         term: 'New menu',
         desc: "New, in a session's Overview header, opens Start a run on Runs, or Write a report and Draw a wireframe, each a form in a pane.",
-        controls: ['Start a run', 'Write a report', 'Draw a wireframe'],
       },
       {
         term: 'Start blank',
@@ -184,17 +178,14 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'Places rail',
         desc: `The workspace name, New session, then Home, Board, Tasks, Chat, Mail, Team, Calendar and Workspace; your sessions; Accounts and Settings. An amber number on Board counts sessions that need you${isOffered({ thing: 'monitoring' }) ? '; a dot on the tools means a pinned port is down' : ''}.`,
-        controls: ['New session'],
       },
       {
         term: 'Sessions',
         desc: `The sidebar lists them under Pinned and Sessions, newest activity first. ${shortcutGlyphs('sessions.toggle')} shows or hides the sidebar.`,
-        controls: ['Pinned'],
       },
       {
         term: 'Pin a session',
         desc: 'Pin session in the session menu keeps it in Pinned on top.',
-        controls: ['Pinned'],
       },
       {
         term: 'Session pages',
@@ -203,15 +194,6 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'Session actions',
         desc: 'Mount a project, in Branches, adds a project, and Remove from session in the menu of a branch takes it out. More session actions, next to New, holds Rename, Pin, Link a task, Archive and Delete.',
-        controls: [
-          'Remove from session',
-          'New',
-          'Rename',
-          'Pin',
-          'Link a task',
-          'Archive',
-          'Delete',
-        ],
       },
       {
         term: 'Run agents',
@@ -237,7 +219,6 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'Talking to an agent',
         desc: `Enter queues your message for the next turn, and ${shortcutGlyphs('composer.submit')} sends it now. Stop names what it stops and offers Continue. A message that can't start reads Not delivered, with Retry.`,
-        controls: ['Continue', 'Not delivered', 'Retry'],
       },
       {
         term: 'Runs page',
@@ -250,12 +231,10 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: NAMES.sendToLeadReadOnly,
         desc: "Hands the Lead an agent you started; Take back from the Lead returns it to you. A Lead that can't decide reads Blocked with Retry.",
-        controls: ['Blocked', 'Retry'],
       },
       {
         term: 'Overview',
         desc: 'Reads the state, Needs you, Now, Next, Projects and Activity. Ask opens in a pane beside it. Enter runs the move in front.',
-        controls: ['Needs you', 'Now', 'Next', 'Activity'],
       },
     ],
     links: [],
@@ -269,17 +248,14 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'Decisions',
         desc: 'Each decision gets a number and a byline, and a recorded one keeps why. Click one in Context to edit or withdraw it, with Undo.',
-        controls: ['Undo'],
       },
       {
         term: 'Running summary',
         desc: 'After each turn, State, Next and Learned are updated for the next agent, and an edit you made is kept. Context shows them as Where it stands, and the first line of the Overview says it in one sentence.',
-        controls: ['State', 'Next', 'Learned', 'Where it stands'],
       },
       {
         term: 'Context tab',
         desc: `Context, a tab of the session (${shortcutGlyphs('lens.context')}), is the page agents read with every message: goal, where it stands, decisions, files and open questions. New marks what changed since your last visit, and Update now queues an update.`,
-        controls: ['Update now'],
       },
       {
         term: 'Visible to',
@@ -288,7 +264,6 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'Explanations',
         desc: 'List topics under Explain more about, in About you, and Explanations collects what agents explained about them, with Dismiss and Undo.',
-        controls: ['Explain more about', 'About you', 'Explanations', 'Dismiss', 'Undo'],
       },
       {
         term: 'What the agent received',
@@ -310,7 +285,6 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'Pull request',
         desc: 'One line says if it can merge, a list what is left, next step first. Add reviewers or merge the ways the host allows; with none yet, a create form offers Write with Scribe.',
-        controls: ['Write with Scribe'],
       },
       {
         term: 'Runs',
@@ -319,31 +293,18 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: NAMES.comments,
         desc: 'Threads and notes, grouped Needs you, Working and Done. A row opens the code, the thread and Fix, Reply and Skip on F, R and S.',
-        controls: ['Needs you', 'Working', 'Done', 'Fix', 'Reply', 'Skip'],
       },
       {
         term: 'Fix comments',
         desc: 'In the Branch header, one agent works through the comments you check, in its own copy of the branch. Each ends in a fix, reply or question, and nothing leaves until Push.',
-        controls: ['Push'],
       },
       {
         term: 'Changes',
         desc: 'The diff, with its files in a rail on the left, Changed or All files. Viewed ticks a file off, and the rail counts what is left. Comment on a line or a file, then review with Approve, Request changes or Submit comments.',
-        controls: ['Changed', 'All files', 'Approve', 'Request changes', 'Submit comments'],
       },
       {
         term: 'Checks',
         desc: 'CI runs grouped Failing, Running, Passed and Skipped. Analyze on a failing row shows the Debugger at work, then Cause found, Review fix, Apply fix and Push.',
-        controls: [
-          'Failing',
-          'Running',
-          'Passed',
-          'Skipped',
-          'Cause found',
-          'Review fix',
-          'Apply fix',
-          'Push',
-        ],
       },
     ],
     links: [
@@ -365,17 +326,14 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'Shape the history',
         desc: 'Drag a commit to move it, or onto another to fixup into it, and reword, squash or drop it from its row. Each edit applies at once, and commits not yet online read Not pushed.',
-        controls: ['Not pushed'],
       },
       {
         term: 'Undo and versions',
         desc: `Undo and Redo, or ${shortcutGlyphs('history.undo')} and ${shortcutGlyphs('history.redo')}, work while the page stays open. Every edit saves a backup first, and Previous versions lists them with Reset branch to this version.`,
-        controls: ['Redo', 'Previous versions', 'Reset branch to this version'],
       },
       {
         term: 'Conflicts stop an edit',
         desc: 'An edit that would conflict changes nothing: the row names the file and offers Rewrite with an agent, which merges in a copy first.',
-        controls: ['Rewrite with an agent'],
       },
       {
         term: 'Rebase',
@@ -384,12 +342,10 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'A rebase conflict asks',
         desc: 'A conflict keeps the branch and asks: Send to Lead (Start new Lead when there is none), Resolve in terminal or Abort rebase, with Add a hint. A Lead resolves in the worktree and never pushes.',
-        controls: ['Start new Lead', 'Resolve in terminal', 'Abort rebase', 'Add a hint'],
       },
       {
         term: 'Rebase all',
         desc: 'With two or more branches behind, Rebase all in Branches rebases the clean ones with git and sends conflicts to one Lead run. Rows show Rebasing, Queued or Conflict; the header has Abort.',
-        controls: ['Rebase all', 'Rebasing', 'Queued', 'Conflict', 'Abort'],
       },
       {
         term: 'Force push',
@@ -416,7 +372,6 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'Search or run',
         desc: 'Opens on what you look at: in a session, Next steps first, then its actions. A few letters find sessions, agents, plans, pages, scripts and actions, and any text can go to Ask in chat.',
-        controls: ['Next', 'Ask in chat'],
       },
       {
         term: 'Search',
@@ -497,7 +452,6 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       {
         term: 'Work down Needs you',
         desc: 'Start with the Needs you cards, then merge what is ready, and let the running ones run.',
-        controls: ['Needs you'],
       },
       {
         term: 'One short goal per session',

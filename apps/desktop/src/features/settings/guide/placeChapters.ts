@@ -41,7 +41,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Lanes and Sessions',
         desc: 'In review merges what is ready, in order. The sidebar lists the same sessions, and Filter on the Board sorts and narrows them.',
-        controls: ['Filter'],
       },
       {
         term: 'Session card',
@@ -77,25 +76,14 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Start from anything',
         desc: `${NAMES.start} on an issue or an error opens a draft with its brief, and Review pull request starts a read-only reviewer. Link to a session attaches an item to an existing one.`,
-        controls: ['Review pull request'],
       },
       {
         term: 'Task links',
         desc: `A Linked row in the rail opens its task. Its right click menu holds Move to, Remove from this branch and ${NAMES.unlink}, each with Undo; the Log keeps Re-link.`,
-        controls: [
-          'Linked',
-          'Move to',
-          'Remove from this branch',
-          'Unlink',
-          'Undo',
-          'Log',
-          'Re-link',
-        ],
       },
       {
         term: 'Integration pages',
         desc: `Each tool has a row in ${NAMES.accounts}, and Renew puts in a new key when the old one ends. Slack's says what agents may do, Ask first by default.`,
-        controls: ['Renew', 'Ask first'],
       },
     ],
     links: [
@@ -119,7 +107,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Chats',
         desc: 'The list groups Pinned, Today, This week and Idle, with Archived at the foot.',
-        controls: ['Pinned', 'Today', 'This week', 'Idle', 'Archived'],
       },
       {
         term: 'Ask is Chat',
@@ -128,7 +115,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Start work from chat',
         desc: 'Drafts a session from an answer. It opens Start a run with the brief.',
-        controls: ['Start a run'],
       },
     ],
     links: [],
@@ -169,7 +155,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'For you',
         desc: 'Direct messages, and threads that name or answer you. A reply, reaction or Done clears one.',
-        controls: ['Done'],
       },
       {
         term: 'Later',
@@ -197,7 +182,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Day and Week',
         desc: 'Week shows seven days from today, Day shows today, and each workspace remembers which.',
-        controls: ['Day'],
       },
       {
         term: 'Now and next',
@@ -206,7 +190,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Before a call',
         desc: 'A click on a meeting opens Join call and Copy link.',
-        controls: ['Join call', 'Copy link'],
       },
       {
         term: 'Meetings',
@@ -219,7 +202,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Connect a calendar',
         desc: `With none connected, the page asks right there: ${isOffered({ thing: 'menuBar' }) ? `Use this ${computerWord()}'s calendars or Add a link` : 'Add a link'}.`,
-        controls: ['Add a link'],
       },
     ],
     links: [],
@@ -234,7 +216,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Tabs',
         desc: `${NAMES.overview}, ${NAMES.projects}, ${NAMES.workflows}, ${NAMES.rules} and ${NAMES.models}. The tab stays in the address, so Back returns to it.`,
-        controls: ['Back'],
       },
     ],
     links: [
@@ -263,7 +244,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'The chat',
         desc: 'Your phrases of this workspace, each with Undo or Retry when it has one.',
-        controls: ['Undo', 'Retry'],
       },
       {
         term: 'Ask a question',
@@ -282,19 +262,10 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Built in and your own',
         desc: 'Refactor, Plan and ship and Fix a bug come with the app; New workflow or Duplicate builds your own, and Restore built-in workflows restores one.',
-        controls: [
-          'Refactor',
-          'Plan and ship',
-          'Fix a bug',
-          'New workflow',
-          'Duplicate',
-          'Restore built-in workflows',
-        ],
       },
       {
         term: 'Start one',
         desc: 'Start a run, on the row or the page of a workflow, opens a new session that follows its steps. Keep steps holds the Lead to their order, and May change steps lets it adapt.',
-        controls: ['Start a run', 'Keep steps', 'May change steps'],
       },
       {
         term: 'Stops and pause',
@@ -303,12 +274,10 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'First check and stop',
         desc: 'The Lead reports the first check before any agent writes. A failed check offers Switch to, Continue with or Stop the run.',
-        controls: ['Switch to', 'Continue with', 'Stop the run'],
       },
       {
         term: 'Open questions',
         desc: 'Each question is a tile in Needs you: pick an answer by its number and press Enter, or write your own. Let an agent decide hands it to an agent.',
-        controls: ['Needs you'],
       },
     ],
     links: [
@@ -347,7 +316,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Spend',
         desc: "What each provider, model and session cost, with each provider's Monthly limit.",
-        controls: ['Monthly limit'],
       },
       {
         term: 'Agents',
@@ -387,7 +355,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: NAMES.spendCap,
         desc: "A session's limit is on the spend, in the line under its title. A provider's Monthly limit, with Warn at for the warning, sits in Impact, Spend.",
-        controls: ['Monthly limit', 'Warn at'],
       },
     ],
     links: [
@@ -415,28 +382,18 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Copy and restore',
         desc: 'Copy settings from a workspace and Restore defaults, in the menu of Workspace, preview every change before it applies. A field that differs from its default has a dot and a Reset.',
-        controls: ['Restore defaults', 'Reset'],
       },
       {
         term: `This ${computerWord()} pages`,
         desc: `${NAMES.lookAndAlerts}, ${isOffered({ thing: 'talking' }) ? 'Voice and meetings' : 'Meetings'}, ${NAMES.editorTerminalGit}, ${NAMES.keyboardShortcuts}, ${NAMES.storageAndSearch} and ${NAMES.backupAndReset}.${isOffered({ thing: 'phone' }) ? ` ${NAMES.iphone} shows once a phone is paired.` : ''}`,
-        controls: [
-          'Voice and meetings',
-          'Editor, terminal, git',
-          'Keyboard shortcuts',
-          'Storage',
-          'Updates and backup',
-        ],
       },
       {
         term: 'Export and import',
         desc: `${NAMES.backupAndReset} exports in groups such as workspaces and workflows, and Never included lists what stays behind, keys first. Import shows what it adds and replaces before writing. It never deletes or takes a folder from another workspace.`,
-        controls: ['Never included'],
       },
       {
         term: 'Backup before a data update',
         desc: 'Before an update changes your data, the last two full copies are kept. An older version on newer data offers Restore backup or Quit.',
-        controls: ['Restore backup', 'Quit'],
       },
     ],
     links: [
@@ -467,12 +424,10 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Update ready',
         desc: 'Update, at the foot of the sidebar, opens the update card: Update now downloads, then Restart now installs. A failed update offers Retry.',
-        controls: ['Restart now', 'Retry'],
       },
       {
         term: 'Check for Updates',
         desc: `${isOffered({ thing: 'menuBar' }) ? 'In the Goodboy menu of the macOS menu bar, or on' : 'On'} Settings, ${NAMES.backupAndReset}.`,
-        controls: ['Updates and backup'],
       },
       {
         term: NAMES.whatsNew,
@@ -481,7 +436,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Report a bug',
         desc: `In the Help panel or from the palette. It opens Report a bug, and What gets sent shows exactly what leaves.`,
-        controls: ['Report a bug', 'What gets sent'],
       },
     ],
     links: [

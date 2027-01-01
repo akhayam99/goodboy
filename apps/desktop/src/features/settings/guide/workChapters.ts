@@ -13,27 +13,22 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'One list',
         desc: 'All, Plans, Reports and Wireframes filter one list grouped by branch, waiting work first. Each row shows its state and one action, such as Run plan or Approve. Used rows collapse into a count.',
-        controls: ['Plans', 'Reports', 'Wireframes', 'Run plan', 'Approve'],
       },
       {
         term: 'Plans',
         desc: 'A plan can give each part done-when checks and the files it expects to touch, and Run plan turns each part into a sub-agent.',
-        controls: ['Run plan'],
       },
       {
         term: 'Plan beside the planner',
         desc: 'In the planner chat a plan is one row. It opens in a drawer where Approve or Run plan moves it on and Edit changes it.',
-        controls: ['Approve', 'Run plan', 'Edit'],
       },
       {
         term: 'Comments on a plan',
         desc: 'Point at a part or a few words to comment. Comments stay drafts until Send to planner, and read Addressed once a new version takes them in.',
-        controls: ['Send to planner', 'Addressed'],
       },
       {
         term: 'Reports',
         desc: 'Read a report as one document with an Outline, or open its file in a browser.',
-        controls: ['Outline'],
       },
       {
         term: 'Wireframes',
@@ -56,7 +51,6 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Groups',
         desc: `Pinned holds ports you add with Pin a port, with your description. Your sessions follow, each with what it runs, then Outside Goodboy; a port shows in one only.`,
-        controls: ['Pin a port', 'Outside Goodboy'],
       },
       {
         term: 'A pinned port down',
@@ -65,12 +59,10 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Rows',
         desc: 'Resting on a row shows Stop and the ⋯ menu; a right click opens the same menu: Open in browser, Pin, Hide and Copy address.',
-        controls: ['Stop', 'Pin', 'Hide', 'Copy address'],
       },
       {
         term: 'Stop',
         desc: "Asks first and names who loses the port. A process that doesn't exit offers Force stop; a refused stop keeps the row with its reason.",
-        controls: ['Force stop'],
       },
       {
         term: 'Leftover processes',
@@ -79,7 +71,6 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Hidden ports',
         desc: 'Hide takes a row out of the list, and Show hidden ports shows them again.',
-        controls: ['Show hidden ports'],
       },
     ],
     links: [
@@ -98,12 +89,10 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Order',
         desc: 'Models lists the providers in order, each On, Backup or Off. Drag a row, or press Alt and an arrow, to move it. The first one with room gets the work.',
-        controls: ['On', 'Backup', 'Off'],
       },
       {
         term: 'Models by weight',
         desc: 'Heavy, Standard and Light list your models. Move one between them, or turn one off. The Lead asks for a weight and an effort, and the app picks the model.',
-        controls: ['Standard', 'Light'],
       },
       {
         term: 'Fallback',
@@ -137,13 +126,6 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: NAMES.branches,
         desc: `Under Worktrees, the branches safe to delete; Recently deleted restores one. Rules, Branches on Workspace says what goes after a merge: Ask first, Delete on this ${computerWord()} or Delete here and on origin. A branch with later commits stays.`,
-        controls: [
-          'Worktrees',
-          'Recently deleted',
-          'Ask first',
-          'Delete on this',
-          'Delete here and on origin',
-        ],
       },
       {
         term: 'Other tools',
@@ -152,7 +134,6 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       {
         term: 'Secrets in saved scripts',
         desc: `A band of the workspace Permissions page. Saving a script checks it for keys and tokens on your ${computerWord()}; Not a secret dismisses a finding, and Flag again restores it.`,
-        controls: ['Permissions', 'Flag again'],
       },
     ],
     links: [
