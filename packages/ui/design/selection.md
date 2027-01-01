@@ -1,6 +1,8 @@
 # Selected rows, tabs and segments
 
-> **Read this when** you draw a selected row, a tab strip, a segmented filter or a row with buttons of its own. **Not for** a list of records (see [lists.md](lists.md)) or a menu (see [menus.md](menus.md)).
+> **Read this when** you draw a selected row, a tab strip, a segmented filter or
+> a row with buttons of its own. **Not for** a list of records (see
+> [lists.md](lists.md)) or a menu (see [menus.md](menus.md)).
 
 ## Selected rows
 
@@ -9,13 +11,13 @@ medium weight, driven by `data-selected` (`selectedRow.ts`, used by
 `SelectableRow`). `SegmentedTabs` is the one exception, because a segment that
 only darkens read as disabled in light mode: a `fill` track, and the active
 segment raised on it (`bg-segment-active`, white in light with a soft
-`segment-edge`, white 13% in dark with no edge). A
-selected nav entry also lights its icon in its own kind color, never the
-label: `selectedIconClass` (`SelectableRow selectedIconTone`, a pressed session
-tool) over one function, `navEntryToneOf`, which reads the icon's `CONCEPT_TONE`
-(Agents and Auto agents primary, Artifacts draft, questions warning, files and
-comments info, checks success) and falls back to `primary` for an entry with no
-kind color (Overview, Terminal, Settings).
+`segment-edge`, white 13% in dark with no edge). A selected nav entry also
+lights its icon in its own kind color, never the label: `selectedIconClass`
+(`SelectableRow selectedIconTone`, a pressed session tool) over one function,
+`navEntryToneOf`, which reads the icon's `CONCEPT_TONE` (Agents and Auto agents
+primary, Artifacts draft, questions warning, files and comments info, checks
+success) and falls back to `primary` for an entry with no kind color (Overview,
+Terminal, Settings).
 
 A selected row adds no hover wash on top of `bg-selected`
 (`data-[selected=true]:hover:bg-selected`), and faint text inside it reads as
@@ -42,13 +44,13 @@ the ring inside the pill, as on every row of the column, so the scroll edge of
 the list never cuts it.
 
 A row that holds its own links or buttons is `InteractiveRow`: one overlay
-button stretched over the row opens it, and the inner controls sit above it.
-A card shaped row passes `radius="lg"` so the focus ring follows its corners.
-A `role="button"` div with its own key handler and propagation stopping is not
+button stretched over the row opens it, and the inner controls sit above it. A
+card shaped row passes `radius="lg"` so the focus ring follows its corners. A
+`role="button"` div with its own key handler and propagation stopping is not
 another pattern. A rail entry is a `SelectableRow`; the row never indents
 itself. The Settings navigation rows are one 28px line of icon and word
-(`SettingsNavRow` in the desktop app), a 6px `StatusDot` at the end names a
-row that needs attention, and the sentence lives on the page.
+(`SettingsNavRow` in the desktop app), a 6px `StatusDot` at the end names a row
+that needs attention, and the sentence lives on the page.
 
 ## Tabs and segments
 
@@ -85,12 +87,12 @@ way, so no button or status dot ever sits inside a tablist.
 
 ### Tabs and counts
 
-Moving between the pages of one object is `PageTabs`, pills
-with a sliding fill, in the tab row. A `SegmentedTabs` pill is only a filter or
-a mode inside a page, at one size in a panel. A count on a tab stays when the
-tab is picked. Counts have two looks: `CountBadge`, a tone dot with the number
-beside it, for attention (the bar, a corner dot, a filter, "N similar") and a
-muted `tabular-nums` number for tabs, groups and facets (`MutedCount`, which
+Moving between the pages of one object is `PageTabs`, pills with a sliding fill,
+in the tab row. A `SegmentedTabs` pill is only a filter or a mode inside a page,
+at one size in a panel. A count on a tab stays when the tab is picked. Counts
+have two looks: `CountBadge`, a tone dot with the number beside it, for
+attention (the bar, a corner dot, a filter, "N similar") and a muted
+`tabular-nums` number for tabs, groups and facets (`MutedCount`, which
 `SegmentedTabs` draws for a number badge and `FacetRow` for its count). Groups
 and facets hide 0, never 1. The tone of a session count (Needs you in amber)
 stays.

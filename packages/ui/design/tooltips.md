@@ -1,6 +1,8 @@
 # Tooltips and fact cards
 
-> **Read this when** you add a tooltip, name a shortcut on a control or show two facts or more on hover. **Not for** a surface that opens on a press (see [floating.md](floating.md)).
+> **Read this when** you add a tooltip, name a shortcut on a control or show two
+> facts or more on hover. **Not for** a surface that opens on a press (see
+> [floating.md](floating.md)).
 
 ## Tooltips
 
@@ -35,13 +37,12 @@ first, because `Tooltip` itself never strips markdown (a path or code may hold
 
 ### A control whose only content is an icon carries a tooltip, everywhere
 
-The
-`aria-label` names it for assistive tech but gives the mouse user nothing. So
-`IconButton`, `OverflowMenu`, `CopyButton` and `RefreshIconButton` wrap
-themselves, and a hand-rolled icon button wraps itself in `Tooltip`. The native
-`title` waits a second, shows in the OS style and not ours, and cannot be
-positioned or styled. Pass `tooltip` when the control needs to say more than
-its accessible name. `IconButton` refuses a `title` at the type level.
+The `aria-label` names the control for assistive tech but gives the mouse user
+nothing. So `IconButton`, `OverflowMenu`, `CopyButton` and `RefreshIconButton`
+wrap themselves, and a hand-rolled icon button wraps itself in `Tooltip`. The
+native `title` waits a second, shows in the OS style and not ours, and cannot be
+positioned or styled. Pass `tooltip` when the control needs to say more than its
+accessible name. `IconButton` refuses a `title` at the type level.
 
 An icon-only control is an `IconButton` by construction: the
 `hand-rolled-icon-buttons` ratchet counts a `<button>` whose only child is an
@@ -50,34 +51,33 @@ icon outside `packages/ui`, and its baseline only falls. Convert such a button t
 
 ### One shortcut format
 
-A tooltip that names a key takes `shortcut="<id>"`, a
-registry id, on `Tooltip`, `IconButton` or a wrapper. The
-tooltip draws the label, then the keys from `shortcutGlyphs` as faint `Kbd` text
-a `gap-2` after it: `Start an agent  ⌘L`, two nodes, never `Start an agent (⌘L)`
-and never a key typed into the string. `tooltip-shortcuts-use-the-prop` fails on
-a key written into a `tooltip`, `content` or `title` string and on a `shortcut`
-literal that is not an id. A key with no registered keys prints the label alone.
+A tooltip that names a key takes `shortcut="<id>"`, a registry id, on `Tooltip`,
+`IconButton` or a wrapper. The tooltip draws the label, then the keys from
+`shortcutGlyphs` as faint `Kbd` text a `gap-2` after it: `Start an agent  ⌘L`,
+two nodes, never `Start an agent (⌘L)` and never a key typed into the string.
+`tooltip-shortcuts-use-the-prop` fails on a key written into a `tooltip`,
+`content` or `title` string and on a `shortcut` literal that is not an id. A key
+with no registered keys prints the label alone.
 
 ### No native `title` on a DOM node
 
-`native-title` counts `title=` on a
-lowercase element in `apps/desktop/src` and `packages/ui/src` (an `<iframe
-title>` is its accessible name and is not counted), and its baseline is empty,
-so a new one fails the guard. A control or a label with a different meaning goes
-behind `Tooltip`. Text that a `truncate` cuts goes behind `TruncatedText`: it
-renders the element (`as` takes `span`, `div`, `p`, `h3`, `code`, `li`, `dd` or
-`td`; a page `h1` stays an `h1` inside `Tooltip`), measures it when the pointer
-enters, and shows its text (or `tooltip`) only when `scrollWidth` is wider than
-`clientWidth` or `scrollHeight` is taller than `clientHeight`. A control with a
-`title` prop (`Chip`, `StatusDot`, `GhostActionButton`, `SelectableRow`, a
-`SegmentedTabs` option, a `SelectionBar` verb) shows it in a `Tooltip`, never as
-an attribute; `SelectableRow` also takes the tooltip's `shortcut` and
-`tooltipSide`, and `isPressed` for a row that toggles a pane (the session
-tools). An empty tooltip shows nothing, so a conditional reason is
-`content={reason}` with `reason` possibly `undefined`. A long label wraps at
-28rem and keeps a line break it is given. `Button` still forwards a `title` as
-the native attribute, so a `Button` that needs a reason stands inside a
-`Tooltip` instead.
+`native-title` counts `title=` on a lowercase element in `apps/desktop/src` and
+`packages/ui/src` (an `<iframe title>` is its accessible name and is not
+counted), and its baseline is empty, so a new one fails the guard. A control or
+a label with a different meaning goes behind `Tooltip`. Text that a `truncate`
+cuts goes behind `TruncatedText`: it renders the element (`as` takes `span`,
+`div`, `p`, `h3`, `code`, `li`, `dd` or `td`; a page `h1` stays an `h1` inside
+`Tooltip`), measures it when the pointer enters, and shows its text (or
+`tooltip`) only when `scrollWidth` is wider than `clientWidth` or `scrollHeight`
+is taller than `clientHeight`. A control with a `title` prop (`Chip`,
+`StatusDot`, `GhostActionButton`, `SelectableRow`, a `SegmentedTabs` option, a
+`SelectionBar` verb) shows it in a `Tooltip`, never as an attribute;
+`SelectableRow` also takes the tooltip's `shortcut` and `tooltipSide`, and
+`isPressed` for a row that toggles a pane (the session tools). An empty tooltip
+shows nothing, so a conditional reason is `content={reason}` with `reason`
+possibly `undefined`. A long label wraps at 28rem and keeps a line break it is
+given. `Button` still forwards a `title` as the native attribute, so a `Button`
+that needs a reason stands inside a `Tooltip` instead.
 
 There is no exception for a control that can go `disabled`, and no native
 `title` for that state either. A disabled element sends no mouse events and cuts
@@ -116,24 +116,24 @@ expressions such as `<CONCEPT_ICONS.agents />`.
 
 ### Text that is already visible
 
-A tooltip never repeats what the screen shows.
-A branch name, a title or a row label that fits has no tooltip; one that can be
-cut goes through `TruncatedText`, which opens the full text only when the
-element is cut. A reason that must stay readable (the Auto blocked tail) passes
-`lines={2}`: it wraps to two lines before it is cut, and `isFocusable` puts it
-in the tab order only while it is cut so the keyboard opens the same tooltip. A
-title cut inside an `InteractiveRow` (the Auto child card, a run tree row, an
-artifact row, a plan part) opens its tooltip like any other: the row lets
-`TruncatedText` take the pointer and passes a click on it to the row, so the row
-stays one click target. A cell of a `ListGridRow` without its own tooltip is a
-`TruncatedText` too, so a cut cell shows its whole text. A control that falls
-back to its own visible text (`MessageAction`, `RecordActions`) shows a tooltip
-only when it has something else to say, such as a blocked reason, through
-`OptionalTooltip`. A native `title` attribute is never used: the `native-title`
-baseline is empty and the guard is a ban, so a reason on a disabled control or a
-status line goes through `Tooltip`. Where the state word sits inside a row that
-already has its own tooltip, only the inner mark keeps it. A definition with
-facts is a `FactCard` with one row.
+A tooltip never repeats what the screen shows. A branch name, a title or a row
+label that fits has no tooltip; one that can be cut goes through
+`TruncatedText`, which opens the full text only when the element is cut. A
+reason that must stay readable (the Auto blocked tail) passes `lines={2}`: it
+wraps to two lines before it is cut, and `isFocusable` puts it in the tab order
+only while it is cut so the keyboard opens the same tooltip. A title cut inside
+an `InteractiveRow` (the Auto child card, a run tree row, an artifact row, a
+plan part) opens its tooltip like any other: the row lets `TruncatedText` take
+the pointer and passes a click on it to the row, so the row stays one click
+target. A cell of a `ListGridRow` without its own tooltip is a `TruncatedText`
+too, so a cut cell shows its whole text. A control that falls back to its own
+visible text (`MessageAction`, `RecordActions`) shows a tooltip only when it has
+something else to say, such as a blocked reason, through `OptionalTooltip`. A
+native `title` attribute is never used: the `native-title` baseline is empty and
+the guard is a ban, so a reason on a disabled control or a status line goes
+through `Tooltip`. Where the state word sits inside a row that already has its
+own tooltip, only the inner mark keeps it. A definition with facts is a
+`FactCard` with one row.
 
 ### Tooltip kinds guard
 
@@ -152,8 +152,8 @@ sets a `bg-floating` fill (the `FactCard` parts set no fill or shadow at all).
 
 ### Fact card
 
-`FactCard` (`packages/ui/src/components/FactCard`) is the hover
-card for a mark that has two facts or more, built from the session hover card:
+`FactCard` (`packages/ui/src/components/FactCard`) is the hover card for a mark
+that has two facts or more, built from the session hover card:
 `FLOATING_SURFACE`, `p-3`, `gap-3` between parts, 320px wide, `z-tooltip`, with
 `pointer-events-none` so it never covers the next row. It takes data, never JSX:
 a `FactCardSpec` of an optional decorative glyph, a title with an optional sub,
@@ -189,16 +189,16 @@ and wraps onto a second line instead of cutting.
 
 ### Role card
 
-A role chip opens the one role card, a `FactCard` that also takes
-a `task`, a `stateGlyph` and `models`. Under the header the task reads in full
-in `text-ui`, four lines at most, two with `isTaskShort` (`FactCardTask`), with
-the state line under it: the caller's node, the word in its tone (muted when
-quiet) and the time in faint. The facts start with one line per model
-(`FactCardModels`): the provider mark, the name, then an `EffortMeter` and the
-effort word in faint on the right. The meter is one 6 by 4px segment per level
-the model offers, filled in `muted-foreground` to the level used,
-`faint-foreground` while the effort is only planned, `border` for the rest; it
-never takes a tone, and a model with no axis draws none. The model lines count
-toward the six rows: three models or more show the first and the last, the last
-labelled "+ N models" (`cappedModels`). The sentence a screen reader hears reads
-the task, the state and "Effort High, 3 of 5" for each model.
+A role chip opens the one role card, a `FactCard` that also takes a `task`, a
+`stateGlyph` and `models`. Under the header the task reads in full in `text-ui`,
+four lines at most, two with `isTaskShort` (`FactCardTask`), with the state line
+under it: the caller's node, the word in its tone (muted when quiet) and the
+time in faint. The facts start with one line per model (`FactCardModels`): the
+provider mark, the name, then an `EffortMeter` and the effort word in faint on
+the right. The meter is one 6 by 4px segment per level the model offers, filled
+in `muted-foreground` to the level used, `faint-foreground` while the effort is
+only planned, `border` for the rest; it never takes a tone, and a model with no
+axis draws none. The model lines count toward the six rows: three models or more
+show the first and the last, the last labelled "+ N models" (`cappedModels`).
+The sentence a screen reader hears reads the task, the state and "Effort High, 3
+of 5" for each model.

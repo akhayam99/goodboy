@@ -1,6 +1,9 @@
 # Colour and tone
 
-> **Read this when** you choose a colour, a tone or a text step, or you add a tone. **Not for** which surface or border sits behind it (see [surface-ladder.md](surface-ladder.md)) or the colour of a person, a run or an agent (see [identity.md](identity.md)).
+> **Read this when** you choose a colour, a tone or a text step, or you add a
+> tone. **Not for** which surface or border sits behind it (see
+> [surface-ladder.md](surface-ladder.md)) or the colour of a person, a run or an
+> agent (see [identity.md](identity.md)).
 
 ## Text hierarchy
 
@@ -61,32 +64,32 @@ Blue, cyan and violet sit apart: in dark `info` leans cyan (hue 200) and
   two never read as one. `merged` (purple) is merged and done, `draft` is a
   quiet gray. `warning-mark` clears 3:1 as a dot on every surface.
 - Each tone token (`danger`, `primary` ...) is step 11 of its scale: text, an
-  icon, a dot, a bar (`draft`, a step quieter, is gray step 10). A fill that carries a label is `T-solid` (step 9) with
-  `on-T` on it, never the bare tone. `on-T` is white in both themes, except on
-  amber, which takes a dark ink. The focus ring has its own `focus-ring` value,
-  a stronger blue than `primary` text, and an open menu's trigger draws the same
-  ring. Find highlights (`find-match`, `find-current`) are opaque amber steps.
+  icon, a dot, a bar (`draft`, a step quieter, is gray step 10). A fill that
+  carries a label is `T-solid` (step 9) with `on-T` on it, never the bare tone.
+  `on-T` is white in both themes, except on amber, which takes a dark ink. The
+  focus ring has its own `focus-ring` value, a stronger blue than `primary`
+  text, and an open menu's trigger draws the same ring. Find highlights
+  (`find-match`, `find-current`) are opaque amber steps.
 - Surfaces follow the six roles of [surface-ladder.md](surface-ladder.md). To
   lift something, move it to the role it plays; to sink something inside a
   parent, use `fill`. Never invent a shade.
-- Tone variants have fixed names, all owned by `tintClasses`: `solid`
-  (`T-solid` plus `on-T`, only the primary CTA and confirmed destructive
-  buttons), `bg` (`T-subtle`, never a signal on its own), `text` (tone text,
-  readable on its own wash), `border` (`T-edge`, decoration, never the only
-  signal), `rail` (full tone left border, for a card or strip whose edge carries
-  meaning; neutral is `border-l-border`) and `bgSoft` (`T-wash`, only for
-  washing a whole card). The
-  neutral `bg`, `bgSoft` and `solid` sit on `fill`, so a neutral chip sinks one
-  step into any parent.
+- Tone variants have fixed names, all owned by `tintClasses`: `solid` (`T-solid`
+  plus `on-T`, only the primary CTA and confirmed destructive buttons), `bg`
+  (`T-subtle`, never a signal on its own), `text` (tone text, readable on its
+  own wash), `border` (`T-edge`, decoration, never the only signal), `rail`
+  (full tone left border, for a card or strip whose edge carries meaning;
+  neutral is `border-l-border`) and `bgSoft` (`T-wash`, only for washing a whole
+  card). The neutral `bg`, `bgSoft` and `solid` sit on `fill`, so a neutral chip
+  sinks one step into any parent.
 - Seven raw scales of twelve steps each, per theme, sit outside the `--color-`
-  namespace so Tailwind makes no class from them: `--gray-1` to `--gray-12`,
-  and the same for `blue`, `green`, `amber`, `red`, `purple` and `cyan`. Steps 1
-  and 2 are backgrounds, 3 to 5 component fills, 6 to 8 borders, 9 and 10
-  solids, 11 and 12 text. Only `styles.css` and the terminal read them; code
-  speaks in roles. A hex or an `oklch(`, `rgb(` or `hsl(` literal in product
-  code is counted by the `raw-color` rule, and that count only falls. Text steps on background steps and the ink on each solid
-  clear 4.5:1 and an APCA floor (Lc 60 for content, 45 for labels), pinned by
-  `palette-scales-contrast.test.ts`.
+  namespace so Tailwind makes no class from them: `--gray-1` to `--gray-12`, and
+  the same for `blue`, `green`, `amber`, `red`, `purple` and `cyan`. Steps 1 and
+  2 are backgrounds, 3 to 5 component fills, 6 to 8 borders, 9 and 10 solids, 11
+  and 12 text. Only `styles.css` and the terminal read them; code speaks in
+  roles. A hex or an `oklch(`, `rgb(` or `hsl(` literal in product code is
+  counted by the `raw-color` rule, and that count only falls. Text steps on
+  background steps and the ink on each solid clear 4.5:1 and an APCA floor (Lc
+  60 for content, 45 for labels), pinned by `palette-scales-contrast.test.ts`.
 - Each tone also has step tokens: `T-wash`, `T-subtle`, `T-edge`, `T-solid`,
   `T-solid-hover` and `on-T`, plus `border-control`, `selection` and the six
   `diff-` line tokens. Each tone step is opaque and equals its scale step

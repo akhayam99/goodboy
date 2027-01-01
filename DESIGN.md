@@ -1,6 +1,10 @@
 # Goodboy: Design
 
-> **Read this when** you're judging whether a screen or flow is right, against the three questions. **Not for** concrete values and primitives (see [DESIGN-SYSTEM.md](packages/ui/DESIGN-SYSTEM.md)), Tailwind mechanics (see [styling.md](docs/styling.md)) or where a page sits (see [navigation.md](docs/navigation.md)).
+> **Read this when** you're judging whether a screen or flow is right, against
+> the three questions. **Not for** concrete values and primitives (see
+> [DESIGN-SYSTEM.md](packages/ui/DESIGN-SYSTEM.md)), Tailwind mechanics (see
+> [styling.md](docs/styling.md)) or where a page sits (see
+> [navigation.md](docs/navigation.md)).
 
 These are rules, not suggestions. When a screen feels off, it has broken one of
 them. Every value they speak of has its page in
@@ -16,16 +20,14 @@ understands the same task without ever seeing a raw diff.
 ## The editorial line
 
 Goodboy is a professional developer tool. It is intentional, fast and
-opinionated, and dense without being noisy. Playfulness has a place: the
-splash, onboarding and the marketing site. The working screens are not playful.
-Each surface has one register (one tone of voice and look). The other register
-only adds texture.
+opinionated, and dense without being noisy. Playfulness has a place: the splash,
+onboarding and the marketing site. The working screens are not playful. Each
+surface has one register (one tone of voice and look).
 
 ### Register taxonomy
 
-There are four registers. They share **one** primitive family and **one** tone
-vocabulary. They differ only in density grade, layout, and which internals they
-show:
+There are four registers. They share one primitive family and one tone
+vocabulary, and differ in density, layout and which internals they show:
 
 - **Dashboard**: metric tiles. Totals you read at a glance, no drill-in.
 - **Board**: the stage board, the runs board, columns and lanes. Built for
@@ -153,8 +155,8 @@ are in [layout.md](packages/ui/design/layout.md), the navigation model in
 ## The contract of an action
 
 What a surface promises and what it then does. Each rule exists because a
-shipped defect broke it. A screen that reads well but lies
-about its effect is a worse defect than one that reads badly.
+shipped defect broke it. A screen that reads well but lies about its effect is a
+worse defect than one that reads badly.
 
 - **Show the destination beside anything that writes.** When a surface sends a
   turn, runs a command or edits a file, it names where it will write. The
@@ -193,11 +195,11 @@ about its effect is a worse defect than one that reads badly.
   estimate is allowed only when it is built from machine time observed in this
   workspace, or for the same model and effort in your other workspaces (the
   turns an agent actually ran, never the wall clock between its start and its
-  end). It needs at least 5 comparable samples, reads with `~`
-  or as a range, and names its basis in the tooltip ("Based on 23 finished
-  implementer steps on Sonnet 5 medium, last 90 days"). Progress toward an
-  estimate moves only while the machine works, so a step that waits on you
-  stops where it was. Unknown shows a dash or nothing, never a guess.
+  end). It needs at least 5 comparable samples, reads with `~` or as a range,
+  and names its basis in the tooltip ("Based on 23 finished implementer steps on
+  Sonnet 5 medium, last 90 days"). Progress toward an estimate moves only while
+  the machine works, so a step that waits on you stops where it was. Unknown
+  shows a dash or nothing, never a guess.
 - **Reversible acts immediately, definitive asks first.** Archive, close and
   removing a local setting (a spend limit) act at once, with Undo in the toast
   through `undoable`, so ⌘Z takes them back too. Archive asks only when it would
@@ -241,8 +243,8 @@ about its effect is a worse defect than one that reads badly.
 - **The stage palette tracks the life of the work**, not its mood. Done uses
   the merged purple on purpose. A finished session is almost always a merged
   pull request, and one outcome must not show in two colors.
-- **A card says what it is with a bar or a dot, never with a fill.** The kind of an
-  element lives in its icon and, where its tone is the thing that matters (an
+- **A card says what it is with a bar or a dot, never with a fill.** The kind of
+  an element lives in its icon and, where its tone is the thing that matters (an
   open question, a pending permission), in a `ToneBar` inside the surface. Three
   things still get a fill: the neutral elevation ramp, a choice the user made,
   and a badge small enough to read as a label.
@@ -330,8 +332,8 @@ What each place is for, so a new screen lands in the right one:
   drafts, and never sends.
 - **Team**: the threads that wait for you, and your channels. A reply leaves only
   with a press of yours.
-- **Calendar**: your time, with meetings and reminders. A call becomes a transcript
-  here.
+- **Calendar**: your time, with meetings and reminders. A call becomes a
+  transcript here.
 - **Workspace**: projects, workflows, rules, models, and the month.
 
 An area around the core serves the task. What a person reads there ends in a
@@ -360,9 +362,9 @@ there is no footer bar: a chat composer is the only row that stays pinned
   A second shape for either is a defect, not a variant. A stepper is only for
   information that truly does not fit one screen.
 - **The first run is one page.** Three steps in one list, all on screen from the
-  start: an agent, your code, your first task. The current step is open, a done one
-  is a line you can change, a later one waits in its place. **Set up later** is
-  always there (`FirstLaunch`).
+  start: an agent, your code, your first task. The current step is open, a done
+  one is a line you can change, a later one waits in its place. **Set up later**
+  is always there (`FirstLaunch`).
 - **Empty states teach the board model.** They say what the thing is, why it
   matters, and offer one action to create it. Never a dead end, never a "start
   chatting" prompt. No tour and no onboarding popup: an empty state teaches every

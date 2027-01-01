@@ -1,6 +1,8 @@
 # Report sheet, pull request page and chat
 
-> **Read this when** you change the report sheet, the pull request page or the workspace chat. **Not for** the frame they sit in (see [layout.md](layout.md)).
+> **Read this when** you change the report sheet, the pull request page or the
+> workspace chat. **Not for** the frame they sit in (see
+> [layout.md](layout.md)).
 
 ## Report sheet
 
@@ -19,11 +21,11 @@ app below it has crashed.
 - **Line**: one borderless `text-body` input that takes focus on mount, and
   can start selected. ⇥ from the line, or Add detail, opens an autogrowing
   `Textarea` under it. ⌘↵ anywhere in the sheet submits.
-- **Match**: an open issue that matches the line sits in a `fill` row with
-  Add mine there.
-- **Attachments**: one `rounded-full` `fill` chip per part, `text-chip`,
-  a 12px glyph and a × with a tooltip. A removed part stays as a dashed chip,
-  struck through, that puts it back. The error chip carries the danger ring.
+- **Match**: an open issue that matches the line sits in a `fill` row with Add
+  mine there.
+- **Attachments**: one `rounded-full` `fill` chip per part, `text-chip`, a 12px
+  glyph and a × with a tooltip. A removed part stays as a dashed chip, struck
+  through, that puts it back. The error chip carries the danger ring.
 - **What gets sent**: a disclosure row (chevron, shield in success, the
   summary in `faint-foreground`) that opens the exact text in a `muted`
   `ScrollFade` of `text-code`, a copy button, and the line that says what never
@@ -31,9 +33,8 @@ app below it has crashed.
 - **Error**: a danger `Notice` (`inline`) at the end of the body, above the
   action row.
 - **Action row**: `FormActions`, with the destination in `text-meta` on the
-  left, Add detail while the detail is closed, and the
-  primary button whose label names the destination, with its shortcut in an
-  on-tone pill.
+  left, Add detail while the detail is closed, and the primary button whose
+  label names the destination, with its shortcut in an on-tone pill.
 
 ## Pull request page
 
@@ -59,34 +60,35 @@ something takes `ROW_INTERACTIVE` and says what it opens (`Open comments`, `Open
 checks`), a row that opens nothing has no hover.
 
 The rail is four sections in one style: a `text-ui` muted label, 8px under it,
-rows of 28px. Reviewers (a 20px picture, the name, the state in words at the right:
-`Not yet reviewed`, `Asked for changes`, `Approved`), Checks (`6 of 7 passed` at the
-label's right, a 4px segmented bar, at most three failing names), People (the
-author, and each bot with `Bot · 1 comment`) and Linked issues (a state dot, the
-number in mono, the title, cut with the full title in a tooltip). The state is the
-chip in the line under the title, never a rail section. The check count of the rail
-and of the merge box both come from `checksSummaryOf`, and the comment count of a
-bot in the rail and in the timeline from `botCommentCountOf`. The rail sections, the
-description card and the timeline take a view model and no host, so the other hosts
-adopt them as they are.
+rows of 28px. Reviewers (a 20px picture, the name, the state in words at the
+right: `Not yet reviewed`, `Asked for changes`, `Approved`), Checks (`6 of 7
+passed` at the label's right, a 4px segmented bar, at most three failing names),
+People (the author, and each bot with `Bot · 1 comment`) and Linked issues (a
+state dot, the number in mono, the title, cut with the full title in a tooltip).
+The state is the chip in the line under the title, never a rail section. The
+check count of the rail and of the merge box both come from `checksSummaryOf`,
+and the comment count of a bot in the rail and in the timeline from
+`botCommentCountOf`. The rail sections, the description card and the timeline
+take a view model and no host, so the other hosts adopt them as they are.
 
 Type on the page is three roles: `text-body` for running text and quoted bodies,
-`text-ui` for labels and names, `text-meta` for ages, states
-and notes. Mono (`text-code`) is for numbers of requests, branches and code only.
-The title is the page's `h1` in the fixed 32px title row (`PaneTitleRow`): editing
-swaps its content for an input of the same height, so the page never jumps.
+`text-ui` for labels and names, `text-meta` for ages, states and notes. Mono
+(`text-code`) is for numbers of requests, branches and code only. The title is
+the page's `h1` in the fixed 32px title row (`PaneTitleRow`): editing swaps its
+content for an input of the same height, so the page never jumps.
 
-The merge box sits at the head of the reading column: one `rounded-lg` `bg-subtle`
-frame with a `border-soft` hairline, a verdict (a 32px `bg-fill` round glyph in the
-verdict's tone, a `text-heading` sentence and one muted `text-meta` line that says
-the next steps or what the header button will do), then one 36px row per thing that
-holds the merge, worst tone first (danger, warning, info, neutral), each a tone
-glyph, a `text-ui` title, a muted detail and the faint name of where it leads, and
-last one quiet line that folds everything that passes and opens in place. A true
-"No conflicts" is a passing line, never a row. The box never holds a button that
-acts: the header keeps the page's one primary. Tones come from the branch state map
-(conflicts `warning`, a failing check `danger`). Labels are not headings, so the
-outline reads `h1`, then the `h2` of Activity.
+The merge box sits at the head of the reading column: one `rounded-lg`
+`bg-subtle` frame with a `border-soft` hairline, a verdict (a 32px `bg-fill`
+round glyph in the verdict's tone, a `text-heading` sentence and one muted
+`text-meta` line that says the next steps or what the header button will do),
+then one 36px row per thing that holds the merge, worst tone first (danger,
+warning, info, neutral), each a tone glyph, a `text-ui` title, a muted detail
+and the faint name of where it leads, and last one quiet line that folds
+everything that passes and opens in place. A true "No conflicts" is a passing
+line, never a row. The box never holds a button that acts: the header keeps the
+page's one primary. Tones come from the branch state map (conflicts `warning`, a
+failing check `danger`). Labels are not headings, so the outline reads `h1`,
+then the `h2` of Activity.
 
 **The capability rule.** The page never branches on the host. It reads the
 `ReviewSourceCapabilities` of the active source: a control the host cannot do on

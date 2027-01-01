@@ -1,6 +1,9 @@
 # Page layout and drawers
 
-> **Read this when** you lay out a page: its head, its column, its back row, its drawer. **Not for** the mechanics of scroll and of the window grid (see [styling.md](../../../docs/styling.md)) or the sidebar (see [shell.md](shell.md)).
+> **Read this when** you lay out a page: its head, its column, its back row, its
+> drawer. **Not for** the mechanics of scroll and of the window grid (see
+> [styling.md](../../../docs/styling.md)) or the sidebar (see
+> [shell.md](shell.md)).
 
 ## Page frame
 
@@ -40,10 +43,10 @@ slot for a left rail (Files, Agents) and the `aside` slot for the right.
 
 ### Panels
 
-From the page to the window edge: the detail panel, then the tool
-dock. `DrawerColumn` draws both, and `DRAWER_GUTTER` is the 12px shell gutter
-between containers. No rail stands at the window's right edge: the tools that
-open the dock sit in the footer bar
+From the page to the window edge: the detail panel, then the tool dock.
+`DrawerColumn` draws both, and `DRAWER_GUTTER` is the 12px shell gutter between
+containers. No rail stands at the window's right edge: the tools that open the
+dock sit in the footer bar
 ([session-tools.md](../../../docs/navigation/session-tools.md)).
 
 - The dock is a `drawer` surface ([surface-ladder.md](surface-ladder.md)) with
@@ -98,57 +101,56 @@ centres the column inside it.
 
 ### One header grid
 
-Every page, sub-page, studio and the Board draws its header
-through `PageHeader` (`packages/ui/src/components/PaneShell/PageHeader.tsx`):
-the 24px header inset (`PANE_RHYTHM.headerInset`), or a 48px studio band where
-the band still holds Close, a 32px title row (`PaneTitleRow`) with the page's
-`h1` at `text-page` (22px, 18 under 560px) and the actions at its right, 32px
-under the row (16px on a tool page), and an optional 16px muted meta line in the
-row's block, so the band is 88px (104px with the meta line, 72px on a tool
-page). The title's centre is therefore 40px under the pane top (64px under a
-band) and its left edge is the column's content edge on every page; a page names
-its kind (`page="overview"`) and `PAGE_MEASURE` gives its column;
-`frameGeometryOf` (`packages/ui/src/frameGeometry.ts`) is the table. Every page
-has one of four frame types in `PAGE_FRAME` (column, reader, stage, split
-`[rail][detail]`), see [the frame map](../../../docs/styling.md#the-frame-map);
-in a split page the band is the first child of the detail, never over the rail.
-In a studio `StudioFrame` draws the band inside a `PageColumn` of the studio's
-tier and hands its body `UnderTrailContext`, so the header adds no top padding.
+Every page, sub-page, studio and the Board draws its header through `PageHeader`
+(`packages/ui/src/components/PaneShell/PageHeader.tsx`): the 24px header inset
+(`PANE_RHYTHM.headerInset`), or a 48px studio band where the band still holds
+Close, a 32px title row (`PaneTitleRow`) with the page's `h1` at `text-page`
+(22px, 18 under 560px) and the actions at its right, 32px under the row (16px on
+a tool page), and an optional 16px muted meta line in the row's block, so the
+band is 88px (104px with the meta line, 72px on a tool page). The title's centre
+is therefore 40px under the pane top (64px under a band) and its left edge is
+the column's content edge on every page; a page names its kind
+(`page="overview"`) and `PAGE_MEASURE` gives its column; `frameGeometryOf`
+(`packages/ui/src/frameGeometry.ts`) is the table. Every page has one of four
+frame types in `PAGE_FRAME` (column, reader, stage, split `[rail][detail]`), see
+[the frame map](../../../docs/styling.md#the-frame-map); in a split page the
+band is the first child of the detail, never over the rail. In a studio
+`StudioFrame` draws the band inside a `PageColumn` of the studio's tier and
+hands its body `UnderTrailContext`, so the header adds no top padding.
 
 ### One title per page, no studio title band
 
-The studio band never draws a
-title, an icon or a subtitle: the page `h1` is the one title.
-`STUDIO_META[kind].close` says whether the studio has a Close. A place page
-(`none`) has no band and no Close: the top bar Back and Escape leave it. A page
-opened over the window (`back`: Settings, the Guide, a new workspace, What's
-new) keeps a 48px band that holds only Close. A band also appears when the body
-hands it a header accessory, and only then is the body `UnderTrailContext`.
-Optional `tabs` sit on their own row under the meta line, at the column's left.
-A glyph never indents the title: `PaneShell` has no `icon`, `glyph` or `tone`.
-The `h1` names the object, and a report's document title is an `h2`. Only a
-place page may have a description line under its title. The "?" of the guide
-slot beside the title opens the Guide chapter of the place, and there is no
-divider under the header: the text that teaches goes in the empty state, and the
-`ScrollFade` edge marks the seam. A session tab has no intro line either, Runs
-included.
+The studio band never draws a title, an icon or a subtitle: the page `h1` is the
+one title. `STUDIO_META[kind].close` says whether the studio has a Close. A
+place page (`none`) has no band and no Close: the top bar Back and Escape leave
+it. A page opened over the window (`back`: Settings, the Guide, a new workspace,
+What's new) keeps a 48px band that holds only Close. A band also appears when
+the body hands it a header accessory, and only then is the body
+`UnderTrailContext`. Optional `tabs` sit on their own row under the meta line,
+at the column's left. A glyph never indents the title: `PaneShell` has no
+`icon`, `glyph` or `tone`. The `h1` names the object, and a report's document
+title is an `h2`. Only a place page may have a description line under its title.
+The "?" of the guide slot beside the title opens the Guide chapter of the place,
+and there is no divider under the header: the text that teaches goes in the
+empty state, and the `ScrollFade` edge marks the seam. A session tab has no
+intro line either, Runs included.
 
 ### Two rows at the head of a list page
 
-The title row holds the title (a word
-from `NAMES`), the meta on one line, at most one primary action and the `⋯`. The
-tool row under it, the `toolbar` slot, holds search, scope, filter and group, in
-that order. Search and filters never sit in the title row, the way Tasks draws
-it (`InboxListHeader`). One exception: a page whose only tool is one quiet
-Filter, as the Board, ends the title row with it and has no tool row. At 1024px
-with Terminal open the tool row wraps, it never clips. Every list filter is a
-`SearchField` whose placeholder names the things it searches ("Search ports",
-"Search reviewers", "Search commits"); a search inside content keeps "Find in
-page" and "Find in scrollback". A filter is `FilterButton` with its count. A
-group is a two-way switch while there are two choices and a "Group by" menu from
-three, and both say "Group by" in their accessible name.
-`pane-head-rows.test.ts` counts a search, filter or group control written in the
-`actions` of a `PaneShell` or `PageHeader`, and its baseline only falls.
+The title row holds the title (a word from `NAMES`), the meta on one line, at
+most one primary action and the `⋯`. The tool row under it, the `toolbar` slot,
+holds search, scope, filter and group, in that order. Search and filters never
+sit in the title row, the way Tasks draws it (`InboxListHeader`). One exception:
+a page whose only tool is one quiet Filter, as the Board, ends the title row
+with it and has no tool row. At 1024px with Terminal open the tool row wraps, it
+never clips. Every list filter is a `SearchField` whose placeholder names the
+things it searches ("Search ports", "Search reviewers", "Search commits"); a
+search inside content keeps "Find in page" and "Find in scrollback". A filter is
+`FilterButton` with its count. A group is a two-way switch while there are two
+choices and a "Group by" menu from three, and both say "Group by" in their
+accessible name. `pane-head-rows.test.ts` counts a search, filter or group
+control written in the `actions` of a `PaneShell` or `PageHeader`, and its
+baseline only falls.
 
 ### Slots of the pane
 
@@ -166,71 +168,68 @@ body. The studio band is window chrome, not a heading: it is named with
 
 ### One centred column
 
-Every column and measure page is centred in the pane by
-`PageColumn` (`mx-auto`) and nowhere else. Header, body and footer share its
-edges. Prose keeps the 720px measure aligned left inside it, except an artifact
-page, which fills the column (the plan drawer keeps the measure). Four tiers:
-**form** (`--form`, 600px) for settings, **measure** (`--measure`, 720px,
-`PageColumn width="measure"` or `PANE_RHYTHM.prose`) for prose and for a
-conversation, **column** (`--column-max`, 960px) for the page column, and
-**full** for work surfaces, which start at the pane's left edge and are the only
-exception. `PageColumn` adds the 24px gutter, 16px when the pane is under 720px
-wide. No view picks its own width or centres itself: the column changes only
-when the window changes or the right drawer opens. `PANE_RHYTHM.hero` (640px) is
-only for the content of an empty state.
-[docs/styling.md](../../../docs/styling.md) owns the column rules.
+Every column and measure page is centred in the pane by `PageColumn` (`mx-auto`)
+and nowhere else. Header, body and footer share its edges. Prose keeps the 720px
+measure aligned left inside it, except an artifact page, which fills the column
+(the plan drawer keeps the measure). Four tiers: **form** (`--form`, 600px) for
+settings, **measure** (`--measure`, 720px, `PageColumn width="measure"` or
+`PANE_RHYTHM.prose`) for prose and for a conversation, **column**
+(`--column-max`, 960px) for the page column, and **full** for work surfaces,
+which start at the pane's left edge and are the only exception. `PageColumn`
+adds the 24px gutter, 16px when the pane is under 720px wide. No view picks its
+own width or centres itself: the column changes only when the window changes or
+the right drawer opens. `PANE_RHYTHM.hero` (640px) is only for the content of an
+empty state. [docs/styling.md](../../../docs/styling.md) owns the column rules.
 
 ### Title row and bands
 
-`PaneTitleRow` is the only title row and its `h1` the
-only one at `PAGE_TITLE_CLASS`. Every session sub page (Lead, agent, branch,
-artifact) fills the one page slot of `SessionPageHead` with it. A document's own
-heading is content, not a page title (`page-title-row` in
-`forbidden-patterns.test.ts` holds it at zero). A meta line adds at least 16 to
-the band (`headerMeta`, `min-h-4`: a chip taller than a text line grows it), and
-so does the description line of a place page. A tab row or a toolbar adds 36.
-`badge` puts a quiet count chip beside the title.
+`PaneTitleRow` is the only title row and its `h1` the only one at
+`PAGE_TITLE_CLASS`. Every session sub page (Lead, agent, branch, artifact) fills
+the one page slot of `SessionPageHead` with it. A document's own heading is
+content, not a page title (`page-title-row` in `forbidden-patterns.test.ts`
+holds it at zero). A meta line adds at least 16 to the band (`headerMeta`,
+`min-h-4`: a chip taller than a text line grows it), and so does the description
+line of a place page. A tab row or a toolbar adds 36. `badge` puts a quiet count
+chip beside the title.
 
 ### What reveals
 
-Every `PaneShell` and every `DrawerFrame` pins the back row (a
-drawer's title row with its close) and the `lead`, and lets the rest of the
-header step aside while you read. A page that draws its own `PageHeader` wraps
-it in `RevealRegion` (with `hasLanes` when sibling lanes share one header, as on
-the Board). The Terminal is the exception: its output must never resize, so its
-one row stays
+Every `PaneShell` and every `DrawerFrame` pins the back row (a drawer's title
+row with its close) and the `lead`, and lets the rest of the header step aside
+while you read. A page that draws its own `PageHeader` wraps it in
+`RevealRegion` (with `hasLanes` when sibling lanes share one header, as on the
+Board). The Terminal is the exception: its output must never resize, so its one
+row stays
 ([styling.md](../../../docs/styling.md#a-header-that-steps-aside-while-you-read)).
 
 ### Scroll edges
 
-`ScrollFade` takes one of two top edges: `fade` (the default)
-or `line` (a hairline once scrolled, for content that goes under a page header).
-The page scroller under a `RevealRegion` takes `line` by default, and a side
-list that is not the reader passes `isPageScroller={false}`, so it never drives
-the header. The fade is painted with the `mask-fade-x` and `mask-fade-y`
-utilities and its sizes are written only while the content overflows, so a
-static page carries no inline style. The utilities reset both sizes to `0px`, so
-a viewport that does not overflow never inherits the fade of an outer
-`ScrollFade`.
+`ScrollFade` takes one of two top edges: `fade` (the default) or `line` (a
+hairline once scrolled, for content that goes under a page header). The page
+scroller under a `RevealRegion` takes `line` by default, and a side list that is
+not the reader passes `isPageScroller={false}`, so it never drives the header.
+The fade is painted with the `mask-fade-x` and `mask-fade-y` utilities and its
+sizes are written only while the content overflows, so a static page carries no
+inline style. The utilities reset both sizes to `0px`, so a viewport that does
+not overflow never inherits the fade of an outer `ScrollFade`.
 
 ### Work panes use the full width
 
-A pane whose body is a working surface (the
-Board, the Calendar) passes `width="full"` to `PaneShell`, and to the
-`PageColumn` of its tabs. It keeps the 24px gutter (16px under 720px) and drops
-the 960px cap, so the header and the body share one left edge on any pane. The
-Branch page is not one of them: every tab sits on the 960px column, the head
-included, so nothing moves from one tab to the next.
+A pane whose body is a working surface (the Board, the Calendar) passes
+`width="full"` to `PaneShell`, and to the `PageColumn` of its tabs. It keeps the
+24px gutter (16px under 720px) and drops the 960px cap, so the header and the
+body share one left edge on any pane. The Branch page is not one of them: every
+tab sits on the 960px column, the head included, so nothing moves from one tab
+to the next.
 
 ### A page below a tab
 
-Its head is `PageHead`
-(`packages/ui/src/components/PageHead.tsx`), in a session and in a studio alike:
-one `BackButton` on a row of its own, then the title on one line under it, cut
-with the full text on hover, then one quiet line of plain text, and the actions
-at the right end. Nothing sits left of the title. A page inside a studio passes
-`back` to `PaneShell`, which draws the head and keeps it pinned; a session page
-gets it from `SessionPageHead`
+Its head is `PageHead` (`packages/ui/src/components/PageHead.tsx`), in a session
+and in a studio alike: one `BackButton` on a row of its own, then the title on
+one line under it, cut with the full text on hover, then one quiet line of plain
+text, and the actions at the right end. Nothing sits left of the title. A page
+inside a studio passes `back` to `PaneShell`, which draws the head and keeps it
+pinned; a session page gets it from `SessionPageHead`
 ([session-rail.md](../../../docs/navigation/session-rail.md#the-back-button)).
 `PageTitle` hands the `h1` to the head that is drawn, so a page names itself
 once.
@@ -239,11 +238,11 @@ once.
 
 ### The drawer slides the column left
 
-A drawer takes its track from the main
-area and the centred column re-centres in the space left of it, at its full
-width while that space is wide enough, in one move (`DURATION_BASE_MS`, none
-under reduced motion). A full tier work surface keeps its left edge and only
-gives up its right. When it pushes and when it lies over the page is decided in
+A drawer takes its track from the main area and the centred column re-centres in
+the space left of it, at its full width while that space is wide enough, in one
+move (`DURATION_BASE_MS`, none under reduced motion). A full tier work surface
+keeps its left edge and only gives up its right. When it pushes and when it lies
+over the page is decided in
 [docs/styling.md](../../../docs/styling.md#the-window-grid) (`drawerLayoutOf`).
 Pushing, the drawer is its own container beside the page container, both rounded
 on all four corners with `frame-edge`, `DRAWER_GUTTER` apart. Over the page it
@@ -255,23 +254,22 @@ trigger on close.
 
 ### The drawer container
 
-`DrawerFrame` is its one frame: a header whose 32px
-row starts 8px down (`PANE_RHYTHM.drawerInset`, `PANE_RHYTHM.headerRow`), a
-divider, a body and an optional `dock`. The title row reads icon, title, count
-(a number or a version, never a session title), at most one labelled action,
-then Close. A pane whose title is a control (the terminal scope picker) passes
-it as `titleContent`: it replaces the visible heading, the region keeps `title`
-as its name. A pane that is a page (Explore) passes `isHeaderless` and draws
-`PaneShell` as its body: the frame then keeps only the region, Esc and focus.
-Close always reads `Close` and is a 28px target (`size-7`, 14px glyph); every
-utility in the header (copy, open on its page) is a 28px icon button in one
-tone. The head holds at any pane width: the title has no minimum and truncates
-first, and under 360px of row (`NARROW_HEAD_PX`, `useIsNarrow`) the pair turn
-and the head actions fold into one `More on <title>` menu, or, when the pane
-brings its own `menu`, the turn leaves the row (the drag and ⌘K still move the
-pane) and the pane's menu holds the rest. The `dock` is `px-4 py-3`, the same
-padding for the Ask composer, a transcript reply field and a script run's status
-line. The first control takes focus when the drawer opens (the composer of the
-dock when it has one, `Close` otherwise); Esc blurs a non-empty text field first
-and closes on the next press. Toasts ignore the drawer: they sit in the window's
-bottom right corner.
+`DrawerFrame` is its one frame: a header whose 32px row starts 8px down
+(`PANE_RHYTHM.drawerInset`, `PANE_RHYTHM.headerRow`), a divider, a body and an
+optional `dock`. The title row reads icon, title, count (a number or a version,
+never a session title), at most one labelled action, then Close. A pane whose
+title is a control (the terminal scope picker) passes it as `titleContent`: it
+replaces the visible heading, the region keeps `title` as its name. A pane that
+is a page (Explore) passes `isHeaderless` and draws `PaneShell` as its body: the
+frame then keeps only the region, Esc and focus. Close always reads `Close` and
+is a 28px target (`size-7`, 14px glyph); every utility in the header (copy, open
+on its page) is a 28px icon button in one tone. The head holds at any pane
+width: the title has no minimum and truncates first, and under 360px of row
+(`NARROW_HEAD_PX`, `useIsNarrow`) the pair turn and the head actions fold into
+one `More on <title>` menu, or, when the pane brings its own `menu`, the turn
+leaves the row (the drag and ⌘K still move the pane) and the pane's menu holds
+the rest. The `dock` is `px-4 py-3`, the same padding for the Ask composer, a
+transcript reply field and a script run's status line. The first control takes
+focus when the drawer opens (the composer of the dock when it has one, `Close`
+otherwise); Esc blurs a non-empty text field first and closes on the next press.
+Toasts ignore the drawer: they sit in the window's bottom right corner.

@@ -1,6 +1,8 @@
 # Density and readable text
 
-> **Read this when** you put prose in a list, a card or a popover, clamp or fold something, or ask a model for text a person will read. **Not for** the size of the text (see [type.md](type.md)) or the gaps (see [spacing.md](spacing.md)).
+> **Read this when** you put prose in a list, a card or a popover, clamp or fold
+> something, or ask a model for text a person will read. **Not for** the size of
+> the text (see [type.md](type.md)) or the gaps (see [spacing.md](spacing.md)).
 
 ## Readability
 

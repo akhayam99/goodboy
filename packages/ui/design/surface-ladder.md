@@ -1,6 +1,9 @@
 # Surfaces, borders and elevation
 
-> **Read this when** you choose a background, a border, a radius, a shadow or a layer, or you touch the glass material. **Not for** a colour that says something (see [color.md](color.md)) or where a popover opens (see [floating.md](floating.md)).
+> **Read this when** you choose a background, a border, a radius, a shadow or a
+> layer, or you touch the glass material. **Not for** a colour that says
+> something (see [color.md](color.md)) or where a popover opens (see
+> [floating.md](floating.md)).
 
 ## Surface ladder
 
@@ -63,14 +66,14 @@ panel, help, a studio body) is `bg-background`: solid in both materials, one
 
 ### Glass material
 
-The Glass switch in Settings, and **Turn on glass** in
-Search or run, put `data-material="glass"` on the root (off by default, kept in
-local storage like the theme). Glass sits in two places only: the frame (left
-column, top bar, footer bar) and the layers that float (menus, popovers,
-tooltips, toasts, dialogs, the voice card). Everything on the page is flat and
-looks the same with glass on and off: buttons, tabs, selected rows, fields,
-cards and the sheet keep their shape and their fill, and have no gloss, rim or
-glow. This is on purpose: with every control shining, nothing came first.
+The Glass switch in Settings, and **Turn on glass** in Search or run, put
+`data-material="glass"` on the root (off by default, kept in local storage like
+the theme). Glass sits in two places only: the frame (left column, top bar,
+footer bar) and the layers that float (menus, popovers, tooltips, toasts,
+dialogs, the voice card). Everything on the page is flat and looks the same with
+glass on and off: buttons, tabs, selected rows, fields, cards and the sheet keep
+their shape and their fill, and have no gloss, rim or glow. This is on purpose:
+with every control shining, nothing came first.
 `glass-stays-on-the-frame.test.ts` fails when a control names a material, forks
 on glass or takes a resting shadow.
 
@@ -114,13 +117,13 @@ with a border.
 ### Fill and idle
 
 Two tokens are relations, not steps. `fill` is one step inside whatever parent
-it sits on (white 6% in dark, ink 6% in light), so a neutral chip or a
-skeleton moves the right way on any surface. The secondary button paints
+it sits on (white 6% in dark, ink 6% in light), so a neutral chip or a skeleton
+moves the right way on any surface. The secondary button paints
 `button-secondary`, a flat veil (white 7% in dark, ink 6% in light), and its
-border `button-edge` is clear until More contrast draws it. `idle` is
-the single grey for "not yet" and "off": pending and queued dots, an off switch
-track, inactive bars. States that share it differ by shape (filled, ring,
-dash), never by another opacity.
+border `button-edge` is clear until More contrast draws it. `idle` is the single
+grey for "not yet" and "off": pending and queued dots, an off switch track,
+inactive bars. States that share it differ by shape (filled, ring, dash), never
+by another opacity.
 
 ### Borders
 
@@ -189,12 +192,12 @@ reserved for modal backdrops; a drawer over the page draws none.
 
 ### More contrast
 
-It is one switch, not a slider. `data-contrast="more"` on the
-root, set by `prefers-contrast: more` or by the More contrast switch on the
-same Settings page, moves the soft border to the control border value, lifts the hover and
-selected washes one step, draws idle marks and disabled text at the faint
-text color and the frame edge at 2:1. It overrides tokens only, in both
-themes; `more-contrast-tokens.test.ts` holds the floors for each.
+It is one switch, not a slider. `data-contrast="more"` on the root, set by
+`prefers-contrast: more` or by the More contrast switch on the same Settings
+page, moves the soft border to the control border value, lifts the hover and
+selected washes one step, draws idle marks and disabled text at the faint text
+color and the frame edge at 2:1. It overrides tokens only, in both themes;
+`more-contrast-tokens.test.ts` holds the floors for each.
 
 ## Radius scale
 

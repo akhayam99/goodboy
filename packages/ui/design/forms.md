@@ -1,6 +1,7 @@
 # Forms and comments
 
-> **Read this when** you build a form, a field error or a box that writes a comment. **Not for** the controls in it (see [controls.md](controls.md)).
+> **Read this when** you build a form, a field error or a box that writes a
+> comment. **Not for** the controls in it (see [controls.md](controls.md)).
 
 ## Where a form opens
 

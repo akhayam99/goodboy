@@ -1,6 +1,7 @@
 # Drag and drop
 
-> **Read this when** you drag a row, a panel or a session, or draw where it will land. **Not for** the resize handle of a split (see [shell.md](shell.md)).
+> **Read this when** you drag a row, a panel or a session, or draw where it will
+> land. **Not for** the resize handle of a split (see [shell.md](shell.md)).
 
 ## Panels and sessions
 
@@ -46,27 +47,27 @@ under reduced motion. No feature writes its own copy of it.
 
 ### Drop chip
 
-`DropChip` is the one chip, glued to the pointer 12px right and
-16px below it and flipping near the window edges: the title of what is dragged,
-and under it the result in the developer's words once a target is armed, each on
-one line cut with an ellipsis at 288px; the chip takes its own width, so a flip
-at the right edge never squeezes it. It sits on the `drop-chip` utility (opaque
-`floating`, a `CanvasText` hairline under forced colors) with `shadow-lg` and
-`floating-edge`. The one live region (`data-drop-live`) carries the same words
-for a screen reader, for the pointer and the keyboard alike.
+`DropChip` is the one chip, glued to the pointer 12px right and 16px below it
+and flipping near the window edges: the title of what is dragged, and under it
+the result in the developer's words once a target is armed, each on one line cut
+with an ellipsis at 288px; the chip takes its own width, so a flip at the right
+edge never squeezes it. It sits on the `drop-chip` utility (opaque `floating`, a
+`CanvasText` hairline under forced colors) with `shadow-lg` and `floating-edge`.
+The one live region (`data-drop-live`) carries the same words for a screen
+reader, for the pointer and the keyboard alike.
 
 ### One grid shows several sessions
 
-`paneRectsOf` places a tree of cells
-(`PaneNode`: a leaf is a session, a split is a row or a column with weights that
-add up to 1). Between two cells sits a `SplitHandle` in an 8px gap, with a 400px
-minimum width and a 320px minimum height per cell, at most three in a row, two
-in a column and four in all (`PANE_LIMITS`, `paneFitOf`). The pure helpers
-(`paneInsertBeside`, `paneRemove`, `paneSwap`, `paneReplace`, `paneWithWeights`,
-`paneNeighbourOf`) never mutate the tree. A drag from any row, or from the head
-of a placed cell (`StageCellGrip`, a button that also moves it with the arrow
-keys through `moveStageCell`), starts through `usePaneDrag`, the stage registers
-its cells with `paneDropRegistry`, and `PaneDropGhost` draws the near edge bars
+`paneRectsOf` places a tree of cells (`PaneNode`: a leaf is a session, a split
+is a row or a column with weights that add up to 1). Between two cells sits a
+`SplitHandle` in an 8px gap, with a 400px minimum width and a 320px minimum
+height per cell, at most three in a row, two in a column and four in all
+(`PANE_LIMITS`, `paneFitOf`). The pure helpers (`paneInsertBeside`,
+`paneRemove`, `paneSwap`, `paneReplace`, `paneWithWeights`, `paneNeighbourOf`)
+never mutate the tree. A drag from any row, or from the head of a placed cell
+(`StageCellGrip`, a button that also moves it with the arrow keys through
+`moveStageCell`), starts through `usePaneDrag`, the stage registers its cells
+with `paneDropRegistry`, and `PaneDropGhost` draws the near edge bars
 (`paneMarksOf` asks the judge, so a side that would not fit is not drawn, and
 the two edges that face each other across a gap become one bar in the gap), the
 landing or the replace mark, and the chip, all through `DropMarks`. A side

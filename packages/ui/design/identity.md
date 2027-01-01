@@ -1,20 +1,22 @@
 # People, runs and agents
 
-> **Read this when** you draw a person, or the colour of a run, a workspace, a calendar or an agent role. **Not for** the colour of a state (see [color.md](color.md)).
+> **Read this when** you draw a person, or the colour of a run, a workspace, a
+> calendar or an agent role. **Not for** the colour of a state (see
+> [color.md](color.md)).
 
 ## Avatar
 
 `Avatar` never gives a remote address to an `img`: the content policy refuses
 it. It asks `RemoteImageAvatarLoaderContext` for the picture and shows the
 returned data uri. Without a loader, on a refusal or on a late answer for an
-address no longer on screen, it shows a monogram: the first letter on a hue
-from `personHueOf`, which hashes the login onto eight hues from 120 to 330
-degrees so a person never reads as danger or warning. One login keeps one hue
-in every surface. The monogram takes its lightness and chroma from the theme
+address no longer on screen, it shows a monogram: the first letter on a hue from
+`personHueOf`, which hashes the login onto eight hues from 120 to 330 degrees so
+a person never reads as danger or warning. One login keeps one hue in every
+surface. The monogram takes its lightness and chroma from the theme
 (`--avatar-fill-*` and `--avatar-ink-*`): a deep fill with light initials in
 dark, a pale fill with dark initials in light, the initials at 4.5:1 on every
-hue (`avatar-tone-contrast.test.ts`). The app wires `loadAvatarImage`, which keeps one request per
-address per run.
+hue (`avatar-tone-contrast.test.ts`). The app wires `loadAvatarImage`, which
+keeps one request per address per run.
 
 Seven sizes: `xs` 16, `sm` 20, `md` 24, `lg` 28, `xl` 32, `2xl` 40 and `3xl` 48.
 `shape` says what the sender is before the name is read: `round` for a person,
@@ -49,15 +51,16 @@ else does:
   the set with stride 3 across workflow runs and agent chains, ordered by
   creation time and id. 3 and 8 share no factor, so every slot is used before
   one repeats. It gives two versions of one slot: `stroke` for an SVG lane and
-  `spin` for the running border. The run's glyph stays neutral, so
-  a lane colour never lands on a chip. `runIdentityStroke`, next to it, turns the
-  index the rail geometry carries back into a stroke.
+  `spin` for the running border. The run's glyph stays neutral, so a lane colour
+  never lands on a chip. `runIdentityStroke`, next to it, turns the index the
+  rail geometry carries back into a stroke.
 - `workspaceAccent` in `apps/desktop/src/features/workspace/color.ts` hashes a
   workspace id onto the same eight slots for its sidebar dot.
-- `calendarIdentity` in `apps/desktop/src/features/session/timeline/calendarIdentity.ts`
-  hashes a calendar (its source and calendar ids) onto the same eight slots
-  through `runIdentitySeed` and `runIdentityStroke`, for the dot of a Calendar
-  row and a `WeekGrid` block. A calendar never takes amber or red.
+- `calendarIdentity` in
+  `apps/desktop/src/features/session/timeline/calendarIdentity.ts` hashes a
+  calendar (its source and calendar ids) onto the same eight slots through
+  `runIdentitySeed` and `runIdentityStroke`, for the dot of a Calendar row and a
+  `WeekGrid` block. A calendar never takes amber or red.
 
 Three limits keep identity small:
 
@@ -66,7 +69,8 @@ Three limits keep identity small:
   as text on every surface. A violet lane is not a plan. A lane colour says
   nothing beyond "these rows are one run".
 - Identity colours the lane, the running border, the workspace dot and the
-  calendar dot, nothing else. A dot takes it through `StatusDot`'s `color`. Stage stays in the marker on top of the lane, which still goes through
+  calendar dot, nothing else. A dot takes it through `StatusDot`'s `color`.
+  Stage stays in the marker on top of the lane, which still goes through
   `tintClasses(tone)` like everything else.
 
 Agent kinds (`--color-agent-*`) and provider glyphs (`--color-provider-*`) are
@@ -95,8 +99,7 @@ role picker and the agents list never pick a colour at a call site.
 - The five tokens (`--color-agent-lead`, `-build`, `-check`, `-explore`,
   `-write`) sit at least 40 degrees apart in hue and share one lightness and
   chroma per theme (0.78 and 0.12 in dark, 0.465 in light), so none shouts
-  louder than another and each reads on both themes
-  (`agentKindTone.test.ts`).
+  louder than another and each reads on both themes (`agentKindTone.test.ts`).
 - A kind the app does not know, and an agent that left the session, stay in the
   muted grey with no ring.
 - A tone is a kind of work, never a state. `success`, `warning` and `danger`

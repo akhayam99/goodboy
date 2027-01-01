@@ -1,6 +1,9 @@
 # Controls
 
-> **Read this when** you build or change a button, a chip, a field, a switch, a question or decision card, or you print a key. **Not for** where a button goes (see [actions.md](actions.md)) or a list of choices (see [menus.md](menus.md)).
+> **Read this when** you build or change a button, a chip, a field, a switch, a
+> question or decision card, or you print a key. **Not for** where a button goes
+> (see [actions.md](actions.md)) or a list of choices (see
+> [menus.md](menus.md)).
 
 ## Primitives
 
@@ -80,11 +83,11 @@ holds a baseline that only falls.
 
 ### Flush buttons
 
-A text button that stands on the edge of a column takes
-`isFlush`: its words, face or chevron keep the edge at rest, and one shape 8px
-past them on each side draws the hover, the focus ring and the busy ring. Never
-write `px-0` on a button that has a hover shape. Two flush buttons on one line
-sit 16px apart, so their shapes never meet.
+A text button that stands on the edge of a column takes `isFlush`: its words,
+face or chevron keep the edge at rest, and one shape 8px past them on each side
+draws the hover, the focus ring and the busy ring. Never write `px-0` on a
+button that has a hover shape. Two flush buttons on one line sit 16px apart, so
+their shapes never meet.
 
 ### Controls in a bar, a card and a rail
 
@@ -100,12 +103,11 @@ A task chip reserves a 16px trailing slot that shows the unlink on hover, so
 the button never covers the last character of the label.
 
 A selected card is a fill plus a check: never a ring, a border and a wash
-together.
-A `ChoiceCards` option may carry `facts` (label and text pairs, the New
-session page's Example line). While nothing is picked the cards are explained:
-each card has a soft border and draws its facts under the hint. Once one is
-picked every card folds back to the one-line card, so the form under it has
-the room. A focus ring appears on keyboard focus (`focus-visible`) only.
+together. A `ChoiceCards` option may carry `facts` (label and text pairs, the
+New session page's Example line). While nothing is picked the cards are
+explained: each card has a soft border and draws its facts under the hint. Once
+one is picked every card folds back to the one-line card, so the form under it
+has the room. A focus ring appears on keyboard focus (`focus-visible`) only.
 
 Icons, type, rows and gaps take their own scales
 ([DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md)). A file never keeps its own alias of a
@@ -138,23 +140,13 @@ The desktop composes them in `features/decisions` (`DecisionAsk`,
 `SettingChip` is the one setting of a header line: a faint label and a
 `text-meta` value at level 5, no border and no chevron at rest. Hover and
 keyboard focus draw the 1px border and the chevron, and an open popover keeps
-both. The line sits under the title, the model in the same line. In the
-status line of a run or an agent page the same setting is a fact instead: the
-`fact` Button variant, a muted word with a dotted underline, the hover fill on
-point and while its menu is open, no label and no border, a faint `·` before
-it ("Stops after the plan · Ask first · Limit $10.00"). `SettingLookContext`
-picks the look, so one setting component serves both; its tooltip says what the
-word changes.
-A page uses the five levels: its title is level 1 (or `text-heading` in a list
-surface), its sections are level 2, its prose is level 3, its names are level
-4 (`text-ui`) and its second lines, times, counts and costs are level 5. Weight
-is 400, 500 or 600 and comes with the role, never a `font-*` utility. Colour
-follows the three grays of the text hierarchy. A branch or a path in such a
-surface is `text-ui font-mono`, listed in `scale-rules.mono-code.json` like
-any other code. `levels.test.ts` reads the five sizes from `styles.css` and
-fails when a file that renders `ListGrid` reaches for `text-display`,
-`text-body` or `text-meta`. Scene `u31-text-levels` shows the five levels
-on a title, a list with times, counts and costs, a chip and a meta line.
+both. The line sits under the title, the model in the same line. In the status
+line of a run or an agent page the same setting is a fact instead: the `fact`
+Button variant, a muted word with a dotted underline, the hover fill on point
+and while its menu is open, no label and no border, a faint `·` before it
+("Stops after the plan · Ask first · Limit $10.00"). `SettingLookContext` picks
+the look, so one setting component serves both; its tooltip says what the word
+changes.
 
 ## Question card
 
@@ -167,12 +159,13 @@ the Overview, in a chat and beside a plan.
 - **Question.** The first line is the title (`text-title`, `text-prose` when it is
   long), the rest is context in `text-body`.
 - **Answers.** Short ones are buttons in a row, the recommended one `primary`.
-  Long ones are numbered rows (`AnswerRow`), with "Recommended" after the words. One
-  press sends. When more than one can be picked, rows tick and **Answer** sends.
-- **Own words** go in one field under the answers (`OwnAnswer`), with **Send** once
-  there is text.
-- **Under it** stand the quiet actions: **Let an agent decide**, **Send as message**
-  and **Dismiss question** (`QuestionOffers`).
+  Long ones are numbered rows (`AnswerRow`), with "Recommended" after the words.
+  One press sends. When more than one can be picked, rows tick and **Answer**
+  sends.
+- **Own words** go in one field under the answers (`OwnAnswer`), with **Send**
+  once there is text.
+- **Under it** stand the quiet actions: **Let an agent decide**, **Send as
+  message** and **Dismiss question** (`QuestionOffers`).
 - **Answered.** The card folds to one line with the answer and what happens to it
   (`AnsweredLine`).
 
@@ -204,19 +197,18 @@ without reading a class.
 
 ### Footer of keys
 
-`KeyFooter` is the one foot of a floating list: 40px tall,
-`px-default`, a `KbdPill` and its word for each key in `text-meta` faint, and an
-optional `status` at the end edge (`role="status"`, truncated). The palette
-(Commands and Search) draws it and nothing else: a surface
-never writes its own row of key chips. A footer has no divider and no fill, and
-it lists only the keys the current row can use.
+`KeyFooter` is the one foot of a floating list: 40px tall, `px-default`, a
+`KbdPill` and its word for each key in `text-meta` faint, and an optional
+`status` at the end edge (`role="status"`, truncated). The palette (Commands and
+Search) draws it and nothing else: a surface never writes its own row of key
+chips. A footer has no divider and no fill, and it lists only the keys the
+current row can use.
 
 ### A word in a sentence
 
-`SentenceWord`
-(`packages/ui/src/components/SentenceWord.tsx`) is the one button inside running
-text: the word that opens a list, in the colour of the state it names,
-underlined so colour is never the only sign. It takes its size from the
+`SentenceWord` (`packages/ui/src/components/SentenceWord.tsx`) is the one button
+inside running text: the word that opens a list, in the colour of the state it
+names, underlined so colour is never the only sign. It takes its size from the
 sentence. Home uses it in its two sentences, and the head of a session for its
 state. With a `card` it shows that `FactCard` on hover and on keyboard focus,
 and the press still acts. It is a `Button` with the variant and the size `word`,

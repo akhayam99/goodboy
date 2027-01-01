@@ -1,6 +1,8 @@
 # Spacing, edges and alignment
 
-> **Read this when** you set a gap, a padding, a row height or a column edge, or text has to cut. **Not for** the frame and the width of a page (see [layout.md](layout.md)).
+> **Read this when** you set a gap, a padding, a row height or a column edge, or
+> text has to cut. **Not for** the frame and the width of a page (see
+> [layout.md](layout.md)).
 
 ## Spacing scale
 
@@ -62,6 +64,18 @@ only fall. `page-gap-values.test.ts` fails a page folder with more than three
 gap values between blocks. `scripts/spacing-codemod.mjs` renames the on scale
 classes folder by folder: it is a dry run unless you pass `--write`.
 
+### The grid and the row heights
+
+Spacing sits on a 4px grid. A half step (`py-1.5`, `gap-2.5`, `px-3.5`) is out,
+and `0.5` stays only for a hairline: `half-step-spacing` in
+`forbidden-patterns.test.ts` allows none, and no baseline lists it.
+`spacing-grid.test.ts` reads `paneRhythm.ts` and `workMetaSpec.ts` and fails on
+a half step, or on a row height outside 24, 28, 32, 36, 40 and 48. A one-line
+rail row is `navRail.row` (32px), a two-line one `navRail.rowTwo` (48px). A
+property list is `PANE_RHYTHM.property`: an 88px label column and a value
+column, the label and the value's first line both 28px so their centres match, a
+wrapping value flowing below, groups 32px apart (`gap-section`).
+
 ## Column edges
 
 A page lines up on both axes. The gaps give the vertical rhythm. The column
@@ -105,8 +119,8 @@ characters before a count disappears.
 
 ### The top bar's left edge belongs to the window
 
-Its left zone starts at
-`--titlebar-inset`, which clears the macOS traffic lights.
+Its left zone starts at `--titlebar-inset`, which clears the macOS traffic
+lights.
 
 ### Every dock panel starts with one head
 
@@ -127,13 +141,13 @@ baseline, 1 to 2px under the center of a flex cell. A trigger that is already
 
 ### A repeated row is read down a column, not across a line
 
-So anything whose
-width follows its content breaks the column for every row under it.
+Anything whose width follows its content breaks the column for every row under
+it.
 
-- A label chip in a repeated row has a fixed width (`Chip`'s `width`
-  prop). `auto` is for one-off chips in a detail panel, never a column. A
-  fixed-width wrapper around the chip does not count. It aligns what comes
-  after the chip and leaves the chip ragged.
+- A label chip in a repeated row has a fixed width (`Chip`'s `width` prop).
+  `auto` is for one-off chips in a detail panel, never a column. A fixed-width
+  wrapper around the chip does not count. It aligns what comes after the chip
+  and leaves the chip ragged.
 - The exception is a chip that leads a title (the role chip of an agent, the
   Workflow chip of a run): it is part of the label, so it hugs its word and
   the title follows it. The column a reader scans in those rows is the state
@@ -142,9 +156,9 @@ width follows its content breaks the column for every row under it.
   and the count only goes down.
 - A chip that works as a control next to buttons (the session overview's
   context, attention, linked-work and branch chips) is `Chip kind="reference"`.
-  That gives the `h-6` control height, the focus ring,
-  and a tone hover. A custom element that needs the same frame (a popover
-  trigger with its own ref) takes `chipClasses`, never a local class string.
+  That gives the `h-6` control height, the focus ring, and a tone hover. A
+  custom element that needs the same frame (a popover trigger with its own ref)
+  takes `chipClasses`, never a local class string.
 - In a right-aligned cluster, variable text comes first and glyphs last. What
   sits nearest the edge must be constant-width, or it wanders from row to row.
   In a left-aligned cluster the glyph comes first. The test is where the group

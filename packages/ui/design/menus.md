@@ -1,6 +1,7 @@
 # Lists of choices and menus
 
-> **Read this when** you build a select, a picker or a menu of actions. **Not for** where the layer opens (see [floating.md](floating.md)).
+> **Read this when** you build a select, a picker or a menu of actions. **Not
+> for** where the layer opens (see [floating.md](floating.md)).
 
 ## Listbox
 
@@ -8,13 +9,12 @@
 native `<select>`: the WebKit menu ignores theme, density and keyboard.
 `no-token-bypass.test.ts` fails on `<select` and on any import of `Select`.
 
-- **Trigger**: `field` in forms and Settings (`border-control`, the
-  container's fill, 28px `sm` (the default) or 32px `md`, 12px text,
-  `rounded-md`), `quiet` for a value
-  inside a row (muted text, `bg-hover` on hover), `chip` inside cards and steps
-  (`chipClasses`). Open, the border goes to `border-strong` and the chevron
-  turns 180 degrees in 120ms. Disabled, the text is `disabled-foreground` and
-  `disabledReason` shows in a tooltip.
+- **Trigger**: `field` in forms and Settings (`border-control`, the container's
+  fill, 28px `sm` (the default) or 32px `md`, 12px text, `rounded-md`), `quiet`
+  for a value inside a row (muted text, `bg-hover` on hover), `chip` inside
+  cards and steps (`chipClasses`). Open, the border goes to `border-strong` and
+  the chevron turns 180 degrees in 120ms. Disabled, the text is
+  `disabled-foreground` and `disabledReason` shows in a tooltip.
 - **Popover**: level 4 (`floating`, `shadow-lg`, `floating-edge`, `rounded-lg`),
   padding 4, at least the trigger's width and at most 360 by 320, scrolling in a
   `ScrollFade`. It opens below and flips above with `useDropdown`, entering in
@@ -38,25 +38,25 @@ native `<select>`: the WebKit menu ignores theme, density and keyboard.
   the branch pickers (`BranchCombobox`, `BaseBranchSelect`) pass
   `BRANCH_PICKER_MAX_WIDTH` (480), wide enough for a ticket-prefixed branch and
   its pull request note on one line.
-- **Option**: 32px on one line, or two lines with an 11/16 faint description;
-  a 16px leading slot, `text-body`, meta on the right. The cursor, mouse or
+- **Option**: 32px on one line, or two lines with an 11/16 faint description; a
+  16px leading slot, `text-body`, meta on the right. The cursor, mouse or
   keyboard, is `bg-selected`; the current value is a check on the right and
   `text-ui`. No primary tint. A blocked option stays visible in
   `disabled-foreground` and says why on its second line. A group label is a
   muted `Eyebrow`. A label that can outgrow the popup is cut at the end with
   `truncate`, in the row and the trigger; text never stays after the ellipsis.
-  Names that share a start are told apart by what the row carries beside them
-  (a pull request number), and the full name sits in the tooltip.
-  A name in a row is cut at the end too, except a branch, a file name and a
-  path: `MiddleText` keeps the end of the branch, the extension or the last
-  segment after the ellipsis. The folders of a path give way to its file name.
-  With no room for that end, and for eight characters of any other name, the end
-  goes and the start keeps the dots.
+  Names that share a start are told apart by what the row carries beside them (a
+  pull request number), and the full name sits in the tooltip. A name in a row
+  is cut at the end too, except a branch, a file name and a path: `MiddleText`
+  keeps the end of the branch, the extension or the last segment after the
+  ellipsis. The folders of a path give way to its file name. With no room for
+  that end, and for eight characters of any other name, the end goes and the
+  start keeps the dots.
 - **Search** appears on its own above 8 options (or with `searchable`): a flush
   row (search icon, no box, a hairline divider below, no focus ring of its own),
   a fuzzy filter, the match underlined (the list itself shows the matches, so no
-  "3 of 41" count), and an empty state in one
-  sentence plus the `create` row when the caller can make the value.
+  "3 of 41" count), and an empty state in one sentence plus the `create` row
+  when the caller can make the value.
 - **Multiple**: a checkbox in the leading slot with the row icon beside it,
   Enter toggles and stays open, a footer reading "2 selected" (nothing at 0)
   and Clear.
@@ -100,18 +100,17 @@ What goes in a menu:
 - **Order.** Open first, then the verbs of the object, then Copy, then stop,
   archive and delete.
 - **Names.** A verb and an object from `NAMES`. The menu of the object itself
-  says the bare verb; the palette always names the object. A label ends in
-  `…` only when an input follows the click.
+  says the bare verb; the palette always names the object. A label ends in `…`
+  only when an input follows the click.
 - **Shape.** At most five rows under a `⋯`, from an explicit list per state,
   never what a cut left over; a session, an agent and a port may hold six, the
   branch menu holds seven. An object kind has one list: the right click and the
   `⋯` draw the same rows, with no submenu. Dividers sit between groups, in a
   short menu too. An icon sits on every row or on none.
-- **Guard.** `menuShape.test.ts` draws every kind in every state the menu
-  state helpers know (session, agent, run, artifact, branch, commit, worktree
-  and port rows) and counts the rows off the rule: over five, a repair verb,
-  a divider under five rows, mixed icons, rows out of order. Its baseline only
-  falls.
+- **Guard.** `menuShape.test.ts` draws every kind in every state the menu state
+  helpers know (session, agent, run, artifact, branch, commit, worktree and port
+  rows) and counts the rows off the rule: over five, a repair verb, a divider
+  under five rows, mixed icons, rows out of order. Its baseline only falls.
 
 - **Surface**: level 4 (`FLOATING_SURFACE`: `floating`, `shadow-lg`,
   `floating-edge`, `rounded-lg`), 240px wide with a 200px floor and a 384px
@@ -123,8 +122,8 @@ What goes in a menu:
   the pointer, flips left at the right edge and slides up to stay 8px inside the
   window, its height capped to the window (`placeFloating`).
 - **Row**: a 16px leading slot for the icon, the label, the shortcut glyphs on
-  the right in `text-meta text-faint-foreground`, and a chevron when the
-  row opens a submenu. Verb groups are split by a hairline, never by headers. A
+  the right in `text-meta text-faint-foreground`, and a chevron when the row
+  opens a submenu. Verb groups are split by a hairline, never by headers. A
   blocked row stays in `disabled-foreground` with its reason on a second faint
   line, is `aria-disabled`, and keeps focus so the reason can be read. Only a
   verb whose confirm is destructive takes the danger tint.
@@ -147,12 +146,12 @@ What goes in a menu:
   (the New terminal picker groups its folders by session). Radio groups and
   labeled groups are the only places a menu shows a header, because the label
   names what the rows belong to.
-- **Item extras**: `tooltip` draws a tooltip on the row (the terminal
-  picker's full path), `isActive` paints the row hovered while focus stays in
-  a filter field (the row Enter would open), and `shouldStayOpen` keeps the
-  menu open after a choice so its owner closes it once the write succeeds and
-  shows a refusal inline (the Jira moves and assignee). `shouldStayOpen` works
-  on a radio entry too.
+- **Item extras**: `tooltip` draws a tooltip on the row (the terminal picker's
+  full path), `isActive` paints the row hovered while focus stays in a filter
+  field (the row Enter would open), and `shouldStayOpen` keeps the menu open
+  after a choice so its owner closes it once the write succeeds and shows a
+  refusal inline (the Jira moves and assignee). `shouldStayOpen` works on a
+  radio entry too.
 - **Confirm in place**: a verb with a confirm swaps the menu body for
   `InlineConfirm`, in the same place; Escape cancels the confirm first, then
   closes.
@@ -168,6 +167,6 @@ What goes in a menu:
 - **No hand-built roles**: only the primitives in this package write `menu`,
   `menuitem`, `menuitemradio` or `menuitemcheckbox`. The desktop renders every
   menu through `AppMenuList`, with no allowlist
-  (`apps/desktop/src/__tests__/actions/handBuiltMenus.test.ts`). A picker
-  with a filter field puts the field above the list and passes
-  `isAutoFocus={false}` so typing stays in the field.
+  (`apps/desktop/src/__tests__/actions/handBuiltMenus.test.ts`). A picker with a
+  filter field puts the field above the list and passes `isAutoFocus={false}` so
+  typing stays in the field.

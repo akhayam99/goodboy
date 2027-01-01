@@ -1,6 +1,8 @@
 # Empty, loading and failed pages
 
-> **Read this when** a page or a section has nothing to show, is loading or could not load. **Not for** an error after an action (see [feedback.md](feedback.md)).
+> **Read this when** a page or a section has nothing to show, is loading or
+> could not load. **Not for** an error after an action (see
+> [feedback.md](feedback.md)).
 
 ## Empty states
 
@@ -24,11 +26,10 @@ drawn as an empty list.
    that names a step carries that step as its button, or does not name it. A
    page with nothing the person can start (Questions) has no primary. Inside a
    section of a page, `EmptyState size="section"`: one line, no card and no
-   padding block.
-   A stage may hold its input. The empty chat is one stage centred both ways and
-   lifted 24px above the optical centre: the bare glyph, the title, one
-   sentence, the composer itself and up to three quiet suggestion rows. The
-   first message docks the composer at the bottom.
+   padding block. A stage may hold its input. The empty chat is one stage
+   centred both ways and lifted 24px above the optical centre: the bare glyph,
+   the title, one sentence, the composer itself and up to three quiet suggestion
+   rows. The first message docks the composer at the bottom.
 3. **Nothing matches.** A filter or a search hides everything. `EmptyLine`
    with `Clear filter` (or `Clear search`), or the next place to look. It never
    uses the first-time shape: the list exists, the filter is the cause.
@@ -47,14 +48,14 @@ drawn as an empty list.
 ### The primitives
 
 `EmptyState` takes `size: 'page' | 'section'`. A `bordered` state with no size
-maps to `page` without a border. The glyph
-is muted, without a tinted circle. A `page` state sits at the top left of the
-content column (18px glyph, title, one sentence, then its one action), never
-centred in the pane; the empty chat stage (`ChatEmpty`) is the one centred
-stage. A `page` state is an `h2` unless
+maps to `page` without a border. The glyph is muted, without a tinted circle. A
+`page` state sits at the top left of the content column (18px glyph, title, one
+sentence, then its one action), never centred in the pane; the empty chat stage
+(`ChatEmpty`) is the one centred stage. A `page` state is an `h2` unless
 `headingLevel` chooses another level; a `section` state has no heading.
 `FilledEmptyState` is `EmptyState size="section"`; a new caller names the size
-directly. A caller passes only layout or an inset, never a fill, border or circle.
+directly. A caller passes only layout or an inset, never a fill, border or
+circle.
 
 An empty line inside a section ("No scripts match "tset".") is `EmptyLine`: one
 faint sentence, an optional glyph before it and an optional action after it. It
@@ -86,40 +87,39 @@ are `section` states. `inline-empty-states-use-the-wrappers.test.ts` fails on an
 
 ### Loading keeps the page in place
 
-A part that reloads shows a skeleton of
-its own height: `SkeletonRow` (a row, with a `status` label naming what loads)
-or a `Skeleton` sized to the chip. Only the parts that reload turn to skeleton; the
-title, the goal, the timeline and the cost stay.
+A part that reloads shows a skeleton of its own height: `SkeletonRow` (a row,
+with a `status` label naming what loads) or a `Skeleton` sized to the chip. Only
+the parts that reload turn to skeleton; the title, the goal, the timeline and
+the cost stay.
 
 ### Bare beats the circle and the hero
 
-The pane already has a title and a
-rhythm. A tinted circle, a border and a bigger title repeat the title and
-pretend the page is a landing page, when it is one of a rail full of
-destinations. The page state is a glyph, two lines and one action.
+The pane already has a title and a rhythm. A tinted circle, a border and a
+bigger title repeat the title and pretend the page is a landing page, when it is
+one of a rail full of destinations. The page state is a glyph, two lines and one
+action.
 
 ### Empty means no active item
 
-A lens with nothing running keeps its empty
-state, even after a completed group is shown under it. Its primary action
-moves to the header only when there is live work. The copy matches: an empty
-state above a visible list says "No active agents", never "No agents
-yet".
+A lens with nothing running keeps its empty state, even after a completed group
+is shown under it. Its primary action moves to the header only when there is
+live work. The copy matches: an empty state above a visible list says "No active
+agents", never "No agents yet".
 
 ### The gap trap
 
-The parent flex container owns the spacing. So a child that
-renders `<div />` or an empty fragment still costs a full gap step, and leaves
-a hole nobody can trace. A component with nothing to show returns `null`. The
-rail drops groups with no rows, instead of drawing a heading over nothing.
+The parent flex container owns the spacing. So a child that renders `<div />` or
+an empty fragment still costs a full gap step, and leaves a hole nobody can
+trace. A component with nothing to show returns `null`. The rail drops groups
+with no rows, instead of drawing a heading over nothing.
 
 ```tsx
 if (count === 0) return null;
 ```
 
-Groups are separated by the step the pane puts between its body children.
-Rows inside one group sit tighter. That is what makes active, completed and
-discarded read as three answers instead of one long list.
+Groups are separated by the step the pane puts between its body children. Rows
+inside one group sit tighter. That is what makes active, completed and discarded
+read as three answers instead of one long list.
 
 What "empty" means, and the copy rule for it, are product rules and live in
 [DESIGN.md](../../../DESIGN.md).

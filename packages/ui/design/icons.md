@@ -1,16 +1,18 @@
 # Icon sizes and status marks
 
-> **Read this when** you size an icon or draw the mark of a state, a progress ring or a usage gauge. **Not for** which glyph a concept owns (see [iconography.md](../../../docs/iconography.md)).
+> **Read this when** you size an icon or draw the mark of a state, a progress
+> ring or a usage gauge. **Not for** which glyph a concept owns (see
+> [iconography.md](../../../docs/iconography.md)).
 
 ## Icon ladder and row scale
 
 An icon is one of five sizes, `ICON_SIZE` in `packages/ui/src/iconSize.ts`
-(imported from `@goodboy/ui`, never re-exported from a domain file), and
-nothing else: no numeric `size=` on an icon, in a prop, a default parameter or a
-ternary. `icon-size-uses-a-token.test.ts` scans the app and `packages/ui`.
-An icon never shrinks in a flex row (the base layer sets `flex-shrink: 0` on
-every `svg`). Beside text that can wrap, the row is `items-start` and the icon
-sits in a `h-[1lh]` box, so it lines up with the first line.
+(imported from `@goodboy/ui`, never re-exported from a domain file), and nothing
+else: no numeric `size=` on an icon, in a prop, a default parameter or a
+ternary. `icon-size-uses-a-token.test.ts` scans the app and `packages/ui`. An
+icon never shrinks in a flex row (the base layer sets `flex-shrink: 0` on every
+`svg`). Beside text that can wrap, the row is `items-start` and the icon sits in
+a `h-[1lh]` box, so it lines up with the first line.
 
 | token               | px  | used for                                                  |
 | ------------------- | --- | --------------------------------------------------------- |
@@ -74,8 +76,8 @@ table.
 
 The circle carries meaning only where something moves: a ring is progress. A
 mark that asks you is one bare glyph in warning; a settled outcome is a single
-circled glyph, the circle part of the glyph, never a container. Glyphs
-are `ICON_SIZE.row` with the row weight.
+circled glyph, the circle part of the glyph, never a container. Glyphs are
+`ICON_SIZE.row` with the row weight.
 
 A session row picks one mark (`sessionMarkOf`): what asks you or failed, then
 running, then the unread dot, then the settled glyph, then the share of its pull
@@ -109,17 +111,17 @@ default and any `size` for a bigger mark. It has three modes. A `fraction` from
 0 to 1 draws a determinate arc that eases with `--duration-base` and
 `--ease-enter`. `isIndeterminate` draws a quarter arc that turns once per
 `--loop-spin` and stays still under reduced motion. A null `fraction` draws the
-track alone. The `tone` is neutral, info, success, warning or danger. A feature never draws its
-own ring: the usage gauge and the agent rows of a Lead chat use
+track alone. The `tone` is neutral, info, success, warning or danger. A feature
+never draws its own ring: the usage gauge and the agent rows of a Lead chat use
 this one.
 
 ### Usage gauge
 
 `UsageGauge` (`packages/ui/src/components/UsageGauge.tsx`) is the one reading of
 how much of a provider window is used: a `Ring` around the logo it receives as
-children, with no text. The ring stays neutral,
-turns warning from 80% (the `LIMITS_WARNING_FRACTION` of Impact) and danger when
-the provider is out, drawn as a full ring. A null share draws an empty neutral
-ring. The caller passes the share, the tone and a label (`role="img"`, the
-tooltip); the arc's easing belongs to `Ring`, and a caller
-never adds its own transition. A feature never draws its own ring.
+children, with no text. The ring stays neutral, turns warning from 80% (the
+`LIMITS_WARNING_FRACTION` of Impact) and danger when the provider is out, drawn
+as a full ring. A null share draws an empty neutral ring. The caller passes the
+share, the tone and a label (`role="img"`, the tooltip); the arc's easing
+belongs to `Ring`, and a caller never adds its own transition. A feature never
+draws its own ring.

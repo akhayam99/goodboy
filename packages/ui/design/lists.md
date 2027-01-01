@@ -1,6 +1,8 @@
 # Lists, tables and counts
 
-> **Read this when** you draw a list of records, a table, a count, a tile or a duration. **Not for** a row of work with a node and a cost (see [work-rows.md](work-rows.md)).
+> **Read this when** you draw a list of records, a table, a count, a tile or a
+> duration. **Not for** a row of work with a node and a cost (see
+> [work-rows.md](work-rows.md)).
 
 ## List grid
 
@@ -54,13 +56,14 @@ state is a `StateDot` or a glyph in a 16px column.
 - `yieldsTo` on a column names another column; while that one is shown the first
   is dropped, so two optional columns never share a list that holds only one.
   Runs sets it on the origin, which gives its track to the model.
-- `canSpanEmpty` on a column lets its cell take the empty cells right after it in
-  a row, so a title keeps the width of a column that row leaves blank. The Questions
-  grid sets it on the question column: a waiting question has no answer line.
-- `ListGridGroup` takes an optional `mark` drawn right before its name, over
-  the rows' leading glyph column: a list can put one
-  6px `StatusDot` in the tone of the group there, so rows keep only
-  their state node and no row carries a track.
+- `canSpanEmpty` on a column lets its cell take the empty cells right after it
+  in a row, so a title keeps the width of a column that row leaves blank. The
+  Questions grid sets it on the question column: a waiting question has no
+  answer line.
+- `ListGridGroup` takes an optional `mark` drawn right before its name, over the
+  rows' leading glyph column: a list can put one 6px `StatusDot` in the tone of
+  the group there, so rows keep only their state node and no row carries a
+  track.
 - `ListGridGroup` names a group in sentence case with its count right after the
   name, like a Board lane and a sidebar group (a count alone in the last column
   read as a value of the row below). The count shows from 2 rows (a group of one
@@ -124,8 +127,8 @@ come in two drawings only.
   Board, a quiet count on Team, the unread dot on Tasks.
 - **Footer tools** keep a count in the tooltip. The signal dot (danger for a
   failure, primary for a change to look at) sits on the glyph's top end corner
-  (`TOOL_CORNER_SLOT`). Monitoring is the numeric exception
-  ([Count badge](#count-badge)).
+  (`TOOL_CORNER_SLOT`). Monitoring is the numeric exception ([Count
+  badge](#count-badge)).
 - **The Now pill** draws a neutral ring for Idle and an info dot for running.
   Needs you is not drawn there: the Board badge owns it.
 - **A phone** has its dot beside the glyph, never on it: success for Live,
@@ -136,16 +139,15 @@ come in two drawings only.
 
 ### A row title keeps one weight whatever its state
 
-Every title of a session,
-pinned, done, run, run-tree or notification row stays in its row role
-(`text-ui`, 13/400 in the sidebar) when it is unread, live, current or selected.
-State lives in the trailing mark and the text colour only: unread or new
-activity is the quiet unread dot (in the sidebar the dot alone in the mark box;
-elsewhere `isUnreadDot` on the node's corner) plus full foreground; read is
-muted foreground; selected is the selected surface (`bg-selected`). Weight never
-marks state: the dot and the colour carry unread. `row-title-weight.test.ts`
-fails a weight class keyed on unread, new, active, current or selected, and
-`@goodboy/ui` exports no unread title role.
+Every title of a session, pinned, done, run, run-tree or notification row stays
+in its row role (`text-ui`, 13/400 in the sidebar) when it is unread, live,
+current or selected. State lives in the trailing mark and the text colour only:
+unread or new activity is the quiet unread dot (in the sidebar the dot alone in
+the mark box; elsewhere `isUnreadDot` on the node's corner) plus full
+foreground; read is muted foreground; selected is the selected surface
+(`bg-selected`). Weight never marks state: the dot and the colour carry unread.
+`row-title-weight.test.ts` fails a weight class keyed on unread, new, active,
+current or selected, and `@goodboy/ui` exports no unread title role.
 
 Scenes `c01-grid-list`, `c01-grid-groups`, `c01-grid-dots` and `c01-grid-type`
 show the grid, its groups, every dot and the type specimen.
@@ -226,15 +228,15 @@ and a duration read, so no surface writes its own rule.
 - `formatDuration({ durationMs })` (`time/formatDuration.ts`) is the one
   duration, live and done: "42s", "2m 37s", "1h 12m". It returns `null` under
   one second, so nothing shows before the first second and "ms" never shows.
-  There is no clock form ("2:37"). A run step clock counts execution only, never the
-  time spent waiting on you: a tail that names `stepAgentId` reads the same
+  There is no clock form ("2:37"). A run step clock counts execution only, never
+  the time spent waiting on you: a tail that names `stepAgentId` reads the same
   active time as the step row (`agentActiveClock` over `agentActiveTime` in
   `features/workTreeModel`, from the `WorkTimeContext` source), so the row and
   the tail always show one value, and it draws no clock without that source. A
-  tail that waits for your answer draws no clock. Only an operation with no
-  wait in it (a cleanup, a history rewrite, a fix run) keeps `useTailClock`
-  ticking once a second over its own `startedAt`. Both format through
-  `formatDuration`, returning `null` in the first second.
+  tail that waits for your answer draws no clock. Only an operation with no wait
+  in it (a cleanup, a history rewrite, a fix run) keeps `useTailClock` ticking
+  once a second over its own `startedAt`. Both format through `formatDuration`,
+  returning `null` in the first second.
 
 ## Stat cards
 

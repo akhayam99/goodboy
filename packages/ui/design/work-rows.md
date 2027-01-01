@@ -1,15 +1,18 @@
 # Work nodes and work rows
 
-> **Read this when** you draw an agent, a step or a run in a list: its node, its state word, its time and cost. **Not for** the order and the lanes of the feed (see [rail-and-work.md](rail-and-work.md)) or a session (see [session-row.md](session-row.md)).
+> **Read this when** you draw an agent, a step or a run in a list: its node, its
+> state word, its time and cost. **Not for** the order and the lanes of the feed
+> (see [rail-and-work.md](rail-and-work.md)) or a session (see
+> [session-row.md](session-row.md)).
 
 ## Work nodes and row states
 
-Every surface that draws a sequence of work (the activity feed, the workflow
-run tree, the agents on a project, the transcript's status column) draws its
-nodes with one primitive, `WorkNode` in `packages/ui/src/components/WorkTree/`.
-It knows nothing about agents: the caller hands it a state, a mark, a label
-and a `size` (`md`, 20px, the default; `sm`, 14px, for a transcript row's
-icon column), and sits on the canvas so the lane never shows through it.
+Every surface that draws a sequence of work (the activity feed, the workflow run
+tree, the agents on a project, the transcript's status column) draws its nodes
+with one primitive, `WorkNode` in `packages/ui/src/components/WorkTree/`. It
+knows nothing about agents: the caller hands it a state, a mark, a label and a
+`size` (`md`, 20px, the default; `sm`, 14px, for a transcript row's icon
+column), and sits on the canvas so the lane never shows through it.
 
 | node       | ring                                    | centre                    |
 | ---------- | --------------------------------------- | ------------------------- |
@@ -37,11 +40,10 @@ given, with a 1.5px gap between arcs (none for a single part). The centre is a
 dot: a ball shows a state and never a count, because a number in a ball reads as
 a step number. It keeps the same 20px box as every other state.
 
-`approval` is a pending permission request without a decision yet: a tool
-call waiting on you, distinct from `question` (an open question waiting on
-you) even though both use the warning tone. The transcript also gives a
-turn's `blocked` state its own node this way instead of sharing `question`'s
-glyph.
+`approval` is a pending permission request without a decision yet: a tool call
+waiting on you, distinct from `question` (an open question waiting on you) even
+though both use the warning tone. The transcript also gives a turn's `blocked`
+state its own node this way instead of sharing `question`'s glyph.
 
 `failed` is the red `!` and means something broke. `alert` is the same sign in
 `warning` for what you must act on while nothing is broken (changes requested, a
@@ -58,13 +60,13 @@ workflow step). The glyph inside a node is never under 12px, so the `sm` node
 running `spin-border` around the node's own ring and glyph in `spin-border-info`
 (motion-gated): the reason holds the session while an agent still works.
 
-A node can also take `progress`, measured active time over the usual time,
-from 0 to 1 and clamped. A `running` node with progress draws a 2px `info` arc
-from twelve o'clock over the `border-soft` track instead of `spin-border`, and
-the `soft-pulse` head sits on the end of the arc. A `question` or `budget` node
-keeps the arc frozen in `warning` over a `warning/35` track, with no motion.
-A `failed` node never draws the arc. The arc steps with the panel's 5 second
-clock and never animates between values: a ring that glides for nine minutes
+A node can also take `progress`, measured active time over the usual time, from
+0 to 1 and clamped. A `running` node with progress draws a 2px `info` arc from
+twelve o'clock over the `border-soft` track instead of `spin-border`, and the
+`soft-pulse` head sits on the end of the arc. A `question` or `budget` node
+keeps the arc frozen in `warning` over a `warning/35` track, with no motion. A
+`failed` node never draws the arc. The arc steps with the panel's 5 second clock
+and never animates between values: a ring that glides for nine minutes
 decorates, it does not confirm. Without progress the node is the table above.
 
 A node never carries a number. The step's full path (`4.2`) is the ordinal
@@ -74,10 +76,9 @@ artifact, event, issue, question) carries its concept glyph, and a state that
 asks something or broke has its glyph, so colour never speaks alone.
 
 A comparison of two versions (the wireframe Compare) marks each change with a
-glyph and a word, never a colour: `+ Added`, `~ Changed`, `− Removed`,
-`= Same`. On the pages, added nodes get a solid outline with `+`, changed nodes
-a dashed outline with `~`, and removed nodes, on the older side, an outline
-with `−`.
+glyph and a word, never a colour: `+ Added`, `~ Changed`, `− Removed`, `= Same`.
+On the pages, added nodes get a solid outline with `+`, changed nodes a dashed
+outline with `~`, and removed nodes, on the older side, an outline with `−`.
 
 What a row is doing is computed once, as a `RowState` (phase, reason, ask), in
 `apps/desktop/src/features/workTreeModel/rowState.ts`. Every surface reads that
@@ -155,10 +156,9 @@ and the run page take it at once.
 
 ## Activity row
 
-`ActivityRow` and `ActivityMeta` in
-`packages/ui/src/components/ActivityRow/` are the one row grammar of a log. A
-surface keeps its own rail, order, folding and heights; the row draws what sits
-right of the rail.
+`ActivityRow` and `ActivityMeta` in `packages/ui/src/components/ActivityRow/`
+are the one row grammar of a log. A surface keeps its own rail, order, folding
+and heights; the row draws what sits right of the rail.
 
 - `ActivityRow` lays out the marker, the ordinal (`4.2`), the role glyph, the
   task and the meta. `density="rail"` wraps the task to two lines with every
@@ -204,11 +204,11 @@ The state slot of a work row (`WORK_ROW.stateSlot`) is not a column: it is
 failed" shows whole when the row has room, and the title is what truncates
 first. Under 790px of row it narrows to 96px, under 320px it leaves.
 
-A row inside a `WorkTimeProvider` always renders the time column, empty when
-it has nothing to say, so the columns stay in line. The cost column follows
-the same rule: `cost={null}` keeps an empty column, and leaving `cost` out
-drops it, as the builder does for a plan with no measured estimate yet. A
-run row takes the time column and the cost column like any other row.
+A row inside a `WorkTimeProvider` always renders the time column, empty when it
+has nothing to say, so the columns stay in line. The cost column follows the
+same rule: `cost={null}` keeps an empty column, and leaving `cost` out drops it,
+as the builder does for a plan with no measured estimate yet. A run row takes
+the time column and the cost column like any other row.
 
 The step rows of the activity timeline and of the run tree (Runs, the run page
 and a Brief's Subagents) are one grammar: role icon, step title, model with
@@ -267,10 +267,9 @@ move beside the rail. Label segments keep their leading words and tokens whole
 hint on its right; the open target and the keys are read by screen readers
 (`aria-description`, `aria-keyshortcuts`).
 
-What leaves the row stays in the
-routing tooltip, which always reads the whole route ("Claude · Opus 5.5 ·
-High"). The builder and the plan parts draw the same block through
-`RoutingModelBlock`, with no fill and no chip. Its words come from
+What leaves the row stays in the routing tooltip, which always reads the whole
+route ("Claude · Opus 5.5 · High"). The builder and the plan parts draw the same
+block through `RoutingModelBlock`, with no fill and no chip. Its words come from
 `routingLabelParts`, the same function behind the model picker trigger, so a
 row, the trigger, the queue and a header say a route the same way: the catalog
 label is the model name (`GPT-5.6 Sol`), the Cursor modes and the effort are
@@ -293,17 +292,20 @@ pinned route as "· pinned" in gray.
 
 ## Request entries
 
-One piece draws what was asked and what came of it, on the Agents side of a run and on the
-Activity page: `WorkEntryRow` in `apps/desktop/src/features/session/components/`. It is one
-grid of two cells, `28px` for the mark and the rest for the text, with a 1px line between the
-marks. The head is one disclosure button: the request in `text-body text-strong`, two lines, and
-the answer under it, muted, two lines. The results are quiet buttons in one row, the agents a
-fold at its right end. Never put a second control inside the head.
+One piece draws what was asked and what came of it, on the Agents side of a run
+and on the Activity page: `WorkEntryRow` in
+`apps/desktop/src/features/session/components/`. It is one grid of two cells,
+`28px` for the mark and the rest for the text, with a 1px line between the
+marks. The head is one disclosure button: the request in `text-body
+text-strong`, two lines, and the answer under it, muted, two lines. The results
+are quiet buttons in one row, the agents a fold at its right end. Never put a
+second control inside the head.
 
-A fold of agents (`RunFoldButton`) looks the same open and closed: up to three faces with the
-ring of their state, the count, the chevron. Past three agents the faces are those that need
-you, then those that went wrong, then those that run.
+A fold of agents (`RunFoldButton`) looks the same open and closed: up to three
+faces with the ring of their state, the count, the chevron. Past three agents
+the faces are those that need you, then those that went wrong, then those that
+run.
 
-Agents under a request are 24px rings on one 36px line. A second line stands only while an
-agent runs, waits or went wrong. The state sits on the ring and on its word, never on a fill or
-a side bar.
+Agents under a request are 24px rings on one 36px line. A second line stands
+only while an agent runs, waits or went wrong. The state sits on the ring and on
+its word, never on a fill or a side bar.

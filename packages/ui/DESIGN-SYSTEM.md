@@ -2,8 +2,8 @@
 
 > **Read this when** you need a value of the interface (a colour, a size, a gap,
 > a duration) or a primitive, and want the page that holds it. **Not for**
-> judging whether a screen is right (see [DESIGN.md](../../DESIGN.md)) or for how
-> to write scroll, overlays and the window grid in Tailwind (see
+> judging whether a screen is right (see [DESIGN.md](../../DESIGN.md)) or for
+> how to write scroll, overlays and the window grid in Tailwind (see
 > [styling.md](../../docs/styling.md)).
 
 This is the door of `@goodboy/ui`. Each page below is the only owner of its

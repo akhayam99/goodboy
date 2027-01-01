@@ -1,6 +1,9 @@
 # Sidebar, page rails and splits
 
-> **Read this when** you draw the sidebar, a rail inside a page or a handle that resizes. **Not for** what each place is for (see [docs/navigation.md](../../../docs/navigation.md)) or the row of a session (see [session-row.md](session-row.md)).
+> **Read this when** you draw the sidebar, a rail inside a page or a handle that
+> resizes. **Not for** what each place is for (see
+> [docs/navigation.md](../../../docs/navigation.md)) or the row of a session
+> (see [session-row.md](session-row.md)).
 
 ## The left column
 
@@ -81,15 +84,15 @@ triggers it lists, and that list only falls.
 
 ### One handle sizes every split
 
-`SplitHandle` is the only resize primitive,
-for columns and for rows. Its `side` names where the panel it sizes sits: `left`
-and `right` make a 6px vertical bar that follows the pointer's x, `top` and
-`bottom` a 6px horizontal bar that follows its y. The handle's edge follows the
-pointer one to one, so the panel's far edge (the window side of a right panel)
-stays where it is. A focused handle moves 8px per arrow on its own axis, 32 with
-Shift; a double click returns the base size. It is a `separator` with the
-matching `aria-orientation` and its min, max and current size as values, updated
-live during a drag. While a drag runs the body carries `SPLIT_DRAG_ATTRIBUTE`
-with the axis, so a native web page in the window hides under its cover and is
-placed once at the release. The handle reads its bounds and callbacks from a
-ref, so a parent render mid drag keeps the drag, the cursor and the mark.
+`SplitHandle` is the only resize primitive, for columns and for rows. Its `side`
+names where the panel it sizes sits: `left` and `right` make a 6px vertical bar
+that follows the pointer's x, `top` and `bottom` a 6px horizontal bar that
+follows its y. The handle's edge follows the pointer one to one, so the panel's
+far edge (the window side of a right panel) stays where it is. A focused handle
+moves 8px per arrow on its own axis, 32 with Shift; a double click returns the
+base size. It is a `separator` with the matching `aria-orientation` and its min,
+max and current size as values, updated live during a drag. While a drag runs
+the body carries `SPLIT_DRAG_ATTRIBUTE` with the axis, so a native web page in
+the window hides under its cover and is placed once at the release. The handle
+reads its bounds and callbacks from a ref, so a parent render mid drag keeps the
+drag, the cursor and the mark.

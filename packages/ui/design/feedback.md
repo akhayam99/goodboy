@@ -1,6 +1,9 @@
 # Feedback
 
-> **Read this when** you answer a click (busy, done, failed), write a notice or a toast, or show the work of an agent on an item. **Not for** a page with nothing in it (see [empty-states.md](empty-states.md)) or the animation itself (see [motion.md](motion.md)).
+> **Read this when** you answer a click (busy, done, failed), write a notice or
+> a toast, or show the work of an agent on an item. **Not for** a page with
+> nothing in it (see [empty-states.md](empty-states.md)) or the animation itself
+> (see [motion.md](motion.md)).
 
 ## Notices
 
@@ -117,10 +120,10 @@ and answers again when the work ends. The product rules live in
   `busy-controls` scene (with `-light` and `-glass`) shows every primitive idle,
   busy and disabled side by side.
 - **Success is the new state.** The action refetches exactly the state it
-  changed (the mount's request, the worktree status, the resolve rows), so
-  the screen shows the result without a reload. A toast adds nothing when the
-  result is on screen; it is only for a result that lands somewhere else, like
-  an agent started with `focus: 'none'`.
+  changed (the mount's request, the worktree status, the resolve rows), so the
+  screen shows the result without a reload. A toast adds nothing when the result
+  is on screen; it is only for a result that lands somewhere else, like an agent
+  started with `focus: 'none'`.
 - **Failure is one log row.** The error goes to `reportError` with a title that
   names the action ("Couldn't push the branch") and the real message as its
   body. Recovery is required: an action or an audited sentence from
@@ -146,18 +149,17 @@ and answers again when the work ends. The product rules live in
   real object ("Couldn't merge pull request #412", "Couldn't delete the local
   branch hl/fix-duplicate-credit"), and the raw detail goes through the same
   redaction as the log.
-- **A result line is the one channel.** A control that keeps its result in
-  place shows it with `ActionRunLine`
-  (`apps/desktop/src/shared/components/ActionRunLine.tsx`): a
-  `role="status"` done line with Dismiss, or a danger `Notice` with the reason
-  and Retry. Its failure is still logged, as a read row with no toast while a
-  surface of the run is mounted and as an unread row when none is left, and
-  its success never toasts. A done line may keep a Follow button when the
-  toast it replaced navigated. A slow run adds its elapsed seconds to the
-  busy word after three seconds (`busyWordOf`), kept out of the live region
-  (`aria-hidden`, and the region never takes `aria-busy`) so a screen reader
-  says the word once and not every tick, and a run under 150 ms never
-  draws a busy mark (`usePendingMark`).
+- **A result line is the one channel.** A control that keeps its result in place
+  shows it with `ActionRunLine`
+  (`apps/desktop/src/shared/components/ActionRunLine.tsx`): a `role="status"`
+  done line with Dismiss, or a danger `Notice` with the reason and Retry. Its
+  failure is still logged, as a read row with no toast while a surface of the
+  run is mounted and as an unread row when none is left, and its success never
+  toasts. A done line may keep a Follow button when the toast it replaced
+  navigated. A slow run adds its elapsed seconds to the busy word after three
+  seconds (`busyWordOf`), kept out of the live region (`aria-hidden`, and the
+  region never takes `aria-busy`) so a screen reader says the word once and not
+  every tick, and a run under 150 ms never draws a busy mark (`usePendingMark`).
 
 The registry buttons run through the `action-runs` slice
 (`apps/desktop/src/store/slices/action-runs`): `runAction({ key, actionId,
@@ -188,32 +190,30 @@ controls while one runs.
 
 ### An error names its way out
 
-`reportError` takes
-a `recovery`. With an `action` the row and its toast offer the fix as a
-button (Retry push, Reconnect GitLab, Open settings, Show in Finder); a
-retry is a debt, a link is a pointer, as in Needs action. With a `clause` the
-body ends in one sentence: "Nothing was changed." for a write that did not
-happen, "Your work is still on the branch." for a push. Say the clause only
-where the code makes it true, and promise an action only when a test runs
-it. An error with neither stays a plain log line, which is a defect to fix
-when the site is touched.
+`reportError` takes a `recovery`. With an `action` the row and its toast offer
+the fix as a button (Retry push, Reconnect GitLab, Open settings, Show in
+Finder); a retry is a debt, a link is a pointer, as in Needs action. With a
+`clause` the body ends in one sentence: "Nothing was changed." for a write that
+did not happen, "Your work is still on the branch." for a push. Say the clause
+only where the code makes it true, and promise an action only when a test runs
+it. An error with neither stays a plain log line, which is a defect to fix when
+the site is touched.
 
 ### Three shapes for an error
 
-A field you are typing
-in shows `FieldError` under it: a danger glyph and the cause in plain text,
-with `aria-invalid` on the field and `aria-describedby` pointing at the
-error. A one-click action (a row verb, a chip, a menu row, a switch) calls
-`reportError`, and the row stays as it was. Apply and Discard on a ready fix
-keep a refusal beside the fix instead, as `FieldError`. A load that failed is
-`ErrorStrip`. A form the user is still looking at (link project, create
-merge request, confirm notes) keeps its error next to its actions, through
-`FormActions`. A red sentence is none of these: `red-alert-text.test.ts`
-counts a `role="alert"` painted `text-danger`, and its baseline only falls.
-No inline banner stays on screen after its cause is gone. There is one
-exception, and it is also the exception to the budget-alert rule: the
-composer's pre-send routing line. It is live state on an unsent turn, not an
-alert, and it clears the moment routing changes.
+A field you are typing in shows `FieldError` under it: a danger glyph and the
+cause in plain text, with `aria-invalid` on the field and `aria-describedby`
+pointing at the error. A one-click action (a row verb, a chip, a menu row, a
+switch) calls `reportError`, and the row stays as it was. Apply and Discard on a
+ready fix keep a refusal beside the fix instead, as `FieldError`. A load that
+failed is `ErrorStrip`. A form the user is still looking at (link project,
+create merge request, confirm notes) keeps its error next to its actions,
+through `FormActions`. A red sentence is none of these: `red-alert-text.test.ts`
+counts a `role="alert"` painted `text-danger`, and its baseline only falls. No
+inline banner stays on screen after its cause is gone. There is one exception,
+and it is also the exception to the budget-alert rule: the composer's pre-send
+routing line. It is live state on an unsent turn, not an alert, and it clears
+the moment routing changes.
 
 ### Agent work on an item
 
@@ -242,33 +242,32 @@ the place of its work from the click to the result.
   agent; it says what you can do next. A result you read before acting opens
   under the item, not in a drawer: Review fix shows a check's proposal with
   Apply fix and Dismiss below its row, and the drawer keeps the full detail.
-  Failing checks do this (`checkRowResultOf`, `CheckProposalInline`),
-  and so do review comments (`commentRowResultOf`, `CommentResult`:
-  Review shows the answer and the change with Apply, Reply and Discard). Retry
-  starts a new attempt; the row reads the newest one, and while it starts the
-  line reads Starting with the Retry busy. A finished batch adds no group or
-  banner: each row keeps its result and the header only counts them.
-- **A card is one item.** A card that holds one thing (a failed push, a
-  stopped rebase) keeps its title and puts the line under it. Its verbs sit
-  in the `action` slot, visible at rest, since there is no row to hover. While
-  the agent works the card offers Stop and Open transcript and drops every
-  verb that would race it (Retry, a second start, the hint box). After Failed
-  or Stopped the start verb reads Retry and is the only Retry on the card.
-  The push fix line (`PushFixStatusLine`) is the reference.
+  Failing checks do this (`checkRowResultOf`, `CheckProposalInline`), and so do
+  review comments (`commentRowResultOf`, `CommentResult`: Review shows the
+  answer and the change with Apply, Reply and Discard). Retry starts a new
+  attempt; the row reads the newest one, and while it starts the line reads
+  Starting with the Retry busy. A finished batch adds no group or banner: each
+  row keeps its result and the header only counts them.
+- **A card is one item.** A card that holds one thing (a failed push, a stopped
+  rebase) keeps its title and puts the line under it. Its verbs sit in the
+  `action` slot, visible at rest, since there is no row to hover. While the
+  agent works the card offers Stop and Open transcript and drops every verb that
+  would race it (Retry, a second start, the hint box). After Failed or Stopped
+  the start verb reads Retry and is the only Retry on the card. The push fix
+  line (`PushFixStatusLine`) is the reference.
 - **The batch.** A batch puts its state on every item (Fixing, Queued with its
   place, Fix ready) and one quiet count in the list's header, with Stop all in
-  its `⋯`. The tab that holds live work carries a breathing dot on every
-  tab, its tooltip the word and the item ("Analyzing payments-api / test").
-  Review comments do this: `commentWorkOf` gives each comment Fixing,
-  or Queued with "2nd in this fix", and `FixRunCount` draws the count as one
-  `ItemWorkLine` (Fixing · 2 of 3, with the time). One agent fixes the whole
-  batch, so Stop on any of its rows stops all of it, behind a confirm and a
-  tooltip that name the batch ("Stop the fix for 3 comments").
-- **The place.** While you are on the tab, an item that changes state keeps
-  its group and its place; the groups sort again when you come back to the
-  tab. The list component holds the order, never the store. Failing checks
-  and review comments do this (`useHeldCheckGroups`,
-  `useHeldReviewGroups`).
+  its `⋯`. The tab that holds live work carries a breathing dot on every tab,
+  its tooltip the word and the item ("Analyzing payments-api / test"). Review
+  comments do this: `commentWorkOf` gives each comment Fixing, or Queued with
+  "2nd in this fix", and `FixRunCount` draws the count as one `ItemWorkLine`
+  (Fixing · 2 of 3, with the time). One agent fixes the whole batch, so Stop on
+  any of its rows stops all of it, behind a confirm and a tooltip that name the
+  batch ("Stop the fix for 3 comments").
+- **The place.** While you are on the tab, an item that changes state keeps its
+  group and its place; the groups sort again when you come back to the tab. The
+  list component holds the order, never the store. Failing checks and review
+  comments do this (`useHeldCheckGroups`, `useHeldReviewGroups`).
 - **The words.** Every word and verb comes from `ITEM_WORK_WORDS`
   (`itemWork/itemWorkWords.ts`): Starting, Queued, Analyzing, Fixing,
   Resolving, In a run, Cause found, Fix ready, Question, "Fixed, not pushed",
@@ -278,14 +277,14 @@ the place of its work from the click to the result.
   shows each word.
 - **One word on every surface.** The rail's Needs you rows, the board and
   session marks, Ask, the fix run line in the transcript and the rebase panel
-  read the same words. Counts come from one function
-  (`resolveWordCountText`): "#318 · 2 fixes ready · 1 failed", never "to
-  review" or "couldn't fix". The transcript line reads Fixing, Question and
-  Fixed. A conflict the Lead resolves reads Resolving and offers Open
-  transcript. Discard means one thing: it throws a proposed fix away, on the
-  row and in the Fix comments drawer, and the comment is open again; parking
-  a comment is Skip. The retired names guard holds Fix proposed, No fix
-  proposed, Fix stopped, Re-running, Open the agent and "couldn't fix".
+  read the same words. Counts come from one function (`resolveWordCountText`):
+  "#318 · 2 fixes ready · 1 failed", never "to review" or "couldn't fix". The
+  transcript line reads Fixing, Question and Fixed. A conflict the Lead resolves
+  reads Resolving and offers Open transcript. Discard means one thing: it throws
+  a proposed fix away, on the row and in the Fix comments drawer, and the
+  comment is open again; parking a comment is Skip. The retired names guard
+  holds Fix proposed, No fix proposed, Fix stopped, Re-running, Open the agent
+  and "couldn't fix".
 
 ## What a screen reader hears
 

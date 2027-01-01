@@ -1,6 +1,8 @@
 # Markdown
 
-> **Read this when** you change how a Markdown body draws: blocks, code, tables, media, references. **Not for** the size of other text (see [type.md](type.md)).
+> **Read this when** you change how a Markdown body draws: blocks, code, tables,
+> media, references. **Not for** the size of other text (see
+> [type.md](type.md)).
 
 ## Markdown references
 

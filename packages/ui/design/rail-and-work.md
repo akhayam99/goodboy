@@ -1,6 +1,9 @@
 # Activity, lanes and the history graph
 
-> **Read this when** you draw the Activity feed, its lanes and folds, the history graph or the plan of a workflow. **Not for** one row of it (see [work-rows.md](work-rows.md)) or a session (see [session-row.md](session-row.md)).
+> **Read this when** you draw the Activity feed, its lanes and folds, the
+> history graph or the plan of a workflow. **Not for** one row of it (see
+> [work-rows.md](work-rows.md)) or a session (see
+> [session-row.md](session-row.md)).
 
 ## Activity and Needs you
 
@@ -71,8 +74,8 @@ row above it in the hierarchy and climbs through its members. The origin row
 the steps stand above it, newest on top. The subagents of a step open upward
 from the step's own marker: the child lane branches from that marker, never from
 the lane beside it. The lane takes the run's identity hue ([one of
-eight](identity.md#identity-palettes), never red or amber: status colour
-stays on the markers), a child lane the same hue. A discarded run dims its lane.
+eight](identity.md#identity-palettes), never red or amber: status colour stays
+on the markers), a child lane the same hue. A discarded run dims its lane.
 
 Time rules. Rows are in one time order whatever their level: a launch that
 started while a run was working sits at its own time between the steps and the
@@ -117,18 +120,18 @@ A node centres on its label's line and not on its row box, and every row
 carries the same 20px node.
 
 The direction of time is one rule: the feed is newest first at every level. A
-run or an agent sits where its origin started and its members stand
-above it, each at its own time, so a step number only ever falls down the list
-(8, 7, 6 above the run row; 8.4, 8.3 above step 8). Day rules sit between any
-two rows of different days.
+run or an agent sits where its origin started and its members stand above it,
+each at its own time, so a step number only ever falls down the list (8, 7, 6
+above the run row; 8.4, 8.3 above step 8). Day rules sit between any two rows of
+different days.
 
 ### A queued step is future, not hidden
 
-It is a row of its own with its own
-dashed node, on the dashed stretch above the newest dated row. A failed step or
-a parent you closed ends there; queued children of a failed parent cannot start
-and draw as skipped when you closed the parent. The row states come from each
-row's `RowState` (`rowStatesOf`), not from a second status check.
+It is a row of its own with its own dashed node, on the dashed stretch above the
+newest dated row. A failed step or a parent you closed ends there; queued
+children of a failed parent cannot start and draw as skipped when you closed the
+parent. The row states come from each row's `RowState` (`rowStatesOf`), not from
+a second status check.
 
 Suggestions are not scheduled work, so they never draw a dash and never sit in
 the activity feed. They live in the **Needs you** and **Next** cards of the
@@ -198,8 +201,8 @@ the form draws a percentage or an arc: nothing has run yet.
 An orchestrated plan has no steps yet, so it draws the orchestrator as the
 origin node, the guidance disclosure under it and three example rows below:
 queued nodes, muted role pills and a bare bar for the title, never text or
-routing, under a caption that says they are an example. They enter once,
-top to bottom, staggered 120ms apart, with the
-`fade-in` transition keyframe and `animation-fill-mode: backwards`. The
-entry confirms that the mode changed and that the run grows one step at a
-time. It never loops, and reduced motion drops it.
+routing, under a caption that says they are an example. They enter once, top to
+bottom, staggered 120ms apart, with the `fade-in` transition keyframe and
+`animation-fill-mode: backwards`. The entry confirms that the mode changed and
+that the run grows one step at a time. It never loops, and reduced motion drops
+it.
