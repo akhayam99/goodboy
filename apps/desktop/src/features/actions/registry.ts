@@ -39,6 +39,7 @@ import { NOTIFICATIONS_KIND } from './kinds/notifications';
 import { NOTIFICATION_KIND } from './kinds/notification';
 import { PROVIDER_KIND } from './kinds/provider';
 import { INTEGRATION_KIND } from './kinds/integration';
+import { WORK_FOLDER_KIND } from './kinds/workFolder';
 import { BRANCH_KIND } from './kinds/branch';
 import { CONTEXT_SLOT_KIND } from './kinds/contextSlot';
 import { PLAN_COMMENTS_KIND } from './kinds/planComments';
@@ -265,6 +266,8 @@ const bindKind = ({ state, target }: TargetParams): BoundObject | null => {
       return bind({ definition: PROVIDER_KIND, state, target });
     case 'integration':
       return bind({ definition: INTEGRATION_KIND, state, target });
+    case 'workFolder':
+      return bind({ definition: WORK_FOLDER_KIND, state, target });
     case 'branch':
       return bind({ definition: BRANCH_KIND, state, target });
     case 'planComments':

@@ -41,6 +41,7 @@ import type { NotificationsFacts } from './kinds/notifications';
 import type { NotificationFacts } from './kinds/notification';
 import type { ProviderFacts } from './kinds/provider';
 import type { IntegrationFacts } from './kinds/integration';
+import type { WorkFolderFacts } from './kinds/workFolder';
 import type { BranchFacts } from './kinds/branch';
 import type { ContextSlotFacts } from './kinds/contextSlot';
 import type { PlanCommentsFacts } from './kinds/planComments';
@@ -444,6 +445,11 @@ export type IntegrationActionTarget = {
   readonly facts: IntegrationFacts;
 };
 
+export type WorkFolderActionTarget = {
+  readonly kind: 'workFolder';
+  readonly facts: WorkFolderFacts;
+};
+
 export type BranchActionTarget = {
   readonly kind: 'branch';
   readonly facts: BranchFacts;
@@ -642,6 +648,7 @@ export type ObjectTarget =
   | NotificationActionTarget
   | ProviderActionTarget
   | IntegrationActionTarget
+  | WorkFolderActionTarget
   | BranchActionTarget
   | PlanCommentsActionTarget
   | ContextSlotActionTarget

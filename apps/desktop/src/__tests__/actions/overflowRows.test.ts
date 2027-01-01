@@ -570,6 +570,7 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/actions/ProviderMenu.tsx': ['provider'],
   'features/actions/TaskListMenu.tsx': ['taskList'],
   'features/actions/TerminalTabMenu.tsx': ['terminalTab'],
+  'features/actions/WorkFolderMenu.tsx': ['workFolder'],
   'features/actions/WorkflowListMenu.tsx': ['workflowList'],
   'features/artifacts/components/ArtifactShell/ArtifactOverflowMenu.tsx': ['artifact'],
   'features/auto/decisions/LeadPlanDecision/PlanCommentsDecision.tsx': ['planComments'],

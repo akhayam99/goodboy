@@ -243,5 +243,9 @@
   "store:session.permissionMode": "not by voice: a misheard change costs too much",
   "store:storage.cleanUp": "opens a form, covered by settings.open",
   "store:update.install": "covered by menu.checkForUpdates",
-  "store:voice.repeat": "covered by place.open"
+  "store:voice.repeat": "covered by place.open",
+  "action:workFolder.open": "opens a system dialog, nothing to say aloud",
+  "action:workFolder.track": "opens a form, covered by settings.open",
+  "action:workFolder.publish": "opens a form, covered by settings.open",
+  "action:workFolder.branches": "opens a form, covered by settings.open"
 }
