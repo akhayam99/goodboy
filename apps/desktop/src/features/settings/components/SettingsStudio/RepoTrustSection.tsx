@@ -96,7 +96,7 @@ export const RepoTrustSection = ({ workspaceId }: Props) => {
             </EmptyLine>
           )}
           {trusted.map((row) => (
-            <RepoTrustRow key={row.project.id} row={row} onDecided={reload} />
+            <RepoTrustRow key={row.path} row={row} onDecided={reload} />
           ))}
         </Band>
         {others.length === 0 ? null : (
@@ -105,7 +105,7 @@ export const RepoTrustSection = ({ workspaceId }: Props) => {
               They ship agent settings, and none of them loads.
             </p>
             {others.map((row) => (
-              <RepoTrustRow key={row.project.id} row={row} onDecided={reload} />
+              <RepoTrustRow key={row.path} row={row} onDecided={reload} />
             ))}
           </Band>
         )}

@@ -1,4 +1,5 @@
 import type { ProviderId } from '@goodboy/types';
+import { folderNameOf } from '../../shared/utils/nativePath/folderNameOf';
 import { heldElsewhereNoteOf } from './heldElsewhereNoteOf';
 import { inspectRepoTrust } from './inspectRepoTrust';
 import { repoTrustNoteOf } from './repoTrustNoteOf';
@@ -7,6 +8,8 @@ import type { RepoInspection } from './types';
 const TEXT_IS_HELD_BACK: ReadonlyArray<ProviderId> = ['anthropic', 'codex', 'opencode'];
 
 const READS_OTHER_FOLDERS: ProviderId = 'anthropic';
+
+const ADDED_AGENT: ProviderId = 'acp';
 
 const NOT_INSPECTED = null;
 
@@ -39,7 +42,12 @@ export const readTurnTrustNotes = async ({
     return inspection == null ? [] : [{ path, inspection }];
   });
   const notes = [
-    repoTrustNoteOf({ inspection: own, isTextHeldBack: TEXT_IS_HELD_BACK.includes(provider) }),
+    repoTrustNoteOf({
+      inspection: own,
+      folder: folderNameOf({ path: workingDir }),
+      isTextHeldBack: TEXT_IS_HELD_BACK.includes(provider),
+      isAddedAgent: provider === ADDED_AGENT,
+    }),
     heldElsewhereNoteOf({ folders }),
   ];
   return notes.filter((note) => note !== null);

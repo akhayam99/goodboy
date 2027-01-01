@@ -15,7 +15,7 @@ describe('repoTrustNoteOf', () => {
       hasHeldAgents: false,
     } as const;
 
-    expect(repoTrustNoteOf({ inspection })).toContain('Workspace, Rules');
+    expect(repoTrustNoteOf({ folder: 'gb-7k2q9x', inspection })).toContain('Workspace, Rules');
   });
 
   it('names what was held back in plain words', () => {
@@ -31,10 +31,15 @@ describe('repoTrustNoteOf', () => {
       hasHeldAgents: false,
     } as const;
 
-    expect(repoTrustNoteOf({ inspection })).toBe(
-      "This repository's agent config didn't load: a skill that can run commands by itself (relay). Trust it in Workspace, Rules, to load it.",
+    expect(repoTrustNoteOf({ folder: 'gb-7k2q9x', inspection })).toBe(
+      "The agent config in gb-7k2q9x didn't load: a skill that can run commands by itself (relay). Trust it in Workspace, Rules, to load it.",
     );
-    expect(repoTrustNoteOf({ inspection: { ...inspection, state: 'fork' } })).toBe(
+    expect(repoTrustNoteOf({ folder: 'gb-7k2q9x', inspection, isAddedAgent: true })).toBe(
+      "The agent config in gb-7k2q9x isn't trusted: a skill that can run commands by itself (relay). Goodboy can't hold it back from an agent you added. Look at it in Workspace, Rules.",
+    );
+    expect(
+      repoTrustNoteOf({ folder: 'gb-7k2q9x', inspection: { ...inspection, state: 'fork' } }),
+    ).toBe(
       "This branch holds code from outside this repository, so its agent config didn't load: a skill that can run commands by itself (relay).",
     );
   });
@@ -52,9 +57,9 @@ describe('repoTrustNoteOf', () => {
       hasHeldAgents: false,
     } as const;
 
-    expect(repoTrustNoteOf({ inspection, isTextHeldBack: true })).toBe(
+    expect(repoTrustNoteOf({ folder: 'gb-7k2q9x', inspection, isTextHeldBack: true })).toBe(
       "This branch holds code from outside this repository, so its instructions and skills didn't load.",
     );
-    expect(repoTrustNoteOf({ inspection })).toBeNull();
+    expect(repoTrustNoteOf({ folder: 'gb-7k2q9x', inspection })).toBeNull();
   });
 });
