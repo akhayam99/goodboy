@@ -22,9 +22,9 @@ export const findOffenses = ({ files, baselines }) =>
     baselines,
   }).map((offense) => describeOffense({ offense }));
 
-const git = ({ args }) =>
+const git = ({ root, args }) =>
   execFileSync('git', args, {
-    cwd: REPO_ROOT,
+    cwd: root,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'ignore'],
@@ -34,30 +34,45 @@ const splitNul = ({ output }) => output.split('\0').filter((entry) => entry !== 
 
 const stagedFiles = () =>
   splitNul({
-    output: git({ args: ['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR'] }),
-  }).map((path) => ({ path, text: git({ args: ['show', `:${path}`] }) }));
+    output: git({
+      root: REPO_ROOT,
+      args: ['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR'],
+    }),
+  }).map((path) => ({ path, text: git({ root: REPO_ROOT, args: ['show', `:${path}`] }) }));
 
-const mergeBaseOf = ({ base }) => {
+const mergeBaseOf = ({ root, base }) => {
   try {
-    return git({ args: ['merge-base', base, 'HEAD'] }).trim();
+    return git({ root, args: ['merge-base', base, 'HEAD'] }).trim();
   } catch {
     return base;
   }
 };
 
-const diffFiles = ({ base }) => {
+const isKnownRef = ({ root, ref }) => {
   try {
-    git({ args: ['rev-parse', '--verify', '--quiet', `${base}^{commit}`] });
+    git({ root, args: ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`] });
+    return true;
   } catch {
+    return false;
+  }
+};
+
+export const changedFiles = ({ root, base }) => {
+  if (!isKnownRef({ root, ref: base })) {
     throw new Error(`base ref ${base} not found: run git fetch origin main`);
   }
-  const from = mergeBaseOf({ base });
-  return splitNul({
-    output: git({ args: ['diff', '--name-only', '-z', '--diff-filter=ACMR', from, 'HEAD'] }),
-  }).flatMap((path) => {
-    const full = join(REPO_ROOT, path);
-    return existsSync(full) ? [{ path, text: readFileSync(full, 'utf8') }] : [];
+  const from = mergeBaseOf({ root, base });
+  const changed = git({
+    root,
+    args: ['diff', '--name-only', '-z', '--no-renames', '--diff-filter=ACMR', from],
   });
+  const untracked = git({ root, args: ['ls-files', '--others', '--exclude-standard', '-z'] });
+  return [...new Set([changed, untracked].flatMap((output) => splitNul({ output })))].flatMap(
+    (path) => {
+      const full = join(root, path);
+      return existsSync(full) ? [{ path, text: readFileSync(full, 'utf8') }] : [];
+    },
+  );
 };
 
 const baseFromArgs = ({ args }) => {
@@ -66,7 +81,18 @@ const baseFromArgs = ({ args }) => {
   return at >= 0 && next !== undefined && !next.startsWith('--') ? next : DEFAULT_BASE;
 };
 
+const KNOWN_FLAGS = ['--all', '--staged', '--diff'];
+
+export const unknownArgs = ({ args }) =>
+  args.filter((arg, index) => !KNOWN_FLAGS.includes(arg) && args[index - 1] !== '--diff');
+
 export const run = ({ args }) => {
+  const unknown = unknownArgs({ args });
+  if (unknown.length > 0) {
+    throw new Error(
+      `${unknown.join(' ')} is not an option. Use --diff <base> (the default: every change since the base, committed or not), --staged or --all`,
+    );
+  }
   const baselines = readBaselines();
   if (args.includes('--all')) {
     const offenses = offensesFor({ sources: collectSources(), baselines });
@@ -74,7 +100,7 @@ export const run = ({ args }) => {
   }
   const files = args.includes('--staged')
     ? stagedFiles()
-    : diffFiles({ base: baseFromArgs({ args }) });
+    : changedFiles({ root: REPO_ROOT, base: baseFromArgs({ args }) });
   return findOffenses({ files, baselines });
 };
 

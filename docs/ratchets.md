@@ -59,8 +59,9 @@ zero when none did. The maintainer lists a ledger or a section with rule
 
 - `pnpm run check:rules` runs the forbidden-pattern rules on a file list and
   prints `rules ok`, or one line per new offense with the fix. `--staged`
-  reads the index (the pre-commit hook runs it), the default reads the
-  branch diff against `origin/main`, `--all` reads the whole tree. The rule
+  reads the index (the pre-commit hook runs it), the default reads every
+  change since `origin/main`, committed or not, new files included, `--all`
+  reads the whole tree. Any other argument is an error. The rule
   table is `scripts/rules/forbiddenPatterns.mjs`; `forbidden-patterns.test.ts`
   runs the same table over the whole tree.
 - `pnpm run check:baselines` compares every `*.baseline.json`, `eslint-suppressions.json` and every
