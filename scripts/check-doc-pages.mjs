@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { deadHeadingLines, deadMessageLines } from './lib/docHeadings.mjs';
 import { missingHeaderLines } from './lib/docHeader.mjs';
 import { listFiles, readPages } from './lib/docPages.mjs';
+import { unreachedLines } from './lib/docReach.mjs';
 
 const ROOT_DIRECTORY =
   process.env.DOC_REFS_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,6 +30,7 @@ export const pageProblems = ({ root }) => {
       ...deadHeadingLines({ pages }),
       ...deadMessageLines({ pages, sources: readSources({ root }) }),
       ...missingHeaderLines({ pages }),
+      ...unreachedLines({ pages }),
     ],
   };
 };
