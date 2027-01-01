@@ -29,7 +29,7 @@ An old session folder can be somebody's project by now. `ProjectRoots` (`worktre
 
 ### A worktree can be a project too
 
-`worktree_remove_checked`, `worktree_folder_remove` and `bootstrap_rollback` ask the same `ProjectRoots` first, in every mode, and answer `used-by-project`. A project around the worktree does not count when it is a checkout of its own repository or is around that repository too: with `~/code` and `~/code/ledger-core` both added, the worktrees of ledger-core still go. A new command that removes a worktree asks it too: a test reads the source. The callers then only detach the mount, with no notice and no question: compare with `USED_BY_PROJECT_REASON`.
+`worktree_remove_checked`, `worktree_folder_remove` and `bootstrap_rollback` ask the same `ProjectRoots` first, in every mode, and answer `used-by-project`. A project around the worktree does not count when it is a checkout of its own repository or is around that repository too: with `~/code` and `~/code/ledger-core` both added, the worktrees of ledger-core still go. It does not count either when the worktree is in a place for worktrees, the one chosen now or one used before. Projects removed from the app still count, except when Storage asks (`still_in_the_app`, `isFromStorage`). A new command that removes a worktree asks it too: a test reads the source. The callers then only detach the mount, with no notice and no question: compare with `USED_BY_PROJECT_REASON`.
 
 ### Windows moves a folder whole or keeps it
 
@@ -62,6 +62,8 @@ An unplugged disk can leave an empty folder at the same path, and the probe then
 They stay at `file-versions/<session-id>/<version-id>-<name>` with a `file_versions` row. Everything new (the first copy, the index, staged runs, turn manifests) lives in `folder-versions/`, which older builds never read. A new place or name for the before copies is a new on-disk format and a minor release.
 
 Nothing is written inside the user's folder: a restore writes a temporary file beside the target and renames it over. It never removes a folder: when one now sits at the path of the file, the restore refuses with `FolderInTheWay` before it changes anything, forced or not. Startup finishes a staged run only when it is not live and older than a minute, so a second window booting mid-turn never ends that turn early.
+
+A crash can leave that temporary file, `.gb-<uuid>.tmp`, in the person's folder. `settle_left_temps` (`folder_links.rs`) runs before each undo in that folder, when no reply is open there, and removes the ones over 10 minutes old. A version, the list of a reply and Publish leave them out. Keep the exact form of the name: a looser one could take a file of the person.
 
 ### A path that answers may be another name
 

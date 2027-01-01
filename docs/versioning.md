@@ -101,7 +101,8 @@ again after you update.
 new worktrees. It has no migration. 0.76.0 ignores the key: it opens the worktrees in that folder, can't
 remove them, and makes new ones in its own place. A project that works in its folder is a plain folder
 there, so it goes on, but the Lead of 0.76.0 refuses an agent that was waiting to start in one. A step
-in the browser can hold a new reason, such as `uploadFailed`, and 0.76.0 shows that word as it is.
+in the browser can hold a new reason, such as `uploadFailed`, and 0.76.0 shows that word as it is. The saved record of an undo can say where a
+link led (`before_link`), and 0.76.0 ignores it.
 
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to

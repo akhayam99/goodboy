@@ -70,7 +70,7 @@ read the same list, so a verb never lives on one surface only.
 | Several sessions | Archive N, Restore N, Delete N                                                                                                                                  |
 | An agent         | Continue (stopped or failed; Connect Claude when signed out), Reopen, Change model, Rename, Mark done; bar; Stop, Delete agent. On a Lead: Stop run, Delete run |
 | A branch         | Open PR, Open in editor, Open in Terminal, Copy branch name, Copy path; bar; Close branch, or the delete of folder and branch once merged                       |
-| A project folder | Open folder, Track with git (no commit yet), Publish (not online), Work on branches (online). On the Folder card                                                |
+| A project folder | Open folder, Track with git (no commit yet), Publish (not online), Work on branches (with commits). On the Folder card                                          |
 | A closed branch  | Reopen (it restores a deleted branch first), Copy branch name, Copy path; bar; Remove from session                                                              |
 | An artifact      | Run plan, Run again, Write again or Draw again, Edit, Open in browser (a wireframe, or its own page), Copy, Save as…; bar; Delete                               |
 | A deleted one    | Restore; bar; Delete permanently                                                                                                                                |
