@@ -4,7 +4,7 @@ import { GhCliError, GhJsonParseError, runJson } from './gh';
 import { toPullRequestState, type RawPullRequest } from './resolver';
 import { isGithubUnreachable } from './isGithubUnreachable';
 
-const BRANCH_BATCH_SIZE = 20;
+export const BRANCH_BATCH_SIZE = 20;
 
 const PER_BRANCH_LIMIT = 20;
 

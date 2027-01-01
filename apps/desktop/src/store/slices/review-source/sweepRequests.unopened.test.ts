@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -8,6 +8,8 @@ import {
   type StoryStore,
 } from '../../storyHarness';
 import { buildSessionProjectMounts } from '../worktrees/buildSessionProjectMounts';
+import { ASK_AGAIN_AFTER_MS } from './prefetchGithubBranches';
+import type { SweepRequestsParams } from './types';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../storyHarness')).tauriCoreModuleMock(),
@@ -30,13 +32,14 @@ const SESSION = aSession({ workspaceId: WORKSPACE.id });
 const MOUNTS = ['mount-one', 'mount-two', 'mount-three'];
 
 type NamingParams = {
+  readonly ids?: ReadonlyArray<string>;
   readonly repositoryOn: ReadonlyArray<string>;
 };
 
-const mountsNaming = ({ repositoryOn }: NamingParams) => ({
+const mountsNaming = ({ ids = MOUNTS, repositoryOn }: NamingParams) => ({
   [SESSION.id]: buildSessionProjectMounts({
     projects: [LEDGER],
-    rows: MOUNTS.map((id, index) => ({
+    rows: ids.map((id, index) => ({
       id,
       sessionId: SESSION.id,
       projectId: LEDGER.id,
@@ -104,24 +107,77 @@ describe('the sweep over a session nobody opened in this launch', () => {
 });
 
 describe('the sweep while GitHub cannot be reached', () => {
-  it('starts one gh for all branches, none for a mount alone, and says each read failed', async () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const sweep = async (params: SweepRequestsParams = {}): Promise<void> => {
+    const swept = store.getState().sweepRequests(params);
+    await vi.advanceTimersByTimeAsync(ASK_AGAIN_AFTER_MS);
+    await swept;
+  };
+
+  it('asks once more after a moment, never for a mount alone, and says each read failed', async () => {
     const gh = vi.fn(() => OUT);
     stubStoryInvoke({ gh_run: gh });
 
-    await store.getState().sweepRequests();
+    await sweep();
 
-    expect(gh).toHaveBeenCalledTimes(1);
+    expect(gh).toHaveBeenCalledTimes(2);
     expect(entriesNow()).toHaveLength(MOUNTS.length);
     expect(entriesNow().every((entry) => entry.failedAt !== null && !entry.loading)).toBe(true);
   });
 
+  it('fails nothing when only the first question met a short break', async () => {
+    const gh = vi.fn(() => NO_REQUESTS).mockImplementationOnce(() => OUT);
+    stubStoryInvoke({ gh_run: gh, worktree_sync_branch_ref: null });
+
+    await sweep();
+
+    expect(gh).toHaveBeenCalledTimes(2);
+    expect(entriesNow().every((entry) => entry.failedAt === null)).toBe(true);
+  });
+
+  it('leaves the last answer alone until the second question failed too', async () => {
+    stubStoryInvoke({ gh_run: () => NO_REQUESTS, worktree_sync_branch_ref: null });
+    await sweep();
+    const known = store.getState().mountGithub;
+    stubStoryInvoke({ gh_run: () => OUT });
+
+    const swept = store.getState().sweepRequests();
+    await vi.advanceTimersByTimeAsync(ASK_AGAIN_AFTER_MS - 1);
+    expect(store.getState().mountGithub).toBe(known);
+    await vi.advanceTimersByTimeAsync(1);
+    await swept;
+
+    expect(entriesNow().every((entry) => entry.failedAt !== null && entry.fetchedAt !== null)).toBe(
+      true,
+    );
+  });
+
+  it('keeps the twenty branches that answered when the next ones did not', async () => {
+    const ids = Array.from({ length: 23 }, (_, index) => `mount-${index}`);
+    store.setState({ sessionProjectMounts: mountsNaming({ ids, repositoryOn: ids }) });
+    const gh = vi.fn(() => OUT).mockImplementationOnce(() => NO_REQUESTS);
+    stubStoryInvoke({ gh_run: gh, worktree_sync_branch_ref: null });
+
+    await sweep();
+
+    expect(gh).toHaveBeenCalledTimes(3);
+    expect(entriesNow().filter((entry) => entry.failedAt === null)).toHaveLength(20);
+  });
+
   it('reads the mounts again once GitHub answers', async () => {
     stubStoryInvoke({ gh_run: () => OUT });
-    await store.getState().sweepRequests();
+    await sweep();
     const gh = vi.fn(() => NO_REQUESTS);
     stubStoryInvoke({ gh_run: gh, worktree_sync_branch_ref: null });
 
-    await store.getState().sweepRequests({ shouldSkipUnknownRequest: true });
+    await sweep({ shouldSkipUnknownRequest: true });
 
     expect(gh).toHaveBeenCalledTimes(1);
     expect(entriesNow().every((entry) => entry.failedAt === null && entry.fetchedAt !== null)).toBe(

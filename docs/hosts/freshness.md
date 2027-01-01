@@ -34,9 +34,12 @@ without one takes the name another worktree of the same project holds
 (`projectRepoSlugOf`). A batch that fails for a reason other than the network
 falls back to one request per mount.
 
-When GitHub cannot be reached (`isGithubUnreachable`) the sweep ends there. Each
-mount gets the failure of the batch and no `gh` of its own, so a dropped
-connection costs one process per repository and not two per branch.
+When GitHub cannot be reached (`isGithubUnreachable`) the batches that answered
+are kept and the others wait 4 seconds (`ASK_AGAIN_AFTER_MS`) while the last
+answers stay on screen. Then one of them is asked again, and the rest only when
+it answered. When it did not, each mount of the rest gets that failure and no
+`gh` of its own, so a dropped connection costs one process per repository and
+one more, not two per branch. The next round is the five-minute one.
 
 ## The watch while checks run
 
