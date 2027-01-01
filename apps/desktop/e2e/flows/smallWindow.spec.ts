@@ -86,3 +86,20 @@ test('give a field the room it needs beside an open panel', async ({ page }) => 
   await page.getByRole('button', { name: 'Robin Hale', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Your name' })).toBeInViewport({ ratio: 1 });
 });
+
+test('keep a workflow name off its step count on a narrow page', async ({ page }) => {
+  await openScene({ page, scene: 'workflow-studio' });
+  await page.setViewportSize({ width: 420, height: 760 });
+  const rows = page.getByRole('button', { name: /^Open (Trace|Harden|Migrate)/ });
+  await expect(rows).toHaveCount(3);
+  const gaps = await rows.evaluateAll((found) =>
+    found.map((row) => {
+      const words = Array.from(row.querySelectorAll('span > span')).map((word) =>
+        word.getBoundingClientRect(),
+      );
+      const steps = row.lastElementChild?.getBoundingClientRect().left ?? 0;
+      return Math.round(steps - Math.max(...words.map((word) => word.right)));
+    }),
+  );
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0);
+});

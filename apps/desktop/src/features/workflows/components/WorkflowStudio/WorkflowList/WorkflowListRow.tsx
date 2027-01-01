@@ -98,7 +98,13 @@ export const WorkflowListRow = ({
             className={cn('col-start-1 col-end-[-5]', ROW_BUTTON)}
           >
             <span className="col-start-2 flex min-w-0 items-baseline gap-tight">
-              <span className={cn('shrink-0 text-ui', TEXT_ROLE.label)}>{workflow.name}</span>
+              <span
+                data-workflow-name=""
+                title={workflow.name}
+                className={cn('max-w-full shrink-0 truncate text-ui', TEXT_ROLE.label)}
+              >
+                {workflow.name}
+              </span>
               {builtin === 'edited' ? (
                 <span className={cn('shrink-0', TEXT_ROLE.hint)}>Edited</span>
               ) : null}
