@@ -77,15 +77,13 @@ A named pipe created without security attributes gets a default DACL that lets E
 
 ### Codex needs the own git folder of a linked worktree, not only the common one
 
-A session worktree keeps its index, `HEAD` and `rebase-merge` in `<repo>/.git/worktrees/<name>`. With only `<repo>/.git` as an `--add-dir` root, Codex in `workspace-write` fails a commit on `index.lock` and a rebase on `rebase-merge` ("Operation not permitted"); adding the per-worktree folder fixes both (checked with Codex 0.162.1).
+A session worktree keeps its index, `HEAD` and `rebase-merge` in `<repo>/.git/worktrees/<name>`. With only `<repo>/.git` as an `--add-dir` root, Codex in `workspace-write` fails a commit on `index.lock` and a rebase on `rebase-merge` ("Operation not permitted"); adding the per-worktree folder fixes both.
 
 `buildTurnWritableRoots` takes `worktreeGitDirs` from `worktree_git_dir` for every writable mount, and keeps the common folder for refs and objects. A new place that hands a writer its roots calls `resolveTurnWritableRoots`.
 
 ### A read-only Cursor run takes the trust flag, never the force flag
 
 `cursor-agent` 2026.10.22 and later ends a headless turn with "Workspace Trust Required" unless it gets `--force` or `--trust`. `workspace_trust_args` adds `--trust` after the probe, like `partial_output_args`, so `turn_args` and `side_job_args` stay pure. A fake Cursor CLI lists `--trust` in its `--help`, and a new Cursor spawn site calls it with its working folder: the flag is withheld while the repository's agent config is not trusted. Never replace `--trust` with `--force` on a read-only job: `--force` grants shell and write rights.
-
-Never use `--force` for a read-only job: it grants shell and write rights.
 
 ### A Cursor MCP call needs an allow rule, not a force flag
 
@@ -137,6 +135,14 @@ marketplace `plugin-` key.
 ### A Claude allow rule names a path, never a variable
 
 Claude refuses a Bash command holding a variable, even an allowed one ("A variable in this command can't be checked before it runs"), so a rule names an absolute path, never `$GOODBOY_BIN`. Test a confinement with a command that writes: Claude allows `ls` without a rule.
+
+### A side job resolves a custom provider like a turn
+
+A summary, a title or a plan on a model of a provider the user added needs the same endpoint and key as a turn. `runAuxOneShot` reads `customRunOf`, the one resolver a turn uses too, and sends `customRun` to Rust. A side job started any other way runs opencode with no config, and the model is unknown to it.
+
+### A stored provider id the app does not know reads as a generic agent
+
+`providerIdOf` maps an id outside `PROVIDER_IDS` to `acp`, so a chat or an answer written by a newer build is still listed, not dropped. Use it for a column that holds a provider id. The `chats` table keeps any provider id since m253; whether a chat may run on it is `CHAT_PROVIDER_IDS`.
 
 ## Sign-in and usage
 

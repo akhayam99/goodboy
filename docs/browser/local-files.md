@@ -96,5 +96,5 @@ wide.
 - Open in your browser is off for a local tab (`open_url` takes `http` and
   `https` only).
 
-Tests: `browser::local::tests`, `browser::tests` (grant, revoke, return, `file:`
-refused on the web path) and `BrowserPane/index.test.tsx`.
+Tests: `browser::local::tests` and `browser::tests` (grant, revoke, return,
+`file:` refused on the web path).

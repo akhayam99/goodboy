@@ -462,22 +462,8 @@ Writes name the session and the tab, and wait for the host.
   exposes `visit` and `liveSessionId`, `BrowserVisitLine` draws the line. The
   other-window row words come from `browserElsewhereTabs`,
   `markBrowserTabElsewhere`, `unmarkBrowserTabElsewhere` and `isOtherWindow`.
-- Tests: `components/BrowserPane/index.test.tsx` (page menu rows, pin and
-  unpin), `rowLayout.test.tsx` (five fixed controls, the chevron from the
-  keyboard, the narrow row, the head drag, the fallbacks to the row),
-  `tabFitOf.test.ts` and `packages/ui/src/pinFitOf.test.ts` in `packages/ui`, `tabForm.test.tsx`
-  (titles, the count and its menu by width, pins in the menu; no tab in the page menu), `tabClose.test.tsx` (close,
-  middle click, arrows), `visit.test.tsx` (visits, Open, archive, delete, close, other window mark and retry), `parked.test.tsx` (coming
-  back), `siteData.test.tsx` (clear rows, the line under the address, Dismiss),
-  `tabWords.test.tsx` (asleep and closed in the tooltip), `apps/desktop/src/features/browser/components/BrowserPane/allTabs.test.tsx`
-  (the count button, the list, the filter, a visit and Close from a row),
-  `apps/desktop/src/features/browser/tabListRowsOf.test.ts` (order, words, Close), `hostFacts.test.tsx` (load line, history, icons), `keys.test.tsx`
-  (find), `addressOf.test.ts` and `browser/find.rs`.
-- Workspace tabs: `features/browser/workspaceBrowser.test.tsx`,
-  `browser/tab_rows/tests.rs`, scene `browser-workspace`.
 - Popups: `showPopupTab.ts`, `endPopupTab.ts` (called by `useEndedPopups` in
   `NeedsYouAnnouncementBridge`), `popupRefusedText.ts` and `placeAfterClose` in
   the `browser` slice; `components/BrowserPane/popups.test.tsx`.
-- Scenes, light and dark: `browser-pane`, `browser-pane-tabs`,
-  `browser-pane-address`, `browser-pane-field`, `browser-pane-more`,
-  `browser-pane-loading`, `browser-pane-find`, `browser-pane-find-missing`.
+- Each part has its test beside `components/BrowserPane`. The scenes start with
+  `browser-pane`.

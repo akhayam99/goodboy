@@ -15,7 +15,7 @@ It is kept per session and re-derived only when a recorded read changes, so a va
 
 `selectWritableMounts` maps `sessionMounts` through `toProjectMounts`, so it and its helpers (`selectMountForPath`, `selectMountById`, `selectActiveMount`) return new objects on each read once mounts load; `selectSessionForPr` builds its match object too. Subscribing to one re-renders forever and crashes with React #185. Select a primitive (`?.mountName`), use `useShallow`, or read `useAppStore.getState()` in the handler; split any object-building selector (`{ project, stage }`) into fields.
 
-A render loop can also throw out of a store `set` call, because a store write calls its subscribers at once: the turn pipeline then catches it (`readTurnStream` per event, `recoverTurnFailure` for the settle step), writes the error and a line naming where it was caught to the render crash log (`recordRenderLoop`), and no longer stores it as the agent failing. The looping component of the runs that failed with React error #185 between 5/11 and 21/12 is not found: no component subscribes to an object-building mount selector, and the navigation harness has no row that starts a turn with a Lead child on screen. The next crash in that log names the state to reproduce.
+A render loop can also throw out of a store `set` call, because a store write calls its subscribers at once. The turn pipeline catches it (`readTurnStream` per event, `recoverTurnFailure` for the settle step) and writes the error, with a line naming where it was caught, to the render crash log (`recordRenderLoop`). It never stores it as the agent failing: a turn that ends with React error #185 is a loop on the screen, and that log names the state to reproduce.
 
 A mocked-store unit test misses it. The mock scenes and `apps/desktop/src/__tests__/surfaces/primary-surfaces.test.tsx`, which mounts the main surfaces on the real store, catch it, and `navigation-flows/` beside it clicks into every page.
 
@@ -103,7 +103,7 @@ It is `CentralColumn`. An old `overview.layout` row is never read, so a stored C
 
 ### A large session must open fast
 
-A session of 171 agents and 15,937 turn events froze the Overview. Opening reads summaries, never every turn event: `listAgentRunIdsForSession` returns one row per agent run, and its test bounds the rows. The Log mounts after the frame (`useDeferredValue` in `LogPane`) and draws `LOG_PAGE_ROWS` at a time.
+A session of well over a hundred agents and thousands of turn events froze the Overview. Opening reads summaries, never every turn event: `listAgentRunIdsForSession` returns one row per agent run, and its test bounds the rows. The Log mounts after the frame (`useDeferredValue` in `LogPane`) and draws `LOG_PAGE_ROWS` at a time.
 
 `CentralColumn.bigSession.test.tsx` guards the 100 ms long-task target with work bounds, since wall clocks vary with load: no log rows in the first frame, one page after settling, a cap on React commits and IPC calls on open. `sessionSpineOf` builds the spine once per change; never rebuild it per run. Measure in the test before adding first-render work.
 

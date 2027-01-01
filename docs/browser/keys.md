@@ -86,6 +86,5 @@ rail). The find bar and the command field keep focus in the chrome on purpose.
 - `browser/page_keys.rs` holds the chord parse, the key codes, the `PageKeys`
   state and `route_page_key`. The ⌘K entries come from
   `palette/hooks/useBrowserEntries` and `typedAddressOf.ts`.
-- Tests: `components/BrowserPane/keys.test.tsx` (the keymap on the real
-  store), `commands/map/browser.test.ts` (`browser.allTabs`, `browser.showTab`), `doors.test.tsx` (⌘L beside Ask, the ⌘K entries). Scenes:
-  `browser-pane-keys`, `browser-pane-keys-dark`.
+- Tests: `components/BrowserPane/keys.test.tsx` runs the keymap on the real
+  store.

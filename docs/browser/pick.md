@@ -100,6 +100,5 @@ with its files and goes again on Retry.
 
 - `browser/pick.rs` drives the picker and parses its answer;
   `browser/snapshot.rs` crops an element.
-- Tests: `browser::pick::tests`, `browser::snapshot::tests` and the two
-  `pick.test.tsx` (BrowserPane) pin the caps, the refusals and
-  the flow in the pane.
+- Tests: `browser::pick::tests`, `browser::snapshot::tests` and the
+  `pick.test.tsx` of the pane.

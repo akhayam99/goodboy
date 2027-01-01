@@ -60,7 +60,7 @@ On Windows an antivirus or the search index can hold a file for a moment, and a 
 
 ### Mail answers two kinds of questions
 
-Mail reads `id`, `date received` and `message size` from its index, so a script may ask them of `every message`: 13,787 mails take under a second. Everything else (`message id`, `source`, `all headers`, `reply to`, `mail attachments`, `content`) comes from the mail itself, and Mail fetches a missing one from the server on the thread that draws its window, so ask it only of one mail named by its id. A time limit ends our wait and not the work of Mail: after one, `mac_run` sends nothing until Mail answers `alive.applescript`.
+Mail reads `id`, `date received` and `message size` from its index, so a script may ask them of `every message`: a mailbox of ten thousand mails answers in under a second. Everything else (`message id`, `source`, `all headers`, `reply to`, `mail attachments`, `content`) comes from the mail itself, and Mail fetches a missing one from the server on the thread that draws its window, so ask it only of one mail named by its id. A time limit ends our wait and not the work of Mail: after one, `mac_run` sends nothing until Mail answers `alive.applescript`.
 
 ### `Instant` stands still while a Mac sleeps
 

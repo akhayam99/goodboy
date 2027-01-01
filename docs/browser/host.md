@@ -345,7 +345,7 @@ a passkey, and a log line never holds a key, an id, a user or page text.
 - Tauri 2.12 gives a child webview the same initialization scripts as a
   window, so every page in a tab sees `__TAURI_INTERNALS__` with the invoke key
   and the labels. The command wall is the guarantee, not the missing script
-  (`docs/traps.md`).
+  ([traps](../traps/browser.md#every-tab-gets-the-apps-initialization-scripts)).
 - `freezePrototype` in `tauri.conf.json` is off, because Tauri adds it to every
   tab and real sites that assign `toString` or `constructor` on a plain object
   broke under it. The app document freezes itself with
@@ -402,8 +402,8 @@ a passkey, and a log line never holds a key, an id, a user or page text.
   `platform/key_monitor.rs` and `platform/web_inspect.rs` are the only
   `unsafe` the host needs, enforced by the unsafe ratchet in `proc/signal.rs`.
 - `add_child` needs the `unstable` feature of `tauri`, so `Cargo.toml` pins the
-  minor (`~2.12`). A Tauri bump is its own pull request, with the spikes run
-  again.
+  minor (`~2.12`). A Tauri bump is its own pull request, with the native tests below
+  run again.
 - Tests: `guard::tests` (the rule is pure because no test loads a page
   headless; it also fails on a scheme `lib.rs` registers that the rule misses),
   `browser::tests` on the mock runtime (it also fails on a window lookup

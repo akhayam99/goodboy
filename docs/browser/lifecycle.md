@@ -228,18 +228,6 @@ Windows and Linux have no such call in wry, so it is a plain reload there.
   registry `Tab` (`remember_host`, `trail_of`), fed by `load::remember_load`
   from `report_load`. The menu row is `clearDataRowOf` and its text `dataClearedText`, its
   trail `hooks/useSiteTrail`.
-- Tests: `site_data.rs` covers the host match, the list match, the site and
-  trail checks, the 10 s wait, the type filter, the ties, the reload rule and the answer
-  shape;
-  `commands.rs` the order of the data clear (the shared store refusal, the
-  site and trail checks, then the lease, the removal, the close and the reopen)
-  and the records clear and a list without a lease; `registry.rs` the ring, sleep and wake, the
-  popup union, the closed popup and the depth cap; `browser::tests` the lease; `BrowserPane/siteData.test.tsx` the scope pick
-  and its sign-in notes, the line with its count, the dev build, **Nothing left to
-  clear** on a second clear, a failure, a busy retry, a pending and a late
-  trail and a late answer, and the site data panel (the row only with a store
-  per workspace on macOS, the row confirm, cancel, a failed clear and a late
-  list); `scopedReload.test.tsx` ⌘⇧R and ⇧-click.
 - `browser/site_data/tests/native_tests.rs` drives a real WKWebView by hand
   (`cargo test --lib site_data::tests::native_tests -- --ignored --nocapture`): it
   relaunches the test binary so WebKit gets the main thread, serves its own

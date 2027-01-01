@@ -95,8 +95,4 @@ failed close. A live tab of a workspace scope is never named
 - `browser_visits_list` answers the 20 newest; the `browser-visits` slice keeps
   them per session and drops a load a newer one passed.
 
-Tests: `browser::tab_rows::tests` (every command on the migrated schema),
-`store/slices/browser/index.test.ts` (the slice through `storyHarness`),
-`features/browser/workspaceBrowser.test.tsx` (workspace tabs on the Board,
-per workspace, after a restart, a failed save and a late load), the m258 test,
-`archiveTask.test.ts` and `deleteTask.teardown.test.ts`.
+Tests: `browser::tab_rows::tests` runs every command on the migrated schema.

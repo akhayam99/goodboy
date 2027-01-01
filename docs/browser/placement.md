@@ -81,7 +81,8 @@ by its field (`AnchoredLayer`, the address suggestions) never moves.
   page (`[data-rail-over-page]`) hide a view they cross, but not a view inside
   them.
 
-The rules a new floating surface must follow are in `docs/traps.md`.
+What a new floating surface must do is in
+[traps](../traps/browser.md#an-overlay-over-a-tab-is-drawn-under-it).
 
 ### Covers
 
@@ -131,13 +132,8 @@ lifts the stack.
 ## Under the hood
 
 - Toast placement: `toastPlacementOf`, `useToastPlacement`, `ToastStack`.
-- Corner clip: `apps/desktop/src-tauri/src/platform/web_corners.rs`, called from `spawn_webview`.
-- `createNativePlacement.ts`, `hooks/useNativePlacement` and
-  `createOverlayWatch.ts`.
-- Tests: `placeFloatingBesidePage.test.ts`, `floatingOver.test.tsx` (the question
-  of the right click menu), `floating-surfaces-cover-the-page.test.ts` (every
-  floating box has a mark), `createNativePlacement.test.ts`, `createOverlayWatch.test.ts`,
-  `splitDragCover.test.ts`,
-  `keeps_a_page_live_under_a_drag_cover_and_shows_it_at_the_release_place` in
-  `registry.rs`, and `BrowserPane/index.test.tsx`.
-- Scenes: `browser-pane-cover`, `toast-compact-browser` (side pane) and `toast-compact-browser-page` (full page), light and dark.
+- Corner clip: `platform/web_corners.rs`, called from `spawn_webview`.
+- The loop: `createNativePlacement.ts`, `hooks/useNativePlacement` and
+  `createOverlayWatch.ts`, each with its test beside it.
+- `floating-surfaces-cover-the-page.test.ts` fails on a floating box with no
+  mark.

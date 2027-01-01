@@ -522,7 +522,7 @@ says **In your browser**.
 - With no session, it opens your browser whatever Links says; the Links help
   text says "in a session".
 - A wireframe always opens your browser: it is agent-written HTML with
-  scripts, held back until the wall audit.
+  scripts, and it stays out of a tab.
 - `place: 'outside'` forces your browser: the sponsor link, bug report and
   crash links, the Jira, Linear, Sentry and Slack connect steps, the provider
   connect and reset links, and a saved copy opened from the Storage page.

@@ -25,9 +25,9 @@ Never add a `browse-` label, a `*` pattern, a `windows` list or a `remote` block
 
 ### The navigation rule is the first wall
 
-Never loosen `browser/guard.rs` to "any scheme but the app's", and never let an address reach a tab without it. Its checks are pure functions, since no headless test loads a page; spike S2's probe stays the manual check after a Tauri bump.
+Never loosen `browser/guard.rs` to "any scheme but the app's", and never let an address reach a tab without it. Its checks are pure functions, since no headless test loads a page; after a Tauri bump a person checks by hand that a page cannot reach an app address.
 
-On macOS it also sees iframe loads, and `about:` pages, `blob:` and `data:` pass, because frames and workers of heavy web apps (a blank white page with the title loaded) are built from them; wry gives `on_navigation` no frame flag, so a top-level `data:` jump cannot be told apart and only typed addresses and new tabs (`may_open`) refuse it. On Windows only the top frame is checked (WebView2 reports no frame load to `on_navigation`); `frame-ancestors 'none'` stops pages framing the app, but a frame on another local scheme is untested there and must be before the pane ships on Windows.
+On macOS it also sees iframe loads, and `about:` pages, `blob:` and `data:` pass, because frames and workers of heavy web apps (a blank white page with the title loaded) are built from them; wry gives `on_navigation` no frame flag, so a top-level `data:` jump cannot be told apart and only typed addresses and new tabs (`may_open`) refuse it. On Windows only the top frame is checked (WebView2 reports no frame load to `on_navigation`); `frame-ancestors 'none'` stops pages framing the app, but a frame on another local scheme is untested there, so test it before the pane is offered on Windows.
 
 ### The placement loop writes nothing on a steady frame
 
@@ -50,7 +50,7 @@ See [../browser.md](../browser.md) → Profiles.
 
 ### Every tab gets the app's initialization scripts
 
-Tauri gives a tab its own initialization scripts, so every page carries `__TAURI_INTERNALS__` with the invoke key and labels (spike S2 saw it on `example.com`), and Tauri 2.12 cannot leave it out. The command wall (`refuse_browser_pages`, the `webviews` grant) is the guarantee, not the missing labels. A page that also ships as a Tauri app can take its desktop path in a tab and have its own `invoke` refused; the console shows that as "This page tried to call Goodboy and was refused", so never filter refusals of commands other than the notification plugin's.
+Tauri gives a tab its own initialization scripts, so every page carries `__TAURI_INTERNALS__` with the invoke key and labels, and Tauri 2.12 cannot leave it out. The command wall (`refuse_browser_pages`, the `webviews` grant) is the guarantee, not the missing labels. A page that also ships as a Tauri app can take its desktop path in a tab and have its own `invoke` refused; the console shows that as "This page tried to call Goodboy and was refused", so never filter refusals of commands other than the notification plugin's.
 
 The `freezePrototype` script from `tauri.conf.json` reaches tabs the same way and broke real sites: one that assigns `toString` or `constructor` on a plain object failed, a search URL read `[object Object]`, menus and sign-in pages died. So the option stays off and the app document freezes itself with `public/freeze-prototype.js`, the first script of `index.html` (`csp-img-src.test.ts` pins both).
 
