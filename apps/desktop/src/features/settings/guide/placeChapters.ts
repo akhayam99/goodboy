@@ -40,7 +40,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Lanes and Sessions',
-        desc: 'In review merges what is ready, in order. Sessions in the top bar lists the same sessions; the funnel in the Board header sorts and narrows them.',
+        desc: 'In review merges what is ready, in order. The sidebar lists the same sessions, and Filter on the Board sorts and narrows them.',
       },
       {
         term: 'Session card',
@@ -51,8 +51,8 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'Lanes of their own, after the others. Restore reopens an archived session and brings back the worktree of each open pull request. Delete removes the transcript and files for good; its cost still counts in Impact.',
       },
       {
-        term: 'Now pill',
-        desc: 'Counts running sessions and scripts from any screen. A click lists them.',
+        term: 'What runs',
+        desc: 'The top bar counts running sessions and scripts on every screen. A click lists them.',
       },
     ],
     links: [{ label: 'Open board', target: { kind: 'board' } }],
@@ -79,11 +79,11 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Task links',
-        desc: `A Linked row in the rail opens its task. Its right click menu holds Move to, Remove from this branch and ${NAMES.unlink}, each with Undo; the Log keeps Re-link.`,
+        desc: `A Linked row in the rail opens its task. Its right click menu holds Move to, Remove from this branch and ${NAMES.unlink}, each with Undo; Activity keeps Re-link.`,
       },
       {
         term: 'Integration pages',
-        desc: `Each tool has a page in ${NAMES.accounts}; a missing key gets Paste a new key. Slack's says what agents may do, Ask first by default.`,
+        desc: `Each tool has a row in ${NAMES.accounts}, and Renew puts in a new key when the old one ends. Slack's says what agents may do, Ask first by default.`,
       },
     ],
     links: [
@@ -106,11 +106,11 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Chats',
-        desc: 'The list groups Pinned, Today, This week and Idle, with Archived at the foot.',
+        desc: 'The list groups Pinned, Today, This week and Earlier, with Archived at the foot.',
       },
       {
         term: 'Ask is Chat',
-        desc: 'Ask, on the Tools rail, is a chat beside the page you are on. It lands in this list.',
+        desc: 'Ask, at the foot of a session, is a chat beside the page you are on. It lands in this list.',
       },
       {
         term: 'Start work from chat',
@@ -261,15 +261,15 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Built in and your own',
-        desc: 'Refactor, Plan and ship and Fix a bug come with the app; New workflow or Duplicate workflow builds your own, and Restore built-in workflows restores one.',
+        desc: 'Refactor, Plan and ship and Fix a bug come with the app; New workflow or Duplicate builds your own, and Restore built-in workflows restores one.',
       },
       {
-        term: 'Run page',
-        desc: 'A run lists its steps, with Add step under them. The line at the end says what it waits for, with the button that moves it on. A halted step reads Needs you, with Open step N.',
+        term: 'Start one',
+        desc: 'Start a run, on the row or the page of a workflow, opens a new session that follows its steps. Keep steps holds the Lead to their order, and May change steps lets it adapt.',
       },
       {
         term: 'Stops and pause',
-        desc: 'Every step, After the plan or Never sets how often workflows and the Lead stop for you, in Every run on Workflows.',
+        desc: 'Initiative, in Rules on Workspace, sets from 1 to 5 how far a run goes before it asks you.',
       },
       {
         term: 'First check and stop',
@@ -342,11 +342,11 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: NAMES.accounts,
-        desc: `${NAMES.accounts} has three tabs: Providers, Calendar and Integrations. A provider tile opens its usage, models, permissions and account.`,
+        desc: `One page lists your agents, the tools for code and tasks, your calendars and your mail. A row opens its account.`,
       },
       {
-        term: 'Usage in the Now pill',
-        desc: 'The Now pill in the top bar shows the provider limit closest to running out. Click it for every provider, and rest on one for the reset time.',
+        term: 'Usage in the top bar',
+        desc: 'A ring for each provider shows how much of its limit is used. Rest on one for the reset time, and click it for all of them.',
       },
       {
         term: 'Keys and tokens',
@@ -354,7 +354,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.spendCap,
-        desc: "A session's limit sits on the spend at the foot of its rail. A provider's Monthly limit, with Warn at for the warning, sits in Impact, Spend.",
+        desc: "A session's limit is on the spend, in the line under its title. A provider's Monthly limit, with Warn at for the warning, sits in Impact, Spend.",
       },
     ],
     links: [
@@ -381,11 +381,11 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Copy and restore',
-        desc: 'Copy from another workspace, or Restore defaults, previews every change before it applies. A field that differs from its default has a dot and a Reset.',
+        desc: 'The menu of Workspace has Copy settings from a workspace and Put every rule back to default. Both show every change before it applies. Reset puts one field back.',
       },
       {
         term: `This ${computerWord()} pages`,
-        desc: `${NAMES.lookAndAlerts}, with Updates at its end, ${NAMES.editorTerminalGit}, ${NAMES.keyboardShortcuts}, ${NAMES.storageAndSearch} and ${NAMES.backupAndReset}.${isOffered({ thing: 'phone' }) ? ` ${NAMES.iphone} shows once a phone is paired.` : ''}`,
+        desc: `${NAMES.lookAndAlerts}, ${isOffered({ thing: 'talking' }) ? 'Voice and meetings' : 'Meetings'}, ${NAMES.editorTerminalGit}, ${NAMES.keyboardShortcuts}, ${NAMES.storageAndSearch} and ${NAMES.backupAndReset}.${isOffered({ thing: 'phone' }) ? ` ${NAMES.iphone} shows once a phone is paired.` : ''}`,
       },
       {
         term: 'Export and import',
@@ -423,7 +423,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Update ready',
-        desc: 'The dot on the Goodboy mark opens the update card: Update now downloads, then Restart now installs. A failed update offers Retry.',
+        desc: 'Update, at the foot of the sidebar, opens the update card: Update now downloads, then Restart now installs. A failed update offers Retry.',
       },
       {
         term: 'Check for Updates',

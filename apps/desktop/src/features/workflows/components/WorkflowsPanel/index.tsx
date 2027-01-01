@@ -112,6 +112,12 @@ export const WorkflowsPanel = ({ workspaceId, frame }: Props) => {
   };
   const startRunOf = ({ workflow }: WorkflowParams) =>
     openNewSessionAs({ startKind: 'workflow', startShape: 'preset', presetId: workflow.id });
+  const editedWorkflow = presets.find((preset) => preset.id === editor.editingId) ?? null;
+  const startEditedRun = () => {
+    if (editedWorkflow !== null) {
+      startRunOf({ workflow: editedWorkflow });
+    }
+  };
   const deletePreset = ({ workflow }: WorkflowParams): Promise<void> =>
     deleteWorkflowWithUndo({
       workflow,
@@ -214,6 +220,7 @@ export const WorkflowsPanel = ({ workspaceId, frame }: Props) => {
         connectedProviders={connectedProviders}
         workflows={presets}
         editor={editor}
+        onStartRun={startEditedRun}
       />
     ) : view === 'steps' ? (
       <SavedStepsPage

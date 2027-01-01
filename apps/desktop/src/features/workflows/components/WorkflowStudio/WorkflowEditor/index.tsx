@@ -26,7 +26,7 @@ import { useProsePolishDeps } from '../../../hooks/useProsePolishDeps';
 import { useStepDeleteUndo } from '../../../hooks/useStepDeleteUndo';
 import { stepPolishFields } from '../../../stepPolishFields';
 import { DragGhost } from '../DragGhost';
-import { EditorMenu } from './EditorMenu';
+import { EditorActions } from './EditorActions';
 import { NoProvidersNotice } from './NoProvidersNotice';
 
 type Props = {
@@ -35,6 +35,7 @@ type Props = {
   readonly connectedProviders: ReadonlyArray<ProviderId>;
   readonly workflows: ReadonlyArray<Workflow>;
   readonly editor: ReturnType<typeof useWorkflowEditor>;
+  readonly onStartRun: () => void;
 };
 
 const IDENTITY_INDEX = 0;
@@ -51,6 +52,7 @@ export const WorkflowEditor = ({
   connectedProviders,
   workflows,
   editor,
+  onStartRun,
 }: Props) => {
   const back = useStudioBack({
     word: NAMES.workflows,
@@ -156,17 +158,7 @@ export const WorkflowEditor = ({
         )
       }
       meta={isNew ? null : <span role="status">{STATUS_LABEL[editor.saveStatus]}</span>}
-      actions={
-        isNew ? null : (
-          <EditorMenu
-            isDirty={editor.isDirty}
-            isDisabled={blocked}
-            onDuplicate={() => editor.duplicate({})}
-            onUndo={editor.undoSinceOpened}
-            onDelete={editor.remove}
-          />
-        )
-      }
+      actions={isNew ? null : <EditorActions editor={editor} onStartRun={onStartRun} />}
     >
       <div className="flex min-w-0 flex-col gap-section">
         <GuideFields

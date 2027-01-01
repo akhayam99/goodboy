@@ -413,7 +413,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     door: 'visible',
     open: () => click(doorIn('settings')),
     lands: both(
-      () => visible('complementary', 'Settings scopes'),
+      () => visible('complementary', 'Settings pages'),
       () => visible('button', /^Back to app/),
       async () => {
         expect(document.querySelector('[data-shell-rail]')?.closest('[inert]')).toBe(null);

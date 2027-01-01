@@ -32,28 +32,34 @@ export const OverviewCards = ({ workspace }: Props) => {
   const workers = useOverviewWorkers({ workspace });
   const month = useOverviewMonth({ workspaceId });
   return (
-    <div className="grid grid-cols-1 gap-default lg:grid-cols-3">
-      <ProjectsCard
-        projects={projects}
-        work={work.byProject}
-        repoStatus={repoStatus}
-        onOpen={links.openProjects}
-        onOpenProject={links.openProject}
-      />
-      <ProvidersCard
-        rows={spend.rows}
-        onOpen={links.openSpend}
-        onOpenProvider={links.openProvider}
-      />
-      <PullRequestsCard
-        pullRequests={work.pullRequests}
-        onOpen={links.openBoard}
-        onOpenPullRequest={links.openPullRequest}
-      />
-      <RulesCard rows={rules} onOpen={links.openRules} />
-      <AccountsCard rows={accounts} onOpen={links.openAccounts} onOpenAccount={links.openAccount} />
-      <WorkersCard rows={workers} onOpen={links.openAboutYou} onOpenLead={links.openLead} />
-      <MonthCard month={month} spend={spend.month} onOpen={links.openImpact} />
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-default @min-[44rem]:grid-cols-3">
+        <ProjectsCard
+          projects={projects}
+          work={work.byProject}
+          repoStatus={repoStatus}
+          onOpen={links.openProjects}
+          onOpenProject={links.openProject}
+        />
+        <ProvidersCard
+          rows={spend.rows}
+          onOpen={links.openSpend}
+          onOpenProvider={links.openProvider}
+        />
+        <PullRequestsCard
+          pullRequests={work.pullRequests}
+          onOpen={links.openBoard}
+          onOpenPullRequest={links.openPullRequest}
+        />
+        <RulesCard rows={rules} onOpen={links.openRules} />
+        <AccountsCard
+          rows={accounts}
+          onOpen={links.openAccounts}
+          onOpenAccount={links.openAccount}
+        />
+        <WorkersCard rows={workers} onOpen={links.openAboutYou} onOpenLead={links.openLead} />
+        <MonthCard month={month} spend={spend.month} onOpen={links.openImpact} />
+      </div>
     </div>
   );
 };

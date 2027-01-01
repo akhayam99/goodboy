@@ -15,8 +15,6 @@ const scopesOf = ({ place }: Params): ReadonlyArray<ShortcutScope> => {
   switch (place) {
     case 'home':
       return ['workspaces'];
-    case 'board':
-      return ['overview'];
     case 'chat':
       return ['chatPage'];
     case 'calendar':
@@ -25,7 +23,8 @@ const scopesOf = ({ place }: Params): ReadonlyArray<ShortcutScope> => {
     case 'team':
       return ['list'];
     case null:
-      return ['composer', 'codeSession'];
+      return ['overview', 'composer', 'codeSession'];
+    case 'board':
     case 'inbox':
     case 'mail':
     case 'workspacePage':

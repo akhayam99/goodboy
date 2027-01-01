@@ -96,10 +96,7 @@ export const CardRailsScene = () => {
       <ScrollFade className="h-full">
         <PageColumn className="gap-6 py-5">
           <Row label="question, answered by an agent">
-            <AnsweredCard
-              question={ANSWERED_QUESTION}
-              answeredByName="answer: the cache question"
-            />
+            <AnsweredCard question={ANSWERED_QUESTION} />
           </Row>
           <Row label="approval">
             <PermissionRequestCard

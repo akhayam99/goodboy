@@ -581,7 +581,7 @@ describe('moving across every place keeps one frame', () => {
       ],
       [
         async () => {
-          screen.getByRole('button', { name: 'Hide settings scopes' }).focus();
+          screen.getByRole('button', { name: 'Hide settings pages' }).focus();
           await escape();
         },
         () => door('settings'),
@@ -598,7 +598,7 @@ describe('moving across every place keeps one frame', () => {
       door('settings').focus();
       await click(door('settings'));
       expect(studio()).toBe('settings');
-      screen.getByRole('navigation', { name: 'Settings scopes' });
+      screen.getByRole('navigation', { name: 'Settings pages' });
       expectRail();
       expectColumnBesideStudio();
       expect(currentDoors()).toEqual(['settings']);

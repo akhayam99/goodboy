@@ -59,18 +59,17 @@ export const FixRunCount = ({ sessionId, run, lane }: Props) => {
     },
   };
   return (
-    <span data-fix-run-count="" className="flex min-w-0 items-center justify-end gap-2">
+    <span data-fix-run-count="" className="flex min-w-0 flex-wrap items-center justify-end gap-2">
       <Tooltip
         content={skipped === null ? null : checksSkippedLine({ skipped })}
         isSuppressed={skipped === null}
-        anchorClassName="min-w-0"
       >
         <Button
           variant="quiet"
           size="sm"
           aria-label={`${ITEM_WORK_WORDS.verb.openTranscript}, ${fixingPlaceText(count)}`}
           onClick={openTranscript}
-          className="min-w-0 justify-start font-normal"
+          className="justify-start font-normal"
         >
           <ItemWorkLine state="fixing" detail={fixingPlaceText(count)} agentId={run.agentId} />
         </Button>

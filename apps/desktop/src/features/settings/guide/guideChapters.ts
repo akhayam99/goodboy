@@ -144,7 +144,7 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Plan',
-        desc: 'The Lead plans it, with a Workflow pill, or One agent.',
+        desc: 'The Lead plans it. Use a workflow, in the + menu, gives it the steps of one you saved.',
       },
       {
         term: NAMES.start,
@@ -193,15 +193,15 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Session actions',
-        desc: 'Mount a project, in Branches, adds a project, and Remove from session in the menu of a branch takes it out. More session actions, next to New, holds Pin, Link a task, Copy, Archive and Delete.',
+        desc: 'Mount a project, in Branches, adds a project, and Remove from session in the menu of a branch takes it out. More session actions, next to New, holds Rename, Pin, Link a task, Archive and Delete.',
       },
       {
         term: 'Run agents',
         desc: `A run is its Lead's chat, with each agent a line in it. A line opens that agent. ${shortcutGlyphs('session.spawned')} opens Runs on what is running.`,
       },
       {
-        term: 'Tools rail',
-        desc: `${isOffered({ thing: 'browserPane' }) ? 'Terminal, Browser, Monitoring and Ask' : 'Terminal and Ask'}, at the right edge. In a session they build the Desk beside the overview, folding into tabs when they don't fit. Each panel can move to the bottom, maximize or close.`,
+        term: 'Tools',
+        desc: `${isOffered({ thing: 'browserPane' }) ? 'Terminal, Browser, Monitoring, Ask and Fido' : 'Terminal, Ask and Fido'}, at the bottom right. They open beside the page, folding into tabs when they don't fit. Each panel can move to the bottom, maximize or close.`,
       },
     ],
     links: [],
@@ -226,11 +226,11 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'The Lead',
-        desc: 'Leads each new run: reads the code, sizes the work and starts the agents it needs, under a limit. A small change gets one Implement agent. Fine-tune this run sets one row per decision.',
+        desc: 'Leads each new run: reads the code, sizes the work and starts the agents it needs, under a limit. A small change gets one Implement agent.',
       },
       {
         term: NAMES.sendToLeadReadOnly,
-        desc: "Hands the Lead an agent you started; Take back from the Lead returns it to you. A Lead that can't decide reads Blocked with Retry.",
+        desc: 'Hands the Lead an agent you started; Take back from the Lead returns it to you. A Lead that stops on a problem offers Retry.',
       },
       {
         term: 'Overview',
@@ -267,7 +267,7 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'What the agent received',
-        desc: 'The top of each chat shows the parts of its brief, and View as sent shows the exact text.',
+        desc: 'The top of each chat shows the parts of its brief.',
       },
     ],
     links: [],
@@ -300,7 +300,7 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Changes',
-        desc: 'The diff, with its files in a rail on the left, Changed or All files, and Viewed N of M on top. Comment on a line or a file, then review with Approve, Request changes or Submit comments.',
+        desc: 'The diff, with its files in a rail on the left, Changed or All files. Viewed ticks a file off, and the rail counts what is left. Comment on a line or a file, then review with Approve, Request changes or Submit comments.',
       },
       {
         term: 'Checks',
@@ -345,7 +345,7 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rebase all',
-        desc: 'With two or more branches behind, Rebase all in Branches rebases the clean ones with git and sends conflicts to one Lead run. Rows show Rebasing, Queued or Conflict; the header has Abort.',
+        desc: 'With two or more branches behind, Rebase all in Branches rebases the clean ones with git and sends conflicts to one Lead run. Rows show Rebasing, Waiting or Conflict; the header has Abort.',
       },
       {
         term: 'Force push',
@@ -451,7 +451,7 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Work down Needs you',
-        desc: 'Start with the Needs you cards, then merge what is ready, and let the running ones run.',
+        desc: 'Start with the cards that wait for you, then merge what is ready, and let the running ones run.',
       },
       {
         term: 'One short goal per session',

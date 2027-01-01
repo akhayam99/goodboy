@@ -32,7 +32,7 @@ describe('the companion scene', () => {
 
     render(<CompanionScene />);
 
-    await screen.findByRole('navigation', { name: 'Settings scopes' }, WAIT);
+    await screen.findByRole('navigation', { name: 'Settings pages' }, WAIT);
     expect(await screen.findByRole('region', { name: 'Paired iPhones' }, WAIT)).toBeDefined();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('iPhone');
     expect(screen.queryByRole('button', { name: 'Close pairing' })).toBeNull();

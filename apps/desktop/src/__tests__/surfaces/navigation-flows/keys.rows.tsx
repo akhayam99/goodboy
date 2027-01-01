@@ -317,12 +317,12 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
       await pressed('place.1', document.body);
       await waitFor(() => expect(useAppStore.getState().appStudio).toBeNull());
       await pressed('place.8', document.body);
-      await visible('navigation', 'Settings scopes');
+      await visible('navigation', 'Settings pages');
     },
   }),
   pressRow({
     id: 'settings.open',
-    lands: () => visible('navigation', 'Settings scopes'),
+    lands: () => visible('navigation', 'Settings pages'),
   }),
   pressRow({
     id: 'settings.shortcuts',

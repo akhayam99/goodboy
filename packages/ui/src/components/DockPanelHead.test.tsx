@@ -32,6 +32,7 @@ const hostOf = (overrides: Partial<DockPanelHost> = {}): DockPanelHost => ({
   bottomKeys: [],
   isYielded: false,
   isMaximized: false,
+  isHandedOver: false,
   onMove: vi.fn(),
   onMaximize: vi.fn(),
   onRestore: vi.fn(),

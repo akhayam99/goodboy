@@ -401,6 +401,16 @@ describe('the browser pane', () => {
     expect(screen.getAllByRole('combobox', { name: 'Address or search' })).toHaveLength(1);
   });
 
+  it('shows the new tab in the strip and does not offer New tab a second time', () => {
+    renderPane();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New tab' }));
+
+    const strip = screen.getByRole('navigation', { name: 'Browser tabs' });
+    expect(within(strip).getByRole('button', { current: 'page' }).textContent).toContain('New tab');
+    expect(screen.getAllByRole('button', { name: 'New tab' })).toHaveLength(1);
+  });
+
   it('opens a typed address in a new tab and shows its view where the placeholder is', async () => {
     renderPane();
     screen.getByText('No page open');

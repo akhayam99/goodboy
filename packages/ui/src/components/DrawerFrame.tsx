@@ -1,11 +1,13 @@
 import { DockPanelHead, type TitleSlotParams } from './DockPanelHead';
 import { DrawerTitleGrip } from './DrawerTitleGrip';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { DockCellContext } from '../dockCellContext';
 import { DockTabsContext } from '../dockTabsContext';
 import type { IconGlyph } from '../icons';
 import { X } from '../icons';
 import { cn } from '../cn';
 import { useEscapeLayer } from '../useEscapeLayer';
+import { useIsDockRebuilt } from '../useIsDockRebuilt';
 import { useIsNarrow } from '../useIsNarrow';
 import { FIELD_SELECTOR, focusableTrigger, hasDraft, isTypingField } from '../drawerFrameFocus';
 import { DrawerBackLink } from './DrawerBackLink';
@@ -78,6 +80,8 @@ export const DrawerFrame = ({
 }: DrawerFrameProps) => {
   const dockTabs = useContext(DockTabsContext);
   const isDock = isDockProp || dockTabs !== null;
+  const isInDock = useContext(DockCellContext) !== null;
+  const isRebuilt = useIsDockRebuilt();
   const [trigger] = useState(focusableTrigger);
   const head = useIsNarrow({ below: NARROW_HEAD_PX });
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -103,6 +107,7 @@ export const DrawerFrame = ({
   useEffect(() => {
     const section = sectionRef.current;
     if (
+      !isRebuilt &&
       section !== null &&
       !section.contains(document.activeElement) &&
       !isTypingField({ element: document.activeElement })
@@ -111,12 +116,13 @@ export const DrawerFrame = ({
       (field ?? section).focus({ preventScroll: true });
     }
     return () => {
-      if (trigger === null || !trigger.isConnected) {
+      const isFocusElsewhere = document.activeElement !== document.body;
+      if (trigger === null || !trigger.isConnected || (isInDock && isFocusElsewhere)) {
         return;
       }
       trigger.focus();
     };
-  }, [trigger]);
+  }, [isInDock, isRebuilt, trigger]);
 
   const titleRow = (
     <>

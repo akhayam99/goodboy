@@ -32,13 +32,13 @@ const openFromRail = async (): Promise<void> => {
 };
 
 const goToBackup = async (): Promise<void> => {
-  const nav = await screen.findByRole('navigation', { name: 'Settings scopes' });
+  const nav = await screen.findByRole('navigation', { name: 'Settings pages' });
   await click(within(nav).getByRole('button', { name: 'Updates and backup' }));
   await heading('Updates and backup');
 };
 
 const goToClaude = async (): Promise<void> => {
-  const nav = await screen.findByRole('navigation', { name: 'Settings scopes' });
+  const nav = await screen.findByRole('navigation', { name: 'Settings pages' });
   expect(within(nav).queryByRole('button', { name: /Accounts/ })).toBeNull();
   await paletteToConnections();
   await heading('Accounts');
@@ -157,12 +157,12 @@ export const SETTINGS_FRAME_ROWS: ReadonlyArray<Row> = [
       expect(document.querySelector('[data-studio-band]')).not.toBeNull();
       expect(document.querySelector('[data-studio-rail="page"]')).not.toBeNull();
       expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
-      const rail = screen.getByRole('complementary', { name: 'Settings scopes' });
+      const rail = screen.getByRole('complementary', { name: 'Settings pages' });
       expect(within(rail).queryByRole('searchbox')).toBeNull();
       const detail = document.querySelector('[data-settings-detail]');
       expect(detail).not.toBeNull();
       expect(within(detail as HTMLElement).queryByRole('navigation')).toBeNull();
-      expect(screen.getAllByRole('navigation', { name: 'Settings scopes' })).toHaveLength(1);
+      expect(screen.getAllByRole('navigation', { name: 'Settings pages' })).toHaveLength(1);
       const places = screen.getByRole('navigation', { name: 'Places' });
       expect(places.closest('[inert]')).toBeNull();
       within(places).getByRole('button', { name: /^Tasks/ });
@@ -179,7 +179,7 @@ export const SETTINGS_FRAME_ROWS: ReadonlyArray<Row> = [
     },
     lands: async () => {
       await waitFor(() => expect(studioKind()).toBe('inbox'), WAIT);
-      expect(screen.queryByRole('complementary', { name: 'Settings scopes' })).toBeNull();
+      expect(screen.queryByRole('complementary', { name: 'Settings pages' })).toBeNull();
     },
   },
   sessionKeyRow({ id: 'session.prev' }),

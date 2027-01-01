@@ -12,7 +12,7 @@ lines and links to the page in [concepts/](concepts/) that holds the detail. The
 ## At a glance
 
 - **Workspace**: where you work, named after what you work on
-- **Folder**: one repository or plain folder inside a workspace (the code calls it a project)
+- **Project**: one repository or plain folder inside a workspace
 - **Session**: one goal, the unit of work, with its own limit and shared notes
 - **Agent**: one chat inside a session, with its own provider and model
 - **Workflow**: a list of steps you can reuse, and each step gets its own agent; a run follows it as written or adapts it as it goes

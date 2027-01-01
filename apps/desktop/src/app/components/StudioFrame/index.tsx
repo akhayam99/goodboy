@@ -191,6 +191,7 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
         {isDrawerHost ? (
           <DrawerColumn
             frame="sheet"
+            hasRightInset
             main={
               <div className="flex min-h-0 min-w-0 flex-1">
                 <div

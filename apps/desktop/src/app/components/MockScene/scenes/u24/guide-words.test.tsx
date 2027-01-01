@@ -65,7 +65,7 @@ describe('the guide words scenes', () => {
     expect(words.getAttribute('aria-current')).toBe('true');
     expect(words.previousElementSibling?.textContent).toBe('What is Goodboy');
     const chapter = within(screen.getByRole('region', { name: 'Words' }));
-    ['Workspace', 'Folder', 'Session', 'Agent', 'Turn', 'Limit'].forEach((term) =>
+    ['Workspace', 'Project', 'Session', 'Agent', 'Turn', 'Limit'].forEach((term) =>
       expect(chapter.getByText(term)).toBeDefined(),
     );
     expect(chapter.getByText('Worktree and branch')).toBeDefined();
