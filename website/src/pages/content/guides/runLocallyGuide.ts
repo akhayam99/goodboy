@@ -23,7 +23,10 @@ export const RUN_LOCALLY_GUIDE = {
         "A cloud agent runs both in someone else's sandbox, clones your repository there and hands back a pull request. A local agent such as Claude Code, Codex or Gemini CLI runs in your terminal, on your files, with your tools and your dev server, and sends only its prompts to a hosted model.",
         'Fully local means the model runs on your machine too. Then the code and the prompts never leave it, and a turn costs nothing but electricity.',
       ],
-      links: [{ label: 'Coding agent apps for Linux', href: SITE.guides.linux }],
+      links: [
+        { label: 'Coding agent apps for Linux', href: SITE.guides.linux },
+        { label: 'What open source covers', href: SITE.guides.openSource },
+      ],
     },
     {
       id: 'local-agent',
