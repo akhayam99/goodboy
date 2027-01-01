@@ -1,6 +1,6 @@
 # Linked tasks and Rebase all on the Overview
 
-> **Read this when** you change the linked tasks of a session (the key, `+N`, `+` and their list), dragging a task onto a branch, Rebase all, or mounting a project and starting a branch from the Overview. **Not for** the Branch page a row opens ([branch-page.md](branch-page.md)) or the worktree states ([mounts.md](../mounts.md)).
+> **Read this when** you change the linked tasks of a session (the key, `+N`, `+` and their list), dragging a task onto a branch, Rebase all, or mounting a project and starting a branch from the Overview. **Not for** the rest of the Overview, see [overview.md](overview.md), the Branch page a row opens, see [branch-page.md](branch-page.md), or the worktree states, see [mounts.md](../mounts.md).
 
 The Overview is the one place where a session shows its tasks, its projects and its
 branches. The Context tab holds none of them.

@@ -10,15 +10,7 @@ A workflow you open is a page under the tab. Its head has one back button, **Bac
 
 ### Older runs
 
-A run started before runs had a Lead is kept as a note.
-
-- The first launch of 0.51.0 saves each older run as a read only note in the Artifacts of its session. The note is a report titled "Older run" and the run's goal. It holds the goal, the summary, why the run stopped and every step with its status and what it wrote.
-- Since 0.52.0 the run is gone once its note is saved, on every launch, whichever version the copy came from. The steps that had not started are skipped. A step that failed, stopped or waited for you keeps that status and stays readable as an agent. You can't restart it: neither the run nor a step has **Continue**, **Start**, **Retry**, **Skip and go on**, an answer field or a hint box. To go on, start a new run and let the Lead read the note.
-- Goodboy saves each session all at once. If the save fails, the session keeps its runs as they were and the next launch tries again. The other sessions aren't held back.
-- A session whose step is still working at that launch waits for a later launch. A run you start after the first launch of 0.51.0 is never touched.
-- New runs never start the orchestrator.
-- The orchestrator engine is gone. The notes stay readable.
-- An older run has no page of its own. A link to it opens the Overview, a step of it opens as its agent, read only, and **Up** goes back to the Overview.
+A run started before runs had a Lead is kept as a note. You read it in the Artifacts of its session. To go on, start a new run and let the Lead read the note.
 
 ### A preset as the plan a run starts from
 
@@ -43,7 +35,7 @@ On the Board the stopped run is one card, and clicking it opens this choice. Und
 
 ### Preset and Custom
 
-A preset is a ready sequence of steps, each with its role and weight, kept on the **Workflows** tab of **Workspace**. A run started from it follows it as a plan, as above.
+A preset is a ready sequence of steps, each with its role and weight, kept on the **Workflows** tab of **Workspace**.
 
 ### Built-in workflows
 
@@ -159,25 +151,13 @@ Bring custom workflows over from your other workspaces with **Import** on the **
 
 ## Under the hood
 
-- Provider routing: `workflowRoutingCodec.ts` reads provider ids and effort levels from the shared registry. Stored rows need no repair.
-- Older runs: the rows stay in `session_workflows` with their `execution_mode` (`m091-workflow-execution-mode.ts`); only `m256-drop-exported-runs.ts` and `dropExportedOlderRuns` delete them, and only for a session that holds the done marker. `exportOlderRuns` runs `listSessionsWithOlderRuns` and `exportOlderRunsOfSession` after the migrations at boot (`older-runs-export.test.ts`, `boot/index.test.ts`).
-  - It stores a cutoff once (`workflow.older-runs-cutoff`) and exports only rows created before it.
-  - One transaction per session writes a `report` artifact per run. Its id is `older-run-<run id>`, its `reportType` is `older-run`, and `olderRunMarkdownOf` writes the Markdown.
-  - The same transaction sets the stop kind `saved` and the `done` outcome on the open runs, and skips their pending steps.
-  - It ends by writing the done marker `workflow.older-runs-exported:<session id>` in `settings`. A failed transaction writes none of it.
-  - A session whose step holds a live turn (`turn_is_live`) is deferred, and a session with no agent to own the note stays unmarked and untouched.
-  - `m256` deletes the `session_workflows` rows created before the cutoff in each marked session, so its agents, questions, notes and spans lose the run link and its goal files move to the session. `nudge_events` and `plan_consumptions` stay: live code still writes them (`m256-drop-exported-runs.test.ts`).
-  - A session with no marker keeps its rows, and a run created after the cutoff stays.
-  - A copy from 0.50 or older has no cutoff when `m256` runs. So `exportOlderRuns` ends each launch with `dropExportedOlderRuns`, the same unlinks and delete in one transaction. A second run changes nothing (`m256-drop-exported-runs.test.ts`).
-  - The agents of a dropped run keep their `step_id`. `isOrphanStep` names a step with no run, and `isRunReadOnlyIn` treats it as read only (`continueStoppedAgent.test.ts`). Next and the inactivity reader never take it for a conversation (`deriveNextSteps.test.ts`, `inactivityInputsOf.test.ts`).
-  - `isRunReadOnlyIn` is the one test the store actions, the dock, the step rows and the phone handlers read (`readOnlyRun.test.ts`).
-  - `canonicalLocation` turns a `run` target into the Overview, or into the step's agent place. `parentPlace` sends Up from a step to the Overview. `RunsLanding` shows the list of runs, or the Start a run field when there is none (`RunsLanding/index.test.tsx`).
-  - `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line.
-- The tab: `WorkflowsTab` (`app/components/WorkspacePage/WorkflowsTab/`) frames `WorkflowsPanel`, and `WORKFLOWS_TAB_PLACE` (`workflowsPlace.ts`) is its address. The `workflows` destination, `openWorkflowsPage`, the changelog screens, the guide link and Search or run open it. `workspaceAddressOf` hands the old `workflows` page to it. `useStudioBack` gives the editor and Saved steps their back button and makes Esc do the same (`WorkflowsTab/index.test.tsx`).
-- Preset as a plan: `runRouteOf` sends a named preset to `presetRouteOf` with `follow` and a matched one with `adapt`. `startRoutedRun` spawns the Lead with the ask and the process text, and passes the route to the spawn. The Lead reads the steps, their briefs, their pinned models and the closeness from its guide record each turn (`ensureRunGuide`). The chip words are `START_KIND_COPY.closeness` and the route words `RUN_ROUTE_COPY.closeness` (`startRoutedRun.test.ts`).
-- Create and edit: `useWorkflowEditor` holds the draft; `create` is the only write of a new workflow, and `useWorkflowAutosave` runs only for a saved one. `createBlockOf` words the reason under **Create workflow**, and `startWorkflowGeneration` with `isDraftOnly` drafts steps without a write (`createWorkflow.test.tsx`, `createFlow.test.ts`, `startWorkflowGeneration.draft.test.ts`). A step stores its weight as its `size` (`stepWeightOf`, `weightOfStepSize`, `stepSizeOfWeight`), and `routeTurn` asks `stepWeightRoute` for the model when the step runs (`stepWeightOf.test.ts`, `stepWeightRoute.test.ts`). Scenes: `u52-workflow-create-*`.
+The tables, the built-in steps and the run defaults are in [Workflows](../workflows.md), and how the Lead follows a preset is in [Auto](../auto.md#following-a-workflow).
 
-This part is for contributors and agents who change the feature.
-
-- The time of a question: `insertOpenQuestion` never dates it before its request (`turnAskedAtMsOf`), even when the clock goes back. The chat places its card by that time.
-- Re-asked questions: `autoPopulateContext` calls `supersedeEarlierBlockingQuestions`. It closes the agent's open blocking questions from earlier turns of the run. They become answered with `[resolved by agent]`, already delivered. No schema change. A question of the same turn stays.
+- Older runs: `exportOlderRuns` writes the notes after the migrations at boot, and ends each launch with `dropExportedOlderRuns`. One transaction per session writes the notes and the done marker in `settings`, so a failed one leaves the session as it was.
+  - It exports only rows created before a cutoff it stored once. A session whose step holds a live turn waits for a later launch, and one with no agent to own the note stays untouched.
+  - Rows are deleted only in a session that holds the marker. `m256` does the same for a copy of the database that comes from an older build.
+  - `isRunReadOnlyIn` is the one test the store actions, the dock, the step rows and the phone read.
+- New workflow: `create` in `useWorkflowEditor` is the only write, and `useWorkflowAutosave` runs only for a saved one. `startWorkflowGeneration` with `isDraftOnly` drafts steps without a write.
+- Weight: a step stores it as its `size`, and `routeTurn` asks `stepWeightRoute` for the model when the step runs.
+- The time of a question: `insertOpenQuestion` never dates it before its request, even when the clock goes back, because the chat places its card by that time.
+- Re-asked questions: `supersedeEarlierBlockingQuestions` closes the agent's open blocking questions from earlier turns of the run as answered and delivered. A question of the same turn stays.

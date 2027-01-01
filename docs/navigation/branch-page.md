@@ -1,10 +1,10 @@
 # The Branch page
 
-> **Read this when** you change the Branch page: its frame, its address, its header and its one step, its tabs and landing, or the counts on its tabs. **Not for** one tab in detail (the pages listed below).
+> **Read this when** you change the Branch page: its frame, its address, its header and the one button it shows, the verdict, merge and what is left after it, its tabs and where a door lands, or the counts on its tabs. **Not for** one tab in detail, see the pages listed below, or the state word of a branch on the Overview, see [overview.md](overview.md).
 
 ## The Branch page
 
-One page per branch (`features/branch`) replaces the PR, Review and Diff pages.
+One page per branch (`features/branch`).
 Every diff in the app is still one `DiffView` (`features/diff`): the Changes tab,
 Write review, the Bitbucket pull request changes and the `file-diff` drawer, each
 listing its files through `orderLikeTree` (`features/diff/lib/changeTree.ts`), so
@@ -32,8 +32,7 @@ Pushing, the push fix agent and stale dependencies are in
 - **One tab row per page**: its sections are the page tabs under its title
   (`BranchTabStrip`, on `PageTabs`). In a session the head starts with
   the back button, on its own row, in place of the session tabs
-  ([session-rail.md](session-rail.md#the-back-button)). A host with no session (a scene, a
-  test) shows the page alone.
+  ([session-rail.md](session-rail.md#the-back-button)).
 - The header and every section body sit on the 960px column (`PaneShell
 width="column"`, bodies in `PageColumn width="column"`), so nothing moves between
   sections: the head, the tabs and the diff stay in the same column.

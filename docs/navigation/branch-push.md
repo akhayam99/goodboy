@@ -1,6 +1,6 @@
 # Pushing from the Branch page
 
-> **Read this when** you change how the Branch page pushes: `Push N fixes` and its preview, the push banner, the rebase job banner, a failed push and its fix agent, stale dependencies or the worktree setup line. **Not for** which step the header shows ([branch-page.md](branch-page.md#the-one-step)) or the rebase on Commits ([branch-commits.md](branch-commits.md)).
+> **Read this when** you change how the Branch page pushes: `Push N fixes` and its preview, the push banner, the rebase job banner, a failed push and its fix agent, stale dependencies or the worktree setup line. **Not for** which step the header shows, see [branch-page.md](branch-page.md#the-one-step), how a reply is published, see [fix-runs.md](../concepts/fix-runs.md#publishing), or the rebase on Commits, see [branch-commits.md](branch-commits.md#rebase-on-main).
 
 Push, Publish and Retry go through one publisher: a frozen preview, drift, and the result per thread. Only the header pushes
 everything: a thread has no Push, Push again or Sync button.

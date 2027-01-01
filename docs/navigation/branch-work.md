@@ -1,6 +1,6 @@
 # The Checks and Runs tabs
 
-> **Read this when** you change the Checks tab or the Runs tab of the Branch page, a check agent on its row or how a run opened from it comes back. **Not for** the header step that starts a check fix ([branch-page.md](branch-page.md#the-one-step)) or the session's own Runs ([lens-surfaces.md](lens-surfaces.md#runs)).
+> **Read this when** you change the Checks tab or the Runs tab of the Branch page, a check agent on its row or how a run opened from it comes back. **Not for** the header step that starts a check fix, see [branch-page.md](branch-page.md#the-one-step), the chain from analysis to push, see [next-steps.md](../concepts/next-steps.md#failing-checks), or the list of runs of a session, see [runs-list.md](../workflows/runs-list.md).
 
 ## Checks
 
@@ -15,6 +15,12 @@ The checks of the pull request.
   `checkRowResultOf`), and the Checks tab carries a live dot on every tab
   (`checkTabLiveOf`). One agent works per branch
   ([branch-page.md](branch-page.md#every-verb-does-the-work-where-you-stand)).
+- **The words.** `checkItemWorkStateOf` turns the chain of an analyzed check into a word
+  of `ITEM_WORK_WORDS`, and `checksWordOf` words the checks of the whole request, for
+  every place that shows them. `useAnalyzedCheck` finds the fix of a check that ran again
+  by its name.
+- **No row jumps.** `useHeldCheckGroups` keeps each row in the group it had when the tab
+  opened, for that session, branch and request.
 - **`Run again`** sits on a failed or timed out GitHub Actions row of a live request
   (`useCheckRerun`, `checkReruns`). It runs every failed job of that workflow run
   (`gh run rerun --failed`). The state is kept per repository and workflow run, so
@@ -54,9 +60,7 @@ runs alone: it waits for no question and no artifact.
   ([runs-list.md](../workflows/runs-list.md) has the membership rule).
 - The tab loads the session's open questions when the store has none
   (`useBranchWork`), so a reload on this page still reads `Answer`.
-- The tab has no story line, no `Leads` block, no cost, model, origin or progress
-  column, no `also on` chip, no branch chip and no `All runs` button, since the tab
-  already is the branch.
+- The rows show no branch and no `Also on` chip, since the tab already is the branch.
 - With no run the tab says `No runs on this branch yet`.
 
 ### The count

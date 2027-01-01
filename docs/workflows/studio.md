@@ -1,8 +1,9 @@
 # The Workflows studio
 
-> **Read this when** you change how workflows and saved steps are listed,
-> imported, restored, edited or titled, or when a preset run starts. **Not
-> for** the run defaults ([rules.md](rules.md)) or the pages of a run.
+> **Read this when** you change the Workflows tab of the Workspace page: how
+> workflows and saved steps are listed, imported, restored, drafted or edited, or
+> how a run gets its title. **Not for** the defaults of every run, see
+> [rules.md](rules.md), or the tables behind it, see [code-map.md](code-map.md).
 
 The Workflows studio keeps the workflows of a workspace. It is the **Workflows**
 tab of the Workspace page (`WorkflowsTab`). The list sits above a **Saved steps**

@@ -1,6 +1,6 @@
 # Comments, threads and review in the diff
 
-> **Read this when** you change how a comment reads in the diff, a note on a file or a line, unassigned notes, Write review, host threads under their line, unchanged context or the identifier popover. **Not for** the Comments tab list ([branch-comments.md](branch-comments.md)) or the Changes layout and loading ([branch-changes.md](branch-changes.md)).
+> **Read this when** you change how a comment reads in the diff, a note on a file or a line, unassigned notes, Write review, host threads under their line, unchanged context or the identifier popover. **Not for** the Comments tab, see [branch-comments.md](branch-comments.md), how a fix lands, see [fix-runs.md](../concepts/fix-runs.md), or the Changes layout and loading, see [branch-changes.md](branch-changes.md).
 
 ## A comment reads the same everywhere
 
@@ -9,8 +9,7 @@ A comment reads the same in the diff, the review pane and the page.
 - `CommentBody` (`shared/components/CommentBody`) draws every body at
   `text-prose`, 14/22.
 - The diff sets `font-sans` once on the container that holds its threads
-  (`DiffFile`), so a thread and a composer inside a mono row never undo it. The
-  `diff-font-sans` guard counts `font-sans` written under `features/diff` and only
+  (`DiffFile`), so a thread and a composer inside a mono row never undo it. The `diff-font-sans` guard counts `font-sans` written under `features/diff` and only
   falls.
 
 ## A comment on a file
@@ -26,8 +25,7 @@ A comment reads the same in the diff, the review pane and the page.
   with the next review as a GitHub `FILE` thread (pending review,
   `addPullRequestReviewThread` with `subjectType: FILE`, then submit) or a GitLab
   discussion with `position_type: file`.
-- A file draft written before 0.23 stays in the review draft, shows under its file
-  header, and is stale, and skipped on submit, only when its file leaves the pull
+- A file draft is stale, and skipped on submit, only when its file leaves the pull
   request.
 
 ## A comment on a line
@@ -109,9 +107,10 @@ The diff draws both under their line with the same block (`CommentThread`).
 - A comment on a line that is gone folds at the end of its file (`1 comment on lines
 that are gone`), and one on a file that is gone at the end of the page. The fold says
   how many wait for you, and the key N or a door opens it (`OutdatedThreads`).
-- Threads of every host show, not only GitHub's (`useDiffReviewThreads`).
-- There is no Notes drawer: a note's home is its line, and Comments lists every
-  thread.
+- Threads of every host show, not only GitHub's. `useDiffReviewThreads` reads those of the
+  branch on screen and asks for them when they are not loaded. `placeThreads` splits them
+  into line, file and outdated ones.
+- A note's home is its line, and Comments lists every thread.
 - **A door to a note lands on the note**: Changes at its card (the card scrolls
   into view and takes focus) when the branch has no pull request, its thread in
   Comments when it has one (`openReviewTarget` for a `notes` destination,
@@ -132,6 +131,12 @@ mode lives in the store per session and drops back when the page closes.
   the verdict (`Approve`, `Request changes`, `Submit comments`), ⌘↵ from the
   summary.
 - The form's `⋯` at the end of the tab row holds Discard review, which confirms.
+- `mountReviewOf` gives the request of the branch on screen, its pick
+  (`mountSelectedPr`) before its canonical one, never a request of another branch. A
+  branch without one gets the linked requests of its repository, and
+  `ReviewTargetChooser` asks when there are several.
+- `addReviewDraft` stamps the target on the draft and `publishPrReview` sends only the
+  drafts stamped with its target, so a comment never lands on another request.
 - The actions are the `writeReview` kind of the action registry.
 
 ## Unchanged context

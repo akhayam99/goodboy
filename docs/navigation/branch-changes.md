@@ -1,6 +1,6 @@
 # The Changes tab
 
-> **Read this when** you change the Changes tab of the Branch page: its file rail and tree, All files, how the diff loads and scrolls, the file cards or the keys. **Not for** notes, threads and review in the diff ([diff-notes.md](diff-notes.md)) or the Explore file drawer ([lens-surfaces.md](lens-surfaces.md#files-of-a-project)).
+> **Read this when** you change the Changes tab of the Branch page: its file rail and tree, All files, how the diff loads and scrolls, the file cards or the keys. **Not for** notes, threads and review in the diff, see [diff-notes.md](diff-notes.md), or the drawer that reads a file, see [lens-surfaces.md](lens-surfaces.md#files-of-a-project).
 
 Changes is the branch against its base as one two-column page under the Branch
 header (`ChangesPage` in `features/diff/components`, mounted by `BranchFiles`, the
@@ -124,8 +124,8 @@ ago`, with `Show the whole change` and the count of the comments that stay in it
   over the code says why, with Retry. A file then takes its content from its own
   body: once that is loaded it can be marked, and the mark holds after a Retry.
   Until then it is `unread`: open, its box off, never counted as viewed.
-- A mark saved before 0.66.12 holds the counts only. It can't say what was read, so
-  the file is not viewed.
+- A mark without a digest holds the counts only. It can't say what was read, so the file
+  is not viewed.
 - A mark merges one file into what is saved at that moment, and a `storage` event or
   a focus reads the map again, so two windows keep each other's marks.
 - Folds are remembered per session and project in `localStorage`
@@ -266,6 +266,12 @@ isUntracked }` from `git diff --numstat` and `--name-status` plus `ls-files
   near the viewport (`content-visibility`, `useRequestSeenBodies`). While it loads
   both columns show skeletons; the rail's rows are named Loading files for screen
   readers, with no word on screen.
+- **The diff follows the disk.** `invokeCommand` raises `raiseWorktreeFilesChanged` after
+  each command listed in `worktreeWritePathsOf`, and so does the end of a turn. A new
+  command that writes a worktree joins that list, or its change shows late.
+  `subscribeWorktreeFiles` adds a tick while the page is visible, which slows down with
+  the time of the last read. The patch is applied only when its text differs, and
+  `changedPathsOf` names the bodies to read again.
 - A refresh keeps the tree and diff on screen (`isRefreshing` on `useSessionDiff`);
   skeletons show only on the first load and a scope change.
 - The diff resets its batch, observer and place only when the list of paths changes,
@@ -318,5 +324,4 @@ this file`, `Copy path`. A right click on the header lists the same. Open in edi
   goes to the first line of the file in view (`lineInViewOf`).
 
 `Show whole file` opens a right drawer (`FileWholeDrawer`) with the full file and
-the change marked, for the page's view (branch, not committed or commit). It is
-always one column.
+the change marked, for the page's view (branch, not committed or commit). It is always one column.

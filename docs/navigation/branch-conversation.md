@@ -1,6 +1,6 @@
 # The Pull request tab
 
-> **Read this when** you change the first tab of the Branch page: the list of what to do, the side column, the description, the conversation, the branch start page or the create pull request form, on any host. **Not for** the header step ([branch-page.md](branch-page.md#the-one-step)) or the Comments tab ([branch-comments.md](branch-comments.md)).
+> **Read this when** you change the first tab of the Branch page: the list of what to do, the side column, the description, the conversation, the branch start page or the create pull request form, on any host. **Not for** the header button, see [branch-page.md](branch-page.md#the-one-step), or comments on a line, see [branch-comments.md](branch-comments.md).
 
 The pull request itself, on the 960px column
 (`features/branch/components/PullRequestTab`): the list of what to do, then the reading
@@ -116,6 +116,10 @@ them. One row of `thread_reads` per pull request keeps the time (`conversationRe
 so there is no migration. A first visit marks nothing. They never enter Needs you.
 
 A request with no branch in the session keeps the read only `PullRequestActivity`.
+
+**Before the read.** `pullRequestReadOf` folds the read of the host with the one of your
+login. Until both are there, `Create pull request` and `Write review` are an empty box,
+and a failed read draws neither, so no button shows up and then goes away.
 
 ## Without a pull request
 

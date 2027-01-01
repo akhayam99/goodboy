@@ -95,7 +95,7 @@ Move between the tasks of a workspace without losing your place, and see from an
 The Branch page holds one branch: its pull request, review comments, changed files, commits and checks. Use it to read your own diff, let an agent turn review comments into commits and send everything back with one push. It works the same on GitHub, GitLab and Bitbucket.
 
 - **Resolve**: Turn review comments into commits without writing the fixes yourself.
-- **Review sources**: The Review section lists pull request comments and your own notes together.
+- **Review sources**: The Comments tab lists pull request comments and your own notes together.
 - **Run from a comment**: A comment that asks for a rework starts a run instead of a quick fix.
 - **Push fixes and replies**: Finish a review with Push N commits in the Branch header.
 - **Read the code**: Read the branch against its base in Changes, in one column or two.
