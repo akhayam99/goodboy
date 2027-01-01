@@ -81,6 +81,7 @@ export const PinnedRow = ({
     onPointerDown={onDragStart}
     className={cn(
       SIDEBAR_TEXT_ROW_CLASS,
+      'scroll-my-2',
       isOnStage && !isCurrent && dragLook === null && 'bg-hover',
       dragLook === 'slot' && 'row-slot',
       dragLook === 'lifted' && 'row-lift',

@@ -1,9 +1,34 @@
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { openScene } from '../support/openScene';
 import { test } from '../support/test';
 
 const SMALL = { width: 1100, height: 760 };
 const SMALLEST = { width: 1024, height: 700 };
+
+const OPEN_ROW = '[data-session-row][aria-current="page"]';
+
+const FADE_PX = 8;
+
+type PlacesParams = {
+  readonly places: Locator;
+};
+
+const hiddenPartOf = ({ places }: PlacesParams): Promise<number> =>
+  places.locator(OPEN_ROW).evaluate((row, fade) => {
+    const list = row.closest('[data-sidebar-scroll]');
+    const view = Array.from(list?.querySelectorAll('div') ?? []).find(
+      (element) => element.contains(row) && element.scrollHeight > element.clientHeight + 1,
+    );
+    if (view === undefined) {
+      return 0;
+    }
+    const at = row.getBoundingClientRect();
+    const box = view.getBoundingClientRect();
+    const top = box.top + (view.scrollTop > 0 ? fade : 0);
+    const isAtEnd = view.scrollTop + view.clientHeight >= view.scrollHeight - 1;
+    const bottom = box.bottom - (isAtEnd ? 0 : fade);
+    return Math.round(Math.max(0, top - at.top) + Math.max(0, at.bottom - bottom));
+  }, FADE_PX);
 
 for (const size of [SMALL, SMALLEST]) {
   test(`reach every page of Settings in a window of ${size.width} px`, async ({ page }) => {
@@ -31,6 +56,19 @@ for (const size of [SMALL, SMALLEST]) {
       await expect(places.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
     }
     await expect(places.getByRole('button', { name: /^Draft the payout delay/ })).toBeInViewport();
+  });
+
+  test(`read the whole row of the open session in a window of ${size.width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await openScene({ page, scene: 'stage-split-three', isPlayed: true });
+    const places = page.getByRole('navigation', { name: 'Places' });
+
+    await expect.poll(() => hiddenPartOf({ places })).toBe(0);
+    await places.getByRole('button', { name: /^Fix the rounding drift/ }).press('Enter');
+    await expect(places.locator(OPEN_ROW)).toContainText('Fix the rounding drift');
+    await expect.poll(() => hiddenPartOf({ places })).toBe(0);
   });
 }
 
