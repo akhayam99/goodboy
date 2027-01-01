@@ -53,6 +53,8 @@ type WatchParams = {
   readonly mountId: string;
 };
 
+const flush = (): Promise<unknown> => vi.advanceTimersByTimeAsync(0);
+
 const watch = ({ mountId }: WatchParams): (() => void) =>
   liveMounts.subscribe({
     listener: () => undefined,
@@ -145,6 +147,7 @@ describe('liveMounts', () => {
     vi.useFakeTimers();
     const stopA = watch({ mountId: 'm-1' });
     const stopB = watch({ mountId: 'm-1' });
+    await flush();
     await answer({ index: 0, rows: [row({ mountId: 'm-1' })] });
 
     expect(askedFor()).toHaveLength(1);
@@ -153,6 +156,7 @@ describe('liveMounts', () => {
     await vi.advanceTimersByTimeAsync(LIVE_MOUNTS_EVERY_MS * 2);
     expect(askedFor()).toHaveLength(1);
     watch({ mountId: 'm-1' });
+    await flush();
     expect(askedFor()).toHaveLength(2);
   });
 
@@ -170,6 +174,7 @@ describe('liveMounts', () => {
   it('reads every project first, then only the one on screen, and every project again later', async () => {
     vi.useFakeTimers();
     watch({ mountId: 'm-1' });
+    await flush();
     await answer({ index: 0, rows: [row({ mountId: 'm-1' })] });
     await vi.advanceTimersByTimeAsync(LIVE_MOUNTS_EVERY_MS);
     await answer({ index: 1, rows: [row({ mountId: 'm-1' })] });
@@ -184,6 +189,7 @@ describe('liveMounts', () => {
   it('keeps the mounts of other projects and drops one that left the project on screen', async () => {
     vi.useFakeTimers();
     watch({ mountId: 'm-1' });
+    await flush();
     await answer({
       index: 0,
       rows: [
@@ -201,12 +207,46 @@ describe('liveMounts', () => {
   it('reads for a page that opened during the read of another one', async () => {
     vi.useFakeTimers();
     const leave = watch({ mountId: 'm-1' });
+    await flush();
     await answer({ index: 0, rows: [row({ mountId: 'm-1' })] });
     await vi.advanceTimersByTimeAsync(LIVE_MOUNTS_EVERY_MS);
     leave();
     watch({ mountId: 'n-1' });
+    await flush();
     await answer({ index: 1, rows: [row({ mountId: 'm-1' })] });
 
     expect(askedFor()).toEqual([null, ['m-1'], ['n-1']]);
+  });
+
+  const TWO_PROJECTS = [row({ mountId: 'm-1' }), row({ mountId: 'n-1', projectId: 'p-2' })];
+
+  it('reads both projects of a page that opens with branches of two', async () => {
+    vi.useFakeTimers();
+    const leave = watch({ mountId: 'm-1' });
+    await flush();
+    await answer({ index: 0, rows: TWO_PROJECTS });
+    leave();
+    watch({ mountId: 'm-1' });
+    watch({ mountId: 'n-1' });
+    await flush();
+
+    expect(askedFor()).toEqual([null, ['m-1', 'n-1']]);
+  });
+
+  it('reads at once for a branch of another project that appears later, and only then', async () => {
+    vi.useFakeTimers();
+    watch({ mountId: 'm-1' });
+    await flush();
+    await answer({ index: 0, rows: [...TWO_PROJECTS, row({ mountId: 'm-2' })] });
+    await vi.advanceTimersByTimeAsync(LIVE_MOUNTS_EVERY_MS);
+    await answer({ index: 1, rows: [row({ mountId: 'm-1' }), row({ mountId: 'm-2' })] });
+    watch({ mountId: 'm-2' });
+    await flush();
+    expect(askedFor()).toHaveLength(2);
+
+    watch({ mountId: 'n-1' });
+    await flush();
+
+    expect(askedFor().slice(2)).toEqual([['m-1', 'm-2', 'n-1']]);
   });
 });
