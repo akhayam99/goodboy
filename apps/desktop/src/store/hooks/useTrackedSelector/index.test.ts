@@ -1,5 +1,16 @@
-import { createElement, startTransition, Suspense, use, useState } from 'react';
+import {
+  Activity,
+  Component,
+  createElement,
+  startTransition,
+  Suspense,
+  use,
+  useState,
+  type ReactNode,
+} from 'react';
 import { act, render, renderHook, screen } from '@testing-library/react';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createStore } from 'zustand/vanilla';
 import { useShallow } from 'zustand/react/shallow';
@@ -169,5 +180,133 @@ describe('who a write wakes', () => {
     await act(async () => api.setState({ hot: 5 }));
 
     expect(screen.getByText('hot 5').isConnected).toBe(true);
+  });
+});
+
+type CatcherProps = {
+  readonly children: ReactNode;
+};
+
+class Catcher extends Component<CatcherProps, { readonly isBroken: boolean }> {
+  override state = { isBroken: false };
+
+  static getDerivedStateFromError() {
+    return { isBroken: true };
+  }
+
+  override render() {
+    return this.state.isBroken
+      ? createElement('button', { onClick: () => this.setState({ isBroken: false }) }, 'Retry')
+      : this.props.children;
+  }
+}
+
+describe('a selector that throws', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('reaches the error boundary, and reads the newest state after Retry', async () => {
+    const { api, useStore } = setup();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const Reader = () => {
+      const value = useStore((state) => {
+        if (state.hot === 1) {
+          throw new Error(`no row ${state.cold}`);
+        }
+        return `${state.hot} and ${state.cold}`;
+      });
+      return createElement('p', null, value);
+    };
+    render(createElement(Catcher, null, createElement(Reader)));
+
+    act(() => api.setState({ hot: 1 }));
+    expect(screen.getByText('Retry').isConnected).toBe(true);
+    act(() => api.setState({ hot: 2, cold: 3 }));
+    act(() => screen.getByText('Retry').click());
+    expect(screen.getByText('2 and 3').isConnected).toBe(true);
+    act(() => api.setState({ cold: 4 }));
+
+    expect(screen.getByText('2 and 4').isConnected).toBe(true);
+  });
+
+  it('does not keep the other hooks from hearing the same write', () => {
+    const { api, useStore } = setup();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const Broken = () => {
+      useStore((state) => {
+        if (state.hot === 1) {
+          throw new Error('no row');
+        }
+        return state.hot;
+      });
+      return null;
+    };
+    const Reader = () =>
+      createElement(
+        'p',
+        null,
+        useStore((state) => `hot ${state.hot}`),
+      );
+    render(
+      createElement(
+        'div',
+        null,
+        createElement(Catcher, null, createElement(Broken)),
+        createElement(Reader),
+      ),
+    );
+
+    act(() => api.setState({ hot: 1 }));
+
+    expect(screen.getByText('hot 1').isConnected).toBe(true);
+  });
+});
+
+describe('a hidden tree', () => {
+  const readCold = (state: Counter) => `cold ${state.cold}`;
+
+  it('shows what was written while it was hidden, and hears the next write', async () => {
+    const { api, useStore } = setup();
+    const draw: { again: () => void } = { again: () => undefined };
+    const Reader = () => {
+      const [, setTimes] = useState(0);
+      draw.again = () => setTimes((times) => times + 1);
+      return createElement('p', null, useStore(readCold));
+    };
+    const child = createElement(Reader);
+    const pageOf = (mode: 'visible' | 'hidden') =>
+      createElement(Activity, { mode, children: child });
+    const { rerender } = render(pageOf('visible'));
+    await act(async () => draw.again());
+
+    await act(async () => rerender(pageOf('hidden')));
+    await act(async () => api.setState({ cold: 1 }));
+    await act(async () => rerender(pageOf('visible')));
+    expect(screen.getByText('cold 1').isConnected).toBe(true);
+    await act(async () => api.setState({ cold: 2 }));
+
+    expect(screen.getByText('cold 2').isConnected).toBe(true);
+  });
+});
+
+describe('what a quiet hook keeps', () => {
+  it('lets go of the old values of the keys it never read', async () => {
+    type Rows = { readonly rows: object; readonly cold: number };
+    const api = createStore<Rows>(() => ({ rows: {}, cold: 0 }));
+    const useStore = createTrackedStore({ api });
+    api.setState({ rows: { text: 'old' } });
+    const { result } = renderHook(() => useStore((state) => state.cold));
+    const old = new WeakRef(api.getState().rows);
+
+    act(() => api.setState({ rows: {} }));
+    act(() => api.setState({ rows: {} }));
+    setFlagsFromString('--expose-gc');
+
+    await vi.waitFor(() => {
+      runInNewContext('gc')();
+      expect(old.deref() === undefined).toBe(true);
+    });
+    expect(result.current).toBe(0);
   });
 });

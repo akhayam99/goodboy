@@ -2,7 +2,7 @@ import type { StoreApi } from 'zustand/vanilla';
 import { countPerf } from '../../../shared/lib/countPerf';
 import { PERF_COUNT_NAMES } from '../../../shared/lib/perfCountNames';
 
-type Keys = ReadonlySet<PropertyKey> | null;
+type Keys = Iterable<PropertyKey> | null;
 
 type Listener = {
   readonly notify: () => void;
