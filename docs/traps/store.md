@@ -155,7 +155,7 @@ Each is a list written by hand beside an exhaustive type. A new type member forc
 
 ### The `auto` role stays out of every list a person sees
 
-`auto` is in `AgentRole` and every exhaustive map, and out of `SELECTABLE_AGENT_ROLES` (all its `ROLE_REGISTRY` flags are `false`), `DEFAULT_GROUPS`, `GUIDANCE_ROLES` and the Context drawer chips (`ALL_ROLES` in `roleVisibility.ts`). Never add it to complete a list: Auto has its own gate ([auto.md](auto.md#auto-gate-and-screens)).
+`auto` is in `AgentRole` and every exhaustive map, and out of `SELECTABLE_AGENT_ROLES` (all its `ROLE_REGISTRY` flags are `false`), `DEFAULT_GROUPS`, `GUIDANCE_ROLES` and the Context drawer chips (`ALL_ROLES` in `roleVisibility.ts`). Never add it to complete a list: Auto has its own gate ([auto.md](auto.md#auto-has-no-gate)).
 
 ### The Auto writer roles are written three times
 

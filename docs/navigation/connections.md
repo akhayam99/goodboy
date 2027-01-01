@@ -1,6 +1,6 @@
 # Connections
 
-> **Read this when** you change the Connections page: its tiles, a provider or tool page, a key check, or a link that opens one of them. **Not for** the provider lifecycle itself ([providers.md](../providers.md)) or the places rail around it ([surfaces.md](surfaces.md#the-places-rail)).
+> **Read this when** you change the Connections page: its tiles, a provider or tool page, a key check, or a link that opens one of them. **Not for** the provider lifecycle itself ([providers.md](../providers.md)) or the places rail around it ([surfaces.md](surfaces.md#the-sidebar)).
 
 Connections (`features/connections`) is the page of the providers on this Mac
 and the integrations of the workspace. It sits after Chat on the places rail,

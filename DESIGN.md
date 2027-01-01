@@ -349,7 +349,7 @@ about its effect is a worse defect than one that reads badly.
   at the foot of the places rail, black tile and white dog in both themes. It
   is the door to What's new. The top bar draws no mark. Its rules are in
   [docs/brand.md](docs/brand.md), its place in
-  [docs/navigation/shell.md](docs/navigation/shell.md#the-rail-foot).
+  [docs/navigation/shell.md](docs/navigation/shell.md#the-sidebar-foot).
 - Color comes from **semantic tokens**: `success`, `warning`, `danger`, `info`,
   `merged`, the elevation ramp, per-provider accents. A raw hex or `oklch` in a
   component is a bug. Raw colors are allowed in one place only, because it

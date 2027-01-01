@@ -142,8 +142,7 @@ Before you change something that looks wrong:
 
 ## Auto
 
-- [Auto gate and screens](traps/auto.md#auto-gate-and-screens)
-- [The registry reads the gate, not context](traps/auto.md#the-registry-reads-the-gate-not-react-context)
+- [Auto has no gate](traps/auto.md#auto-has-no-gate)
 - [Auto's glyph and color](traps/auto.md#autos-glyph-and-color-are-its-own)
 - [Delegation cards are placed by time](traps/auto.md#delegation-cards-are-placed-by-time)
 - [Auto chat scenes set lastViewedAt](traps/auto.md#an-auto-chat-scene-sets-lastviewedat)
@@ -209,7 +208,6 @@ The overview is one set of cards with one reader per fact, and it must open fast
 - [A null check is not "not needed"](traps/store.md#a-null-check-is-not-not-needed)
 - [useBranchDetails keys on ids](traps/store.md#usebranchdetails-keys-on-ids-not-the-mount-entry)
 - [A row title is one sentence](traps/store.md#a-row-title-is-one-sentence)
-- [Board row counts come from the rows drawn](traps/store.md#board-row-counts-come-from-the-rows-drawn)
 
 ## Plain folders, session files and attachments
 
@@ -246,11 +244,10 @@ The overview is one set of cards with one reader per fact, and it must open fast
 - [Ask is a grid cell](traps/ui.md#ask-is-a-cell-of-the-grid)
 - [Menu bar and web view share Command keys](traps/ui.md#the-menu-bar-and-the-web-view-share-every-command-key)
 - [A right click reads the earlier selection](traps/ui.md#a-right-click-reads-the-selection-held-before-the-press)
-- [The session rail has one current branch](traps/ui.md#the-session-rail-has-one-current-branch)
 - [Drags use pointer events](traps/ui.md#drags-use-pointer-events-never-html5-drag-and-drop)
 - [Hover card triggers](traps/ui.md#hover-card-triggers)
 - [A terminal view subscribes before its snapshot](traps/ui.md#a-terminal-view-subscribes-before-it-reads-the-snapshot)
-- [Recipes read down, runs read up](traps/ui.md#a-recipe-reads-top-down-a-run-reads-bottom-up)
+- [Recipes read down, runs read up](traps/ui.md#a-recipe-reads-top-down-the-activity-reads-bottom-up)
 - [Timeline rows share one pixel grid](traps/ui.md#timeline-rows-share-one-pixel-grid)
 - [Markdown reuses unchanged blocks](traps/ui.md#markdown-reuses-the-element-of-an-unchanged-block)
 - [A kit block closer can carry an extra bracket](traps/ui.md#a-kit-block-closer-can-arrive-with-one-bracket-too-many)

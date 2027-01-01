@@ -159,7 +159,7 @@ mountId, threadIds: [first comment that waits on you] }`. A `threads` destinatio
   the tab keeps every branch thread.
 - **The pull request page** counts the `On GitHub` source (the list, the
   Activity line, the review apps;
-  [branch-conversation.md](branch-conversation.md#the-activity)).
+  [branch-conversation.md](branch-conversation.md#the-conversation)).
 - `commentsCountOf` counts the same open threads for the merge label and actions,
   a thread left open on the host unresolved too.
 - **During a fix of two or more comments** the bar reads `Fixing · 2 of 3`

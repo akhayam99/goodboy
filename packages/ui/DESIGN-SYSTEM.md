@@ -1552,7 +1552,7 @@ stays quiet: only a row whose `rowStateTone` is warning gets the soft warning
 wash. A question asked inside a launch has no row of its own in Activity, and a
 question without a launch has none until it is answered, when it becomes one
 muted row of the Log. What waits on you is gathered in the **Needs you**
-block, not in a chip: see [Needs you and the two views](design/rail-and-work.md#needs-you-and-the-two-views).
+block, not in a chip: see [Activity and Needs you](design/rail-and-work.md#activity-and-needs-you).
 
 Agent kinds (`--color-agent-*`) and provider glyphs (`--color-provider-*`) are
 identity palettes of their own. Each has a single accessor and is held to the

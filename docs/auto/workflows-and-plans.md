@@ -3,7 +3,7 @@
 > **Read this when** you change a Lead run that follows a workflow, the hold
 > card, how a plan is approved and used, or the **Next step** card that
 > confirms a child. **Not for** the plan card in the chat
-> ([chat.md](chat.md#the-plan-line)), the permission rows that turn these
+> ([chat.md](chat.md#the-plan-in-the-chat)), the permission rows that turn these
 > gates on ([permissions.md](permissions.md)) or the workflows themselves
 > ([workflows.md](../workflows.md)).
 

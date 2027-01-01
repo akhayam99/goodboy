@@ -12,7 +12,7 @@ true turns it into **holds** and adds its guard. A unit that changes the skeleto
 edits this section first.
 
 1. **Left is where you go. Holds.** The places rail
-   ([surfaces.md](surfaces.md#the-places-rail)) holds New and the places in one
+   ([surfaces.md](surfaces.md#the-sidebar)) holds New and the places in one
    even column (every day, then reference, then set up at the foot), each with its meaning, and no tool. One row is lit, always one: an open session lights its own row. The Sessions
    section of the sidebar moves between sessions without the Board
    (`ShellLeft/index.test.tsx`, `regressions/places-rail.test.tsx`).

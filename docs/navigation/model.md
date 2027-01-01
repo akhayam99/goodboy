@@ -39,7 +39,7 @@
 - **The top bar is now**: state, identity and movement. It never edits a record and
   holds no control for another container; every chip opens the home of its number
   ([shell.md](shell.md#top-bar)).
-- **The places rail is access** ([surfaces.md](surfaces.md#the-places-rail)). It is
+- **The places rail is access** ([surfaces.md](surfaces.md#the-sidebar)). It is
   on every workspace screen, Settings included, never changes level, and no page
   changes it. It holds no tool: Terminal and Browser are on the right rail
   ([session-tools.md](session-tools.md)). Ports has no rail place and no top bar

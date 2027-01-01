@@ -139,7 +139,7 @@ first.` Starred never folds; `Show N more` stays under Other folders.
 - Clicking the name opens an inline editor card below the row (description, base
   branch, After merge for repos, folder, scripts, facts, footer actions), starting
   at the name column (`grid-cols-subgrid`). Its `Scripts` field is in
-  [session-tools.md](session-tools.md#pins-and-suggestions).
+  [session-tools.md](session-tools.md#pins).
 - `starredProjectsFirst({ projects, inside })` is the one order: starred first,
   then by `name` in Settings and `recency` in pickers (`groupProjects`). The
   Sessions folder filter with a starred project and six or more projects shows the

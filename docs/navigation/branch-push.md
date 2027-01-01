@@ -211,4 +211,4 @@ works, and on a failure the error's last line with **Retry**; a setup that ran f
 shows nothing, and so does one still waiting once an agent has worked in that
 folder, unless it is held for the person
 ([mounts.md](../mounts.md#a-new-worktree-starts-usable)). On Changes it is a slim row under the toolbar
-([branch-changes.md](branch-changes.md#the-toolbar)).
+([branch-changes.md](branch-changes.md#around-the-code)).

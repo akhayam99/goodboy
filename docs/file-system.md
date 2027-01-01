@@ -100,6 +100,8 @@ One rule decides whether something gets a folder: **a folder exists only when it
 
 Case: components and their folders are `PascalCase`. Hook folders start with `use`. Modules are `camelCase` files named after their main export. A new file is never kebab-case.
 
+<a id="components"></a>
+
 ## Components (`features/**/components/`, `shared/components/`)
 
 Rule: **1 file = 1 export = 1 definition**.
@@ -129,6 +131,8 @@ Some files predate the folder rule. New code never adds one. A mechanical move f
 - A component folder that holds only `index.tsx` is a flat `Name.tsx`; `index-only-folders.baseline.json` is at zero and stays there.
 - A kebab-case module (`turn-errors.ts`) is renamed to camelCase when you touch it; `kebab-modules.baseline.json` lists them. Store slice folders are kebab-case on purpose, package files follow the camelCase module rule, and a rename on touch is the only rename.
 - `shared/lib/` files that are pure functions move to `shared/utils/` when you touch them.
+
+<a id="store-slices"></a>
 
 ## Store slices (`store/slices/<name>/`)
 
@@ -173,6 +177,8 @@ Rules around slices:
 - Types shared across files → `shared/types/<name>.ts`
 - Types shared across packages → `packages/types/src/`
 - Types used in one file stay in that file.
+
+<a id="shared-code"></a>
 
 ## Shared code (`shared/`)
 
