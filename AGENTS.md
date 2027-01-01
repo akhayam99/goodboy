@@ -20,7 +20,7 @@ Ordered by how often they are broken. Each line names the guard that fails, or s
 1. Every function we declare takes one destructured object with a named `Params` or `Props` type, never positional, bare or inline-object parameters (`param-shape`): `type Params = { readonly done: number }` and `({ done }: Params) =>`, never `(done: number) =>`. It holds for a helper in a test too.
 2. A boolean name, optional and nullable ones included, starts with `is`, `has`, `can`, `should`, `was` or `will` (`boolean-name`, lint `@typescript-eslint/naming-convention`).
 3. The parent's `gap` spaces siblings; margins, `space-*` and padding used as a spacer are forbidden (`sibling-margin`).
-4. One export per file, written `export const name = () =>`; no default export and no second component in a file (`export-function`, `export-default`, `extra-component-per-file`).
+4. One export per file, written `export const name = () =>`; no default export and no second component in a file; a React class component is the one exception to the arrow (`export-function`, `export-default`, `extra-component-per-file`).
 5. Compare explicitly (`x == null` for a nullable, `=== ''` for a string, `.length > 0` for a number); only a real boolean is used bare, and `=== true` is for a nullable boolean (lint `@typescript-eslint/strict-boolean-expressions`, `eqeqeq`).
 6. Guard clauses with braces, and no `else` after a return, in TypeScript and in Rust (`else-branch`, `if-without-braces`, `rust-else`).
 7. A hook is a folder `useFoo/index.ts`, even alone (`hook-folder`).
@@ -43,10 +43,10 @@ Rules 12 to 16, each with its helper and its test: [state-writes.md](./docs/type
 Also forbidden, with no exception a plan, an issue or a file can grant:
 
 - `any` (use `unknown` and a type guard), `interface` (use `type`), `as` to validate a constant (use `satisfies`), prop spreading without an explicit type, a `switch` over a union that leaves a case out.
-- A raised baseline. A count only falls: if the right change grows one, stop and say so to the maintainer ([ratchets.md](./docs/ratchets.md)).
+- A raised baseline. A count only falls, and one that fell fails until its baseline is lowered: if the right change grows one, stop and say so to the maintainer ([ratchets.md](./docs/ratchets.md)).
 - Work on local `main`, a push to `main`, `--no-verify`, an interactive rebase, a force push, `git stash` (every worktree shares one list), a reused migration version.
-- Secrets, tokens or signing material anywhere, and reading them out. Absolute home paths and personal configuration in code, commits or pull requests.
-- Telemetry or any network call that sends user data anywhere except the provider the user chose. The website and demo counters in SECURITY.md are the only exceptions.
+- Secrets, tokens or signing material anywhere, and reading them out. Absolute home paths, personal configuration, and any mention of a state directory outside the checkout, in code, commits, pull requests or replies.
+- Telemetry, analytics, tracking, crash reporting that phones home, or any network call that sends user data anywhere except the provider the user chose. The website and demo counters in SECURITY.md are the only exceptions.
 - A made-up product fact: a vendor nobody can identify, a guessed logo, an API shape nobody read. Ask, never guess.
 
 ## Commands
