@@ -24,6 +24,8 @@ import { KANBAN_GUIDE } from './kanbanGuide';
 import { CONTEXT_GUIDE } from './contextGuide';
 import { LIMITS_GUIDE } from './limitsGuide';
 import { CLAUDE_LIMIT_GUIDE } from './claudeLimitGuide';
+import { COMPARE_TOOLS_GUIDE } from './compareToolsGuide';
+import { CONDUCTOR_GUIDE } from './conductorGuide';
 import { WORKTREES_GUIDE } from './worktreesGuide';
 
 export const GUIDES: readonly Guide[] = [
@@ -52,5 +54,7 @@ export const GUIDES: readonly Guide[] = [
   CONTEXT_GUIDE,
   LIMITS_GUIDE,
   CLAUDE_LIMIT_GUIDE,
+  COMPARE_TOOLS_GUIDE,
+  CONDUCTOR_GUIDE,
   GLOSSARY_GUIDE,
 ];

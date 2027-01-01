@@ -214,7 +214,7 @@ is too long.
   `/fix-pr-review-comments-with-ai`, `/context-handoff-between-coding-agents`,
   `/control-coding-agent-costs`,
   `/use-claude-code-codex-cursor-gemini-copilot-together`,
-  `/multi-repo-changes-with-coding-agents`, `/agents-md-vs-claude-md`, `/why-ai-coding-agents-forget`, `/multi-agent-coding-workflow`, `/review-ai-generated-pull-requests`, `/manage-multiple-coding-agent-sessions`, `/agentic-ide`, `/run-coding-agents-locally`, `/coding-agent-orchestrator`, `/gui-for-cli-coding-agents`, `/claude-code-gui`, `/codex-cli-gui`, `/coding-agent-app-for-linux`, `/open-source-agentic-development-environment`, `/kanban-board-for-coding-agents`, `/context-engineering-for-coding-agents`, `/coding-agent-usage-limits`, `/claude-code-usage-limit-reached` and `/agentic-coding-glossary`. Each is typed
+  `/multi-repo-changes-with-coding-agents`, `/agents-md-vs-claude-md`, `/why-ai-coding-agents-forget`, `/multi-agent-coding-workflow`, `/review-ai-generated-pull-requests`, `/manage-multiple-coding-agent-sessions`, `/agentic-ide`, `/run-coding-agents-locally`, `/coding-agent-orchestrator`, `/gui-for-cli-coding-agents`, `/claude-code-gui`, `/codex-cli-gui`, `/coding-agent-app-for-linux`, `/open-source-agentic-development-environment`, `/kanban-board-for-coding-agents`, `/context-engineering-for-coding-agents`, `/coding-agent-usage-limits`, `/claude-code-usage-limit-reached`, `/best-tools-to-run-ai-coding-agents`, `/conductor-alternatives` and `/agentic-coding-glossary`. Each is typed
   data of the `Guide` shape in `website/src/pages/content/guides/`, with its paths in
   `SITE.guides`, listed in `GUIDES.ts` and rendered by `GuidePage.tsx` (sections with
   paragraphs, a table (`GuideTable`, which the ADE page uses too), numbered steps with a command, titled items and links, then an optional FAQ,
@@ -244,7 +244,8 @@ is too long.
   forget, handoff and AGENTS.md guides for the rest. `/control-coding-agent-costs` owns spend, `/coding-agent-usage-limits` owns plan windows and
   `/claude-code-usage-limit-reached` owns what to do when Claude Code stops. `/gui-for-cli-coding-agents` owns how to judge an interface, and the
   Claude Code and Codex pages own what each vendor ships. A claim about another vendor's product links its official page, and a table of such
-  claims says the day it was read. The
+  claims says the day it was read. Only
+  `/best-tools-to-run-ai-coding-agents` and `/conductor-alternatives` name other tools, and they say that Goodboy is ours. The
   `updated` date moves only when that guide's content changes, never in a sweep.
   Under the lead every guide and the ADE page show the author's name, linked to his LinkedIn profile, the publication date and, when it differs, the date of the last update
   (`GuideByline`), with the name from `website/src/lib/AUTHOR.ts`, the same source as

@@ -37,6 +37,8 @@ export const SITE = {
     context: '/context-engineering-for-coding-agents',
     limits: '/coding-agent-usage-limits',
     claudeLimit: '/claude-code-usage-limit-reached',
+    compareTools: '/best-tools-to-run-ai-coding-agents',
+    conductor: '/conductor-alternatives',
   },
   demo: 'https://demo.getgoodboy.dev',
   howItWorks: '/#tour',
