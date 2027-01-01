@@ -23,14 +23,14 @@ This release lets you start a project in a plain folder, work there with the Lea
 
 A project that isn't online works in its own folder, and the Lead can send its agents there. One agent writes at a time while others read, and the files are saved before each reply, so you can undo it. **Start a new one** makes an empty folder, and you don't need git to begin.
 
-If you're used to a branch for each session: a local repository you add from now on works in its folder too, until it's online. Press **Work on branches** in Workspace, Projects to get the branches back. Repositories you already work on keep theirs.
+If you're used to a branch for each session: a local repository you add from now on works in its folder too. To get the branches back, publish it or press **Work on branches** in Workspace, Projects. Repositories you already work on keep theirs.
 
 #### Publish a project
 <!-- gb area=sessions screen=settings/workspace/projects image=publish-a-project pr=0 -->
 
 Press **Publish** when you want the project online. Goodboy makes the repository on GitHub, or uses an empty one you already have, and new sessions then work on their own branch.
 
-You see the files first, and only what you agreed to goes online. Files that look like secrets stay out. If an earlier commit may hold one, Goodboy shows it to you before anything leaves your computer.
+You see the files first. If one changes after you looked, you get the new list and nothing goes online. Files named like a secret stay out. Earlier commits go online too, so when one holds such a file you look at it first. Goodboy goes by the names of files: it doesn't find a key pasted in your code.
 
 #### A folder of your choice for worktrees
 <!-- gb area=storage screen=settings/app/storage image=worktree-folder pr=0 -->
@@ -47,22 +47,24 @@ When an agent of the Lead asks for your permission, the Lead waits for you, howe
 #### Prompts that start sooner
 <!-- gb area=agents pr=0 -->
 
-With a project in the session, the Lead starts on your message sooner, and you can go on soon after its last word. Your message is in the chat as soon as you send it.
+With a project in the session, the Lead starts on your message sooner, and you can go on soon after its last word. Your message shows in its chat as soon as you send it.
 
 #### Files and forms in the browser
 <!-- gb area=agents pr=0 -->
 
-An agent now attaches files the way you would and waits until the page has them. Its row says **Uploading 4 files**, or why they didn't arrive. It also fills in dates, finds its way through long lists, and says when a page shows nothing new.
+An agent now attaches files the way you would and waits for the page to take them. Its row says **Uploading 4 files**, or why they didn't arrive. It also fills in dates, finds its way through long lists, and says when a page shows nothing new.
 
 #### Questions in the browser
 <!-- gb area=agents pr=0 -->
 
-At level 5, an agent asks you before it says yes to a box that only says "Are you sure?", and before it presses **Continue** on a page about money or access.
+At level 5, an agent asks you a little more often than before, near money, access and things that are hard to take back. It asks before it says yes to a box that only says "Are you sure?" or that speaks of money or access. It also asks before it presses **Continue** on such a page, or a button with an amount on it.
+
+Goodboy looks for words it knows, in six languages, so it doesn't catch everything. Keep an eye on a page where a press can cost you something.
 
 #### Slack drafts with your voice
 <!-- gb area=integrations pr=0 -->
 
-When Fido reads something for you and you then ask for a reply in Slack, it asks you before it opens the draft.
+If one request has Fido read something and then write a reply in Slack, it asks you before it opens the draft.
 
 #### Installing an agent
 <!-- gb area=providers screen=settings/providers pr=0 -->
