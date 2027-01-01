@@ -7,13 +7,10 @@
 
 Agents in one session do **not** see each other's chats. They share the
 **session record** on the **Overview**: the goal, the decisions and the summary,
-in that order, in the **Context** tab, and what the session produces
-(workflows, agents, review, questions, diff and plans) as sections of the same
-page. The Overview opens with one line on where the session stands, with the goal
-under it.
+in that order, in the **Context** tab.
 
-- The summary has Learned, State and Next. The Context tab shows them as
-  Where it stands: the State first, then Next and Learned (`summaryDisplayBlocks`).
+- The summary has Learned, State and Next. The Context tab shows them as Where
+  it stands: the State first, then Next and Learned (`summaryDisplayBlocks`).
 - Goodboy writes the goal when the session starts and updates the decisions and
   the summary when the summarizer runs after a turn. You can edit all three.
 - Each decision keeps its number for the life of the session. Agents and the
@@ -24,10 +21,9 @@ under it.
 
 ## Lenses and turns
 
-Each section is a **lens**, a view of the session, opened from rows and chips on
-the Overview, in place or in a side panel, with text as formatted markdown. Chat
-is one lens like the others, not the frame around them: switching agents changes
-the chat, not the Overview, because the record belongs to the session.
+A **lens** is one view of the session, such as its plans, its diff or a chat.
+Chat is one lens like the others, not the frame around them: switching agents
+changes the chat, not the Overview, because the record belongs to the session.
 
 A **turn** is one message from you and one answer from the agent, with
 everything that streams in between.

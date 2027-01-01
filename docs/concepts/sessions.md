@@ -14,9 +14,9 @@ in it on every read, never set by hand and never stored.
 
 "Running" has one meaning everywhere: an agent turn starting or running, an
 agent waiting for a permission, or a workflow run deciding its next step. The
-top bar chip, the switcher's "N running", the footer count, the update pill and
-the restart-when-idle check all read it (`selectLiveWork`), so a workspace with
-one agent waiting on a permission is never "idle".
+top bar chip, the switcher's "N running", the update pill and the
+restart-when-idle check all read it (`selectLiveWork`), so a workspace with one
+agent waiting on a permission is never "idle".
 
 A Lead that waits for its agents counts as running too: while a tree of the
 session reads **Running** (deciding, delegating, waiting or merging, with no
@@ -28,13 +28,13 @@ A list never words that agent as running, though. `runStateOf`
 turn, open asks, close and replacement to one of five states: queued, running,
 needs you, stopped and over. `agentStateOf` and `autoTreeWordOf` word it for the
 Runs grid, the Runs page count, the Running card, the Agents tree and the phone,
-and `sessionStateOf` takes the worst state of a session's runs. A run that failed
-or was stopped is over once a later try replaced it, or, for a stop by the app,
-once its session settled. No row, count or dot compares a status itself, and
-no reader leaves the ended fact out: `endedRunIdsOf` finds it. The cached
-`cachedEndedRunIdsOf` and `cachedSessionRunStatesOf` keep one answer per session
-and recompute only when a part of the store they read changed, so a streamed
-reply of another session costs nothing.
+and `sessionStateOf` takes the worst state of a session's runs. A run that
+failed or was stopped is over once a later try replaced it, or, for a stop by
+the app, once its session settled. No row, count or dot compares a status
+itself, and no reader leaves the ended fact out: `endedRunIdsOf` finds it. The
+cached `cachedEndedRunIdsOf` and `cachedSessionRunStatesOf` keep one answer per
+session and recompute only when a part of the store they read changed, so a
+streamed reply of another session costs nothing.
 
 - A blocked turn is **Needs permission**: a waiting phase, an amber node without
   motion, counted in "N sessions need you" and sorted ahead of what runs. The
@@ -47,9 +47,9 @@ reply of another session costs nothing.
 
 `NAMES` (`shared/utils/names.ts`) holds every state word, read by `glanceOf` and
 every row. **Stuck**, **Blocked** (outside a pull request's merge state),
-**Working**, **Planning** and **Pending** are not words on screen. An error reads
-**Failed**, a limit **Paused**, and a hint, a stopped Lead or an agent that
-stopped unfinished **Needs you** with one sentence.
+**Working**, **Planning** and **Pending** are not words on screen. An error
+reads **Failed**, a limit **Paused**, and a hint, a stopped Lead or an agent
+that stopped unfinished **Needs you** with one sentence.
 
 ## Needs you
 
@@ -99,18 +99,14 @@ offers at most three active Leads of the same workspace with a branch in the
 item's project, ranked with no model call by `leadCandidatesOf`: the Lead that
 holds the item, then the same branch, session and project, then the most recent.
 
-## Overview and the Board
+## Moves
 
-- The **Overview** is a session's page.
-- A pull request's changes open from the row of its branch on the Overview.
-- A **move** takes a session forward, with its reason and verb. **Needs you**
-  holds the moves only you can make, **Next** the ones after, and `needsYouOf`
-  counts the first, the same number on the Board and in Sessions
-  ([next-steps.md](next-steps.md)).
-- The Board puts sessions in lanes (open, running, in review, done, archive). A
-  session that needs you is a card at the top of **Running**.
+A **move** takes a session forward, with its reason and verb. **Needs you**
+holds the moves only you can make, **Next** the ones after. `needsYouOf` counts
+the first, the same number on the Board and in the sidebar
+([next-steps.md](next-steps.md)).
 
-The files behind stages and live work are in
-[identifiers.md](identifiers.md#where-things-live), and
-`apps/desktop/src/__tests__/regressions/state-words.test.ts` checks the hub's
-state word table against the code.
+How a merge or a later run ends a reason is in
+[attention.md](../architecture/board/attention.md).
+`apps/desktop/src/__tests__/regressions/state-words.test.ts` checks the
+[state word table](../concepts.md#sessions) against the code.
