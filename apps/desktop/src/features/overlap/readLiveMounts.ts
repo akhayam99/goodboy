@@ -14,6 +14,10 @@ export type LiveMount = Readonly<{
   paths: ReadonlyArray<string>;
 }>;
 
+type ReadParams = {
+  readonly mountIds: ReadonlyArray<string> | null;
+};
+
 type ValueParams = {
   readonly value: unknown;
 };
@@ -44,8 +48,10 @@ const liveMountOf = ({ value }: ValueParams): LiveMount | null => {
   };
 };
 
-export const readLiveMounts = async (): Promise<ReadonlyArray<LiveMount>> => {
-  const rows = await invokeCommand<unknown>('overlap_read');
+export const readLiveMounts = async ({
+  mountIds,
+}: ReadParams): Promise<ReadonlyArray<LiveMount>> => {
+  const rows = await invokeCommand<unknown>('overlap_read', { mountIds });
   if (!Array.isArray(rows)) {
     throw new Error('overlap_read answered a non-list');
   }

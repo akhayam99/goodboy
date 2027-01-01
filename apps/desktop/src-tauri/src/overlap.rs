@@ -1,14 +1,17 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
 
 use rusqlite::Connection;
 use serde::Serialize;
 use tauri::State;
 
 use crate::db::Db;
-use crate::util::MessageError;
+use crate::util::{lock_or_recover, MessageError};
 
 const MAX_PATHS: usize = 2000;
+const READ_AT_ONCE: usize = 4;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct MountRow {
@@ -70,9 +73,9 @@ fn git_text(root: &Path, args: &[&str]) -> Result<String, String> {
 }
 
 pub(crate) fn changed_paths(root: &Path, base_branch: Option<&str>) -> Result<Vec<String>, String> {
-    git_text(root, &["rev-parse", "--git-dir"])?;
     let base = base_branch.map(str::trim).filter(|base| !base.is_empty());
     let Some((_, merge_base)) = crate::worktree::resolve_base(root, base) else {
+        git_text(root, &["rev-parse", "--git-dir"])?;
         return Ok(Vec::new());
     };
     let diff = git_text(
@@ -84,40 +87,94 @@ pub(crate) fn changed_paths(root: &Path, base_branch: Option<&str>) -> Result<Ve
     Ok(paths.into_iter().take(MAX_PATHS).collect())
 }
 
-fn read_mounts(rows: Vec<MountRow>) -> Result<Vec<LiveMount>, String> {
-    let ids: Vec<String> = rows.iter().map(|row| row.mount_id.clone()).collect();
-    let ports = crate::mount_port::ports_of(&ids);
+fn in_projects_of(rows: Vec<MountRow>, mount_ids: Option<&[String]>) -> Vec<MountRow> {
+    let Some(mount_ids) = mount_ids else {
+        return rows;
+    };
+    let wanted: HashSet<&str> = mount_ids.iter().map(String::as_str).collect();
+    let projects: HashSet<String> = rows
+        .iter()
+        .filter(|row| wanted.contains(row.mount_id.as_str()))
+        .filter_map(|row| row.project_id.clone())
+        .collect();
     rows.into_iter()
-        .map(|row| {
-            let root = Path::new(&row.worktree_path);
-            let is_on_disk = root.is_dir();
-            let paths = match is_on_disk {
-                true => changed_paths(root, row.base_branch.as_deref())?,
-                false => Vec::new(),
-            };
-            Ok(LiveMount {
-                port: ports.get(&row.mount_id).copied(),
-                has_fixed_port: is_on_disk && crate::monitor::watched::has_fixed_port(root),
-                paths,
-                mount_id: row.mount_id,
-                session_id: row.session_id,
-                project_id: row.project_id,
-                branch: row.branch,
-                created_at: row.created_at,
-            })
+        .filter(|row| {
+            row.project_id
+                .as_ref()
+                .is_some_and(|project| projects.contains(project))
         })
         .collect()
 }
 
+fn read_mount(row: MountRow, ports: &HashMap<String, u16>) -> Result<LiveMount, String> {
+    let root = Path::new(&row.worktree_path);
+    let is_on_disk = root.is_dir();
+    let paths = match is_on_disk {
+        true => changed_paths(root, row.base_branch.as_deref())?,
+        false => Vec::new(),
+    };
+    Ok(LiveMount {
+        port: ports.get(&row.mount_id).copied(),
+        has_fixed_port: is_on_disk && crate::monitor::watched::has_fixed_port(root),
+        paths,
+        mount_id: row.mount_id,
+        session_id: row.session_id,
+        project_id: row.project_id,
+        branch: row.branch,
+        created_at: row.created_at,
+    })
+}
+
+fn read_side_by_side<Row: Sync, Answer: Send>(
+    rows: &[Row],
+    read: impl Fn(&Row) -> Answer + Sync,
+) -> Vec<Answer> {
+    let next = AtomicUsize::new(0);
+    let answers = Mutex::new(Vec::with_capacity(rows.len()));
+    std::thread::scope(|scope| {
+        for _ in 0..READ_AT_ONCE.min(rows.len()) {
+            scope.spawn(|| {
+                while let Some((index, row)) = take_next(rows, &next) {
+                    let answer = read(row);
+                    lock_or_recover(&answers).push((index, answer));
+                }
+            });
+        }
+    });
+    let mut answers = std::mem::take(&mut *lock_or_recover(&answers));
+    answers.sort_by_key(|(index, _)| *index);
+    answers.into_iter().map(|(_, answer)| answer).collect()
+}
+
+fn take_next<'a, Row>(rows: &'a [Row], next: &AtomicUsize) -> Option<(usize, &'a Row)> {
+    let index = next.fetch_add(1, Ordering::Relaxed);
+    rows.get(index).map(|row| (index, row))
+}
+
+fn read_mounts(
+    rows: Vec<MountRow>,
+    mount_ids: Option<&[String]>,
+) -> Result<Vec<LiveMount>, String> {
+    let ids: Vec<String> = rows.iter().map(|row| row.mount_id.clone()).collect();
+    let ports = crate::mount_port::ports_of(&ids);
+    let wanted = in_projects_of(rows, mount_ids);
+    read_side_by_side(&wanted, |row| read_mount(row.clone(), &ports))
+        .into_iter()
+        .collect()
+}
+
 #[tauri::command]
-pub(crate) async fn overlap_read(db: State<'_, Db>) -> Result<Vec<LiveMount>, MessageError> {
+pub(crate) async fn overlap_read(
+    db: State<'_, Db>,
+    mount_ids: Option<Vec<String>>,
+) -> Result<Vec<LiveMount>, MessageError> {
     let rows = {
         let conn =
             db.0.lock()
                 .map_err(|_| MessageError::Failed("the database lock is poisoned".to_string()))?;
         mount_rows(&conn)
     };
-    tauri::async_runtime::spawn_blocking(move || read_mounts(rows))
+    tauri::async_runtime::spawn_blocking(move || read_mounts(rows, mount_ids.as_deref()))
         .await
         .map_err(|error| MessageError::Failed(error.to_string()))?
         .map_err(MessageError::Failed)
@@ -230,7 +287,7 @@ mod tests {
             base_branch: Some("main".to_string()),
             created_at: 1,
         };
-        assert!(read_mounts(vec![row]).is_err());
+        assert!(read_mounts(vec![row], None).is_err());
     }
 
     #[test]
@@ -250,11 +307,59 @@ mod tests {
                       ('m2', 's1', '/mock/harborline/gone', 'hl/gone', 'main', 2);"
         ))
         .expect("seed");
-        let mounts = read_mounts(mount_rows(&conn)).expect("mounts");
+        let mounts = read_mounts(mount_rows(&conn), None).expect("mounts");
         assert_eq!(mounts.len(), 2);
         assert_eq!(mounts[0].paths, vec!["src/retry/state.ts".to_string()]);
         assert!(mounts[0].port.is_some());
         assert!(mounts[1].paths.is_empty());
         assert_ne!(mounts[0].port, mounts[1].port);
+    }
+    fn row_of(mount_id: &str, project_id: &str, path: &Path) -> MountRow {
+        MountRow {
+            mount_id: mount_id.to_string(),
+            session_id: "s1".to_string(),
+            project_id: Some(project_id.to_string()),
+            branch: "hl/retry".to_string(),
+            worktree_path: path.to_string_lossy().into_owned(),
+            base_branch: Some("main".to_string()),
+            created_at: 1,
+        }
+    }
+
+    #[test]
+    fn a_mount_costs_three_git_processes() {
+        let repo = repo("processes");
+        run(&repo.0, &["update-ref", "refs/remotes/origin/main", "main"]);
+        run(&repo.0, &["checkout", "-q", "-b", "hl/retry"]);
+        crate::worktree::git_argv_log::reset();
+        changed_paths(&repo.0, Some("main")).expect("paths");
+        assert_eq!(crate::worktree::git_argv_log::recorded().len(), 3);
+    }
+
+    #[test]
+    fn only_the_projects_of_the_named_mounts_are_read_and_ports_stay() {
+        let repo = repo("scope");
+        let rows = vec![
+            row_of("m1", "ledger-core", &repo.0),
+            row_of("m2", "notify-relay", Path::new("/mock/harborline/gone")),
+            row_of("m3", "ledger-core", &repo.0),
+        ];
+        let all = read_mounts(rows.clone(), None).expect("all");
+        let named = read_mounts(rows, Some(&["m3".to_string()])).expect("named");
+        let ids: Vec<&str> = named.iter().map(|mount| mount.mount_id.as_str()).collect();
+        assert_eq!(all.len(), 3);
+        assert_eq!(ids, vec!["m1", "m3"]);
+        assert_eq!(named[1].port, all[2].port);
+    }
+
+    #[test]
+    fn four_rows_are_read_at_once_and_answers_keep_their_order() {
+        let meeting = std::sync::Barrier::new(READ_AT_ONCE);
+        let rows: Vec<usize> = (0..READ_AT_ONCE * 2).collect();
+        let answers = read_side_by_side(&rows, |row| {
+            meeting.wait();
+            *row
+        });
+        assert_eq!(answers, rows);
     }
 }
