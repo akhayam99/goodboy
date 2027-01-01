@@ -1,6 +1,6 @@
 import type { WorkflowRunHistoryRow } from '@goodboy/db';
 import type { Workflow } from '@goodboy/types';
-import { ROW_INTERACTIVE, TEXT_ROLE, cn } from '@goodboy/ui';
+import { Button, ROW_INTERACTIVE, TEXT_ROLE, cn } from '@goodboy/ui';
 import { formatAge } from '../../../../../shared/utils/time/formatAge';
 import { ObjectMenuTrigger } from '../../../../actions/ObjectMenuTrigger';
 import { ObjectOverflowMenu } from '../../../../actions/ObjectOverflowMenu';
@@ -95,7 +95,7 @@ export const WorkflowListRow = ({
             data-list-grid-row=""
             onClick={onOpen}
             aria-label={`Open ${workflow.name}`}
-            className={cn('col-start-1 col-end-[-4]', ROW_BUTTON)}
+            className={cn('col-start-1 col-end-[-5]', ROW_BUTTON)}
           >
             <span className="col-start-2 flex min-w-0 items-baseline gap-tight">
               <span className={cn('shrink-0 text-ui', TEXT_ROLE.label)}>{workflow.name}</span>
@@ -110,7 +110,7 @@ export const WorkflowListRow = ({
               {countOf({ count: steps, noun: 'step' })}
             </span>
           </button>
-          <span className="col-start-[-4] col-end-[-3] flex h-8 min-w-0 items-center justify-end">
+          <span className="col-start-[-5] col-end-[-4] flex h-8 min-w-0 items-center justify-end">
             {runsWord === null ? null : (
               <button
                 type="button"
@@ -125,6 +125,16 @@ export const WorkflowListRow = ({
                 {runsWord}
               </button>
             )}
+          </span>
+          <span className="col-start-[-4] col-end-[-3] flex h-8 min-w-0 items-center justify-end">
+            <Button
+              size="xs"
+              variant="secondary"
+              aria-label={`Start a run of ${workflow.name}`}
+              onClick={onStart}
+            >
+              Start a run
+            </Button>
           </span>
           <span className="col-start-[-3] col-end-[-1] flex h-8 min-w-0 items-center justify-end">
             <ObjectOverflowMenu

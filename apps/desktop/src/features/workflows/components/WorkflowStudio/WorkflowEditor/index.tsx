@@ -35,6 +35,7 @@ type Props = {
   readonly connectedProviders: ReadonlyArray<ProviderId>;
   readonly workflows: ReadonlyArray<Workflow>;
   readonly editor: ReturnType<typeof useWorkflowEditor>;
+  readonly onStartRun: () => void;
 };
 
 const IDENTITY_INDEX = 0;
@@ -51,6 +52,7 @@ export const WorkflowEditor = ({
   connectedProviders,
   workflows,
   editor,
+  onStartRun,
 }: Props) => {
   const back = useStudioBack({
     word: NAMES.workflows,
@@ -134,6 +136,11 @@ export const WorkflowEditor = ({
 
   const error = editor.formError ?? editor.generationError ?? polishError ?? saveError;
   const isNew = !editor.isSavedWorkflow;
+  const startReason = blocked
+    ? 'Wait for the steps to be drafted'
+    : editor.saveStatus === 'saved'
+      ? undefined
+      : 'Wait until the workflow is saved';
   const errorNotice =
     error === null ? null : <Notice tone="danger" placement="inline" role="alert" title={error} />;
 
@@ -158,13 +165,23 @@ export const WorkflowEditor = ({
       meta={isNew ? null : <span role="status">{STATUS_LABEL[editor.saveStatus]}</span>}
       actions={
         isNew ? null : (
-          <EditorMenu
-            isDirty={editor.isDirty}
-            isDisabled={blocked}
-            onDuplicate={() => editor.duplicate({})}
-            onUndo={editor.undoSinceOpened}
-            onDelete={editor.remove}
-          />
+          <>
+            <Button
+              size="sm"
+              disabled={startReason !== undefined}
+              title={startReason}
+              onClick={onStartRun}
+            >
+              Start a run
+            </Button>
+            <EditorMenu
+              isDirty={editor.isDirty}
+              isDisabled={blocked}
+              onDuplicate={() => editor.duplicate({})}
+              onUndo={editor.undoSinceOpened}
+              onDelete={editor.remove}
+            />
+          </>
         )
       }
     >
