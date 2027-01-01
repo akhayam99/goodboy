@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 
 use super::protocol::{
@@ -34,6 +35,7 @@ pub(crate) enum Caller {
 pub(crate) struct TurnScope {
     pub(crate) workspace_id: Option<String>,
     pub(crate) session_id: Option<String>,
+    pub(crate) working_dir: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -99,6 +101,7 @@ impl TurnProcess {
                 scope: TurnScope {
                     workspace_id: None,
                     session_id: None,
+                    working_dir: None,
                 },
                 role: None,
                 #[cfg(windows)]
@@ -364,6 +367,7 @@ mod tests {
         TurnScope {
             workspace_id: Some("ws-acme".to_string()),
             session_id: Some("session-acme".to_string()),
+            working_dir: None,
         }
     }
 
@@ -434,6 +438,7 @@ mod tests {
         let scope = TurnScope {
             workspace_id: None,
             session_id: None,
+            working_dir: None,
         };
         let refusal = refuse_scope(Some(&scope), "ws-acme", "").expect_err("refused");
         assert_eq!(refusal.code.as_deref(), Some(SCOPE_MISMATCH));

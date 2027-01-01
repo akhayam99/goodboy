@@ -7,12 +7,12 @@
 
 ## What runs
 
-`.github/workflows/windows.yml` has four jobs on `windows-latest`, side by side:
+`.github/workflows/windows.yml` runs these jobs on `windows-latest`, side by side:
 
 - on a pull request that touches Rust only **windows clippy** runs, about five
   minutes. It is advisory: no pull request waits for it.
 - on the pull request of a release (`ak/rel-*`), every night and by hand
-  (`gh workflow run windows.yml --ref <branch>`) all four run, about twenty
+  (`gh workflow run windows.yml --ref <branch>`) all of them run, about twenty
   minutes. A red night opens one issue labeled `windows`, or rewrites the open one.
 
 The two jobs for the app crate use the same features as the Linux job of `rust.yml`
@@ -20,7 +20,11 @@ and a stub frontend page:
 
 - **windows clippy**: `cargo clippy --locked --all-targets -- -D warnings`, with
   the `query-program` feature like the next one.
-- **windows tests**: `cargo test --locked`, whole. The feature builds
+- **windows tests**: `cargo test --locked`, whole, in three jobs side by side: the
+  worktrees, the history and the rest. Each job builds the tests itself and runs
+  its share by name; the share called the rest skips the names of the other two, so a
+  new module is always run. Those two drive real repositories and took
+  12 of the 19 minutes of the whole suite, which a limit of 25 minutes then cut. The feature builds
   `goodboy.exe`, and the tests call it from Git Bash, both PowerShells and cmd,
   in a folder with a space and an accent. There is no list of tests to
   run and no step that may fail. The runner ships Git for Windows, so the shells

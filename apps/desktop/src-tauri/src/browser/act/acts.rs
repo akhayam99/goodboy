@@ -7,8 +7,9 @@ use super::attach::{self, picked_names, Aimed, Aiming, Sending, Settling};
 use super::carried::{labels_of, pressed_through, sender_of};
 use super::desk::{DeskRefusal, Done, Opened, Planned, Resolution, Stage};
 use super::facts::{parse, ActOutcome, Control, ControlRead, Verb};
-use super::files::{PickParams, Way};
+use super::files::Way;
 use super::gate::{self, early, idle, judge, EarlyInput, JudgeInput, Judged, Refusal};
+use super::grant::Picking;
 use super::landing::Landing;
 use super::never::{origin_of_text, Never};
 use super::sign_in::is_sign_in_page;
@@ -97,7 +98,7 @@ pub(crate) struct Request<'a> {
     pub(crate) text: Option<&'a str>,
     pub(crate) option: Option<&'a str>,
     pub(crate) to: Option<&'a str>,
-    pub(crate) files: Option<PickParams<'a>>,
+    pub(crate) files: Option<Picking<'a>>,
 }
 
 #[derive(Debug, PartialEq, Eq)]

@@ -24,6 +24,7 @@ pub(crate) struct Sight {
     pub(crate) busy: usize,
     pub(crate) shown: usize,
     pub(crate) is_held: bool,
+    pub(crate) is_on_view: bool,
     pub(crate) is_touched: bool,
     pub(crate) message: String,
     pub(crate) print: String,
@@ -34,6 +35,7 @@ pub(crate) enum Trouble {
     Failed(Sent),
     NoAnswer(Sent),
     LeftAlone,
+    Ignored,
     Said(String),
 }
 
@@ -48,6 +50,7 @@ pub(crate) enum Landing {
 pub(super) enum Look {
     Again,
     Nothing,
+    Ignored,
     Over(Landing),
 }
 
@@ -114,7 +117,7 @@ pub(super) fn look_at(seen: &Seen<'_>) -> Look {
             false => Look::Again,
         };
     }
-    if sight.shown >= seen.files || sight.is_held {
+    if sight.shown >= seen.files || sight.is_on_view {
         return match seen.calm >= CALM {
             true => Look::Over(Landing::Attached { is_shown: true }),
             false => Look::Again,
@@ -126,9 +129,10 @@ pub(super) fn look_at(seen: &Seen<'_>) -> Look {
             false => Look::Again,
         };
     }
-    match seen.waited >= NOTHING_AFTER {
-        true => Look::Nothing,
-        false => Look::Again,
+    match (seen.waited >= NOTHING_AFTER, sight.is_held) {
+        (false, _) => Look::Again,
+        (true, true) => Look::Ignored,
+        (true, false) => Look::Nothing,
     }
 }
 
@@ -161,6 +165,7 @@ fn sight_of(env: &Env<'_>, site: &str) -> Result<Option<Sight>, Refusal> {
 pub(super) enum Watched {
     Unseen,
     Nothing,
+    Ignored,
     Landed(Landing),
 }
 
@@ -200,6 +205,7 @@ pub(super) fn watch(
         match look {
             Look::Again => {}
             Look::Nothing => return Ok(Watched::Nothing),
+            Look::Ignored => return Ok(Watched::Ignored),
             Look::Over(landing) => return Ok(Watched::Landed(landing)),
         }
         env.page.rest(LOOK_EVERY);
@@ -355,6 +361,26 @@ mod tests {
             Look::Over(Landing::Stuck(Trouble::Said(
                 "That file is too large".into()
             )))
+        );
+    }
+
+    #[test]
+    fn a_hidden_field_that_holds_the_files_is_not_called_attached_when_nothing_moves() {
+        let quiet = ledger(vec![], vec![]);
+        let hidden = || Sight {
+            is_held: true,
+            ..Sight::default()
+        };
+        let seen = Sight {
+            is_on_view: true,
+            ..hidden()
+        };
+
+        assert_eq!(look(hidden(), &quiet, 3, 3), Look::Again);
+        assert_eq!(look(hidden(), &quiet, 4, 4), Look::Ignored);
+        assert_eq!(
+            look(seen, &quiet, 1, 1),
+            Look::Over(Landing::Attached { is_shown: true })
         );
     }
 

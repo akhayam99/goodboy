@@ -90,6 +90,7 @@ mod tests {
         TurnScope {
             workspace_id: Some("harborline".to_string()),
             session_id: session.map(str::to_string),
+            working_dir: None,
         }
     }
 
