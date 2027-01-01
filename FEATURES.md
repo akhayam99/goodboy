@@ -39,7 +39,7 @@ Connect your trackers and code hosts once. Their work lands in one list called T
 
 Begin from an issue, a workflow or a question. Everything starts as one draft, and it becomes a session only when you press Start, so empty sessions don't pile up.
 
-- **The New session page**: Start a session from your goal: write it or pick an issue, then choose the kind of run.
+- **The New session page**: Start a session from your goal: write it, or pick an issue from Tasks.
 - **Start a run**: Write what you want done and press Start.
 - **Start from a task**: Start a session from an issue in Tasks, with the issue linked and its goal written in.
 - **Initiative**: A run's initiative is one level from 1 to 5: how much the Lead or a workflow does on its own inside the goal.

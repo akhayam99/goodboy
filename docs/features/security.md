@@ -17,7 +17,7 @@ Catch a token pasted into a saved script before it travels. Each time you save a
 
 Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. An agent that would load that config anyway doesn't start: Cursor on Full access, or OpenCode, Copilot and Antigravity when the repository ships plugins or hooks for them.
 
-**Workspace › Rules › Permissions › Trusted repositories** lists each repository that ships one. **Look and trust** shows the files first, and **Stop trusting** takes it back. If the config changes, Goodboy asks again, and it never loads the config of a pull request from outside the repository. Trust also lets Goodboy run the project's setup, such as `pnpm install`, in a new folder. In a project you have not allowed, the setup waits on the Branch page until you press **Run**. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
+**Workspace › Rules › Permissions › Trusted repositories** lists each repository that ships one. **Look and trust** shows the files first, and **Stop trusting** takes it back. If the config changes, Goodboy asks again, and it never loads the config of a pull request from outside the repository. Trust also lets Goodboy run the project's setup, such as `pnpm install`, in a new folder. In a project you have not allowed, the setup waits on the Branch page until you press **Run**. Trust never changes what an agent may do.
 
 A copied folder whose own git settings run a program asks the same question. Goodboy runs none of those programs before your yes.
 

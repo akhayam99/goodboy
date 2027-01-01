@@ -104,7 +104,7 @@
         },
         {
           "title": "The New session page",
-          "text": "Start a session from your goal: write it or pick an issue, then choose the kind of run.",
+          "text": "Start a session from your goal: write it, or pick an issue from Tasks.",
           "group": "Start a task",
           "main": true
         },

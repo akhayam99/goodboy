@@ -54,7 +54,8 @@ sums its own records through `totalUsd` in the same file.
 stands against a limit: clear, near or over. Spend equal to the limit is over,
 and a zero limit is always over. The provider status, the provider alerts and
 the session alerts all ask it. A provider warns at its rule threshold, a session
-limit at the `warnRatio` the backend sends with it, so no screen holds its own 80.
+limit at the `warnRatio` the backend sends with it, so no screen holds a
+number of its own.
 
 An alert row opens once and shows only while it still stands.
 `budget_alerts_list` (`src-tauri/src/budget/alerts.rs`) reads the spend and the

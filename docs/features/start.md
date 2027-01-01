@@ -16,14 +16,14 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
 #### Where the field is
 
 - On a session's Runs place, the **Start a run** field is the page while it has no run. With runs, Runs lists them and **Start a run** at the top of the list starts one.
-- **Start** in a session's New menu, and ⌘K, open the field. ⌘K also offers **Start from** each preset, which opens the field with that workflow already taken.
+- **Start** in a session's New menu, and ⌘K, open the field. ⌘K also offers **Start from** each saved workflow.
 - The last step of setup shows this field too, for a first task the Lead plans.
 
 #### Write the ask
 
 - Under the box, a line reads "Starts as ..." with the reason. It changes as you type, before you press Start.
 - A `~` or an `@` in the field is plain text for the Lead. Workflows come from the suggestion row or from **Use a workflow** in the **+** menu.
-- The paperclip, paste and drop attach files and images, whatever the kind. They go with the run to its first agent. A file that can't be attached says why on the box, and the text and the other files stay.
+- The paperclip, paste and drop attach files and images. They go with the run to its first agent. A file that can't be attached says why on the box, and the text and the other files stay.
 - Press ↵ to start and ⇧↵ to add a line.
 
 #### What a start makes
@@ -45,7 +45,7 @@ The run starts on the picked branch and keeps it for good: it stays under that b
 
 Every place you can start from shows the same form. These are the New session page, a session's Runs page (and so the New menu's **Start**), ⌘K and the setup first task. The comment drawer of the Branch page shows it too.
 
-The form is one box. The goal comes first, and one footer sits inside the box. On the New session page the footer has two rows. The first row says what to work on: files, Pick from Tasks, the projects and the workflow. The second row says how to run it: the initiative, the limit, the hint once one is set, the model and Start at the right. A row that runs out of room wraps to the next line and never cuts a label. A session's Runs page keeps one row. There is no summary line and no **Change** button. A new session always opens on the Lead. It doesn't reopen on the plan or workflow you used last.
+The form is one box. The goal comes first, and a footer sits inside the box. It says what to work on: files, Pick from Tasks, the projects and the workflow. Then it says how to run it: the initiative, the limit, the hint once one is set, the model and **Start**. A new session always opens on the Lead, never on the workflow you used last.
 
 #### From a comment
 
@@ -58,12 +58,12 @@ The form is one box. The goal comes first, and one footer sits inside the box. O
 
 #### A workflow for the goal
 
-The goal comes first. There is no Plan row, no role picker and no pill above the box: every start is a Lead, and nothing picks a workflow for you.
+Every start is a Lead, and nothing picks a workflow for you.
 
 - After a short pause in typing, a row inside the box offers the saved workflow that fits the text best, with its step count. **Use it** or Tab takes it. Esc or the x hides it for this goal.
 - An offer made for older text never shows on newer text.
 - **Use a workflow** in the **+** menu lists every saved workflow. Each row shows what the workflow is for and a line such as "3 steps: Scout, Implementer, Tester", so you can read it before you pick. Setup has no workflow offer.
-- A workflow you took shows on the first footer row as a **Workflow** control with its name and a small x that removes it. Its popover shows the description, the steps, **Keep its steps as written** (on by default) and **Remove the workflow**. Without a workflow the footer shows no such control.
+- A workflow you took shows on the first footer row as a **Workflow** control with its name and a small x that removes it. Its popover shows the description, the steps, **Keep its steps as written** (on by default) and **Remove the workflow**.
 - With the box empty, the Lead may change a step and says why.
 - A line under the box says what the Lead does, or what the picked workflow checks first.
 - Start is off until there is a goal. Its tooltip says why. A comment another run already holds keeps its reason as a line under the box.
@@ -77,11 +77,11 @@ Each setting shows its value only, such as 3, $8.00 or a branch name. The full s
 - **Initiative** is the level of the run, from 1 to 5 ([Initiative](#initiative)). It also sets how often the session's agents ask before a tool, before the first agent starts.
 - **Hint** shows as an icon and its name, with no text, once a hint is set, whether it comes from the workspace or from you. Until then the form has no Hint chip: **Add a hint** in the **+** menu draws it. A dot after the name means a hint is set.
 - **Limit** shows the amount, or none. A Lead run pauses at its limit.
-- Reply length is a setting on **Workspace › Rules**. The start form has no control for it.
+- Reply length is a setting on **Workspace › Rules**.
 
 #### The model
 
-The model for this run sits at the right of the second footer row, before Start. It offers four choices only: **Auto**, **Light**, **Standard** and **Heavy**. Auto, the start, lets the Lead decide the weight agent by agent. A weight picks the best model of that weight that can run now for the Lead, and a pick is for this run only. The popover says in one line what each weight is for and which model it picked. When no model of a weight can run, the popover says so and names the nearest weight that can. The launcher has no provider or model list.
+The model for this run sits at the right of the second footer row, before Start. It offers four choices only: **Auto**, **Light**, **Standard** and **Heavy**. Auto, the start, lets the Lead decide the weight agent by agent. A weight picks the best model of that weight that can run now for the Lead, and a pick is for this run only. The popover says in one line what each weight is for and which model it picked. When no model of a weight can run, the popover says so and names the nearest weight that can.
 
 #### Hint
 
@@ -94,7 +94,7 @@ The model for this run sits at the right of the second footer row, before Start.
 
 #### Limit
 
-The chip shows a quiet "default" while the amount is the one the kind starts from. Every kind starts from the limit on **Workspace › Rules**.
+Every run starts from the limit on **Workspace › Rules**, and the chip shows a quiet "default" until you change it.
 
 - The popover lists $5, $10 and $25 beside the default and your typed amount, with an **Other amount** field and **No limit**.
 - Under the amounts it names the limits that still apply: the session limit, then each provider's monthly limit. Each shows what is spent, as in "Session $0 of $20.00 · Claude $41.20 of $200.00 this month".
@@ -141,11 +141,6 @@ From level 3 a doubt goes first to an agent that knows the product. Its answer s
 - A failed save keeps the old level and says why.
 - The mode you chose for new sessions can hold a run below its level. Start and the level menu say so: "Rules say Read only, so this run changes nothing."
 
-#### After the update
-
-- Each workspace gets the highest level that allows nothing the old settings did not. A workspace that ran without stopping gets 3, and the level menu offers 4.
-- One note in the level menu lists what now asks. **Hide this note** removes it.
-
 Four rules never change: a force push off the run's own branch asks and takes a backup, no level merges, agents never push, and the Lead never writes code.
 
 ### The model of a run
@@ -158,7 +153,7 @@ The settings line of a run names the model that runs it.
 
 ### The New session page
 
-Start a session from your goal: write it or pick an issue, then choose the kind of run.
+Start a session from your goal: write it, or pick an issue from Tasks.
 
 #### Goal and tasks
 
@@ -183,14 +178,11 @@ Open **Projects** to pin folders yourself, and clear it to give the choice back.
 - The list opens on Starred, then Recent (the folders your latest sessions worked in, five at most), then All projects by name. A folder that matches the picked task leads Recent with the reason under its name.
 - The star on a row, or ⌘S on the highlighted row, stars or unstars it. A failed save leaves the star as it was and says why in the list. With nothing starred, one line at the bottom says how.
 
-#### Kind and start
+#### Start it
 
 Under the task sits [one start form](#one-start-form).
 
-- The page opens on Lead every time. It doesn't remember the kind you started last.
-- ⌘K **New session** opens the page on Lead.
-- The goal is required on every kind. If the start fails, the page keeps everything and Start becomes **Retry**.
-- Start sends the kind you pressed, so the router doesn't guess. The run's line says "you picked it".
+- The goal is required. If the start fails, the page keeps everything and Start becomes **Retry**.
 - After a start, if the new worktree reads its dependencies from another folder, a warning says to reinstall before the agent runs checks. The Branch page keeps its own notice.
 - A session with no run shows this form inline on its Overview, so the first action is on the page.
 
@@ -202,7 +194,7 @@ Under the task sits [one start form](#one-start-form).
 
 Start a session from an issue in Tasks, with the issue linked and its goal written in. **Start** on an issue (or **Start from HBL-412** in its menu) opens the New session page. The issue sits above the goal field, and you can remove it with its ×. The goal is written in, and the Lead plans it.
 
-A task is never a kind: **Pick from Tasks** works the same on every kind. Press Start. The session is created with the issue linked. The run starts as the kind you picked, or is routed like any other from Auto picks. If the start fails, the page keeps the issue and your text and Start becomes **Retry**.
+Press **Start**, and the session is created with the issue linked. If the start fails, the page keeps the issue and your text and Start becomes **Retry**.
 
 #### Linked work
 

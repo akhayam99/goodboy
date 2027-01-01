@@ -120,7 +120,7 @@ Press **Edit details** in the head of **Workspace › Overview** or **Projects**
 
 Press the name of the workspace at the top of the sidebar, or **⌘O**, to see your workspaces. The one you are in has a tick. The others follow, the last one you used first. When the sidebar is hidden, the tile of the workspace is in the top bar.
 
-- A click or **Enter** opens a workspace, and its sessions fill in right after. A failed load stays there with **Retry**.
+- A click or **Enter** opens a workspace at once, and its sessions fill in right after. A failed load says **Couldn't open Northwind.** with **Retry**.
 - **⌘Enter**, or the window icon of a row, opens it in a new window.
 - The arrows move through the list. Start typing to search by name or folder. From seven workspaces up a search field shows. **Esc** closes the list.
 - When agents are at work here, choosing another workspace asks first. **Open in a new window** keeps them going, **Stop them and switch** stops them.
@@ -143,22 +143,18 @@ Open any session from one list. **Sessions**, at the top left of the bar, or **�
 
 Open Terminal, Browser, Monitoring, Ask or Fido at the bottom right, and the tool opens in the dock beside the page, the same on every screen. The page narrows to make room, and a Terminal or Browser that would cover the page opens under it instead. The dock is yours for the whole window: changing session or cell moves nothing, and a restart brings every open tool back where it was. Each tool's head names what it looks at, the session or the workspace.
 
-Close the last tool and the page is whole again. The tools stay open as you move between the Board and your sessions, and a session remembers how you laid them out.
+Close the last tool and the page is whole again.
 
 #### In the dock
 
-- The tools fill it in up to four columns of two, and every one of them drags, as wide as the page's minimum allows.
-- The agent or a pull request opens beside them. Drag a branch row from the Overview into the dock to open it where the pointer lands.
-- A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor. A tool with something going on stays in view. A toast says what folded, with **Undo**. A wider window brings the columns back.
-- Drag a tool from the bottom right into the dock or under the page, and back. The moves in ⌘K do the same. Every panel head menu has **Move to the bottom** or **Move to the right**, and **Maximize** with **Restore**.
-- Drag a tool by its head to place it anywhere in the dock. Thin lines show only the places that change the layout, and one outline shows where the tool lands. The panels already there slide aside to make room, and slide back if you let go elsewhere or press Esc.
-- A panel has five places. Its four edge bands stack or split the tool beside it, and the center turns the tool into a tab. A line in the tab strip shows where the tab lands. The edges of the dock place the tool at the far left or right.
-- No label sits on a place. A chip at the pointer says the result, such as where the tool lands or what it joins.
-- Hold Option over the center to swap the two tools instead. The dock never offers a place that would fold a panel into tabs for lack of room.
-- Drag one tab out of a cell by its name to move that tool alone. The empty part of the head moves the whole cell. In a cell the window folded for lack of room, every tab drags the same way and only the one you grab leaves.
+- Drag a tool by its head to place it. Thin lines show the places that change the layout, and one outline shows where the tool lands. Esc puts everything back.
+- A panel has five places. Its four edges stack or split the tool beside it, and the center turns the tool into a tab. Hold Option over the center to swap the two tools.
+- Drag one tab by its name to move that tool alone. The empty part of the head moves the whole cell.
+- Every panel head menu has **Move to the bottom** or **Move to the right**, and **Maximize** with **Restore**. ⌘K has the same moves.
+- A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor, and a toast says so with **Undo**. A tool with something going on stays in view. A wider window brings the columns back.
+- The agent or a pull request opens beside the tools. You can also drag a branch row from the Overview into the dock.
 - With the keyboard, Tab reaches a head, **Enter** lifts the tool, the arrows walk the places, **Enter** drops and **Esc** cancels. Each place is read aloud.
-- A tool you opened stays open in the next session. Each session remembers its own columns and sizes, and the last place you moved a tool wins: a terminal you put at the bottom stays there on the Board and in every session you open next.
-- Moving to another page never changes the shell or the tool you are reading. A tab from another session names that session when you hover it. The plus button and ⌘T open a new shell in the folder of the page you are on. A shell you leave keeps running, and the Terminal counts the ones running in other sessions.
+- A tab from another session names that session when you hover it. A shell you leave keeps running, and the Terminal counts the ones running in other sessions.
 - A tool that fails to load shows an error with **Retry** inside that tool.
 
 #### Terminal in the dock
@@ -196,17 +192,11 @@ Every 5 minutes Goodboy fetches origin for each repo. It compares the local base
 - A repo that is behind adds to a small count beside **Workspace** in the sidebar. Hover it to read which one. Click it to pull right there. With the sidebar hidden, the count sits beside the workspace in the top bar.
 - The list that opens holds only the projects behind, starred first. Each has **Pull**, and **Pull all** is on top for two or more.
 - A project that is pulled says **Up to date**, then leaves the list. You can close the list while a pull runs. If one fails after that, the count turns amber and the bell tells you.
-- **Open projects** at the bottom goes to **Projects**, and so does a click on **Workspace**.
 - Its row reads **3 behind**, with **Pull**, on **Projects** and on the **Projects** card of **Workspace › Overview**.
 - A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so its row opens the terminal there for you to merge or rebase.
-- When origin can't be reached, its row has **Retry**, and there is no toast.
+- When origin can't be reached, its row has **Retry**.
 
-The line on top of **Workspace › Projects** says how many repositories are behind and when origin was last checked. **Check now** checks again. The button beside it pulls the one that is behind by name, or says **Pull all** for two or more. Each row says **Pulling** until its own pull ends.
-
-- A behind project has **Pull** on its row.
-- A diverged one says why under its row, with **Open in Terminal**.
-- A failed check has **Retry**.
-- The projects that need something come first. One that is up to date shows nothing. Click its row to read its git state.
+On **Workspace › Projects**, the line on top says how many repositories are behind and when origin was last checked. **Check now** checks again. The projects that need something come first. One that is up to date shows nothing, and a click on its row shows its git state.
 
 A pull leaves a checkout on a feature branch where it is. Your changed files stay as they are. When the new commits touch the same files, nothing moves. The row names the files in the way and offers **Open in Terminal**, and **Pull** stays there to try again. A pull that stops halfway says so in the same place, and the other projects still go on. For any other failure, **What git said** opens the words of git. A project waits while an agent works in its folder on the base branch.
 
@@ -288,10 +278,6 @@ With nothing running the page says **Nothing is running**. It works on macOS and
 
 Set up a new workspace by copying another one. **Copy settings from a workspace**, in the menu of the Workspace page, takes them all. **Put every rule back to default** undoes your changes to the rules. Your instructions are text you wrote, so they stay unless you tick them. You see what changes before anything is saved, with the permissions always open. All of it is saved, or none of it. **Undo** stays in the notice after the box closes, and says so if those settings changed again. Folders and accounts are never copied.
 
-#### Opening another workspace
-
-Click a workspace and it opens at once. The top bar names it with a soft pulse while the board shows its loading state, then its sessions fill in. If it can't load, a small card under the name says "Couldn't open Northwind." with a **Retry** button.
-
 ### The Workspace page
 
 Open **Workspace** in **Places**, after Calendar, to see the workspace you are in. The head shows its tile and name. Under the name sits a line with who it is for (**A client**, **A team** or **Just you**) and what it is. A field you left empty is left out of the line. **Edit details**, on **Overview** and **Projects**, opens the form above the projects. Without it **Projects** starts with the projects.
@@ -317,15 +303,15 @@ The page opens on **Overview**. The tab you pick stays in the address, so Back a
 
 #### Overview
 
-Overview has seven cards. Each one reads what the app already knows, holds nothing of its own and ends in one link to the page that owns the data.
+Overview has seven cards. Each one ends in a link to the page that owns the data.
 
-- **Projects** lists starred folders first, then the others. Each row shows the name with its description below, the open work and the base branch. The description takes up to two full lines. Where they are not enough, the whole text is in the tooltip. A project without one says **No description**, and one without work says **No open work**, both quietly. A row opens that project's editor on the Projects tab. Focus lands in the Description when it is empty. Back returns here. The link is **Add project**.
+- **Projects** lists starred folders first, then the others. Each row shows the name with its description below, the open work and the base branch. A row opens that project on the Projects tab, and Back returns here. The link is **Add project**.
 - **Providers and spend** shows what each provider spent against its limit this month and when limits reset. Each carries its place as the Models tab words it, such as **Default for new work**, **Second** or **Never used**. The bar shows only for a provider with a limit. The numbers are the ones **Impact › Spend** shows. A row opens its provider. The link is **Open spend**.
 - **Open pull requests** counts the open ones and lists their title, repo and state. A reviewer shows only where the Board knows one. A row opens its pull request. The link is **Open Board**.
 - **Rules** reads the level, when the Lead opens pull requests, when runs merge and the limit for each new run. The link is **Open rules**.
 - **Accounts** lists each connected account and says whether it acts on all workspaces or this workspace has its own key. A shared key shows as all workspaces. A row opens that account. The link is **Open Accounts**.
 - **Who works here** shows you, the Lead with its workflows and the workflow that ran most this month. The Lead row opens Workflows. The link is **Open About you**.
-- **This month** shows the sessions, the merged pull requests and the spend against the limits, over the 30 days Impact opens on. It reads two counts from the database and never asks a provider. The link is **Open Impact**.
+- **This month** shows the sessions, the merged pull requests and the spend against the limits, over the 30 days Impact opens on. The link is **Open Impact**.
 
 A workspace with nothing in it shows each card as one plain sentence and the same link.
 
