@@ -119,6 +119,7 @@ export const refreshMountMr = async ({
           context.host,
           context.projectPath,
           mount.branch,
+          mount.projectId,
         );
         const { mr, approvals } = await readMrFacts({
           context,

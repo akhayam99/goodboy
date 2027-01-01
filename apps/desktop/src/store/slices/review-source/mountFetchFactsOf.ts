@@ -60,7 +60,7 @@ const gitlabEntryOf = ({ state, mountId }: EntryParams): Entry => {
   }
   return {
     fetchedAt: entry.fetchedAt,
-    failedAt: null,
+    failedAt: entry.failedAt ?? null,
     hasRequest: entry.mr !== null,
     isEnded: entry.mr?.state === 'merged' || entry.mr?.state === 'closed',
   };
@@ -73,7 +73,7 @@ const bitbucketEntryOf = ({ state, mountId }: EntryParams): Entry => {
   }
   return {
     fetchedAt: entry.fetchedAt,
-    failedAt: null,
+    failedAt: entry.failedAt ?? null,
     hasRequest: entry.pr !== null,
     isEnded: entry.pr !== null && ENDED_BITBUCKET_STATES.has(entry.pr.state),
   };
