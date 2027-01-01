@@ -1,15 +1,15 @@
 # Browser keys and ⌘K
 
-> **Read this when** you change a browser shortcut, page keys or the ⌘K
-> entries. **Not for** the app keymap
+> **Read this when** you change a browser shortcut, page keys or the ⌘K entries.
+> **Not for** the app keymap
 > ([../features/keyboard.md](../features/keyboard.md)).
 
 ## The keymap
 
-The entries are `BROWSER_SHORTCUTS` in `shared/keyboard/browserShortcuts.ts`, all
-`scope: 'browser'`, registered by `useBrowserKeys` while the pane is on screen. Elsewhere each chord keeps its other meaning: ⌘L Ask about this
-session, ⌘T a new terminal tab, ⌘W `app.close`, ⌘F Search, ⌘⇧[ and ⌘⇧] the
-sessions.
+The entries are `BROWSER_SHORTCUTS` in `shared/keyboard/browserShortcuts.ts`,
+all `scope: 'browser'`, registered by `useBrowserKeys` while the pane is on
+screen. Elsewhere each chord keeps its other meaning: ⌘L Ask about this session,
+⌘T a new terminal tab, ⌘W `app.close`, ⌘F Search, ⌘⇧[ and ⌘⇧] the sessions.
 
 | Chord       | In the browser                                                                                                                                                           |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -20,14 +20,15 @@ sessions.
 | ⌘⇧[ and ⌘⇧] | Step `stepTab` order: tabs, then pins, wrapping.                                                                                                                         |
 | ⌘W          | Closes the shown tab through `close`. A pin is never closed and consumes the key; with no tab shown the handler declines (`canDecline`) and `app.close` closes the pane. |
 | ⌘⇧T         | Reopens the newest closed tab.                                                                                                                                           |
-| ⌘F          | Opens the find bar (`find.view`, claimed through `useFindClaim`; [pane.md](pane.md#find-in-page)). ⌘G and ⇧⌘G step its matches while the cursor is in it.                |
+| ⌘F          | Opens the find bar (`find.view`, claimed through `useFindClaim`; [address.md](address.md#find-in-page)). ⌘G and ⇧⌘G step its matches while the cursor is in it.          |
 
-⌘⇧T opens the newest entry of `browserClosedTabs[sessionId]` with `openPage`
-and drops it only once the open succeeded, so a failure leaves it for a retry.
-The stack is per session, in memory, five deep: `closeTab` pushes the row in the
+⌘⇧T opens the newest entry of `browserClosedTabs[sessionId]` with `openPage` and
+drops it only once the open succeeded, so a failure leaves it for a retry. The
+stack is per session, in memory, five deep: `closeTab` pushes the row in the
 same commit (`pushClosedTab`), and `closeBrowserSessionTabs` and archive
 eviction clear it. The rail entry, the tab close button and New tab teach their
-chord in the tooltip, and the page menu's Pin row shows ⌘D. The console (⌘⇧J) and the picker (⌘⇧C) are on their own pages.
+chord in the tooltip, and the page menu's Pin row shows ⌘D. The console (⌘⇧J)
+and the picker (⌘⇧C) are on their own pages.
 
 ## Commands without a chord
 
@@ -37,7 +38,7 @@ spoken name typed, for "show the pricing tab". The mouse reaches the first
 through "All tabs (N)" in the strip. They sit in `features/commands/map/` beside
 `browser.open`, `closeTab`, `pin`, `prevTab`, `nextTab` and `reopenTab`, and
 carry no chord because ⌘⇧A is Archive session and ⌘⇧L is taken off the Mac
-([pane.md](pane.md#all-tabs)).
+([address.md](address.md#all-tabs)).
 
 ## A focused page and the app's keys
 
@@ -55,12 +56,11 @@ down whose first responder sits inside a tab view (each carries its
    dispatcher and the scopes decide. A chord from a closed tab is dropped.
 
 The page keys are every `browser.*` entry and ⌘K, pushed through
-`browser_page_keys` as `platformCombo` strings, so a rebound shortcut moves
-with them. Only chords holding ⌘ count: a plain key belongs to the page, and
-⌘C, ⌘V, ⌘A and ⌘Z are never pushed. ⌘R, ⌘⇧R and ⌘⇧W (File, Close the panel,
-the way out of a Browser over the page in a narrow window) are never page
-keys: the menu bar brings them to the window. A bare Escape never leaves the
-page.
+`browser_page_keys` as `platformCombo` strings, so a rebound shortcut moves with
+them. Only chords holding ⌘ count: a plain key belongs to the page, and ⌘C, ⌘V,
+⌘A and ⌘Z are never pushed. ⌘R, ⌘⇧R and ⌘⇧W (File, Close the panel, the way out
+of a Browser over the page in a narrow window) are never page keys: the menu bar
+brings them to the window. A bare Escape never leaves the page.
 
 Linux and Windows have no monitor: after a click inside a tab none of these
 chords fire until focus returns to the chrome (the address row, a tab, the

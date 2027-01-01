@@ -1,31 +1,31 @@
 # Pick an element
 
-> **Read this when** you change Select an element. **Not for** the console
-> that shares its runtime ([console.md](console.md)).
+> **Read this when** you change Select an element. **Not for** the console that
+> shares its runtime ([console.md](console.md)).
 
-Select an element sits in the address row before Console, in the pane, with the `SquareDashedMousePointer` glyph. `browser.pick`
-(⌘⇧C) toggles it while a tab is shown, and as a page key it works with focus
-in the page. The session is the shown tab's, and Send keeps you on the page.
-On a workspace tab, outside a session, the button is off and ⌘⇧C does
-nothing: there is no Lead to take the pick.
+Select an element sits in the address row before Console, in the pane, with the
+`SquareDashedMousePointer` glyph. `browser.pick` (⌘⇧C) toggles it while a tab is
+shown, and as a page key it works with focus in the page. The session is the
+shown tab's, and Send keeps you on the page. On a workspace tab, outside a
+session, the button is off and ⌘⇧C does nothing: there is no Lead to take the
+pick.
 
 ## In the page
 
 `page_runtime/pick.js` listens for an event under the read name plus `:pick`
 (`console::pick_event_name`) carrying `start`, `stop` or `read`.
 
-On `start` it adds one host element with every style inline and `!important`,
-a closed shadow root and a layer over the view, so page CSS cannot hide it and
-its capture listeners stop every pointer event before the page's. It draws the
-hint, an outline and a label under the pointer (the React component when the
-fiber has a `_debugOwner`, else tag, class and size), and a filled outline per
-pick. A click picks one, ⇧-click adds or removes one, up to four
-(`MAX_PICKS`). Esc in the page stops and marks the pick as left.
+On `start` it adds one host element with every style inline and `!important`, a
+closed shadow root and a layer over the view, so page CSS cannot hide it and its
+capture listeners stop every pointer event before the page's. It draws the hint,
+an outline and a label under the pointer (the React component when the fiber has
+a `_debugOwner`, else tag, class and size), and a filled outline per pick. A
+click picks one, ⇧-click adds or removes one, up to four (`MAX_PICKS`). Esc in
+the page stops and marks the pick as left.
 
 A pick notes the tag, a label, a selector (an id or `data-testid` anchor, else
-up to five `nth-of-type` steps), the visible text (1,000 characters), the
-outer HTML (4,000), fifteen computed styles, the rect in view points and the
-address.
+up to five `nth-of-type` steps), the visible text (1,000 characters), the outer
+HTML (4,000), fifteen computed styles, the rect in view points and the address.
 
 On a loopback page it also finds the source:
 
@@ -41,33 +41,33 @@ rest still works.
 
 ## The read
 
-`browser_pick` takes the tab id, the session id, the op and the last round
-seen. It refuses like the console read (`session_tab`), runs with
+`browser_pick` takes the tab id, the session id, the op and the last round seen.
+It refuses like the console read (`session_tab`), runs with
 `eval_with_callback`, and parses the answer as page data
-(`pick::pick_answer_of`): at most 200 kB, a load id, four picks with every
-field capped, a rect only when finite and at least one point each way, a
-source only with an absolute path and a line. When a later round brings picks
-it gives focus back to the app window, so the message box takes the keys.
+(`pick::pick_answer_of`): at most 200 kB, a load id, four picks with every field
+capped, a rect only when finite and at least one point each way, a source only
+with an absolute path and a line. When a later round brings picks it gives focus
+back to the app window, so the message box takes the keys.
 
 `useElementPick` sends `start` on the gesture, turns on only after the page
 answers, then reads every 150 ms, dropping answers for an older gesture.
 
-- A new load, an unheard runtime, `isOn: false`, a failed read or another
-  shown tab ends the pick.
-- A failed read, another tab, a hidden pane and an unmount send `stop`, even
-  for a start not yet answered.
+- A new load, an unheard runtime, `isOn: false`, a failed read or another shown
+  tab ends the pick.
+- A failed read, another tab, a hidden pane and an unmount send `stop`, even for
+  a start not yet answered.
 
 ## The message box
 
 `BrowserPickComposer` sits under the address row, not over the page, since
 anything over the native view covers it. `PickToLeadField` (in
-`work/sendToLead`) is an `AgentComposer`, typed in the app, so a page never writes into a message. Its
-head is the component and `path:line`, or the element count. The **To** chip
-(`PickLeadTarget`) is the open Lead `useLeadChoice` finds in the tab's
-session, or a menu when there are several, or "To a new Lead" when there is
-none. The model chip is the one of that Lead and has no effort row: the Lead
-keeps its own level. Attach adds files next to the picks. Enter and **Send**
-send, ⇧Enter is a new line, Esc leaves and stops the page.
+`work/sendToLead`) is an `AgentComposer`, typed in the app, so a page never
+writes into a message. Its head is the component and `path:line`, or the element
+count. The **To** chip (`PickLeadTarget`) is the open Lead `useLeadChoice` finds
+in the tab's session, or a menu when there are several, or "To a new Lead" when
+there is none. The model chip is the one of that Lead and has no effort row: the
+Lead keeps its own level. Attach adds files next to the picks. Enter and
+**Send** send, ⇧Enter is a new line, Esc leaves and stops the page.
 
 ## Send
 
@@ -75,15 +75,15 @@ send, ⇧Enter is a new line, Esc leaves and stops the page.
 gesture.
 
 1. It sends `stop`, so the overlay goes and the rects are fresh.
-2. `browser_element_snapshot` crops each rect. It refuses a changed load id or
-   a tab that navigated during the picture. On macOS it uses a
-   `WKSnapshotConfiguration` after screen updates, at the view's scale; an
-   empty image or one over 5 MB is none, and other systems give none. A crop
-   that returns after the shown tab changed is dropped.
+2. `browser_element_snapshot` crops each rect. It refuses a changed load id or a
+   tab that navigated during the picture. On macOS it uses a
+   `WKSnapshotConfiguration` after screen updates, at the view's scale; an empty
+   image or one over 5 MB is none, and other systems give none. A crop that
+   returns after the shown tab changed is dropped.
 3. `elementAttachmentOf` writes one markdown file per element: address, page
    content note, heading, file line, selector, size, text, styles and HTML cut
-   at 4,000 characters, through `redactSecrets`, with a source of kind
-   `element` and a PNG when there is a crop (`dataBase64`).
+   at 4,000 characters, through `redactSecrets`, with a source of kind `element`
+   and a PNG when there is a crop (`dataBase64`).
 4. The files and the note go to the Lead as one message: `sendToLead` with the
    chosen model, or `startNewLead` when there is no Lead. Without a note the
    message reads "Look at what I picked on the page." The entry sits under the

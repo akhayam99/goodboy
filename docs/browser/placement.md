@@ -15,19 +15,18 @@ place, show or hide a tab.
 
 1. Every frame, and whenever the view's frame resizes, it measures the
    placeholder (`viewBoundsOf`).
-2. It wants the shown tab at that rect, or no tab when the placeholder is
-   gone, hidden or covered.
+2. It wants the shown tab at that rect, or no tab when the placeholder is gone,
+   hidden or covered.
 3. It runs one host call at a time toward the latest wanted state, showing the
    new tab before hiding the old one.
 
-The placeholder is in CSS pixels, and app zoom (`shared/lib/zoom.ts`) makes
-one CSS pixel `zoom` window points. `viewBoundsOf` multiplies the rect, the
-device cap included, by this window's `appliedZoom` and rounds each edge,
-never the width, so the view meets the chrome on every side. A zoom, window
-or dock resize moves the view on the next frame. After a reload the webview
-keeps its zoom and `applyStoredZoom` sets the same factor. WebKit raises
-`devicePixelRatio` with the zoom, and `watchTerminalFit` refits the terminal
-when the ratio changes.
+The placeholder is in CSS pixels, and app zoom (`shared/lib/zoom.ts`) makes one
+CSS pixel `zoom` window points. `viewBoundsOf` multiplies the rect, the device
+cap included, by this window's `appliedZoom` and rounds each edge, never the
+width, so the view meets the chrome on every side. A zoom, window or dock resize
+moves the view on the next frame. After a reload the webview keeps its zoom and
+`applyStoredZoom` sets the same factor. WebKit raises `devicePixelRatio` with
+the zoom, and `watchTerminalFit` refits the terminal when the ratio changes.
 
 The native view is a layer of its own, so the pane's CSS clip never reaches it.
 The page therefore sits 4px inside the pane on the left, right and bottom, so
@@ -52,8 +51,7 @@ running.
 - A wake that answers after the wanted tab changed is never placed or shown. A
   failed wake stops trying that tab until Reload or a new address.
 - Closing the pane hides the view. A pane gone mid call or after a failed hide
-  retries the hide a few times (`STOP_RETRIES`), since no frame will ask
-  again.
+  retries the hide a few times (`STOP_RETRIES`), since no frame will ask again.
 - Before ⌘R reloads the window, every owned view is hidden (`hideOwnedViews`,
   capped wait): the reloaded page no longer knows their ids.
 
@@ -88,35 +86,37 @@ What a new floating surface must do is in
 
 A hidden view leaves a cover (`BrowserCover`) on the subtle surface: favicon,
 title, host and one reason line (`coverReasonText.ts`, from
-`createOverlayWatch().coverOf`: menu, dialog, tooltip, page or drag). A drag draws no reason line: the favicon and the title stand alone.
+`createOverlayWatch().coverOf`: menu, dialog, tooltip, page or drag). A drag
+draws no reason line: the favicon and the title stand alone.
 
-A drag hides every view in the window, so the page is placed once at the end
-and not every frame. While a `SplitHandle` or a panel head drags (`useDockDrag`,
+A drag hides every view in the window, so the page is placed once at the end and
+not every frame. While a `SplitHandle` or a panel head drags (`useDockDrag`,
 value `move`, and a stage cell), the body carries `SPLIT_DRAG_ATTRIBUTE` until
 release or unmount, also through renders mid drag (`splitDragMove`).
 
 Under a cover the host only hides: a hide never sleeps a tab inside the live
-cap, and the release place lands before the show, so the page returns at the
-new rect without a reload. The cover goes one frame after the host showed the
-view (`onShown`), and stays if the show fails.
+cap, and the release place lands before the show, so the page returns at the new
+rect without a reload. The cover goes one frame after the host showed the view
+(`onShown`), and stays if the show fails.
 
-Toasts sit in the bottom right corner of the window, 16px from the right and
-the bottom, over every panel. Calendar notices sit lowest, nearest the corner;
-the other toasts stack above them, newest nearest. Only a Browser page's native view paints above
-the page, so `toastPlacementOf` decides from the view and the size of the stack,
-never from where the toasts sit. The size is the tallest one measured since the
-stack opened (`toastHeightsOf`), so a move never changes the next answer:
+Toasts sit in the bottom right corner of the window, 16px from the right and the
+bottom, over every panel. Calendar notices sit lowest, nearest the corner; the
+other toasts stack above them, newest nearest. Only a Browser page's native view
+paints above the page, so `toastPlacementOf` decides from the view and the size
+of the stack, never from where the toasts sit. The size is the tallest one
+measured since the stack opened (`toastHeightsOf`), so a move never changes the
+next answer:
 
 - No native view under the corner: the corner. A view that holds a cover
   (`data-browser-cover`) or sits in a hidden branch is not a native surface and
   does not count.
-- A view under it with room for a whole card and both gutters at its left:
-  left of the view.
-- No such room (the Browser fills the page): the top right of the window,
-  above the view's top edge, at full width. Only as many cards as fit there
-  show, the newest last, calendar notices included; the others are not mounted,
-  so their timer has not started and nothing is lost. A card with a one-line message is used when only
-  that fits.
+- A view under it with room for a whole card and both gutters at its left: left
+  of the view.
+- No such room (the Browser fills the page): the top right of the window, above
+  the view's top edge, at full width. Only as many cards as fit there show, the
+  newest last, calendar notices included; the others are not mounted, so their
+  timer has not started and nothing is lost. A card with a one-line message is
+  used when only that fits.
 - Not even one card fits above the view: the stack stays in the corner and marks
   itself `data-toast-cover`, so the overlay watch hides the view under it with
   its usual cover.
