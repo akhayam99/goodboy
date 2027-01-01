@@ -222,10 +222,4 @@ The version you run with **Check now** and **What's new**, the switch to downloa
 
 ## Under the hood
 
-This part is for contributors and agents who change the feature.
-
-- Update needed: `agentRowOf` turns a found CLI whose auth reason is `cli_too_old` into the `outdated` row, and its button runs `updateProviderCli`. The version gate is in `docs/providers.md`, How the checks read the answer.
-- Settings in several windows: `listenSettingChanges` reads the `goodboy:data-changed` event described in `docs/event-bus.md`.
-- Settings rail: `settingsDirectory` builds the one group. `appSectionOf` opens the old `updates` id on Look and alerts and the old `advanced` id on Editor, terminal, git (`devtools`). `workspaceAddressOf` sends every old workspace section id and row to the Workspace page. Models and every model row id go to Models. The old Runs page and its rows go to Rules, Initiative. iPhone is hidden until `useIsIphonePaired` reads a paired phone from `bridge_status`.
-
-- Settings beside the places rail: `apps/desktop/src/App.tsx` supplies `AppShell.leftRail`; `apps/desktop/src/app/components/ShellLeft/index.tsx` keeps Settings in its foot.
+How Settings works inside is in [Settings, profile and editor](../concepts/settings.md), and how a provider signs in in [Providers](../providers.md).

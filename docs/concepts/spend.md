@@ -111,3 +111,20 @@ When Impact opens it asks the host before it trusts a stored state:
 So a merge made on GitHub a minute ago, or after you archived the session,
 counts at once. A merged pull request sits in the window of its merge on the
 host, with the time Goodboy saw it as the fallback.
+
+## Green first time
+
+The Agents tab says on how many jobs of a role the checks were green when the
+agent first handed in the work. `getModelOutcomes`
+(`packages/db/src/queries/model-outcomes.ts`) returns counts only.
+
+- A job is the first delegation that ran of a `retry_of` chain, so a later fix
+  never turns its red green. A start that never got a run id is not a job.
+- Its provider and model come from the turn, because a delegation stores the key
+  of the catalog and a turn the name the CLI got.
+- The window counts a job by the end of its last attempt, never by `settled_at`.
+- It leaves out jobs that did not complete, revisions, adopted chats, work taken
+  over from another agent and a job a failover moved.
+- **A branch that was red before.** The last verdict on the same mount and branch
+  whose attempt ended before the job started. It compares attempts, because the
+  delegations of one batch settle together.
