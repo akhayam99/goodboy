@@ -1,11 +1,13 @@
 use tauri::Url;
 
-use super::consent_words::{asks_if_sure, has_no_way_back, is_going_on, is_submit_word};
+use super::consent_words::{
+    asks_if_sure, has_no_way_back, is_consent, is_going_on, is_submit_word,
+};
 use super::cover_words::{is_heavy_label, is_heavy_place, says_the_closed_list};
 use super::facts::{Control, Reading, Surround, Verb};
 use super::press_words::has_unread_letters;
 use super::rule::{is_lang_without_words, is_search};
-use super::text::shown;
+use super::text::{is_blank, shown};
 use super::wire::AskCause;
 
 const MAX_QUOTE_CHARS: usize = 80;
@@ -102,6 +104,17 @@ fn hold_to_go_on(scene: Scene<'_>) -> Option<Hold> {
         .or_else(|| says_more(reading, &scene.pressed.surround).then_some(Hold::Unsaid))
 }
 
+fn hold_to_consent(Scene { pressed, .. }: Scene<'_>) -> Option<Hold> {
+    if !pressed.surround.is_in_dialog {
+        return None;
+    }
+    let Some(reading) = &pressed.reading else {
+        return Some(Hold::Because(AskCause::Unread));
+    };
+    quoted(&reading.dialog_money, AskCause::Money)
+        .or_else(|| quoted(&reading.dialog_access, AskCause::Access))
+}
+
 fn hold_to_submit(scene: Scene<'_>) -> Option<Hold> {
     quoted(&scene.pressed.reading.as_ref()?.money, AskCause::Money)
 }
@@ -109,9 +122,11 @@ fn hold_to_submit(scene: Scene<'_>) -> Option<Hold> {
 pub(super) struct Pressed {
     pub(super) goes_on: bool,
     pub(super) submits: bool,
+    consents: bool,
 }
 
 pub(super) fn what_is_pressed(control: &Control, verb: Verb) -> Pressed {
+    let is_press = matches!(verb, Verb::Click | Verb::Enter);
     let of_button = |one: &Control| {
         let names = [&one.name, &one.visible].into_iter().chain(&one.pressed);
         names.cloned().collect::<Vec<_>>()
@@ -124,7 +139,9 @@ pub(super) fn what_is_pressed(control: &Control, verb: Verb) -> Pressed {
             .collect(),
         _ => Vec::new(),
     };
+    let is_nameless = !control.is_editable && names.iter().all(|name| is_blank(name));
     Pressed {
+        consents: (is_press && is_nameless) || names.iter().any(|name| is_consent(name)),
         goes_on: names.iter().any(|name| is_going_on(name)),
         submits: !(control.is_editable && is_search(control))
             && names.iter().any(|name| is_submit_word(name)),
@@ -133,6 +150,9 @@ pub(super) fn what_is_pressed(control: &Control, verb: Verb) -> Pressed {
 
 impl Pressed {
     pub(super) fn hold(&self, scene: Scene<'_>) -> Option<Hold> {
+        if let Some(held) = self.consents.then(|| hold_to_consent(scene)).flatten() {
+            return Some(held);
+        }
         let going_on = self.goes_on.then(|| hold_to_go_on(scene)).flatten();
         going_on.or_else(|| self.submits.then(|| hold_to_submit(scene)).flatten())
     }

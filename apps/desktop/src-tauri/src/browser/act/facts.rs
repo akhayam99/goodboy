@@ -88,6 +88,8 @@ pub(crate) struct Reading {
     pub(crate) money: String,
     pub(crate) access: String,
     pub(crate) has_lone_contact: bool,
+    pub(crate) dialog_money: String,
+    pub(crate) dialog_access: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]

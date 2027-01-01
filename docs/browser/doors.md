@@ -440,7 +440,9 @@ continue", "Accept all") are one bare yes. "Are you sure?", "Please confirm", "W
 to continue?" and theirs explain nothing, and neither does a number. Beside a bare "Are you sure?" a
 title like "Order 42" is not enough: the box must name an act we know, such as leave, rename or
 unsaved changes. Words of no way back (cannot be undone, permanent, irreversible) ask by themselves,
-for every button of the dialog but Cancel and Close. A button with no name asks in a dialog that only
+for every button of the dialog but Cancel and Close. A sign of money or access in the text of the
+dialog itself (`signs.js`, below) asks too, so Confirm under "Your card will be charged 240 EUR" is
+yours, and OK on "Import finished" runs whatever the page around it says. A button with no name asks in a dialog that only
 asks for a yes, and is pressed elsewhere. In a dialog that can be read only in part (a frame of another site, more than
 4,000 characters, another language) all but Cancel and Close ask. The dialog is read again right
 before the press, and new words or another number in it stop the act: a yes to 40 never pays 4000.

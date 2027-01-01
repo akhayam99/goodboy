@@ -150,6 +150,18 @@ const closedWordsIn = (text) => {
 
 const textOfLines = (lines) => lines.join('\n');
 
+const signsInDialogs = (e) => {
+  const lines = dialogsOf(e).flatMap((dialog) => [
+    givenNameOf(dialog),
+    heldNameOf(dialog, 'aria-describedby'),
+    ...readLines(dialog, e).lines,
+  ]);
+  return signsOf(lines.filter(Boolean).map((line) => line.replace(UNSEEN, '')));
+};
+
+const dialogPrintOf = ({ money, access }) =>
+  json([...new Set([...money, ...access].map(({ line }) => line))].map(withoutClocks));
+
 const readingOf = (e) => {
   const body = get(document, 'body');
   const box = pathOf(e).find((node) => isElement(node) && node !== e && matches(node, AROUND));
@@ -159,6 +171,7 @@ const readingOf = (e) => {
   const says = textOfLines(page.lines);
   const near = isPartAlone ? textOfLines(part.lines) : '';
   const signs = signsOf(page.lines.map((line) => line.replace(UNSEEN, '')));
+  const asked = signsInDialogs(e);
   const facts = {
     says: says.slice(0, MAX_PAGE_SAYS),
     near: near.slice(0, MAX_PAGE_SAYS),
@@ -167,6 +180,8 @@ const readingOf = (e) => {
     money: signs.money[0]?.quote ?? '',
     access: signs.access[0]?.quote ?? '',
     hasLoneContact: hasLoneContact(e, box ?? body),
+    dialogMoney: asked.money[0]?.quote ?? '',
+    dialogAccess: asked.access[0]?.quote ?? '',
   };
   const shown = new Set([...signs.money, ...signs.access].map(({ line }) => line));
   const print = json([
@@ -176,5 +191,5 @@ const readingOf = (e) => {
     facts.langs,
     facts.hasLoneContact,
   ]);
-  return { facts, print };
+  return { facts, print, dialog: dialogPrintOf(asked) };
 };

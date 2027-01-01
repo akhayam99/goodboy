@@ -176,6 +176,8 @@ const isPageRead = watched === 'yes';
 const hasNewWordsAround = () => {
   if (!['click', 'enter'].includes(op)) return false;
   if (wordsAround(judged) !== approved.around) return true;
+  if (approved.dialog !== undefined && dialogPrintOf(signsInDialogs(judged)) !== approved.dialog)
+    return true;
   return isPageRead && readingOf(judged).print !== approved.reading;
 };
 
@@ -466,7 +468,7 @@ if (op === 'facts') {
     ...changed,
     reading: reading?.facts ?? null,
   };
-  const print = { ...printOf(judged), reading: reading?.print };
+  const print = { ...printOf(judged), reading: reading?.print, dialog: reading?.dialog };
   return json({ page, control, bound: keep(print) });
 }
 

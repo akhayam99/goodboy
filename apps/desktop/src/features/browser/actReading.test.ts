@@ -268,6 +268,17 @@ describe('a page read again right before the press', () => {
     expect(pressed).toEqual([]);
   });
 
+  it('presses nothing when an amount the dialog shows in a field changed', async () => {
+    document.body.innerHTML = `<div role="dialog"><p>Send it?</p><output id="sum">40 EUR</output>${GO_ON}</div>`;
+    byId({ id: 'go' }).addEventListener('click', () => pressed.push('go'));
+    const ref = await refOfGoOn();
+    const { bound = '' } = await run({ op: 'facts', ref, isPageRead: true });
+    byId({ id: 'sum' }).replaceChildren('4000 EUR');
+
+    expect(await run({ op: 'click', ref, expect: bound })).toEqual({ error: 'changed' });
+    expect(pressed).toEqual([]);
+  });
+
   it('presses nothing when its own mousedown changed the amount', async () => {
     byId({ id: 'go' }).addEventListener('mousedown', () =>
       byId({ id: 'b' }).replaceChildren('Total 4000 EUR'),
@@ -284,5 +295,42 @@ describe('a page read again right before the press', () => {
     };
     expect(await press({ between })).toMatchObject({ ok: true });
     expect(pressed).toEqual(['go']);
+  });
+});
+
+describe('what a dialog says of money and access', () => {
+  const dialogOf = ({ html }: HtmlParams): string =>
+    `<p>Total 99 EUR</p><div role="dialog">${html}${GO_ON}</div>`;
+
+  it.each([
+    ['Your card will be charged 240 EUR.'],
+    ['Total 240 EUR. Visa ending 4242'],
+    ['Transfer 240 EUR to Dana?'],
+    ['Refund 240 EUR to Dana?'],
+    ['Cancel the subscription?'],
+    ['Ihre Karte wird mit 240 EUR belastet.'],
+  ])('hears the money of "%s"', async (text) => {
+    expect(await readingOf({ html: dialogOf({ html: `<p>${text}</p>` }) })).toMatchObject({
+      dialogMoney: text,
+    });
+  });
+
+  it('hears the access, the name and the description of a dialog', async () => {
+    const text = 'Northwind wants access to your account';
+    expect(await readingOf({ html: dialogOf({ html: `<p>${text}</p>` }) })).toMatchObject({
+      dialogAccess: text,
+    });
+    const named = `<p id="why">Total 240 EUR</p><div role="dialog" aria-label="${text}" aria-describedby="why">${GO_ON}</div>`;
+    expect(await readingOf({ html: named })).toMatchObject({
+      dialogAccess: text,
+      dialogMoney: 'Total 240 EUR',
+    });
+  });
+
+  it('hears nothing of the page around it, nor of a page with no dialog', async () => {
+    const none = { dialogMoney: '', dialogAccess: '' };
+    const plain = dialogOf({ html: '<p>Import finished</p>' });
+    expect(await readingOf({ html: plain })).toMatchObject({ ...none, money: 'Total 99 EUR' });
+    expect(await readingOf({ html: `<p>Total 99 EUR</p>${GO_ON}` })).toMatchObject(none);
   });
 });
