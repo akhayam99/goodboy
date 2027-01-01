@@ -350,7 +350,9 @@ stage (`stage` on `drawerGrid`); the tree only owns where a guest sits. With one
 keeps the tool where it is and adds no undo, and archiving the last one keeps the leaf for the next
 (`stageTreeWithoutGone`). A guest whose tool is not
 placed on the stage by the grid in view is not drawn (`selectStageViewTree`) and never opens the
-tool. Moving a tool to or from the stage writes the tree first, then the grid, and writes the
+tool. A tool that is closed here takes no room: every change of the layout starts from the tree without it
+(`stageTreeWithoutClosed`), so its place is kept only until the next change, and Undo of that change brings it
+back. Closing a session opens the next session, never a tool (`closeStageSession`). Moving a tool to or from the stage writes the tree first, then the grid, and writes the
 tree back as it was when the grid write fails; one Undo reverts both (`placeToolOnStage`,
 `returnToolFromStage`, `createStageToolMove`). `StageSurfaces` draws a guest as a sibling in the
 same flat list (`StageToolCell`, the dock cell inside `DockCellContext`, like the foot), so it
@@ -379,7 +381,7 @@ have, and the cells take their rects (`dockStageGhostOf`). The measured size of 
 drop (`usePaneSize`).
 
 A guest has the head of a dock panel, a drag grip (`useStageGuestDrag`, an intake of the dock) and the
-focus ring (`selectStagedFocus`), so ⌘⇧W closes it and ⌘⇧↵ maximizes it over the page. Dropping it on a dock
+focus ring (`selectStagedFocus`), one at a time with the sessions and the dock, so ⌘⇧W closes it and ⌘⇧↵ maximizes it over the page. Dropping it on a dock
 target returns it and places it in one grid write (`returnToolFromStage`).
 
 Every session surface is a sibling in one flat list keyed by session id

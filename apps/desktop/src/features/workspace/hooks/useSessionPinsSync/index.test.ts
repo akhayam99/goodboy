@@ -114,4 +114,32 @@ describe('useSessionPinsSync', () => {
       liveIds: [ledger],
     });
   });
+
+  it('asks nothing while the last session of a page with a tool is gone', () => {
+    const gone = brandId<SessionId>({ value: 'session-notify-relay' });
+    const ledger = brandId<SessionId>({ value: 'session-ledger-core' });
+    const reconcileShellStage = vi.fn(async () => undefined);
+    useAppStore.setState({
+      reconcileShellStage,
+      sessions: [aSession({ id: ledger, workspaceId: HARBORLINE })],
+      shellStage: {
+        [HARBORLINE]: {
+          kind: 'split',
+          axis: 'row',
+          weights: [0.5, 0.5],
+          children: [
+            { kind: 'tool', key: 'terminal' },
+            { kind: 'leaf', id: gone },
+          ],
+        },
+      },
+    });
+    renderHook(() => useSessionPinsSync());
+
+    for (let change = 0; change < 20; change += 1) {
+      act(() => useAppStore.setState({ sessions: [...useAppStore.getState().sessions] }));
+    }
+
+    expect(reconcileShellStage).not.toHaveBeenCalled();
+  });
 });

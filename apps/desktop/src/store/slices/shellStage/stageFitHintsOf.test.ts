@@ -33,6 +33,11 @@ describe('stage fit hints', () => {
     expect(stageFitHintsOf({ state }).isTerminalOpen).toBe(true);
   });
 
+  it('does not ask to close the terminal that is moving', () => {
+    const state = stateWith({ drawer: TERMINAL, columns: [] });
+    expect(stageFitHintsOf({ state, movingKey: 'terminal' }).isTerminalOpen).toBe(false);
+  });
+
   it('sees a terminal open in another dock column', () => {
     const state = stateWith({ drawer: null, columns: [[], [TERMINAL]] });
     expect(stageFitHintsOf({ state }).isTerminalOpen).toBe(true);

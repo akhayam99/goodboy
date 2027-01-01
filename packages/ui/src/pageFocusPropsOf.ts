@@ -17,7 +17,10 @@ export const pageFocusPropsOf = ({ dockGrid }: Params): PageFocusProps => {
     return {};
   }
   const focusPage = ({ target }: SyntheticEvent): void => {
-    if (target instanceof Element && target.closest('[data-pane-guest]') !== null) {
+    if (
+      target instanceof Element &&
+      target.closest('[data-pane-guest], [data-stage-strip]') !== null
+    ) {
       return;
     }
     dockGrid.onFocus({ key: DOCK_FOCUS_PAGE });

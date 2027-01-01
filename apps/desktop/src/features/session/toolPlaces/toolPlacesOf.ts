@@ -5,12 +5,14 @@ import { stagedKeysShownOf } from '../../../shared/navigation/stagedKeysShownOf'
 import { stageGuestKeyOf } from '../../../store/slices/shellStage/stageGuestKeyOf';
 import { stageToolTreeOf } from '../../../store/slices/shellStage/stageToolTreeOf';
 import { treesAreEqual } from '../../../store/slices/shellStage/treesAreEqual';
+import type { StageRoom } from '../../../store/slices/shellStage/types';
 import type { AppState } from '../../../store/types';
 
 type Params = {
   readonly state: Pick<AppState, 'drawerGrid' | 'currentSessionId' | 'appStudio'>;
   readonly tree: PaneNode | null;
   readonly key: string;
+  readonly room: StageRoom | null;
 };
 
 type SideParams = {
@@ -19,34 +21,38 @@ type SideParams = {
 
 const NO_HINTS = { isTerminalOpen: false, isSidebarShown: false };
 
-export const toolPlacesOf = ({ state, tree, key }: Params): ReadonlyArray<DockPanelPlace> => {
+export const toolPlacesOf = ({ state, tree, key, room }: Params): ReadonlyArray<DockPanelPlace> => {
   const { bottom } = placedGridOf({ state });
   const keys = bottom?.keys ?? [];
   const isStaged = stagedKeysShownOf({ state }).includes(key);
   const isUnder = keys.includes(key);
-  const isAt = ({ side }: SideParams): boolean =>
-    isStaged &&
-    treesAreEqual({
-      first: tree,
-      second: stageToolTreeOf({
-        tree,
-        key,
-        anchorId: PANE_ROOT_ID,
-        side,
-        room: undefined,
-        hints: NO_HINTS,
-      }).tree,
-    });
-  const edgeOf = ({ side }: SideParams): DockPanelPlace => ({
-    side,
-    isCurrent: isAt({ side }),
-    target: { at: 'stage', anchorId: PANE_ROOT_ID, side },
-  });
-  const hasEdges = state.currentSessionId !== null && stageGuestKeyOf({ key });
+  const soloId = state.currentSessionId;
+  const base: PaneNode | null = soloId === null ? null : (tree ?? { kind: 'leaf', id: soloId });
+  const treeAt = ({ side }: SideParams): PaneNode | null =>
+    stageToolTreeOf({
+      tree: base,
+      key,
+      anchorId: PANE_ROOT_ID,
+      side,
+      room: room ?? undefined,
+      hints: NO_HINTS,
+    }).tree;
+  const edgesOf = ({ side }: SideParams): ReadonlyArray<DockPanelPlace> => {
+    const next = base === null || !stageGuestKeyOf({ key }) ? null : treeAt({ side });
+    return next === null
+      ? []
+      : [
+          {
+            side,
+            isCurrent: isStaged && treesAreEqual({ first: base, second: next }),
+            target: { at: 'stage', anchorId: PANE_ROOT_ID, side },
+          },
+        ];
+  };
   return [
-    ...(hasEdges ? [edgeOf({ side: 'left' })] : []),
+    ...edgesOf({ side: 'left' }),
     { side: 'right', isCurrent: !isStaged && !isUnder, target: { at: 'page' } },
-    ...(hasEdges ? [edgeOf({ side: 'top' })] : []),
+    ...edgesOf({ side: 'top' }),
     ...(isUnder || keys.length < DOCK_BOTTOM_CAP
       ? [
           {

@@ -141,7 +141,7 @@ Every dock panel opens with the same 40px head (`DockPanelHead` from `@goodboy/u
 drawn by `DrawerFrame` with `isDock`): title or tab strip, at most two actions, one
 menu and Close in the same place, no grip icon. **Move**
 and **Maximize** or **Restore** are items of that menu, not buttons. **Move** opens Left, Right, Top and
-Bottom with a check on the current one (`DockGridSpec.placesOf`, filled by `toolPlacesOf`); Left and Top are
+Bottom with a check on the current one (`DockGridSpec.placesOf`, filled by `liveToolPlacesOf` when the menu opens, so a place without room is not listed); Left and Top are
 for Terminal and Browser beside a session. They come from the grid, not
 from the panel (`useDockPanelEntries` reads `DockPanelHostContext`): a panel menu built on
 `ObjectOverflowMenu` takes them at its end (`useDockPanelMenuClaim`), and a head whose panel has
@@ -393,7 +393,7 @@ aside (`dockLayoutFramesOf`) and the foot grow by width and height, so the page 
 panes, bottom cells and stage cells (`stageLayoutFramesOf`) travel by transform. A new motion
 starts from where the frames are now. A drop plays nothing: `splitDragMove.land` keeps the frames held for
 one frame (`data-split-drag="land"`), so the committed layout is measured and painted once, a dock emptied
-by the drop leaves without its exit, and a Terminal gets one size. A frame has one holder at a time
+by the drop leaves without its exit, and a Terminal is not resized while it travels. A frame has one holder at a time
 (`dropRoomRest`), and the one that takes it over keeps the place it had at rest. The column has no CSS width transition and the foot has
 no height transition. Reduced motion plays nothing and holds nothing, and a handle drag or a
 pane drag plays nothing (the drag owns the frames). A size written by a handle is not a change

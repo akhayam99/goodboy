@@ -230,4 +230,91 @@ describe('a grid of sessions', () => {
     expect(await useAppStore.getState().undoLastOperation()).toBe(true);
     expect(paneLeavesOf({ tree: tree() }).map((leaf) => leaf.id)).toEqual([LEDGER, NOTIFY]);
   });
+
+  it('takes no room once it is closed, and Undo of the next change keeps its place', async () => {
+    await place({ side: 'left' });
+    const [panel] = useAppStore.getState().drawerGrid.columns.flat();
+    if (panel === undefined) {
+      throw new Error('the browser is open');
+    }
+    useAppStore.getState().closeDrawerEntry({ entry: panel });
+    expect(stagedKeys()).toEqual([]);
+
+    const outcome = await useAppStore.getState().openBesideOnStage({
+      workspaceId: HARBORLINE,
+      anchorId: LEDGER,
+      sessionId: NOTIFY,
+      side: 'right',
+      title: 'Notify relay',
+      room: { width: 1040, height: 724 },
+    });
+
+    expect(outcome).toEqual({ isDone: true, sentence: null });
+    expect(paneToolsOf({ tree: tree() })).toEqual([]);
+
+    await useAppStore.getState().undoLastOperation();
+    expect(paneToolsOf({ tree: tree() }).map((tool) => tool.key)).toEqual(['browser']);
+  });
+
+  it('saves a new width while a closed tool is still remembered', async () => {
+    await place({ side: 'left' });
+    await useAppStore.getState().openBesideOnStage({
+      workspaceId: HARBORLINE,
+      anchorId: LEDGER,
+      sessionId: NOTIFY,
+      side: 'right',
+      title: '',
+    });
+    const [panel] = useAppStore.getState().drawerGrid.columns.flat();
+    if (panel === undefined) {
+      throw new Error('the browser is open');
+    }
+    useAppStore.getState().closeDrawerEntry({ entry: panel });
+
+    await useAppStore
+      .getState()
+      .resizeStage({ workspaceId: HARBORLINE, path: [], weights: [0.3, 0.7] });
+
+    const shown = selectStageViewTree({ state: useAppStore.getState() });
+    expect(
+      shown?.kind === 'split' ? shown.weights.map((weight) => Math.round(weight * 10)) : null,
+    ).toEqual([3, 7]);
+  });
+
+  it('keeps its side when another tool moves while the Board is open', async () => {
+    await place({ side: 'left' });
+    useAppStore.getState().openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
+    useAppStore.setState({ currentSessionId: null, openBoardWorkspaceId: HARBORLINE });
+
+    const isMoved = await useAppStore.getState().moveDockPanel({
+      workspaceId: HARBORLINE,
+      kind: 'monitoring',
+      target: { at: 'bottom', index: 0 },
+    });
+    useAppStore.setState({ currentSessionId: LEDGER, openBoardWorkspaceId: null });
+
+    expect(isMoved).toBe(true);
+    expect(stagedKeys()).toEqual(['browser']);
+    expect(useAppStore.getState().drawerGrid.bottom?.keys).toEqual(['monitoring']);
+  });
+
+  it('opens a session beside after the tool closed and its session was archived', async () => {
+    await place({ side: 'left' });
+    const [panel] = useAppStore.getState().drawerGrid.columns.flat();
+    if (panel === undefined) {
+      throw new Error('the browser is open');
+    }
+    useAppStore.getState().closeDrawerEntry({ entry: panel });
+    useAppStore.setState({ currentSessionId: NOTIFY });
+
+    const outcome = await useAppStore.getState().openBesideOnStage({
+      workspaceId: HARBORLINE,
+      anchorId: NOTIFY,
+      sessionId: LEDGER,
+      side: 'right',
+      title: '',
+    });
+
+    expect(outcome.isDone).toBe(true);
+  });
 });

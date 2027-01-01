@@ -10,7 +10,7 @@ import { useAppStore } from '../../../store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { stageFitHintsOf } from '../../../store/slices/shellStage/stageFitHintsOf';
 import { sessionTitle } from '../../../shared/utils/sessionTitle';
-import { selectStageTree } from '../../../shared/navigation/selectStageTree';
+import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
 import { dropOnStage } from '../../components/MainRegion/stage/dropOnStage';
 import { stageCellBoxesOf } from '../../components/MainRegion/stage/stageCellBoxesOf';
 import { stageJudgementOf } from '../../components/MainRegion/stage/stageJudgementOf';
@@ -48,7 +48,7 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
             const zoneSession = sessionById(state.sessions, zoneId);
             const twin = twinId === undefined ? undefined : sessionById(state.sessions, twinId);
             return stageJudgementOf({
-              tree: selectStageTree({ state }),
+              tree: selectStageViewTree({ state }),
               anchorId: state.currentSessionId,
               draggedId: id,
               isDraggedKnown: sessionById(state.sessions, id) !== undefined,
@@ -67,7 +67,7 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
             return box === undefined
               ? null
               : stageLandingOf({
-                  tree: selectStageTree({ state }),
+                  tree: selectStageViewTree({ state }),
                   anchorId: state.currentSessionId,
                   draggedId: id,
                   zone,
@@ -79,7 +79,11 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
           },
           pageMinWidth: ({ id, zone }) => {
             const state = useAppStore.getState();
-            const next = stageNextTreeOf({ tree: selectStageTree({ state }), draggedId: id, zone });
+            const next = stageNextTreeOf({
+              tree: selectStageViewTree({ state }),
+              draggedId: id,
+              zone,
+            });
             return next === null ? null : paneMinWidthOf({ tree: next });
           },
           frames: ({ width, height, without }) => {
@@ -90,7 +94,7 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
             if (box === undefined) {
               return null;
             }
-            const whole = selectStageTree({ state });
+            const whole = selectStageViewTree({ state });
             const tree =
               whole === null || without === undefined
                 ? whole

@@ -22,8 +22,8 @@ import { splitShellColumn } from '../../../shared/shellFocus/splitShellColumn';
 import { closeShellPanel } from '../../../shared/shellFocus/closeShellPanel';
 import { STAGE_GUEST_SOURCE } from '../../components/MainRegion/stage/stageGuestSource';
 import { moveDockOrStage } from '../../../features/session/toolPlaces/moveDockOrStage';
-import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
-import { toolPlacesOf } from '../../../features/session/toolPlaces/toolPlacesOf';
+import { useToolHold } from '../useToolHold';
+import { liveToolPlacesOf } from '../../../features/session/toolPlaces/liveToolPlacesOf';
 import { maximizeShellPanel } from '../../../shared/shellFocus/maximizeShellPanel';
 import { restoreShellPanel } from '../../../shared/shellFocus/restoreShellPanel';
 import { selectStageMinWidth } from '../../../shared/navigation/selectStageMinWidth';
@@ -86,6 +86,7 @@ type ShellRight = {
 };
 
 export const useShellRight = ({}: Params): ShellRight => {
+  useToolHold();
   const isRailInStudio = useAppStore((state) =>
     isDockHostKind({ kind: state.appStudio?.kind ?? null }),
   );
@@ -113,7 +114,6 @@ export const useShellRight = ({}: Params): ShellRight => {
   const drawerBack = useAppStore((state) => state.drawerBack);
   const drawerGrid = useAppStore((state) => placedGridOf({ state }));
   const focusedTerminalPanel = useAppStore((state) => state.terminalPanelView?.focused ?? null);
-  const stageTree = useAppStore((state) => selectStageViewTree({ state }));
   const isPageYielded = useAppStore((state) => selectIsPageYielded({ state }));
   const maximizedDock = useAppStore((state) => state.maximizedDock ?? null);
   const currentSessionId = useAppStore((state) => state.currentSessionId);
@@ -246,8 +246,7 @@ export const useShellRight = ({}: Params): ShellRight => {
       onResize: resizeShellColumn,
       onSplit: splitShellColumn,
       onMove: moveDockOrStage,
-      placesOf: ({ key }) =>
-        toolPlacesOf({ state: { drawerGrid, currentSessionId, appStudio }, tree: stageTree, key }),
+      placesOf: liveToolPlacesOf,
       stage: STAGE_GUEST_SOURCE,
       onMaximize: maximizeShellPanel,
       onRestore: restoreShellPanel,
@@ -266,7 +265,6 @@ export const useShellRight = ({}: Params): ShellRight => {
     isAskBusy,
     maximizedDock,
     isPageYielded,
-    stageTree,
     scopeHints,
     pullRequestTabs,
   ]);

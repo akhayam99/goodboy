@@ -8,6 +8,7 @@ import { gridWithoutStageTool } from '../drawer/dockStage/gridWithoutStageTool';
 import { gridAfterDockMove } from '../drawer/gridAfterDockMove';
 import { WORKSPACE_TOOL_KINDS } from '../drawer/state';
 import { createGuestRelease, type GuestRelease } from './createGuestRelease';
+import { dockGridOwner } from '../drawer/dockGridWrites';
 import { committedDockGrid } from '../drawer/dockGridMemory/committedDockGrid';
 import { EMPTY_DRAWER_GRID } from '../drawer/state';
 import { createStageToolMove } from './createStageToolMove';
@@ -20,6 +21,7 @@ import { stageFitHintsOf } from './stageFitHintsOf';
 import type { StageRefusal } from './stageRefusal';
 import { goneNoticeOf } from './goneNoticeOf';
 import { stageOutcomeOf } from './stageOutcomeOf';
+import { stageTreeWithoutClosed } from './stageTreeWithoutClosed';
 import { storeShellStage } from './storeShellStage';
 import { treesAreEqual } from './treesAreEqual';
 import type { ShellStageSlice, StageRetirement } from './types';
@@ -51,6 +53,18 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
   const latest = createLatestOnly();
   const moveTool = createStageToolMove({ set, get, queue });
   const releaseGuests = createGuestRelease({ set, get });
+
+  const onShown =
+    ({ workspaceId, change }: RetireParams): StageChange =>
+    ({ tree }) =>
+      dockGridOwner.read() === workspaceId
+        ? change({
+            tree: stageTreeWithoutClosed({
+              tree,
+              openKeys: get().drawerGrid?.stage?.keys ?? [],
+            }),
+          })
+        : change({ tree });
 
   const write = ({ workspaceId, change, failureTitle }: RunParams): Promise<RunResult> =>
     queue.run({
@@ -192,13 +206,16 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       const result = await write({
         workspaceId,
         failureTitle: "Couldn't open the session beside",
-        change: stageChanges.beside({
-          anchorId,
-          sessionId,
-          side,
-          room,
-          hints: stageFitHintsOf({ state: get() }),
-          refusal,
+        change: onShown({
+          workspaceId,
+          change: stageChanges.beside({
+            anchorId,
+            sessionId,
+            side,
+            room,
+            hints: stageFitHintsOf({ state: get() }),
+            refusal,
+          }),
         }),
       });
       if (result.settled?.isChanged === true && title !== '') {
@@ -216,14 +233,17 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       const refusal: StageRefusal = { sentence: null };
       return moveTool({
         workspaceId,
-        change: stageChanges.toolBeside({
-          soloId: sessionId,
-          anchorId,
-          key,
-          side,
-          room,
-          hints: stageFitHintsOf({ state: get() }),
-          refusal,
+        change: onShown({
+          workspaceId,
+          change: stageChanges.toolBeside({
+            soloId: sessionId,
+            anchorId,
+            key,
+            side,
+            room,
+            hints: stageFitHintsOf({ state: get(), movingKey: key }),
+            refusal,
+          }),
         }),
         refusal,
         gridAfter: ({ grid }) => gridWithStageTool({ grid, key }),
@@ -238,7 +258,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       const refusal: StageRefusal = { sentence: null };
       return moveTool({
         workspaceId,
-        change: stageChanges.toolOut({ key, refusal }),
+        change: onShown({ workspaceId, change: stageChanges.toolOut({ key, refusal }) }),
         refusal,
         gridAfter: ({ grid }) => {
           const released = gridWithoutStageTool({ grid, key });
@@ -260,7 +280,10 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       const result = await write({
         workspaceId,
         failureTitle: "Couldn't show the session here",
-        change: stageChanges.showHere({ targetId, sessionId, refusal }),
+        change: onShown({
+          workspaceId,
+          change: stageChanges.showHere({ targetId, sessionId, refusal }),
+        }),
       });
       if (title !== '') {
         offerUndo({
@@ -278,7 +301,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       const result = await write({
         workspaceId,
         failureTitle: "Couldn't swap the sessions",
-        change: stageChanges.swap({ first, second, refusal }),
+        change: onShown({ workspaceId, change: stageChanges.swap({ first, second, refusal }) }),
       });
       offerUndo({
         workspaceId,
@@ -294,7 +317,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       const result = await write({
         workspaceId,
         failureTitle: "Couldn't close the pane",
-        change: stageChanges.close({ sessionId, refusal }),
+        change: onShown({ workspaceId, change: stageChanges.close({ sessionId, refusal }) }),
       });
       if (result.settled?.isChanged === true) {
         set((state) =>
@@ -316,7 +339,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       const result = await write({
         workspaceId,
         failureTitle: "Couldn't save the size of the panes",
-        change: stageChanges.resize({ path, weights }),
+        change: onShown({ workspaceId, change: stageChanges.resize({ path, weights }) }),
       });
       return stageOutcomeOf({ settled: result.settled, refusal: { sentence: null } });
     },
@@ -325,7 +348,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       const result = await write({
         workspaceId,
         failureTitle: "Couldn't move the pane",
-        change: stageChanges.move({ sessionId, side, refusal }),
+        change: onShown({ workspaceId, change: stageChanges.move({ sessionId, side, refusal }) }),
       });
       offerUndo({
         workspaceId,

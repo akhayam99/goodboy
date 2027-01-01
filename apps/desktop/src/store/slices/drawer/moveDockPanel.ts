@@ -2,6 +2,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import type { DockMoveTarget, DockMoveUnit } from '@goodboy/ui';
 import type { SliceDeps } from '../../slice-types';
 import { committedDockGrid } from './dockGridMemory/committedDockGrid';
+import { gridWithStageKept } from './dockStage/gridWithStageKept';
 import { placedGridOf } from './dockStage/placedGridOf';
 import { gridAfterDockMove } from './gridAfterDockMove';
 import {
@@ -22,15 +23,16 @@ type MoveParams = {
 export const moveDockPanel = ({ set, get }: SliceDeps) => {
   return async ({ workspaceId, kind, target, unit = 'panel' }: MoveParams): Promise<boolean> => {
     const before = get().drawerGrid ?? EMPTY_DRAWER_GRID;
-    const next = gridAfterDockMove({
+    const moved = gridAfterDockMove({
       before: placedGridOf({ state: get() }),
       kind,
       target,
       unit,
     });
-    if (next === null) {
+    if (moved === null) {
       return false;
     }
+    const next = gridWithStageKept({ before, next: moved, movedKey: kind });
     const isMoved = await committedDockGrid({
       set,
       get,

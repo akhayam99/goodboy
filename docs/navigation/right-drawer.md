@@ -274,7 +274,9 @@ aria-label={title}>`), so no drawer repeats its name, and a `DrawerFrame` has no
   focused first is left alone. A dock that is built again with its panels, because
   the place changed, takes no focus (`useIsDockHandedOver`): only opening a tool does,
   and a panel whose code loads late still counts as built again (`DockRebuiltHold`). The ring
-  goes to the page then, unless a panel still has the focus (`useDockPanelHost`).
+  goes to the page then, unless a panel still has the focus (`useDockPanelHost`). A
+  tool that was open and is drawn again elsewhere because the page changed or a pane was
+  restored takes no focus either (`toolHold`, `HeldToolHost`): only opening or moving it does.
 - **Focus on close** returns to the opener. When a shortcut opened the drawer from
   the page body (`⌘L`, `F`), it returns to the last real control that had focus
   (`lastFocusedElement` in `packages/ui`, updated on `focusin`, never the body).

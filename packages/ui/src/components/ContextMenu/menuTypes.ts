@@ -56,6 +56,7 @@ export type MenuItemEntry = {
   readonly shouldStayOpen?: boolean;
   readonly confirm?: MenuConfirm | null;
   readonly choices?: ReadonlyArray<MenuChoice> | null;
+  readonly choicesOf?: () => ReadonlyArray<MenuChoice>;
   readonly children?: ReadonlyArray<MenuItemEntry> | null;
   readonly onActive?: () => void;
   readonly onInactive?: () => void;

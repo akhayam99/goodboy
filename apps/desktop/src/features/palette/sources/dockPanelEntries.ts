@@ -10,8 +10,7 @@ import {
 } from '../../../store/slices/drawer/state';
 import { NAMES } from '../../../shared/utils/names';
 import { moveDockOrStage } from '../../session/toolPlaces/moveDockOrStage';
-import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
-import { toolPlacesOf } from '../../session/toolPlaces/toolPlacesOf';
+import { liveToolPlacesOf } from '../../session/toolPlaces/liveToolPlacesOf';
 import { ASSISTANT_NAME } from '../../voice/ASSISTANT_NAME';
 import type { PaletteEntry, PaletteStep } from '../types';
 import { terminalPanelEntries } from './terminalPanelEntries';
@@ -147,8 +146,7 @@ export const dockPanelEntries = ({ grid, workspaceId }: Params): ReadonlyArray<P
     if (kind === null) {
       return [];
     }
-    const state = useAppStore.getState();
-    return toolPlacesOf({ state, tree: selectStageViewTree({ state }), key: kind })
+    return liveToolPlacesOf({ key: kind })
       .filter((place) => !place.isCurrent)
       .map(({ side, target }): PaletteEntry => ({
         key: `dock-place:${kind}:${side}`,

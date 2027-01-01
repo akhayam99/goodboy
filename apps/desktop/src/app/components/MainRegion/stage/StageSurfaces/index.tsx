@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   cn,
+  DOCK_FOCUS_PAGE,
   paneGuttersOf,
   paneRectsOf,
   paneWeightsAfterDrag,
@@ -18,6 +19,8 @@ import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import { sessionTitle } from '../../../../../shared/utils/sessionTitle';
 import { stagedKeysShownOf } from '../../../../../shared/navigation/stagedKeysShownOf';
 import { dockToolLabelOf } from '../../../../../features/session/toolPlaces/dockToolLabelOf';
+import { panelFocusKeyOf } from '../../../../../store/slices/drawer/panelFocusKeyOf';
+import { shellPanelsOf } from '../../../../../store/slices/drawer/shellPanelsOf';
 import { selectStagedFocus } from '../../../../../shared/shellFocus/selectStagedFocus';
 import { stageLabelOf } from '../stageLabelOf';
 import { StageStrip } from '../StageStrip';
@@ -59,6 +62,9 @@ export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
   const sessions = useAppStore((state) => state.sessions);
   const shown = draft ?? tree;
   const focusedTool = useAppStore((state) => selectStagedFocus({ state }));
+  const isPageFocused = useAppStore(
+    (state) => panelFocusKeyOf({ panels: shellPanelsOf({ state }) }) === DOCK_FOCUS_PAGE,
+  );
   const maximizedTool = useAppStore((state) => {
     const key = state.maximizedDock ?? null;
     return key !== null && stagedKeysShownOf({ state }).includes(key) ? key : null;
@@ -124,7 +130,7 @@ export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
             workspaceId={workspaceId}
             sessionId={id}
             isFocused={id === activeId}
-            isRinged={id === activeId && focusedTool === null}
+            isRinged={id === activeId && isPageFocused}
             isQuiet={isCell && sessionCount > 1 && id !== activeId}
             isVisible={isCell || (tree === null && id === activeId)}
             isCell={isCell}

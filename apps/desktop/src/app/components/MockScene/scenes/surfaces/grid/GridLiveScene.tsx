@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { brandId, type SessionId } from '@goodboy/types';
+import { brandId, type SessionId, type WorkspaceGitStatus } from '@goodboy/types';
 import type { TerminalTab, TerminalTabId } from '../../../../../../shared/types/terminal';
 import { useAppStore } from '../../../../../../store';
 import { dockWorkspaceOf } from '../../../../../../store/slices/drawer/dockGridMemory/dockWorkspaceOf';
@@ -18,6 +18,15 @@ import { createSceneValues } from './createSceneValues';
 
 const LEDGER = '~/code/harborline/ledger-core';
 const SHELL = brandId<TerminalTabId>({ value: `${SESSION_ID}::dock` });
+const CLEAN_REPO: WorkspaceGitStatus = {
+  state: 'ready',
+  branch: 'main',
+  headSubject: 'Keep one credit for each refund',
+  upstreamDistance: { kind: 'known', ahead: 0, behind: 0 },
+  workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0, changed: 0 },
+  upstream: 'origin/main',
+  inProgress: null,
+};
 const EMPTY_LISTS: ReadonlyArray<string> = ['browser_tab_list', 'browser_tab_trail'];
 
 const SHELL_TAB: TerminalTab = {
@@ -36,6 +45,9 @@ const seedGrid = async (): Promise<void> => {
   mockSceneIpc((command, payload) => {
     if (command === 'terminal_snapshot') {
       return terminalSnapshotAnswer({ lines: shellPromptLines({ folder: 'ledger-core' }) });
+    }
+    if (command === 'project_git_status') {
+      return CLEAN_REPO;
     }
     return EMPTY_LISTS.includes(command) ? [] : answer({ command, payload });
   });

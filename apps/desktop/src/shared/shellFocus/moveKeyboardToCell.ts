@@ -11,7 +11,7 @@ const cellOf = ({ sessionId }: Params): HTMLElement | undefined =>
 
 export const moveKeyboardToCell = ({ sessionId }: Params): void => {
   const active = document.activeElement;
-  const from = active?.closest('[data-pane-cell]') ?? null;
+  const from = active?.closest('[data-pane-cell], [data-pane-guest]') ?? null;
   if (from === null && active !== null && active !== document.body) {
     return;
   }
