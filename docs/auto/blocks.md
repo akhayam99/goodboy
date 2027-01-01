@@ -425,7 +425,7 @@ block was not started (<code>)` and tells the Lead to say so when its last
   per change (see What the app changes). Only what is unsafe or impossible is
   refused: permission and confinement, budget, a named model that cannot run,
   a target that does not exist.
-- One refused child no longer refuses the batch: `parseDelegateSpec` returns the
+- One refused child does not refuse the batch: `parseDelegateSpec` returns the
   valid children with their slots and the refused ones, `delegate` starts the
   valid ones and writes the refused as one `refusal` row (`isPartial`) that waits
   with the next results under PARTLY STARTED. A child the admission refuses alone
