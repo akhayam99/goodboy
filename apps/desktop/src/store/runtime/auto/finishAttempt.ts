@@ -18,6 +18,7 @@ import {
   type NewAutoOutbox,
 } from '@goodboy/db';
 import { brandId, type ArtifactId, type AutoOutboxId } from '@goodboy/types';
+import { closeLeftAsks } from './asks/closeLeftAsks';
 import { refuseHopelessAsks } from './asks/refuseHopelessAsks';
 import { parkOnBrowserAsk } from './browser/parkOnBrowserAsk';
 import { resolveAddressedAttachments } from './attachments/resolveAddressedAttachments';
@@ -425,7 +426,8 @@ export const finishAttempt = async ({
     runId: ended.runId,
     job: autoJobOfName({ name: delegation.role }),
   });
-  const hasOpenAsk = open.length > 0 && delegation.reviseOf === null;
+  const hasEndedWell = ended.exit === 'ok';
+  const hasOpenAsk = hasEndedWell && open.length > 0 && delegation.reviseOf === null;
   const context: Context = { ctx, ended, tree, delegation, attempt, closing, hasOpenAsk };
   const parked = await parkOnBrowserAsk(context);
   if (parked !== null) {
@@ -433,7 +435,7 @@ export const finishAttempt = async ({
   }
   if (
     closing.question !== null &&
-    ended.exit === 'ok' &&
+    hasEndedWell &&
     !hasOpenAsk &&
     !isOverQuestionLimit({ delegation })
   ) {
@@ -443,9 +445,13 @@ export const finishAttempt = async ({
     !hasOpenAsk &&
     (await tryFailover({ ctx, ended, delegation, attempt, tail: closing.summary }))
   ) {
+    closeLeftAsks({ ctx, tree, delegation });
     return { kind: 'failover' };
   }
   await refuseHopelessAsks({ ctx, tree, delegation });
+  if (!hasEndedWell) {
+    closeLeftAsks({ ctx, tree, delegation });
+  }
   const attribution = await attributionOf({ ctx, delegation, attempt, ended });
   return delegation.reviseOf === null
     ? finishedPlain({ ...context, attribution })

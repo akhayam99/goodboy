@@ -178,6 +178,7 @@ session writes in it meanwhile. Each step runs only after the one before it:
   link this try added is taken back (`project_unlink_remote`) unless `main` is up.
 - **Retry goes on from where it stopped.** A repository that was created is kept as
   an address, so a second one is never made. When `main` is up, Retry only finishes.
+  It sends only the ticks that the list, read again, still offers (`offeredChoiceOf`).
 - **A password never leaves Rust.** The address comes back without one, and a replaced
   `origin` waits in the git config of the folder as `goodboy.previousorigin`.
 

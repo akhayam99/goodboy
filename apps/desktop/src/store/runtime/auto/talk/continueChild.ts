@@ -40,7 +40,9 @@ import { admissionStateOf } from '../admission/admissionStateOf';
 import { inputArtifactStatementsOf } from '../admission/inputArtifactStatementsOf';
 import { readAdmissionSnapshot } from '../admission/readAdmissionSnapshot';
 import { dropHeldRowsStatements } from '../asks/dropHeldRowsStatements';
+import { closeLeftAsks } from '../asks/closeLeftAsks';
 import { isAskTakenOver } from '../asks/isAskTakenOver';
+import { isPlaceLost } from '../asks/isPlaceLost';
 import { openAsksOf } from '../asks/openAsksOf';
 import { proposalsOver } from '../asks/proposalsOver';
 import { retryBlockedTree } from '../blocked/retryBlockedTree';
@@ -116,6 +118,9 @@ const BUSY_MESSAGE = `${AUTO_BLOCK_TEXT.budget} Raise limit, then write to this 
 const OVER_MESSAGE = 'This run is over, so this request is closed.';
 
 const SUPERSEDED_MESSAGE = 'A later attempt took over from this agent, so this request is closed.';
+
+const PLACE_LOST_MESSAGE =
+  'The folder this agent worked in is gone, so this request is closed. The Lead hears that the work stopped.';
 
 const RETRY_MESSAGE = 'The Lead could not take your message just now. Send it again.';
 
@@ -394,6 +399,7 @@ export const continueChild = async ({
     return continueRefused({ code, message: autoRefusalUserReason({ code }) });
   }
   const workspaceId = textFieldOf({ source: delegation.target, key: 'workspaceId' }) ?? '';
+  const mounts = await ctx.ports.loadMounts({ sessionId: tree.sessionId });
   const resolved = await resolveDelegateChild({
     ctx,
     grant: {
@@ -407,12 +413,17 @@ export const continueChild = async ({
     tree,
     child: prepared.child,
     slot: 0,
-    mounts: await ctx.ports.loadMounts({ sessionId: tree.sessionId }),
+    mounts,
     retry: prepared.original,
     continueWith: prepared.continueWith,
   });
   if (resolved.kind !== 'ok') {
     const { code, message, restore } = resolved.refusal;
+    const isNo = permissionOnceAllows.length === 0;
+    if (isPermissionAnswer && isPlaceLost({ code, delegation, mounts, isNo })) {
+      closeLeftAsks({ ctx, tree, delegation });
+      return continueRefused({ code, message: PLACE_LOST_MESSAGE });
+    }
     if (restore !== undefined) {
       return continueRefused({ code, message, restore });
     }

@@ -1,6 +1,6 @@
 import { childAskCallOf, type AutoJobName } from '@goodboy/core/auto';
 import { hopelessAskFactOf } from '@goodboy/core/auto/hopeless-ask';
-import { listPermissionEventsOfRun, type Database } from '@goodboy/db';
+import { getAgentById, listPermissionEventsOfRun, type Database } from '@goodboy/db';
 import { brandId, type AgentId, type ProviderRunId } from '@goodboy/types';
 import { askBatchOf } from '../../../../features/permissions/askBatchOf';
 import { isWindows } from '../../../../shared/platform/isWindows';
@@ -20,10 +20,14 @@ export const readRunAsks = async ({
   answerable,
 }: Params): Promise<ReadonlyArray<string>> => {
   await turnEventsSaved();
+  const agent = await getAgentById(db, agentId);
+  if (agent?.status !== 'running') {
+    return [];
+  }
   const events = await listPermissionEventsOfRun({
     db,
     agentId,
-    runId: brandId<ProviderRunId>({ value: runId }),
+    runId: agent.runId ?? brandId<ProviderRunId>({ value: runId }),
   });
   const { open } = askBatchOf({ events });
   return open.flatMap(({ toolName, input }) => {
