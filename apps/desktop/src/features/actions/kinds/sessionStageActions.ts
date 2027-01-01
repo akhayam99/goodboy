@@ -26,7 +26,7 @@ const moveCell = async ({ facts, env, side }: MoveCellParams): Promise<void> => 
   if (workspaceId === null) {
     return;
   }
-  const outcome = await state.moveStageCell({ workspaceId, sessionId: facts.sessionId, side });
+  const outcome = await state.moveStageCell({ workspaceId, viewId: facts.sessionId, side });
   noteStageOutcome({ workspaceId, outcome });
 };
 
@@ -109,7 +109,7 @@ export const SESSION_STAGE_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>
       if (state.currentWorkspaceId !== null) {
         state.setStageMaximized({
           workspaceId: state.currentWorkspaceId,
-          sessionId: facts.sessionId,
+          viewId: facts.sessionId,
         });
       }
     },

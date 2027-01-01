@@ -17,7 +17,7 @@ import {
 import type { StageChange } from './changeShellStage';
 import type { StageRefusal } from './stageRefusal';
 import { stageToolTreeOf } from './stageToolTreeOf';
-import { stageTreeWithSolo } from './stageTreeWithSolo';
+import { stageBaseTreeOf } from './stageBaseTreeOf';
 import { stageTreeWithoutGone } from './stageTreeWithoutGone';
 import { STAGE_ALREADY_HERE, STAGE_NOT_HERE, STAGE_TOOL_NOT_HERE } from './stageRefusals';
 import type { StageFitHints } from './stageFitHintsOf';
@@ -27,7 +27,7 @@ const BIG_PX = 100000;
 
 type BesideParams = {
   readonly anchorId: string;
-  readonly sessionId: string;
+  readonly viewId: string;
   readonly side: PaneSide;
   readonly room: StageRoom | undefined;
   readonly hints: StageFitHints;
@@ -43,28 +43,25 @@ const hasLeaf = ({ tree, id }: LeafParams): boolean =>
   paneLeavesOf({ tree }).some((leaf) => leaf.id === id);
 
 const besideChange =
-  ({ anchorId, sessionId, side, room, hints, refusal }: BesideParams): StageChange =>
+  ({ anchorId, viewId, side, room, hints, refusal }: BesideParams): StageChange =>
   ({ tree: current }) => {
-    if (anchorId === sessionId) {
+    if (anchorId === viewId) {
       refusal.sentence = STAGE_ALREADY_HERE;
       return undefined;
     }
-    const base: PaneNode = stageTreeWithSolo({ tree: current, soloId: anchorId }) ?? {
-      kind: 'leaf',
-      id: anchorId,
-    };
+    const base = stageBaseTreeOf({ tree: current, anchorId });
     if (!hasLeaf({ tree: base, id: anchorId })) {
       refusal.sentence = STAGE_NOT_HERE;
       return undefined;
     }
-    const without = hasLeaf({ tree: base, id: sessionId })
-      ? paneRemove({ tree: base, id: sessionId })
+    const without = hasLeaf({ tree: base, id: viewId })
+      ? paneRemove({ tree: base, id: viewId })
       : base;
     if (without === null || !hasLeaf({ tree: without, id: anchorId })) {
       refusal.sentence = STAGE_NOT_HERE;
       return undefined;
     }
-    const next = paneInsertBeside({ tree: without, anchorId, id: sessionId, side });
+    const next = paneInsertBeside({ tree: without, anchorId, id: viewId, side });
     const fit = paneFitOf({
       tree: next,
       width: room?.width ?? BIG_PX,
@@ -79,25 +76,25 @@ const besideChange =
 
 type HereParams = {
   readonly targetId: string;
-  readonly sessionId: string;
+  readonly viewId: string;
   readonly refusal: StageRefusal;
 };
 
 const showHereChange =
-  ({ targetId, sessionId, refusal }: HereParams): StageChange =>
+  ({ targetId, viewId, refusal }: HereParams): StageChange =>
   ({ tree: current }) => {
     if (current === null || !hasLeaf({ tree: current, id: targetId })) {
       refusal.sentence = STAGE_NOT_HERE;
       return undefined;
     }
-    if (targetId === sessionId) {
+    if (targetId === viewId) {
       refusal.sentence = STAGE_ALREADY_HERE;
       return undefined;
     }
-    if (hasLeaf({ tree: current, id: sessionId })) {
-      return paneSwap({ tree: current, first: targetId, second: sessionId });
+    if (hasLeaf({ tree: current, id: viewId })) {
+      return paneSwap({ tree: current, first: targetId, second: viewId });
     }
-    return paneReplace({ tree: current, from: targetId, to: sessionId });
+    return paneReplace({ tree: current, from: targetId, to: viewId });
   };
 
 type SwapParams = {
@@ -121,18 +118,18 @@ const swapChange =
   };
 
 type CloseParams = {
-  readonly sessionId: string;
+  readonly viewId: string;
   readonly refusal: StageRefusal;
 };
 
 const closeChange =
-  ({ sessionId, refusal }: CloseParams): StageChange =>
+  ({ viewId, refusal }: CloseParams): StageChange =>
   ({ tree: current }) => {
-    if (current === null || !hasLeaf({ tree: current, id: sessionId })) {
+    if (current === null || !hasLeaf({ tree: current, id: viewId })) {
       refusal.sentence = STAGE_NOT_HERE;
       return undefined;
     }
-    return paneRemove({ tree: current, id: sessionId });
+    return paneRemove({ tree: current, id: viewId });
   };
 
 type ResizeParams = {
@@ -146,20 +143,20 @@ const resizeChange =
     current === null ? undefined : paneWithWeights({ tree: current, path, weights });
 
 type MoveParams = {
-  readonly sessionId: string;
+  readonly viewId: string;
   readonly side: PaneSide;
   readonly refusal: StageRefusal;
 };
 
 const moveChange =
-  ({ sessionId, side, refusal }: MoveParams): StageChange =>
+  ({ viewId, side, refusal }: MoveParams): StageChange =>
   ({ tree: current }) => {
-    const neighbour = paneNeighbourOf({ tree: current, fromId: sessionId, side });
+    const neighbour = paneNeighbourOf({ tree: current, fromId: viewId, side });
     if (current === null || neighbour === null) {
       refusal.sentence = STAGE_NOT_HERE;
       return undefined;
     }
-    return paneSwap({ tree: current, first: sessionId, second: neighbour });
+    return paneSwap({ tree: current, first: viewId, second: neighbour });
   };
 
 type ToolBesideParams = {
@@ -175,8 +172,7 @@ type ToolBesideParams = {
 const toolBesideChange =
   ({ soloId, anchorId, key, side, room, hints, refusal }: ToolBesideParams): StageChange =>
   ({ tree: current }) => {
-    const solo: PaneNode | null = soloId === null ? null : { kind: 'leaf', id: soloId };
-    const tree = stageTreeWithSolo({ tree: current, soloId }) ?? solo;
+    const tree = soloId === null ? current : stageBaseTreeOf({ tree: current, anchorId: soloId });
     const result = stageToolTreeOf({ tree, key, anchorId, side, room, hints });
     if (result.tree === null) {
       refusal.sentence = result.sentence;

@@ -79,7 +79,7 @@ beforeEach(async () => {
     await useAppStore.getState().openBesideOnStage({
       workspaceId: HARBORLINE,
       anchorId,
-      sessionId,
+      viewId: sessionId,
       side: 'right',
       title: '',
     });
@@ -249,7 +249,7 @@ describe('dragging a placed cell on the stage', () => {
     const view = render(
       <StageCellGrip
         workspaceId={HARBORLINE}
-        sessionId={LEDGER}
+        viewId={LEDGER}
         title="ledger-core"
         isShown
         onDragStart={() => undefined}

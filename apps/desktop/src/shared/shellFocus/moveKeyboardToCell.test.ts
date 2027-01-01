@@ -25,7 +25,7 @@ describe('the keyboard and the cells of a page', () => {
     draw();
     focusOn('shell');
 
-    moveKeyboardToCell({ sessionId: LEDGER });
+    moveKeyboardToCell({ id: LEDGER });
 
     expect(document.activeElement?.getAttribute('data-pane-cell')).toBe('session-ledger-core');
   });
@@ -34,7 +34,7 @@ describe('the keyboard and the cells of a page', () => {
     draw();
     focusOn('outside');
 
-    moveKeyboardToCell({ sessionId: LEDGER });
+    moveKeyboardToCell({ id: LEDGER });
 
     expect(document.activeElement?.id).toBe('outside');
   });

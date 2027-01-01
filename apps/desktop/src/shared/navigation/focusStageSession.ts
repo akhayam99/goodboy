@@ -18,5 +18,5 @@ export const focusStageSession = ({ sessionId }: Params): void => {
       target: place.at === 'session' ? place.view.target : null,
     }),
   });
-  moveKeyboardToCell({ sessionId });
+  moveKeyboardToCell({ id: sessionId });
 };

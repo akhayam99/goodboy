@@ -24,6 +24,7 @@ import { STAGE_GUEST_SOURCE } from '../../components/MainRegion/stage/stageGuest
 import { moveDockOrStage } from '../../../features/session/toolPlaces/moveDockOrStage';
 import { useToolHold } from '../useToolHold';
 import { liveToolPlacesOf } from '../../../features/session/toolPlaces/liveToolPlacesOf';
+import { stageAddressOf } from '../../../shared/navigation/stageAddressOf';
 import { maximizeShellPanel } from '../../../shared/shellFocus/maximizeShellPanel';
 import { restoreShellPanel } from '../../../shared/shellFocus/restoreShellPanel';
 import { selectStageMinWidth } from '../../../shared/navigation/selectStageMinWidth';
@@ -116,8 +117,7 @@ export const useShellRight = ({}: Params): ShellRight => {
   const focusedTerminalPanel = useAppStore((state) => state.terminalPanelView?.focused ?? null);
   const isPageYielded = useAppStore((state) => selectIsPageYielded({ state }));
   const maximizedDock = useAppStore((state) => state.maximizedDock ?? null);
-  const currentSessionId = useAppStore((state) => state.currentSessionId);
-  const appStudio = useAppStore((state) => state.appStudio);
+  const address = useAppStore(useShallow((state) => stageAddressOf({ state })));
   const scopeHints = useAppStore(
     useShallow((state) =>
       dockScopeHintsOf({
@@ -144,7 +144,7 @@ export const useShellRight = ({}: Params): ShellRight => {
   );
   const dockGrid = useMemo<DockGridSpec>(() => {
     const panels = shellPanelsOf({
-      state: { drawer, drawerBack, drawerGrid, currentSessionId, appStudio },
+      state: { ...address, drawer, drawerBack, drawerGrid },
     });
     const busy = dockBusyKindsOf({ hasTerminalActivity, hasAttention, isAskStreaming: isAskBusy });
     const cellOf = ({ panel }: CellParams): DockGridCell => {
@@ -232,7 +232,7 @@ export const useShellRight = ({}: Params): ShellRight => {
         extraKeys.includes(focusedTerminalPanel)
           ? focusedTerminalPanel
           : focusKey,
-      scope: currentSessionId ?? '',
+      scope: address.currentSessionId ?? '',
       maximized: maximizedDock,
       isPageYielded,
       foldOrder: dockFoldOrderOf({
@@ -258,8 +258,7 @@ export const useShellRight = ({}: Params): ShellRight => {
     drawerBack,
     drawerGrid,
     focusedTerminalPanel,
-    currentSessionId,
-    appStudio,
+    address,
     hasTerminalActivity,
     hasAttention,
     isAskBusy,

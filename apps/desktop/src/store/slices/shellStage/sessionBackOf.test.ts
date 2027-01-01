@@ -48,4 +48,14 @@ describe('sessionBackOf', () => {
       sessionBackOf({ currentId: PAYMENTS, from: rowOf({ ids: [LEDGER, 'acme-billing'] }), to }),
     ).toBeNull();
   });
+
+  it('names a session, never the page beside it', () => {
+    expect(
+      sessionBackOf({
+        currentId: PAYMENTS,
+        from: rowOf({ ids: ['@board', LEDGER, PAYMENTS] }),
+        to: rowOf({ ids: ['@board', LEDGER] }),
+      }),
+    ).toBe(LEDGER);
+  });
 });

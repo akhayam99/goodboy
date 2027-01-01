@@ -1,13 +1,10 @@
 import type { SessionId } from '@goodboy/types';
-import type { AppState } from '../../store/types';
 import { selectIsGridShown } from './selectIsGridShown';
 import { selectStageSessionIds } from './selectStageSessionIds';
+import type { StageAddress } from './stageAddress';
 
 type Params = {
-  readonly state: Pick<
-    AppState,
-    'shellStage' | 'currentWorkspaceId' | 'currentSessionId' | 'drawerGrid' | 'appStudio'
-  >;
+  readonly state: StageAddress;
   readonly sessionId: SessionId;
 };
 

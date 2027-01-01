@@ -60,14 +60,14 @@ beforeEach(async () => {
   await useAppStore.getState().openBesideOnStage({
     workspaceId: HARBORLINE,
     anchorId: LEDGER,
-    sessionId: NOTIFY,
+    viewId: NOTIFY,
     side: 'right',
     title: 'Notify relay',
   });
   await useAppStore.getState().placeToolOnStage({
     workspaceId: HARBORLINE,
     key: 'browser',
-    sessionId: LEDGER,
+    soloId: LEDGER,
     anchorId: LEDGER,
     side: 'right',
     title: 'Browser',
@@ -82,7 +82,7 @@ describe('closing one of two sessions beside a tool', () => {
   it('leaves the tool where it is, and one undo brings the session back', async () => {
     const outcome = await useAppStore.getState().closeStageCell({
       workspaceId: HARBORLINE,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       title: 'Notify relay',
     });
 
@@ -118,7 +118,7 @@ describe('retiring a staged extra Terminal panel', () => {
     const placed = await store.placeToolOnStage({
       workspaceId: HARBORLINE,
       key: 'terminal:2',
-      sessionId: LEDGER,
+      soloId: LEDGER,
       anchorId: LEDGER,
       side: 'right',
       title: 'Terminal 2',

@@ -1,5 +1,6 @@
 import { useAppStore } from '../../store';
 import { focusedShellPanelOf } from '../../store/slices/drawer/focusedShellPanelOf';
+import { selectFocusedPlace } from '../navigation/selectFocusedPlace';
 import { isStageFocused } from './isStageFocused';
 import { maximizeShellPanel } from './maximizeShellPanel';
 import { restoreShellPanel } from './restoreShellPanel';
@@ -12,10 +13,11 @@ export const toggleMaximizeShellPanel = ({}: Params): void => {
     restoreShellPanel();
     return;
   }
-  const { currentWorkspaceId: workspaceId, currentSessionId } = state;
-  if (workspaceId !== null && currentSessionId !== null && isStageFocused({ state })) {
-    const isMaximized = state.shellStageMaximized[workspaceId] === currentSessionId;
-    state.setStageMaximized({ workspaceId, sessionId: isMaximized ? null : currentSessionId });
+  const workspaceId = state.currentWorkspaceId;
+  const viewId = selectFocusedPlace({ state }) ?? state.currentSessionId;
+  if (workspaceId !== null && viewId !== null && isStageFocused({ state })) {
+    const isMaximized = state.shellStageMaximized[workspaceId] === viewId;
+    state.setStageMaximized({ workspaceId, viewId: isMaximized ? null : viewId });
     return;
   }
   const focused = focusedShellPanelOf({ state });

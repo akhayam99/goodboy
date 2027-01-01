@@ -14,6 +14,7 @@ export const navigate = (set: SetFn, get: GetFn) => {
       navigateToStudio({ set, get, studio, mode: mode ?? 'push' });
       return;
     }
+    get().focusStagePlace({ placeId: null });
     const state = get();
     const request = to.at === 'agent' ? to : withKnownMount({ state, place: to });
     const canonical = canonicalLocation({ state, request });

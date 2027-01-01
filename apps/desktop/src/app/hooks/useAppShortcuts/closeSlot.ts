@@ -1,6 +1,9 @@
 import { dismissTopEscapeLayer } from '@goodboy/ui';
 import { isOverlayOpen } from '../../../shared/keyboard/isOverlayOpen';
 import { closeSessionCell } from '../../../shared/navigation/closeSessionCell';
+import { closeStageView } from '../../../shared/navigation/closeStageView';
+import { selectFocusedPlace } from '../../../shared/navigation/selectFocusedPlace';
+import { selectStageViewIds } from '../../../shared/navigation/selectStageViewIds';
 import { isStageFocused } from '../../../shared/shellFocus/isStageFocused';
 import { useAppStore } from '../../../store';
 import { selectDrawerPanel } from '../../../store/slices/drawer/selectDrawerPanel';
@@ -14,7 +17,12 @@ export const closeSlot = ({}: Params): void => {
     return;
   }
   const state = useAppStore.getState();
-  if (state.currentSessionId !== null && isStageFocused({ state })) {
+  const placeId = isStageFocused({ state }) ? selectFocusedPlace({ state }) : null;
+  if (placeId !== null && selectStageViewIds({ state }).length > 1) {
+    void closeStageView({ viewId: placeId });
+    return;
+  }
+  if (placeId === null && state.currentSessionId !== null && isStageFocused({ state })) {
     closeSessionCell({ sessionId: state.currentSessionId });
     return;
   }

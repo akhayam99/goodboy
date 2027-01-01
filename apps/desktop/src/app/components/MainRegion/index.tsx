@@ -10,6 +10,8 @@ import { selectIsBoardShown } from '../../../shared/navigation/selectIsBoardShow
 import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown';
 import { openDestination } from '../../../shared/navigation/openDestination';
 import { selectIsGridShown } from '../../../shared/navigation/selectIsGridShown';
+import { selectStageViewIds } from '../../../shared/navigation/selectStageViewIds';
+import type { StagePlaceId } from '../../../store/slices/shellStage/stagePlaceIds';
 import { selectStageSessionIds } from '../../../shared/navigation/selectStageSessionIds';
 import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
 import { PanelBoundary } from '../PanelBoundary';
@@ -50,19 +52,14 @@ type Props = {
 };
 
 type KeyParams = {
-  readonly hasSession: boolean;
+  readonly isStage: boolean;
   readonly isDraftShown: boolean;
   readonly isHomeShown: boolean;
   readonly isBoardShown: boolean;
 };
 
-const activeKeyOf = ({
-  hasSession,
-  isDraftShown,
-  isHomeShown,
-  isBoardShown,
-}: KeyParams): string => {
-  if (hasSession) {
+const activeKeyOf = ({ isStage, isDraftShown, isHomeShown, isBoardShown }: KeyParams): string => {
+  if (isStage) {
     return 'session';
   }
   if (isDraftShown) {
@@ -100,7 +97,10 @@ export const MainRegion = ({
   const stageIds = useAppStore(useShallow((state) => selectStageSessionIds({ state })));
   const maximizedId = useAppStore((state) => state.shellStageMaximized[workspaceId] ?? null);
   const isStageShown = useAppStore(
-    (state) => selectIsGridShown({ state }) && maximizedId !== activeId,
+    (state) => selectIsGridShown({ state }) && (maximizedId === null || maximizedId !== activeId),
+  );
+  const isBoardInCell = useAppStore(
+    (state) => isStageShown && selectStageViewIds({ state }).includes('@board'),
   );
   const surfaceIds = Array.from(new Set([...renderedIds, ...stageIds]));
   const [frameSession, setFrameSession] = useState(currentSession);
@@ -108,22 +108,34 @@ export const MainRegion = ({
     setFrameSession(currentSession);
   }
   const activeKey = activeKeyOf({
-    hasSession: currentSession !== null,
+    isStage: currentSession !== null || isStageShown,
     isDraftShown,
     isHomeShown,
     isBoardShown,
   });
   const layers: ReadonlyArray<PaneLayer> = [
-    {
-      key: 'board',
-      content: (
-        <PanelBoundary leaveLabel="Open home" onLeave={openHome}>
-          <LazyWorkspaceBoard workspaceId={workspaceId} />
-        </PanelBoundary>
-      ),
-    },
+    ...(isBoardInCell
+      ? []
+      : [
+          {
+            key: 'board',
+            content: (
+              <PanelBoundary leaveLabel="Open home" onLeave={openHome}>
+                <div
+                  className="h-full w-full"
+                  {...(isBoardShown && {
+                    'data-stage-surfaces': '',
+                    'data-pane-solo': '@board' satisfies StagePlaceId,
+                  })}
+                >
+                  <LazyWorkspaceBoard workspaceId={workspaceId} />
+                </div>
+              </PanelBoundary>
+            ),
+          },
+        ]),
     { key: 'empty', content: null },
-    ...(frameSession === null
+    ...(frameSession === null && !isStageShown
       ? []
       : [
           {

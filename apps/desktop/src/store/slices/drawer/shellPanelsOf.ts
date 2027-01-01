@@ -6,12 +6,10 @@ import { layoutOf } from './dockTabs/layoutOf';
 import { panelsOf } from './panelsOf';
 import { selectDetailDrawer } from './selectDetailDrawer';
 import type { DrawerFocus, DrawerGrid, OpenDrawer } from './state';
+import type { StageAddress } from '../../../shared/navigation/stageAddress';
 
 type Params = {
-  readonly state: Pick<
-    AppState,
-    'drawer' | 'drawerBack' | 'drawerGrid' | 'currentSessionId' | 'appStudio'
-  >;
+  readonly state: StageAddress & Pick<AppState, 'drawer' | 'drawerBack'>;
 };
 
 export type ShellPanels = {

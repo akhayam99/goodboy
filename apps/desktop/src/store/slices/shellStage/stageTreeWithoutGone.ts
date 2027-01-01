@@ -1,3 +1,4 @@
+import { stagePlaceIdOf } from './stagePlaceIdOf';
 import { paneLeavesOf, paneRemove, paneToolsOf, type PaneNode } from '@goodboy/ui';
 
 type Params = {
@@ -12,7 +13,7 @@ type Pruned = {
 
 export const stageTreeWithoutGone = ({ tree, liveIds }: Params): Pruned => {
   const leaves = paneLeavesOf({ tree });
-  const missing = leaves.filter((leaf) => !liveIds.has(leaf.id));
+  const missing = leaves.filter(({ id }) => !liveIds.has(id) && stagePlaceIdOf({ id }) === null);
   const isKeepingOne = missing.length === leaves.length && paneToolsOf({ tree }).length > 0;
   const gone = isKeepingOne ? missing.slice(1) : missing;
   return {

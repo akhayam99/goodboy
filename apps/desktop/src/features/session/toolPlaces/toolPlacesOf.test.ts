@@ -22,7 +22,14 @@ type SidesParams = {
 
 const sidesOf = ({ tree, room, sessionId = LEDGER }: SidesParams): ReadonlyArray<string> =>
   toolPlacesOf({
-    state: { drawerGrid: EMPTY_DRAWER_GRID, currentSessionId: sessionId, appStudio: null },
+    state: {
+      drawerGrid: EMPTY_DRAWER_GRID,
+      currentSessionId: sessionId,
+      currentWorkspaceId: null,
+      openBoardWorkspaceId: null,
+      shellStage: {},
+      appStudio: null,
+    },
     tree,
     key: 'terminal',
     room,

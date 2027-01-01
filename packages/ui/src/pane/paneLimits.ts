@@ -1,5 +1,6 @@
 export const PANE_LIMITS = {
   minWidthPx: 400,
+  placeMinWidthPx: 464,
   minHeightPx: 320,
   guestMinWidthPx: 320,
   guestMinHeightPx: 200,

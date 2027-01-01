@@ -66,7 +66,7 @@ beforeEach(async () => {
   await useAppStore.getState().openBesideOnStage({
     workspaceId: HARBORLINE,
     anchorId: LEDGER,
-    sessionId: NOTIFY,
+    viewId: NOTIFY,
     side: 'right',
     title: 'Notify relay',
   });
@@ -84,7 +84,7 @@ const placeBrowser = () =>
   useAppStore.getState().placeToolOnStage({
     workspaceId: HARBORLINE,
     key: 'browser',
-    sessionId: LEDGER,
+    soloId: LEDGER,
     anchorId: LEDGER,
     side: 'right',
     title: 'Browser',
@@ -166,7 +166,7 @@ describe('a tool between the sessions', () => {
     const outcome = await useAppStore.getState().placeToolOnStage({
       workspaceId: HARBORLINE,
       key: 'terminal',
-      sessionId: LEDGER,
+      soloId: LEDGER,
       anchorId: LEDGER,
       side: 'right',
       title: 'Terminal',
@@ -183,7 +183,7 @@ describe('a tool between the sessions', () => {
     const outcome = await useAppStore.getState().placeToolOnStage({
       workspaceId: HARBORLINE,
       key: 'monitoring',
-      sessionId: LEDGER,
+      soloId: LEDGER,
       anchorId: LEDGER,
       side: 'right',
       title: 'Monitor',
@@ -330,7 +330,7 @@ describe('a tool between two sessions when one of them closes', () => {
 
     const outcome = await useAppStore.getState().closeStageCell({
       workspaceId: HARBORLINE,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       title: 'Notify relay',
     });
 

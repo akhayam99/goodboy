@@ -1,6 +1,5 @@
 import { DOCK_FOCUS_PAGE, type PaneLeafRect } from '@goodboy/ui';
-import { brandId, type SessionId } from '@goodboy/types';
-import { focusStageSession } from '../navigation/focusStageSession';
+import { focusStageView } from '../navigation/focusStageView';
 import { focusPanelElement } from './focusPanelElement';
 import { focusShellPanel } from './focusShellPanel';
 
@@ -15,5 +14,5 @@ export const focusStageCell = ({ cell }: Params): void => {
     return;
   }
   focusShellPanel({ key: DOCK_FOCUS_PAGE });
-  focusStageSession({ sessionId: brandId<SessionId>({ value: cell.id }) });
+  focusStageView({ id: cell.id });
 };

@@ -1,5 +1,6 @@
 import { useShortcut } from '../../../shared/keyboard/useShortcut';
 import { useAppStore } from '../../../store';
+import { selectFocusedPlace } from '../../../shared/navigation/selectFocusedPlace';
 import { selectIsGridShown } from '../../../shared/navigation/selectIsGridShown';
 import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
 import { focusStageCell } from '../../../shared/shellFocus/focusStageCell';
@@ -16,7 +17,8 @@ const stepFocus = ({ step }: StepParams): void => {
     return;
   }
   const cells = stageCellsOf({ tree: selectStageViewTree({ state }) });
-  const focused = selectStagedFocus({ state }) ?? state.currentSessionId;
+  const focused =
+    selectStagedFocus({ state }) ?? selectFocusedPlace({ state }) ?? state.currentSessionId;
   const at = cells.findIndex((cell) => cell.id === focused);
   const next = cells[(at + step + cells.length) % cells.length];
   if (at >= 0 && next !== undefined) {

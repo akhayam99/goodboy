@@ -1,3 +1,4 @@
+import { paneIsPlaceId } from './paneIsPlaceId';
 import { PANE_LIMITS } from './paneLimits';
 import type { PaneAxis, PaneNode } from './paneTree';
 
@@ -18,7 +19,11 @@ const TOOL_MIN_PX = {
 
 export const paneMinSizeOf = ({ tree, axis }: Params): number => {
   if (tree.kind !== 'split') {
-    return tree.kind === 'tool' ? TOOL_MIN_PX[axis] : VIEW_MIN_PX[axis];
+    return tree.kind === 'tool'
+      ? TOOL_MIN_PX[axis]
+      : axis === 'row' && paneIsPlaceId({ id: tree.id })
+        ? PANE_LIMITS.placeMinWidthPx
+        : VIEW_MIN_PX[axis];
   }
   const sizes = tree.children.map((child) => paneMinSizeOf({ tree: child, axis }));
   return tree.axis === axis

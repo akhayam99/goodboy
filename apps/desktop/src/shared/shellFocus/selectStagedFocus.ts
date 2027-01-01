@@ -2,12 +2,10 @@ import type { AppState } from '../../store/types';
 import { stagedKeysShownOf } from '../navigation/stagedKeysShownOf';
 import { panelFocusKeyOf } from '../../store/slices/drawer/panelFocusKeyOf';
 import { shellPanelsOf } from '../../store/slices/drawer/shellPanelsOf';
+import type { StageAddress } from '../navigation/stageAddress';
 
 type Params = {
-  readonly state: Pick<
-    AppState,
-    'drawer' | 'drawerBack' | 'drawerGrid' | 'currentSessionId' | 'appStudio' | 'terminalPanelView'
-  >;
+  readonly state: StageAddress & Pick<AppState, 'drawer' | 'drawerBack' | 'terminalPanelView'>;
 };
 
 export const selectStagedFocus = ({ state }: Params): string | null => {

@@ -26,6 +26,7 @@ import { storeShellStage } from './storeShellStage';
 import { treesAreEqual } from './treesAreEqual';
 import type { ShellStageSlice, StageRetirement } from './types';
 import { isSameDockLayout } from '../drawer/isSameDockLayout';
+import { stagePlaceIdOf } from './stagePlaceIdOf';
 
 type RunParams = {
   readonly workspaceId: WorkspaceId;
@@ -204,7 +205,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         });
       }
     },
-    openBesideOnStage: async ({ workspaceId, anchorId, sessionId, side, title, room }) => {
+    openBesideOnStage: async ({ workspaceId, anchorId, viewId, side, title, room }) => {
       const refusal: StageRefusal = { sentence: null };
       const result = await write({
         workspaceId,
@@ -213,7 +214,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
           workspaceId,
           change: stageChanges.beside({
             anchorId,
-            sessionId,
+            viewId,
             side,
             room,
             hints: stageFitHintsOf({ state: get() }),
@@ -232,14 +233,14 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       }
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
-    placeToolOnStage: async ({ workspaceId, key, sessionId, anchorId, side, title, room }) => {
+    placeToolOnStage: async ({ workspaceId, key, soloId, anchorId, side, title, room }) => {
       const refusal: StageRefusal = { sentence: null };
       return moveTool({
         workspaceId,
         change: onShown({
           workspaceId,
           change: stageChanges.toolBeside({
-            soloId: sessionId,
+            soloId,
             anchorId,
             key,
             side,
@@ -278,14 +279,14 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         notOpenSentence: STAGE_TOOL_NOT_OPEN,
       });
     },
-    showSessionOnStage: async ({ workspaceId, targetId, sessionId, title = '' }) => {
+    showViewOnStage: async ({ workspaceId, targetId, viewId, title = '' }) => {
       const refusal: StageRefusal = { sentence: null };
       const result = await write({
         workspaceId,
-        failureTitle: "Couldn't show the session here",
+        failureTitle: "Couldn't show it here",
         change: onShown({
           workspaceId,
-          change: stageChanges.showHere({ targetId, sessionId, refusal }),
+          change: stageChanges.showHere({ targetId, viewId, refusal }),
         }),
       });
       if (title !== '') {
@@ -315,16 +316,16 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       });
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
-    closeStageCell: async ({ workspaceId, sessionId, title }) => {
+    closeStageCell: async ({ workspaceId, viewId, title }) => {
       const refusal: StageRefusal = { sentence: null };
       const result = await write({
         workspaceId,
         failureTitle: "Couldn't close the pane",
-        change: onShown({ workspaceId, change: stageChanges.close({ sessionId, refusal }) }),
+        change: onShown({ workspaceId, change: stageChanges.close({ viewId, refusal }) }),
       });
       if (result.settled?.isChanged === true) {
         set((state) =>
-          state.shellStageMaximized[workspaceId] === sessionId
+          state.shellStageMaximized[workspaceId] === viewId
             ? { shellStageMaximized: { ...state.shellStageMaximized, [workspaceId]: null } }
             : {},
         );
@@ -332,7 +333,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       offerUndo({
         workspaceId,
         headline: 'Closed the pane',
-        message: `${title} keeps running`,
+        message: stagePlaceIdOf({ id: viewId }) === null ? `${title} keeps running` : title,
         settled: result.settled,
         release: result.release,
       });
@@ -346,12 +347,12 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       });
       return stageOutcomeOf({ settled: result.settled, refusal: { sentence: null } });
     },
-    moveStageCell: async ({ workspaceId, sessionId, side }) => {
+    moveStageCell: async ({ workspaceId, viewId, side }) => {
       const refusal: StageRefusal = { sentence: null };
       const result = await write({
         workspaceId,
         failureTitle: "Couldn't move the pane",
-        change: onShown({ workspaceId, change: stageChanges.move({ sessionId, side, refusal }) }),
+        change: onShown({ workspaceId, change: stageChanges.move({ viewId, side, refusal }) }),
       });
       offerUndo({
         workspaceId,
@@ -385,10 +386,12 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         }));
       }
     },
-    setStageMaximized: ({ workspaceId, sessionId }) =>
+    setStageMaximized: ({ workspaceId, viewId }) =>
       set((state) => ({
-        shellStageMaximized: { ...state.shellStageMaximized, [workspaceId]: sessionId },
+        shellStageMaximized: { ...state.shellStageMaximized, [workspaceId]: viewId },
       })),
+    focusStagePlace: ({ placeId }) =>
+      set((state) => (state.shellStageFocus === placeId ? state : { shellStageFocus: placeId })),
     clearShellStageNotice: ({ workspaceId }) =>
       set((state) => ({ shellStageNotice: { ...state.shellStageNotice, [workspaceId]: null } })),
   };

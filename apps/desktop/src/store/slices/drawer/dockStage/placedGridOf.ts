@@ -1,11 +1,11 @@
 import { DOCK_BOTTOM_CAP } from '@goodboy/ui';
-import type { AppState } from '../../../types';
 import { bottomOf } from '../dockBottom/bottomOf';
 import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../state';
 import { stagedKeysShownOf } from '../../../../shared/navigation/stagedKeysShownOf';
+import type { StageAddress } from '../../../../shared/navigation/stageAddress';
 
 type Params = {
-  readonly state: Pick<AppState, 'drawerGrid' | 'currentSessionId' | 'appStudio'>;
+  readonly state: StageAddress;
 };
 
 type GridParams = {

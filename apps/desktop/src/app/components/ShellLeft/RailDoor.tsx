@@ -4,7 +4,9 @@ import { navEntryToneOf } from '../../../shared/components/navEntryToneOf';
 import type { RailRow } from '../../../shared/navigation/railRowOf';
 import { openColumnDoor, type ColumnActions, type ColumnDoor } from './columnDoors';
 import type { DoorSignal } from './doorSignal';
+import { RailDoorArea } from './RailDoorArea';
 import { railMarkOf } from './railMarkOf';
+import { stagePlaceOfDoor } from './stagePlaceOfDoor';
 
 type Props = {
   readonly door: ColumnDoor;
@@ -15,7 +17,8 @@ type Props = {
 };
 
 export const RailDoor = ({ door, place, signal, actions, badge = null }: Props) => {
-  const item = (
+  const placeId = stagePlaceOfDoor({ id: door.id });
+  const button = (
     <ShellRailItem
       id={door.id}
       icon={door.icon}
@@ -28,6 +31,14 @@ export const RailDoor = ({ door, place, signal, actions, badge = null }: Props) 
       onSelect={() => openColumnDoor({ id: door.id, actions })}
     />
   );
+  const item =
+    placeId === null ? (
+      button
+    ) : (
+      <RailDoorArea placeId={placeId} title={door.label}>
+        {button}
+      </RailDoorArea>
+    );
   if (badge === null) {
     return item;
   }

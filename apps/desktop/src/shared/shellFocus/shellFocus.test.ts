@@ -299,7 +299,7 @@ describe('the sessions side by side and the keyboard', () => {
     closeSlot({});
 
     await vi.waitFor(() => expect(closeStageCell).toHaveBeenCalledTimes(1));
-    expect(closeStageCell).toHaveBeenCalledWith(expect.objectContaining({ sessionId: SESSION_ID }));
+    expect(closeStageCell).toHaveBeenCalledWith(expect.objectContaining({ viewId: SESSION_ID }));
     expect(closeDrawer).not.toHaveBeenCalled();
     expect(closeDrawerEntry).not.toHaveBeenCalled();
   });
@@ -322,11 +322,11 @@ describe('the sessions side by side and the keyboard', () => {
       <div tabindex="-1" data-pane-cell="${OTHER_ID}"></div>`;
 
     document.querySelector<HTMLElement>('#inside')?.focus();
-    moveKeyboardToCell({ sessionId: OTHER_ID });
+    moveKeyboardToCell({ id: OTHER_ID });
     expect(document.activeElement?.getAttribute('data-pane-cell')).toBe(OTHER_ID);
 
     document.querySelector<HTMLElement>('#outside')?.focus();
-    moveKeyboardToCell({ sessionId: SESSION_ID });
+    moveKeyboardToCell({ id: SESSION_ID });
     expect(document.activeElement?.id).toBe('outside');
   });
 
@@ -335,7 +335,7 @@ describe('the sessions side by side and the keyboard', () => {
       <div tabindex="-1" data-pane-cell="${SESSION_ID}"><input id="inside" /></div>`;
     document.querySelector<HTMLElement>('#inside')?.focus();
 
-    moveKeyboardToCell({ sessionId: OTHER_ID });
+    moveKeyboardToCell({ id: OTHER_ID });
     document.body.insertAdjacentHTML(
       'beforeend',
       `<div tabindex="-1" data-pane-cell="${OTHER_ID}"></div>`,

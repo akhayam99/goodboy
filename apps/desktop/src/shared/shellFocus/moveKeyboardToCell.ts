@@ -1,22 +1,20 @@
-import type { SessionId } from '@goodboy/types';
-
 type Params = {
-  readonly sessionId: SessionId;
+  readonly id: string;
 };
 
-const cellOf = ({ sessionId }: Params): HTMLElement | undefined =>
+const cellOf = ({ id }: Params): HTMLElement | undefined =>
   Array.from(document.querySelectorAll<HTMLElement>('[data-pane-cell]')).find(
-    (element) => element.dataset.paneCell === sessionId,
+    (element) => element.dataset.paneCell === id,
   );
 
-export const moveKeyboardToCell = ({ sessionId }: Params): void => {
+export const moveKeyboardToCell = ({ id }: Params): void => {
   const active = document.activeElement;
   const from = active?.closest('[data-pane-cell], [data-pane-guest]') ?? null;
   if (from === null && active !== null && active !== document.body) {
     return;
   }
   const focusCell = (): boolean => {
-    const target = cellOf({ sessionId });
+    const target = cellOf({ id });
     if (target === undefined) {
       return false;
     }

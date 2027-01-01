@@ -465,8 +465,8 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   and a gutter drag writes the cell boxes by style with no render per move.
 - Maximize lasts while that session keeps the focus: any move of the focus to another
   session clears it (`useStageMaximizeReset`), so coming back never finds it maximized by
-  surprise. While it holds, the session head shows one **Restore the sessions** icon
-  (`SessionRestoreButton`, ⌘⇧↵) and nothing else changes in the head.
+  surprise. While it holds, the session head shows one **Restore the layout** icon
+  (`StageRestoreButton`, ⌘⇧↵) and nothing else changes in the head.
 - Every refused stage change says its sentence in one place, the stage notice
   (`noteStageOutcome` over `noteStageRefusal`): a close, a swap, a show here, a move, an
   open beside and a guest move all go through it. Following the focus onto a session that is
@@ -485,6 +485,29 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   is shown (`selectIsSessionShown`). The derived read facts (`viewedAgentIdOf`) still
   count only the focused cell as viewed, because a wider read would grow the shell
   budget `stageReadsComparedPerAgentWrite`.
+
+### A page beside a session
+
+The Board can be a cell too. It is a leaf with a reserved id (`@board`, `STAGE_PLACE_IDS`), so the drag, the
+marks, Move, Undo and the sizes are the ones of a session. Its minimum is 464 by 320 px.
+
+- **How it gets there**: drag its sidebar row, Option click it, or right click it and choose **Open beside**
+  (`RailDoorArea`). `openViewBeside` opens any view, `openSessionBeside` is the same for a session.
+- **Focus is a mark, not an address.** The focused page is `shellStageFocus` (`selectFocusedPlace`), the
+  session in use stays `currentSessionId`. So Back keeps one history, and the Terminal, the Browser and Ask go on
+  following the session.
+- **A session you open** from a card or the sidebar goes in the cell of the session in use and the page stays
+  (`useStageFollow`). In a grid without sessions it shows alone and the grid waits.
+- **A page you open from the sidebar** gets the focus when it is in the grid. When it is not, it opens full, as it
+  always did, and the grid waits behind it.
+- `stageViewKeyOf` is what the address names: a session or the Board. The grid shows when that key is in the tree.
+  With one view and a tool, the leaf is whatever is open, so a Terminal on the left stays there on the Board.
+- Putting something beside a page while another grid waits replaces that grid (`stageBaseTreeOf`); Undo brings it
+  back.
+- `StagePlaceCell` draws it. Its page head ends with the arrange menu (Move, Maximize) and Close
+  (`StagePlaceActions`, through `PaneActionsContext`).
+- **Keys reach one cell** (`CellFocusProvider`): the shortcuts of a view, Esc and the list keys are off in every cell
+  that has not the focus.
 
 ## Board model
 

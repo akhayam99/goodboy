@@ -1,16 +1,14 @@
-import type { Session } from '@goodboy/types';
-import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import { stageGuestKeyOf } from '../../../../store/slices/shellStage/stageGuestKeyOf';
 import { dockToolLabelOf } from '../../../../features/session/toolPlaces/dockToolLabelOf';
 
 type Params = {
   readonly id: string;
-  readonly session: Pick<Session, 'goal'> | undefined;
+  readonly title: string | null;
 };
 
-export const stageGuestNameOf = ({ id, session }: Params): string => {
-  if (session !== undefined) {
-    return sessionTitle({ session });
+export const stageGuestNameOf = ({ id, title }: Params): string => {
+  if (title !== null) {
+    return title;
   }
   return stageGuestKeyOf({ key: id }) ? dockToolLabelOf({ key: id }) : 'the session';
 };

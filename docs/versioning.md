@@ -81,7 +81,9 @@ A change that moves, renames or reshapes such state:
 The stage tree (`shell.stage`) saves as `v: 2` while it holds a tool beside the sessions; a build
 that reads only `v: 1` sees no stage then and keeps every session open. It counts as a one-way
 door of 0.62.0. Since 0.79.0 a `v: 2` tree can hold one session and a tool. Older builds want two
-sessions, so they read that tree as no stage, open the session alone and put the tool back in the dock.
+sessions, so they read that tree as no stage, open the session alone and put the tool back in the dock. A tree with a page beside
+a session is `v: 3`, written only while the page is there; every build before it reads no stage. If you lay out the page
+again on the older build, that layout replaces the newer one.
 
 ## Retired state
 

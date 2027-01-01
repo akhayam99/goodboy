@@ -2,14 +2,16 @@ import { DOCK_BOTTOM_CAP, type PaneNode, type PaneSide } from '@goodboy/ui';
 import { PANE_ROOT_ID, type DockPanelPlace } from '@goodboy/ui/pane-grid';
 import { placedGridOf } from '../../../store/slices/drawer/dockStage/placedGridOf';
 import { stagedKeysShownOf } from '../../../shared/navigation/stagedKeysShownOf';
+import { stageBaseTreeOf } from '../../../store/slices/shellStage/stageBaseTreeOf';
 import { stageGuestKeyOf } from '../../../store/slices/shellStage/stageGuestKeyOf';
 import { stageToolTreeOf } from '../../../store/slices/shellStage/stageToolTreeOf';
 import { treesAreEqual } from '../../../store/slices/shellStage/treesAreEqual';
 import type { StageRoom } from '../../../store/slices/shellStage/types';
-import type { AppState } from '../../../store/types';
+import { stageViewKeyOf } from '../../../shared/navigation/stageViewKeyOf';
+import type { StageAddress } from '../../../shared/navigation/stageAddress';
 
 type Params = {
-  readonly state: Pick<AppState, 'drawerGrid' | 'currentSessionId' | 'appStudio'>;
+  readonly state: StageAddress;
   readonly tree: PaneNode | null;
   readonly key: string;
   readonly room: StageRoom | null;
@@ -26,8 +28,8 @@ export const toolPlacesOf = ({ state, tree, key, room }: Params): ReadonlyArray<
   const keys = bottom?.keys ?? [];
   const isStaged = stagedKeysShownOf({ state }).includes(key);
   const isUnder = keys.includes(key);
-  const soloId = state.currentSessionId;
-  const base: PaneNode | null = soloId === null ? null : (tree ?? { kind: 'leaf', id: soloId });
+  const soloId = stageViewKeyOf({ state });
+  const base = soloId === null ? null : stageBaseTreeOf({ tree, anchorId: soloId });
   const treeAt = ({ side }: SideParams): PaneNode | null =>
     stageToolTreeOf({
       tree: base,

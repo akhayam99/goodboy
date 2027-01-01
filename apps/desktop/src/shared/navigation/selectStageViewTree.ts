@@ -1,19 +1,17 @@
 import type { PaneNode } from '@goodboy/ui';
-import { stagedKeysShownOf } from './stagedKeysShownOf';
-import type { AppState } from '../../store/types';
+import type { StageAddress } from './stageAddress';
 import { selectStageTree } from './selectStageTree';
+import { stagedKeysShownOf } from './stagedKeysShownOf';
 import { stageTreeViewOf } from './stageTreeViewOf';
+import { stageViewKeyOf } from './stageViewKeyOf';
 
 type Params = {
-  readonly state: Pick<
-    AppState,
-    'shellStage' | 'currentWorkspaceId' | 'currentSessionId' | 'drawerGrid' | 'appStudio'
-  >;
+  readonly state: StageAddress;
 };
 
 export const selectStageViewTree = ({ state }: Params): PaneNode | null =>
   stageTreeViewOf({
     tree: selectStageTree({ state }),
-    soloId: state.currentSessionId,
+    soloId: stageViewKeyOf({ state }),
     staged: stagedKeysShownOf({ state }),
   });

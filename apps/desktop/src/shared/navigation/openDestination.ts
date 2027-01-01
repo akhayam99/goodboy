@@ -8,6 +8,8 @@ import { selectIsSessionDraftShown } from '../../store/slices/sessionDraft/selec
 import { isStudioOverSession } from './columnPlace';
 import type { PageDestinationId } from './destinations';
 import { selectColumnPlace } from './selectColumnPlace';
+import { focusStagePlace } from './focusStagePlace';
+import { selectStageViewIds } from './selectStageViewIds';
 
 type Params = {
   readonly id: PageDestinationId | 'home' | 'board';
@@ -22,6 +24,10 @@ export const openDestination = ({ id }: Params): void => {
     return;
   }
   if (id === 'board') {
+    if (state.appStudio === null && selectStageViewIds({ state }).includes('@board')) {
+      focusStagePlace({ placeId: '@board' });
+      return;
+    }
     if (
       state.currentSessionId !== null ||
       state.appStudio !== null ||

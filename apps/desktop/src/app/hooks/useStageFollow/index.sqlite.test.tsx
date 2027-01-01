@@ -66,7 +66,7 @@ beforeEach(async () => {
   await useAppStore.getState().openBesideOnStage({
     workspaceId: HARBORLINE,
     anchorId: LEDGER,
-    sessionId: NOTIFY,
+    viewId: NOTIFY,
     side: 'right',
     title: '',
   });
@@ -99,7 +99,7 @@ const openBrowserBeside = async (): Promise<void> => {
   const placed = await useAppStore.getState().placeToolOnStage({
     workspaceId: HARBORLINE,
     key: 'browser',
-    sessionId: null,
+    soloId: null,
     anchorId: LEDGER,
     side: 'left',
     title: 'Browser',
@@ -167,10 +167,10 @@ describe('useStageFollow', () => {
     renderHook(() => useStageFollow());
 
     await act(async () => {
-      await useAppStore.getState().showSessionOnStage({
+      await useAppStore.getState().showViewOnStage({
         workspaceId: HARBORLINE,
         targetId: NOTIFY,
-        sessionId: PAYMENTS,
+        viewId: PAYMENTS,
       });
     });
 

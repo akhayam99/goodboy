@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { paneLeavesOf } from '@goodboy/ui';
 import { brandId, type SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
+import { stagePlaceIdOf } from '../../../store/slices/shellStage/stagePlaceIdOf';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { selectStageTree } from '../../../shared/navigation/selectStageTree';
 import { useStageUndone } from '../useStageUndone';
@@ -20,7 +21,9 @@ export const useStageFollow = (): void => {
     if (tree === null) {
       return;
     }
-    const ids = paneLeavesOf({ tree }).map((leaf) => leaf.id);
+    const ids = paneLeavesOf({ tree }).flatMap(({ id }) =>
+      stagePlaceIdOf({ id }) === null ? [id] : [],
+    );
     const anchor = anchorRef.current;
     const isInFlight = inFlightRef.current > 0;
     if (current === null) {
@@ -49,11 +52,11 @@ export const useStageFollow = (): void => {
     anchorRef.current = current;
     inFlightRef.current += 1;
     void state
-      .showSessionOnStage({
+      .showViewOnStage({
         workspaceId,
         targetId: brandId<SessionId>({ value: target }),
-        sessionId: current,
-        title: ids.length > 1 ? sessionTitle({ session }) : '',
+        viewId: current,
+        title: paneLeavesOf({ tree }).length > 1 ? sessionTitle({ session }) : '',
       })
       .then((outcome) => {
         inFlightRef.current -= 1;

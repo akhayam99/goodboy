@@ -71,7 +71,7 @@ const place = ({ side }: PlaceParams) =>
   useAppStore.getState().placeToolOnStage({
     workspaceId: HARBORLINE,
     key: 'browser',
-    sessionId: LEDGER,
+    soloId: LEDGER,
     anchorId: PANE_ROOT_ID,
     side,
     title: 'Browser',
@@ -127,10 +127,10 @@ describe('a tool beside the only session', () => {
 
     expect(shownIds()).toEqual([NOTIFY]);
 
-    await useAppStore.getState().showSessionOnStage({
+    await useAppStore.getState().showViewOnStage({
       workspaceId: HARBORLINE,
       targetId: LEDGER,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       title: '',
     });
     expect(paneLeavesOf({ tree: tree() }).map((leaf) => leaf.id)).toEqual([NOTIFY]);
@@ -219,7 +219,7 @@ describe('a grid of sessions', () => {
     await useAppStore.getState().openBesideOnStage({
       workspaceId: HARBORLINE,
       anchorId: LEDGER,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       side: 'right',
       title: 'Notify relay',
     });
@@ -243,7 +243,7 @@ describe('a grid of sessions', () => {
     const outcome = await useAppStore.getState().openBesideOnStage({
       workspaceId: HARBORLINE,
       anchorId: LEDGER,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       side: 'right',
       title: 'Notify relay',
       room: { width: 1040, height: 724 },
@@ -261,7 +261,7 @@ describe('a grid of sessions', () => {
     await useAppStore.getState().openBesideOnStage({
       workspaceId: HARBORLINE,
       anchorId: LEDGER,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       side: 'right',
       title: '',
     });
@@ -310,7 +310,7 @@ describe('a grid of sessions', () => {
     const outcome = await useAppStore.getState().openBesideOnStage({
       workspaceId: HARBORLINE,
       anchorId: NOTIFY,
-      sessionId: LEDGER,
+      viewId: LEDGER,
       side: 'right',
       title: '',
     });

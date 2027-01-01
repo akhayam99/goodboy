@@ -1,8 +1,9 @@
-import { paneNeighbourOf, type PaneSide } from '@goodboy/ui';
+import type { PaneSide } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import type { AppState } from '../../../store/types';
 import { selectIsInSplit } from '../../../shared/navigation/selectIsInSplit';
-import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
+import { stageViewKeyOf } from '../../../shared/navigation/stageViewKeyOf';
+import { stageMovesOf } from '../../../shared/navigation/stageMovesOf';
 
 type Params = {
   readonly state: AppState;
@@ -17,24 +18,20 @@ type StageFacts = {
   readonly stageMoves: ReadonlyArray<PaneSide>;
 };
 
-const SIDES: ReadonlyArray<PaneSide> = ['left', 'right', 'top', 'bottom'];
-
 export const stageFactsOf = ({ state, sessionId, isArchived }: Params): StageFacts => {
-  const tree = selectStageViewTree({ state });
   const isOnStage = selectIsInSplit({ state, sessionId });
+  const key = stageViewKeyOf({ state });
   const workspaceId = state.currentWorkspaceId;
   const isMaximized = workspaceId !== null && state.shellStageMaximized[workspaceId] === sessionId;
   return {
     canOpenBeside:
       !isArchived &&
       !isOnStage &&
-      state.currentSessionId !== null &&
-      state.currentSessionId !== sessionId &&
+      key !== null &&
+      key !== sessionId &&
       state.sessions.some((session) => session.id === sessionId),
     isOnStage,
     isMaximized,
-    stageMoves: isOnStage
-      ? SIDES.filter((side) => paneNeighbourOf({ tree, fromId: sessionId, side }) !== null)
-      : [],
+    stageMoves: isOnStage ? stageMovesOf({ state, id: sessionId }) : [],
   };
 };

@@ -202,21 +202,19 @@ describe('the session head', () => {
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID }) });
     const workspaceId = FLOW_SESSION.workspaceId;
     renderWorkspace();
-    expect(screen.queryByRole('button', { name: 'Restore the sessions' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Restore the layout' })).toBeNull();
 
-    act(() =>
-      useAppStore.getState().setStageMaximized({ workspaceId, sessionId: FLOW_SESSION_ID }),
-    );
+    act(() => useAppStore.getState().setStageMaximized({ workspaceId, viewId: FLOW_SESSION_ID }));
     expect(titleRowLabels()).toEqual([
       'New in this session',
       'More session actions',
-      'Restore the sessions',
+      'Restore the layout',
       'Close session',
     ]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Restore the sessions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Restore the layout' }));
     expect(useAppStore.getState().shellStageMaximized[workspaceId]).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Restore the sessions' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Restore the layout' })).toBeNull();
   });
 
   it('starts the rename on a click of the title on the Overview, and on F2', () => {

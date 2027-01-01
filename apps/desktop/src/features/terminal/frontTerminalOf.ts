@@ -9,24 +9,23 @@ import { shownTerminalOf } from './shownTerminalOf';
 import { terminalGroupsInState } from './terminalGroupsInState';
 import { terminalPanelStripOf } from './terminalPanelStripOf';
 import type { TerminalWorktree } from './terminalWorktrees';
+import type { StageAddress } from '../../shared/navigation/stageAddress';
 
 type Params = {
-  readonly state: Pick<
-    AppState,
-    | 'terminalTabs'
-    | 'sessions'
-    | 'archivedSessions'
-    | 'sessionProjectMounts'
-    | 'projects'
-    | 'drawer'
-    | 'drawerBack'
-    | 'drawerGrid'
-    | 'currentSessionId'
-    | 'appStudio'
-    | 'terminalPanelView'
-    | 'terminalSelection'
-    | 'terminalWorktreeActive'
-  >;
+  readonly state: StageAddress &
+    Pick<
+      AppState,
+      | 'terminalTabs'
+      | 'sessions'
+      | 'archivedSessions'
+      | 'sessionProjectMounts'
+      | 'projects'
+      | 'drawer'
+      | 'drawerBack'
+      | 'terminalPanelView'
+      | 'terminalSelection'
+      | 'terminalWorktreeActive'
+    >;
   readonly workspaceId: WorkspaceId | null;
 };
 

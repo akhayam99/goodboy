@@ -7,10 +7,11 @@ import {
   paneRemoveTool,
 } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
-import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { stageFitHintsOf } from '../../../store/slices/shellStage/stageFitHintsOf';
-import { sessionTitle } from '../../../shared/utils/sessionTitle';
-import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
+import { selectFocusedPlace } from '../../../shared/navigation/selectFocusedPlace';
+import { selectStageShownTree } from '../../../shared/navigation/selectStageShownTree';
+import { stageViewKeyOf } from '../../../shared/navigation/stageViewKeyOf';
+import { stageViewTitleOf } from '../../../shared/navigation/stageViewTitleOf';
 import { dropOnStage } from '../../components/MainRegion/stage/dropOnStage';
 import { stageCellBoxesOf } from '../../components/MainRegion/stage/stageCellBoxesOf';
 import { stageJudgementOf } from '../../components/MainRegion/stage/stageJudgementOf';
@@ -18,6 +19,10 @@ import { stageLandingOf } from '../../components/MainRegion/stage/stageLandingOf
 import { stageNextTreeOf } from '../../components/MainRegion/stage/stageNextTreeOf';
 import { stagePageWidthOf } from '../../../features/session/toolPlaces/stagePageWidthOf';
 import { STAGE_STRIP_PX } from '../../components/MainRegion/stage/stageStripPx';
+
+type NameParams = {
+  readonly viewId: string;
+};
 
 type Params = {
   readonly rootRef: RefObject<HTMLElement | null>;
@@ -39,22 +44,22 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
             const state = useAppStore.getState();
             return root === null
               ? []
-              : stageCellBoxesOf({ root, soloId: state.currentSessionId ?? '' });
+              : stageCellBoxesOf({ root, soloId: stageViewKeyOf({ state }) ?? '' });
           },
           judge: ({ id, zone, twinId }) => {
             const state = useAppStore.getState();
             const box = rootRef.current?.getBoundingClientRect();
             const zoneId = zone.kind === 'swap' ? zone.targetId : zone.anchorId;
-            const zoneSession = sessionById(state.sessions, zoneId);
-            const twin = twinId === undefined ? undefined : sessionById(state.sessions, twinId);
+            const nameOf = ({ viewId }: NameParams): string | null =>
+              stageViewTitleOf({ sessions: state.sessions, id: viewId });
             return stageJudgementOf({
-              tree: selectStageViewTree({ state }),
-              anchorId: state.currentSessionId,
+              tree: selectStageShownTree({ state }),
+              anchorId: stageViewKeyOf({ state }),
               draggedId: id,
-              isDraggedKnown: sessionById(state.sessions, id) !== undefined,
+              isDraggedKnown: nameOf({ viewId: id }) !== null,
               zone,
-              zoneTitle: zoneSession === undefined ? '' : sessionTitle({ session: zoneSession }),
-              twinTitle: twin === undefined ? null : sessionTitle({ session: twin }),
+              zoneTitle: nameOf({ viewId: zoneId }) ?? '',
+              twinTitle: twinId === undefined ? null : nameOf({ viewId: twinId }),
               hints: stageFitHintsOf({ state }),
               width: box?.width ?? 0,
               height: box?.height ?? 0,
@@ -67,8 +72,8 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
             return box === undefined
               ? null
               : stageLandingOf({
-                  tree: selectStageViewTree({ state }),
-                  anchorId: state.currentSessionId,
+                  tree: selectStageShownTree({ state }),
+                  anchorId: stageViewKeyOf({ state }),
                   draggedId: id,
                   zone,
                   origin: { x: box.x, y: box.y },
@@ -80,7 +85,7 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
           pageMinWidth: ({ id, zone }) => {
             const state = useAppStore.getState();
             const next = stageNextTreeOf({
-              tree: selectStageViewTree({ state }),
+              tree: selectStageShownTree({ state }),
               draggedId: id,
               zone,
             });
@@ -94,12 +99,12 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
             if (box === undefined) {
               return null;
             }
-            const whole = selectStageViewTree({ state });
+            const whole = selectStageShownTree({ state });
             const tree =
               whole === null || without === undefined
                 ? whole
                 : paneRemoveTool({ tree: whole, key: without });
-            const soloId = state.currentSessionId;
+            const soloId = selectFocusedPlace({ state }) ?? stageViewKeyOf({ state });
             if (tree === null) {
               return soloId === null
                 ? null
@@ -129,13 +134,15 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
                 candidate.getAttribute('data-pane-cell') === id ||
                 candidate.getAttribute('data-pane-solo') === id,
             ) ?? null,
-          isKnown: ({ id }) => sessionById(useAppStore.getState().sessions, id) !== undefined,
+          isKnown: ({ id }) =>
+            stageViewTitleOf({ sessions: useAppStore.getState().sessions, id }) !== null,
           subscribe: ({ listener }) =>
             useAppStore.subscribe((state, before) => {
               if (
                 state.sessions !== before.sessions ||
                 state.shellStage !== before.shellStage ||
-                state.currentSessionId !== before.currentSessionId
+                state.currentSessionId !== before.currentSessionId ||
+                state.openBoardWorkspaceId !== before.openBoardWorkspaceId
               ) {
                 listener();
               }

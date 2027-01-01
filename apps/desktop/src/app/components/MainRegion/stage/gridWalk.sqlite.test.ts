@@ -17,9 +17,12 @@ import { moveDockOrStage } from '../../../../features/session/toolPlaces/moveDoc
 import { toolPlacesOf } from '../../../../features/session/toolPlaces/toolPlacesOf';
 import { useStageFollow } from '../../../hooks/useStageFollow';
 import { useSessionPinsSync } from '../../../../features/workspace/hooks/useSessionPinsSync';
+import { closeStageView } from '../../../../shared/navigation/closeStageView';
 import { closeSessionCell } from '../../../../shared/navigation/closeSessionCell';
 import { openDestination } from '../../../../shared/navigation/openDestination';
-import { selectStageSessionIds } from '../../../../shared/navigation/selectStageSessionIds';
+import { openViewBeside } from '../../../../shared/navigation/openViewBeside';
+import { stageViewKeyOf } from '../../../../shared/navigation/stageViewKeyOf';
+import { selectStageViewIds } from '../../../../shared/navigation/selectStageViewIds';
 import { selectStageViewTree } from '../../../../shared/navigation/selectStageViewTree';
 import { closeShellPanel } from '../../../../shared/shellFocus/closeShellPanel';
 import { focusShellPanel } from '../../../../shared/shellFocus/focusShellPanel';
@@ -28,6 +31,7 @@ import { dockGridOwner } from '../../../../store/slices/drawer/dockGridWrites';
 import { placedGridOf } from '../../../../store/slices/drawer/dockStage/placedGridOf';
 import { panelFocusKeyOf } from '../../../../store/slices/drawer/panelFocusKeyOf';
 import { shellPanelsOf } from '../../../../store/slices/drawer/shellPanelsOf';
+import { stagePlaceIdOf } from '../../../../store/slices/shellStage/stagePlaceIdOf';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
 import {
   buildStorySession,
@@ -209,13 +213,32 @@ const WALK_STEPS: ReadonlyArray<Step> = [
       const outcome = await state().openBesideOnStage({
         workspaceId: HARBORLINE,
         anchorId,
-        sessionId: session.id,
+        viewId: session.id,
         side,
         title: '',
         room: ROOM,
       });
       expect(outcome.isDone, `a session opens ${side} when there is room for it`).toBe(canOpen);
     },
+  },
+  {
+    name: 'open the Board beside',
+    run: () => openViewBeside({ viewId: '@board' }),
+  },
+  {
+    name: 'focus the Board',
+    run: () => {
+      if (selectStageViewIds({ state: state() }).includes('@board')) {
+        state().focusStagePlace({ placeId: '@board' });
+      }
+    },
+  },
+  {
+    name: 'close the Board pane',
+    run: () =>
+      selectStageViewIds({ state: state() }).includes('@board')
+        ? closeStageView({ viewId: '@board' })
+        : undefined,
   },
   {
     name: 'open a session',
@@ -229,8 +252,9 @@ const WALK_STEPS: ReadonlyArray<Step> = [
   {
     name: 'close a session',
     run: (seeded) => {
-      const shown = selectStageSessionIds({ state: state() });
-      const sessionId = pickOf(shown, seeded) ?? state().currentSessionId;
+      const shown = selectStageViewIds({ state: state() });
+      const open = state().sessions.filter(({ id }) => shown.some((one) => one === id));
+      const sessionId = pickOf(open, seeded)?.id ?? state().currentSessionId;
       if (sessionId !== null) {
         closeSessionCell({ sessionId });
       }
@@ -298,12 +322,12 @@ const checkPage = (trail: string): void => {
   const now = state();
   const known = now.sessions.map((session) => session.id);
   const tree = selectStageViewTree({ state: now });
-  const shown = selectStageSessionIds({ state: now });
+  const shown = selectStageViewIds({ state: now });
   if (now.currentSessionId !== null) {
     expect(known, `${trail}: the open page is a session`).toContain(now.currentSessionId);
   }
   expect(
-    shown.filter((id) => !known.includes(id)),
+    shown.filter((id) => stagePlaceIdOf({ id }) === null && !known.some((one) => one === id)),
     `${trail}: no gone session`,
   ).toEqual([]);
 
@@ -327,8 +351,8 @@ const checkPage = (trail: string): void => {
   if (tree !== null && shown.length > 0) {
     expect(
       paneLeavesOf({ tree }).map((leaf) => leaf.id),
-      `${trail}: the session in use is drawn`,
-    ).toContain(now.currentSessionId);
+      `${trail}: the view in use is drawn`,
+    ).toContain(stageViewKeyOf({ state: now }));
     const gaps = 1.05;
     const area = paneRectsOf({ tree, ...ROOM }).reduce(
       (sum, rect) => sum + rect.width * rect.height,
@@ -353,7 +377,7 @@ const readsAtRest = async (): Promise<number> => {
 
 const isCrowded = (): boolean => {
   const tree = selectStageViewTree({ state: state() });
-  return selectStageSessionIds({ state: state() }).length > 1 && paneToolsOf({ tree }).length > 0;
+  return selectStageViewIds({ state: state() }).length > 1 && paneToolsOf({ tree }).length > 0;
 };
 
 describe('a walk of random steps over the grid', () => {

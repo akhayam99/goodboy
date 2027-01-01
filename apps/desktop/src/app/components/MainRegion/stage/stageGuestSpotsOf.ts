@@ -20,7 +20,7 @@ import {
 } from '../../../../store/slices/shellStage/stageToolTreeOf';
 import type { StageRoom } from '../../../../store/slices/shellStage/types';
 import { treesAreEqual } from '../../../../store/slices/shellStage/treesAreEqual';
-import { stageTreeWithSolo } from '../../../../store/slices/shellStage/stageTreeWithSolo';
+import { stageBaseTreeOf } from '../../../../store/slices/shellStage/stageBaseTreeOf';
 import { stageGuestRoomsOf } from './stageGuestRoomsOf';
 import { stageRootSpotsOf } from './stageRootSpotsOf';
 import { stageSideNameOf } from './stageSideNameOf';
@@ -123,8 +123,7 @@ export const stageGuestSpotsOf = ({
   nameOf,
   widthOf,
 }: Params): ReadonlyArray<DockStageSpot> => {
-  const alone: PaneNode | null = soloId === null ? null : { kind: 'leaf', id: soloId };
-  const tree = stageTreeWithSolo({ tree: saved, soloId }) ?? alone;
+  const tree = soloId === null ? null : stageBaseTreeOf({ tree: saved, anchorId: soloId });
   const [firstView, secondView] = paneLeavesOf({ tree });
   if (tree === null || firstView === undefined) {
     return [];

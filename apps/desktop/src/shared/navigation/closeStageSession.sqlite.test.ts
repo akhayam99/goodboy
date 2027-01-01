@@ -63,7 +63,7 @@ beforeEach(async () => {
   await useAppStore.getState().openBesideOnStage({
     workspaceId: HARBORLINE,
     anchorId: LEDGER,
-    sessionId: NOTIFY,
+    viewId: NOTIFY,
     side: 'right',
     title: '',
   });
@@ -96,7 +96,7 @@ describe('closing a cell of the stage', () => {
       const outcome = await useAppStore.getState().placeToolOnStage({
         workspaceId: HARBORLINE,
         key: 'browser',
-        sessionId: LEDGER,
+        soloId: LEDGER,
         anchorId: PANE_ROOT_ID,
         side,
         title: 'Browser',
@@ -116,7 +116,7 @@ describe('closing a cell of the stage', () => {
     await useAppStore.getState().placeToolOnStage({
       workspaceId: HARBORLINE,
       key: 'browser',
-      sessionId: LEDGER,
+      soloId: LEDGER,
       anchorId: PANE_ROOT_ID,
       side: 'left',
       title: 'Browser',

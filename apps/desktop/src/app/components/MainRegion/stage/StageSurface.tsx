@@ -1,9 +1,9 @@
 import { Suspense, useState, type CSSProperties } from 'react';
 import { cn, usePaneDrag } from '@goodboy/ui';
 import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
-import { useSessionById } from '../../../../store';
+import { useAppStore, useSessionById } from '../../../../store';
 import { focusStageSession } from '../../../../shared/navigation/focusStageSession';
-import { CellShortcutContext } from '../../../../shared/keyboard/CellShortcutContext';
+import { CellFocusProvider } from './CellFocusProvider';
 import { StageCellNameContext } from '../../../../shared/navigation/StageCellNameContext';
 import { PlaceSkeleton } from '../../../../shared/components/PlaceSkeleton';
 import { SessionFrame } from '../../SessionRail/SessionFrame';
@@ -20,6 +20,7 @@ const KeepAliveWorkSurface = lazyNamed({
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly sessionId: string;
+  readonly isInUse: boolean;
   readonly isFocused: boolean;
   readonly isRinged: boolean;
   readonly isQuiet: boolean;
@@ -32,6 +33,7 @@ type Props = {
 export const StageSurface = ({
   workspaceId,
   sessionId,
+  isInUse,
   isFocused,
   isRinged,
   isQuiet,
@@ -43,6 +45,7 @@ export const StageSurface = ({
   const id = brandId<SessionId>({ value: sessionId });
   const session = useSessionById(id);
   const drag = usePaneDrag();
+  const focusPlace = useAppStore((state) => state.focusStagePlace);
   const [isHeadOver, setIsHeadOver] = useState(false);
   if (session === null) {
     return null;
@@ -70,9 +73,14 @@ export const StageSurface = ({
       }}
       onPointerLeave={() => setIsHeadOver(false)}
       onPointerDownCapture={() => {
-        if (isCell && !isFocused) {
-          focusStageSession({ sessionId: id });
+        if (!isCell || isFocused) {
+          return;
         }
+        if (isInUse) {
+          focusPlace({ placeId: null });
+          return;
+        }
+        focusStageSession({ sessionId: id });
       }}
       className={cn(
         'absolute',
@@ -86,16 +94,16 @@ export const StageSurface = ({
       {isCell ? (
         <StageCellGrip
           workspaceId={workspaceId}
-          sessionId={id}
+          viewId={id}
           title={title}
           isShown={isHeadOver}
           onDragStart={(event) => drag.start({ event, id: sessionId, title })}
           onLift={({ element }) => drag.lift({ element, id: sessionId, title })}
         />
       ) : null}
-      <CellShortcutContext.Provider value={isFocused}>
+      <CellFocusProvider isFocused={isFocused}>
         <StageCellNameContext.Provider value={isCell ? (label ?? null) : null}>
-          <SessionFrame session={session} isToolsShown={isFocused}>
+          <SessionFrame session={session} isToolsShown={isInUse}>
             <Suspense
               fallback={<PlaceSkeleton shape="rows" page="overview" label="Loading the session" />}
             >
@@ -103,7 +111,7 @@ export const StageSurface = ({
             </Suspense>
           </SessionFrame>
         </StageCellNameContext.Provider>
-      </CellShortcutContext.Provider>
+      </CellFocusProvider>
     </div>
   );
 };

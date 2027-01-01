@@ -1,11 +1,12 @@
 import { paneLeavesOf, type PaneDropRequest } from '@goodboy/ui';
-import { brandId, type SessionId } from '@goodboy/types';
-import { sessionPlace, useAppStore } from '../../../../store';
-import { openSessionBeside } from '../../../../shared/navigation/openSessionBeside';
-import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
-import { sessionTitle } from '../../../../shared/utils/sessionTitle';
-import { focusStageSession } from '../../../../shared/navigation/focusStageSession';
+import { useAppStore } from '../../../../store';
+import { stageViewIdOf } from '../../../../store/slices/shellStage/stageViewIdOf';
+import { focusStageView } from '../../../../shared/navigation/focusStageView';
 import { noteStageOutcome } from '../../../../shared/navigation/noteStageOutcome';
+import { openViewBeside } from '../../../../shared/navigation/openViewBeside';
+import { selectStageShownTree } from '../../../../shared/navigation/selectStageShownTree';
+import { stageViewKeyOf } from '../../../../shared/navigation/stageViewKeyOf';
+import { stageViewTitleOf } from '../../../../shared/navigation/stageViewTitleOf';
 
 type Params = {
   readonly request: PaneDropRequest;
@@ -13,51 +14,35 @@ type Params = {
 
 export const dropOnStage = async ({ request }: Params): Promise<boolean> => {
   const state = useAppStore.getState();
-  const { zone } = request;
-  const sessionId = brandId<SessionId>({ value: request.id });
+  const { id, zone } = request;
+  const viewId = stageViewIdOf({ id });
   const workspaceId = state.currentWorkspaceId;
   const anchorId = zone.kind === 'swap' ? zone.targetId : zone.anchorId;
-  if (workspaceId === null || anchorId === '' || state.currentSessionId === null) {
-    state.navigate({ to: sessionPlace({ sessionId }) });
+  if (workspaceId === null || anchorId === '' || stageViewKeyOf({ state }) === null) {
+    focusStageView({ id });
     return true;
   }
   if (zone.kind === 'edge') {
-    const outcome = await openSessionBeside({
-      sessionId,
+    const outcome = await openViewBeside({
+      viewId,
       side: zone.side,
-      anchorId: brandId<SessionId>({ value: zone.anchorId }),
+      anchorId: stageViewIdOf({ id: zone.anchorId }),
     });
     return outcome.isDone;
   }
-  const tree = state.shellStage[workspaceId] ?? null;
-  const isOnStage = tree !== null && paneLeavesOf({ tree }).some((leaf) => leaf.id === request.id);
-  const target = brandId<SessionId>({ value: zone.targetId });
-  const session = sessionById(state.sessions, sessionId);
-  const title = sessionTitle({ session });
-  if (isOnStage) {
-    const outcome = await state.swapOnStage({
-      workspaceId,
-      first: target,
-      second: sessionId,
-      title,
-    });
-    if (outcome.isDone) {
-      focusStageSession({ sessionId });
-    }
-    return noteStageOutcome({ workspaceId, outcome }).isDone;
-  }
+  const tree = selectStageShownTree({ state });
   if (tree === null) {
-    state.navigate({ to: sessionPlace({ sessionId }) });
+    focusStageView({ id });
     return true;
   }
-  const outcome = await state.showSessionOnStage({
-    workspaceId,
-    targetId: target,
-    sessionId,
-    title,
-  });
+  const target = stageViewIdOf({ id: zone.targetId });
+  const title = stageViewTitleOf({ sessions: state.sessions, id }) ?? '';
+  const isOnStage = paneLeavesOf({ tree }).some((leaf) => leaf.id === id);
+  const outcome = isOnStage
+    ? await state.swapOnStage({ workspaceId, first: target, second: viewId, title })
+    : await state.showViewOnStage({ workspaceId, targetId: target, viewId, title });
   if (outcome.isDone) {
-    focusStageSession({ sessionId });
+    focusStageView({ id });
   }
   return noteStageOutcome({ workspaceId, outcome }).isDone;
 };

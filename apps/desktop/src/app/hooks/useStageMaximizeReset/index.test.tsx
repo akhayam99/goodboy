@@ -51,7 +51,7 @@ describe('useStageMaximizeReset', () => {
     }
     act(() => {
       useAppStore.getState().navigate({ to: sessionPlace({ sessionId: a }) });
-      useAppStore.getState().setStageMaximized({ workspaceId: WORKSPACE_ID, sessionId: a });
+      useAppStore.getState().setStageMaximized({ workspaceId: WORKSPACE_ID, viewId: a });
     });
     renderHook(() => useStageMaximizeReset());
     expect(maximizedNow()).toBe(a);

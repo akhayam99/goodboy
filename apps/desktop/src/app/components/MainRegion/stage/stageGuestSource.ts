@@ -1,7 +1,8 @@
 import type { DockStageSource } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
-import { selectStageViewTree } from '../../../../shared/navigation/selectStageViewTree';
-import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
+import { selectStageShownTree } from '../../../../shared/navigation/selectStageShownTree';
+import { stageViewKeyOf } from '../../../../shared/navigation/stageViewKeyOf';
+import { stageViewTitleOf } from '../../../../shared/navigation/stageViewTitleOf';
 import { stageFitHintsOf } from '../../../../store/slices/shellStage/stageFitHintsOf';
 import { stageGuestCellsOf } from './stageGuestCellsOf';
 import { stageGuestNameOf } from './stageGuestNameOf';
@@ -20,8 +21,8 @@ export const STAGE_GUEST_SOURCE: DockStageSource = {
     const stage = { x: box.x, y: box.y, width: box.width, height: box.height };
     const room = stageToolRoomOf({ state, toolKey: key, stage });
     return stageGuestSpotsOf({
-      tree: selectStageViewTree({ state }),
-      soloId: state.currentSessionId,
+      tree: selectStageShownTree({ state }),
+      soloId: stageViewKeyOf({ state }),
       key,
       cells: stageGuestCellsOf({ root: surfaces }),
       stage,
@@ -29,7 +30,8 @@ export const STAGE_GUEST_SOURCE: DockStageSource = {
       hints: stageFitHintsOf({ state, movingKey: key }),
       widthOf: ({ tree }) =>
         stagePageWidthOf({ tree, width: box.width, height: box.height, without: key }),
-      nameOf: ({ id }) => stageGuestNameOf({ id, session: sessionById(state.sessions, id) }),
+      nameOf: ({ id }) =>
+        stageGuestNameOf({ id, title: stageViewTitleOf({ sessions: state.sessions, id }) }),
     }).map((spot) => ({ ...spot, room }));
   },
 };

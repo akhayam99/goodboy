@@ -1,20 +1,24 @@
 import type { PaneRect } from '@goodboy/ui';
 import { dockFootLeftOf } from '@goodboy/ui/dock-frame';
-import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
+import { selectStageShownTree } from '../../../shared/navigation/selectStageShownTree';
+import { stageViewKeyOf } from '../../../shared/navigation/stageViewKeyOf';
+import { stageBaseTreeOf } from '../../../store/slices/shellStage/stageBaseTreeOf';
 import type { StageRoom } from '../../../store/slices/shellStage/types';
+import type { StageAddress } from '../../../shared/navigation/stageAddress';
 import { stagePageWidthOf } from './stagePageWidthOf';
 
 type Params = {
-  readonly state: Parameters<typeof selectStageViewTree>[0]['state'];
+  readonly state: StageAddress;
   readonly toolKey: string;
   readonly stage: Pick<PaneRect, 'width' | 'height'>;
 };
 
 export const stageToolRoomOf = ({ state, toolKey, stage }: Params): StageRoom => {
-  const soloId = state.currentSessionId;
+  const soloId = stageViewKeyOf({ state });
   const tree =
-    selectStageViewTree({ state }) ??
-    (soloId === null ? null : ({ kind: 'leaf', id: soloId } as const));
+    soloId === null
+      ? null
+      : stageBaseTreeOf({ tree: selectStageShownTree({ state }), anchorId: soloId });
   const { width } = stage;
   const height = stage.height + dockFootLeftOf({ root: document, key: toolKey });
   return tree === null

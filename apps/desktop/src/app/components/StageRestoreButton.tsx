@@ -1,18 +1,18 @@
 import { IconButton } from '@goodboy/ui';
 import { Restore } from '@goodboy/ui/icons';
-import type { SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../store';
+import { useAppStore } from '../../store';
+import type { StageViewId } from '../../store/slices/shellStage/stagePlaceIds';
 
 type Props = {
-  readonly sessionId: SessionId;
+  readonly viewId: StageViewId;
 };
 
-export const SessionRestoreButton = ({ sessionId }: Props) => {
+export const StageRestoreButton = ({ viewId }: Props) => {
   const workspaceId = useAppStore((state) => state.currentWorkspaceId);
   const isMaximized = useAppStore(
     (state) =>
       state.currentWorkspaceId !== null &&
-      state.shellStageMaximized[state.currentWorkspaceId] === sessionId,
+      state.shellStageMaximized[state.currentWorkspaceId] === viewId,
   );
   const setMaximized = useAppStore((state) => state.setStageMaximized);
   if (workspaceId === null || !isMaximized) {
@@ -21,11 +21,11 @@ export const SessionRestoreButton = ({ sessionId }: Props) => {
   return (
     <IconButton
       icon={Restore}
-      label="Restore the sessions"
+      label="Restore the layout"
       shortcut="dock.maximize"
       size="xs"
       data-session-restore=""
-      onClick={() => setMaximized({ workspaceId, sessionId: null })}
+      onClick={() => setMaximized({ workspaceId, viewId: null })}
     />
   );
 };

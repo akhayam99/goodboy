@@ -5,6 +5,8 @@ import { useAppStore } from '../../../../../../store';
 import { dockWorkspaceOf } from '../../../../../../store/slices/drawer/dockGridMemory/dockWorkspaceOf';
 import { dockGridOwner } from '../../../../../../store/slices/drawer/dockGridWrites';
 import { sessionById } from '../../../../../../store/slices/sessions/sessionIndex';
+import { stagePlaceIdOf } from '../../../../../../store/slices/shellStage/stagePlaceIdOf';
+import { openViewBeside } from '../../../../../../shared/navigation/openViewBeside';
 import { sessionTerminalOwner } from '../../../../../../store/slices/terminal/terminalOwner';
 import { ActivityRunScene } from '../../ActivityRunScene';
 import { SESSION, SESSION_ID } from '../../activityRunSeed';
@@ -80,10 +82,16 @@ const seedGrid = async (): Promise<void> => {
     await store.openBesideOnStage({
       workspaceId: SESSION.workspaceId,
       anchorId: SESSION_ID,
-      sessionId: brandId<SessionId>({ value: id }),
+      viewId: brandId<SessionId>({ value: id }),
       side: 'right',
       title: '',
     });
+  }
+  for (const name of sceneParamList({ key: 'places', separator: ',' })) {
+    const viewId = stagePlaceIdOf({ id: `@${name}` });
+    if (viewId !== null) {
+      await openViewBeside({ viewId });
+    }
   }
 };
 

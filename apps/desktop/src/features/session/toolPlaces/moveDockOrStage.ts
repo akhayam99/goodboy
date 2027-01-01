@@ -1,6 +1,7 @@
 import type { DockGridMove } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { stagedKeysShownOf } from '../../../shared/navigation/stagedKeysShownOf';
+import { stageViewKeyOf } from '../../../shared/navigation/stageViewKeyOf';
 import { noteStageOutcome } from '../../../shared/navigation/noteStageOutcome';
 import { dockToolLabelOf } from './dockToolLabelOf';
 import { moveShellPanel } from '../../../shared/shellFocus/moveShellPanel';
@@ -27,7 +28,7 @@ export const moveDockOrStage = async ({ target, ...rest }: Params): Promise<bool
   const outcome = await state.placeToolOnStage({
     workspaceId,
     key,
-    sessionId: state.currentSessionId,
+    soloId: stageViewKeyOf({ state }),
     anchorId: target.anchorId,
     side: target.side,
     title,
