@@ -9,6 +9,7 @@ import { sendHeldAnswer } from './held/sendHeldAnswer';
 import { sendWrittenAnswers } from './held/sendWrittenAnswers';
 import { settleHeldAnswers } from './held/settleHeldAnswers';
 import { undoHeldAnswer } from './held/undoHeldAnswer';
+import { loadAnswersOfSessions } from './loadAnswersOfSessions';
 import { loadSessionAnsweredQuestions } from './loadSessionAnsweredQuestions';
 import { loadSessionDismissedQuestions } from './loadSessionDismissedQuestions';
 import { loadSessionOpenQuestions } from './loadSessionOpenQuestions';
@@ -29,6 +30,7 @@ export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
     loadSessionOpenQuestions: loadSessionOpenQuestions({ set, get }),
     followSessionOpenQuestions: loadSessionOpenQuestions({ set, get, isFollowing: true }),
     loadSessionAnsweredQuestions: loadSessionAnsweredQuestions(set),
+    loadAnswersOfSessions: loadAnswersOfSessions({ set, get }),
     loadSessionDismissedQuestions: loadSessionDismissedQuestions(set),
     requestOpenQuestionScroll: requestOpenQuestionScroll(set),
     clearOpenQuestionScroll: clearOpenQuestionScroll(set),

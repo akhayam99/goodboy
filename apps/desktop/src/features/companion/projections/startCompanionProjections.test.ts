@@ -10,6 +10,7 @@ vi.mock('../../../shared/lib/db', async () =>
   (await import('../../../store/storyHarness')).dbLibModuleMock(),
 );
 
+import { listen } from '@tauri-apps/api/event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -19,14 +20,18 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { harborline, seedColumn, sessionOf } from '../../workspace/testing/sessionColumn';
+import { sendSequenceOf } from '../actions/sendSequence';
 import { HEARTBEAT_MS } from './publishProjections';
-import { HINT_RETRY_MS, startCompanionProjections } from './startCompanionProjections';
+import {
+  HINT_RETRY_MS,
+  PHONES_CHANGED_EVENT,
+  startCompanionProjections,
+} from './startCompanionProjections';
 
 let useAppStore: StoryStore;
 let stop: () => void = () => undefined;
 
 const publish = vi.fn(() => ({ rejected: [] }));
-const loadArtifacts = vi.fn(async () => undefined);
 
 const PHONE = {
   id: 'key-harborline',
@@ -62,14 +67,10 @@ beforeEach(async () => {
   });
   await resetStoryStore();
   publish.mockClear();
-  loadArtifacts.mockClear();
   const session = sessionOf({ goal: 'Retry window' });
   seedColumn({ store: useAppStore, sessions: [session], questions: [], mounts: [] });
   useAppStore.setState({
     workspaces: [harborline],
-    loadSessionArtifacts: loadArtifacts,
-    loadSessionAnsweredQuestions: vi.fn(async () => undefined),
-    loadChats: vi.fn(async () => undefined),
   });
 });
 
@@ -81,13 +82,12 @@ afterEach(() => {
 });
 
 describe('what the Mac builds for a phone', () => {
-  it('builds and loads nothing while no phone was ever paired', async () => {
+  it('builds nothing while no phone was ever paired', async () => {
     await start({ priorPhoneCount: 0 });
     useAppStore.setState({ detectedEditors: [] });
     await vi.advanceTimersByTimeAsync(HEARTBEAT_MS * 3);
 
     expect(publish).not.toHaveBeenCalled();
-    expect(loadArtifacts).not.toHaveBeenCalled();
   });
 
   it('publishes at launch for a phone that was paired before', async () => {
@@ -127,6 +127,43 @@ describe('what the Mac builds for a phone', () => {
     publish.mockClear();
     await vi.advanceTimersByTimeAsync(HEARTBEAT_MS * 3);
     expect(publish).not.toHaveBeenCalled();
+  });
+
+  it('publishes for a phone paired from another window, and stops when it is removed there', async () => {
+    let tellPhonesChanged = (): void => undefined;
+    vi.mocked(listen).mockImplementation(async (event, handler) => {
+      if (event === PHONES_CHANGED_EVENT) {
+        tellPhonesChanged = () => handler({ event, id: 1, payload: undefined });
+      }
+      return () => undefined;
+    });
+    const bridge = { priorPhoneCount: 0, fault: null };
+    stubStoryInvoke({ bridge_publish: publish, bridge_link_hint: () => ({ ...bridge }) });
+    stop = await startCompanionProjections();
+    await vi.advanceTimersByTimeAsync(HEARTBEAT_MS * 3);
+    expect(publish).not.toHaveBeenCalled();
+
+    bridge.priorPhoneCount = 1;
+    tellPhonesChanged();
+    await vi.advanceTimersByTimeAsync(HEARTBEAT_MS);
+    expect(publish).toHaveBeenCalled();
+
+    bridge.priorPhoneCount = 0;
+    tellPhonesChanged();
+    await vi.advanceTimersByTimeAsync(0);
+    publish.mockClear();
+    await vi.advanceTimersByTimeAsync(HEARTBEAT_MS * 3);
+    expect(publish).not.toHaveBeenCalled();
+  });
+
+  it('keeps the send version of an agent when the iPhone page opens between a question and its answer', async () => {
+    await start({ priorPhoneCount: 0 });
+    const asked = sendSequenceOf({ agentId: 'agent-harborline' });
+    useAppStore.getState().setCompanionPageOpen({ isOpen: true });
+    await vi.advanceTimersByTimeAsync(HEARTBEAT_MS);
+
+    expect(publish).toHaveBeenCalled();
+    expect(sendSequenceOf({ agentId: 'agent-harborline' })).toBe(asked);
   });
 
   it('asks again when the first look at the phones fails', async () => {

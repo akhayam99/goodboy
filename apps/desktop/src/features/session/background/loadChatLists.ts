@@ -6,7 +6,7 @@ type Params = {
   readonly state: AppStore;
 };
 
-export const preloadChats = ({ state }: Params): void => {
+export const loadChatLists = ({ state }: Params): void => {
   for (const workspace of state.workspaces) {
     const workspaceId = workspace.id;
     if (attempted.has(workspaceId) || state.chatsByWorkspace[workspaceId] !== undefined) {
@@ -15,6 +15,6 @@ export const preloadChats = ({ state }: Params): void => {
     attempted.add(workspaceId);
     void state
       .loadChats({ workspaceId })
-      .catch((error: unknown) => console.error('[companion] chats failed', error));
+      .catch((error: unknown) => console.error('[sessions] chats failed', error));
   }
 };

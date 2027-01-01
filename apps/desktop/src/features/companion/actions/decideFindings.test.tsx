@@ -60,7 +60,7 @@ import { parseDecideAction } from './parseDecideAction';
 import { planTargetOf } from './planTargetOf';
 import { registerTreeStopPort } from '../../auto/treeStopPort';
 import { agentFactsOf } from '../projections/agentFactsOf';
-import { preloadAskTranscripts } from '../projections/preloadAskTranscripts';
+import { loadAskTranscripts } from '../../session/background/loadAskTranscripts';
 import { clearSendSequences, sendSequenceOf, setSendGeneration } from './sendSequence';
 import { safeTextOf } from '../projections/safeTextOf';
 import { transcriptEntriesOf, transcriptOf } from './transcriptOf';
@@ -602,7 +602,7 @@ describe('the ask preloader', () => {
       },
       loadAgentTranscript: load,
     });
-    preloadAskTranscripts({ state: useAppStore.getState() });
+    loadAskTranscripts({ state: useAppStore.getState() });
     expect(load).toHaveBeenCalledWith(SESSION, AGENT, {
       isSelecting: false,
       isMarkingViewed: false,

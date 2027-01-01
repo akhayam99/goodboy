@@ -921,6 +921,7 @@ export const seedBoardScene = (): void => {
     slotHistory: {},
     slotHistoryCounts: {},
     loadArchivedSessions: async () => undefined,
+    loadDocumentsOfSessions: async () => undefined,
     loadProjectGitStatus: async () => undefined,
   });
   seedEntryReads();

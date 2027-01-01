@@ -374,6 +374,28 @@ export const listArtifactsForSession = async ({
   });
 };
 
+type SessionsParams = DatabaseParams & {
+  readonly sessionIds: ReadonlyArray<SessionId>;
+};
+
+export const listArtifactsForSessions = async ({
+  db,
+  sessionIds,
+}: SessionsParams): Promise<ReadonlyArray<SessionArtifact>> => {
+  if (sessionIds.length === 0) {
+    return [];
+  }
+  const rows = await db.select<ArtifactRow>(
+    `${ARTIFACT_SELECT} WHERE session_id IN (${sessionIds.map(() => '?').join(', ')})
+     ORDER BY created_at ASC`,
+    sessionIds,
+  );
+  return rows.flatMap((row) => {
+    const artifact = toDomainOrSkip({ row });
+    return artifact === null ? [] : [artifact];
+  });
+};
+
 export type ArtifactMirrorCursor = Readonly<{ createdAt: number; id: string }>;
 
 export type ArtifactMirrorRow = Readonly<{

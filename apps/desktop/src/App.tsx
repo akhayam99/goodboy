@@ -38,6 +38,7 @@ import { openRunningScript } from './features/scripts/openRunningScript';
 import { listenOrphansSwept } from './features/monitoring/listenOrphansSwept';
 import { listenWindowFacts } from './app/listenWindowFacts';
 import { startCompanionBridge } from './features/companion/startCompanionBridge';
+import { startSessionReads } from './features/session/background/startSessionReads';
 import { listenToolNeeds } from './features/connect/listenToolNeeds';
 import { listenProjectMaterializeRequests } from './features/session/projectMaterializeBridge';
 import { listenMountCommands } from './features/session/mountQueryBridge';
@@ -147,6 +148,7 @@ export const App = () => {
   useUnhandledRejectionNotice();
   useHeaderPresence({ isShown: isShellShown && !isWorkspaceLauncherBranch });
   useAsyncSubscription({ start: startCompanionBridge });
+  useAsyncSubscription({ start: startSessionReads });
   useAsyncSubscription({ start: listenOrphansSwept });
   useAsyncSubscription({ start: listenWindowFacts });
   useAsyncSubscription({ start: listenProjectMaterializeRequests });

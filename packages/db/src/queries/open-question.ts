@@ -211,6 +211,22 @@ export const listOpenQuestionsForSessions = async ({
   return rows.map(toOpenQuestion);
 };
 
+export const listAnsweredQuestionsForSessions = async ({
+  db,
+  sessionIds,
+}: SessionsParams): Promise<ReadonlyArray<OpenQuestion>> => {
+  if (sessionIds.length === 0) {
+    return [];
+  }
+  const rows = await db.select<OpenQuestionRow>(
+    `SELECT * FROM open_questions
+     WHERE session_id IN (${sessionIds.map(() => '?').join(', ')}) AND status = 'answered'
+     ORDER BY created_at ASC`,
+    sessionIds,
+  );
+  return rows.map(toOpenQuestion);
+};
+
 export const listResolvedQuestionTextsForSession = async (
   db: Database,
   sessionId: SessionId,

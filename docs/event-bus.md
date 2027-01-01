@@ -244,6 +244,7 @@ names keep their style.
 | `query-bridge://tool-need-settled`                     | `{ ids }` of the reads to drop                            |
 | `bridge://command`                                     | a command from the phone                                  |
 | `bridge://pairing-request`                             | a new phone waits for Allow                               |
+| `bridge://phones-changed`                              | a phone connected or was removed, to every window         |
 | `browser://tab-opened`                                 | a popup tab, to the window of its opener                  |
 | `browser://tab-ended`                                  | a popup that closed itself                                |
 | `browser://popup-refused`                              | `{ openerId, sessionId, reason }`                         |

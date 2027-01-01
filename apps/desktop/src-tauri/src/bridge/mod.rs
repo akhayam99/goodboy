@@ -454,6 +454,7 @@ pub async fn bridge_dismiss_merge_notice(
 
 #[tauri::command]
 pub async fn bridge_revoke_phone(
+    app: AppHandle,
     state: State<'_, BridgeState>,
     phone_id: String,
 ) -> Result<Vec<String>, BridgeError> {
@@ -463,6 +464,7 @@ pub async fn bridge_revoke_phone(
         id.revoke_one(&phone_id)?;
         rules
     };
+    announce_phones(&app);
     if !state.has_phones().await {
         state.stop().await;
     }
@@ -479,13 +481,17 @@ pub async fn bridge_note_phone_rule(
 }
 
 #[tauri::command]
-pub async fn bridge_revoke(state: State<'_, BridgeState>) -> Result<Vec<String>, BridgeError> {
+pub async fn bridge_revoke(
+    app: AppHandle,
+    state: State<'_, BridgeState>,
+) -> Result<Vec<String>, BridgeError> {
     let rules = {
         let mut id = state.identity.lock().await;
         let rules = id.all_rules();
         id.revoke_all()?;
         rules
     };
+    announce_phones(&app);
     state.stop().await;
     Ok(rules)
 }
@@ -496,6 +502,10 @@ pub async fn bridge_stop(state: State<'_, BridgeState>) -> Result<(), BridgeErro
         state.stop().await;
     }
     Ok(())
+}
+
+pub(super) fn announce_phones(app: &AppHandle) {
+    let _ = app.emit("bridge://phones-changed", ());
 }
 
 fn drop_open_pairing(tokens: &TokenStore, pairing: &PairingHold) {

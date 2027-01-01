@@ -94,6 +94,7 @@ export const seedShellChrome = ({
     markNotificationsRead: async () => undefined,
     clearNotifications: async () => undefined,
     loadArchivedSessions: async () => undefined,
+    loadDocumentsOfSessions: async () => undefined,
     ...(isDirectedScene() ? {} : { navigate: studioOnlyNavigate() }),
   });
 };

@@ -327,6 +327,9 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     'normal';
   const verbosityHint = verbosityDirective(effectiveVerbosity);
   const handoffMessage = resolvedPrompt;
+  if (earlyAgentKind === 'planner' && get().sessionArtifacts[sessionId] === undefined) {
+    await get().loadSessionArtifacts(sessionId);
+  }
   const currentPlan =
     earlyAgentKind === 'planner' ? activePlanOf({ get, sessionId, agentId: activeAgentId }) : null;
   const handoffBodyLayers: HandoffBodyLayers = {

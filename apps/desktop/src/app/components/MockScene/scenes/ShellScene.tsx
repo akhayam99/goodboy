@@ -218,6 +218,7 @@ const seedShellChrome = () => {
     scriptRuns: {},
     projectScripts: {},
     loadArchivedSessions: async () => undefined,
+    loadDocumentsOfSessions: async () => undefined,
   });
 };
 

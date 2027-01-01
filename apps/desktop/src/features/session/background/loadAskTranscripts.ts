@@ -29,7 +29,7 @@ const isAskingLead = ({ state, agent }: AskParams): boolean => {
   );
 };
 
-export const preloadAskTranscripts = ({ state }: Params): void => {
+export const loadAskTranscripts = ({ state }: Params): void => {
   for (const [sessionId, agents] of Object.entries(state.sessionPhaseRuns)) {
     for (const agent of agents) {
       const isBlocked = state.agentTurnState[agent.id]?.kind === 'blocked';
@@ -49,7 +49,7 @@ export const preloadAskTranscripts = ({ state }: Params): void => {
       }
       void state
         .loadAgentTranscript(session.id, agent.id, { isSelecting: false, isMarkingViewed: false })
-        .catch((error: unknown) => console.error('[companion] ask transcript failed', error))
+        .catch((error: unknown) => console.error('[sessions] ask transcript failed', error))
         .finally(() => loading.delete(agent.id));
     }
   }
