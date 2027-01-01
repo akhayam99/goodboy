@@ -1,6 +1,6 @@
 # Help: the Guide and What's new
 
-> **Read this when** you change the Help page, the Guide, its chapters and the links that open one, or the What's new reader. **Not for** the sidebar foot ([shell.md](shell.md#the-sidebar-foot)) or release notes themselves ([release.md](../release.md)).
+> **Read this when** you change the Help page, the Guide, its chapters and the links that open one, or the What's new reader. **Not for** the sidebar foot ([shell/sidebar.md](shell/sidebar.md#the-sidebar-foot)) or release notes themselves ([release.md](../release.md)).
 
 **The Help panel** is the one door. A "?" in a page head (`PageGuideButton`) and the **?**
 key (`help.toggle`, ignored in a text field and in the terminal) open and close a
@@ -28,7 +28,8 @@ opens its tab and its chapter or release.
   Back to app, or, when Help takes the whole window on Workspaces, at the end of the
   title row (`DetachedStudio`).
 - Help in the menu bar and the palette open it on the Guide, and the palette
-  rows open either tab. No rail mark is lit while a Help tab is open.
+  rows open either tab. While a Help tab is open the workspace row
+  is lit (`railRowOf`).
 - **The Guide** shows one chapter per page on the `guideChapter` reader frame,
   with Previous and Next. The Help search (`shared/components/RailSearch.tsx`)
   lists chapters and points; Enter opens the first hit and flashes its point,
@@ -39,13 +40,14 @@ opens its tab and its chapter or release.
   worktree?" (Words). They share `features/settings/openGuideChapter.ts`. An id
   the Guide no longer has opens What is Goodboy; a renamed chapter keeps its old
   id as an alias in `resolveGuideChapter.ts`.
-- The Places group holds one chapter per place of the rail, in `RAIL_ORDER`, each
+- The Places group holds one chapter per place of the sidebar, in `RAIL_ORDER`, each
   with its `place` and a lead that is the place meaning
   (`shared/navigation/placeMeaning.ts` reads `destinations.ts`). `placeChapters.ts`
   holds them, and `guideChapters.test.ts` pins the order and the lead. Each place
   page opens the Help panel from the "?" in its head (`PageGuideButton`), and the
-  panel reads the page's chapter from `guidePages.ts`. The chapter ids `updates` and `providers` keep
-  working: `updates` is an alias of `help` in `resolveGuideChapter.ts`.
+  panel reads the page's chapter from `guidePages.ts`. The chapter ids `updates` and
+  `providers` keep working: `updates` is an alias of `help` in
+  `resolveGuideChapter.ts`.
 - The chapter "Listens" holds one table of prefixes (`PrefixTable`, read from
   `quick-actions/grammar.ts`). The chapter "Rail, Sessions and session pages"
   restates this shell in `guideChapters.ts`, and `guideChapters.test.ts` pins

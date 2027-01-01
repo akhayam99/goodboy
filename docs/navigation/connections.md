@@ -1,11 +1,11 @@
-# Connections
+# Accounts (providers and integrations)
 
-> **Read this when** you change the Connections page: its tiles, a provider or tool page, a key check, or a link that opens one of them. **Not for** the provider lifecycle itself ([providers.md](../providers.md)) or the places rail around it ([surfaces.md](surfaces.md#the-sidebar)).
+> **Read this when** you change the Accounts page: its rows, a provider or tool page, a key check, or a link that opens one of them. **Not for** the provider lifecycle itself ([providers.md](../providers.md)) or the sidebar around it ([surfaces.md](surfaces.md#the-sidebar)).
 
-Connections (`features/connections`) is the page of the providers on this Mac
-and the integrations of the workspace. It sits after Chat on the places rail,
-reads Connect there, has no shortcut and answers to Providers and Integrations
-in ⌘K. It is the one home of providers and integrations.
+Accounts (`features/connections`, place id `connections`) is the page of the providers
+on this Mac and the integrations of the workspace, and the one home of both. Its door is
+at the foot of the sidebar, its key is `place.7`, and it answers to Providers,
+Integrations and its former names in ⌘K.
 
 ## The index
 
@@ -95,20 +95,20 @@ Every link to a provider or a tool, from a notification, an error, the usage
 chips or ⌘K (`connectionPaletteEntries`), opens its page through
 `openConnection`, as a link that stacks. Settings has no providers or tools
 scope (`SettingsStudioScope` is home, app, workspace), and the Settings rail has
-no row to Connections: Search or run answers Providers and Integrations with
-Go to Connections (`settingsPaletteEntries`).
+no row to Accounts: Search or run answers Providers and Integrations with
+Accounts.
 
 Old links keep working:
 
-- a stored notification action on scope providers or tools opens Connections
+- a stored notification action on scope providers or tools opens Accounts
   (`mapRecoveryAction`);
-- a restored window on a provider or tool page lands on its Connections page
+- a restored window on a provider or tool page lands on its Accounts page
   (`withoutRemovedPages`);
 - a remembered Settings page lands on This Mac, Look and alerts, or on This
   workspace, Models for the old Models page (`resolveSettingsFocus`).
 
-The saved window layout is the one place the old scopes stay: it stores a
-Connections page as the Settings provider or tools page 0.36 opens
+The saved window layout is the one place the old scopes stay: it stores an
+Accounts page as the Settings provider or tools page 0.36 opens
 (`storedStudioOf`), and restore folds it back. The Calendar place itself is
 never saved, since the previous release has no such page: a restored window
 opens the place behind it.
