@@ -2,7 +2,7 @@ import { expect, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { DEFAULT_WORKFLOW_RULES, type FolderGitProbe, type WorkspaceId } from '@goodboy/types';
 import { seedPolicyScene } from '../../../app/components/MockScene/scenes/providerPolicySeed';
-import { openRunDefaults } from '../../../features/settings/openRunDefaults';
+import { openWorkspacePage } from '../../../features/workspace/openWorkspacePage';
 import {
   type Ctx,
   type Row,
@@ -90,7 +90,7 @@ export const POLICY_ROWS: ReadonlyArray<Row> = [
     door: 'palette',
     open: async () => {
       await openModelsPolicy();
-      openRunDefaults();
+      openWorkspacePage({ section: 'general' });
     },
     lands: everyRunLeavesThePolicyToModels,
   },

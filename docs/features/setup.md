@@ -210,7 +210,7 @@ The version you run with **Check now** and **What's new**, the switch to downloa
 
 #### Editor, terminal, git and storage
 
-- **Editor, terminal, git** holds the apps that open your files, whether Goodboy looks for new commits, and a simpler drawing for the terminal.
+- **Editor, terminal, git** holds the apps that open your files, whether Goodboy looks for new commits, the folder for new worktrees, and a simpler drawing for the terminal.
 - **Storage** ends with the search index, since the index is disk too.
 - When folders hold an After merge rule of their own, its row says how many ("2 folders use their own"). A folder's own rule is marked **From project**, so you stop wondering why one folder behaves differently.
 
