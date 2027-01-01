@@ -21,6 +21,10 @@ export const AGENT_COSTS_GUIDE = {
         'An agent spends with every turn, and it keeps going while you sleep. One that loops on a failing test keeps spending until something stops it.',
         'Running several agents at once multiplies this. The bill grows quietly, and you usually see it only at the end of the month.',
       ],
+      links: [
+        { label: 'Multi-agent coding workflow', href: SITE.guides.workflow },
+        { label: 'When the plan runs out instead', href: SITE.guides.limits },
+      ],
     },
     {
       id: 'three-levels',

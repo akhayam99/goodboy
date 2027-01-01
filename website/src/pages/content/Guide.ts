@@ -16,11 +16,22 @@ export type GuideItem = {
   readonly links: readonly GuideLink[];
 };
 
+export type GuideTableRow = {
+  readonly label: string;
+  readonly cells: readonly string[];
+};
+
+export type GuideTable = {
+  readonly columns: readonly string[];
+  readonly rows: readonly GuideTableRow[];
+};
+
 export type GuideSection = {
   readonly id: string;
   readonly heading: string;
   readonly paragraphs: readonly string[];
   readonly figure?: ShotId;
+  readonly table?: GuideTable;
   readonly steps?: readonly GuideStep[];
   readonly items?: readonly GuideItem[];
   readonly links?: readonly GuideLink[];
@@ -29,6 +40,7 @@ export type GuideSection = {
 export type GuideQuestion = {
   readonly question: string;
   readonly answer: string;
+  readonly links?: readonly GuideLink[];
 };
 
 export type GuideFaq = {

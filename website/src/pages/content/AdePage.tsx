@@ -27,7 +27,7 @@ export const AdePage = ({ crumbs }: Props) => (
           <a href="/">Goodboy, an ADE for your coding agents</a>, is free and runs on macOS and
           Linux.
         </p>
-        <GuideByline updated={ADE_GUIDE.updated} />
+        <GuideByline published={ADE_GUIDE.published} updated={ADE_GUIDE.updated} />
       </>
     }
     toc={ADE_TOC}

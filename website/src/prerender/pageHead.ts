@@ -2,11 +2,11 @@ import { AUTHOR } from '../lib/AUTHOR';
 import { SITE } from '../lib/site';
 import { escapeHtml } from './escapeHtml';
 import { jsonLd } from './jsonLd';
+import { OG_IMAGE } from './OG_IMAGE';
 import type { PageMeta } from './PageMeta';
 import { pageType } from './pageType';
 import { pageTypeScript } from './pageTypeScript';
 
-const OG_IMAGE = `${SITE.origin}/og-image.jpg?v=11`;
 const OG_IMAGE_ALT =
   'The Goodboy card says Run your coding agents as one team, open source agentic development environment, beside the app with a team of agents on one task and a row of the agents and tools it works with';
 const X_HANDLE = '@GoodboyWorks';

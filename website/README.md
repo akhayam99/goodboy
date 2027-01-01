@@ -12,21 +12,21 @@ deployed by Vercel from `website/vercel.json`.
 
 Find a file by what you want to change.
 
-| I want to change                               | Look in                                                                                                          |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| the hero or any landing section                | `src/pages/home/sections/` (one file per section), assembled by `src/pages/home/HomePage.tsx`                    |
-| a picture of the app or a landscape, any page  | `src/pictures/` (`SHOTS.ts` lists the pictures, `files/` holds them), shown by `Shot.tsx` and `Landscape.tsx`    |
-| the features page or its copy                  | `src/pages/features/`, copy in `features.data.json`                                                              |
-| the ADE guide page and its copy                | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                           |
-| one of the seventeen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts` |
-| docs, changelog, release or 404 pages          | `src/pages/content/`                                                                                             |
-| titles, JSON-LD, sitemap, feed, markdown       | `src/prerender/`                                                                                                 |
-| a release snapshot                             | `src/data/releases/` (written by the release flow)                                                               |
-| colours, type, layout tokens                   | `src/styles/base.css`                                                                                            |
-| shared button, chapter or logo pieces          | `src/components/`                                                                                                |
-| shared helpers, theme, links and URLs          | `src/lib/` (`site.ts` holds every link)                                                                          |
-| a hook                                         | `src/hooks/useFoo/index.ts`                                                                                      |
-| fonts, hero images, favicon, brand assets      | `public/`                                                                                                        |
+| I want to change                              | Look in                                                                                                          |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| the hero or any landing section               | `src/pages/home/sections/` (one file per section), assembled by `src/pages/home/HomePage.tsx`                    |
+| a picture of the app or a landscape, any page | `src/pictures/` (`SHOTS.ts` lists the pictures, `files/` holds them), shown by `Shot.tsx` and `Landscape.tsx`    |
+| the features page or its copy                 | `src/pages/features/`, copy in `features.data.json`                                                              |
+| the ADE guide page and its copy               | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                           |
+| one of the topic guides and its copy          | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts` |
+| docs, changelog, release or 404 pages         | `src/pages/content/`                                                                                             |
+| titles, JSON-LD, sitemap, feed, markdown      | `src/prerender/`                                                                                                 |
+| a release snapshot                            | `src/data/releases/` (written by the release flow)                                                               |
+| colours, type, layout tokens                  | `src/styles/base.css`                                                                                            |
+| shared button, chapter or logo pieces         | `src/components/`                                                                                                |
+| shared helpers, theme, links and URLs         | `src/lib/` (`site.ts` holds every link)                                                                          |
+| a hook                                        | `src/hooks/useFoo/index.ts`                                                                                      |
+| fonts, hero images, favicon, brand assets     | `public/`                                                                                                        |
 
 Where code runs:
 
@@ -101,7 +101,7 @@ is too long.
   snapshot's version, date and release notes link and the four download URLs,
   then the page itself and its BreadcrumbList when it sits below the home page.
   A doc page and a guide page (the ADE guide included) are a TechArticle with a
-  `headline`, the author and publisher; a guide also has its `datePublished` and
+  `headline`, its `mainEntityOfPage`, the social picture, the author and publisher; a guide also has its `datePublished` and
   `dateModified`, from the `published` and `updated` dates in its data. A release
   page is a WebPage with the `datePublished` of its snapshot, the three index pages
   are CollectionPages, and every other page a WebPage. Mark up only what the page shows: no rating, no `license` and no FAQ
@@ -207,17 +207,17 @@ is too long.
   `/#install`, because a prerendered content page cannot pick a platform build.
   The footer line under the logo links to it on every page, and sits in place of a
   sixth Product link, which would push the home page past its height budget.
-  The ADE page ends with a Guides section that links the seventeen topic guides below.
-- The seventeen topic guides, one URL each, each answering one search:
+  The ADE page ends with a Guides section that links the topic guides below.
+- The topic guides, one URL each, each answering one search:
   `/git-worktrees-for-ai-coding-agents`, `/run-multiple-coding-agents-in-parallel`,
   `/run-multiple-claude-code-sessions-at-once`,
   `/fix-pr-review-comments-with-ai`, `/context-handoff-between-coding-agents`,
   `/control-coding-agent-costs`,
   `/use-claude-code-codex-cursor-gemini-copilot-together`,
-  `/multi-repo-changes-with-coding-agents`, `/agents-md-vs-claude-md`, `/why-ai-coding-agents-forget`, `/multi-agent-coding-workflow`, `/review-ai-generated-pull-requests`, `/manage-multiple-coding-agent-sessions`, `/agentic-ide`, `/run-coding-agents-locally`, `/coding-agent-orchestrator` and `/agentic-coding-glossary`. Each is typed
+  `/multi-repo-changes-with-coding-agents`, `/agents-md-vs-claude-md`, `/why-ai-coding-agents-forget`, `/multi-agent-coding-workflow`, `/review-ai-generated-pull-requests`, `/manage-multiple-coding-agent-sessions`, `/agentic-ide`, `/run-coding-agents-locally`, `/coding-agent-orchestrator`, `/gui-for-cli-coding-agents`, `/claude-code-gui`, `/codex-cli-gui`, `/coding-agent-app-for-linux`, `/open-source-agentic-development-environment`, `/kanban-board-for-coding-agents`, `/context-engineering-for-coding-agents`, `/coding-agent-usage-limits`, `/claude-code-usage-limit-reached` and `/agentic-coding-glossary`. Each is typed
   data of the `Guide` shape in `website/src/pages/content/guides/`, with its paths in
   `SITE.guides`, listed in `GUIDES.ts` and rendered by `GuidePage.tsx` (sections with
-  paragraphs, numbered steps with a command, titled items and links, then an optional FAQ,
+  paragraphs, a table (`GuideTable`, which the ADE page uses too), numbered steps with a command, titled items and links, then an optional FAQ,
   a Keep reading list and the Download call to action). `CONTENT_PAGES.tsx` builds the
   `PageMeta` of each from its data, with its `published` and `updated` dates, so a guide is in the sitemap and `llms.txt` with no
   other list, and its path is added to `seo-published-paths.json`. A claim in a guide
@@ -227,7 +227,7 @@ is too long.
   the ADE page sit under it in the breadcrumb (Home, Guides, the guide), so the URLs stay
   at the root and need no redirect. The footer's Guides column links All guides and six of
   them, short labels from `GUIDE_NAV`, because a longer column pushes the home page past
-  its height budget; `/guides` and the ADE page list all seventeen.
+  its height budget; `/guides` and the ADE page list them all.
 - A guide follows Google's people-first rules
   (developers.google.com/search/docs/fundamentals/creating-helpful-content and
   the spam policies). It answers one question a reader already has, and that
@@ -240,9 +240,13 @@ is too long.
   `/run-multiple-claude-code-sessions-at-once` owns the Claude Code commands,
   `/run-multiple-coding-agents-in-parallel` owns how to start and how many,
   `/manage-multiple-coding-agent-sessions` owns which session needs you, and the
-  worktrees guide owns whether each agent needs a worktree. The
+  worktrees guide owns whether each agent needs a worktree. `/context-engineering-for-coding-agents` owns where each fact lives and links the
+  forget, handoff and AGENTS.md guides for the rest. `/control-coding-agent-costs` owns spend, `/coding-agent-usage-limits` owns plan windows and
+  `/claude-code-usage-limit-reached` owns what to do when Claude Code stops. `/gui-for-cli-coding-agents` owns how to judge an interface, and the
+  Claude Code and Codex pages own what each vendor ships. A claim about another vendor's product links its official page, and a table of such
+  claims says the day it was read. The
   `updated` date moves only when that guide's content changes, never in a sweep.
-  Under the lead every guide and the ADE page show the author's name, linked to his LinkedIn profile, and the date
+  Under the lead every guide and the ADE page show the author's name, linked to his LinkedIn profile, the publication date and, when it differs, the date of the last update
   (`GuideByline`), with the name from `website/src/lib/AUTHOR.ts`, the same source as
   the meta author and the JSON-LD author.
   Word count, keyword repetition and an exact-match H1 do nothing; a guide is

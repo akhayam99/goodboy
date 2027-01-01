@@ -12,7 +12,7 @@ import '../home/sections/Footer.css';
 import './SubPage.css';
 import './ContentPage.css';
 import './GuidePage.css';
-import './AdePage.css';
+import './GuideTable.css';
 
 const SECTIONS: readonly NavSection[] = ['home', 'features', 'guides', 'docs', 'changelog', 'none'];
 

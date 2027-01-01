@@ -113,7 +113,10 @@ export const FORGET_GUIDE = {
         "Rules that hold for every task, such as build commands and conventions, belong in the brief file of the repository. The goal and decisions of one task change daily, so they don't belong in a file you commit once.",
         'To control what a compaction keeps, Claude Code lets you add a Compact Instructions section to CLAUDE.md, or run a compact with a focus.',
       ],
-      links: [{ label: 'AGENTS.md vs CLAUDE.md', href: SITE.guides.agentsMd }],
+      links: [
+        { label: 'Context engineering for coding agents', href: SITE.guides.context },
+        { label: 'AGENTS.md vs CLAUDE.md', href: SITE.guides.agentsMd },
+      ],
     },
     {
       id: 'doing-it-automatically',
