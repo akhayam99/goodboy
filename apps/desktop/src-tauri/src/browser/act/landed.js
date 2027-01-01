@@ -4,7 +4,7 @@ const SPINNERS = '[aria-busy=true],progress,[role=progressbar]';
 const COMPLAINTS = '[role=alert],[aria-live=assertive],[class*="error" i]';
 const SAYS_UPLOADING =
   /(uploading|sending|processing|caricamento|invio in corso|hochgeladen|hochladen|televerse|envoi en cours|subiendo|cargando|enviando|carregando|uploaden)/i;
-const ADDRESSES = /\]\([^)\s]+\)|<(?:img|video|a)\s[^>]*(?:src|href)=/gi;
+const ADDRESSES = /\]\([^)\]\s]+\)|<(?:img|video|a)\s[^<>]*(?:src|href)=/gi;
 const EMPTY_ADDRESS = /^[^\]\n]*\]\(\s*\)/;
 
 const FAILS =
@@ -30,8 +30,8 @@ const placesOf = (text, name) => {
 };
 
 const isMarkAt = (text, at, name) => {
-  const lineStart = text.lastIndexOf('\n', at - 1) + 1;
-  const before = text.slice(Math.max(lineStart, at - MARK_REACH), at);
+  const reach = text.slice(Math.max(0, at - MARK_REACH), at);
+  const before = reach.slice(reach.lastIndexOf('\n') + 1);
   const after = text.slice(at + name.length, at + name.length + MARK_REACH).split('\n')[0];
   if (before.lastIndexOf('<!--') > before.lastIndexOf('-->')) return true;
   if (before.includes('[') && EMPTY_ADDRESS.test(after)) return true;

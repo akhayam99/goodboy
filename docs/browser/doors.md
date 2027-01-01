@@ -443,7 +443,8 @@ unsaved changes. Words of no way back (cannot be undone, permanent, irreversible
 for every button of the dialog but Cancel and Close. A button with no name asks in a dialog that only
 asks for a yes, and is pressed elsewhere. In a dialog that can be read only in part (a frame of another site, more than
 4,000 characters, another language) all but Cancel and Close ask. The dialog is read again right
-before the press, and new words in it stop the act. Comment, Post and Reply stay ordinary
+before the press, and new words or another number in it stop the act: a yes to 40 never pays 4000.
+Only a clock may run on: seconds, and minutes or 4:59 beside a word such as in or left. Comment, Post and Reply stay ordinary
 work, Send reply asks. Enter asks in a longer box with no form and in a field whose name speaks of a
 message, since it can send one. Elsewhere an unknown or a missing name asks nothing. An act on its way stops
 when the yes gets narrower under it.
