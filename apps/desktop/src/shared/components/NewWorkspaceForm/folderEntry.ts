@@ -2,6 +2,7 @@ import type {
   FolderPurpose,
   FolderSignals,
   GitRepoErrorKind,
+  Project,
   ProjectId,
   WorkspaceId,
 } from '@goodboy/types';
@@ -10,6 +11,7 @@ export type MoveChoice = 'ask' | 'move' | 'leave';
 
 export type FolderConflict = {
   readonly projectId: ProjectId;
+  readonly projectKind: Project['kind'];
   readonly workspaceId: WorkspaceId;
   readonly workspaceName: string;
   readonly sessionCount: number;

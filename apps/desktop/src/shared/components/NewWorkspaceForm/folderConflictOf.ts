@@ -19,6 +19,7 @@ export const folderConflictOf = async ({ conflict }: Params): Promise<FolderConf
         });
   return {
     projectId: conflict.project.id,
+    projectKind: conflict.project.kind,
     workspaceId: conflict.sourceWorkspace.id,
     workspaceName: conflict.sourceWorkspace.name,
     sessionCount: conflict.sessionCount,

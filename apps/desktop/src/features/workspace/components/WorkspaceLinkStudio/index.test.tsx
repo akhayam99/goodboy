@@ -95,6 +95,15 @@ beforeEach(async () => {
     scan_child_repos: [],
     find_code_folders: { lookedIn: [], cut: null, folders: [] },
     repo_identity: { rootCommits: [], remoteUrl: null },
+    folder_git_probe: (args: unknown) => ({
+      path: pathOf(args),
+      state: 'tracked',
+      rootPath: pathOf(args),
+      branch: 'main',
+      remoteUrl: null,
+      commitCount: 4,
+      hasRemoteBranch: true,
+    }),
     read_folder_signals: (args: unknown) =>
       pathOf(args) === SITE
         ? aFolderSignals({ path: SITE, markers: ['package.json'], counts: { source: 40 } })
