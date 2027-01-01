@@ -456,6 +456,7 @@ describe('the branches on the Overview', () => {
     act(() => {
       useAppStore.setState({
         mountCleanupProposals: { [COLUMN_SESSION_ID]: proposals },
+        loadMountCleanupProposals: async () => proposals,
         runAfterMergeCleanup,
         settleMountCleanup,
         undoable,
@@ -498,6 +499,7 @@ describe('the branches on the Overview', () => {
     act(() => {
       useAppStore.setState({
         mountCleanupProposals: { [COLUMN_SESSION_ID]: proposals },
+        loadMountCleanupProposals: async () => proposals,
         runAfterMergeCleanup,
         reportErrors,
         undoable,
@@ -535,11 +537,11 @@ describe('the branches on the Overview', () => {
   it('offers the delete of one merged branch in the same place, by its number', async () => {
     seedCentralColumn({ kind: 'branches' });
     setRequestState({ state: 'merged' });
+    const proposals = proposalsOf({ sizeBytes: null }).slice(0, 1);
     act(() => {
       useAppStore.setState({
-        mountCleanupProposals: {
-          [COLUMN_SESSION_ID]: proposalsOf({ sizeBytes: null }).slice(0, 1),
-        },
+        mountCleanupProposals: { [COLUMN_SESSION_ID]: proposals },
+        loadMountCleanupProposals: async () => proposals,
       });
     });
     await show();
