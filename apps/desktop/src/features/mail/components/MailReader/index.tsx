@@ -59,6 +59,7 @@ export const MailReader = ({
         actions={actions}
         takeAct={takeAct}
         onOpen={onOpen}
+        onBack={onBack}
       />
     </div>
   );

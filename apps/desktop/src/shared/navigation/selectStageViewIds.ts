@@ -6,7 +6,7 @@ import { selectStageBaseTree } from './selectStageBaseTree';
 import { stageViewKeyOf } from './stageViewKeyOf';
 
 type Params = {
-  readonly state: Omit<StageAddress, 'drawerGrid' | 'appStudio'>;
+  readonly state: Omit<StageAddress, 'drawerGrid'>;
 };
 
 const NONE: ReadonlyArray<StageViewId> = [];

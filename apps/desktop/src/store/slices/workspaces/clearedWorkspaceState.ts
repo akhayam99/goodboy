@@ -8,6 +8,7 @@ export const clearedWorkspaceState = () => ({
   openBoardWorkspaceId: null,
   appStudio: null,
   shellStageFocus: null,
+  shellStageStudios: {},
   drawer: null,
   drawerBack: null,
   drawerGrid: EMPTY_DRAWER_GRID,

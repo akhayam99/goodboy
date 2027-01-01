@@ -5,7 +5,7 @@ import { selectStageTree } from './selectStageTree';
 import { stageViewKeyOf } from './stageViewKeyOf';
 
 type Params = {
-  readonly state: Omit<StageAddress, 'drawerGrid' | 'appStudio'>;
+  readonly state: Omit<StageAddress, 'drawerGrid'>;
 };
 
 export const selectStageBaseTree = ({ state }: Params): PaneNode | null =>

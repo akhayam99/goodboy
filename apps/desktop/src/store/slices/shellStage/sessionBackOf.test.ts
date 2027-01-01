@@ -57,5 +57,12 @@ describe('sessionBackOf', () => {
         to: rowOf({ ids: ['@board', LEDGER] }),
       }),
     ).toBe(LEDGER);
+    expect(
+      sessionBackOf({
+        currentId: PAYMENTS,
+        from: rowOf({ ids: ['@board', PAYMENTS] }),
+        to: rowOf({ ids: ['@board', '@mail'] }),
+      }),
+    ).toBeNull();
   });
 });

@@ -1,6 +1,7 @@
 import { isDockHostKind } from '../../store/slices/navigation/isDockHostKind';
+import { stageTreeWaits } from '../../store/slices/shellStage/stageTreeWaits';
 import type { StageAddress } from './stageAddress';
-import { selectStageViewIds } from './selectStageViewIds';
+import { selectStageBaseTree } from './selectStageBaseTree';
 import { stageViewKeyOf } from './stageViewKeyOf';
 
 type Params = {
@@ -13,8 +14,8 @@ export const stagedKeysShownOf = ({ state }: Params): ReadonlyArray<string> => {
   if (isDockHostKind({ kind: state.appStudio?.kind ?? null })) {
     return NONE;
   }
+  const key = stageViewKeyOf({ state });
   const hasCell =
-    state.currentSessionId !== null ||
-    (stageViewKeyOf({ state }) !== null && selectStageViewIds({ state }).length > 0);
+    key !== null && !stageTreeWaits({ tree: selectStageBaseTree({ state }), viewId: key });
   return hasCell ? (state.drawerGrid?.stage?.keys ?? NONE) : NONE;
 };

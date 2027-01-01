@@ -59,3 +59,43 @@ test('open the Board beside without a drag, and close it with a click', async ({
     'Stop retried webhooks posting a second credit',
   );
 });
+
+test('read an open mail while Team opens beside it', async ({ page }) => {
+  await openScene({ page, scene: 'grid-places&cells=@mail' });
+  await page
+    .getByRole('button', { name: /^Open Nora Vale/ })
+    .first()
+    .click();
+  const words = page.getByText('two invoices of last week are off by one cent after a refund');
+  await expect(words).toBeVisible();
+
+  await dropOnTheRight({ page, id: 'team' });
+  const team = cellOf({ page, id: '@team' });
+  await expect(team).toBeVisible();
+  await expect(words).toBeVisible();
+
+  await team.getByRole('button', { name: /^Open Nora Vale in #payments-api/ }).click();
+  await expect(team.getByText('I can repeat it with')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(team.getByRole('heading', { name: 'Channels' })).toBeVisible();
+  await expect(words).toBeVisible();
+});
+
+test('keep both pages when the window is too narrow for two', async ({ page }) => {
+  await openScene({ page, scene: 'grid-places&cells=@mail,@team' });
+  await expect(page.locator('[data-pane-cell]:visible')).toHaveCount(2);
+  await cellOf({ page, id: '@mail' })
+    .getByRole('button', { name: /^Open Nora Vale/ })
+    .first()
+    .click();
+  await page.setViewportSize({ width: 1100, height: 760 });
+  await expect(page.locator('[data-pane-cell]:visible')).toHaveCount(1);
+
+  await page.getByRole('tab', { name: 'Team' }).click();
+  await expect(cellOf({ page, id: '@team' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Mail' }).click();
+
+  await expect(
+    page.getByText('two invoices of last week are off by one cent after a refund'),
+  ).toBeVisible();
+});

@@ -1,9 +1,8 @@
 import type { PaneNode } from '@goodboy/ui';
-import { stagePlaceIdOf } from '../../store/slices/shellStage/stagePlaceIdOf';
+import { stageTreeWaits } from '../../store/slices/shellStage/stageTreeWaits';
 import { stageTreeWithoutClosed } from '../../store/slices/shellStage/stageTreeWithoutClosed';
 import type { StageAddress } from './stageAddress';
 import { selectStageBaseTree } from './selectStageBaseTree';
-import { selectStageViewIds } from './selectStageViewIds';
 import { stageViewKeyOf } from './stageViewKeyOf';
 
 type Params = {
@@ -12,14 +11,8 @@ type Params = {
 
 export const selectStageShownTree = ({ state }: Params): PaneNode | null => {
   const key = stageViewKeyOf({ state });
-  const isElsewhere =
-    key !== null &&
-    stagePlaceIdOf({ id: key }) !== null &&
-    selectStageViewIds({ state }).length === 0;
-  return isElsewhere
+  const tree = selectStageBaseTree({ state });
+  return key !== null && stageTreeWaits({ tree, viewId: key })
     ? null
-    : stageTreeWithoutClosed({
-        tree: selectStageBaseTree({ state }),
-        openKeys: state.drawerGrid?.stage?.keys ?? [],
-      });
+    : stageTreeWithoutClosed({ tree, openKeys: state.drawerGrid?.stage?.keys ?? [] });
 };

@@ -488,8 +488,8 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 
 ### A page beside a session
 
-The Board can be a cell too. It is a leaf with a reserved id (`@board`, `STAGE_PLACE_IDS`), so the drag, the
-marks, Move, Undo and the sizes are the ones of a session. Its minimum is 464 by 320 px.
+The Board, Mail and Team can be cells too. Each is a leaf with a reserved id (`@board`, `@mail`, `@team`,
+`STAGE_PLACE_IDS`), so the drag, the marks, Move, Undo and the sizes are the ones of a session. Its minimum is 464 by 320 px.
 
 - **How it gets there**: drag its sidebar row, Option click it, or right click it and choose **Open beside**
   (`RailDoorArea`). `openViewBeside` opens any view, `openSessionBeside` is the same for a session.
@@ -500,10 +500,17 @@ marks, Move, Undo and the sizes are the ones of a session. Its minimum is 464 by
   (`useStageFollow`). In a grid without sessions it shows alone and the grid waits.
 - **A page you open from the sidebar** gets the focus when it is in the grid. When it is not, it opens full, as it
   always did, and the grid waits behind it.
-- `stageViewKeyOf` is what the address names: a session or the Board. The grid shows when that key is in the tree.
+- **Mail and Team are drawn by the same list when they are alone** (`StageSurfaces`, `soloPlace`), so opening
+  something beside never restarts them: an open mail, a thread and a reply being written stay. What is open in a page
+  that is not the address lives in `shellStageStudios`, in memory. A link to a page of the grid lands in its cell
+  (`stageCellOfStudio`).
+- Nothing counts as read in a cell without the focus: an open thread is marked seen only in the focused cell
+  (`useTeamSeen`), and a mail only when you open it.
+- `stageViewKeyOf` is what the address names: a page that can be a cell, a session or the Board. The grid shows when that key is in the tree.
   With one view and a tool, the leaf is whatever is open, so a Terminal on the left stays there on the Board.
 - Putting something beside a page while another grid waits replaces that grid (`stageBaseTreeOf`); Undo brings it
   back.
+- Settings opened over the grid goes back to it (`navigateToStudio` adds an entry over a cell page).
 - `StagePlaceCell` draws it. Its page head ends with the arrange menu (Move, Maximize) and Close
   (`StagePlaceActions`, through `PaneActionsContext`).
 - **Keys reach one cell** (`CellFocusProvider`): the shortcuts of a view, Esc and the list keys are off in every cell

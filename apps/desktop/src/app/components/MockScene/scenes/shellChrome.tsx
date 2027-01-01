@@ -26,6 +26,7 @@ import { shellArrangement } from '../../../shellArrangement';
 import { useSceneShell } from './useSceneShell';
 import { isDirectedScene } from '../../../../shared/utils/isDirectedScene';
 import { studioOnlyNavigate } from './studioOnlyNavigate';
+import { SceneMain } from './SceneMain';
 
 const clock = sceneClock({ anchor: '2026-09-20T09:00:00.000Z' });
 
@@ -149,25 +150,27 @@ export const ShellFrame = ({
             hasOwnFrame ? (
               main
             ) : (
-              <SessionFrame session={session}>
-                {hasOwnTrail ? (
-                  main
-                ) : (
-                  <div
-                    data-scene-pane=""
-                    className="h-full w-full min-w-0 max-w-full"
-                    style={{ width: paneWidth }}
-                  >
-                    <SessionHeadFrame head={<SessionHead session={session} />}>
-                      <UnderTrailContext.Provider value>
-                        <SessionHeadContext.Provider value={null}>
-                          <div className="min-h-0 flex-1">{main}</div>
-                        </SessionHeadContext.Provider>
-                      </UnderTrailContext.Provider>
-                    </SessionHeadFrame>
-                  </div>
-                )}
-              </SessionFrame>
+              <SceneMain>
+                <SessionFrame session={session}>
+                  {hasOwnTrail ? (
+                    main
+                  ) : (
+                    <div
+                      data-scene-pane=""
+                      className="h-full w-full min-w-0 max-w-full"
+                      style={{ width: paneWidth }}
+                    >
+                      <SessionHeadFrame head={<SessionHead session={session} />}>
+                        <UnderTrailContext.Provider value>
+                          <SessionHeadContext.Provider value={null}>
+                            <div className="min-h-0 flex-1">{main}</div>
+                          </SessionHeadContext.Provider>
+                        </UnderTrailContext.Provider>
+                      </SessionHeadFrame>
+                    </div>
+                  )}
+                </SessionFrame>
+              </SceneMain>
             )
           }
         />

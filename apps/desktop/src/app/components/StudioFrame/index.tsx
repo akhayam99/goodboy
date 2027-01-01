@@ -51,9 +51,16 @@ type Props = {
   readonly onClose: () => void;
   readonly children: ReactNode;
   readonly placement?: StudioPlacement;
+  readonly canLeave?: boolean;
 };
 
-export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Props) => {
+export const StudioFrame = ({
+  kind,
+  onClose,
+  children,
+  placement = 'cover',
+  canLeave = true,
+}: Props) => {
   const [chrome, setChrome] = useState<StudioChrome | null>(null);
   const [hostedSpec, setDrawerSpec] = useState<StudioDrawerSpec | null>(null);
   const calendarKey = useAppStore((state) => {
@@ -98,8 +105,10 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
       up();
       return;
     }
-    requestClose();
-  }, [requestClose]);
+    if (canLeave) {
+      requestClose();
+    }
+  }, [requestClose, canLeave]);
 
   useEscapeLayer(leave, !isClosing && (chrome?.isEscapeEnabled ?? true));
 

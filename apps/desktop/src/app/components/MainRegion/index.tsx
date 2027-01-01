@@ -11,6 +11,7 @@ import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown'
 import { openDestination } from '../../../shared/navigation/openDestination';
 import { selectIsGridShown } from '../../../shared/navigation/selectIsGridShown';
 import { selectStageViewIds } from '../../../shared/navigation/selectStageViewIds';
+import { stagePlaceOfStudio } from '../../../store/slices/shellStage/stagePlaceOfStudio';
 import type { StagePlaceId } from '../../../store/slices/shellStage/stagePlaceIds';
 import { selectStageSessionIds } from '../../../shared/navigation/selectStageSessionIds';
 import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
@@ -99,6 +100,9 @@ export const MainRegion = ({
   const isStageShown = useAppStore(
     (state) => selectIsGridShown({ state }) && (maximizedId === null || maximizedId !== activeId),
   );
+  const soloPlace = useAppStore((state) =>
+    stagePlaceOfStudio({ kind: state.appStudio?.kind ?? null }),
+  );
   const isBoardInCell = useAppStore(
     (state) => isStageShown && selectStageViewIds({ state }).includes('@board'),
   );
@@ -108,7 +112,7 @@ export const MainRegion = ({
     setFrameSession(currentSession);
   }
   const activeKey = activeKeyOf({
-    isStage: currentSession !== null || isStageShown,
+    isStage: currentSession !== null || isStageShown || soloPlace !== null,
     isDraftShown,
     isHomeShown,
     isBoardShown,
@@ -123,7 +127,7 @@ export const MainRegion = ({
               <PanelBoundary leaveLabel="Open home" onLeave={openHome}>
                 <div
                   className="h-full w-full"
-                  {...(isBoardShown && {
+                  {...(activeKey === 'board' && {
                     'data-stage-surfaces': '',
                     'data-pane-solo': '@board' satisfies StagePlaceId,
                   })}
@@ -135,7 +139,7 @@ export const MainRegion = ({
           },
         ]),
     { key: 'empty', content: null },
-    ...(frameSession === null && !isStageShown
+    ...(frameSession === null && !isStageShown && soloPlace === null
       ? []
       : [
           {
@@ -151,6 +155,7 @@ export const MainRegion = ({
                   tree={isStageShown ? stageTree : null}
                   activeId={activeId}
                   ids={surfaceIds}
+                  soloPlace={isStageShown ? null : soloPlace}
                 />
               </Suspense>
             ),

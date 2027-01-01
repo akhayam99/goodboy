@@ -24,6 +24,8 @@ import { selectDrawerPlacement } from '../../../../../store/slices/drawer/select
 import { triggerFrameView } from './frameViews';
 import { useSceneShortcuts } from '../useSceneShortcuts';
 import { openDestination } from '../../../../../shared/navigation/openDestination';
+import { SceneMain } from '../SceneMain';
+import { SceneMainRegion } from '../surfaces/stage-split/SceneMainRegion';
 
 const noop = () => undefined;
 
@@ -31,10 +33,17 @@ type Props = {
   readonly view: string;
   readonly hasPane?: boolean;
   readonly hasDraft?: boolean;
+  readonly hasGrid?: boolean;
   readonly center?: ReactNode;
 };
 
-export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Props) => {
+export const AppFrame = ({
+  view,
+  hasPane = false,
+  hasDraft = false,
+  hasGrid = false,
+  center,
+}: Props) => {
   const toolbar = useSceneToolbar();
   const shellRight = useShellRight({});
   const drawerPlacement = useAppStore(selectDrawerPlacement);
@@ -106,7 +115,15 @@ export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Pr
               actions={actions}
             />
           }
-          main={<div className="relative h-full w-full">{main}</div>}
+          main={
+            hasGrid ? (
+              <SceneMainRegion />
+            ) : (
+              <SceneMain>
+                <div className="relative h-full w-full">{main}</div>
+              </SceneMain>
+            )
+          }
           studio={overlays.studio}
           rightRail={shellRight.rightRail}
           help={isHelpOpen ? <HelpPanel /> : null}
@@ -120,6 +137,8 @@ export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Pr
             dockGrid: shellRight.dockGrid,
             ...shellRight.detailFrame,
             drawerPlacement,
+            stageTool: <DrawerHost slot="dock" />,
+            pageMinWidth: shellRight.pageMinWidth,
           })}
         />
       </toolbar.SlotProvider>

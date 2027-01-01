@@ -4,7 +4,7 @@ import type { StageAddress } from './stageAddress';
 import { selectStageViewIds } from './selectStageViewIds';
 
 type Params = {
-  readonly state: Omit<StageAddress, 'drawerGrid' | 'appStudio'>;
+  readonly state: Omit<StageAddress, 'drawerGrid'>;
 };
 
 const NONE: ReadonlyArray<SessionId> = [];

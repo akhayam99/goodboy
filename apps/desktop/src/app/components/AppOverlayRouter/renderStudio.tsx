@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { lazyNamed } from '../../../shared/lib/lazyNamed';
+import { PlaceStudio } from '../PlaceStudio';
 import type { RenderStudioParams } from './studioParams';
 
 const SettingsStudio = lazyNamed({
@@ -34,15 +35,6 @@ const ConnectionsStudio = lazyNamed({
   load: () => import('../../../features/connections/components/ConnectionsStudio'),
   pick: ({ ConnectionsStudio }) => ConnectionsStudio,
 });
-const MailStudio = lazyNamed({
-  load: () => import('../../../features/mail/components/MailStudio'),
-  pick: ({ MailStudio }) => MailStudio,
-});
-const TeamStudio = lazyNamed({
-  load: () => import('../../../features/team/components/TeamStudio'),
-  pick: ({ TeamStudio }) => TeamStudio,
-});
-
 const CalendarStudio = lazyNamed({
   load: () => import('../../../features/calendar/components/CalendarStudio'),
   pick: ({ CalendarStudio }) => CalendarStudio,
@@ -112,16 +104,9 @@ export const renderStudio = ({
         <ChatStudio workspaceId={currentWorkspace.id} chatId={overlay.chatId} onClose={close} />
       );
     case 'mail':
-      return currentWorkspace === null ? null : (
-        <MailStudio workspaceId={currentWorkspace.id} onClose={close} />
-      );
     case 'team':
       return currentWorkspace === null ? null : (
-        <TeamStudio
-          workspaceId={currentWorkspace.id}
-          thread={overlay.thread ?? null}
-          onClose={close}
-        />
+        <PlaceStudio workspaceId={currentWorkspace.id} studio={overlay} onClose={close} />
       );
     case 'calendar':
       return currentWorkspace === null ? null : (

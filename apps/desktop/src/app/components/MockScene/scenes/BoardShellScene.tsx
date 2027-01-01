@@ -15,6 +15,7 @@ import { useSidebarHidden } from '../../../hooks/useSidebarHidden';
 import { useShellRight } from '../../../hooks/useShellRight';
 import { useSceneShell } from './useSceneShell';
 import { studioOnlyNavigate } from './studioOnlyNavigate';
+import { SceneMain } from './SceneMain';
 
 const noop = () => undefined;
 
@@ -108,13 +109,15 @@ const BoardShellSceneContent = ({ isSessionOpen }: ContentProps) => {
             )
           }
           main={
-            currentSession === null ? (
-              <StageBoard workspaceId={WORKSPACE_ID} sessions={sessions} />
-            ) : (
-              <Suspense fallback={null}>
-                <BoardSessionView session={currentSession} />
-              </Suspense>
-            )
+            <SceneMain>
+              {currentSession === null ? (
+                <StageBoard workspaceId={WORKSPACE_ID} sessions={sessions} />
+              ) : (
+                <Suspense fallback={null}>
+                  <BoardSessionView session={currentSession} />
+                </Suspense>
+              )}
+            </SceneMain>
           }
         />
       </toolbar.SlotProvider>

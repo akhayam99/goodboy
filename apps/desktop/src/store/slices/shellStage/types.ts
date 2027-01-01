@@ -1,5 +1,6 @@
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import type { DockMoveTarget, PanePath, PaneSide } from '@goodboy/ui';
+import type { StudioPlace } from '../navigation/studio';
 import type { StagePlaceId, StageViewId } from './stagePlaceIds';
 import type { ShellStageState } from './state';
 
@@ -73,6 +74,11 @@ type MaximizeParams = WorkspaceParams & {
   readonly viewId: StageViewId | null;
 };
 
+type StageStudioParams = {
+  readonly placeId: StagePlaceId;
+  readonly studio: StudioPlace;
+};
+
 type FocusPlaceParams = {
   readonly placeId: StagePlaceId | null;
 };
@@ -105,4 +111,5 @@ export type ShellStageSlice = ShellStageState & {
   clearShellStageNotice(params: WorkspaceParams): void;
   setStageMaximized(params: MaximizeParams): void;
   focusStagePlace(params: FocusPlaceParams): void;
+  setStageStudio(params: StageStudioParams): void;
 };

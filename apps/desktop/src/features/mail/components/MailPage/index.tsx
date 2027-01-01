@@ -1,6 +1,7 @@
 import type { WorkspaceId } from '@goodboy/types';
 import { PaneShell, SearchField, SkeletonRows, useEscapeLayer } from '@goodboy/ui';
-import { useMemo, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
+import { CellShortcutContext } from '../../../../shared/keyboard/CellShortcutContext';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { useReloadSurface } from '../../../../shared/hooks/useReloadSurface';
 import { useSentenceRest } from '../../../../shared/hooks/useSentenceRest';
@@ -88,8 +89,9 @@ export const MailPage = ({ workspaceId }: Props) => {
     onSearch: () => setSearch((current) => current ?? ''),
   });
 
+  const isCellFocused = useContext(CellShortcutContext);
   useReloadSurface({
-    isEnabled: read.shownCount > 0,
+    isEnabled: read.shownCount > 0 && isCellFocused,
     isMain: true,
     hasNativeView: false,
     reload: () => void read.reload(),

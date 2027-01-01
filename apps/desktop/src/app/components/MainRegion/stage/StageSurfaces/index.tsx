@@ -13,7 +13,9 @@ import { useAppStore } from '../../../../../store';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import { sessionTitle } from '../../../../../shared/utils/sessionTitle';
 import { selectFocusedPlace } from '../../../../../shared/navigation/selectFocusedPlace';
+import { stagePlaceTitleOf } from '../../../../../shared/navigation/stagePlaceTitleOf';
 import { stageViewTitleOf } from '../../../../../shared/navigation/stageViewTitleOf';
+import type { StagePlaceId } from '../../../../../store/slices/shellStage/stagePlaceIds';
 import { stagePlaceIdOf } from '../../../../../store/slices/shellStage/stagePlaceIdOf';
 import { stagedKeysShownOf } from '../../../../../shared/navigation/stagedKeysShownOf';
 import { dockToolLabelOf } from '../../../../../features/session/toolPlaces/dockToolLabelOf';
@@ -29,6 +31,7 @@ import { StageGutters } from '../StageGutters';
 import { StagePlaceCell } from '../StagePlaceCell';
 import { StageSurface } from '../StageSurface';
 import { StageToolCell } from '../StageToolCell';
+import { stagePlaceCellsOf } from './stagePlaceCellsOf';
 import { stageLayoutFramesOf } from './stageLayoutFramesOf';
 
 type Props = {
@@ -36,13 +39,14 @@ type Props = {
   readonly tree: PaneNode | null;
   readonly activeId: SessionId | null;
   readonly ids: ReadonlyArray<SessionId>;
+  readonly soloPlace?: StagePlaceId | null;
 };
 
 type CellParams = {
   readonly cell: PaneLeafRect;
 };
 
-export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
+export const StageSurfaces = ({ workspaceId, tree, activeId, ids, soloPlace = null }: Props) => {
   const size = usePaneSize();
   const isCrushed = useStageIsCrushed({
     tree,
@@ -101,6 +105,7 @@ export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
             width: size.width,
             height: Math.max(0, size.height - top),
           }));
+  const placeCells = stagePlaceCellsOf({ hasTree: tree !== null, soloPlace, views, rects });
   useStageFramesAtRest({ rootRef, rects });
   const gutters =
     aloneId === null ? paneGuttersOf({ tree: shown, width: size.width, height: size.height }) : [];
@@ -130,7 +135,7 @@ export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
             isFocused={id === activeId && focusedPlace === null}
             isRinged={id === activeId && isPageFocused && focusedPlace === null}
             isQuiet={isCell && sessionCount > 1 && id !== activeId}
-            isVisible={isCell || (tree === null && id === activeId)}
+            isVisible={isCell || (tree === null && soloPlace === null && id === activeId)}
             isCell={isCell}
             style={style}
             label={
@@ -145,25 +150,28 @@ export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
           />
         );
       })}
-      {tree === null
-        ? null
-        : rects.flatMap((rect) => {
-            const placeId = rect.isTool ? null : stagePlaceIdOf({ id: rect.id });
-            return placeId === null
-              ? []
-              : [
-                  <StagePlaceCell
-                    key={placeId}
-                    workspaceId={workspaceId}
-                    placeId={placeId}
-                    isFocused={placeId === focusedPlace}
-                    isRinged={placeId === focusedPlace && isPageFocused}
-                    canClose={views.length > 1}
-                    style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
-                    label={stageLabelOf({ title: nameOf({ cell: rect }), id: placeId, tree })}
-                  />,
-                ];
-          })}
+      {placeCells.map(({ placeId, rect }) => (
+        <StagePlaceCell
+          key={placeId}
+          workspaceId={workspaceId}
+          placeId={placeId}
+          isFocused={tree === null || placeId === focusedPlace}
+          isRinged={placeId === focusedPlace && isPageFocused}
+          canClose={views.length > 1}
+          isCell={tree !== null}
+          isVisible={tree === null || rect !== null}
+          style={
+            rect === null
+              ? undefined
+              : { left: rect.x, top: rect.y, width: rect.width, height: rect.height }
+          }
+          label={
+            tree === null
+              ? ''
+              : stageLabelOf({ title: stagePlaceTitleOf({ placeId }), id: placeId, tree })
+          }
+        />
+      ))}
       {tree === null
         ? null
         : rects

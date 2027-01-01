@@ -1,3 +1,4 @@
+import { stageCellOfStudio } from '../../../shared/navigation/stageCellOfStudio';
 import { applyLocation } from './applyLocation';
 import { captureLocation } from './captureLocation';
 import { currentStack, stackKey } from './currentStack';
@@ -9,6 +10,10 @@ export const amendStudio = (set: SetFn, get: GetFn) => {
   return ({ studio }: StudioParams): void => {
     const state = get();
     if (state.appStudio?.kind !== studio.kind) {
+      const placeId = stageCellOfStudio({ state, kind: studio.kind });
+      if (placeId !== null) {
+        state.setStageStudio({ placeId, studio });
+      }
       return;
     }
     const stack = currentStack(state);

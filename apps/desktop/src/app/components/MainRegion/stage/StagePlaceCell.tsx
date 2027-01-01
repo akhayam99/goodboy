@@ -1,7 +1,9 @@
 import { useMemo, useState, type CSSProperties } from 'react';
-import { PaneActionsContext, usePaneDrag } from '@goodboy/ui';
+import { cn, PaneActionsContext, usePaneDrag } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { focusStagePlace } from '../../../../shared/navigation/focusStagePlace';
+import { StageCellCloseContext } from '../../../../shared/navigation/StageCellCloseContext';
+import { StagePlaceClose } from './StagePlaceClose';
 import { StageCellNameContext } from '../../../../shared/navigation/StageCellNameContext';
 import { stagePlaceTitleOf } from '../../../../shared/navigation/stagePlaceTitleOf';
 import type { StagePlaceId } from '../../../../store/slices/shellStage/stagePlaceIds';
@@ -17,7 +19,9 @@ type Props = {
   readonly isFocused: boolean;
   readonly isRinged: boolean;
   readonly canClose: boolean;
-  readonly style: CSSProperties;
+  readonly isCell: boolean;
+  readonly isVisible: boolean;
+  readonly style: CSSProperties | undefined;
   readonly label: string;
 };
 
@@ -27,6 +31,8 @@ export const StagePlaceCell = ({
   isFocused,
   isRinged,
   canClose,
+  isCell,
+  isVisible,
   style,
   label,
 }: Props) => {
@@ -37,41 +43,56 @@ export const StagePlaceCell = ({
     () => <StagePlaceActions placeId={placeId} canClose={canClose} />,
     [placeId, canClose],
   );
+  const closer = useMemo(
+    () => (canClose ? <StagePlaceClose placeId={placeId} /> : null),
+    [placeId, canClose],
+  );
   return (
     <div
-      data-pane-cell={placeId}
-      data-pane-focused={isRinged ? '' : undefined}
-      role="group"
-      aria-label={label}
-      tabIndex={-1}
-      style={isHeadOver ? { ...style, cursor: 'grab' } : style}
+      data-pane-cell={isCell ? placeId : undefined}
+      data-pane-solo={isCell ? undefined : placeId}
+      data-pane-focused={isCell && isRinged ? '' : undefined}
+      role={isCell ? 'group' : undefined}
+      aria-label={isCell ? label : undefined}
+      tabIndex={isCell ? -1 : undefined}
+      style={isCell && isHeadOver ? { ...style, cursor: 'grab' } : style}
       onPointerDown={(event) => {
-        if (isStageHeadHit({ event })) {
+        if (isCell && isStageHeadHit({ event })) {
           drag.start({ event, id: placeId, title });
         }
       }}
-      onPointerMove={(event) => setIsHeadOver(isStageHeadHit({ event }))}
+      onPointerMove={(event) => setIsHeadOver(isCell && isStageHeadHit({ event }))}
       onPointerLeave={() => setIsHeadOver(false)}
       onPointerDownCapture={() => {
-        if (!isFocused) {
+        if (isCell && !isFocused) {
           focusStagePlace({ placeId });
         }
       }}
-      className="absolute overflow-clip rounded-frame border border-frame-edge bg-background outline-none data-[pane-focused]:border-focus-ring"
+      className={cn(
+        'absolute',
+        !isVisible && 'hidden',
+        isCell
+          ? 'overflow-clip rounded-frame border border-frame-edge bg-background outline-none data-[pane-focused]:border-focus-ring'
+          : 'inset-0',
+      )}
     >
-      <StageCellGrip
-        workspaceId={workspaceId}
-        viewId={placeId}
-        title={title}
-        isShown={isHeadOver}
-        onDragStart={(event) => drag.start({ event, id: placeId, title })}
-        onLift={({ element }) => drag.lift({ element, id: placeId, title })}
-      />
+      {isCell ? (
+        <StageCellGrip
+          workspaceId={workspaceId}
+          viewId={placeId}
+          title={title}
+          isShown={isHeadOver}
+          onDragStart={(event) => drag.start({ event, id: placeId, title })}
+          onLift={({ element }) => drag.lift({ element, id: placeId, title })}
+        />
+      ) : null}
       <CellFocusProvider isFocused={isFocused}>
-        <StageCellNameContext.Provider value={label}>
-          <PaneActionsContext.Provider value={actions}>
-            <StagePlacePage placeId={placeId} workspaceId={workspaceId} />
-          </PaneActionsContext.Provider>
+        <StageCellNameContext.Provider value={isCell ? label : null}>
+          <StageCellCloseContext.Provider value={closer}>
+            <PaneActionsContext.Provider value={isCell ? actions : null}>
+              <StagePlacePage placeId={placeId} workspaceId={workspaceId} canLeave={!canClose} />
+            </PaneActionsContext.Provider>
+          </StageCellCloseContext.Provider>
         </StageCellNameContext.Provider>
       </CellFocusProvider>
     </div>

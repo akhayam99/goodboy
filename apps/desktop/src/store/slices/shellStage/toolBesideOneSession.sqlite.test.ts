@@ -160,9 +160,7 @@ describe('a tool beside the only session', () => {
     expect(keysUnder()).toEqual([]);
     useAppStore.setState({ currentSessionId: null });
     expect(keysUnder()).toEqual(['browser']);
-    useAppStore.setState({ currentSessionId: LEDGER, appStudio: { kind: 'mail' } });
-    expect(keysUnder()).toEqual(['browser']);
-    useAppStore.setState({ appStudio: null });
+    useAppStore.setState({ currentSessionId: LEDGER });
     expect(keysUnder()).toEqual([]);
     expect(stagedKeys()).toEqual(['browser']);
   });
@@ -180,6 +178,14 @@ describe('a tool beside the only session', () => {
     useAppStore.getState().closeDrawerEntry({ entry });
 
     expect(selectIsGridShown({ state: useAppStore.getState() })).toBe(false);
+  });
+
+  it('stays on its side when Mail is the page', async () => {
+    await place({ side: 'left' });
+    useAppStore.setState({ appStudio: { kind: 'mail' } });
+
+    expect(shownIds()).toEqual(['@mail']);
+    expect(selectIsGridShown({ state: useAppStore.getState() })).toBe(true);
   });
 
   it('goes under the page though the keyboard leaves it while the layout is being saved', async () => {

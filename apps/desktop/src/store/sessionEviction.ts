@@ -437,6 +437,7 @@ export const NON_SESSION_STATE_KEYS = [
   'shellStageMaximized',
   'shellStageUndone',
   'shellStageFocus',
+  'shellStageStudios',
   'bootstrapPhase',
   'bootstrapRemoteProbe',
   'bootstrapMoveReport',

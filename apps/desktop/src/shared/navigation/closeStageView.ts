@@ -1,9 +1,11 @@
 import { paneLeavesOf, paneNeighbourOf, type PaneNode, type PaneSide } from '@goodboy/ui';
 import { useAppStore } from '../../store';
 import type { StageViewId } from '../../store/slices/shellStage/stagePlaceIds';
+import { stageViewOf } from '../../store/slices/shellStage/stageViewOf';
 import { stagePlaceIdOf } from '../../store/slices/shellStage/stagePlaceIdOf';
 import { noteStageOutcome } from './noteStageOutcome';
-import { openStageView } from './openStageView';
+import { focusStageSession } from './focusStageSession';
+import { openStagePlace } from './openStagePlace';
 import { selectFocusedPlace } from './selectFocusedPlace';
 import { selectStageBaseTree } from './selectStageBaseTree';
 import { stageViewKeyOf } from './stageViewKeyOf';
@@ -38,8 +40,9 @@ export const closeStageView = async ({ viewId }: Params): Promise<void> => {
     return;
   }
   const isAddress = stageViewKeyOf({ state }) === viewId;
-  if (isAddress) {
-    openStageView({ id: next });
+  const nextView = stageViewOf({ id: next });
+  if (isAddress && nextView.kind === 'session') {
+    focusStageSession({ sessionId: nextView.sessionId });
   }
   if (!isAddress && selectFocusedPlace({ state }) === viewId) {
     state.focusStagePlace({ placeId: null });
@@ -49,5 +52,8 @@ export const closeStageView = async ({ viewId }: Params): Promise<void> => {
     viewId,
     title: stageViewTitleOf({ sessions: state.sessions, id: viewId }) ?? '',
   });
+  if (isAddress && outcome.isDone && nextView.kind === 'place') {
+    openStagePlace({ placeId: nextView.placeId });
+  }
   noteStageOutcome({ workspaceId, outcome });
 };

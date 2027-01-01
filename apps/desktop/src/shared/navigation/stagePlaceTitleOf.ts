@@ -6,7 +6,11 @@ type Params = {
   readonly placeId: StagePlaceId;
 };
 
-const DESTINATIONS = { '@board': 'board' } as const satisfies Record<StagePlaceId, DestinationId>;
+const DESTINATIONS = {
+  '@board': 'board',
+  '@mail': 'mail',
+  '@team': 'team',
+} as const satisfies Record<StagePlaceId, DestinationId>;
 
 export const stagePlaceTitleOf = ({ placeId }: Params): string =>
   destinationOf({ id: DESTINATIONS[placeId] }).label;

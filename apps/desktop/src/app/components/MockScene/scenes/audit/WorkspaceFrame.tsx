@@ -11,6 +11,7 @@ import { shellArrangement } from '../../../../shellArrangement';
 import { useSceneShell } from '../useSceneShell';
 import { useAppStore } from '../../../../../store';
 import { selectIsSessionDraftShown } from '../../../../../store/slices/sessionDraft/selectIsSessionDraftShown';
+import { SceneMain } from '../SceneMain';
 
 const noop = () => undefined;
 
@@ -52,9 +53,11 @@ export const WorkspaceFrame = ({ session, main, hasRail = true }: Props) => {
           }
           main={
             hasRail ? (
-              <SessionFrame session={session}>
-                {main ?? <SessionWorkspace session={session} />}
-              </SessionFrame>
+              <SceneMain>
+                <SessionFrame session={session}>
+                  {main ?? <SessionWorkspace session={session} />}
+                </SessionFrame>
+              </SceneMain>
             ) : (
               main
             )

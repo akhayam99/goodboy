@@ -1134,7 +1134,7 @@ describe('the mail page', () => {
 
     fireEvent.keyDown(window, { key: 'j', code: 'KeyJ' });
     fireEvent.keyDown(window, { key: 'Enter', code: 'Enter' });
-    await screen.findByRole('button', { name: 'Mail' }, WAIT);
+    await screen.findAllByRole('button', { name: 'Mail' }, WAIT);
     fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
     await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
     fireEvent.keyDown(window, { key: 'j', code: 'KeyJ' });

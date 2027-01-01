@@ -390,6 +390,10 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       set((state) => ({
         shellStageMaximized: { ...state.shellStageMaximized, [workspaceId]: viewId },
       })),
+    setStageStudio: ({ placeId, studio }) =>
+      set((state) => ({
+        shellStageStudios: { ...state.shellStageStudios, [placeId]: studio },
+      })),
     focusStagePlace: ({ placeId }) =>
       set((state) => (state.shellStageFocus === placeId ? state : { shellStageFocus: placeId })),
     clearShellStageNotice: ({ workspaceId }) =>

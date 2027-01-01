@@ -1,5 +1,5 @@
-import { paneLeavesOf, type PaneNode } from '@goodboy/ui';
-import { stagePlaceIdOf } from './stagePlaceIdOf';
+import type { PaneNode } from '@goodboy/ui';
+import { stageTreeWaits } from './stageTreeWaits';
 import { stageTreeWithSolo } from './stageTreeWithSolo';
 
 type Params = {
@@ -9,8 +9,7 @@ type Params = {
 
 export const stageBaseTreeOf = ({ tree, anchorId }: Params): PaneNode => {
   const shown = stageTreeWithSolo({ tree, soloId: anchorId });
-  const isElsewhere =
-    stagePlaceIdOf({ id: anchorId }) !== null &&
-    !paneLeavesOf({ tree: shown }).some(({ id }) => id === anchorId);
-  return shown === null || isElsewhere ? { kind: 'leaf', id: anchorId } : shown;
+  return shown === null || stageTreeWaits({ tree: shown, viewId: anchorId })
+    ? { kind: 'leaf', id: anchorId }
+    : shown;
 };

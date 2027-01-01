@@ -5,6 +5,10 @@ type Params = {
   readonly id: ColumnDoorId;
 };
 
-const PLACES: Partial<Record<ColumnDoorId, StagePlaceId>> = { board: '@board' };
+const PLACES: Partial<Record<ColumnDoorId, StagePlaceId>> = {
+  board: '@board',
+  mail: '@mail',
+  team: '@team',
+};
 
 export const stagePlaceOfDoor = ({ id }: Params): StagePlaceId | null => PLACES[id] ?? null;

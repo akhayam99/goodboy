@@ -1,8 +1,7 @@
-import { IconButton, OverflowMenu, type MenuEntry } from '@goodboy/ui';
-import { X } from '@goodboy/ui/icons';
+import { OverflowMenu, type MenuEntry } from '@goodboy/ui';
+import { StagePlaceClose } from './StagePlaceClose';
 import { StageRestoreButton } from '../../StageRestoreButton';
 import { useAppStore } from '../../../../store';
-import { closeStageView } from '../../../../shared/navigation/closeStageView';
 import { stagePlaceTitleOf } from '../../../../shared/navigation/stagePlaceTitleOf';
 import type { StagePlaceId } from '../../../../store/slices/shellStage/stagePlaceIds';
 import { useStagePlaceEntries } from '../../../hooks/useStagePlaceEntries';
@@ -27,15 +26,7 @@ export const StagePlaceActions = ({ placeId, canClose }: Props) => {
       ) : (
         <OverflowMenu entries={entries} label={`More on ${title}`} />
       )}
-      {canClose ? (
-        <IconButton
-          icon={X}
-          size="xs"
-          label={`Close ${title}`}
-          shortcut="app.close"
-          onClick={() => void closeStageView({ viewId: placeId })}
-        />
-      ) : null}
+      {canClose ? <StagePlaceClose placeId={placeId} /> : null}
     </>
   );
 };

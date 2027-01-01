@@ -4,6 +4,6 @@ type Params = {
   readonly kind: StudioKind | null;
 };
 
-const HOSTS: ReadonlySet<StudioKind> = new Set(['inbox', 'chat', 'mail', 'team', 'calendar']);
+const HOSTS: ReadonlySet<StudioKind> = new Set(['inbox', 'chat', 'calendar']);
 
 export const isDockHostKind = ({ kind }: Params): boolean => kind !== null && HOSTS.has(kind);

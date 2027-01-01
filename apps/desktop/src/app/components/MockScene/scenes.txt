@@ -615,6 +615,7 @@ glass-on-light
 glass-solid-dark
 glass-solid-light
 grid-live
+grid-places
 guide
 guide-legend
 guide-shell
