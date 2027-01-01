@@ -1,7 +1,6 @@
 #![cfg(target_os = "macos")]
 
 use std::sync::{Mutex, PoisonError};
-use std::time::{Duration, Instant};
 
 use goodboy_mail::script::run;
 use goodboy_mail::verbs::script_of;
@@ -18,7 +17,8 @@ const ALL: [Verb; 8] = [
     Verb::Draft,
 ];
 const TOO_SLOW: i32 = -1712;
-const FOUR_TIMES_THE_MAILS: u32 = 4;
+const LOOKS_PER_MAIL: usize = 2;
+const LOOK: &str = "set received to item place of my allDates\n";
 const STAND_IN: &str = include_str!("stand_in.applescript");
 const FROM_THE_INDEX: [&str; 3] = ["id", "date received", "message size"];
 const FROM_THE_MAIL: [&str; 6] = [
@@ -145,15 +145,21 @@ fn asked(stand: &Stand<'_>) -> Result<Vec<String>, i32> {
 }
 
 fn asked_in_turn(stand: &Stand<'_>) -> Result<Vec<String>, i32> {
-    let mut text = stood_in(Verb::Newest)?;
+    let said = said_by(&filled(stand)?, stand)?;
+    Ok(said.split("|r").map(str::to_string).collect())
+}
+
+fn filled(stand: &Stand<'_>) -> Result<String, i32> {
     let fill = format!(
         "on run argv\n\tmy fillStandIn({}, \"{}\", {})\n",
         stand.total, stand.shape, stand.coming
     );
-    text = text.replace("on run argv\n", &fill) + STAND_IN;
+    Ok(stood_in(Verb::Newest)?.replace("on run argv\n", &fill) + STAND_IN)
+}
+
+fn said_by(text: &str, stand: &Stand<'_>) -> Result<String, i32> {
     let args = ["|", "AAAA-1", "INBOX", &stand.most.to_string()].map(str::to_string);
-    let said = run(&text, &args)?;
-    Ok(said.split("|r").map(str::to_string).collect())
+    run(text, &args)
 }
 
 fn rows_of(lines: &[String]) -> Vec<Row> {
@@ -232,28 +238,47 @@ fn a_box_of_thousands_gives_its_newest_mails_in_any_order() {
     }
 }
 
-fn time_to_cut(total: usize) -> Duration {
+fn reads_a_long_list_by_copy(line: &str) -> bool {
+    ["allIds", "allDates", "allSizes"]
+        .iter()
+        .any(|list| line.contains(&format!("item place of {list}")))
+}
+
+fn looks_and_rows(stand: &Stand<'_>) -> (usize, Vec<Row>) {
+    let counted = format!("set my looks to (my looks) + 1\n{LOOK}");
+    let text = filled(stand).unwrap().replace(LOOK, &counted).replace(
+        "return out as text",
+        "return (my looks as text) & \"|l\" & (out as text)",
+    );
+    let said = said_by(&format!("property looks : 0\n{text}"), stand).unwrap();
+    let (looks, rest) = said.split_once("|l").unwrap();
+    let lines: Vec<String> = rest.split("|r").map(str::to_string).collect();
+    (looks.parse().unwrap(), rows_of(&lines))
+}
+
+#[test]
+fn a_box_of_a_hundred_thousand_is_cut_by_looking_at_each_mail_about_once() {
     let stand = Stand {
-        total,
+        total: 100_000,
         shape: "mixed",
         coming: 0,
         most: 500,
     };
-    let started = Instant::now();
-    let rows = rows_of(&asked_in_turn(&stand).unwrap());
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let (looks, rows) = looks_and_rows(&stand);
     assert_eq!((rows.len(), rows[499].id), (500, 500));
-    started.elapsed()
+    assert!(looks >= stand.total, "{looks} looks");
+    assert!(looks < stand.total * LOOKS_PER_MAIL, "{looks} looks");
 }
 
 #[test]
-fn a_box_of_a_hundred_thousand_takes_no_more_than_its_size_asks() {
-    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
-    let quarter = time_to_cut(25_000);
-    let whole = time_to_cut(100_000);
-    assert!(
-        whole < quarter * FOUR_TIMES_THE_MAILS * 2,
-        "{quarter:?} for a quarter of the box, {whole:?} for the whole"
-    );
+fn no_loop_copies_a_long_list_to_read_one_mail() {
+    let script = script_of(Verb::Newest).unwrap();
+    assert!(script.contains(LOOK));
+    assert!(!script.lines().any(reads_a_long_list_by_copy));
+    assert!(reads_a_long_list_by_copy(
+        "set received to item place of allDates"
+    ));
 }
 
 #[test]
