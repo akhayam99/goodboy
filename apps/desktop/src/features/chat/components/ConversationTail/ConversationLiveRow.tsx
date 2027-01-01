@@ -12,7 +12,7 @@ type Props = {
 
 export const ConversationLiveRow = ({ live, stop }: Props) => {
   const sentence = live === null || stop === null ? '' : liveSentenceOf({ live, stop });
-  const isPlaceKept = useKeptPlace({ isShown: sentence !== '' });
+  const isPlaceKept = useKeptPlace({ place: 'chat-live', isShown: sentence !== '' });
   if (live === null || stop === null || sentence === '') {
     return isPlaceKept ? <div aria-hidden className="min-h-7" /> : null;
   }
