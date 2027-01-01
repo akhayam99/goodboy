@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { type Database as DbInterface } from '@goodboy/db';
-import { migrate } from '@goodboy/db/migrations';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { ContextEngine } from './engine';
 import {
@@ -8,9 +7,9 @@ import {
   removeQuestionsFromSlot,
   removeSessionQuestionsFromSlots,
 } from './slot-questions';
-import { makeTestDatabase } from '@goodboy/db/test-helpers';
+import { makeMigratedTestDatabase } from '@goodboy/db/test-helpers';
 
-const makeDb = (): DbInterface => makeTestDatabase();
+const makeDb = (): Promise<DbInterface> => makeMigratedTestDatabase();
 
 async function seed(db: DbInterface, sessionId: SessionId): Promise<void> {
   const workspaceId = 'ws_sq' as WorkspaceId;
@@ -27,8 +26,7 @@ async function seed(db: DbInterface, sessionId: SessionId): Promise<void> {
 
 describe('slot question helpers', () => {
   it('removes a matching line from the open_questions slot', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_sq_1' as SessionId;
     await seed(db, sessionId);
     const engine = new ContextEngine({ db });
@@ -42,8 +40,7 @@ describe('slot question helpers', () => {
   });
 
   it('removes questions from the slot of each session they came from', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const first = 'task_sq_multi_1' as SessionId;
     const second = 'task_sq_multi_2' as SessionId;
     const untouched = 'task_sq_multi_3' as SessionId;
@@ -78,8 +75,7 @@ describe('slot question helpers', () => {
   });
 
   it('is a no-op when nothing matches', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_sq_2' as SessionId;
     await seed(db, sessionId);
     const engine = new ContextEngine({ db });
@@ -89,8 +85,7 @@ describe('slot question helpers', () => {
   });
 
   it('re-adds a question to the slot, dedup against existing lines', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_sq_3' as SessionId;
     await seed(db, sessionId);
     const engine = new ContextEngine({ db });

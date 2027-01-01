@@ -35,7 +35,11 @@ export default defineConfig({
       'src/test/waitAfterLateCode.ts',
       'src/test/settleLateImports.ts',
     ],
-    globalSetup: ['src/test/refuseBaselineUpdateInCi.ts', 'src/test/consoleBaselineReport.ts'],
+    globalSetup: [
+      'src/test/refuseBaselineUpdateInCi.ts',
+      'src/test/consoleBaselineReport.ts',
+      '../../packages/db/src/test-helpers/testRunFolder.ts',
+    ],
     css: { include: [/\.css\?raw$/] },
     sequence: { sequencer: BalancedSequencer },
     projects: [

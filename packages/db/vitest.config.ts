@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     maxWorkers: process.env.CI === undefined ? 2 : undefined,
     passWithNoTests: true,
+    globalSetup: ['src/test-helpers/testRunFolder.ts'],
     projects: [
       {
         extends: true,

@@ -9,6 +9,7 @@ import {
 } from '../client';
 import { migrations } from '../migrations/index';
 import { migrate } from '../migrations/runner';
+import { sharedMigratedTemplate } from './migratedTemplateFile';
 
 type RunStatementParams = {
   readonly db: Database.Database;
@@ -106,7 +107,12 @@ export const makeMigratedTestDatabase = async ({
   throughVersion = LATEST_VERSION,
 }: { throughVersion?: number } = {}): Promise<DatabaseInterface> => {
   const cached = templateByVersion.get(throughVersion);
-  const template = cached ?? buildTemplate({ throughVersion });
+  const template =
+    cached ??
+    sharedMigratedTemplate({
+      version: throughVersion,
+      build: () => buildTemplate({ throughVersion }),
+    });
   if (cached == null) {
     templateByVersion.set(throughVersion, template);
   }
