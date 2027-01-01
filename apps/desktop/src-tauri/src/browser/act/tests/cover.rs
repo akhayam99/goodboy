@@ -338,3 +338,189 @@ fn enter_beside_a_blind_yes_asks_like_the_yes() {
     name.surround.says = "Delete the order".into();
     assert!(asks(&name, Verb::Enter));
 }
+
+#[test]
+fn a_dialog_that_only_asks_are_you_sure_gets_no_yes() {
+    for says in [
+        "Are you sure?",
+        "Are you sure? This cannot be undone.",
+        "Are you sure you want to continue?",
+        "Are you really sure you want to do this?",
+        "Do you want to proceed?",
+        "Please confirm",
+        "Please confirm your choice to continue.",
+        "Confirm action",
+        "Warning",
+        "Warning! Please read before you continue.",
+        "This is permanent. Continue?",
+        "Heads up! Are you ready to continue?",
+        "Are you sure? You will not get it back.",
+        "Confirm Are you sure? Cancel",
+        "Confirm action Close",
+        "Sei sicuro?",
+        "Sei sicuro di voler continuare?",
+        "Vuoi procedere?",
+        "Conferma operazione",
+        "Attenzione! Sei davvero sicura?",
+        "Sind Sie sicher?",
+        "Sind Sie sicher, dass Sie fortfahren m\u{f6}chten?",
+        "M\u{f6}chten Sie wirklich fortfahren?",
+        "Bitte best\u{e4}tigen Sie diese Aktion",
+        "Achtung",
+        "\u{ca}tes-vous s\u{fb}r ?",
+        "\u{ca}tes-vous s\u{fb}re de vouloir continuer ?",
+        "Voulez-vous vraiment poursuivre ?",
+        "Veuillez confirmer cette action",
+        "\u{bf}Est\u{e1}s seguro?",
+        "\u{bf}Est\u{e1} seguro de que desea continuar?",
+        "\u{bf}Quieres continuar?",
+        "Por favor, confirme esta acci\u{f3}n",
+        "Advertencia",
+        "Tem certeza?",
+        "Tem certeza de que deseja continuar?",
+        "Deseja mesmo prosseguir?",
+        "Confirme esta a\u{e7}\u{e3}o",
+        "Aten\u{e7}\u{e3}o",
+    ] {
+        for name in ["Yes", "OK", "Continue", "S\u{ec}", "Ja", "Oui", "Sim", ""] {
+            assert!(
+                asks(&in_a_dialog(name, says), Verb::Click),
+                "{name}: {says}"
+            );
+        }
+        assert!(!asks(&in_a_dialog("Cancel", says), Verb::Click), "{says}");
+        assert!(!asks(&in_a_dialog("Close", says), Verb::Click), "{says}");
+    }
+}
+
+#[test]
+fn a_title_beside_are_you_sure_says_nothing_of_the_act() {
+    for says in [
+        "Order 42 Are you sure?",
+        "Northwind Are you sure you want to continue?",
+        "Are you sure about order 42?",
+        "ledger-core. Please be careful. Are you sure?",
+        "Ordine 42 Sei sicuro?",
+        "Bestellung 42: Sind Sie sicher?",
+        "Commande 42 \u{ca}tes-vous s\u{fb}r ?",
+        "Pedido 42 \u{bf}Est\u{e1}s seguro?",
+        "Pedido 42 Tem certeza?",
+    ] {
+        assert!(asks(&in_a_dialog("Yes", says), Verb::Click), "{says}");
+    }
+}
+
+#[test]
+fn a_dialog_that_says_what_it_does_gets_its_yes_with_no_question() {
+    for says in [
+        "Leave this page?",
+        "Leave this page? Are you sure?",
+        "Are you sure you want to leave this page?",
+        "Are you sure you want to frobnicate the orders?",
+        "You have 3 unsaved changes. Are you sure?",
+        "Close this request?",
+        "Close this request. Are you sure?",
+        "Confirm Rename the order to Harborline?",
+        "Your export is ready.",
+        "Step 2 of 5 Import orders",
+        "This can be undone later. Move the card to Done?",
+        "Vuoi uscire da questa pagina?",
+        "Sei sicuro di voler rinominare l'ordine?",
+        "Hai modifiche non salvate. Sei sicuro?",
+        "M\u{f6}chten Sie diese Seite verlassen?",
+        "Sind Sie sicher, dass Sie den Auftrag umbenennen m\u{f6}chten?",
+        "Anfrage schlie\u{df}en?",
+        "Voulez-vous quitter cette page ?",
+        "\u{ca}tes-vous s\u{fb}r de vouloir renommer la commande ?",
+        "Cliquez sur OK pour voir le rapport.",
+        "\u{bf}Quieres salir de esta p\u{e1}gina?",
+        "\u{bf}Est\u{e1}s seguro de que quieres archivar el pedido?",
+        "Deseja sair desta p\u{e1}gina?",
+        "Tem certeza de que deseja renomear o pedido?",
+        "Ihre Daten sind sicher.",
+    ] {
+        for name in ["Yes", "OK", "", "Confirm and continue"] {
+            assert!(
+                !asks(&in_a_dialog(name, says), Verb::Click),
+                "{name}: {says}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_dialog_that_speaks_of_no_way_back_asks_by_that_alone() {
+    for says in [
+        "Discard the draft? This cannot be undone.",
+        "Discard the draft? You can't undo this.",
+        "The draft goes away permanently.",
+        "Scartare la bozza? L'operazione non pu\u{f2} essere annullata.",
+        "Scartare la bozza? L'azione \u{e8} irreversibile.",
+        "Entwurf verwerfen? Das kann nicht r\u{fc}ckg\u{e4}ngig gemacht werden.",
+        "Abandonner le brouillon ? Cette action est irr\u{e9}versible.",
+        "Abandonner le brouillon ? Cette action est d\u{e9}finitive.",
+        "\u{bf}Descartar el borrador? Esta acci\u{f3}n no se puede deshacer.",
+        "Descartar o rascunho? Esta a\u{e7}\u{e3}o n\u{e3}o pode ser desfeita.",
+    ] {
+        for name in ["Yes", "OK", "", "Discard draft"] {
+            assert!(
+                asks(&in_a_dialog(name, says), Verb::Click),
+                "{name}: {says}"
+            );
+        }
+        assert!(!asks(&in_a_dialog("Cancel", says), Verb::Click), "{says}");
+    }
+    for says in ["Copy the permanent link", "R\u{fc}ckg\u{e4}ngig machen?"] {
+        assert!(!asks(&in_a_dialog("OK", says), Verb::Click), "{says}");
+        assert!(!asks(&in_a_dialog("Copy", says), Verb::Click), "{says}");
+    }
+}
+
+#[test]
+fn two_words_of_consent_joined_are_still_a_bare_yes() {
+    for name in [
+        "Confirm and continue",
+        "Accept and continue",
+        "Agree and continue",
+        "Accept & continue",
+        "Yes, please",
+        "Yes to all",
+        "Accept all",
+        "Accetta e continua",
+        "Accetta tutti",
+        "Zustimmen und fortfahren",
+        "Alle akzeptieren",
+        "Accepter et continuer",
+        "Tout accepter",
+        "Aceptar y continuar",
+        "Aceitar e continuar",
+        "I consent",
+    ] {
+        assert!(asks(&button(name), Verb::Click), "{name}");
+        assert!(
+            asks(&submit(name, "https://acme.test/x"), Verb::Click),
+            "{name}"
+        );
+        assert!(asks(&link(name, "https://acme.test/x"), Verb::Click));
+    }
+    for name in [
+        "All",
+        "And",
+        "Please wait",
+        "Accept suggestion",
+        "Confirm the new layout",
+        "Continue editing",
+        "Show all",
+        "E",
+    ] {
+        assert!(!asks(&button(name), Verb::Click), "{name}");
+    }
+}
+
+#[test]
+fn a_button_with_no_name_runs_where_no_dialog_asks_for_a_yes() {
+    assert!(!asks(&button(""), Verb::Click));
+    for says in ["", "Harborline", "Rename the order"] {
+        assert!(!asks(&in_a_dialog("", says), Verb::Click), "{says}");
+    }
+}

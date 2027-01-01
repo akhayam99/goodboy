@@ -1,15 +1,17 @@
 use tauri::Url;
 
 use super::carried::pressed_through;
+use super::consent_words::{explains, has_no_way_back, is_bare_yes, only_asks};
 use super::cover_words::{
-    explains, is_bare_yes, is_heavy_label, is_heavy_link, is_heavy_name, is_message_box,
-    is_who_sees, says_removal, says_the_closed_list, says_who_sees, sets_who_sees,
+    is_heavy_label, is_heavy_link, is_heavy_name, is_message_box, is_who_sees, says_removal,
+    says_the_closed_list, says_who_sees, sets_who_sees,
 };
 use super::facts::{Control, Surround, Verb};
 use super::press_words::{cancels, closes, has_unread_letters};
 use super::rule::{
     is_button, is_lang_without_words, is_odd_href, is_search, is_text_field, is_tick, is_unread,
 };
+use super::text::is_blank;
 
 pub(crate) struct CoverParams<'a> {
     pub(crate) control: &'a Control,
@@ -62,17 +64,25 @@ fn yes_asks(around: &Surround) -> bool {
     !around.is_in_dialog
         || !is_read_whole(around)
         || !explains(&around.says)
+        || has_no_way_back(&around.says)
         || says_the_closed_list(&around.says)
 }
 
+fn is_nameless(control: &Control) -> bool {
+    !is_said(control, |text| !is_blank(text))
+}
+
 fn is_a_blind_yes(control: &Control) -> bool {
-    is_said(control, is_bare_yes) && yes_asks(&control.surround)
+    let around = &control.surround;
+    let is_nameless_answer = is_nameless(control) && around.is_in_dialog && only_asks(&around.says);
+    is_nameless_answer || (is_said(control, is_bare_yes) && yes_asks(around))
 }
 
 fn is_part_of_a_removal(control: &Control) -> bool {
     let around = &control.surround;
     let is_way_out = is_said(control, |text| cancels(text) || closes(text));
-    let is_heavy = says_removal(&around.says) || !is_read_whole(around);
+    let is_heavy =
+        says_removal(&around.says) || has_no_way_back(&around.says) || !is_read_whole(around);
     around.is_in_dialog && !around.has_field && !is_way_out && is_heavy
 }
 

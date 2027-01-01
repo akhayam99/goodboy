@@ -435,11 +435,17 @@ words, on a longer one that starts like Sign in with, and on one of up to five w
 script. It is also read on the parts of an address, on the whole text of a picked option, and on the
 box around a button that speaks of a removal. A bare Yes, OK, Continue or Accept, on a button, a
 link or a plain box, asks unless a dialog around it says in words we know what it agrees to and that
-is not on the list. In a dialog that can be read only in part (a frame of another site, more than
+is not on the list (`consent_words.rs`). Words of consent joined by and, please or all ("Agree and
+continue", "Accept all") are one bare yes. "Are you sure?", "Please confirm", "Warning", "Do you want
+to continue?" and theirs explain nothing, and neither does a number. Beside a bare "Are you sure?" a
+title like "Order 42" is not enough: the box must name an act we know, such as leave, rename or
+unsaved changes. Words of no way back (cannot be undone, permanent, irreversible) ask by themselves,
+for every button of the dialog but Cancel and Close. A button with no name asks in a dialog that only
+asks for a yes, and is pressed elsewhere. In a dialog that can be read only in part (a frame of another site, more than
 4,000 characters, another language) all but Cancel and Close ask. The dialog is read again right
 before the press, and new words in it stop the act. Comment, Post and Reply stay ordinary
 work, Send reply asks. Enter asks in a longer box with no form and in a field whose name speaks of a
-message, since it can send one. An unknown or a missing name asks nothing. An act on its way stops
+message, since it can send one. Elsewhere an unknown or a missing name asks nothing. An act on its way stops
 when the yes gets narrower under it.
 What is in none of the six languages asks, whatever the element is, except a plain link and a click in a
 text field. The language is the strictest one of the page, the frame and the element, and letters

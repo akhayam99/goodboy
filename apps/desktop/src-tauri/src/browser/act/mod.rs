@@ -2,6 +2,7 @@ pub(crate) mod acts;
 mod attach;
 mod carried;
 pub(crate) mod commands;
+mod consent_words;
 pub(crate) mod controls;
 mod cover;
 mod cover_words;
