@@ -16,7 +16,7 @@ type Props = {
 
 const SCROLL_ROOT_CLASS: Record<Exclude<SidebarScroll, 'none'>, string> = {
   fill: 'min-h-0 flex-1',
-  cap: 'max-h-60 shrink-0',
+  cap: 'max-h-60 min-h-0',
 };
 
 export const SidebarSection = ({
@@ -32,7 +32,11 @@ export const SidebarSection = ({
     aria-label={label}
     data-sidebar-section={label}
     data-sidebar-scroll={scroll === 'none' ? undefined : scroll}
-    className={cn('flex flex-col gap-0.5', scroll === 'fill' && 'min-h-24 flex-1')}
+    className={cn(
+      'flex flex-col gap-0.5',
+      scroll === 'fill' && 'min-h-16 flex-1',
+      scroll === 'cap' && 'min-h-16',
+    )}
   >
     {isLabelShown ? (
       <div data-sidebar-heading="" className="px-3 pb-1 pt-default">

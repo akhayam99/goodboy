@@ -20,4 +20,16 @@ for (const size of [SMALL, SMALLEST]) {
     await pages.getByRole('button', { name: 'Voice and meetings' }).click({ timeout: 3_000 });
     await expect(page.getByRole('heading', { name: 'Voice and meetings', level: 1 })).toBeVisible();
   });
+
+  test(`keep Settings in reach with pinned sessions in a window of ${size.width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await openScene({ page, scene: 'stage-split-three', isPlayed: true });
+    const places = page.getByRole('navigation', { name: 'Places' });
+    for (const name of ['Settings', 'Robin Hale']) {
+      await expect(places.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+    }
+    await expect(places.getByRole('button', { name: /^Draft the payout delay/ })).toBeInViewport();
+  });
 }
