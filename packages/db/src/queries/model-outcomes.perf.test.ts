@@ -10,7 +10,7 @@ const JOBS = 5_000;
 const BRIEF_CHARS = 8_000;
 const RUNS = 25;
 const MINUTE_MS = 60_000;
-const READS_OF_THE_BRIEFS = 6;
+const P95_BUDGET_MS = 150;
 
 type SeedParams = {
   readonly branches: number;
@@ -68,34 +68,25 @@ const seedHeavyHistory = async ({ branches }: SeedParams): Promise<Database> => 
   return db;
 };
 
-type FastestParams = {
-  readonly work: () => Promise<unknown>;
-};
-
-const fastestOf = async ({ work }: FastestParams): Promise<number> => {
-  const timings: Array<number> = [];
-  for (let run = 0; run < RUNS; run += 1) {
-    const startedAt = performance.now();
-    await work();
-    timings.push(performance.now() - startedAt);
-  }
-  return Math.min(...timings);
-};
-
 describe('the first checks by model on a long history', () => {
   it.each([
     { name: '200 branches', branches: 200 },
     { name: 'one long lived branch', branches: 1 },
-  ])('reads 5k jobs on $name for less than a few reads of their briefs', async ({ branches }) => {
+  ])('reads 5k jobs on $name within its p95 budget', async ({ branches }) => {
     const db = await seedHeavyHistory({ branches });
     const params = { db, workspaceId: WORKSPACE, sinceMs: null };
+    await getModelOutcomes(params);
+
+    const timings: Array<number> = [];
+    for (let run = 0; run < RUNS; run += 1) {
+      const startedAt = performance.now();
+      await getModelOutcomes(params);
+      timings.push(performance.now() - startedAt);
+    }
+    const sorted = [...timings].sort((left, right) => left - right);
+    const p95 = sorted[Math.ceil(RUNS * 0.95) - 1] ?? Number.POSITIVE_INFINITY;
+
     expect((await getModelOutcomes(params)).length).toBeGreaterThan(0);
-
-    const briefs = await fastestOf({
-      work: () => db.select(`SELECT SUM(json_valid(request_json)) AS n FROM auto_delegations`),
-    });
-    const outcomes = await fastestOf({ work: () => getModelOutcomes(params) });
-
-    expect(outcomes).toBeLessThan(briefs * READS_OF_THE_BRIEFS);
+    expect(p95).toBeLessThan(P95_BUDGET_MS);
   });
 });
