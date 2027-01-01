@@ -6,7 +6,7 @@ import { useHeldSlots } from '../../../../shared/hooks/useHeldSlots';
 import { useHeldValue } from '../../../../shared/hooks/useHeldValue';
 import { usePointerHold } from '../../../../shared/hooks/usePointerHold';
 import { useAppStore } from '../../../../store';
-import { isFolderOnlySession } from '../../../../store/slices/project-mounts/isFolderOnlySession';
+import { isFolderOnlySession } from '../../../../store/slices/project-mounts/folderPlaces/isFolderOnlySession';
 import { isRebaseOffered } from '../../central/next/isRebaseOffered';
 import { useGoalOffer } from '../../hooks/useGoalOffer';
 import { useMoveKeys } from '../../hooks/useMoveKeys';

@@ -1,4 +1,4 @@
-import { isSamePlace } from '../../../../shared/utils/nativePath/isSamePlace';
+import { projectAtFolder } from '../../../terminal/projectAtFolder';
 import type { AppStore } from '../../../../store/store';
 import type { WriterWait } from '../../../../store/slices/turn/state';
 
@@ -8,7 +8,7 @@ type Params = {
 };
 
 export const waitedFolderNameOf = ({ state, wait }: Params): string | null =>
-  state.projects.find(
-    (project) =>
-      project.kind === 'folder' && isSamePlace({ path: project.rootPath, other: wait.blockedPath }),
-  )?.name ?? null;
+  projectAtFolder({
+    projects: state.projects.filter((project) => project.kind === 'folder'),
+    folder: wait.blockedPath,
+  })?.name ?? null;

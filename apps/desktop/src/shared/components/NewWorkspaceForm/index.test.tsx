@@ -340,7 +340,7 @@ describe('NewWorkspaceForm', () => {
     await screen.findByText(FOLDER_FACE_COPY.mixedTrust);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Include ledger-core' }));
 
-    expect(screen.getByText(FOLDER_FACE_COPY.branchTrust)).toBeDefined();
+    screen.getByText(FOLDER_FACE_COPY.branchTrust);
   });
 
   it('draws no promise when the repository could not be read', async () => {

@@ -3,7 +3,7 @@ import type { Project } from '@goodboy/types';
 import { readStartingPlace } from '../../../../store/slices/folder-purpose/readStartingPlace';
 import { draftFolders } from '../draftFolders';
 import type { FolderEntry } from '../folderEntry';
-import { trustLineOf } from '../trustLineOf';
+import { trustOf, type Trust } from '../trustOf';
 
 type Params = {
   readonly folders: ReadonlyArray<FolderEntry>;
@@ -21,26 +21,26 @@ type KindParams = FolderParams & {
 
 const NOTHING_READ: KindByPick = new Map();
 
-const pickOf = ({ folder }: FolderParams): string => `${folder.pick}:${folder.path}`;
+const pickKeyOf = ({ folder }: FolderParams): string => `${folder.pick}:${folder.path}`;
 
 const isNewRepository = ({ folder }: FolderParams): boolean =>
   folder.kind === 'repository' && folder.scope === 'repository' && folder.conflict === null;
 
-const kindOf = ({ folder, kindByPick }: KindParams): Project['kind'] | null => {
+const startingKindOf = ({ folder, kindByPick }: KindParams): Project['kind'] | null => {
   if (isNewRepository({ folder })) {
-    return kindByPick.get(pickOf({ folder })) ?? null;
+    return kindByPick.get(pickKeyOf({ folder })) ?? null;
   }
   return folder.kind === 'unreadable' || folder.conflict === null
     ? 'folder'
     : folder.conflict.projectKind;
 };
 
-export const useTrustLine = ({ folders }: Params): string | null => {
+export const useTrust = ({ folders }: Params): Trust | null => {
   const [kindByPick, setKindByPick] = useState<KindByPick>(NOTHING_READ);
   const unread = useMemo(
     () =>
       folders.filter(
-        (folder) => isNewRepository({ folder }) && !kindByPick.has(pickOf({ folder })),
+        (folder) => isNewRepository({ folder }) && !kindByPick.has(pickKeyOf({ folder })),
       ),
     [folders, kindByPick],
   );
@@ -57,7 +57,7 @@ export const useTrustLine = ({ folders }: Params): string | null => {
       const answered = unread.flatMap((folder, index) => {
         const place = places[index];
         return place?.status === 'fulfilled'
-          ? [[pickOf({ folder }), place.value.kind] as const]
+          ? [[pickKeyOf({ folder }), place.value.kind] as const]
           : [];
       });
       if (isCurrent && answered.length > 0) {
@@ -72,7 +72,7 @@ export const useTrustLine = ({ folders }: Params): string | null => {
 
   const kinds = draftFolders({ folders })
     .filter((folder) => folder.kind !== 'unreadable')
-    .map((folder) => kindOf({ folder, kindByPick }));
+    .map((folder) => startingKindOf({ folder, kindByPick }));
   const known = kinds.filter((kind) => kind !== null);
-  return known.length === kinds.length ? trustLineOf({ kinds: known }) : null;
+  return known.length === kinds.length ? trustOf({ kinds: known }) : null;
 };

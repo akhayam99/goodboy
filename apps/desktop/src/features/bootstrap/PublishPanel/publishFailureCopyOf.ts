@@ -25,7 +25,7 @@ export type PublishFailureCopy = {
 
 const REASON_MAX_CHARS = 200;
 
-const reasonOf = ({ message }: ReasonParams): Reason => {
+const failureReasonOf = ({ message }: ReasonParams): Reason => {
   const reason = message.trim();
   return reason.includes('\n') || reason.length > REASON_MAX_CHARS
     ? { reason: '', detail: reason }
@@ -34,7 +34,7 @@ const reasonOf = ({ message }: ReasonParams): Reason => {
 
 export const publishFailureCopyOf = ({ failure, name, hasCreated }: Params): PublishFailureCopy => {
   const { step, message } = failure;
-  const { reason, detail } = reasonOf({ message });
+  const { reason, detail } = failureReasonOf({ message });
   const body = [hasCreated ? REPOSITORY_CREATED : '', reason]
     .filter((part) => part !== '')
     .join(' ');

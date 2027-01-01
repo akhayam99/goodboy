@@ -6,7 +6,7 @@ import type { PointerHold } from '../../../../shared/hooks/usePointerHold';
 import { homeFolder } from '../../../../shared/lib/homeFolder';
 import { useAppStore } from '../../../../store';
 import { inPlaceFoldersOf } from '../../../../store/slices/project-mounts/inPlaceFoldersOf';
-import { isFolderOnlySession } from '../../../../store/slices/project-mounts/isFolderOnlySession';
+import { isFolderOnlySession } from '../../../../store/slices/project-mounts/folderPlaces/isFolderOnlySession';
 import { FolderCardRow } from './FolderCardRow';
 import { MountProjectAction } from './ProjectMountRows/MountProjectAction';
 

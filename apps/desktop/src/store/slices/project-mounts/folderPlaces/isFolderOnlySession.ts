@@ -1,6 +1,6 @@
 import type { SessionId } from '@goodboy/types';
-import type { AppState } from '../../types';
-import { historyCandidatesOf } from './inPlaceFoldersOf';
+import type { AppState } from '../../../types';
+import { historyCandidatesOf } from '../inPlaceFoldersOf';
 
 type Params = {
   readonly state: Pick<
