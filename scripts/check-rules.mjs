@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { changedPathsOf } from './lib/changedPathsOf.mjs';
 import {
   collectSources,
   describeOffense,
@@ -61,18 +62,10 @@ export const changedFiles = ({ root, base }) => {
   if (!isKnownRef({ root, ref: base })) {
     throw new Error(`base ref ${base} not found: run git fetch origin main`);
   }
-  const from = mergeBaseOf({ root, base });
-  const changed = git({
-    root,
-    args: ['diff', '--name-only', '-z', '--no-renames', '--diff-filter=ACMR', from],
+  return changedPathsOf({ root, base: mergeBaseOf({ root, base }) }).flatMap((path) => {
+    const full = join(root, path);
+    return existsSync(full) ? [{ path, text: readFileSync(full, 'utf8') }] : [];
   });
-  const untracked = git({ root, args: ['ls-files', '--others', '--exclude-standard', '-z'] });
-  return [...new Set([changed, untracked].flatMap((output) => splitNul({ output })))].flatMap(
-    (path) => {
-      const full = join(root, path);
-      return existsSync(full) ? [{ path, text: readFileSync(full, 'utf8') }] : [];
-    },
-  );
 };
 
 const baseFromArgs = ({ args }) => {
