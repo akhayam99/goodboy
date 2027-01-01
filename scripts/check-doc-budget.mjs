@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { baselineOf, growthLines, measureMarkdown } from './lib/docBudget.mjs';
+import { longDocLines, PAGES_OVER_THE_WALL, reportLines } from './lib/docWall.mjs';
 
 const ROOT_DIRECTORY =
   process.env.DOC_BUDGET_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -36,7 +37,10 @@ export const measureDocs = ({ root }) =>
     ]),
   );
 
-export const run = ({ args, root, baselinePath }) => {
+export const run = ({ args, root, baselinePath, listed = [] }) => {
+  if (args.includes('--report')) {
+    return { ok: true, lines: reportLines({ root }) };
+  }
   const measured = measureDocs({ root });
   const isUpdating = args.includes('--update');
   const baseline = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, 'utf8')) : null;
@@ -56,7 +60,8 @@ export const run = ({ args, root, baselinePath }) => {
     writeFileSync(baselinePath, `${JSON.stringify(baselineOf({ measured }), null, 2)}\n`);
     return { ok: true, lines: ['doc budget baseline written'] };
   }
-  return grown.length === 0 ? { ok: true, lines: ['doc budget ok'] } : { ok: false, lines: grown };
+  const lines = [...grown, ...longDocLines({ root, listed })];
+  return lines.length === 0 ? { ok: true, lines: ['doc budget ok'] } : { ok: false, lines };
 };
 
 const isMain = process.argv[1] === fileURLToPath(import.meta.url);
@@ -66,12 +71,13 @@ if (isMain) {
     args: process.argv.slice(2),
     root: ROOT_DIRECTORY,
     baselinePath: BASELINE_PATH,
+    listed: PAGES_OVER_THE_WALL,
   });
   if (result.ok) {
     console.log(result.lines.join('\n'));
   } else {
     console.error(
-      `doc budget grew: docs/writing.md and docs/recipes/feature-doc.md list the rules.\n${result.lines.join('\n')}\n\nA count only falls. Fix the page instead of the baseline.`,
+      `doc budget grew: docs/writing.md and docs/recipes/feature-doc.md list the rules.\n${result.lines.join('\n')}\n\nA count only falls. Fix the page, not the baseline or the list of long pages.`,
     );
     process.exitCode = 1;
   }

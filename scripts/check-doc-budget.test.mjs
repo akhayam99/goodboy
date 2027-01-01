@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -177,6 +178,7 @@ describe('run', () => {
   const withRoot = ({ body, check }) => {
     const root = mkdtempSync(join(tmpdir(), 'doc-budget-'));
     try {
+      execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: root });
       mkdirSync(join(root, 'docs/features'), { recursive: true });
       writeFileSync(join(root, 'README.md'), 'Harborline keeps three repos.\n');
       writeFileSync(join(root, 'docs/features/board.md'), body);
@@ -185,6 +187,21 @@ describe('run', () => {
       rmSync(root, { recursive: true, force: true });
     }
   };
+
+  it('fails on a doc for agents that does not fit one answer', () => {
+    withRoot({
+      body: 'Harborline keeps three repos.\n',
+      check: ({ root, baselinePath }) => {
+        run({ args: ['--update'], root, baselinePath });
+        writeFileSync(join(root, 'docs/testing.md'), 'a'.repeat(25_001));
+        const { ok, lines } = run({ args: [], root, baselinePath });
+        assert.equal(ok, false);
+        assert.match(lines[0], /docs\/testing\.md: 25001 characters, over 25000/);
+        const report = run({ args: ['--report'], root, baselinePath });
+        assert.deepEqual(report, { ok: true, lines: ['25001 docs/testing.md'] });
+      },
+    });
+  });
 
   it('fails when the baseline is missing and writes none without --update', () => {
     withRoot({
