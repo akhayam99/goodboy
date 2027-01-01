@@ -520,7 +520,7 @@ fn a_folder_named_like_a_secret_goes_in_as_the_preview_says() {
     let root = temp_root("secret-folders");
     let inside = [
         "src/Credentials/form.ts",
-        "src/credentials/deep/id_rsa/[draft] *.ts",
+        "src/credentials/deep/id_rsa/[draft] a.ts",
         "docs/old.key/notes.md",
         "deploy/.env.d/readme.md",
     ];
@@ -552,6 +552,20 @@ fn a_folder_named_like_a_secret_goes_in_as_the_preview_says() {
     for name in secrets {
         assert!(super::is_ignored(&root, name).unwrap(), "{name}");
     }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_file_with_a_star_in_its_name_goes_in_from_a_folder_named_like_a_secret() {
+    let root = temp_root("secret-folder-star");
+    let name = "src/id_rsa/[draft] *.ts";
+    write(&root, name, "northwind");
+    write(&root, "id_rsa", "northwind");
+
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    assert_eq!(committed(&root), [".gitignore", name]);
     std::fs::remove_dir_all(root).unwrap();
 }
 
