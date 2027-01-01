@@ -99,7 +99,7 @@ pub(super) fn restore_and_tidy(
 pub async fn file_versions_folder_restore(
     args: FolderRestoreArgs,
 ) -> Result<FolderRestoreResult, FileVersionsError> {
-    blocking(move |store| restore_and_tidy(store, args, SystemTime::now())).await
+    blocking(move |store| restore_and_tidy(store, args, crate::util::system_now())).await
 }
 
 #[tauri::command]
