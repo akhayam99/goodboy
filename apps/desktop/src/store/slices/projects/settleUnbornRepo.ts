@@ -23,8 +23,9 @@ export const settleUnbornRepo = async ({ set, get, project }: Params): Promise<v
     db: tauriDatabase,
     ...place,
     isRefusedWhenMounted: true,
+    expected: { kind: project.kind, rootPath: project.rootPath },
   });
-  if (outcome === 'mounted') {
+  if (outcome !== 'written') {
     return;
   }
   applyProjectPlace({ set, ...place });

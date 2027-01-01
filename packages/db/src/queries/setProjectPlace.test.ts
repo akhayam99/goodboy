@@ -109,6 +109,27 @@ describe('setProjectPlace', () => {
     expect(await setProjectPlace(place)).toBe('written');
   });
 
+  it('writes nothing once the project is no longer where the caller read it', async () => {
+    const place = {
+      db,
+      projectId: HARBORLINE,
+      kind: 'repo',
+      rootPath: ROOT,
+      gitChoice: 'in-place',
+    } as const;
+
+    expect(
+      await setProjectPlace({ ...place, expected: { kind: 'folder', rootPath: '/work/before' } }),
+    ).toBe('moved');
+    expect(await setProjectPlace({ ...place, expected: { kind: 'repo', rootPath: ROOT } })).toBe(
+      'moved',
+    );
+    expect(await placeOf()).toMatchObject({ kind: 'folder', root_path: ROOT, git: null });
+    expect(await setProjectPlace({ ...place, expected: { kind: 'folder', rootPath: ROOT } })).toBe(
+      'written',
+    );
+  });
+
   it('drops the setting in the same write and refuses a project that is gone', async () => {
     await db.execute(
       "INSERT INTO settings (key, value, updated_at) VALUES ('bootstrap.phase.x', '{}', 1)",

@@ -231,6 +231,46 @@ describe('a repository with no commit', () => {
     expect(await storedPlace()).toMatchObject({ kind: 'folder', git: 'in-place' });
   });
 
+  it('a read of the old folder changes nothing once the project moved', async () => {
+    const moved = '/work/moved/harborline';
+    stubStoryInvoke({
+      project_git_status: async () => {
+        await storySqlite().execute('UPDATE projects SET root_path = ? WHERE id = ?', [
+          moved,
+          HARBORLINE,
+        ]);
+        useAppStore.setState(({ projects }) => ({
+          projects: projects.map((project) => ({ ...project, rootPath: moved })),
+        }));
+        return UNBORN;
+      },
+    });
+
+    await useAppStore.getState().loadProjectGitStatus({ projectId: HARBORLINE });
+
+    expect(kindInStore()).toBe('repo');
+    expect(useAppStore.getState().projectGitStatus[HARBORLINE]).toBeUndefined();
+    expect(await storedPlace()).toMatchObject({ kind: 'repo', root_path: moved, git: null });
+  });
+
+  it('a move that reached only the database yet is not written over', async () => {
+    const moved = '/work/moved/harborline';
+    stubStoryInvoke({
+      project_git_status: async () => {
+        await storySqlite().execute('UPDATE projects SET root_path = ? WHERE id = ?', [
+          moved,
+          HARBORLINE,
+        ]);
+        return UNBORN;
+      },
+    });
+
+    await useAppStore.getState().loadProjectGitStatus({ projectId: HARBORLINE });
+
+    expect(kindInStore()).toBe('repo');
+    expect(await storedPlace()).toMatchObject({ kind: 'repo', root_path: moved, git: null });
+  });
+
   it('an unborn repository with a mount stays', async () => {
     stubStoryInvoke({ project_git_status: UNBORN });
     await openABranch();

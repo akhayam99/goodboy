@@ -12,11 +12,13 @@ type SetProjectPlaceParams = {
   readonly purpose?: FolderPurpose;
   readonly droppedSettingKey?: string;
   readonly isRefusedWhenMounted?: boolean;
+  readonly expected?: Pick<Project, 'kind' | 'rootPath'>;
 };
 
-export type ProjectPlaceOutcome = 'written' | 'mounted';
+export type ProjectPlaceOutcome = 'written' | 'mounted' | 'moved';
 
 const MOUNTED = 'mounted';
+const MOVED = 'moved';
 const PROJECT_GONE = 'project-gone';
 
 const gitChoiceStatement = ({
@@ -40,8 +42,19 @@ export const setProjectPlace = async ({
   purpose,
   droppedSettingKey,
   isRefusedWhenMounted = false,
+  expected,
 }: SetProjectPlaceParams): Promise<ProjectPlaceOutcome> => {
   const statements: ReadonlyArray<Statement> = [
+    ...(expected === undefined
+      ? []
+      : [
+          {
+            sql: 'SELECT id FROM projects WHERE id = ? AND kind = ? AND root_path = ?',
+            params: [projectId, expected.kind, expected.rootPath],
+            abortWhen: 'noRows',
+            abortCode: MOVED,
+          } satisfies Statement,
+        ]),
     ...(isRefusedWhenMounted
       ? [
           {
@@ -80,6 +93,9 @@ export const setProjectPlace = async ({
   }
   if (outcome.abortCode === MOUNTED) {
     return 'mounted';
+  }
+  if (outcome.abortCode === MOVED) {
+    return 'moved';
   }
   throw new Error('This folder is no longer in a workspace');
 };
