@@ -4,17 +4,18 @@
 
 ## The left column
 
-`AppShell` takes the desktop's places rail in `leftRail`. Its grid column is
-`auto`, with no resize handle. `app/components/ShellLeft/` fills it
-with `ShellRail`: the workspace head (`WorkspaceIdentityRow`), the places, Pinned and the foot. The content and signals
-are owned by [docs/navigation/shell.md](../../../docs/navigation/shell.md) → Surfaces.
+`AppShell` takes the sidebar in `leftRail`, and `app/components/ShellLeft/`
+fills it with `ShellRail`: the workspace head (`WorkspaceIdentityRow`), New
+session, the places, the sessions and the foot. Its content and signals are
+owned by [docs/navigation/surfaces.md](../../../docs/navigation/surfaces.md).
 
-`ShellRail` in its `sidebar` form is 232px wide (`shellRailGeometry`). The sidebar pads
-its top by `SHELL_RAIL_EDGE_PX` and has no foot padding (`SHELL_RAIL_FOOT_PX` is
-0), so the last row ends on the sheet's bottom edge, the way the last control of
-the top bar ends on the sheet's right edge. `ShellRailItem` keeps the full
-accessible name when a shorter word is shown. The sidebar never resizes and saves
-no width; `App.tsx` supplies one top bar toggle that hides it and no peek overlay.
+`ShellRail` in its `sidebar` form is 232px wide by default, drags between 200
+and 400 and keeps its width (`shellRailGeometry`, `useLeftRailResize`). The
+sidebar pads its top by `SHELL_RAIL_EDGE_PX` and has no foot padding
+(`SHELL_RAIL_FOOT_PX` is 0), so the last row ends on the sheet's bottom edge,
+the way the last control of the top bar ends on the sheet's right edge.
+`ShellRailItem` keeps the full accessible name when a shorter word is shown. One
+top bar toggle hides it, with no peek overlay.
 
 A studio is a page in the main slot, inside the content sheet beside the live
 places rail. `StudioFrame` with `placement="content"` draws its band on that
@@ -67,18 +68,17 @@ escape layer and `SPLIT_DRAG_ATTRIBUTE`, never a second engine, and no feature d
 zone or its own make-room move.
 
 **One handle sizes every split.** `SplitHandle` is the only resize primitive,
-for columns and for rows. Its `side` names where the panel it sizes sits:
-`left` and `right` make a 6px vertical bar that follows the pointer's x,
-`top` and `bottom` a 6px horizontal bar that follows its y. The handle's edge
-follows the pointer one to one, so the panel's far edge (the tool rail beside a
-right panel) stays where it is. A focused handle moves 8px per arrow on its
-own axis, 32 with Shift; a double click returns the base size. It is a
-`separator` with the matching `aria-orientation` and its min, max and current
-size as values, updated live during a drag. While a drag runs the body carries
-`SPLIT_DRAG_ATTRIBUTE` with the axis, so a native web page in the window hides
-under its cover and is placed once at the release. The handle reads its
-bounds and callbacks from a ref, so a parent render mid drag keeps the drag,
-the cursor and the mark.
+for columns and for rows. Its `side` names where the panel it sizes sits: `left`
+and `right` make a 6px vertical bar that follows the pointer's x, `top` and
+`bottom` a 6px horizontal bar that follows its y. The handle's edge follows the
+pointer one to one, so the panel's far edge (the window side of a right panel)
+stays where it is. A focused handle moves 8px per arrow on its own axis, 32 with
+Shift; a double click returns the base size. It is a `separator` with the
+matching `aria-orientation` and its min, max and current size as values, updated
+live during a drag. While a drag runs the body carries `SPLIT_DRAG_ATTRIBUTE`
+with the axis, so a native web page in the window hides under its cover and is
+placed once at the release. The handle reads its bounds and callbacks from a
+ref, so a parent render mid drag keeps the drag, the cursor and the mark.
 
 ## Pane anatomy
 
@@ -97,20 +97,23 @@ owns the gap below the header, and children add no top margins. The root is
 `StudioShell` it fills the pane and `PageColumn` centres the column inside it.
 
 **One header grid.** Every page, sub-page, studio and the Board draws its header
-through `PageHeader` (`packages/ui/src/components/PaneShell/PageHeader.tsx`): the
-24px header inset (`PANE_RHYTHM.headerInset`), or a 48px studio band where the band
-still holds Close, a 32px title row (`PaneTitleRow`) with the page's `h1` at `text-page` (22px, 18 under 560px) and the
-actions at its right, 32px under the row (16px on a tool page), and an optional 16px muted meta line in the row's
-block, so the band is 88px (104px with the meta line, 72px on a tool page). The
-title's centre is therefore 40px under the pane top (64px under a band) and its left
-edge is the column's content edge on every page; a page names its kind
-(`page="overview"`) and `PAGE_MEASURE` gives its column; `frameGeometryOf`
-(`packages/ui/src/frameGeometry.ts`) is the table and the journey test reads it. Every
-page has one of four frame types in `PAGE_FRAME` (column 1008, reader 768, stage, split
-`[rail 288][detail]`), see [the frame map](../../../docs/styling.md#the-frame-map); in a split page the
-band is the first child of the detail, never over the rail. In
-a studio `StudioFrame` draws the band inside a `PageColumn` of the studio's tier and
-hands its body `UnderTrailContext`, so the header adds no top padding; outside both, a bare page keeps 12px above.
+through `PageHeader` (`packages/ui/src/components/PaneShell/PageHeader.tsx`):
+the 24px header inset (`PANE_RHYTHM.headerInset`), or a 48px studio band where
+the band still holds Close, a 32px title row (`PaneTitleRow`) with the page's
+`h1` at `text-page` (22px, 18 under 560px) and the actions at its right, 32px
+under the row (16px on a tool page), and an optional 16px muted meta line in the
+row's block, so the band is 88px (104px with the meta line, 72px on a tool
+page). The title's centre is therefore 40px under the pane top (64px under a
+band) and its left edge is the column's content edge on every page; a page names
+its kind (`page="overview"`) and `PAGE_MEASURE` gives its column;
+`frameGeometryOf` (`packages/ui/src/frameGeometry.ts`) is the table and the
+journey test reads it. Every page has one of four frame types in `PAGE_FRAME`
+(column, reader, stage, split `[rail][detail]`), see [the frame
+map](../../../docs/styling.md#the-frame-map); in a split page the band is the
+first child of the detail, never over the rail. In a studio `StudioFrame` draws
+the band inside a `PageColumn` of the studio's tier and hands its body
+`UnderTrailContext`, so the header adds no top padding; outside both, a bare
+page keeps 12px above.
 
 **One title per page, no studio title band.** The studio band never draws a
 title, an icon or a subtitle: the page `h1` is the one
@@ -172,42 +175,41 @@ body. Studio
 chrome (the studio band) is window chrome, not a heading. The header is named with `aria-label`, so the detail title is
 the only `h1` on the surface.
 
-**One centred column.** Every column and measure page is centred in the pane
-by `PageColumn` (`mx-auto`) and nowhere else: Overview, Runs, Agents,
-Artifacts, plans, reports, Chat, Workflows, settings pages, agent and pull
-request detail. Header, body and footer share its edges. Prose keeps the 720px
-measure aligned left inside it, except an artifact page, which fills the column
-(the plan drawer keeps the measure). Four tiers: **measure** (`--measure`, 720px,
-`PageColumn width="measure"` or `PANE_RHYTHM.prose`) for prose, **reading**
-(`--reading`, 880px) for an agent conversation, left aligned on the column, **column**
+**One centred column.** Every column and measure page is centred in the pane by
+`PageColumn` (`mx-auto`) and nowhere else: Overview, Runs, Agents, Artifacts,
+plans, reports, Chat, Workflows, settings pages, agent and pull request detail.
+Header, body and footer share its edges. Prose keeps the 720px measure aligned
+left inside it, except an artifact page, which fills the column (the plan drawer
+keeps the measure). Four tiers: **form** (`--form`, 600px) for settings,
+**measure** (`--measure`, 720px, `PageColumn width="measure"` or
+`PANE_RHYTHM.prose`) for prose and for a conversation, **column**
 (`--column-max`, 960px) for the page column, and **full** for work surfaces,
 which start at the pane's left edge and are the only exception. `PageColumn`
 adds the 24px gutter, 16px when the pane is under 720px wide. No view picks its
 own width or centres itself: the column changes only when the window changes or
-the right drawer opens. `PANE_RHYTHM.hero` (640px) is only for the content of an empty state.
-[docs/styling.md](../../../docs/styling.md) owns the column rules.
+the right drawer opens. `PANE_RHYTHM.hero` (640px) is only for the content of an
+empty state. [docs/styling.md](../../../docs/styling.md) owns the column rules.
 
-**The drawer slides the column left.** A drawer (context, plan or artifact,
-file diff, script output, a fix run transcript, an agent conversation) takes
-its track from the main area and the centred column re-centres in the space
-left of it, at its full width while that space is wide enough, in one 220ms
-ease-out move (`DURATION_BASE_MS`, none under reduced motion). A full tier work surface keeps its
-left edge and only gives up its right. One rule decides the mode: with
-`room = main - 16 - 48 - 464` (560 beside a reader or a tool), every tier
-pushes at `min(saved, room)` while `room` holds its minimum (384 side, 480
-reader and tool), so a plan narrows to 536 at a 1280 window before it ever
-covers, and it lies over the page at `min(saved, main - 16)` only below that
-minimum (`drawerLayoutOf`). The saved width stays and comes back when the
-window grows. Pushing, the drawer is
-its own container beside the page container: both rounded on all four corners
-with `frame-edge`, 8px apart, the drawer 8px from the window's right edge (the
-shell's `pr-tight` inset, the same as the page's own right edge), the
-drawer on `bg-drawer`. Over the page it spends no pixels on an inset: the
-container runs the full height of the sheet, flush with its top, bottom and
-right edges, with `rounded-l-frame`, a left border only and `shadow-xl`. It is
-never modal: no veil, the page under it stays live, a click on the page goes to
-the page and leaves the panel open, and focus moves into the card on open and
-back to the trigger on close.
+**The drawer slides the column left.** A drawer (context, plan or artifact, file
+diff, script output, a fix run transcript, an agent conversation) takes its
+track from the main area and the centred column re-centres in the space left of
+it, at its full width while that space is wide enough, in one move
+(`DURATION_BASE_MS`, none under reduced motion). A full tier work surface keeps
+its left edge and only gives up its right. One rule decides the mode: with `room
+= main - 16 - 48 - 464` (560 beside a reader or a tool), every tier pushes at
+`min(saved, room)` while `room` holds its minimum (384 side, 480 reader and
+tool), so a plan narrows to 536 at a 1280 window before it ever covers, and it
+lies over the page at `min(saved, main - 16)` only below that minimum
+(`drawerLayoutOf`). The saved width stays and comes back when the window grows.
+Pushing, the drawer is its own container beside the page container: both rounded
+on all four corners with `frame-edge`, `DRAWER_GUTTER` apart, the drawer 8px
+from the window's right edge (the shell's `pr-tight` inset, the same as the
+page's own right edge), the drawer on `bg-drawer`. Over the page it spends no
+pixels on an inset: the container runs the full height of the sheet, flush with
+its top, bottom and right edges, with `rounded-l-frame`, a left border only and
+`shadow-xl`. It is never modal: no veil, the page under it stays live, a click
+on the page goes to the page and leaves the panel open, and focus moves into the
+card on open and back to the trigger on close.
 
 **The drawer container.** `DrawerFrame` is its one frame: a header whose 32px row starts 8px down (`PANE_RHYTHM.drawerInset`, `PANE_RHYTHM.headerRow`), a
 divider, a body and an optional `dock`. The title row reads icon, title, count
@@ -307,7 +309,16 @@ A verb blocked for a moment stays visible with its reason in the tooltip; a verb
 
 **Row verbs.** The action ladder of a row in a list of objects (the Overview's worktrees) has three rungs, left to right: the verb the state asks for as a quiet text button (Rebase, Push, Create PR, Reopen), the one verb every row can need as a quiet `IconButton` that asks in a `ConfirmPopover` (Close branch; a closed row keeps Unmount in its menu), then the `...` with the rare verbs. The menu does not exist when it would hold fewer than two.
 
-A confirm has one placement: anchored. A destructive or one-shot trigger (icon button, sidebar row action, header action, rail row, a text button) opens `ConfirmPopover`, which draws the `plain` surface of `InlineConfirm` in an `AnchoredPopover` beside the trigger, so the page under it never moves. Anything restorable does not ask: it acts at once and offers Undo. Archiving a session is the one exception the owner asked for: it asks (`archiveConfirmOf`) and still offers Undo. A confirmation detached in the body, or a destructive footer dock, is not another zone. Notifications uses it: `Delete all` in the studio header opens it aligned to its end edge, with the scope's count in the title, and the title row never changes height. Push review stays in its banner.
+A confirm has one placement: anchored. A destructive or one-shot trigger (icon
+button, sidebar row action, header action, rail row, a text button) opens
+`ConfirmPopover`, which draws the `plain` surface of `InlineConfirm` in an
+`AnchoredPopover` beside the trigger, so the page under it never moves. Anything
+restorable does not ask: it acts at once and offers Undo. Archiving a session is
+the one exception: it asks (`archiveConfirmOf`) and still offers Undo. A
+confirmation detached in the body, or a destructive footer dock, is not another
+zone. Notifications uses it: `Delete all` in the studio header opens it aligned
+to its end edge, with the scope's count in the title, and the title row never
+changes height. Push review stays in its banner.
 
 - **Focus**: on open it lands on Cancel for `role="danger"` and on the confirm button for `primary` and `alert`. Enter activates the focused button, `Cmd+Enter` confirms from anywhere inside, Tab cycles between the buttons, Escape and a click outside cancel. After the confirm, if the trigger is gone, `returnFocusTo={{ rowSelector }}` puts focus on the next row, else the previous one, else the list, never past the row's landmark; otherwise it returns to the trigger.
 - **Trigger**: it takes the open state (`aria-expanded`), so a hover-revealed trigger stays visible while its popover is open (`group-has-[[aria-expanded=true]]/slot:opacity-100`, as in `ChatListRow`).
@@ -582,12 +593,14 @@ row sits right after the last block: inside a popover it is the end of the
 popover's content, inside a dialog the end of the body, in a card the last
 child.
 
-There is no footer bar for actions. The one footer is window chrome: `AppFooterBar` holds the five tools at the bottom right, full window width, and nothing else. A form never pins its actions under the content with a
-`Divider`, a `border-t`, a `<footer>`, or `PaneShell` `dock`. There is no `PopoverFooter` and no `Dialog` `footer` slot.
-The `footer-cta-bar` rule in
-`apps/desktop/src/__tests__/regressions/forbidden-patterns.test.ts` counts
-those shapes per file and fails on a new one. The only pinned row left is a
-chat composer (`dock={conversation.composer}`). A review surface that lives
-over a long diff puts its submit at the end of the tab row instead (Write review's
+There is no footer bar for actions. The one footer is window chrome:
+`AppFooterBar` holds the tools at the bottom right, full window width, and
+nothing else. A form never pins its actions under the content with a `Divider`,
+a `border-t`, a `<footer>`, or `PaneShell` `dock`. There is no `PopoverFooter`
+and no `Dialog` `footer` slot. The `footer-cta-bar` rule in
+`apps/desktop/src/__tests__/regressions/forbidden-patterns.test.ts` counts those
+shapes per file and fails on a new one. The only pinned row left is a chat
+composer (`dock={conversation.composer}`). A review surface that lives over a
+long diff puts its submit at the end of the tab row instead (Write review's
 Submit review, the diff lens notes), the way a code host puts Review changes at
 the top.
