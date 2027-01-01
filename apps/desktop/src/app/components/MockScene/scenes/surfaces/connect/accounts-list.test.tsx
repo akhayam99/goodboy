@@ -16,6 +16,7 @@ const WAIT = { timeout: 15_000 };
 const SAYS: ReadonlyArray<readonly [keyof typeof ACCOUNTS_LIST_SCENES, string]> = [
   ['accounts-list', 'Also connects to'],
   ['accounts-repair', 'Key missing'],
+  ['accounts-repair', 'Password refused'],
   ['accounts-first', 'Found on this Mac'],
   ['accounts-no-workspace', 'Open a workspace to connect tools.'],
   ['accounts-refused', 'Nobody you allowed is in your order.'],

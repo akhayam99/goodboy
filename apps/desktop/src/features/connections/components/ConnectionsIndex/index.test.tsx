@@ -20,10 +20,15 @@ import {
 } from '@testing-library/react';
 import { brandId } from '@goodboy/types';
 import type {
+  CalendarSource,
+  CalendarSourceId,
   GhTokenStatus,
   IntegrationBindingId,
   IntegrationCredentialId,
   IsoDateTime,
+  MailAccount,
+  MailAccountId,
+  MailList,
   ProviderConnectionState,
   ProjectId,
   ProviderId,
@@ -39,6 +44,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import type { MailInbox } from '../../../../store/slices/mail/state';
 import { useConnectionsRefresh } from '../../hooks/useConnectionsRefresh';
 import { useToolChecks } from '../../hooks/useToolChecks';
 import { connectionsAttentionOf } from '../../model/connectionsAttentionOf';
@@ -69,6 +75,7 @@ const aProvider = ({ id, label, connection }: ProviderParams) => ({
 type KeyParams = {
   readonly hasKey: boolean;
   readonly keyAnswer?: () => unknown;
+  readonly answers?: Parameters<typeof stubStoryInvoke>[0];
 };
 
 const GITHUB: GhTokenStatus = { mode: 'gh-cli', available: true, user: 'harborline-bot' };
@@ -85,7 +92,7 @@ const cliStatus = ({ id }: CliParams) => ({
   error: null,
 });
 
-const seed = ({ hasKey, keyAnswer = () => hasKey }: KeyParams) => {
+const seed = ({ hasKey, keyAnswer = () => hasKey, answers = {} }: KeyParams) => {
   stubStoryInvoke({
     db_select: [],
     db_execute: null,
@@ -104,6 +111,7 @@ const seed = ({ hasKey, keyAnswer = () => hasKey }: KeyParams) => {
       verified: true,
     },
     log_provider_standing: null,
+    ...answers,
   });
   useAppStore.setState({
     workspaces: [WORKSPACE],
@@ -129,6 +137,26 @@ const seed = ({ hasKey, keyAnswer = () => hasKey }: KeyParams) => {
     },
   });
 };
+
+type InboxParams = Pick<MailList, 'failedAccounts'>;
+
+const inboxWith = ({ failedAccounts }: InboxParams): MailInbox => ({
+  list: {
+    items: [],
+    failedAccounts,
+    sentMissing: [],
+    isCut: false,
+    isPartial: false,
+    missed: 0,
+    isWaking: false,
+    isBusy: false,
+    waitMs: 0,
+    listedAt: null,
+  },
+  readAt: 10,
+  error: null,
+  isStopped: false,
+});
 
 type RenderParams = {
   readonly workspace: Workspace | null;
@@ -390,6 +418,77 @@ describe('ConnectionsIndex', () => {
       expect(useAppStore.getState().toolCheckErrors[WORKSPACE.id]).toBe('keychain locked'),
     );
     expect(result.current).toBeNull();
+  });
+
+  it('says when a mailbox was refused and connects it again from its row', async () => {
+    seed({ hasKey: true });
+    const box: MailAccount = {
+      id: brandId<MailAccountId>({ value: 'box-work' }),
+      address: 'mara.quint@gmail.com',
+      host: 'imap.gmail.com',
+      port: 993,
+      source: 'imap',
+      macId: null,
+      createdAt: 10,
+    };
+    useAppStore.setState({
+      mailAccounts: [box],
+      loadMailAccounts: async () => undefined,
+      mailInboxes: { [WORKSPACE.id]: inboxWith({ failedAccounts: [] }) },
+    });
+    renderAccounts({ workspace: WORKSPACE });
+    const mail = await screen.findByRole('region', { name: 'Mail' });
+    within(mail).getByRole('button', { name: `${box.address}, Connected` });
+
+    act(() =>
+      useAppStore.setState({
+        mailInboxes: {
+          [WORKSPACE.id]: inboxWith({
+            failedAccounts: [{ accountId: box.id, kind: 'sign_in_refused', message: 'refused' }],
+          }),
+        },
+      }),
+    );
+    within(mail).getByRole('button', { name: `${box.address}, Password refused` });
+    fireEvent.click(within(mail).getByRole('button', { name: `Connect again, ${box.address}` }));
+
+    const guide = within(await within(mail).findByRole('region', { name: 'Connect Gmail' }));
+    guide.getByText(box.address);
+    fireEvent.click(within(mail).getByRole('button', { name: 'Close' }));
+    expect(within(mail).queryByRole('region', { name: 'Connect Gmail' })).toBeNull();
+    within(mail).getByRole('button', { name: `Connect again, ${box.address}` });
+  });
+
+  it('says when a calendar could not be read and reads it again from its row', async () => {
+    seed({
+      hasKey: true,
+      answers: { calendar_list_events: { items: [], failedSources: [] } },
+    });
+    const source: CalendarSource = {
+      id: brandId<CalendarSourceId>({ value: 'calendar-team' }),
+      kind: 'ics',
+      label: 'Team',
+      host: 'calendar.harborline.dev',
+      createdAt: 10,
+    };
+    useAppStore.setState({
+      calendarSources: [source],
+      loadCalendarSources: async () => undefined,
+      calendarDay: {
+        range: { from: 0, to: 1 },
+        events: [],
+        cancelled: [],
+        hiddenCount: 0,
+        failedSources: [{ sourceId: source.id, kind: 'fetch', message: 'timed out' }],
+      },
+    });
+    renderAccounts({ workspace: WORKSPACE });
+    const calendars = await screen.findByRole('region', { name: 'Calendars' });
+    within(calendars).getByRole('button', { name: /, Couldn't read it$/ });
+
+    fireEvent.click(within(calendars).getByRole('button', { name: 'Retry' }));
+
+    await within(calendars).findByRole('button', { name: /, Connected$/ });
   });
 
   it('opens the provider page inside Accounts from its tile', async () => {

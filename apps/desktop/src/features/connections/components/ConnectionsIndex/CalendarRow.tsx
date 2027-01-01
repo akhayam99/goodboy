@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import type { CalendarSource } from '@goodboy/types';
-import { ICON_SIZE } from '@goodboy/ui';
+import { Button, ICON_SIZE } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { useAppStore } from '../../../../store';
+import { MacAccessLostNotice } from '../../../calendar/components/CalendarPage/MacAccessLostNotice';
 import { ConnectedCalendarSource } from '../../../calendar/connect/ConnectedCalendarSource';
 import { sourceNameOf } from '../../../calendar/connect/sourceNameOf';
-import { connectedStateOf } from '../../model/connectedStateOf';
+import { rereadCalendarDay } from '../../../calendar/rereadCalendarDay';
+import { calendarStateOf } from '../../model/calendarStateOf';
 import { AccountListRow } from './AccountListRow';
 
 type Props = {
@@ -15,6 +18,11 @@ const READ_ONLY = 'Read, never changed';
 
 export const CalendarRow = ({ source }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
+  const failure = useAppStore(
+    (state) =>
+      state.calendarDay?.failedSources.find((entry) => entry.sourceId === source.id) ?? null,
+  );
+  const isAccessOff = failure?.kind === 'no_access';
   const Icon = CONCEPT_ICONS.calendar;
   return (
     <AccountListRow
@@ -22,8 +30,22 @@ export const CalendarRow = ({ source }: Props) => {
       glyph={<Icon size={ICON_SIZE.control} aria-hidden />}
       name={sourceNameOf({ source, isLong: true })}
       detail={source.host === null ? READ_ONLY : `${source.host} · ${READ_ONLY}`}
-      state={connectedStateOf()}
-      under={isOpen ? <ConnectedCalendarSource source={source} /> : null}
+      state={calendarStateOf({ failure })}
+      action={
+        failure === null || isAccessOff ? null : (
+          <Button size="sm" variant="secondary" onClick={() => void rereadCalendarDay()}>
+            Retry
+          </Button>
+        )
+      }
+      under={
+        isOpen || isAccessOff ? (
+          <div className="flex min-w-0 flex-col gap-default">
+            {isAccessOff ? <MacAccessLostNotice onReconnected={rereadCalendarDay} /> : null}
+            {isOpen ? <ConnectedCalendarSource source={source} /> : null}
+          </div>
+        ) : null
+      }
       onOpen={() => setIsOpen(!isOpen)}
     />
   );
