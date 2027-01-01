@@ -33,3 +33,9 @@ for (const size of [SMALL, SMALLEST]) {
     await expect(places.getByRole('button', { name: /^Draft the payout delay/ })).toBeInViewport();
   });
 }
+
+test('give a field the room it needs beside an open panel', async ({ page }) => {
+  await openScene({ page, scene: 'hero-desk' });
+  await page.getByRole('button', { name: 'Robin Hale', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Your name' })).toBeInViewport({ ratio: 1 });
+});

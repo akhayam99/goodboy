@@ -71,7 +71,12 @@ export const FieldRow = ({
   );
 
   const labelBlock = (
-    <div className="flex min-w-40 shrink flex-col gap-0.5">
+    <div
+      className={cn(
+        'flex min-w-40 shrink flex-col gap-0.5',
+        layout === 'horizontal' && 'sm:flex-1 sm:basis-40',
+      )}
+    >
       {marker == null ? (
         labelText
       ) : (
@@ -121,7 +126,7 @@ export const FieldRow = ({
       data-highlighted={isHighlighted ? '' : undefined}
       className={cn(
         ROW,
-        'flex min-h-9 flex-col gap-tight sm:flex-row sm:items-center sm:justify-between sm:gap-default',
+        'flex min-h-9 flex-col gap-tight sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-default',
         anchor !== undefined && HIGHLIGHT,
         isHighlighted && 'bg-selected',
         className,
