@@ -49,10 +49,12 @@ const toRecord = ({ value }: UnknownValueParams): Record<string, unknown> | unde
   return value as Record<string, unknown>;
 };
 
-const isObjectLine = ({ line }: TryParseJsonParams): boolean => line.startsWith('{');
+const OWN_EVENT_START = /^\{\s*"event"\s*:\s*"(?:init|step_update|result)"/;
+
+const isCutEvent = ({ line }: TryParseJsonParams): boolean => OWN_EVENT_START.test(line);
 
 const tryParseJson = ({ line }: TryParseJsonParams): Payload | null => {
-  if (!isObjectLine({ line }) && !line.startsWith('[')) {
+  if (!line.startsWith('{') && !line.startsWith('[')) {
     return null;
   }
 
@@ -147,7 +149,7 @@ export const parseJsonLine = (line: string, ctx: ParseContext): ReadonlyArray<Tu
   const at = ctx.now();
   const payload = tryParseJson({ line: trimmed });
 
-  if (payload === null && isObjectLine({ line: trimmed })) {
+  if (payload === null && isCutEvent({ line: trimmed })) {
     devWarn('[gemini-adapter] dropped a json line that does not parse');
     return [];
   }

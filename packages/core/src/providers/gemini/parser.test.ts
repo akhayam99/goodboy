@@ -34,12 +34,14 @@ describe('parseJsonLine (gemini stream-json)', () => {
     ]);
   });
 
-  it('drops a json line that arrives cut, as the other providers do', () => {
+  it.each([
+    '{"event":"init","conversation_id":"fe37',
+    '{"event":"step_update","step_update":{"text_delta":"Ledger rec',
+    '{ "event": "result", "result": {"status": "SUC',
+  ])('drops an event of its own stream that arrives cut: %s', (line) => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    expect(parse({ line: '{"event":"step_update","step_update":{"content":"Ledger rec' })).toEqual(
-      [],
-    );
+    expect(parse({ line })).toEqual([]);
 
     expect(warn).toHaveBeenCalledExactlyOnceWith(
       '[gemini-adapter] dropped a json line that does not parse',
@@ -47,11 +49,17 @@ describe('parseJsonLine (gemini stream-json)', () => {
     warn.mockRestore();
   });
 
-  it('keeps prose that opens with a bracket, and does not call it dropped', () => {
+  it.each([
+    '[note] Ledger reconciled.',
+    '{ledger-core} is reconciled.',
+    '{ "total": 412, "currency": "EUR"',
+    '{"event": "payout", "amount": 412',
+    '{',
+  ])('shows the words of the reply that open like json: %s', (line) => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    expect(parse({ line: '[note] Ledger reconciled.' })).toEqual([
-      { kind: 'assistant_text', runId: ctx.runId, delta: '[note] Ledger reconciled.\n', at },
+    expect(parse({ line })).toEqual([
+      { kind: 'assistant_text', runId: ctx.runId, delta: `${line}\n`, at },
     ]);
 
     expect(warn).not.toHaveBeenCalled();
