@@ -3,6 +3,7 @@ import { bottomPanelsOf } from './dockBottom/bottomPanelsOf';
 import { placedGridOf } from './dockStage/placedGridOf';
 import { stagePanelsOf } from './dockStage/stagePanelsOf';
 import { layoutOf } from './dockTabs/layoutOf';
+import { isDetailInCalendar } from '../../../shared/navigation/isDetailInCalendar';
 import { panelsOf } from './panelsOf';
 import { selectDetailDrawer } from './selectDetailDrawer';
 import type { DrawerFocus, DrawerGrid, OpenDrawer } from './state';
@@ -29,8 +30,9 @@ export const shellPanelsOf = ({ state }: Params): ShellPanels => {
     grid,
   });
   const shown = { ...grid, columns: panels.tools };
+  const detail = state.appStudio === null ? selectDetailDrawer({ state }) : null;
   return {
-    detail: state.appStudio === null ? selectDetailDrawer({ state }) : null,
+    detail: detail === null || isDetailInCalendar({ state, detail }) ? null : detail,
     tools: shown.columns,
     layout: layoutOf({
       columns: shown.columns,

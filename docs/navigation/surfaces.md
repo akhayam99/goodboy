@@ -52,11 +52,10 @@ arrow for it. A tool beside a reader stays on screen with it
   panel's tab names it on hover (`From <session>`, `dockScopeHintsOf`).
 - At a narrow width the dock floats over the page: the page slot is its own layer
   (`data-studio-host`, `isolate`), so the dock and its scrim paint above it.
-- On a page that hosts a panel (`isDockHostKind`) the panel and the dock
-  open together, ordered content, page panel, dock: `AppShell` hands the dock down through
-  `ShellDockContext` (`isDockInStudio` from `useShellRight`), and the page's
-  `DrawerColumn` puts its panel in the `detail` slot; below the push width both lie
-  over the page with a scrim.
+- On Tasks, Chat and Calendar the page's panel and the dock open together, ordered
+  content, page panel, dock: the page hands its panel to the shell (`pageDetailSlot`) and `AppShell` puts it
+  in the `detail` slot of its one `DrawerColumn`; below the push width both lie
+  over the page with a scrim. The dock stays mounted from a session to these pages.
 - Close keys read `selectDrawerPanel`, null under a studio unless a workspace tool
   shows beside it, and the history entry keeps the drawer. A workspace switch
   empties the slot.

@@ -127,12 +127,17 @@ export const AppFrame = ({
           studio={overlays.studio}
           rightRail={shellRight.rightRail}
           help={isHelpOpen ? <HelpPanel /> : null}
+          detail={shellRight.pagePanel}
+          {...(shellRight.pagePanel !== null && shellRight.detailFrame)}
           {...(hasPane && {
             drawer: shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null,
-            detail: shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null,
+            detail: shellRight.isDetailMounted ? (
+              <DrawerHost slot="detail" />
+            ) : (
+              shellRight.pagePanel
+            ),
             isDrawerParked: shellRight.isDrawerParked,
             isDetailParked: shellRight.isDetailParked,
-            isDockInStudio: shellRight.isDockInStudio,
             drawerSizing: shellRight.dockSizing,
             dockGrid: shellRight.dockGrid,
             ...shellRight.detailFrame,

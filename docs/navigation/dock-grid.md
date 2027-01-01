@@ -13,7 +13,7 @@ focus (the page, the detail or one tool).
   a group of shells (see Terminal panels below).
 - One place per tool: a dock column, the foot (`bottom`) or the stage (`stage`, at most two
   keys, Terminal panels and Browser only). `placedGridOf` is the grid as it is drawn: on a page with no
-  grid (Home, the Board, a draft, or a page that hosts the dock, `isDockHostKind`) a tool of the stage sits
+  grid (Home, a draft, or a page that is not in the grid) a tool of the stage sits
   under the page, and goes back to its cell with the session. Moving it there takes it off the stage. The grid stays the only owner of which tools are open; a
   tool on the stage keeps its panel in `columns`, leaves the dock layout (`layoutOf`) and is
   drawn by `StageSurfaces` ([session-rail.md](session-rail.md#several-sessions-on-one-screen)).
@@ -92,8 +92,7 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
 `panelFocusKeyOf`) and two writes.
 
 - `DockGrid` draws App's one `<DrawerHost slot="dock" />` once per cell inside
-  `DockCellContext`, and the host renders that cell's tool (`selectGridTool`). A
-  studio hosting the dock gets the same grid through `ShellDockContext`.
+  `DockCellContext`, and the host renders that cell's tool (`selectGridTool`).
 - One tool keeps the single dock card. Two or more go through `dockLayoutOf` in
   `DrawerColumn`: every pane its own card, 12px apart, ordered page, detail, grid,
   whether the grid pushes or lies over the page.

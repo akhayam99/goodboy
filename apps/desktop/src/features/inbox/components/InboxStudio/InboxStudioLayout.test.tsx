@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { AppShell, READER_DRAWER_STORAGE_KEY, RIGHT_DRAWER_STORAGE_KEY } from '@goodboy/ui';
-import { StudioFrame } from '../../../../app/components/StudioFrame';
+import { READER_DRAWER_STORAGE_KEY, RIGHT_DRAWER_STORAGE_KEY } from '@goodboy/ui';
+import { PageCellShell } from '../../../../app/components/MockScene/scenes/PageCellShell';
 import { InboxStudioLayout } from './InboxStudioLayout';
 
 type ObserverCallback = (entries: ReadonlyArray<{ contentRect: { width: number } }>) => void;
@@ -21,15 +21,9 @@ const stubColumnWidth = (width: number) => {
 };
 
 const shell = ({ drawer }: { readonly drawer: string | null }) => (
-  <AppShell
-    leftRail={<nav aria-label="Places" />}
-    main={<div>board</div>}
-    studio={
-      <StudioFrame kind="inbox" placement="content" onClose={() => undefined}>
-        <InboxStudioLayout main={<p>rows</p>} drawer={drawer === null ? null : <p>{drawer}</p>} />
-      </StudioFrame>
-    }
-  />
+  <PageCellShell kind="inbox" leftRail={<nav aria-label="Places" />}>
+    <InboxStudioLayout main={<p>rows</p>} drawer={drawer === null ? null : <p>{drawer}</p>} />
+  </PageCellShell>
 );
 
 beforeEach(() => localStorage.clear());
@@ -50,15 +44,12 @@ describe('InboxStudioLayout', () => {
   it('opens the item in the detail panel beside the page container, never inside it', () => {
     stubColumnWidth(1600);
     const { container } = render(shell({ drawer: 'record' }));
-    const slot = container.querySelector<HTMLElement>('[data-studio-slot="content"]');
-    const page = slot?.querySelector<HTMLElement>('[data-container="page"]');
-    const detail = slot?.querySelector<HTMLElement>('[data-container="detail"]');
+    const page = container.querySelector<HTMLElement>('[data-container="page"]');
+    const panel = screen.getByRole('complementary', { name: 'Task' });
 
-    expect(
-      screen.getByRole('complementary', { name: 'Task' }).getAttribute('data-drawer-mode'),
-    ).toBe('push');
-    expect(detail?.textContent).toContain('record');
-    expect(page?.contains(detail ?? null)).toBe(false);
+    expect(panel.getAttribute('data-drawer-mode')).toBe('push');
+    expect(panel.textContent).toContain('record');
+    expect(page?.contains(panel)).toBe(false);
   });
 
   it('saves the task pane width under its own key, never under a shared tier key', () => {
@@ -96,9 +87,8 @@ describe('InboxStudioLayout', () => {
 
     view.rerender(shell({ drawer: null }));
 
-    expect(
-      screen.getByRole('complementary', { name: 'Task' }).getAttribute('data-drawer-mode'),
-    ).toBe('closed');
+    expect(screen.queryByRole('complementary', { name: 'Task' })).toBeNull();
+    expect(screen.queryByText('record')).toBeNull();
   });
 
   it('keeps its own drawer column when no studio frame hosts it', () => {

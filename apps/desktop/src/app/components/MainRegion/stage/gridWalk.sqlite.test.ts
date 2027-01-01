@@ -9,7 +9,6 @@ import {
   paneRectsOf,
   paneRemove,
   paneToolsOf,
-  type PaneNode,
   type PaneSide,
 } from '@goodboy/ui';
 import { brandId, type Session, type SessionId, type WorkspaceId } from '@goodboy/types';
@@ -31,6 +30,11 @@ import { dockGridOwner } from '../../../../store/slices/drawer/dockGridWrites';
 import { placedGridOf } from '../../../../store/slices/drawer/dockStage/placedGridOf';
 import { panelFocusKeyOf } from '../../../../store/slices/drawer/panelFocusKeyOf';
 import { shellPanelsOf } from '../../../../store/slices/drawer/shellPanelsOf';
+import {
+  STAGE_PLACE_IDS,
+  type StagePlaceId,
+} from '../../../../store/slices/shellStage/stagePlaceIds';
+import { stageBaseTreeOf } from '../../../../store/slices/shellStage/stageBaseTreeOf';
 import { stagePlaceIdOf } from '../../../../store/slices/shellStage/stagePlaceIdOf';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
 import {
@@ -118,20 +122,22 @@ const openTools = (): ReadonlyArray<string> =>
     .drawerGrid.columns.flat()
     .map((panel) => panel.kind);
 
+const pagesShown = (): ReadonlyArray<StagePlaceId> =>
+  selectStageViewIds({ state: state() }).flatMap((id) => stagePlaceIdOf({ id }) ?? []);
+
 type Step = {
   readonly name: string;
   readonly run: (seeded: Seeded) => unknown;
 };
 
 type BesideParams = {
-  readonly anchorId: SessionId;
+  readonly anchorId: string;
   readonly sessionId: SessionId;
   readonly side: PaneSide;
 };
 
 const hasRoomBeside = ({ anchorId, sessionId, side }: BesideParams): boolean => {
-  const leaf: PaneNode = { kind: 'leaf', id: anchorId };
-  const tree = selectStageViewTree({ state: state() }) ?? leaf;
+  const tree = stageBaseTreeOf({ tree: selectStageViewTree({ state: state() }), anchorId });
   const isHere = ({ id }: { readonly id: string }): boolean =>
     paneLeavesOf({ tree }).some((cell) => cell.id === id);
   if (anchorId === sessionId || !isHere({ id: anchorId })) {
@@ -203,7 +209,7 @@ const WALK_STEPS: ReadonlyArray<Step> = [
   {
     name: 'open a session beside',
     run: async (seeded) => {
-      const { currentSessionId: anchorId } = state();
+      const anchorId = stageViewKeyOf({ state: state() });
       const session = pickOf(state().sessions, seeded);
       const side = pickOf(['left', 'right', 'top', 'bottom'] as const, seeded);
       if (session === undefined || side === undefined || anchorId === null) {
@@ -222,24 +228,31 @@ const WALK_STEPS: ReadonlyArray<Step> = [
     },
   },
   {
-    name: 'open the Board beside',
-    run: () => openViewBeside({ viewId: '@board' }),
+    name: 'open a page beside',
+    run: (seeded) => {
+      const viewId = pickOf(STAGE_PLACE_IDS, seeded);
+      return viewId === undefined ? undefined : openViewBeside({ viewId });
+    },
   },
   {
-    name: 'focus the Board',
-    run: () => {
-      if (selectStageViewIds({ state: state() }).includes('@board')) {
-        state().focusStagePlace({ placeId: '@board' });
+    name: 'focus a page',
+    run: (seeded) => {
+      const placeId = pickOf(pagesShown(), seeded);
+      if (placeId !== undefined) {
+        state().focusStagePlace({ placeId });
       }
     },
   },
   {
-    name: 'close the Board pane',
-    run: () =>
-      selectStageViewIds({ state: state() }).includes('@board')
-        ? closeStageView({ viewId: '@board' })
-        : undefined,
+    name: 'close a page',
+    run: (seeded) => {
+      const viewId = pickOf(pagesShown(), seeded);
+      return viewId === undefined || selectStageViewIds({ state: state() }).length < 2
+        ? undefined
+        : closeStageView({ viewId });
+    },
   },
+  { name: 'open Mail', run: () => openDestination({ id: 'mail' }) },
   {
     name: 'open a session',
     run: (seeded) => {

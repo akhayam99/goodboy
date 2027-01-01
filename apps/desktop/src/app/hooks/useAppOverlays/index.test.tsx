@@ -122,6 +122,8 @@ import { openChangelogStudio } from '../../../features/changelog/openChangelogSt
 import { openPairDevice } from '../../../features/companion/openPairDevice';
 import { openImpactStudio } from '../../../features/impact/openImpactStudio';
 import { openInboxStudio } from '../../../features/inbox/openInboxStudio';
+import { StagePlacePage } from '../../components/MainRegion/stage/StagePlacePage';
+import { stagePlaceOfStudio } from '../../../store/slices/shellStage/stagePlaceOfStudio';
 import { openGuideChapter } from '../../../shared/navigation/openGuideChapter';
 import { openSettings } from '../../../features/settings/openSettings';
 import { openNewWorkspace } from '../../../features/workspace/openNewWorkspace';
@@ -149,9 +151,15 @@ const Harness = ({ isLauncher = false }: { readonly isLauncher?: boolean }) => {
   useEffect(() => {
     handle.current = overlays;
   });
+  const placeId = useAppStore((state) =>
+    stagePlaceOfStudio({ kind: state.appStudio?.kind ?? null }),
+  );
   return (
     <>
       {overlays.studio}
+      {placeId === null ? null : (
+        <StagePlacePage placeId={placeId} workspaceId={WORKSPACE_ID} isBoxed={false} canLeave />
+      )}
       {overlays.layers}
     </>
   );
@@ -190,13 +198,16 @@ afterEach(() => {
 });
 
 describe('app overlay hook, navigation', () => {
-  it('hands the shell no studio while no studio is open', async () => {
+  it('hands the shell a page that covers it, and never a page of the grid', async () => {
     renderHarness();
     expect(overlays().studio).toBeNull();
 
     act(() => overlays().openInbox());
-
     expect(await openStudios()).toEqual(['inbox']);
+    expect(overlays().studio).toBeNull();
+
+    act(() => openImpactStudio({}));
+    expect(await openStudios()).toEqual(['impact']);
     expect(overlays().studio).not.toBeNull();
   });
 
@@ -219,7 +230,7 @@ describe('app overlay hook, navigation', () => {
 
   it('keeps the frame and swaps the body when another studio opens', async () => {
     const { container } = renderHarness();
-    act(() => overlays().openInbox());
+    act(() => openImpactStudio({}));
     await openStudios();
     const frame = container.querySelector('[data-studio-frame]');
 

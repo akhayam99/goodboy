@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { openDestination } from '../../../../../../shared/navigation/openDestination';
+import { openStagePlace } from '../../../../../../shared/navigation/openStagePlace';
+import { stagePlaceIdOf } from '../../../../../../store/slices/shellStage/stagePlaceIdOf';
 import { openViewBeside } from '../../../../../../shared/navigation/openViewBeside';
 import { useAppStore } from '../../../../../../store';
 import { dockGridOwner } from '../../../../../../store/slices/drawer/dockGridWrites';
@@ -17,7 +18,7 @@ const EMPTY_LISTS: ReadonlyArray<string> = ['browser_tab_list', 'browser_tab_tra
 
 const openViews = async (): Promise<void> => {
   const [first = '@mail', ...others] = sceneParamList({ key: 'cells', separator: ',' });
-  openDestination({ id: first === '@team' ? 'team' : first === '@board' ? 'board' : 'mail' });
+  openStagePlace({ placeId: stagePlaceIdOf({ id: first }) ?? '@mail' });
   for (const name of others) {
     const session = useAppStore.getState().sessions[Number(name)];
     await openViewBeside({ viewId: session?.id ?? stageViewIdOf({ id: name }) });

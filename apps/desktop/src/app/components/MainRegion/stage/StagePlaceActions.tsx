@@ -1,4 +1,5 @@
-import { OverflowMenu, type MenuEntry } from '@goodboy/ui';
+import { ICON_SIZE, OverflowMenu, type MenuEntry } from '@goodboy/ui';
+import { LayoutGrid } from '@goodboy/ui/icons';
 import { StagePlaceClose } from './StagePlaceClose';
 import { StageRestoreButton } from '../../StageRestoreButton';
 import { useAppStore } from '../../../../store';
@@ -24,7 +25,11 @@ export const StagePlaceActions = ({ placeId, canClose }: Props) => {
       {isMaximized ? (
         <StageRestoreButton viewId={placeId} />
       ) : (
-        <OverflowMenu entries={entries} label={`More on ${title}`} />
+        <OverflowMenu
+          entries={entries}
+          label={`Arrange ${title}`}
+          trigger={<LayoutGrid size={ICON_SIZE.row} aria-hidden />}
+        />
       )}
       {canClose ? <StagePlaceClose placeId={placeId} /> : null}
     </>

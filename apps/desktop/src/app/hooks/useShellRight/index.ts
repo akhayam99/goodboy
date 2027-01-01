@@ -45,19 +45,20 @@ import { terminalPanelsOf } from '../../../store/slices/drawer/terminalPanels/te
 import { pullRequestTabOf } from './pullRequestTabOf';
 import { pullRequestTabsOf } from './pullRequestTabsOf';
 import { placedGridOf } from '../../../store/slices/drawer/dockStage/placedGridOf';
-import { isDockHostKind } from '../../../store/slices/navigation/isDockHostKind';
 import { selectDrawerPlacement } from '../../../store/slices/drawer/selectDrawerPlacement';
 import { useAppStore } from '../../../store';
 import { isAskStreaming } from '../../../store/slices/ask/isAskStreaming';
 import { detailWidthIdOf } from '../../../store/slices/drawer/detailWidthIdOf';
 import { drawerSizingOf } from '../../../store/slices/drawer/drawerSizingOf';
-import { isCalendarDrawer } from '../../../store/slices/drawer/calendar/isCalendarDrawer';
+import { isDetailInCalendar } from '../../../shared/navigation/isDetailInCalendar';
 import { selectDetailDrawer } from '../../../store/slices/drawer/selectDetailDrawer';
 import { selectDockDrawer } from '../../../store/slices/drawer/selectDockDrawer';
 import { TerminalNewTab } from '../../../features/terminal/components/TerminalDock/TerminalNewTab';
 import { terminalTabNode } from '../../../features/terminal/components/TerminalDock/terminalTabNode';
 import { ShellToolRail } from '../../components/ShellToolRail';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
+import { usePageDetail, type PageDetailFrame } from '../usePageDetail';
+import { PageDetail } from '../../components/PageDetail';
 
 type Params = Record<never, never>;
 
@@ -74,32 +75,28 @@ type ShellRight = {
   readonly rightRail: ReactNode;
   readonly isDrawerMounted: boolean;
   readonly isDrawerParked: boolean;
-  readonly isDockInStudio: boolean;
   readonly isDetailMounted: boolean;
   readonly isDetailParked: boolean;
   readonly dockSizing: DrawerSizing;
+  readonly pagePanel: ReactNode;
   readonly detailFrame: {
     readonly detailSizing: DrawerSizing;
     readonly detailKind: string | null;
-  };
+  } & Partial<Omit<PageDetailFrame, 'detailKind'>>;
   readonly placement: DrawerPlacement;
   readonly pageMinWidth: number;
 };
 
 export const useShellRight = ({}: Params): ShellRight => {
   useToolHold();
-  const isRailInStudio = useAppStore((state) =>
-    isDockHostKind({ kind: state.appStudio?.kind ?? null }),
-  );
   const isDrawerMounted = useAppStore((state) => selectDockDrawer({ state }) !== null);
   const isDetailMounted = useAppStore((state) => {
     const detail = selectDetailDrawer({ state });
-    if (detail === null) {
-      return false;
-    }
-    return !(state.appStudio !== null && isCalendarDrawer({ entry: detail }));
+    return detail !== null && !isDetailInCalendar({ state, detail });
   });
-  const isStudioShown = useAppStore((state) => state.appStudio !== null);
+  const appStudioKind = useAppStore((state) => state.appStudio?.kind ?? null);
+  const isStudioShown = appStudioKind !== null;
+  const pageDetail = usePageDetail();
   const dockSizing = useAppStore((state) =>
     drawerSizingOf({ drawer: selectDockDrawer({ state }) }),
   );
@@ -275,14 +272,18 @@ export const useShellRight = ({}: Params): ShellRight => {
     dockGrid,
     placement,
     pageMinWidth,
-    rightRail: isRailInStudio ? null : createElement(ShellToolRail),
+    rightRail: createElement(ShellToolRail),
     isDrawerMounted:
       isDrawerMounted || dockGrid.columns.length > 0 || (dockGrid.bottom?.cells.length ?? 0) > 0,
     isDrawerParked: false,
-    isDockInStudio: isRailInStudio,
-    isDetailMounted,
-    isDetailParked: isDetailMounted && isStudioShown,
+    isDetailMounted: pageDetail === null && isDetailMounted,
+    isDetailParked: pageDetail === null && isDetailMounted && isStudioShown,
     dockSizing,
-    detailFrame: { detailSizing, detailKind },
+    pagePanel: pageDetail === null ? null : createElement(PageDetail),
+    detailFrame: {
+      detailSizing,
+      detailKind: pageDetail === null ? detailKind : pageDetail.detailKind,
+      ...pageDetail,
+    },
   };
 };

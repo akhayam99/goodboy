@@ -28,6 +28,7 @@ vi.mock('../../../features/workspace-chat/activeChatBackend', () => ({
   ),
 }));
 
+import { EMPTY_DRAWER_GRID } from '../drawer/state';
 import { createChatsSlice } from './index';
 import { selectChatGroups } from './selectChatGroups';
 
@@ -83,6 +84,13 @@ const harness = ({ projects, appStudio = null }: HarnessParams) => {
     workspaces: [WORKSPACE_ROW],
     providers: [],
     appStudio,
+    openBoardWorkspaceId: null,
+    currentSessionId: null,
+    currentWorkspaceId: WORKSPACE,
+    drawerGrid: EMPTY_DRAWER_GRID,
+    shellStage: {},
+    shellStageFocus: null,
+    shellStageStudios: {},
     settings: {},
   };
   return {

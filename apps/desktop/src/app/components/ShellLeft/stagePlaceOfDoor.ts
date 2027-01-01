@@ -7,8 +7,11 @@ type Params = {
 
 const PLACES: Partial<Record<ColumnDoorId, StagePlaceId>> = {
   board: '@board',
+  inbox: '@inbox',
+  chat: '@chat',
   mail: '@mail',
   team: '@team',
+  calendar: '@calendar',
 };
 
 export const stagePlaceOfDoor = ({ id }: Params): StagePlaceId | null => PLACES[id] ?? null;

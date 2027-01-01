@@ -50,7 +50,7 @@ const stubColumnWidth = (width: number) => {
 };
 
 describe('the Chat drawer split scene', () => {
-  it('hosts the work panel in the chat studio sheet, closed until work starts', async () => {
+  it('shows the chat with no work panel until work starts', async () => {
     stubColumnWidth(1200);
     const Scene = U24_DRAWERS_CHAT_SCENES['drawer-split-chat'];
     const { container } = render(
@@ -59,14 +59,9 @@ describe('the Chat drawer split scene', () => {
       </ToastProvider>,
     );
 
-    const panel = await screen.findByRole('complementary', { name: TURN_INTO_WORK_LABEL });
-    const slot = container.querySelector<HTMLElement>('[data-studio-slot="content"]');
-    const page = slot?.querySelector<HTMLElement>('[data-container="page"]');
+    await screen.findByRole('textbox', { name: 'Message' });
 
-    expect(slot?.querySelector('[data-studio-sheet-owner]')).not.toBeNull();
-    expect(panel.getAttribute('data-drawer-mode')).toBe('closed');
-    expect(page?.getAttribute('data-sheet')).toBe('pushed');
-    expect(page?.querySelector('[data-studio-band]')).toBeNull();
-    expect(page?.contains(panel)).toBe(false);
+    expect(screen.queryByRole('complementary', { name: TURN_INTO_WORK_LABEL })).toBeNull();
+    expect(container.querySelector('[data-studio-band]')).toBeNull();
   });
 });

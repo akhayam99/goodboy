@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { boxCollisions } from '../support/boxCollisions';
 import { dragTo } from '../support/dragTo';
 import { openScene } from '../support/openScene';
 import { test } from '../support/test';
@@ -98,4 +99,40 @@ test('keep both pages when the window is too narrow for two', async ({ page }) =
   await expect(
     page.getByText('two invoices of last week are off by one cent after a refund'),
   ).toBeVisible();
+});
+
+test('keep what you were writing in Chat when Tasks opens beside it', async ({ page }) => {
+  await openScene({ page, scene: 'grid-places&cells=@chat' });
+  const box = page.getByRole('textbox', { name: 'Message' });
+  await box.fill('why does the payout export wait');
+
+  await dropOnTheRight({ page, id: 'inbox' });
+
+  await expect(cellOf({ page, id: '@inbox' })).toBeVisible();
+  await expect(box).toHaveValue('why does the payout export wait');
+});
+
+test('leave the keyboard alone when Chat comes back beside a session', async ({ page }) => {
+  await page.setViewportSize({ width: 1728, height: 1000 });
+  await openScene({ page, scene: 'grid-live&views=1&tools=' });
+  await rowOf({ page, id: 'chat' }).click({ modifiers: ['Alt'] });
+  await expect(cellOf({ page, id: '@chat' })).toBeVisible();
+  await rowOf({ page, id: 'mail' }).click();
+  await expect(cellOf({ page, id: '@chat' })).toHaveCount(0);
+
+  await page.locator('[data-session-row][data-on-stage]').first().click();
+  await expect(cellOf({ page, id: '@chat' })).toBeVisible();
+
+  await page.waitForTimeout(500);
+  await expect(cellOf({ page, id: '@chat' }).getByRole('textbox')).not.toBeFocused();
+});
+
+test('keep the filter of Tasks off its search in the narrowest pane', async ({ page }) => {
+  await page.setViewportSize({ width: 1176, height: 760 });
+  await openScene({ page, scene: 'grid-places&cells=@inbox,@mail' });
+  const tasks = cellOf({ page, id: '@inbox' });
+  await expect(tasks.locator('[data-search-field]')).toBeVisible();
+
+  const selector = '[data-search-field], [role="radiogroup"], [data-task-view-controls] button';
+  expect(await boxCollisions({ inside: tasks, selector })).toEqual([]);
 });

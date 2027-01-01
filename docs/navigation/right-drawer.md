@@ -60,14 +60,14 @@ detail as a lane:
 `panelAsideWidthOf` is the aside: the detail plus its gutter while it pushes, then
 the dock, the rail and their gutter.
 
-### Studios host the same container
+### Pages use the same container
 
-`AppShell` hosts the drawer with `frame="sheet"`. Tasks and Chat register their
-drawer with the `StudioFrame` (`useStudioDrawer`), which draws one `DrawerColumn`
-with `frame="sheet"` around the band and the body, so the band and the list are the
-page container; the shell's own sheet steps aside (`data-studio-sheet-owner`). A
-studio body with no hosting frame (a mock scene) keeps `frame="none"`: a 12px top
-and bottom inset while it pushes, the right edge flush.
+`AppShell` hosts the drawer with `frame="sheet"`. Tasks, Chat and Calendar register their
+drawer with the `StudioFrame` (`useStudioDrawer`). A page alone passes it on to the shell
+(`pageDetailSlot`), which draws it beside the page as it draws the detail of a session. In a cell of a
+grid the `StudioFrame` draws it itself, inside the cell, in a `DrawerColumn` with `frame="none"`. A
+body with no frame (a mock scene) does the same: a 12px top and bottom inset while it pushes, the
+right edge flush.
 
 ## Widths
 

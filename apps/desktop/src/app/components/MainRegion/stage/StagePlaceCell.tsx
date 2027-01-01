@@ -90,7 +90,12 @@ export const StagePlaceCell = ({
         <StageCellNameContext.Provider value={isCell ? label : null}>
           <StageCellCloseContext.Provider value={closer}>
             <PaneActionsContext.Provider value={isCell ? actions : null}>
-              <StagePlacePage placeId={placeId} workspaceId={workspaceId} canLeave={!canClose} />
+              <StagePlacePage
+                placeId={placeId}
+                workspaceId={workspaceId}
+                isBoxed={isCell}
+                canLeave={!canClose}
+              />
             </PaneActionsContext.Provider>
           </StageCellCloseContext.Provider>
         </StageCellNameContext.Provider>

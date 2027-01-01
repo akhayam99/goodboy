@@ -133,11 +133,10 @@ export const ShellFrame = ({
           drawerPlacement={shellRight.placement}
           pageMinWidth={shellRight.pageMinWidth}
           dockGrid={shellRight.dockGrid}
-          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
+          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : shellRight.pagePanel}
           {...shellRight.detailFrame}
           isDrawerParked={shellRight.isDrawerParked}
           isDetailParked={shellRight.isDetailParked}
-          isDockInStudio={shellRight.isDockInStudio}
           rightRail={shellRight.rightRail}
           leftRail={
             <ShellLeft

@@ -88,12 +88,11 @@ const BoardShellSceneContent = ({ isSessionOpen }: ContentProps) => {
           drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
           drawerSizing={shellRight.dockSizing}
           dockGrid={shellRight.dockGrid}
-          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
+          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : shellRight.pagePanel}
           {...shellRight.detailFrame}
           isDrawerParked={shellRight.isDrawerParked}
           isDetailParked={shellRight.isDetailParked}
           studio={shell.studio}
-          isDockInStudio={shellRight.isDockInStudio}
           topBar={toolbar.topBar}
           footer={toolbar.footer}
           leftRail={

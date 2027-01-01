@@ -8,8 +8,11 @@ type Params = {
 
 const DESTINATIONS = {
   '@board': 'board',
+  '@inbox': 'inbox',
+  '@chat': 'chat',
   '@mail': 'mail',
   '@team': 'team',
+  '@calendar': 'calendar',
 } as const satisfies Record<StagePlaceId, DestinationId>;
 
 export const stagePlaceTitleOf = ({ placeId }: Params): string =>

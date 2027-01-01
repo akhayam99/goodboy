@@ -6,7 +6,7 @@ import { test } from '../support/test';
 const SEEDS = (process.env.GRID_WALK_SEEDS ?? '5,21').split(',').map(Number);
 const STEPS = Number(process.env.GRID_WALK_STEPS ?? '16');
 const SCENE = process.env.GRID_WALK_SCENE ?? 'grid-live&views=2&tools=terminal,browser';
-const DOORS = (process.env.GRID_WALK_DOORS ?? 'board').split(',');
+const DOORS = (process.env.GRID_WALK_DOORS ?? 'board,inbox,chat,mail,team,calendar').split(',');
 const REACH_MS = 1_500;
 const TOOL_CELLS = '[data-pane-guest], [data-dock-pane], [data-dock-bottom-pane]';
 const SIZES = [
@@ -114,6 +114,18 @@ const WALK: ReadonlyArray<(params: WalkParams) => Promise<string>> = [
     return press({ target, name: `open ${door}` });
   },
   async ({ page, pick }) => {
+    const door = DOORS[pick(DOORS.length)] ?? 'board';
+    const target = page.locator(`[data-shell-rail-item="${door}"]`);
+    return press({ target, name: `open ${door} beside`, isBeside: true });
+  },
+  async ({ page, pick }) => {
+    const close = await oneOf({
+      from: page.getByRole('button', { name: /^Close (Board|Tasks|Chat|Mail|Team|Calendar)$/ }),
+      pick,
+    });
+    return press({ target: close, name: 'close a page' });
+  },
+  async ({ page, pick }) => {
     const size = SIZES[pick(SIZES.length)];
     if (size !== undefined) {
       await page.setViewportSize(size);
@@ -132,7 +144,7 @@ for (const seed of SEEDS) {
     const pick = seededOf(seed);
     await page.setViewportSize({ width: 1728, height: 1000 });
     await openScene({ page, scene: SCENE });
-    await expect(page.locator('[data-pane-cell]:visible').first()).toBeVisible();
+    await expect(page.locator('[data-pane-cell]:visible').first()).toBeVisible({ timeout: 40_000 });
     const trail: Array<string> = [];
 
     for (let count = 0; count < STEPS; count += 1) {

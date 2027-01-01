@@ -1,4 +1,5 @@
 import type { AppStore } from '../../../../store/store';
+import { openChatIdOf } from '../../../../store/slices/chats/openChatIdOf';
 import { activityOf } from '../activityOf';
 import type { IndexEntry } from '../indexEntry';
 
@@ -7,7 +8,7 @@ type Params = {
 };
 
 export const chatEntries = ({ state }: Params): ReadonlyArray<IndexEntry> => {
-  const open = state.appStudio?.kind === 'chat' ? state.appStudio.chatId : null;
+  const open = openChatIdOf({ state });
   return Object.values(state.chatsByWorkspace)
     .flat()
     .map((chat): IndexEntry => ({

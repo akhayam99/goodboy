@@ -4,10 +4,8 @@ import { DropLiveRegion } from '../dropRoom/DropLiveRegion';
 import { DrawerColumn } from './DrawerColumn';
 import type { DrawerPlacement, DrawerSizing } from '../drawerGeometry';
 import type { DockGridSpec } from '../dockGridSpec';
-import { ShellDockContext } from '../shellDockContext';
 import { StageToolHostContext } from '../stageToolHostContext';
 import { ShellRailContext } from '../shellRailContext';
-import { StudioSlotContext } from '../studioSlotContext';
 import { useResizableWidth } from '../useResizableWidth';
 import { SplitHandle } from './SplitHandle';
 import { SHEET_CLASSES } from '../sheet';
@@ -31,11 +29,13 @@ export type AppShellProps = {
   readonly detail?: ReactNode;
   readonly detailSizing?: DrawerSizing;
   readonly detailKind?: string | null;
+  readonly detailKey?: string;
+  readonly detailLabel?: string;
+  readonly detailResizeLabel?: string;
   readonly isDetailParked?: boolean;
   readonly drawerPlacement?: DrawerPlacement;
   readonly pageMinWidth?: number;
   readonly studio?: ReactNode;
-  readonly isDockInStudio?: boolean;
   readonly rightRail?: ReactNode;
   readonly help?: ReactNode;
   readonly isDrawerParked?: boolean;
@@ -43,9 +43,6 @@ export type AppShellProps = {
 };
 
 export const COLLAPSED_RAIL_WIDTH = 44;
-
-const STUDIO_SHEET_OWNED =
-  '[&>[data-drawer-main]:has([data-studio-sheet-owner])]:rounded-none [&>[data-drawer-main]:has([data-studio-sheet-owner])]:border-0 [&>[data-drawer-main]:has([data-studio-sheet-owner])]:bg-transparent';
 
 const STAGE_CELLS_OWNED =
   '[&>[data-drawer-main]:has([data-stage-cells])]:rounded-none [&>[data-drawer-main]:has([data-stage-cells])]:border-0 [&>[data-drawer-main]:has([data-stage-cells])]:bg-transparent [&>[data-drawer-main]:has([data-stage-cells])]:shadow-none';
@@ -89,11 +86,13 @@ export const AppShell = ({
   detail,
   detailSizing,
   detailKind = null,
+  detailKey,
+  detailLabel,
+  detailResizeLabel,
   isDetailParked,
   drawerPlacement,
   pageMinWidth = 0,
   studio,
-  isDockInStudio = false,
   rightRail,
   help,
   isDrawerParked,
@@ -103,7 +102,6 @@ export const AppShell = ({
   const hasLeftRail = leftRail != null;
   const isStudioShown = studio != null;
   const isHelpShown = help != null;
-  const isDockHosted = isStudioShown && isDockInStudio;
 
   const sidebar = useResizableWidth<HTMLDivElement>({
     storageKey: SIDEBAR_WIDTH_STORAGE_KEY,
@@ -173,35 +171,31 @@ export const AppShell = ({
                   {isStudioShown ? (
                     <div
                       data-studio-slot="content"
-                      className="absolute inset-0 z-studio flex min-h-0 min-w-0 flex-col overflow-hidden bg-background empty:hidden has-[[data-studio-sheet-owner]]:bg-canvas"
+                      className="absolute inset-0 z-studio flex min-h-0 min-w-0 flex-col overflow-hidden bg-background empty:hidden"
                     >
-                      <StudioSlotContext.Provider value>
-                        <ShellDockContext.Provider
-                          value={isDockHosted ? { node: drawer ?? null, grid: dockGrid } : null}
-                        >
-                          {studio}
-                        </ShellDockContext.Provider>
-                      </StudioSlotContext.Provider>
+                      {studio}
                     </div>
                   ) : null}
                 </div>
                 {rightRail}
               </div>
             }
-            drawer={isDockHosted ? null : (drawer ?? null)}
-            dockGrid={isDockHosted ? null : dockGrid}
+            drawer={drawer ?? null}
+            dockGrid={dockGrid}
             sizing={drawerSizing}
             detail={detail ?? null}
             detailSizing={detailSizing}
             detailKind={detailKind}
+            {...(detailKey !== undefined && { detailKey })}
+            {...(detailResizeLabel !== undefined && { detailResizeLabel })}
             isDetailParked={isDetailParked ?? isStudioShown}
             placement={drawerPlacement}
             pageMinWidth={isStudioShown ? 0 : pageMinWidth}
             isParked={isDrawerParked ?? isStudioShown}
             frame="sheet"
             hasRightInset
-            className={cn(STUDIO_SHEET_OWNED, isStudioShown ? null : STAGE_CELLS_OWNED)}
-            ariaLabel="Side panel"
+            className={cn(!isStudioShown && STAGE_CELLS_OWNED)}
+            ariaLabel={detailLabel ?? 'Side panel'}
             resizeLabel="Resize side panel"
           />
           {isHelpShown ? (

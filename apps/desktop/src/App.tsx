@@ -230,7 +230,9 @@ export const App = () => {
                 stageTool={<DrawerHost slot="dock" />}
                 drawerSizing={shellRight.dockSizing}
                 dockGrid={shellRight.dockGrid}
-                detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
+                detail={
+                  shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : shellRight.pagePanel
+                }
                 {...shellRight.detailFrame}
                 drawerPlacement={shellRight.placement}
                 pageMinWidth={shellRight.pageMinWidth}
@@ -248,7 +250,6 @@ export const App = () => {
                   />
                 }
                 studio={studio}
-                isDockInStudio={shellRight.isDockInStudio}
               />
             </ToolbarSlotContext.Provider>
             <Fragment key="layers">{layers}</Fragment>

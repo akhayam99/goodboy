@@ -179,10 +179,9 @@ remains for a studio's detail sheet beside its own rail. With no left column the
 sheet has no radius, no inset and only a top and bottom edge (`flush`). The
 sidebar has a resize handle on its right edge; the handle draws the 1px edge on
 hover and focus. A studio is drawn inside this sheet, over the page it replaces
-(`[data-studio-slot]`, `z-studio`), so it keeps the sheet's shape. A studio that
-draws its own sheets beside a panel (`isDockHostKind`,
-`data-studio-sheet-owner`) turns the outer sheet's border and background off
-while it is open, and back on as it leaves.
+(`[data-studio-slot]`, `z-studio`), so it keeps the sheet's shape. The cells of a
+grid draw their own frames, so the sheet drops its border and background while
+one shows (`data-stage-cells`).
 
 The top bar is drawn outside the window grid. Its centred layout uses two equal
 flexible outer columns around the command center. The footer bar (the tools,

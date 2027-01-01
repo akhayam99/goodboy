@@ -118,24 +118,6 @@ describe('AppShell studio in the main slot', () => {
     expect(document.querySelector('[data-studio-slot]')).toBeNull();
   });
 
-  it('drops the sheet frame while a studio draws its own sheets', () => {
-    render(
-      <AppShell
-        leftRail={<nav aria-label="Places" />}
-        main={<div>main</div>}
-        studio={<div data-studio-sheet-owner="">chat studio</div>}
-      />,
-    );
-    const column = document.querySelector<HTMLElement>('[data-drawer-main]')?.parentElement;
-
-    expect(column?.className).toContain(
-      '[&>[data-drawer-main]:has([data-studio-sheet-owner])]:border-0',
-    );
-    expect(column?.className).toContain(
-      '[&>[data-drawer-main]:has([data-studio-sheet-owner])]:bg-transparent',
-    );
-  });
-
   it('drops the outer sheet while the main area holds session cells', () => {
     render(
       <AppShell
@@ -230,7 +212,6 @@ describe('AppShell studio in the main slot', () => {
     const slot = screen.getByText('impact studio').parentElement;
 
     expect(slot?.className).toContain('bg-background');
-    expect(slot?.className).toContain('has-[[data-studio-sheet-owner]]:bg-canvas');
   });
 
   it('parks the drawer under a studio: mounted, hidden, inert, out of the flow, with no exit', () => {

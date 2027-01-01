@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useContext, useRef, useState } from 'react';
 
+import { CellShortcutContext } from '../../../../shared/keyboard/CellShortcutContext';
 import { DICTATION_TARGETS } from '../../../../shared/dictation/dictationTargets';
 import { AgentComposer, type AgentMessage } from '../../../../shared/components/AgentComposer';
 import { ComposerTray } from '../../../../shared/components/ComposerTray';
@@ -41,6 +42,8 @@ export const ChatComposer = ({
   onRouting,
 }: Props) => {
   const [text, setText] = useState('');
+  const isCellFocused = useContext(CellShortcutContext);
+  const [canTakeFocus] = useState(isCellFocused);
   const isImagesOn = useChatImagesOn();
   const [restored, setRestored] = useState<ReadonlyArray<PendingAttachment> | null>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -66,7 +69,7 @@ export const ChatComposer = ({
       stream={{ isStreaming, isStopping, canQueue: true, onStop }}
       attach="images"
       isAttachEnabled={isImagesOn}
-      isAutoFocused={isAutoFocused}
+      isAutoFocused={isAutoFocused && canTakeFocus}
       fieldRef={fieldRef}
       restoredAttachments={restored}
       renderTray={({ isDraftEmpty }) =>

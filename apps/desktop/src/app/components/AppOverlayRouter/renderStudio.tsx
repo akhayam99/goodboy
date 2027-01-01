@@ -15,10 +15,6 @@ const WorkspaceLinkStudio = lazyNamed({
   load: () => import('../../../features/workspace/components/WorkspaceLinkStudio'),
   pick: ({ WorkspaceLinkStudio }) => WorkspaceLinkStudio,
 });
-const InboxStudio = lazyNamed({
-  load: () => import('../../../features/inbox/components/InboxStudio'),
-  pick: ({ InboxStudio }) => InboxStudio,
-});
 const ImpactStudio = lazyNamed({
   load: () => import('../../../features/impact/components/ImpactStudio'),
   pick: ({ ImpactStudio }) => ImpactStudio,
@@ -27,17 +23,9 @@ const NotificationsStudio = lazyNamed({
   load: () => import('../../../features/notifications/components/NotificationsStudio'),
   pick: ({ NotificationsStudio }) => NotificationsStudio,
 });
-const ChatStudio = lazyNamed({
-  load: () => import('../../../features/workspace-chat/components/ChatStudio'),
-  pick: ({ ChatStudio }) => ChatStudio,
-});
 const ConnectionsStudio = lazyNamed({
   load: () => import('../../../features/connections/components/ConnectionsStudio'),
   pick: ({ ConnectionsStudio }) => ConnectionsStudio,
-});
-const CalendarStudio = lazyNamed({
-  load: () => import('../../../features/calendar/components/CalendarStudio'),
-  pick: ({ CalendarStudio }) => CalendarStudio,
 });
 const WorkspacePage = lazyNamed({
   load: () => import('../WorkspacePage'),
@@ -73,19 +61,6 @@ export const renderStudio = ({
       return <HelpStudio tab="guide" onClose={close} onOpenScreen={onOpenChangelogScreen} />;
     case 'addWorkspace':
       return <WorkspaceLinkStudio onClose={close} />;
-    case 'inbox':
-      return currentWorkspace === null ? null : (
-        <InboxStudio
-          workspaceId={currentWorkspace.id}
-          rootPath={workspaceProjectRoot ?? ''}
-          initialProvider={overlay.focus?.provider ?? null}
-          initialKind={overlay.focus?.kind ?? null}
-          initialRecordKey={overlay.focus?.recordKey ?? null}
-          initialSessionId={overlay.focus?.sessionId ?? null}
-          onFocusChange={onInboxFocusChange}
-          onClose={close}
-        />
-      );
     case 'impact':
       return currentWorkspace === null ? null : (
         <ImpactStudio
@@ -99,18 +74,18 @@ export const renderStudio = ({
       return <HelpStudio tab="whatsNew" onClose={close} onOpenScreen={onOpenChangelogScreen} />;
     case 'notifications':
       return currentWorkspace === null ? null : <NotificationsStudio onClose={close} />;
+    case 'inbox':
     case 'chat':
-      return currentWorkspace === null ? null : (
-        <ChatStudio workspaceId={currentWorkspace.id} chatId={overlay.chatId} onClose={close} />
-      );
     case 'mail':
     case 'team':
-      return currentWorkspace === null ? null : (
-        <PlaceStudio workspaceId={currentWorkspace.id} studio={overlay} onClose={close} />
-      );
     case 'calendar':
       return currentWorkspace === null ? null : (
-        <CalendarStudio workspaceId={currentWorkspace.id} onClose={close} />
+        <PlaceStudio
+          workspaceId={currentWorkspace.id}
+          studio={overlay}
+          onInboxFocusChange={onInboxFocusChange}
+          onClose={close}
+        />
       );
     case 'workspace':
       return currentWorkspace === null ? null : (

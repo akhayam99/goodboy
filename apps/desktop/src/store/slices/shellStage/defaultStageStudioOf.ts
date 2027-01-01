@@ -5,17 +5,13 @@ type Params = {
   readonly placeId: StagePlaceId;
 };
 
-export const defaultStageStudioOf = ({ placeId }: Params): StudioPlace | null => {
-  switch (placeId) {
-    case '@board':
-      return null;
-    case '@mail':
-      return { kind: 'mail' };
-    case '@team':
-      return { kind: 'team' };
-    default: {
-      const unreachable: never = placeId;
-      return unreachable;
-    }
-  }
+const DEFAULTS: Readonly<Record<StagePlaceId, StudioPlace | null>> = {
+  '@board': null,
+  '@inbox': { kind: 'inbox', focus: null },
+  '@chat': { kind: 'chat', chatId: null },
+  '@mail': { kind: 'mail' },
+  '@team': { kind: 'team' },
+  '@calendar': { kind: 'calendar' },
 };
+
+export const defaultStageStudioOf = ({ placeId }: Params): StudioPlace | null => DEFAULTS[placeId];
