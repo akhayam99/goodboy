@@ -98,8 +98,8 @@ still follows the ask flow above.
 ## Merging
 
 A pull request a run opens merges only through the host's own auto-merge, never
-by Goodboy. The workspace's merging choice (`reach.merging`, set on its
-permissions page, `MergeReachSection`) decides when: `runMergeChoiceOf`
+by Goodboy. The workspace's merging choice (`reach.merging`, set in Rules,
+Initiative, `MergeReachSection`) decides when: `runMergeChoiceOf`
 (`packages/core/src/auto/mergeReach.ts`).
 
 | Choice                             | Auto-merge turned on                             |

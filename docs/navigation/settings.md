@@ -40,7 +40,7 @@ Two groups, each under its own heading, so what is yours and what belongs to a
 workspace never mix:
 
 - **On this Mac**, from `settingsDirectory`. Its list is named This Mac settings.
-- **For Harborline** (the open workspace), from `WORKSPACE_SETTINGS_PAGES`
+- **In Harborline** (the open workspace), from `WORKSPACE_SETTINGS_PAGES`
   (`features/workspace/`): Models, then the sections of Rules in their order. A row
   has an arrow and opens the Workspace page; Back returns here. With no workspace
   open the group is not drawn.
@@ -92,7 +92,11 @@ never moves a row under the pointer (`appSections.ts`).
 | Updates and backup    | `backup`    | the Updates band, the update dot, Backup, Start over; `updates` is its alias         |
 
 - A band that is saved for one workspace says so in its heading, "for Harborline"
-  (`WorkspaceMark`, also on Accounts).
+  (`WorkspaceMark`, also on Accounts). Two things under Initiative reach further:
+  a permission rule can be saved for all workspaces, and trusted repositories are
+  one list for the whole Mac. Both bands say it.
+- With no workspace open, search leaves out every row a workspace owns
+  (`isWorkspaceOwned`), About you's too.
 - The old `updates` id opens Updates and backup at its Updates band; a remembered
   `updates` page reopens it plain.
 - Old names stay search aliases (General, Advanced, Git, Search index), and every
@@ -118,7 +122,7 @@ and `advanced` on **Editor, terminal, git**; an unknown id opens the first page.
 - `SettingsStudio` keeps a legacy `scope: 'workspace'` focus as a redirect only: it
   replaces the history entry with the Workspace page (`openWorkspacePage`) and
   remembers nothing. So do the old app links `branches` and `security-findings`.
-- `openSettings` callers, `openRunDefaults` (Rules, Initiative), the palette
+- `openSettings` callers, `openRunDefaults` (Rules, Limits), the palette
   entries (`WORKSPACE_SEARCH_PLACES`) and every anchored row in `settingRows.ts` use
   the same mapper; a regression test (`features/workspace/workspaceAddressOf.test.ts`) walks every old
   section id and every row and fails when an alias has no target.
@@ -300,10 +304,10 @@ deletes the unused ones. Artifacts never nudge on their own.
 
 ## Security findings
 
-`Secrets in saved scripts` is a fold at the end of the workspace's Permissions section
+`Secrets in saved scripts` is a fold at the end of Initiative, in the Rules of the workspace
 (`SecurityFindingsSection`, handed to `PermissionsSettings` as `secrets`). It says
 `None`, or opens by itself when something was found. The old `security-findings`
-address lands on Permissions.
+address lands on it and lights it (`SECRETS_ROW`).
 
 - It scans the text Goodboy keeps for a workspace for known token shapes
   (`scanTextForSecrets`, packages/core). Only saved scripts are scanned.
