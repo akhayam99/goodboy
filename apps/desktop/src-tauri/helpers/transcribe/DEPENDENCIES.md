@@ -6,15 +6,29 @@
 
 The helper is a separate crate with its own `Cargo.toml` and `Cargo.lock`. It
 is not part of the app build. The release workflow builds it per slice, signs
-it with the app's Team ID and ships it next to the app binary. The crate
-table, the licence exception and the notices are in
-[docs/dependencies.md](../../../../../docs/dependencies.md) and
-[THIRD_PARTY_NOTICES.md](../../../../../THIRD_PARTY_NOTICES.md). This file keeps
-the licence reading, features, build flags and how speaker labels are measured.
+it with the app's Team ID and ships it next to the app binary. The notices are
+in [THIRD_PARTY_NOTICES.md](../../../../../THIRD_PARTY_NOTICES.md).
+
+## Direct dependencies
+
+| Crate                                   | Licence           | Why                                       | Feature   |
+| --------------------------------------- | ----------------- | ----------------------------------------- | --------- |
+| `serde`, `serde_json`                   | MIT OR Apache-2.0 | frame headers                             | always    |
+| `whisper-rs`                            | Unlicense         | Rust binding of whisper.cpp               | `whisper` |
+| `whisper-rs-sys` (through `whisper-rs`) | Unlicense         | builds the bundled whisper.cpp with CMake | `whisper` |
+| `tract-onnx`                            | MIT OR Apache-2.0 | pure Rust ONNX runtime, speaker model     | `speaker` |
+
+`whisper-rs` and `tract-onnx` are pinned with `=`. `tract-onnx` brings about 110
+crates, and has no native library, no C++ and no build script that needs CMake.
+Every licence in the lock file is MIT, Apache-2.0, Unlicense, Zlib, BSD-2-Clause,
+BlueOak-1.0.0 or Unicode-3.0, alone or as a choice with MIT or Apache-2.0.
+`r-efi` also offers LGPL-2.1-or-later as one choice, and the helper takes it
+under MIT. `bindgen`, `cmake`, `cc`, `clang-sys` and what they need are build
+tools of `whisper-rs-sys`, never linked into the binary.
 
 ## Speaker model licence
 
-The model is `Wespeaker/wespeaker-voxceleb-resnet34` on Hugging Face. Read from the repository, not downloaded:
+The model is `Wespeaker/wespeaker-voxceleb-resnet34` on Hugging Face. What its pages say:
 
 - The weights repository front matter and API say `license: apache-2.0`. The WeSpeaker code is Apache-2.0.
 - WeSpeaker's own pretrained models page says a pretrained model follows the licence of its training data, and that the
@@ -22,17 +36,16 @@ The model is `Wespeaker/wespeaker-voxceleb-resnet34` on Hugging Face. Read from 
 - The sibling `Wespeaker/wespeaker-voxceleb-resnet34-LM` repository is tagged `cc-by-4.0`, so it was not chosen.
 - 3D-Speaker weights are Apache-2.0 on ModelScope (`License` field). Their ONNX exports in the sherpa-onnx release
   carry no licence statement, so they were not chosen.
-- The pinned file: SHA-256 `9fea6516d7ad6bf0a76c7689f5a49b65d330fad6dde96c91bb4435ffbfe056a1`, read from the
-  repository file listing (`lfs.oid`) twice. The VoxCeleb dataset terms were not readable from the dataset page.
+- The terms of the VoxCeleb dataset could not be read from its page.
 
-`isPublished` stays `false` in `speaker-model-manifest.json` until the owner has confirmed the licence and
-mirrored the exact file, with its licence text, to the `models-speaker-v1` release. The hash rejects any other bytes.
+The app downloads the exact file, with its licence text beside it, from the `models-speaker-v1` release. The hash in
+`speaker-model-manifest.json` rejects any other bytes.
 
 ### Speaker model size and speed
 
-The aarch64 release binary with Metal and `speaker` is 16.8 MB stripped, against 2.2 MB before. The step is 14.5 MB, all
-from tract. A universal binary is about 34 MB, under the 40 MB rule with 6 MB to spare. Speed of the real model is not
-measured: the weights are not in the repository and CI does not download them.
+The aarch64 release binary with Metal and `speaker` is 16.8 MB stripped, 14.5 MB of it from tract. A universal binary is
+about 34 MB, under the limit of 40 MB. Speed of the real model is not measured: the weights are not in the repository and
+CI does not download them.
 
 ## Speaker labels are measured, not assumed
 
@@ -115,6 +128,4 @@ synthetic voiced audio through voice activity and the decoder.
 
 The audio is synthetic, so the decoder produced no text: the figures cover the
 encoder, the voice activity and the start of a decode, not the cost per
-decoded token. First load with Metal takes 5.9 seconds. The aarch64 release binary with Metal
-is 2.2 MB stripped, so the helper ships inside the app and not as a second
-download.
+decoded token. First load with Metal takes 5.9 seconds.

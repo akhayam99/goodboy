@@ -5,7 +5,7 @@
 
 ## Steps
 
-1. Take the next free number in `packages/db/src/migrations/`. A version is never reused and never skipped; ask the owner when two units want one.
+1. Take the next free number in `packages/db/src/migrations/`. A version is never reused and never skipped. Look at the number again right before the merge: two branches can take the same one, and the second never runs on a machine that ran the first.
 2. Create `mNNN-kebab-name.ts` exporting one SQL string named `mNNNName`, and register it in `packages/db/src/migrations/index.ts` with the number from its filename.
 3. Never edit a shipped migration; write a new one.
 4. Run `registry.test.ts`. It fails and prints the new version's SHA-256 line; paste it into `SHIPPED_MIGRATION_SQL_SHA256` in that file, above the manifest head. A pinned body never changes again.
