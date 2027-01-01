@@ -2,7 +2,7 @@
 
 > **Read this when** you're adding or changing types in `@goodboy/types` and need its runtime rule. **Not for** process rules for the whole repo (`CONVENTIONS.md`) or TypeScript style (`docs/typescript/`).
 
-TypeScript types, plus the smallest runtime a union needs. **No logic and no configuration data.**
+TypeScript types, plus the smallest runtime a union needs. **No logic and no configuration data.** `src/index.ts` is the catalogue: read it to see every type.
 
 ## Rules
 
@@ -14,6 +14,8 @@ TypeScript types, plus the smallest runtime a union needs. **No logic and no con
 - One public entry point: `src/index.ts` re-exports from the sub-modules. One file per domain. Don't mix unrelated types. The one other entry is the `@goodboy/types/testing` subpath (below).
 - Readonly by default: `readonly` arrays and `Readonly<T>` for shapes that never change.
 - Prefer an explicit `T | null` over `T | undefined` for fields that can mean "empty".
+- A string becomes a branded ID once, at the boundary, through `brandId`, which refuses an empty one.
+- The turn event contract (`TurnEvent`, `ProviderUsage`) lives here so that the parsers of `@goodboy/core` and `apps/desktop` share it without depending on each other. What each variant means is in [docs/turns.md](../../docs/turns.md#turn-events).
 - Branded IDs (`<Entity>Id`) and discriminated unions follow [docs/typescript/data.md](../../docs/typescript/data.md). Union variants use lowercase strings in the tag field.
 
 ## Test data builders

@@ -169,7 +169,7 @@ The syntax-tree counters (`if-without-braces`, `param-shape`, `boolean-name`, `u
 
 ## Naming conventions
 
-Owned by [AGENTS.md](./AGENTS.md) → Naming.
+Owned by [AGENTS.md](./AGENTS.md#where-new-code-goes).
 
 ## Workspace conventions
 
@@ -177,6 +177,5 @@ Each workspace MUST have:
 
 - `package.json` with `"name": "@goodboy/<workspace>"`.
 - `tsconfig.json` extending the root `tsconfig.base.json`.
-- `CONVENTIONS.md` with the rules for its stack.
-- `README.md` with its purpose and its public API.
+- `CONVENTIONS.md` with its purpose, its public API and the rules for its stack.
 - `src/index.ts` as the only public entry point (re-exports only), for `packages/*`, except `@goodboy/core`: it has no root entry and one subpath per domain (`@goodboy/core/providers`, `@goodboy/core/auto`, and so on), each in its `package.json` `exports`. Three other subpaths are allowed: `@goodboy/db/test-helpers` (test databases), `@goodboy/types/testing` (typed builders for test data, imported by tests only) and `@goodboy/db/migrations` (the migration runner and the registry of every migration; only the desktop boot path, `shared/lib/dbBoot.ts`, and tests import it, so the root barrel stays cheap to load). `apps/desktop` is an app, not a library, and has no `src/index.ts`.

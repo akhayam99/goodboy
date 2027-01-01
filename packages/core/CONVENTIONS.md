@@ -2,7 +2,7 @@
 
 > **Read this when** you're writing code inside `@goodboy/core` and need to know what belongs here and how it is built. **Not for** process rules for the whole repo (`CONVENTIONS.md`) or TypeScript style (`docs/typescript/`).
 
-Pure TypeScript logic that the desktop webview imports directly. **No React. No Tauri APIs. No DOM.** Every public entry (`@goodboy/core/<domain>`) must run in the webview, in Node, and in tests without changes. No `node:` imports in production code.
+The business logic of Goodboy, in pure TypeScript that the desktop webview imports directly. **No React. No Tauri APIs. No DOM.** Every public entry (`@goodboy/core/<domain>`) must run in the webview, in Node, and in tests without changes. No `node:` imports in production code.
 
 ## Public entries
 

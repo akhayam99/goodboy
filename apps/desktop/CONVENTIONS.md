@@ -1,8 +1,9 @@
 # Conventions: @goodboy/desktop
 
-> **Read this when** you're writing code inside `apps/desktop` and need to know where Tauri, state and routing code may go. **Not for** process rules for the whole repo (`CONVENTIONS.md`), folder layout (`docs/file-system.md`), or TypeScript style (`docs/typescript/`).
+> **Read this when** you write code inside `apps/desktop` and need to know where a Tauri call, state, an error or a process start may go. **Not for** process rules for the whole repo (`CONVENTIONS.md`), folder layout (`docs/file-system.md`), or TypeScript style (`docs/typescript/`).
 
-The Tauri desktop app. It uses every internal package.
+The Tauri desktop app. It uses every internal package, and it runs on the
+person's machine only. The scripts are in `package.json`.
 
 ## Scope
 
@@ -44,7 +45,7 @@ The folder rule, stated once in [docs/file-system.md](../../docs/file-system.md)
 
 - One store, built from one slice package per domain under `store/slices/<domain>/` ([docs/file-system.md](../../docs/file-system.md)). A feature does not own a store.
 - No `useEffect` to copy props into store state. Derive the value when you read it, or pass it explicitly.
-- Selector rules live in [AGENTS.md](../../AGENTS.md) → Store selectors and memoization.
+- Selector rules live in [selectors.md](../../docs/typescript/selectors.md).
 - Async actions live in the store. Components dispatch them and react to derived state.
 - Use `zustand/middleware/persist` only for UI preferences. Domain data lives in SQLite.
 - Never build a singleton at the top level of a module. Create stores in a factory if tests need to stay isolated.
@@ -64,7 +65,7 @@ The data folder (`~/.goodboy`) is named once, in `src-tauri/src/app_paths.rs`. A
 
 ## Naming
 
-General rules live in [AGENTS.md](../../AGENTS.md) → Naming. For desktop only: `store/store.ts` exports `useAppStore`, and `store/index.ts` re-exports it. Slices are folders, not `<feature>-store.ts` files. Tauri wrappers use the command name in camelCase, in the owning feature's `<domain>.ts`.
+General rules live in [AGENTS.md](../../AGENTS.md#where-new-code-goes). For desktop only: `store/store.ts` exports `useAppStore`, and `store/index.ts` re-exports it. Slices are folders, not `<feature>-store.ts` files. Tauri wrappers use the command name in camelCase, in the owning feature's `<domain>.ts`.
 
 ## Testing
 
