@@ -459,6 +459,8 @@ fn a_dialog_that_speaks_of_no_way_back_asks_by_that_alone() {
     for says in [
         "Discard the draft? This cannot be undone.",
         "Discard the draft? You can't undo this.",
+        "Discard the draft? It can not be recovered.",
+        "Discard the draft? It will not be restored.",
         "The draft goes away permanently.",
         "Scartare la bozza? L'operazione non pu\u{f2} essere annullata.",
         "Scartare la bozza? L'azione \u{e8} irreversibile.",
@@ -476,7 +478,12 @@ fn a_dialog_that_speaks_of_no_way_back_asks_by_that_alone() {
         }
         assert!(!asks(&in_a_dialog("Cancel", says), Verb::Click), "{says}");
     }
-    for says in ["Copy the permanent link", "R\u{fc}ckg\u{e4}ngig machen?"] {
+    for says in [
+        "You can undo this later",
+        "It can be restored",
+        "Copy the permanent link",
+        "R\u{fc}ckg\u{e4}ngig machen?",
+    ] {
         assert!(!asks(&in_a_dialog("OK", says), Verb::Click), "{says}");
         assert!(!asks(&in_a_dialog("Copy", says), Verb::Click), "{says}");
     }

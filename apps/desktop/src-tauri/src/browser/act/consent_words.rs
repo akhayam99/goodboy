@@ -714,24 +714,17 @@ const KNOWN_ACTS: [&[&str]; 6] = [
     ],
 ];
 
+const WAYS_BACK: Phrases = &[
+    &["undo"],
+    &["be", "undone"],
+    &["be", "reversed"],
+    &["be", "recovered"],
+    &["be", "restored"],
+];
+
 const NO_WAY_BACK: Phrases = &[
-    &["cannot", "be", "undone"],
-    &["not", "be", "undone"],
-    &["t", "be", "undone"],
-    &["cannot", "undo"],
-    &["not", "undo"],
-    &["t", "undo"],
     &["no", "undo"],
-    &["cannot", "be", "reversed"],
-    &["not", "be", "reversed"],
-    &["t", "be", "reversed"],
     &["not", "reversible"],
-    &["cannot", "be", "recovered"],
-    &["not", "be", "recovered"],
-    &["t", "be", "recovered"],
-    &["cannot", "be", "restored"],
-    &["not", "be", "restored"],
-    &["t", "be", "restored"],
     &["no", "way", "back"],
     &["no", "going", "back"],
     &["permanent"],
@@ -936,12 +929,19 @@ pub(super) fn only_asks(text: &str) -> bool {
     !tokens(text).is_empty() && !explains(text)
 }
 
+fn denies_a_way_back(words: &[String]) -> bool {
+    words.iter().enumerate().any(|(at, word)| {
+        let is_denied = word.ends_with("not") || word == "t";
+        is_denied && longest_at(&words[at + 1..], WAYS_BACK) > 0
+    })
+}
+
 pub(super) fn has_no_way_back(text: &str) -> bool {
     let mut words = tokens(text);
     while let Some(at) = (0..words.len()).find(|at| longest_at(&words[*at..], STAYS_BY_NAME) > 0) {
         words.remove(at);
     }
-    has_phrase(&words, NO_WAY_BACK)
+    has_phrase(&words, NO_WAY_BACK) || denies_a_way_back(&words)
 }
 
 #[cfg(test)]
