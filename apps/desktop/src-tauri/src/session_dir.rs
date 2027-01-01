@@ -17,7 +17,7 @@ pub enum SessionDirError {
     ProjectFolder,
     #[error("a worktree is still in this folder, so it stays")]
     HoldsWorktree,
-    #[error("the projects could not be read: {0}")]
+    #[error(transparent)]
     ProjectsUnread(#[from] crate::db::DbError),
     #[cfg(test)]
     #[error("session directory already belongs to another session")]

@@ -202,3 +202,13 @@ fn a_file_behind_a_link_is_named_and_left_and_the_others_go_back() {
         assert_eq!(fx.read("memo.md").unwrap(), b"new memo");
     }
 }
+
+#[test]
+fn many_files_behind_a_link_are_counted() {
+    let paths = ["docs/a.md", "docs/b.md", "docs/c.md"].map(str::to_string);
+
+    assert_eq!(
+        FileVersionsError::BehindLink(paths.to_vec()).to_string(),
+        "docs/a.md and 2 more files weren't touched: their folder is a link now"
+    );
+}
