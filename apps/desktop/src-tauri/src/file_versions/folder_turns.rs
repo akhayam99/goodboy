@@ -45,6 +45,8 @@ pub struct TurnChange {
     pub(super) stored_name: Option<String>,
     #[serde(default)]
     pub(super) is_pruned: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) before_link: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -364,6 +366,7 @@ fn deleted_file(
             version_id: None,
             stored_name: None,
             is_pruned: false,
+            before_link: None,
         },
         entry: None,
         source: None,
@@ -455,6 +458,7 @@ fn finalize_locked(
                 version_id: None,
                 stored_name: None,
                 is_pruned: false,
+                before_link: None,
             },
             entry: Some(IndexEntry {
                 stat: file.stat,
@@ -491,6 +495,7 @@ fn finalize_locked(
                 version_id: None,
                 stored_name: None,
                 is_pruned: false,
+                before_link: None,
             },
             entry: Some(IndexEntry {
                 stat: file.stat,

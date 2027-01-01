@@ -61,6 +61,16 @@ Nothing is written inside the user's folder: a restore writes a temporary file b
 
 A Mac and Windows disk opens `readme.md` when the file is `README.md`, so `exists` is no proof that a file has that name. After a rename by case, removing the new name would delete the only file. Ask `util/path_spelling.rs`: `path_on_disk` gives the name the disk holds, `is_spelled_so` checks it and `give_spelling` renames to the wanted one. A restore takes both halves of such a rename together, removes first and then writes. The restore of one file from git does the same and answers `heldAs`, the name Undo gives back.
 
+### A name may be a link now
+
+A person moves a file and leaves a link at its old name, so the file behind a name may be one the list never showed. `resolve_session_path` never follows a link, and `folder_links.rs` replaces or removes the link itself:
+
+- A link counts as changed since, so the restore asks. Its target is kept in the turn record (`before_link`), and **Undo restore** makes the link again.
+- A file whose folder is a link now is left alone and named in the error, and the other files of the reply go back.
+- `file_versions_restore` can't ask, so it refuses a link.
+
+Windows reads a junction as a link too, and only `remove_dir` takes one away.
+
 ### History of a folder is not where an agent may write
 
 `inPlaceFoldersOf` answers where an agent may write now: unmounted projects of kind `folder`. Tracking a folder with git turns it into a repo whose old sessions still own saved turns, so every view of past changes (Changes, the turn card, the turn list load) goes through `historyFoldersOf` and `historyCandidatesOf`. Reading history through the writable selector loses it silently on conversion.

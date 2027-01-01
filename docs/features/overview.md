@@ -224,6 +224,8 @@ In a plain folder, agents edit in place. Every writing turn saves what it may ch
 
 Each restore first saves the text you have now, so **Undo restore** puts it back. A restore over text that changed after the turn asks in place before it writes. When a later turn of another agent wrote the same file, the question names that agent (**Scout wrote there after turn 3.**).
 
+A file you replaced with a link asks too, and only the link goes: the file it leads to stays as it is.
+
 Each writing turn in the chat ends in a card with **Open in Changes** and **Undo changes from this reply**.
 
 #### What is kept

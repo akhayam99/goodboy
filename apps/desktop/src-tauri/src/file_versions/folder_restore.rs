@@ -5,10 +5,11 @@ use std::sync::PoisonError;
 
 use serde::{Deserialize, Serialize};
 
+use super::folder_links::{is_link, put_file, put_link, remove_entry, target_of};
 use super::folder_presence::refuse_missing_folder;
 use super::folder_store::{
     copy_file_into, derived_uuid, folder_lock, has_staging, load_index, locate_folder, mirror_hash,
-    open_folder, remove_if_present, stored_name_for, write_json_atomic, FolderPaths, Store,
+    open_folder, stored_name_for, write_json_atomic, FolderPaths, Store,
 };
 use super::folder_turns::{
     kept_of, read_session_turns, read_turn, require_run_id, require_uuid, ChangeKind, TurnChange,
@@ -99,30 +100,49 @@ pub struct FolderReadResult {
     pub(super) size_bytes: Option<u64>,
 }
 
+#[derive(Default)]
 struct Current {
     hash: Option<String>,
     size_bytes: Option<u64>,
     held_as: Option<String>,
+    link: Option<String>,
+}
+
+impl Current {
+    fn is_as_before(&self, change: &TurnChange) -> bool {
+        self.hash == change.before_hash && self.link == change.before_link
+    }
+
+    fn is_changed_since(&self, change: &TurnChange) -> bool {
+        self.link.is_some() || (self.hash != change.after_hash && self.hash != change.before_hash)
+    }
 }
 
 fn current_of(root: &Path, relative_path: &str) -> Result<Current, FileVersionsError> {
     let path = super::resolve_session_path(root, relative_path, false)?;
     let held_as = path_on_disk(root, relative_path);
     let is_spelled_so = held_as.as_deref() == Some(relative_path);
+    if is_spelled_so && is_link(&path) {
+        return Ok(Current {
+            held_as,
+            link: Some(target_of(&path)?),
+            ..Current::default()
+        });
+    }
     let metadata = fs::symlink_metadata(&path)
         .ok()
         .filter(|found| is_spelled_so && found.file_type().is_file());
     let Some(metadata) = metadata else {
         return Ok(Current {
-            hash: None,
-            size_bytes: None,
             held_as,
+            ..Current::default()
         });
     };
     Ok(Current {
         hash: Some(super::hash_file(&path)?),
         size_bytes: Some(metadata.len()),
         held_as,
+        link: None,
     })
 }
 
@@ -176,20 +196,33 @@ struct Pending<'a> {
     current: Current,
 }
 
+struct Plan<'a> {
+    pending: Vec<Pending<'a>>,
+    changed_since: Vec<String>,
+    behind_links: Vec<String>,
+}
+
 fn plan<'a>(
     folder: &FolderPaths,
     changes: Vec<&'a TurnChange>,
-) -> Result<(Vec<Pending<'a>>, Vec<String>), FileVersionsError> {
+) -> Result<Plan<'a>, FileVersionsError> {
     let mut pending = Vec::new();
     let mut changed_since = Vec::new();
+    let mut behind_links = Vec::new();
     let new_names: HashSet<&str> = changes
         .iter()
         .filter(|change| change.before_hash.is_none())
         .map(|change| change.relative_path.as_str())
         .collect();
     for change in changes {
-        let mut current = current_of(&folder.root, &change.relative_path)?;
-        if current.hash == change.before_hash {
+        let mut current = match current_of(&folder.root, &change.relative_path) {
+            Err(FileVersionsError::BehindLink(paths)) => {
+                behind_links.extend(paths);
+                continue;
+            }
+            found => found?,
+        };
+        if current.is_as_before(change) {
             continue;
         }
         let named_by_hand = current
@@ -199,12 +232,16 @@ fn plan<'a>(
         if let Some(held) = named_by_hand {
             current = current_of(&folder.root, &held)?;
         }
-        if current.hash != change.after_hash && current.hash != change.before_hash {
+        if current.is_changed_since(change) {
             changed_since.push(change.relative_path.clone());
         }
         pending.push(Pending { change, current });
     }
-    Ok((pending, changed_since))
+    Ok(Plan {
+        pending,
+        changed_since,
+        behind_links,
+    })
 }
 
 pub(super) fn check_folder_restore(
@@ -215,8 +252,11 @@ pub(super) fn check_folder_restore(
     require_run_id(&args.run_id)?;
     let folder = open_folder(store, &args.folder_path)?;
     let turn = load_turn(&folder, &args.session_id, &args.run_id)?;
-    let (pending, changed_since) =
-        plan(&folder, select(&folder.root, &turn, &args.relative_paths)?)?;
+    let Plan {
+        pending,
+        changed_since,
+        ..
+    } = plan(&folder, select(&folder.root, &turn, &args.relative_paths)?)?;
     Ok(FolderCheckResult {
         changed_since,
         pending: pending
@@ -233,7 +273,9 @@ fn refuse_a_folder_in_the_way(
     let taken = pending
         .iter()
         .map(|item| &item.change.relative_path)
-        .find(|relative| folder.root.join(relative).is_dir());
+        .find(|relative| {
+            fs::symlink_metadata(folder.root.join(relative)).is_ok_and(|found| found.is_dir())
+        });
     match taken {
         Some(relative) => Err(FileVersionsError::FolderInTheWay(relative.clone())),
         None => Ok(()),
@@ -254,6 +296,28 @@ fn stored_copy(
     let name = super::validate_stored_name(stored_name)?;
     let path = store.session_store(session_id).join(name);
     Ok(path.is_file().then_some(path))
+}
+
+enum Before {
+    Nothing,
+    File(PathBuf),
+    Link(String),
+}
+
+fn before_of(
+    store: &Store,
+    session_id: &str,
+    change: &TurnChange,
+) -> Result<Before, FileVersionsError> {
+    if let Some(leads_to) = &change.before_link {
+        return Ok(Before::Link(leads_to.clone()));
+    }
+    if change.before_hash.is_none() {
+        return Ok(Before::Nothing);
+    }
+    stored_copy(store, session_id, change)?
+        .map(Before::File)
+        .ok_or(FileVersionsError::StoredCopyMissing)
 }
 
 pub(super) fn restore_folder_turn(
@@ -277,8 +341,14 @@ pub(super) fn restore_folder_turn(
     }
     refuse_missing_folder(&folder.root, &load_index(&folder)?)?;
     let turn = load_turn(&folder, &args.session_id, &args.run_id)?;
-    let (pending, changed_since) =
-        plan(&folder, select(&folder.root, &turn, &args.relative_paths)?)?;
+    let Plan {
+        pending,
+        changed_since,
+        behind_links,
+    } = plan(&folder, select(&folder.root, &turn, &args.relative_paths)?)?;
+    if pending.is_empty() && !behind_links.is_empty() {
+        return Err(FileVersionsError::BehindLink(behind_links));
+    }
     if pending.is_empty() {
         return Ok(FolderRestoreResult {
             status: RestoreStatus::NothingToRestore,
@@ -296,16 +366,10 @@ pub(super) fn restore_folder_turn(
             kept: Vec::new(),
         });
     }
-    let mut sources = Vec::new();
-    for item in &pending {
-        if item.change.before_hash.is_none() {
-            sources.push(None);
-            continue;
-        }
-        let source = stored_copy(store, &turn.session_id, item.change)?
-            .ok_or(FileVersionsError::StoredCopyMissing)?;
-        sources.push(Some(source));
-    }
+    let befores = pending
+        .iter()
+        .map(|item| before_of(store, &turn.session_id, item.change))
+        .collect::<Result<Vec<Before>, FileVersionsError>>()?;
     let session_store = store.session_store(&args.session_id);
     let started_at_ms = crate::util::now_ms();
     let mut kept_copies = Vec::new();
@@ -322,11 +386,11 @@ pub(super) fn restore_folder_turn(
     let mut written: HashSet<&str> = HashSet::new();
     for index in in_safe_order(&pending) {
         let item = &pending[index];
-        if let Err(error) = apply_one(&folder, item, sources[index].as_deref(), &written) {
+        if let Err(error) = apply_one(&folder, item, &befores[index], &written) {
             failure = Some(error);
             break;
         }
-        if sources[index].is_some() {
+        if !matches!(befores[index], Before::Nothing) {
             written.insert(&item.change.relative_path);
         }
         applied.push(restored_change(item, kept_copies[index].take()));
@@ -353,6 +417,9 @@ pub(super) fn restore_folder_turn(
     }
     if let Some(error) = failure {
         return Err(error);
+    }
+    if !behind_links.is_empty() {
+        return Err(FileVersionsError::BehindLink(behind_links));
     }
     Ok(FolderRestoreResult {
         status: RestoreStatus::Restored,
@@ -414,32 +481,38 @@ fn keep_current(
 fn apply_one(
     folder: &FolderPaths,
     item: &Pending<'_>,
-    source: Option<&Path>,
+    before: &Before,
     written: &HashSet<&str>,
 ) -> Result<(), FileVersionsError> {
     let relative = &item.change.relative_path;
-    let Some(source) = source else {
+    if matches!(before, Before::Nothing) {
         let is_put_back = path_on_disk(&folder.root, relative)
             .is_some_and(|found| written.contains(found.as_str()));
         if is_put_back {
             return Ok(());
         }
         let target = super::resolve_session_path(&folder.root, relative, false)?;
-        return remove_if_present(&target);
-    };
+        return remove_entry(&target);
+    }
     if let Some((parents, _)) = relative.rsplit_once('/') {
         give_spelling(&folder.root, parents)?;
     }
     let target = super::resolve_session_path(&folder.root, relative, true)?;
-    copy_file_into(source, &target, true)?;
+    match before {
+        Before::Nothing => {}
+        Before::File(source) => put_file(source, &target)?,
+        Before::Link(leads_to) => put_link(leads_to, &target)?,
+    }
     give_spelling(&folder.root, relative)?;
     Ok(())
 }
 
 fn restored_change(item: &Pending<'_>, kept: Option<KeptCopy>) -> TurnChange {
-    let change = match (&item.current.hash, &item.change.before_hash) {
-        (None, Some(_)) => ChangeKind::Added,
-        (Some(_), None) => ChangeKind::Deleted,
+    let had_something = item.current.hash.is_some() || item.current.link.is_some();
+    let has_something = item.change.before_hash.is_some() || item.change.before_link.is_some();
+    let change = match (had_something, has_something) {
+        (false, true) => ChangeKind::Added,
+        (true, false) => ChangeKind::Deleted,
         _ => ChangeKind::Modified,
     };
     let (version_id, stored_name) = kept.map(|kept| (kept.version_id, kept.stored_name)).unzip();
@@ -453,6 +526,7 @@ fn restored_change(item: &Pending<'_>, kept: Option<KeptCopy>) -> TurnChange {
         version_id,
         stored_name,
         is_pruned: false,
+        before_link: item.current.link.clone(),
     }
 }
 
@@ -486,7 +560,11 @@ fn find_after_copy(
     relative_path: &str,
     hash: &str,
 ) -> Result<Option<PathBuf>, FileVersionsError> {
-    if current_of(&folder.root, relative_path)?.hash.as_deref() == Some(hash) {
+    let current = match current_of(&folder.root, relative_path) {
+        Err(FileVersionsError::BehindLink(_)) => Current::default(),
+        found => found?,
+    };
+    if current.hash.as_deref() == Some(hash) {
         return Ok(Some(super::resolve_session_path(
             &folder.root,
             relative_path,
