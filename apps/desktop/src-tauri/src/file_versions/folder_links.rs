@@ -40,45 +40,58 @@ fn make_link(target: &str, link: &Path) -> io::Result<()> {
     std::os::windows::fs::symlink_file(target, link)
 }
 
-fn set_aside(path: &Path) -> Result<Option<PathBuf>, FileVersionsError> {
-    if fs::symlink_metadata(path).is_err() {
-        return Ok(None);
-    }
-    let aside = path.with_file_name(format!(".gb-{}.tmp", crate::util::uuid_v4()));
-    crate::proc::rename::replace(path, &aside)?;
-    Ok(Some(aside))
+fn beside(path: &Path) -> PathBuf {
+    path.with_file_name(format!(".gb-{}.tmp", crate::util::uuid_v4()))
 }
 
-fn put_in_place_of(
-    target: &Path,
-    put: impl FnOnce() -> Result<(), FileVersionsError>,
-) -> Result<(), FileVersionsError> {
-    let aside = set_aside(target)?;
-    let done = put();
-    let Some(aside) = aside else {
-        return done;
+#[cfg(unix)]
+fn rename_over(from: &Path, target: &Path) -> Result<(), FileVersionsError> {
+    Ok(crate::proc::rename::replace(from, target)?)
+}
+
+#[cfg(windows)]
+fn rename_over(from: &Path, target: &Path) -> Result<(), FileVersionsError> {
+    use std::os::windows::fs::FileTypeExt;
+    let leads_to_a_folder = |path: &Path| {
+        fs::symlink_metadata(path).is_ok_and(|found| found.file_type().is_symlink_dir())
     };
-    if done.is_err() {
+    let is_there = fs::symlink_metadata(target).is_ok();
+    if !is_there || !(leads_to_a_folder(from) || leads_to_a_folder(target)) {
+        return Ok(crate::proc::rename::replace(from, target)?);
+    }
+    let aside = beside(target);
+    crate::proc::rename::replace(target, &aside)?;
+    if let Err(error) = crate::proc::rename::replace(from, target) {
         crate::logging::note_failure(
             "the entry an undo set aside",
             crate::proc::rename::replace(&aside, target),
         );
-        return done;
+        return Err(error.into());
     }
     remove_entry(&aside)
 }
 
-pub(super) fn put_file(source: &Path, target: &Path) -> Result<(), FileVersionsError> {
-    let copy = || copy_file_into(source, target, true).map(|_| ());
-    if !is_link(target) {
-        return copy();
+fn put_in_place_of(
+    target: &Path,
+    make: impl FnOnce(&Path) -> Result<(), FileVersionsError>,
+) -> Result<(), FileVersionsError> {
+    let made = beside(target);
+    let done = make(&made).and_then(|()| rename_over(&made, target));
+    if done.is_err() {
+        crate::logging::note_failure("the copy of a failed undo", remove_entry(&made));
     }
-    put_in_place_of(target, copy)
+    done
+}
+
+pub(super) fn put_file(source: &Path, target: &Path) -> Result<(), FileVersionsError> {
+    put_in_place_of(target, |made| {
+        copy_file_into(source, made, true).map(|_| ())
+    })
 }
 
 pub(super) fn put_link(leads_to: &str, target: &Path) -> Result<(), FileVersionsError> {
     if let Some(parent) = target.parent() {
         fs::create_dir_all(parent)?;
     }
-    put_in_place_of(target, || Ok(make_link(leads_to, target)?))
+    put_in_place_of(target, |made| Ok(make_link(leads_to, made)?))
 }

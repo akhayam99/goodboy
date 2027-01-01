@@ -22,6 +22,7 @@ fn undo(fx: &Fixture, paths: Option<Vec<&str>>, is_forced: bool) -> FolderRestor
 #[cfg(unix)]
 mod files {
     use super::*;
+    use crate::file_versions::folder_links;
 
     fn link_file(fx: &Fixture, target: &str, name: &str) {
         let _ = fs::remove_file(fx.folder.join(name));
@@ -124,15 +125,43 @@ mod files {
     }
 
     #[test]
+    fn a_name_is_never_empty_while_a_file_or_a_link_takes_its_place() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+
+        let fx = Fixture::new("link-gap");
+        fx.write("b.md", b"b");
+        link_file(&fx, "b.md", "a.md");
+        let target = fx.folder.join("a.md");
+        let is_done = AtomicBool::new(false);
+
+        let empty = std::thread::scope(|scope| {
+            let watcher = scope.spawn(|| {
+                let mut empty = 0;
+                while !is_done.load(Ordering::Relaxed) {
+                    empty += usize::from(fs::symlink_metadata(&target).is_err());
+                }
+                empty
+            });
+            for _ in 0..300 {
+                folder_links::put_file(&fx.folder.join("b.md"), &target).unwrap();
+                folder_links::put_link("b.md", &target).unwrap();
+            }
+            is_done.store(true, Ordering::Relaxed);
+            watcher.join().unwrap()
+        });
+
+        assert_eq!(empty, 0);
+        assert_eq!(leads_to(&fx, "a.md"), "b.md");
+        assert_eq!(fx.folder_entries(), vec!["a.md", "b.md"]);
+    }
+
+    #[test]
     fn a_failed_undo_gives_the_link_back() {
         let fx = Fixture::new("link-fails");
         fx.write("b.md", b"b");
         link_file(&fx, "b.md", "a.md");
 
-        let put = crate::file_versions::folder_links::put_file(
-            &fx.folder.join("no such copy"),
-            &fx.folder.join("a.md"),
-        );
+        let put = folder_links::put_file(&fx.folder.join("no such copy"), &fx.folder.join("a.md"));
 
         assert!(put.is_err());
         assert_eq!(leads_to(&fx, "a.md"), "b.md");
