@@ -385,24 +385,35 @@ fn status_blocking(workspace_id: Option<String>, project_id: Option<String>) -> 
         .map(integration_credentials::github_scoped)
         .unwrap_or(false);
 
-    let user = run_gh(&["api", "user", "-q", ".login"], None, token_ref)
+    let account = run_gh(&account_proof::SIGNED_IN_ARGS, None, token_ref)
         .ok()
         .filter(|r| r.exit_code == 0)
-        .map(|r| r.stdout.trim().to_string())
-        .filter(|s| !s.is_empty());
+        .and_then(|r| account_proof::signed_in(&r.stdout));
 
-    let mode = match (&user, pat.is_some()) {
+    status_of_account(version, scoped, pat.is_some(), account)
+}
+
+fn status_of_account(
+    version: Option<String>,
+    scoped: bool,
+    has_key: bool,
+    account: Option<account_proof::SignedIn>,
+) -> GhStatus {
+    let mode = match (&account, has_key) {
         (Some(_), true) => "pat",
         (Some(_), false) => "gh-cli",
         _ => "absent",
     };
+    let (user, scopes) = account
+        .map(|found| (Some(found.login), found.scopes))
+        .unwrap_or_default();
 
     GhStatus {
         available: true,
         mode: mode.to_string(),
         version,
         user,
-        scopes: Vec::new(),
+        scopes,
         scoped,
     }
 }
@@ -730,10 +741,11 @@ pub async fn gh_pr_diff(
 mod tests {
     use super::{
         command_succeeds, lease_push_args, lease_push_outcome, push_args, read_token_with,
-        redacted_push_result, run_binary, run_with_timeout, token_failure_message,
-        validate_token_with, GhRunResult, GithubError, LeasePushOutcome, BAD_CREDENTIALS_MESSAGE,
-        CERTIFICATE_MESSAGE, EMPTY_TOKEN_MESSAGE, EXPIRED_MESSAGE, GH_PROBE_TIMEOUT, GH_TIMEOUT,
-        MISSING_SCOPE_MESSAGE, NETWORK_MESSAGE, RATE_LIMIT_MESSAGE, UNVERIFIED_MESSAGE,
+        redacted_push_result, run_binary, run_with_timeout, status_of_account,
+        token_failure_message, validate_token_with, GhRunResult, GithubError, LeasePushOutcome,
+        BAD_CREDENTIALS_MESSAGE, CERTIFICATE_MESSAGE, EMPTY_TOKEN_MESSAGE, EXPIRED_MESSAGE,
+        GH_PROBE_TIMEOUT, GH_TIMEOUT, MISSING_SCOPE_MESSAGE, NETWORK_MESSAGE, RATE_LIMIT_MESSAGE,
+        UNVERIFIED_MESSAGE,
     };
     use crate::proc::play::{
         is_gone, player_args, player_argv, player_binary, player_command, player_env, ReadyFile,
@@ -743,6 +755,20 @@ mod tests {
     use std::time::{Duration, Instant};
 
     const MISSING_BIN: &str = "goodboy-no-such-binary";
+
+    #[test]
+    fn the_status_names_the_rights_of_the_account_it_found() {
+        let account = crate::github::account_proof::signed_in(
+            "HTTP/2.0 200 OK\r\nX-Oauth-Scopes: repo, workflow\r\n\r\n{\"login\":\"robin-hale\"}",
+        );
+
+        let status = status_of_account(None, false, false, account);
+
+        assert_eq!(status.mode, "gh-cli");
+        assert_eq!(status.user.as_deref(), Some("robin-hale"));
+        assert_eq!(status.scopes, ["repo", "workflow"]);
+        assert_eq!(status_of_account(None, false, true, None).mode, "absent");
+    }
 
     #[test]
     fn a_failed_push_keeps_the_hook_output_with_credentials_and_home_paths_masked() {

@@ -100,3 +100,32 @@ fn a_mac_without_gh_says_so() {
     let error = account_proof(&|_| Err(GithubError::NotFound), None).unwrap_err();
     assert_eq!(error.kind(), "gh_missing");
 }
+
+#[test]
+fn the_status_reads_the_rights_github_lists_beside_the_account() {
+    let head = "HTTP/2.0 200 OK\r\nX-Oauth-Scopes: gist, repo, workflow\r\n\r\n";
+
+    assert_eq!(
+        signed_in(&format!("{head}{USER}")),
+        Some(SignedIn {
+            login: "robin-hale".to_string(),
+            scopes: vec![
+                "gist".to_string(),
+                "repo".to_string(),
+                "workflow".to_string()
+            ],
+        })
+    );
+}
+
+#[test]
+fn an_account_whose_rights_github_does_not_list_is_still_signed_in() {
+    assert_eq!(
+        signed_in(&format!("HTTP/2.0 200 OK\n\n{USER}")),
+        Some(SignedIn {
+            login: "robin-hale".to_string(),
+            scopes: Vec::new(),
+        })
+    );
+    assert_eq!(signed_in("HTTP/2.0 200 OK\r\n\r\nnot json"), None);
+}
