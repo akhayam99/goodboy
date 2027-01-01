@@ -111,19 +111,19 @@ instead of the dark black.
 The window backdrop is step 0 and flat: `bg-backdrop` paints `chrome` under the
 top bar and the left column, and only `AppShell` (and the c02 levels scene that
 stands in for it) paints it; the sheet, the session rail and every drawer stay
-opaque and flat. The boot splash and the Welcome cover that follows it paint
+opaque and flat. The boot splash and the first run page that follows it paint
 `bg-backdrop-cover`, the same chrome, so the handoff has no seam. No glow sits
-behind the window, unless the glass material is on. On macOS the window is
-clear over the native sidebar material (`transparent` and `windowEffects` in
+behind the window, unless the glass material is on. On macOS the window is clear
+over the native sidebar material (`transparent` and `windowEffects` in
 `tauri.conf.json`, which needs `macOSPrivateApi`); the boot marks the root
 `data-vibrancy`, and in glass the root goes clear and `bg-backdrop` paints
 `--material-canvas`, a tint over that material, so the desktop shows through
-blurred. Without glass, or with reduced transparency, the canvas
-stays opaque chrome. A layer that only sets the canvas (a cover studio, a studio
-rail, the slot behind a studio sheet) uses `bg-canvas`, which is chrome and goes
-clear under vibrancy in glass, so no opaque square shows behind a rounded sheet;
-under vibrancy the page under an open studio is hidden for the same reason. Only
-the main window is marked `data-vibrancy`. A content sheet (the page, the detail
+blurred. Without glass, or with reduced transparency, the canvas stays opaque
+chrome. A layer that only sets the canvas (a cover studio, a studio rail, the
+slot behind a studio sheet) uses `bg-canvas`, which is chrome and goes clear
+under vibrancy in glass, so no opaque square shows behind a rounded sheet; under
+vibrancy the page under an open studio is hidden for the same reason. Only the
+main window is marked `data-vibrancy`. A content sheet (the page, the detail
 panel, help, a studio body) is `bg-background`: solid in both materials, one
 `frame-edge` line, a 14px radius and no shadow.
 
@@ -215,33 +215,33 @@ drawer container at 1.2:1 or more on chrome and background, and
 background, panel and floating.
 
 A sticky header is a surface, never a shadow. `sticky-surface` paints the
-background at 80% over a `backdrop-filter` of `blur(12px) saturate(1.4)`, so
+background at 80% over `--material-blur-thin` (`blur(8px) saturate(1.2)`), so
 content that passes under it shows through frosted. Page content scrolls under
 the pinned back row of every `PaneShell`, a self-scrolling one included, so the
 frosted row is what the reader sees there. `sticky-surface-subtle` is the light
-frost (the role at 90% over `blur(3px) saturate(1.2)`) for a header on `subtle`
-(a drawer's pinned title row included) and for a diff file header, which parks right under the pinned zone, so a long
-diff never stacks two strong frosts on every scroll frame. Under a session head
-the whole head (title row, tabs, the page's pinned rows) is one
-surface: `sticky-surface-head`, the opaque `background` with no blur, painted
-once by the page's `RevealRegion` overlay from the top of the head to the bottom
-of its pinned rows. The head holds controls (the run settings row, Stop, the
-chips), and a transcript blurred behind them made them hard to read, so nothing
-shows through it; the hairline marks where content passes under. Text on the
-two frosts holds 4.5:1 over any surface or half-inked text under it
+frost (the role at 90% over the same blur) for a header on `subtle` (a drawer's
+pinned title row included) and for a diff file header, which parks right under
+the pinned zone, so a long diff never stacks two strong frosts on every scroll
+frame. Under a session head the whole head (title row, tabs, the page's pinned
+rows) is one surface: `sticky-surface-head`, the opaque `background` with no
+blur, painted once by the page's `RevealRegion` overlay from the top of the head
+to the bottom of its pinned rows. The head holds controls (the run settings row,
+Stop, the chips), and a transcript blurred behind them made them hard to read,
+so nothing shows through it; the hairline marks where content passes under. Text
+on the two frosts holds 4.5:1 over any surface or half-inked text under it
 (`sticky-surface.test.ts`). Under `prefers-reduced-transparency: reduce` both
-frosts are the opaque role and the blur is off. A sticky header draws no `shadow-*` and no
-gradient band; the only edge is the 1px `border-soft` hairline of
-`ScrollFade edge="line"`, lit once content is scrolled under it. Its block
-padding leaves more room below than above, from the spacing scale (`PANE_RHYTHM.pinnedInset`
-is `pt-inset pb-default` for the pinned back row). Features use the two utilities and never
-write their own blur, alpha or shadow.
+frosts are the opaque role and the blur is off. A sticky header draws no
+`shadow-*` and no gradient band; the only edge is the 1px `border-soft` hairline
+of `ScrollFade edge="line"`, lit once content is scrolled under it. Its block
+padding leaves more room below than above, from the spacing scale
+(`PANE_RHYTHM.pinnedInset` is `pt-inset pb-default` for the pinned back row).
+Features use the two utilities and never write their own blur, alpha or shadow.
 
-A clickable card at rest carries two signals together (a fill one step above
-its parent plus the hairline). Its states: hover `border`, selection
-`bg-selected`, focus ring at 3:1. `token-contrast-floor.test.ts` holds the ladder
-order and every floor on all six steps, and `no-token-bypass.test.ts` fails on
-any colour class with no `--color-*` token behind it.
+A clickable card at rest carries two signals together (a fill one step above its
+parent plus the hairline). Its states: hover `border`, selection `bg-selected`,
+focus ring at 3:1. `token-contrast-floor.test.ts` holds the ladder order and
+every floor on all six steps, and `no-token-bypass.test.ts` fails on any colour
+class with no `--color-*` token behind it.
 
 `bg-hover` and `bg-selected` are interaction overlays painted as a
 background-image layer, so they stack on whatever fill the element rests on
@@ -287,33 +287,36 @@ takes an `opacity-*` step: a quiet model label is the muted variant of
 composed cases (tint, selected row) live in `token-contrast-floor.test.ts`,
 Composed contrast.
 
-`SegmentedTabs` has three sizes: `xs` (28px strip, for a header row that also holds the title and
-actions), `sm` (36px) and `md`; the tablist carries `data-size` so a test can
-check it against its neighbours. The track hugs its tabs (`w-fit`) unless it
-`fill`s the row. A count badge (a string or a number) never reads 0 and never sits on the
-selected tab, where the list under it already shows the rows; a node badge (a
-changed dot) stays; a
-caller shows the switch only when two or more options have content (one option
-is a disabled select, not a switch), and never inside a pane. No ring and no
-primary tint mark a selection; the focus ring stays the only ring, so focus and selection read
-apart, as in VS Code and Linear lists. An option with a `node` draws its own tabs (the
-terminals of the Terminal dock, each with a close button). Then the track is no tablist: a
-hidden tablist owns the plain tabs through `aria-owns`, and the node owns its tabs the same way,
-so no button or status dot ever sits inside a tablist.
+`SegmentedTabs` has three sizes: `xs` (28px strip, for a header row that also
+holds the title and actions), `sm` (36px) and `md`; the tablist carries
+`data-size` so a test can check it against its neighbours. The track hugs its
+tabs (`w-fit`) unless it `fill`s the row. A count badge (a string or a number)
+never reads 0 and never sits on the selected tab, where the list under it
+already shows the rows; a node badge (a changed dot) stays; a caller shows the
+switch only when two or more options have content (one option is a disabled
+select, not a switch), and never inside a pane. No ring and no primary tint mark
+a selection; the focus ring stays the only ring, so focus and selection read
+apart. An option with a `node` draws its own tabs (the terminals of the Terminal
+dock, each with a close button). Then the track is no tablist: a hidden tablist
+owns the plain tabs through `aria-owns`, and the node owns its tabs the same
+way, so no button or status dot ever sits inside a tablist.
 
-`PageTabs` is the page tab row. It draws its own 36px row (no `SegmentedTabs`, no underline, no
-hairline): 28px pill tabs, each a label with its count beside it as a quiet number. The row reaches
-12px out to the left, so the first label starts on the edge of the title and the fill grows outward. One
-`bg-selected` fill under the selected tab that slides there in 200ms (it follows
-the tab's box through a resize observer, so a count or a live dot that changes a width moves it
-too, it never slides on first paint, and reduced motion swaps it at once). The row is a
-`tablist` with roving focus: Left, Right, Home and End select and focus, a disabled tab is
-skipped. A label over 200px truncates with its name in a tooltip, and the row scrolls the
-selected tab into view. Every page tab row (session, branch, Connections, Impact, Workflows,
-Meeting) is this one primitive, and there is no underline variant. A folded session head
-shows the current tab as a quiet `bg-selected` pill after the title. Tabs change what the
-page is and sit under the page title; the boxed
-`SegmentedTabs` filters what a page lists. A page never stacks two boxed groups.
+`PageTabs` is the page tab row. It draws its own 36px row (no `SegmentedTabs`,
+no underline, no hairline): 28px pill tabs, each a label with its count beside
+it as a quiet number. The row reaches 12px out to the left, so the first label
+starts on the edge of the title and the fill grows outward. One `bg-selected`
+fill under the selected tab that slides there on `--ease-settle` over
+`--duration-settle` (it follows the tab's box through a resize observer, so a
+count or a live dot that changes a width moves it too, it never slides on first
+paint, and reduced motion swaps it at once). The row is a `tablist` with roving
+focus: Left, Right, Home and End select and focus, a disabled tab is skipped. A
+label over 200px truncates with its name in a tooltip, and the row scrolls the
+selected tab into view. Every page tab row (session, branch, Connections,
+Impact, Workflows, Meeting) is this one primitive, and there is no underline
+variant. A folded session head shows the current tab as a quiet `bg-selected`
+pill after the title. Tabs change what the page is and sit under the page title;
+the boxed `SegmentedTabs` filters what a page lists. A page never stacks two
+boxed groups.
 
 `ChoiceRows` is the compact choice of a decision in a chat: numbered rows, one marked
 ([controls.md](design/controls.md#decisions)).
@@ -386,29 +389,27 @@ state is a `StateDot` or a glyph in a 16px column.
   the rows' leading glyph column: a list can put one
   6px `StatusDot` in the tone of the group there, so rows keep only
   their state node and no row carries a track.
-- `ListGridGroup` names a group in sentence case with its count right after
-  the name, like a Board lane and a sidebar group (a count alone in the last
-  column read as a value of the row below). The count shows from 2 rows (a
-  group of one says nothing a row does not), and a capped group passes `fold`
-  (`{ label: 'Show all', onToggle }`), the quiet fold word right after the
-  count, so the total is said once on the label and the foot carries no number;
-  an `action` (one visible control,
-  such as an `Open session` arrow on a group) sits at the end of
-  the heading row; a
-  grouped grid (`isGrouped`) spaces its groups 32px apart, never with a divider.
-  The label is level 2 (`text-heading`, 14/600, foreground) on a 20px row with
-  8px under it, and its count is `text-ui` faint. The heading and the first glyph
-  of a row both start on the left edge of the page title, and the last cell ends
-  on its right edge: the grid reaches 12px out on both sides, so a hover fill
-  grows outward (24px at the left of a selectable grid, for its checkbox). Every list heading on a
-  session or branch page (the Artifacts groups, the Checks groups, the commit
-  count) carries `data-list-heading` and keeps that one edge, which the row-start
-  probe measures.
-  `headingLevel` is 3 by default and 2 on a page whose title is the only heading
-  above the groups. A group with no `label` draws its rows alone, with no heading
-  and no count, for a lead group that needs no name above a named one.
-  `ariaLabel` names a group's list when the heading alone says less (Tasks names
-  a status group by its tool and its status).
+- `ListGridGroup` names a group in sentence case with its count right after the
+  name, like a Board lane and a sidebar group (a count alone in the last column
+  read as a value of the row below). The count shows from 2 rows (a group of one
+  says nothing a row does not), and a capped group passes `fold` (`{ label:
+'Show all', onToggle }`), the quiet fold word right after the count, so the
+  total is said once on the label and the foot carries no number; an `action`
+  (one visible control, such as an `Open session` arrow on a group) sits at the
+  end of the heading row; a grouped grid (`isGrouped`) spaces its groups 32px
+  apart, never with a divider. The label is level 2 (`text-heading`, 15/600,
+  foreground) on a 20px row with 8px under it, and its count is `text-ui` faint.
+  The heading and the first glyph of a row both start on the left edge of the
+  page title, and the last cell ends on its right edge: the grid reaches 12px
+  out on both sides, so a hover fill grows outward (24px at the left of a
+  selectable grid, for its checkbox). Every list heading on a session or branch
+  page (the Artifacts groups, the Checks groups, the commit count) carries
+  `data-list-heading` and keeps that one edge, which the row-start probe
+  measures. `headingLevel` is 3 by default and 2 on a page whose title is the
+  only heading above the groups. A group with no `label` draws its rows alone,
+  with no heading and no count, for a lead group that needs no name above a
+  named one. `ariaLabel` names a group's list when the heading alone says less
+  (Tasks names a status group by its tool and its status).
 - A list with a keyboard cursor (Tasks) makes each group its own listbox
   (`isListbox`, `activeDescendant`) and its rows options (`isOption`,
   `isCursor` marks the cursor with `data-cursor` and the hover fill). What is not
@@ -434,17 +435,26 @@ A session row in the left column carries one mark at its right end, a `StatusMar
 
 **Marks across pages.** One colour role per meaning on every page: success for done or added, warning for what needs you, danger for what failed or was deleted, info for what runs, neutral for the rest. A mark never takes a role for a second meaning. Counts come in two drawings only.
 
-| Surface                                               | Mark                    | Drawing                                                                                                                                                                                                                                                                                                      |
-| ----------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Session tabs, bell                                    | inline count            | the status mark's count drawing: one `text-chip` tabular number beside the word or icon, warning when it needs you, info while it runs, the quiet unread tone on the bell, faint otherwise; no dot beside it                                                                                                 |
-| Places rail                                           | count badge, unread dot | Board wears its needs-you count as a `CountBadge` dot on the glyph corner, warning or danger, and in the sidebar as the same `CountBadge` with the number beside the dot (`SidebarMark`); a count with an icon is a quiet chip (the workspace pull count); Tasks wears the quiet `unread` dot (`railMarkOf`) |
-| Tools rail (Terminal, Browser, Scripts, Ask, Monitor) | signal dot, port count  | Terminal and Browser counts live in the tooltip; Monitor shows the items its pane lists for this session through `monitorSessionCounts` and `toolCountOf`; the signal dot (danger for a failure, primary for a change to look at) sits on the 16px glyph's top end corner (`TOOL_CORNER_SLOT`)               |
-| Workspace launcher row                                | count badge             | `CountBadge` in its tone: warning or danger, because the number is sessions that need you                                                                                                                                                                                                                    |
-| Top bar Now pill                                      | state dot               | neutral ring for Idle, info dot for running; Needs you is not drawn here, the Board badge owns it                                                                                                                                                                                                            |
-| Now popover iPhone row                                | state dot               | beside the phone glyph, never on it: success dot for Live, warning dot for Offline (a phone that has gone quiet is worth a look, not an alarm), danger dot for broken pairing, no dot when no phone is paired                                                                                                |
-| Files rail, All files, diff header                    | status letter           | `FileStatusMark`: one letter in one 12px slot, A success, D danger, M and R neutral                                                                                                                                                                                                                          |
+| Surface                            | Mark                    | Drawing                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Session tabs, bell                 | inline count            | the status mark's count drawing: one `text-chip` tabular number beside the word or icon, warning when it needs you, info while it runs, the quiet unread tone on the bell, faint otherwise; no dot beside it                                                                                                 |
+| Places rail                        | count badge, unread dot | Board wears its needs-you count as a `CountBadge` dot on the glyph corner, warning or danger, and in the sidebar as the same `CountBadge` with the number beside the dot (`SidebarMark`); a count with an icon is a quiet chip (the workspace pull count); Tasks wears the quiet `unread` dot (`railMarkOf`) |
+| Footer tools (`RAIL_TOOLS`)        | signal dot, port count  | Terminal and Browser counts live in the tooltip; Monitoring shows the items its pane lists for this session through `monitorSessionCounts` and `toolCountOf`; the signal dot (danger for a failure, primary for a change to look at) sits on the 16px glyph's top end corner (`TOOL_CORNER_SLOT`)            |
+| Workspace launcher row             | count badge             | `CountBadge` in its tone: warning or danger, because the number is sessions that need you                                                                                                                                                                                                                    |
+| Top bar Now pill                   | state dot               | neutral ring for Idle, info dot for running; Needs you is not drawn here, the Board badge owns it                                                                                                                                                                                                            |
+| Now popover iPhone row             | state dot               | beside the phone glyph, never on it: success dot for Live, warning dot for Offline (a phone that has gone quiet is worth a look, not an alarm), danger dot for broken pairing, no dot when no phone is paired                                                                                                |
+| Files rail, All files, diff header | status letter           | `FileStatusMark`: one letter in one 12px slot, A success, D danger, M and R neutral                                                                                                                                                                                                                          |
 
-**A row title keeps one weight whatever its state.** Every title of a session, pinned, done, run, run-tree or notification row stays in its row role (`text-ui`, 13/400 in the sidebar) when it is unread, live, current or selected. State lives in the trailing mark and the text colour only: unread or new activity is the quiet unread dot (in the sidebar the dot alone in the mark box; elsewhere `isUnreadDot` on the node's corner) plus full foreground; read is muted foreground; selected is the selected surface (`bg-selected`). Weight never marks state, the way Linear and Arc keep one weight down their sidebars and let a dot and colour carry unread. `row-title-weight.test.ts` fails a weight class keyed on unread, new, active, current or selected, and `@goodboy/ui` exports no unread title role.
+**A row title keeps one weight whatever its state.** Every title of a session,
+pinned, done, run, run-tree or notification row stays in its row role
+(`text-ui`, 13/400 in the sidebar) when it is unread, live, current or selected.
+State lives in the trailing mark and the text colour only: unread or new
+activity is the quiet unread dot (in the sidebar the dot alone in the mark box;
+elsewhere `isUnreadDot` on the node's corner) plus full foreground; read is
+muted foreground; selected is the selected surface (`bg-selected`). Weight never
+marks state: the dot and the colour carry unread. `row-title-weight.test.ts`
+fails a weight class keyed on unread, new, active, current or selected, and
+`@goodboy/ui` exports no unread title role.
 
 Scenes `c01-grid-list`, `c01-grid-groups`, `c01-grid-dots` and `c01-grid-type`
 show the grid, its groups, every dot and the type specimen.
@@ -684,14 +694,14 @@ first, and by colour second.
 `text-strong` is the one weight modifier, 600, owned by the type system (`TYPE_WEIGHTS` in `typeRoles.ts`): `text-ui text-strong` is a name that leads its row, such as the author of an activity or the host of a stand-in. It sets no size, `cn` keeps it beside a role and a colour, and the font-weight guards do not count it. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.stack` spaces the groups of a page 32px apart.
 
 `text-prose` is the only reading size, and `levels.test.ts` fails on a
-`text-read`. `text-chip` (11/16) stays for tags and moves to 12 later. The sidebar has three
-steps. A door and a session row are one 32px row in `text-ui` (13, 400), with
+`text-read`. `text-chip` (11/16) stays for tags. The sidebar has three steps. A
+door and a session row are one 32px row in `text-ui` (13, 400), with
 `ICON_SIZE.row` icons, and one mark at the right end: a state, or a dot with a
-quiet number. The place you are on is the light pill, never a heavier weight. A group
-label (Projects, Linked) is level 5, `text-meta` in faint, with 16px between
-groups; a project name is level 4, `text-ui` in foreground. A branch row stays
-mono in `text-code` in muted, never louder than the project name.
-Nothing appears on hover; a shortcut lives in the tooltip.
+quiet number. The place you are on is the light pill, never a heavier weight. A
+group label (Projects, Linked) is level 5, `text-meta` in faint, with 16px
+between groups; a project name is level 4, `text-ui` in foreground. A branch row
+stays mono in `text-code` in muted, never louder than the project name. Nothing
+appears on hover; a shortcut lives in the tooltip.
 
 `SettingChip` is the one setting of a header line: a faint label and a
 `text-meta` value at level 5, no border and no chevron at rest. Hover and
@@ -757,38 +767,39 @@ row, its controls centred 24px down (`PANE_RHYTHM.firstRow`). Row 1 of a split
 page (`StudioRailLayout`, the Terminal toolbar, a detached window's band) uses
 that token too. `paneRhythm.test.ts` holds the edges, the gaps and both rows.
 
-The sidebar is `ShellRail` in its `sidebar` form: one fixed 232px column of rows
+The sidebar is `ShellRail` in its `sidebar` form: one column of rows, 232px wide
+by default and 200 to 400 by drag, saved in `SIDEBAR_WIDTH_STORAGE_KEY`
 (`SidebarRow`, 32px, the icon, the name, one mark at the end), sectioned by
 `SidebarSection` (an `Eyebrow`, never a line, and no label for the places:
-`isLabelShown={false}` leaves a 12px gap). Icons, labels and session names start on
-one x. An item's tooltip is its name and its one-sentence meaning. A pinned session
-is a `PinnedRow`: a readable title that truncates, then the `StatusMark` of its state
-at the right end; a session with nothing to say gives that room to its name. The open one is
-the pill. The same row lists the open sessions under the Sessions section
-(`kind="open"`). `SidebarSection` takes `scroll="cap"` for a bounded list and
-`scroll="fill"` for the one region that takes the room left, on `ScrollFade`. The rows draw their hover,
-selection and motion once, from `SelectableRow`; a feature never adds a transition
-class to them. `places-rail.test.tsx` reads the order and the width in the
-`r4-column-dark` and `r4-column-light` scenes.
+`isLabelShown={false}` leaves a 12px gap). Icons, labels and session names start
+on one x. An item's tooltip is its name and its one-sentence meaning. A pinned
+session is a `PinnedRow`: a readable title that truncates, then the `StatusMark`
+of its state at the right end; a session with nothing to say gives that room to
+its name. The open one is the pill. The same row lists the open sessions under
+the Sessions section (`kind="open"`). `SidebarSection` takes `scroll="cap"` for
+a bounded list and `scroll="fill"` for the one region that takes the room left,
+on `ScrollFade`. The rows draw their hover, selection and motion once, from
+`SelectableRow`; a feature never adds a transition class to them.
+`places-rail.test.tsx` reads the order and the width in the `r4-column-dark` and
+`r4-column-light` scenes.
 
-The foot of the sidebar is Accounts, Settings, an Update row while one waits, and the
-profile row. The profile row is a `ShellRailItem` with the neutral `CircleUser`
-glyph and the name the user typed, or **Set name**; with a name the row's `leading`
-is an `Avatar` in its `tone` look: a round tile with one or two uppercase initials
-and a tone chosen from the name (`initialsOf`, `personToneOf`), the neutral person
-glyph while there is no name; never the brand
-mark. It opens a menu with the name field, Guide, What's new, Keyboard shortcuts and
-Report a bug. An unread release adds the `unread` `StatusDot` at its end. The sidebar
-has no foot padding (`SHELL_RAIL_FOOT_PX` is 0), so the profile row ends on the
-content sheet's bottom edge. An update adds one more `ShellRailItem`
-above the profile row and never replaces it: `tint="primary"` paints the row
-`primary-subtle` with `primary` text (`danger` on `danger-subtle` when it failed),
-`isEdged` adds a `primary-edge` ring once the update is ready, and the `ring` mark
-shows the download percent at the row's end. The card it opens goes to the right of
-the sidebar through `placeFloating`, 12px inside the window. `useRailFootEffects`
-holds the restart-when-idle and the onboarding re-read. `rail-foot-*` scenes show
-the rest state and the six update states. The sidebar never resizes and saves no
-width; one top bar toggle hides it.
+The foot of the sidebar is Accounts, Settings, an Update row while one waits,
+and the profile row. The profile row is a `ShellRailItem` with the neutral
+`CircleUser` glyph and the name the user typed, or **About you**; with a name
+the row's `leading` is an `Avatar` in its `tone` look: a round tile with one or
+two uppercase initials and a tone chosen from the name (`initialsOf`,
+`personToneOf`), the neutral person glyph while there is no name; never the
+brand mark. It opens About you on the Workspace page. The sidebar has no foot
+padding (`SHELL_RAIL_FOOT_PX` is 0), so the profile row ends on the content
+sheet's bottom edge. An update adds one more `ShellRailItem` above the profile
+row and never replaces it: `tint="primary"` paints the row `primary-subtle` with
+`primary` text (`danger` on `danger-subtle` when it failed), `isEdged` adds a
+`primary-edge` ring once the update is ready, and the `ring` mark shows the
+download percent at the row's end. The card it opens goes to the right of the
+sidebar through `placeFloating`, 12px inside the window. `useRailFootEffects`
+holds the restart-when-idle and the onboarding re-read. `rail-foot-*` scenes
+show the rest state and the six update states. One top bar toggle hides the
+sidebar.
 
 A stat card holds its label to two lines (`line-clamp-2`), pins the figure to
 the bottom of the card with `mt-auto`, and puts the delta and the hint on their
@@ -812,67 +823,75 @@ Overview and a comfortable everything else.
 **Prose is the one exception. It is a reading grade, not drift.** Human and
 assistant transcript messages, a markdown body and any artifact the reader came
 for stay on `text-prose` or `text-body`. Making those smaller makes the app
-worse. An agent conversation reads in the 880px reading column, left aligned on the
-page column, and the chat room in the centred 720px measure: assistant messages take the column and a user card keeps a 48px start gap (`PANE_RHYTHM.message.user`). The chrome around prose still takes the role its job asks for. A
-document pane's section label is an eyebrow even when the body under it is
-prose, because `DESIGN.md` compresses chrome without limit and never the
-artifact.
+worse. An agent conversation and the chat room read in the centred 720px
+measure: assistant messages take the column and a user card keeps at least 96px
+free at its start (`PANE_RHYTHM.message.user`). The chrome around prose still
+takes the role its job asks for. A document pane's section label is an eyebrow
+even when the body under it is prose, because `DESIGN.md` compresses chrome
+without limit and never the artifact.
 
 **Markdown references.** A stable reference `[[kind:id|label]]` (grammar in `docs/turns/session-ask.md`, reader `readStableReference`) is an inline `reference` node. `Markdown` and `InlineMarkdown` render it through `MarkdownReferenceContext`, which the app provides: the ui package knows no drawer. Without a provider, or for an unknown kind, it prints the label alone, and never the brackets.
 
 **Markdown blocks.** `Markdown` lays a body out in sections: a heading is 8px
 above its text, the blocks of a body are 12px apart and sections 24px apart, so
-a heading belongs to the text after it. `h1` to `h3` take `text-heading`. A fenced block is `CodeBlockFrame`, one `bg-muted` surface with a
-header row (language in `text-meta`, then **Wrap** and the host's
-`CodeBlockActionsContext` actions, only where a host provides them, so Markdown
-inside a button holds no button) over `text-ui font-mono` code in a horizontal
-`ScrollFade`; code and tables are never clamped. Media in Markdown: an image is a
-`RemoteImage` in both variants, capped at `max-h-80` in the preview variant that
-comments use and a click opens it on the host through the router, never a dialog.
-`<img>`, `<video>` and `<details><summary>` are read into the renderer's own
-nodes (`htmlShapes.ts`), a video is a `RemoteVideo`: a `VideoPoster` row (host, **Play**, **Open on the host**)
-that becomes a skeleton at 16:9 while the host answers, then a `<video>` over a `blob:`
-URL released on unmount, with size and length under it once. A refusal keeps the row
-with the reason, **Retry** on the play button and **Open on the host**. Without a
-`loadVideo` in the loader provider the row has no **Play**. A `<details>` is a `Disclosure`. A failed image keeps its place with the
-reason and **Open on the host**; no raw HTML reaches the page. Inline code is `text-code`, never
-a fraction of the text size. A table (`renderTable`) has a `text-meta` header,
-one hairline between rows and `tabular-nums` on a number column. It measures itself,
-again when its text changes: it fits, or scrolls with its first column pinned, or under 640 stacks each row as a
-block of labelled facts. A path in a cell is cut in front (`path-cut`: the whole text
-stays in the DOM, so a copy is whole, and a `Tooltip` shows it) and keeps the shortest
-tail no other path of the table shares. Text and paths break after a slash, never
-inside a name. `PathList` draws the same paths outside a table. More than 3 paths in
-a cell, or more than 8 bullets that open with a path, fold in a `FoldFrame`.
-`ScrollFade` takes one of two top edges: `fade` (the default) or `line` (a
-hairline once scrolled, for content that goes under a page header; the page
-scroller under a `RevealRegion` takes it by default; a side list that is not the reader passes
+a heading belongs to the text after it. `h1` to `h3` take `text-heading`. A
+fenced block is `CodeBlockFrame`, one `bg-muted` surface with a header row
+(language in `text-meta`, then **Wrap** and the host's `CodeBlockActionsContext`
+actions, only where a host provides them, so Markdown inside a button holds no
+button) over `text-ui font-mono` code in a horizontal `ScrollFade`; code and
+tables are never clamped. Media in Markdown: an image is a `RemoteImage` in both
+variants, capped at `max-h-80` in the preview variant that comments use and a
+click opens it on the host through the router, never a dialog. `<img>`,
+`<video>` and `<details><summary>` are read into the renderer's own nodes
+(`htmlShapes.ts`), a video is a `RemoteVideo`: a `VideoPoster` row (host,
+**Play**, **Open on the host**) that becomes a skeleton at 16:9 while the host
+answers, then a `<video>` over a `blob:` URL released on unmount, with size and
+length under it once. A refusal keeps the row with the reason, **Retry** on the
+play button and **Open on the host**. Without a `loadVideo` in the loader
+provider the row has no **Play**. A `<details>` is a `Disclosure`. A failed
+image keeps its place with the reason and **Open on the host**; no raw HTML
+reaches the page. Inline code is `text-code`, never a fraction of the text size.
+A table (`renderTable`) has a `text-meta` header, one hairline between rows and
+`tabular-nums` on a number column. It measures itself, again when its text
+changes: it fits, or scrolls with its first column pinned, or under 640 stacks
+each row as a block of labelled facts. A path in a cell is cut in front
+(`path-cut`: the whole text stays in the DOM, so a copy is whole, and a
+`Tooltip` shows it) and keeps the shortest tail no other path of the table
+shares. Text and paths break after a slash, never inside a name. `PathList`
+draws the same paths outside a table. More than 3 paths in a cell, or more than
+8 bullets that open with a path, fold in a `FoldFrame`. `ScrollFade` takes one
+of two top edges: `fade` (the default) or `line` (a hairline once scrolled, for
+content that goes under a page header; the page scroller under a `RevealRegion`
+takes it by default; a side list that is not the reader passes
 `isPageScroller={false}` and never drives the header). Every `PaneShell` and
 every `DrawerFrame` reveals: it pins the back row (a drawer's title row with its
 close) and the `lead`, and lets the rest of the header step aside while you
 read; a page that draws its own `PageHeader` wraps it in `RevealRegion` (with
-`hasLanes` when sibling lanes share one header, as on the Board), except
-the Terminal, which draws no header band (its tab row is one 40 row with Dock)
-and whose output must never resize, so only its rail reveals
+`hasLanes` when sibling lanes share one header, as on the Board), except the
+Terminal, which draws no header band (its tab row is one 40 row with Dock) and
+whose output must never resize, so only its rail reveals
 ([styling.md](../../docs/styling.md#a-header-that-steps-aside-while-you-read)).
-The title band of a reading page is 88px: 24 above (`PANE_RHYTHM.headerInset`), a
-32px row (`headerRow`) and 32 below (`below.title`); a tool page passes `rhythm="section"` and has 16 below (`below.section`), 72 in all. A
-meta line adds at least 16 (`headerMeta`, `min-h-4`: a chip taller than a text line grows it), and so does a place page's description line
-(at least 16, `pane-description`), so a band is 88, 104 or 120 (72, 88 or 104 on a tool page) and a tab row or a
-toolbar adds 36 (`PaneShell`'s `toolbar` prop draws the 36 row, and its `badge` prop
-puts a quiet count chip beside the title, so Tasks is 100). `PageColumn` is 960 wide
-plus its gutter and centred on every reading page; the Board, the diff and the
-Terminal use `width="full"` with the same 24 gutter and the title's left edge is the
-column's. `PaneTitleRow` is the only title row and its `h1` the only one at
-`text-title`; every session sub page (Lead, agent, branch, artifact) fills the one
-page slot of `SessionPageHead` with a `PaneTitleRow`; a document's own heading is content, not a page title
-(`page-title-row` in `forbidden-patterns.test.ts` holds it at zero, and
-`validate-scenes --only title-band` measures the band on the Board, the session
-overview and the agent transcript).
-`ScrollFade` paints its fade with the `mask-fade-x` and `mask-fade-y` utilities
-and writes its fade sizes only while the content overflows, so a static artifact
-page carries no inline style. The utilities reset both sizes to `0px`, so a
-viewport that does not overflow never inherits the fade of an outer `ScrollFade`.
+The title band of a reading page is 88px: 24 above (`PANE_RHYTHM.headerInset`),
+a 32px row (`headerRow`) and 32 below (`below.title`); a tool page passes
+`rhythm="section"` and has 16 below (`below.section`), 72 in all. A meta line
+adds at least 16 (`headerMeta`, `min-h-4`: a chip taller than a text line grows
+it), and so does a place page's description line (at least 16,
+`pane-description`), so a band is 88, 104 or 120 (72, 88 or 104 on a tool page)
+and a tab row or a toolbar adds 36 (`PaneShell`'s `toolbar` prop draws the 36
+row, and its `badge` prop puts a quiet count chip beside the title, so Tasks is
+100). `PageColumn` is 960 wide plus its gutter and centred on every reading
+page; the Board, the diff and the Terminal use `width="full"` with the same 24
+gutter and the title's left edge is the column's. `PaneTitleRow` is the only
+title row and its `h1` the only one at `PAGE_TITLE_CLASS`; every session sub
+page (Lead, agent, branch, artifact) fills the one page slot of
+`SessionPageHead` with a `PaneTitleRow`; a document's own heading is content,
+not a page title (`page-title-row` in `forbidden-patterns.test.ts` holds it at
+zero, and `validate-scenes --only title-band` measures the band on the Board,
+the session overview and the agent transcript). `ScrollFade` paints its fade
+with the `mask-fade-x` and `mask-fade-y` utilities and writes its fade sizes
+only while the content overflows, so a static artifact page carries no inline
+style. The utilities reset both sizes to `0px`, so a viewport that does not
+overflow never inherits the fade of an outer `ScrollFade`.
 
 ## Radius scale
 
@@ -884,7 +903,7 @@ Bare `rounded` comes out at 3.75px on the 15px root, so it is always written
 
 | token           | value | used for                                                             |
 | --------------- | ----- | -------------------------------------------------------------------- |
-| `rounded-frame` | 10px  | only the content sheet and the right drawer container; 14px in glass |
+| `rounded-frame` | 14px  | only the content sheet and the right drawer container                |
 | `rounded-lg`    | 8px   | surfaces: cards, popovers, menus, bands, notices, toasts             |
 | `rounded-md`    | 6px   | inputs, sidebar rows; buttons, triggers and chips are `rounded-full` |
 | `rounded-sm`    | 4px   | role pill, kbd, inline code, checkbox, rows inside a popover         |
@@ -950,7 +969,14 @@ tooltip, or the dropdown portal, so a Browser page under it hides, and
 
 **Row drag.** A list whose rows change place uses `@goodboy/ui/row-drag`, never a mark over its names. `RowLift` is the row itself at the pointer (`row-lift`: `floating` under the row, `shadow-md`, 102%), with one word beside it only when the place does not say the result. The list renders the order the drop will give, with the dragged row as an empty slot (`row-slot`, 7% of the text colour), and `rowsMakeRoom` slides every row that moved by `transform` in `--duration-base`, also when the list changes during the drag. On drop the lifted row travels to its slot in `--duration-base`, then the real row takes its place; on Esc it travels back. Off every place its content fades to half. `dragEdgeScroll` scrolls a list while the pointer rests near its end. The sidebar sessions are its user.
 
-**Drop chip.** `DropChip` is the one chip, glued to the pointer 12px right and 16px below it and flipping near the window edges: the title of what is dragged, and under it the result in the developer's words once a target is armed, each on one line cut with an ellipsis at 288px; the chip takes its own width, so a flip at the right edge never squeezes it. It sits on the `drop-chip` utility (`floating` at 76% over `blur(14px) saturate(1.5)`, opaque and unblurred under reduced transparency, a `CanvasText` hairline under forced colors) with `shadow-lg` and `floating-edge`. The one live region (`data-drop-live`) carries the same words for a screen reader, for the pointer and the keyboard alike.
+**Drop chip.** `DropChip` is the one chip, glued to the pointer 12px right and
+16px below it and flipping near the window edges: the title of what is dragged,
+and under it the result in the developer's words once a target is armed, each on
+one line cut with an ellipsis at 288px; the chip takes its own width, so a flip
+at the right edge never squeezes it. It sits on the `drop-chip` utility (opaque
+`floating`, a `CanvasText` hairline under forced colors) with `shadow-lg` and
+`floating-edge`. The one live region (`data-drop-live`) carries the same words
+for a screen reader, for the pointer and the keyboard alike.
 
 **One width scale.** A floating surface is 240px wide when it is a menu (never
 under 200), 320 or 384 when it is a popover, 500 when it is a studio panel (a
@@ -972,23 +998,23 @@ below its trigger or flips above it when the room below is smaller, and shifts a
 edge to stay at least 8px inside the window; `tooltips-and-popovers.test.tsx` proves it
 for the model picker, the run settings and Asks you, a row menu and the trigger label.
 
-**One placement rule.** `placeFloating` places every popover, menu, context menu,
-tooltip and side card. The host gives the side: under a bar or a row, right of the
-left rail, left of the right tool rail. The alignment follows the anchor, start
-by default and end when the end edge belongs to the trigger; a popover is never
-centred on its trigger (a tooltip is). The surface flips to the opposite side when
-its side is short and the other side has more room, slides along the other axis
-to stay inside the window margin, and gets the room left as its `maxHeight`, so a
-long list scrolls inside while its head and foot stay put. A card that keeps its
-end on the anchor grows up from it; taller than that room, it hangs from the
-anchor top instead. The margin is the shell gutter, `SHELL_GUTTER_PX` (12px), the
-same for every popover, menu, context menu, update card and report sheet; no
-surface keeps a margin of its own. Tooltips and side cards keep 8px.
-`placeFloating.test.ts` holds the cases: the rail foot, the bell, a flipped menu,
-a list taller than the window, a right rail tooltip and the pointer menu.
-`barPopoverGutter.test.ts` opens every bar popover and both rail foot cards in a
-1024 by 700 window and checks each stays 12px inside every edge, the bell and
-Now on their end edge, the history lists on their start edge.
+**One placement rule.** `placeFloating` places every popover, menu, context
+menu, tooltip and side card. The host gives the side: under a bar or a row,
+above the footer tools, right of the sidebar. The alignment follows the anchor,
+start by default and end when the end edge belongs to the trigger; a popover is
+never centred on its trigger (a tooltip is). The surface flips to the opposite
+side when its side is short and the other side has more room, slides along the
+other axis to stay inside the window margin, and gets the room left as its
+`maxHeight`, so a long list scrolls inside while its head and foot stay put. A
+card that keeps its end on the anchor grows up from it; taller than that room,
+it hangs from the anchor top instead. The margin is the shell gutter,
+`SHELL_GUTTER_PX` (12px), the same for every popover, menu, context menu, update
+card and report sheet; no surface keeps a margin of its own. Tooltips and side
+cards keep 8px. `placeFloating.test.ts` holds the cases: the rail foot, the
+bell, a flipped menu, a list taller than the window, a right rail tooltip and
+the pointer menu. `barPopoverGutter.test.ts` opens every bar popover and both
+rail foot cards in a 1024 by 700 window and checks each stays 12px inside every
+edge, the bell and Now on their end edge, the history lists on their start edge.
 
 **Side cards place with `useFloatingPlace`.** The session
 hover card opens beside its anchor through `useFloatingPlace`, which wraps
@@ -1103,14 +1129,14 @@ uses it.
 
 One size per place, so a column never mixes sizes:
 
-| Place                                                 | Size      | Notes                                           |
-| ----------------------------------------------------- | --------- | ----------------------------------------------- |
-| Places rail (New, places, Settings)                   | `hero`    | `ShellRailItem`, regular weight                 |
-| Sessions row trailing marks                           | `row`     | `StatusMark` glyphs in the 16px box             |
-| Tools rail (Terminal, Browser, Scripts, Ask, Monitor) | `notice`  | icon over its caption, both centred on the rail |
-| Page and session header actions                       | `control` | `IconButton` `sm` and `md`                      |
-| List and table rows                                   | `row`     | leading and trailing glyphs                     |
-| State icon of an Overview row                         | `notice`  | Next, Branches and the marks of Activity        |
+| Place                                        | Size      | Notes                                    |
+| -------------------------------------------- | --------- | ---------------------------------------- |
+| Sidebar rows (New session, places, Settings) | `row`     | `ShellRailItem` in its `sidebar` form    |
+| Sessions row trailing marks                  | `row`     | `StatusMark` glyphs in the 16px box      |
+| Footer tools (`RAIL_TOOLS`)                  | `row`     | icon beside its name, in a 28px button   |
+| Page and session header actions              | `control` | `IconButton` `sm` and `md`               |
+| List and table rows                          | `row`     | leading and trailing glyphs              |
+| State icon of an Overview row                | `notice`  | Next, Branches and the marks of Activity |
 
 ## Status marks
 
@@ -1254,22 +1280,22 @@ The tokens behind the rules in [DESIGN.md](../../DESIGN.md) → One frame for ev
 page. Pages read them, never their own pixels. [docs/styling.md](../../docs/styling.md)
 holds the mechanics.
 
-| Token                                   | Value                              | What it spaces                                                   |
-| --------------------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
-| `PANE_RHYTHM.headerInset`               | `pt-inset` (24)                    | above every page head                                            |
-| `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                        | the frame's first row: sidebar and rails                         |
-| `PANE_RHYTHM.head.rows`                 | `gap-tight` (8)                    | the title row, then the tabs                                     |
-| `PANE_RHYTHM.head.inset`                | `pt-inset pb-tight` (24, 8)        | an open session head; `condensedInset` (8, 8) once it condenses  |
-| `PANE_RHYTHM.below.title`               | `pb-section` (32)                  | a reading page head, before the body                             |
-| `PANE_RHYTHM.below.section`             | `pb-default` (16)                  | a tool page head (`rhythm="section"`), before the body           |
-| `PANE_RHYTHM.head.block`                | `gap-tight` (8)                    | blocks of a page header: title and meta, tabs, toolbar           |
-| `PANE_RHYTHM.transcript.turns` / blocks | `gap-section` / `gap-default`      | turns of a transcript, then the blocks inside one turn           |
-| `--form`                                | 600px                              | Settings pages (`PageColumn width="form"`) and every `FieldRow`  |
-| `--measure`                             | 720px                              | prose, the chat room, Home (`PageColumn width="measure"`)        |
-| `--reading`                             | 880px                              | an agent conversation: transcript and composer                   |
-| `--column-max`                          | 960px                              | the page column (`PageColumn`)                                   |
-| full                                    | the pane                           | the Board, the Terminal, the Browser (`PageColumn width="full"`) |
-| `sticky-surface-head`                   | 86% over `blur(8px) saturate(1.2)` | the whole sticky head as one surface, painted once by the page   |
+| Token                                   | Value                         | What it spaces                                                                   |
+| --------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------- |
+| `PANE_RHYTHM.headerInset`               | `pt-inset` (24)               | above every page head                                                            |
+| `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                   | the first row of a column beside the page                                        |
+| `PANE_RHYTHM.head.rows`                 | `gap-tight` (8)               | the title row, then the tabs                                                     |
+| `PANE_RHYTHM.head.inset`                | `pt-inset pb-tight` (24, 8)   | an open session head; `condensedInset` (8, 8) once it condenses                  |
+| `PANE_RHYTHM.below.title`               | `pb-section` (32)             | a reading page head, before the body                                             |
+| `PANE_RHYTHM.below.section`             | `pb-default` (16)             | a tool page head (`rhythm="section"`), before the body                           |
+| `PANE_RHYTHM.head.block`                | `gap-tight` (8)               | blocks of a page header: title and meta, tabs, toolbar                           |
+| `PANE_RHYTHM.transcript.turns` / blocks | `gap-section` / `gap-default` | turns of a transcript, then the blocks inside one turn                           |
+| `--form`                                | 600px                         | Settings pages (`PageColumn width="form"`) and every `FieldRow`                  |
+| `--measure`                             | 720px                         | prose, the chat room, an agent conversation, Home (`PageColumn width="measure"`) |
+
+| `--column-max` | 960px | the page column (`PageColumn`) |
+| full | the pane | the Board, the Terminal, the Browser (`PageColumn width="full"`) |
+| `sticky-surface-head` | opaque `background` | the whole sticky head as one surface, painted once by the page |
 
 A page below a session tab starts with `BackButton`: an arrow and "Back to" with one word, `sm`,
 quiet and flush, so the arrow sits on the left edge of the column. It takes the
@@ -1283,16 +1309,14 @@ session page puts its head in `SessionHeadFrame`
 (`apps/desktop/src/features/session/components/`), which also owns the `lead`
 slot for a left rail (Files, Agents) and the `aside` slot for the right.
 
-**Panels.** From the page to the window edge: the detail panel, the tool dock,
-the tools rail. `DrawerColumn` draws the detail and the dock; `DrawerDockBox`
-keeps the rail as its last child, pinned to the window edge, and a tool opens
-to its left. `TOOL_RAIL_WIDTH_PX` owns the rail's width (56, or 44 with icons
-only under a 1100px window), and `DRAWER_GUTTER` is the 12px shell gutter
-between containers.
+**Panels.** From the page to the window edge: the detail panel, then the tool
+dock. `DrawerColumn` draws both, and `DRAWER_GUTTER` is the 12px shell gutter
+between containers. No rail stands at the window's right edge: the tools that
+open the dock sit in the footer bar
+([session-tools.md](../../docs/navigation/session-tools.md)).
 
-- The dock and the rail share one `drawer` surface (see Surface ladder), flush
-  with the window edge, with `frame-edge` and `rounded-l-frame`. A right drawer
-  is its own container, never a card inside the sheet.
+- The dock is a `drawer` surface (see Surface ladder) with `frame-edge`. A right
+  drawer is its own container, never a card inside the sheet.
 - The detail panel (artifact, Scripts, plan part, check analysis, transcript)
   is a second container between the page and the dock, on the page's
   `background`, `rounded-frame` with a `frame-edge` border on four sides. Both
@@ -1301,13 +1325,14 @@ between containers.
   (`bg-panel-surface` over `panel-on-page` or `panel-on-rail`, pinned header
   `sticky-surface-panel`), so it never paints a third step.
 - A side drawer reserves 464px of page content plus gutters, a reader 560px;
-  `drawerLayoutOf` excludes the tool rail's measured width as a content inset.
+
   A panel pushes the page while it leaves the page that minimum, narrowing
   toward its own minimum first (`dockLayoutOf`). Under that the detail alone
   lies over the page while the tools keep pushing, then every panel does, and
   over the page both add `shadow-xl`.
-- A floating panel is never modal: no veil, the page stays live, and the rail
-  stays visible.
+
+- A floating panel is never modal: no veil, and the page and the footer tools
+  stay live.
 - A panel opening or closing eases its own width through `useLayoutMotion` (the same
   motion as every committed layout change, `DURATION_BASE_MS`, `ease-enter`), and the
   page follows the column. No class carries a width or height transition for it.
@@ -1600,7 +1625,7 @@ is a precedence chain (each layer must sit above the one below).
 | ---------------------------- | ----- | ------------------------------------------------------------------------------------- |
 | `--z-index-studio`           | 50    | the studio layer in the sheet, the peek, and the app studios over Home: never lowered |
 | `--z-index-popover-backdrop` | 55    | click-catcher behind the app-global popovers                                          |
-| `--z-index-onboarding`       | 60    | the onboarding wizard over a studio                                                   |
+| `--z-index-onboarding`       | 60    | the first run page over a studio                                                      |
 | `--z-index-drag`             | 62    | the workflow studio drag ghost                                                        |
 | `--z-index-popover`          | 65    | the app-global popovers                                                               |
 | `--z-index-command-palette`  | 70    | ⌘K, which fires whatever else is open                                                 |
@@ -1665,23 +1690,23 @@ same gate for a button that is not known yet: it holds the height of the button
 `size` and one of two widths (one word, two words) from the first frame, so the row
 does not move when the button lands, and draws the bar after the 150 ms.
 
-**Three durations, two curves, one spring.** Every transition and animation takes one of
-`--duration-quick` (120ms: a popover, a fade, anything that leaves),
-`--duration-base` (200ms: a width, a drawer, a level, a swap) and
+**Three durations, two curves, one spring.** Every transition and animation
+takes one of `--duration-quick` (120ms: a popover, a fade, anything that
+leaves), `--duration-base` (200ms: a width, a drawer, a level, a swap) and
 `--duration-slow` (280ms: a studio opening), and one of `--ease-enter`
 (`cubic-bezier(0.2, 0, 0, 1)`: what arrives) and `--ease-exit`
-(`cubic-bezier(0.4, 0, 1, 1)`: what leaves). The switch
-thumb, the page tab fill and the segmented track's active fill settle on
-`--ease-settle`, a softer `linear()` overshoot, over `--duration-settle`
-(360ms): the active segment slides to the one picked instead of swapping in
-place (a track with a custom node or an accent colour keeps the swap). A fold
-that opens a region in place (details, an editor, an older list) opens through
-`Reveal`, never by mounting the body bare. A stagger is `--delay-step`
-(60ms). Five values sit outside the scale on purpose: the three loop periods
-`--loop-pulse`, `--loop-spin` and `--loop-shimmer`, `--hold-history-arrive`
-(the 1.4s fade of a landed history row) and `--hold-busy-ring` (the 150ms a
-busy ring waits before it shows). The fold and level timers are
-`DURATION_BASE_MS`, `DRAWER_EXIT_MS` is `DURATION_QUICK_MS`, in
+(`cubic-bezier(0.4, 0, 1, 1)`: what leaves). The switch thumb, the page tab fill
+and the segmented track's active fill settle on `--ease-settle`, a softer
+`linear()` overshoot, over `--duration-settle` (360ms): the active segment
+slides to the one picked instead of swapping in place (a track with a custom
+node or an accent colour keeps the swap). A fold that opens a region in place
+(details, an editor, an older list) opens through `Reveal`, never by mounting
+the body bare. A stagger is `--delay-step` (60ms). Six values sit outside the
+scale on purpose: `--duration-slide` (150ms, the fade of a file drop zone), the
+three loop periods `--loop-pulse`, `--loop-spin` and `--loop-shimmer`,
+`--hold-history-arrive` (the 1.4s fade of a landed history row) and
+`--hold-busy-ring` (the 150ms a busy ring waits before it shows). The fold and
+level timers are `DURATION_BASE_MS`, `DRAWER_EXIT_MS` is `DURATION_QUICK_MS`, in
 `packages/ui/src/motionTimings.ts`; `motion-registry.test.ts` pins each constant
 to its token. A literal duration or `cubic-bezier` in `styles.css` outside the
 token block fails the same test.
@@ -1847,9 +1872,10 @@ label loses characters before a count disappears.
 
 **The top bar's left edge belongs to the window.** Its left zone starts at
 `--titlebar-inset`, which clears the macOS traffic lights. `AppTopBar` starts
-with the sidebar toggle, then New session while the sidebar is hidden. `App.tsx` supplies the sidebar through
-`AppShell.leftRail`, with no fold layers. `ShellRail` owns its width through `shellRailGeometry`, 232px for the sidebar
-(see [The left column](design/layout.md#the-left-column)).
+with the sidebar toggle, then the workspace tile and New session while the
+sidebar is hidden. `App.tsx` supplies the sidebar through `AppShell.leftRail`,
+with no fold layers. `ShellRail` owns its width through `shellRailGeometry` (see
+[The left column](design/layout.md#the-left-column)).
 
 **Every dock panel starts with one head.** `DockPanelHead` is 40px (`h-10 px-2 pt-2`):
 title or tab strip, at most two icon actions, a menu, and Close last. The whole head

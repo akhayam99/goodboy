@@ -167,7 +167,7 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   at 8px.
 - **One session head.** A session page draws one head: the title row (title on
   the left, its actions on the right) and under it the tab strip. No page draws
-  a title of its own; the tab names the page. A tool opened from the right rail
+  a title of its own; the tab names the page. A tool opened from the footer bar
   opens in the dock beside the page, and nothing in the dock repeats the title
   or a way back.
 - **The head never changes height.** Job and error banners (a rebase stop, a
@@ -200,20 +200,17 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   the left of the content, with its own first row, scroll and remembered width.
   It folds to a toggle on a narrow window.
 - **The Agents of a run are a view, not a rail.** A Chat | Agents switch in the run head swaps the chat for the run graph in the page column; a lane takes the tint of the role that opened it; the view is in the address.
-- **Panels keep one order.** Page content, then the Ask pane of the session (it
-  sits beside every tab and lies over the right of the page under 1100px), then
-  the detail panel (an artifact, a check analysis), then the tool dock (Terminal,
-  Browser, Monitor), then the tools rail pinned to the window's right
-  edge. Tools open to the rail's left. `DrawerDockBox` keeps the rail last;
-  `DrawerColumn` leaves 12px between shell containers (`DRAWER_GUTTER`). The
-  content slides to re-centre when a panel opens or closes, and every dock
+- **Panels keep one order.** Page content, then the detail panel (an artifact, a
+  check analysis), then the tool dock (Terminal, Browser, Monitoring, Ask,
+  Fido). `DrawerColumn` leaves 12px between shell containers (`DRAWER_GUTTER`).
+  The content slides to re-centre when a panel opens or closes, and every dock
   follows the same push or overlay rule. A tool dragged to the page's foot sits
   in a bottom region under the page instead, up to two side by side.
-- **Tools share one grid and give way in one order.** Up to four tools sit in
-  at most two columns of two beside the rail, each its own card. When room runs
-  out, panes narrow first, then two stack in one column, then the detail lies
-  over the page, and only then does everything lie over it. The page never
-  drops under its minimum and the rail never moves (`dockLayoutOf`).
+- **Tools share one grid and give way in one order.** The dock holds
+  `DOCK_GRID_CAP` columns and rows at most, each tool its own card. When room
+  runs out, panes narrow first, then two stack in one column, then the detail
+  lies over the page, and only then does everything lie over it. The page never
+  drops under its minimum (`dockLayoutOf`).
 - **Nothing floating touches the window edge.** A popover, a menu or a card
   keeps 12px from every window edge (`SHELL_GUTTER_PX`), caps its height at
   the room left and scrolls inside. It can be large, never edge to edge.
@@ -326,16 +323,16 @@ about its effect is a worse defect than one that reads badly.
 
 ## Color & theme
 
-- **Dark by default**, light fully supported, and System as a third choice
-  that follows the OS. The choice is saved in **Settings › This Mac › Look and
-  alerts**, and Search or run offers **Theme: dark**, **Theme: light** and
-  **Theme: system** ([docs/navigation/shell.md](docs/navigation/shell.md)).
+- **Dark by default**, light fully supported, and System as a third choice that
+  follows the OS. The top bar has a switch between dark and light, Settings
+  keeps the three-way choice, and Search or run offers each one by name
+  ([docs/navigation/shell.md](docs/navigation/shell.md)).
 - **Glass is the frame, never a control.** With Glass on, the desktop shows
   through the left column and the bars, and what floats is frosted. The page is
   solid and flat: a button, a tab, a row, a field and a card look the same with
-  glass on and off. This turns around the choice of 14 December 2026 on
-  purpose. Theme and glass are preferences, so they live in Settings and in
-  Search or run, not in the top bar.
+  glass on and off. On the controls it was the wrong layer: with every control
+  shining, nothing came first. Its switch is in the top bar beside the theme,
+  and in Settings and Search or run too.
 - **You are here is one light pill.** One row of the left column is a solid light
   pill with dark ink, on every page, Home included. Never two, and nothing else
   in the app uses that look.
@@ -345,11 +342,9 @@ about its effect is a worse defect than one that reads badly.
   selected washes one step, draws idle marks and disabled text at the faint
   text color and the frame edge at 2:1. It overrides tokens only, in both
   themes; `more-contrast-tokens.test.ts` holds the floors for each.
-- **The brand mark in the chrome is one quiet signature**: a 32px `BrandTile`
-  at the foot of the places rail, black tile and white dog in both themes. It
-  is the door to What's new. The top bar draws no mark. Its rules are in
-  [docs/brand.md](docs/brand.md), its place in
-  [docs/navigation/shell.md](docs/navigation/shell.md#the-sidebar-foot).
+- **The frame draws no brand mark.** The sidebar foot is the row of the person,
+  and the top bar is status and controls. The mark belongs to the boot splash
+  and the workspace launcher ([docs/brand.md](docs/brand.md)).
 - Color comes from **semantic tokens**: `success`, `warning`, `danger`, `info`,
   `merged`, the elevation ramp, per-provider accents. A raw hex or `oklch` in a
   component is a bug. Raw colors are allowed in one place only, because it
@@ -453,8 +448,7 @@ about its effect is a worse defect than one that reads badly.
   in the log. `packages/ui/design/feedback.md` → Action feedback has the
   mechanics.
 - **No echo toasts.** A control that already shows its new value (switch,
-  select, a field saved on blur) saves silently, like VS Code and Linear
-  settings.
+  select, a field saved on blur) saves silently.
 - **Chips carry a word.** Use icon-only chips only where there is truly no
   space, and then keep the label as a tooltip. The one standing exception is
   the role of an agent on an Activity row: a tinted glyph chip before the
@@ -474,38 +468,69 @@ about its effect is a worse defect than one that reads badly.
 
 ## Spend
 
-Cost is never more than a glance away. The cost badge belongs anywhere a unit
-of work is shown. Numbers are always `tabular-nums`. Money shows intent: a live
-estimate before sending, a running total after. The workspace total lives in
-the top bar, which is always visible, so you can see health without opening a
-session. A second route to spend, in the impact studio, is fine. A second home
-for the number is not, and hiding it behind a popover breaks the rule above. A
-budget cap is edited on the surface that shows it. Budget alerts follow the
-rule with the exception in Status & signals.
+Money sits beside the work it paid for, and never in the frame of the window. A
+session says its spend in its own head, a Lead beside its message box, the month
+is on the Workspace page, and Impact has every figure by range, agent and session.
+The top bar carries no money (`AppTopBar/index.test.tsx`).
+
+- **One number, one function.** Every figure comes from `spendFigures` and names
+  its window ([docs/concepts/spend.md](docs/concepts/spend.md)).
+- **Money is a figure, never a bar.** A bar or a ring in the chrome is always the
+  window of a provider. Figures are `tabular-nums`, an estimate reads with `~`,
+  and unknown is a dash, never zero.
+- **A limit is edited on the surface that shows it.** Limits steer where work goes
+  and never lock the person out. Budget alerts follow the rule with the exception
+  in Status & signals.
 
 ## Components & interaction
 
 ### Doors and tools
 
-A place you go to and read full width is a place on the left rail, an icon with
-one word under it (Board, Tasks, Workflows, Chat, Calendar, Connect, Impact),
-under New.
-A tool you open beside your work is an icon on the tools rail and opens the
-dock, in the order Terminal, Browser, Scripts, Ports, Ask. Its head names what
-it looks at, the session or the workspace. No tool has a page of its own;
-Ask opens its thread in Chat. Ask is Chat in the
-panel, one conversation list. Chat and Impact are places. Ports is a tool you
-glance at beside Terminal: Ports on the tools rail (`toggleRailTool`) opens
-`MonitoringDrawer` beside the page, also reachable from the Go menu and Search or run
-([docs/navigation/model.md](docs/navigation/model.md)).
+There are three kinds of things, and each has one place in the window. Before you
+add a surface, say which kind it is.
 
-You move between sessions from Sessions in the top bar, where each row says
-what waits on you.
+- **A place is a row of the sidebar.** You go there and read it full width. The
+  sidebar starts with the workspace and New session, then the work (Home, Board,
+  Tasks, Chat), the people (Mail, Team, Calendar) and the workspace itself, then
+  the sessions, and ends with Accounts, Settings and you. The order is
+  `RAIL_ORDER`, and every row has one plain sentence that says what it is for.
+- **A tool is a button of the footer bar.** You hold it beside your work, and it
+  opens in the dock next to the page: Terminal, Browser, Monitoring, Ask, Fido
+  (`RAIL_TOOLS`). Its head names what it looks at, the session or the workspace.
+  No tool has a page of its own.
+- **The top bar says what is happening now**: what runs, how much of each
+  provider is left, the bell. It also holds movement, search, notes, listening
+  and the theme and glass switches. It carries no place, no tool and no money.
 
-An object the app connects to has one home, and Settings is not it. Providers
-and integrations live in Connections; Settings keeps only preferences (This
-Mac and the workspace, workspace Models included). Every link to a provider or a tool
-opens its Connections page, never a Settings scope.
+What each place is for, so a new screen lands in the right one:
+
+- **Home**: what waits for you today, what runs, what is left. It reads like a few
+  sentences, not like a dashboard.
+- **Board**: every session of the workspace, by stage.
+- **Tasks**: what your tools send you, and the way from an issue to a session.
+- **Chat**: questions about the workspace, without starting a session.
+- **Mail**: the mail that needs you, apart from the rest. It reads and prepares
+  drafts, and never sends.
+- **Team**: the threads that wait for you, and your channels. A reply leaves only
+  with a press of yours.
+- **Calendar**: your time, with meetings and reminders. A call becomes a transcript
+  here.
+- **Workspace**: projects, workflows, rules, models, and the month.
+
+An area around the core serves the task. What a person reads there ends in a
+session, a reply or a decision.
+
+**Fido is the assistant you talk to, and Goodboy is the app.** Spoken or typed,
+Fido runs actions the app already has, says what it did and offers Undo. The Lead
+is neither: it coordinates one run
+([docs/concepts/vocabulary.md](docs/concepts/vocabulary.md)).
+
+You move between sessions from the sidebar, where each row says what waits on you.
+
+An object the app connects to has one home, and Settings is not it. Providers and
+tools live in Accounts, and every link to one of them opens its page there. The
+models, rules and workflows of a workspace are on its Workspace page. Settings
+keeps only how the app behaves.
 
 Every session row ends on one trailing column: one `StatusMark` per row, 16px,
 centred on the row. A ring means still moving, a bare glyph means it asks you,
@@ -539,15 +564,13 @@ second home for them.
 - **Tabs when you return, accordion when you'd forget.** Studio detail panels
   are tabs.
 - **Read inline, edit on a focused surface.** The transcript is for reading.
-- **One creation grammar, one card action grammar.** There is only one of
-  each. A second shape for either is a defect, not a variant. A stepper is
-  only for information that truly does not fit one screen. Only the workflow
-  builder, the first-run wizard and the question answer flow have one. The
-  first-run wizard's shell never moves: the labelled stepper is there from
-  Welcome, every step after Welcome starts its title on the same line of one
-  600 px column, the action row ends the content like every form, and steps
-  crossfade in one grid cell instead of re-centering. Welcome is the cover: its
-  tile sits on the boot splash's tile.
+- **One creation grammar, one card action grammar.** There is only one of each.
+  A second shape for either is a defect, not a variant. A stepper is only for
+  information that truly does not fit one screen.
+- **The first run is one page.** Three steps in one list, all on screen from the
+  start: an agent, your code, your first task. The current step is open, a done one
+  is a line you can change, a later one waits in its place. **Set up later** is
+  always there (`FirstLaunch`).
 - **Empty states teach the board model.** They say what the thing is, why it
   matters, and offer one action to create it. Teach the board, not the chat.
   Never a dead end, never a "start chatting" prompt. An empty board says
@@ -565,8 +588,7 @@ second home for them.
 - **Automation owns its advance.** When a hands-free mode is on, manual advance
   controls do not render. Offering a click that automation is about to make
   teaches the user that the mode does not work. Exception: when automation has
-  stopped for good and says why, the recovery control stays. Precedent: GitHub
-  Actions offers only approval gates and re-run while a run is in progress.
+  stopped for good and says why, the recovery control stays.
 
 ## Motion
 
@@ -588,8 +610,8 @@ second home for them.
   breath. Nothing else in the app is allowed a finite repeat.
 - **One animation, one meaning.** The list of animations is closed, and a test
   fails on a keyframe the Motion registry does not name. Adding one is a
-  design-system change, not a feature decision. Time is closed too: three
-  durations and two curves, no other value.
+  design-system change, not a feature decision. Time is closed too: the
+  durations and curves of the Motion registry, no other value.
 - **Loading is a skeleton. Running is a moving border. Spinners are forbidden.**
   No `Loader2`, `LoaderCircle` or `animate-spin` anywhere in the app or in
   `packages/ui`. `no-token-bypass.test.ts` enforces that in CI. The skeleton
