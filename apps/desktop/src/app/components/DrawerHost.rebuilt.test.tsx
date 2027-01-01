@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn(() => new Promise<never>(() => undefined)),
-}));
-vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../store/storyHarness')).tauriEventModuleMock(),
+);
 vi.mock('../../shared/components/GenericTerminalPanel', async () => {
   const { useIsDockRebuilt } = await import('@goodboy/ui');
   return {
@@ -13,7 +15,7 @@ vi.mock('../../shared/components/GenericTerminalPanel', async () => {
   };
 });
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { brandId, type SessionId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
@@ -21,12 +23,29 @@ import { DockCellContext, DockPanelHostContext } from '@goodboy/ui';
 import { brandedId } from '../../features/history/testing/brandedId';
 import { ToastProvider } from '../../shared/components/Toast';
 import type { TerminalTabId } from '../../shared/types/terminal';
-import { useAppStore } from '../../store';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  storySpies,
+  type StoryStore,
+} from '../../store/storyHarness';
 import { DrawerHost } from './DrawerHost';
 
 const SESSION = aSession({ id: brandId<SessionId>({ value: 'session-harborline' }) });
 const TERMINAL = brandedId<TerminalTabId>({ value: `${SESSION.id}::t1` });
 const LAZY_DRAWER_TIMEOUT_MS = 10_000;
+
+let useAppStore: StoryStore;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  storySpies.tauriInvoke.mockImplementation(() => new Promise<never>(() => undefined));
+});
 
 type Props = {
   readonly isHandedOver: boolean;
