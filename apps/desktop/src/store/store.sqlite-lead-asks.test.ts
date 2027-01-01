@@ -64,6 +64,7 @@ vi.mock('../shared/lib/repo', async () => (await import('./storyHarness')).repoM
 vi.mock('../features/plans/plans', async () => (await import('./storyHarness')).plansModuleMock());
 
 const WAIT = { timeout: 15_000, interval: 10 };
+const LEDGER_ROOT = '/work/harborline/ledger-core';
 const INSTALL = 'pnpm install --frozen-lockfile';
 const MIGRATE = 'pnpm db:migrate';
 const LIMIT_REACHED = 'Claude AI usage limit reached';
@@ -77,6 +78,7 @@ type Spawn = Readonly<{
   runId: ProviderRunId;
   agentId?: AgentId;
   provider?: string;
+  workingDir?: string;
   deliveryId?: string;
   prompt?: string;
   confinedRole?: string;
@@ -169,7 +171,11 @@ type World = Readonly<{
   leadId: AgentId;
 }>;
 
-const bootLead = async (): Promise<World> => {
+type BootParams = {
+  readonly kind: 'repo' | 'folder';
+};
+
+const bootLead = async ({ kind }: BootParams): Promise<World> => {
   const db = storySqlite();
   await setWorkspaceValue({ db, workspaceId: workspace.id, key: 'auto.level', value: '4' });
   const { session } = await useAppStore.getState().createSession({
@@ -186,31 +192,33 @@ const bootLead = async (): Promise<World> => {
     id: brandId<ProjectId>({ value: 'project-ledger-core' }),
     workspaceId: workspace.id,
     name: 'ledger-core',
-    kind: 'repo',
-    rootPath: '/work/harborline/ledger-core',
+    kind,
+    rootPath: LEDGER_ROOT,
   });
   await insertProject({ db, project });
-  await insertSessionMount({
-    db,
-    mount: {
-      id: brandId<MountId>({ value: 'mount-ledger-core' }),
-      sessionId: session.id,
-      projectId: project.id,
-      worktreePath: '/work/harborline/ledger-core/.goodboy/worktrees/export',
-      lastWorktreePath: null,
-      branch: 'ak/ledger-export',
-      baseBranch: 'main',
-      parallelIndex: 0,
-      mountName: 'ledger-core',
-      repoSlug: null,
-      isAttached: true,
-      diskState: 'present',
-      revision: 0,
-      branchOrigin: 'created',
-      createdAt: TEST_NOW,
-      updatedAt: TEST_NOW,
-    },
-  });
+  if (kind === 'repo') {
+    await insertSessionMount({
+      db,
+      mount: {
+        id: brandId<MountId>({ value: 'mount-ledger-core' }),
+        sessionId: session.id,
+        projectId: project.id,
+        worktreePath: '/work/harborline/ledger-core/.goodboy/worktrees/export',
+        lastWorktreePath: null,
+        branch: 'ak/ledger-export',
+        baseBranch: 'main',
+        parallelIndex: 0,
+        mountName: 'ledger-core',
+        repoSlug: null,
+        isAttached: true,
+        diskState: 'present',
+        revision: 0,
+        branchOrigin: 'created',
+        createdAt: TEST_NOW,
+        updatedAt: TEST_NOW,
+      },
+    });
+  }
   useAppStore.setState((state) => ({
     projects: [project],
     sessionPhaseRuns: { ...state.sessionPhaseRuns, [session.id]: [{ ...agent, kind: 'auto' }] },
@@ -309,14 +317,15 @@ const leadLooksAgain = async ({ world }: WorldParams): Promise<void> => {
 type AskingParams = {
   readonly commands: ReadonlyArray<string>;
   readonly status?: 'returned' | 'done';
+  readonly kind?: 'repo' | 'folder';
 };
 
 type Asking = Readonly<{ world: World; childId: AgentId }>;
 
 type Started = Asking & Readonly<{ child: Run }>;
 
-const startedChild = async (): Promise<Started> => {
-  const world = await bootLead();
+const startedChild = async ({ kind }: BootParams = { kind: 'repo' }): Promise<Started> => {
+  const world = await bootLead({ kind });
   void useAppStore.getState().sendTurn({
     sessionId: world.sessionId,
     agentId: world.leadId,
@@ -332,8 +341,12 @@ const startedChild = async (): Promise<Started> => {
   return { world, childId, child };
 };
 
-const askingChild = async ({ commands, status = 'returned' }: AskingParams): Promise<Asking> => {
-  const { world, childId, child } = await startedChild();
+const askingChild = async ({
+  commands,
+  status = 'returned',
+  kind = 'repo',
+}: AskingParams): Promise<Asking> => {
+  const { world, childId, child } = await startedChild({ kind });
   says({
     run: child,
     text:
@@ -645,5 +658,97 @@ describe('a permission request of an agent whose run did not end well', () => {
 
     expect(lead.spawn.agentId).toBe(asking.world.leadId);
     expect(openAsksOf(asking)).toHaveLength(0);
+  }, 40_000);
+});
+
+describe('a permission request of an agent that works in a folder', () => {
+  const holders = new Map<string, string>();
+
+  const keepOneWriter = (): void => {
+    holders.clear();
+    storySpies.acquireWriteSet.mockImplementation(async ({ paths, holder }) => {
+      const blockedPath = paths.find((path) => (holders.get(path) ?? holder) !== holder);
+      if (blockedPath !== undefined) {
+        const blockedBy = holders.get(blockedPath) ?? null;
+        return { isGranted: false, entries: [], blockedPath, blockedBy };
+      }
+      for (const path of paths) {
+        holders.set(path, holder);
+      }
+      return {
+        isGranted: true,
+        entries: paths.map((path) => ({ path, token: `token:${holder}` })),
+        blockedPath: null,
+        blockedBy: null,
+      };
+    });
+    storySpies.releaseWriteSet.mockImplementation(async ({ entries, holder }) => {
+      const released = entries
+        .map(({ path }) => path)
+        .filter((path) => holders.get(path) === holder);
+      for (const path of released) {
+        holders.delete(path);
+      }
+      return released;
+    });
+  };
+
+  it('leaves the folder to the next writer, and after a restart both answers wait their turn', async () => {
+    keepOneWriter();
+    const asking = await askingChild({ commands: [INSTALL, MIGRATE], kind: 'folder' });
+    expect(await phaseOf(asking)).toBe('waiting');
+    await vi.waitFor(() => expect(holders.size).toBe(0), WAIT);
+
+    const { session } = await useAppStore.getState().createSession({
+      workspaceId: workspace.id,
+      goal: 'Fix the readme',
+      firstAgentKind: 'generic',
+    });
+    const [writer] = useAppStore.getState().sessionPhaseRuns[session.id] ?? [];
+    if (writer === undefined) {
+      throw new Error('createSession left no agent');
+    }
+    const writing = useAppStore.getState().sendTurn({
+      sessionId: session.id,
+      agentId: writer.id,
+      content: 'Fix the readme',
+      origin: 'operator',
+    });
+    const other = await runAt({ index: 2 });
+    expect(other.spawn.agentId).toBe(writer.id);
+    expect(holders.get(LEDGER_ROOT)).toBe(writer.id);
+
+    for (const stop of stops.splice(0)) {
+      stop();
+    }
+    await asking.world.db.execute('UPDATE auto_trees SET owner_lease_expires_at = 0');
+    stops.push(await startAutoRuntime({ isEnabled: true, tickMs: 50 }));
+    await allow({ ...asking, command: INSTALL });
+    await allow({ ...asking, command: MIGRATE });
+    await vi.waitFor(
+      () =>
+        expect(useAppStore.getState().agentWriterWait[asking.childId]).toMatchObject({
+          blockedPath: LEDGER_ROOT,
+          blockedBy: writer.id,
+        }),
+      WAIT,
+    );
+    expect(runs).toHaveLength(3);
+
+    says({ run: other, text: 'Fixed.' });
+    await writing;
+    const again = await runAt({ index: 3 });
+
+    expect(again.spawn.agentId).toBe(asking.childId);
+    expect(again.spawn.workingDir).toBe(LEDGER_ROOT);
+    expect([...(again.spawn.onceAllows ?? [])].sort()).toEqual([
+      `Bash(${MIGRATE})`,
+      `Bash(${INSTALL})`,
+    ]);
+    expect(holders.get(LEDGER_ROOT)).toBe(asking.childId);
+
+    says({ run: again, text: `All green.\n<<step-done id="${asking.childId}">>` });
+    await vi.waitFor(async () => expect(await phaseOf(asking)).not.toBe('waiting'), WAIT);
+    expect(holders.size).toBe(0);
   }, 40_000);
 });
