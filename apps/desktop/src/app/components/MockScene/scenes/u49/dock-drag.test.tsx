@@ -23,6 +23,7 @@ import { U49_DOCK_DRAG_SCENES } from './dock-drag';
 
 beforeAll(async () => {
   await importStore();
+  await import('../../../../../features/monitoring/components/MonitoringStudio/MonitoringDrawer');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -60,7 +61,7 @@ describe('the dock drag scenes', () => {
     const cellOf = () => container.querySelector('[data-dock-tab-count="2"]');
     const expectOneHead = ({ shown }: { readonly shown: string }) => {
       const cell = cellOf();
-      const tabs = Array.from(cell?.querySelectorAll('[role="tab"]') ?? []);
+      const tabs = Array.from(cell?.querySelectorAll('[data-dock-tab]') ?? []);
       expect(tabs.map((tab) => tab.textContent)).toEqual(['Monitoring', 'Browser']);
       expect(cell?.querySelectorAll('[data-drawer-header] h2')).toHaveLength(0);
       expect(cell?.querySelectorAll('[data-drawer-header]')).toHaveLength(1);
