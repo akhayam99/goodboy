@@ -1,5 +1,5 @@
 import { Suspense, useContext, type ReactNode } from 'react';
-import { DockCellContext, DrawerFrame, SkeletonRows } from '@goodboy/ui';
+import { DockCellContext, DockRebuiltHold, DrawerFrame, SkeletonRows } from '@goodboy/ui';
 import { useAppStore } from '../../store';
 import { selectSlotDrawer, type DrawerSlot } from '../../store/slices/drawer/selectSlotDrawer';
 import { selectGridTool } from '../../store/slices/drawer/selectGridTool';
@@ -202,9 +202,11 @@ export const DrawerHost = ({ slot = 'top' }: Props) => {
   }
   return (
     <PanelBoundary key={drawerKey(drawer)} leaveLabel="Close drawer" onLeave={closeDrawer}>
-      <div className="contents" data-browser-session={drawer.sessionId}>
-        {renderDrawer({ drawer, isReading, closeDrawer, openDrawer })}
-      </div>
+      <DockRebuiltHold>
+        <div className="contents" data-browser-session={drawer.sessionId}>
+          {renderDrawer({ drawer, isReading, closeDrawer, openDrawer })}
+        </div>
+      </DockRebuiltHold>
     </PanelBoundary>
   );
 };
