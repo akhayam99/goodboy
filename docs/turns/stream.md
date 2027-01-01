@@ -31,7 +31,10 @@ minutes after the first. `createTurnResultWatch`
 
 - **0.6 s** (`TURN_END_MS.answered`) when the segment ended with words and
   nothing in it can report back later. This is the whole wait a person has
-  after an answer, so it stays short.
+  after an answer, so it stays short. A hook of the person that runs when the CLI
+  session ends is cut about 1 second after the answer. The app does not look for
+  such hooks: they can sit in several settings files or in a plugin, so a check on
+  every turn would still miss some.
 - **5 s** (`TURN_END_MS.grace`) when the segment had no words, or a tool may
   still report (`mayKeepWorking`: a helper agent, a watch, `run_in_background`,
   a result that speaks of the background), and the work is closed (a step-done
