@@ -115,9 +115,10 @@ and `Cancel`.
 
 | String                                                                                                                                           | Where                                   |
 | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| Create report, Regenerate, Creating report, Regenerating, Stop, Undo, Retry report, Show what is sent, Hide what is sent (`PREPARE_REPORT_COPY`) | Meeting page head, Report tab           |
+| Create report, Regenerate, Creating report, Regenerating, Stop, Undo, Retry report, Show what is sent, Hide what is sent (`PREPARE_REPORT_COPY`) | Event card, and under an answer of Fido |
+| Write report, Writing report, Write again, Copy report, Stop, Undo, Retry report (`REPORT_COPY`)                                                 | Report tab                              |
 | Sends 6,420 words to Claude. A copy may remain in your provider's own history. (`prepareReportDisclosureOf`)                                     | Report tab, always visible              |
-| That agent isn't connected. Connect it or pick another. (`REPORT_COPY.noAgentLine`)                                                              | Under the page head, when a click fails |
+| That agent isn't connected. Connect it or pick another. (`REPORT_COPY.noAgentLine`)                                                              | Under the card, when a click fails      |
 
 ## Session, model and Contacts
 

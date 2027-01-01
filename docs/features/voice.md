@@ -47,7 +47,6 @@ If macOS opens the emoji picker when you release fn, set **Press globe key to** 
 
 On a keyboard with no fn, hold **⌃ Space** for more than a third of a second. Your words count from the press there too. A shorter press is the tap that turns listening on or off. In a focused terminal ⌃ Space goes to the terminal. With more than one input source, macOS can keep ⌃ Space for itself: pick another key then. Off a Mac the key is **Ctrl Shift Alt Space**. You can change this key in Keyboard shortcuts. The fn row there is fixed.
 
-- **⌥ Space** is not bound any more. A key you set yourself stays.
 - One hold lasts 30 seconds at most. At 25 the card says it ends soon, and at 30 Fido sends what it has. If the window hangs or dies during a hold, the microphone closes by itself after about 35 seconds and nothing is sent.
 - If you hold again before the words of the last hold are written, Fido drops the last one and the card says so. Two dictations in a row are both written. If the last hold was a dictation and this one is a command, the field goes back to what it held.
 
@@ -294,7 +293,7 @@ Each step is a row with a word for its state: Waiting, Running, Done, Needs you,
 
 ### Fido in the dock
 
-**Fido** is the last tool in the dock rail. Outside a session it takes the place of Ask; inside a session Ask stays. **⌘J** opens it and puts the cursor in the box, and a second **⌘J** closes it. Say "open Fido" for the same. When it is open as you quit, it is open again after a restart. It is a chat: you type or talk, and each phrase shows what Fido did.
+**Fido** is the last of the tools at the foot of the window. Ask stands before it only inside a session. **⌘J** opens it and puts the cursor in the box, and a second **⌘J** closes it. Say "open Fido" for the same. When it is open as you quit, it is open again after a restart. It is a chat: you type or talk, and each phrase shows what Fido did.
 
 - An empty pane shows four example phrases. A click puts a phrase in the box.
 - The box has the microphone, the model that answers and **Enter** to send. Esc clears the text, and a second Esc stops the work. Holding your talk key never writes into this box.
@@ -420,7 +419,7 @@ This part is for contributors and agents who change the feature.
 - Tracker answers: they read `trackerSources` in the taskArrivals slice. `useNoteTrackerFetches` in `useInboxRecords` writes a source when its read finishes. `workLinksOf` joins a task, its session and its pull request. `linkedWorkAnswerOf` and `nextStepOf` build the card. Tests: `voiceAskTracker.test.ts`, `trackerSources.test.ts`.
 - Tracker feed: `TrackerFeed` in `ShellBridges` keeps the feed fetching on every page. `unreadTrackerFactsOf` writes **Not read yet** for a connected tool (`connectedTrackersOf`) that was not read.
 - Undo: `registerUndo` wraps the stack entry so ⌘Z and the row Undo both mark the step through `markStepsUndone`. A row whose undo id left the stack never falls back to its inverse in the same session.
-- Turns: the `voice_turns` table (m267), read and written only by `@goodboy/db/voice-turns`. One row holds a phrase with its words, languages, place, steps and inverse calls. It also holds the items the model showed. A turn that read text from outside is marked `isTainted`. The newest 1,000 stay per workspace. The 200 rows of the old `voice_history` were copied in and show for every workspace. `voice_history` is no longer written and goes in a later release. The `voice_watches` table holds the watches, through `@goodboy/db/voice-watches`. No audio is stored. See [voice commands](../architecture/voice-commands.md).
+- Turns: the `voice_turns` table (m267), read and written only by `@goodboy/db/voice-turns`. One row holds a phrase with its words, languages, place, steps and inverse calls. It also holds the items the model showed. A turn that read text from outside is marked `isTainted`. The newest 1,000 stay per workspace. The 200 rows of the old `voice_history` were copied in and show for every workspace. The `voice_watches` table holds the watches, through `@goodboy/db/voice-watches`. No audio is stored. See [voice commands](../architecture/voice-commands.md).
 - Loading turns: `loadVoiceTurns` reads the turns of the workspace in front and, apart from them, the copied ones with no workspace. A spoken undo never touches those. A turn left running is marked stopped only when no other window can own it (`orphanedBefore`). Test: `voiceTurns.sqlite.test.ts`.
 - Settings, filter, reminders, browser: `setting.set` reads its keys and options from `VOICE_SETTINGS`. Its workspace part is `WORKSPACE_VOICE_SETTINGS`, built over `fieldDef` and `applyWorkspaceSettings`. Its app part is `APP_VOICE_SETTINGS`, over the stores the settings rows use. The inverse carries the old value.
 - Reads that load first: `warmLooks` waits up to three seconds for what a read needs. `warmNamedLook` loads the page of the named pull request, the chat of the named agent or the changes of a session. Tests: `apps/desktop/src/features/voice/tools/look/lookFacts.test.ts`, `look.test.ts`.

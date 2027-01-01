@@ -88,14 +88,12 @@ the moment of the undo and run it under a key of its own (`runInverse`). A comma
 store loads lazily declares `prepare`, which runs before the arguments
 resolve.
 
-## Four ways to wrap
+## Three ways to wrap
 
 - an action of the registry with a target made of ids only
   (`commandFromAction`);
 - a destination (`commandFromDestination`);
-- an existing executor or store write (`commandFromStoreWrite`);
-- a new action with no functions in its target, written once and used by the
-  button too (not started).
+- an existing executor or store write (`commandFromStoreWrite`).
 
 The Lead and agent commands reuse the handlers the phone companion already
 trusts (`decideShim`) and pass them the seen value of the step, never the
@@ -337,7 +335,8 @@ every confirm command and checks nothing runs before yes.
 
 ## Tools
 
-The voice model will run a short loop of tool calls. The registry in
+The voice model runs a short loop of tool calls, four rounds and eight calls at
+most (`VOICE_LOOP_LIMITS`). The registry in
 `packages/core/src/voice/tools/` lists what it may call. One entry has a dot
 case `name`, a one-line `description`, an `args` schema in the shape of
 `VoiceCatalogArg`, an `access` and `isUntrusted`. `toolLinesOf` turns the
@@ -356,7 +355,7 @@ why. A connection that was not read yet counts as connected.
   and its gates, never around them.
 - **`ask`** puts one question with two or three choices to the developer.
   **`say`** gives the final sentence and may point at an object. Both are
-  declared here. Their handlers belong to the loop.
+  declared here. The loop handles them.
 - **`isUntrusted`** marks a read of text that came from outside: a check log,
   a terminal, a transcript, a page, a diff (`look.checkLog`, `look.terminal`,
   `look.transcript`, `look.page`, `look.diff`, `look.tasks`, `look.task`,

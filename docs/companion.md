@@ -527,8 +527,8 @@ session's agent list, so the phone cannot address them.
 ## The mobile contract
 
 `apps/desktop/src/features/companion/contract/` holds the types of protocol v2:
-the six projections (`needsYou`, `sessions`, `session`, `runs`, `pullRequest`,
-`tasks`), each with an `epoch`, a `seq` and a `generatedAt`, and every action
+the seven projections (`needsYou`, `sessions`, `session`, `runs`, `pullRequest`,
+`tasks`, `chats`), each with an `epoch`, a `seq` and a `generatedAt`, and every action
 of the decide, start and merge flows. Each action carries its workspace, its
 session where it has one, an `actionId` the Mac issued in the projection that
 offered it, and the version of the object the user saw. The phone never
