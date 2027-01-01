@@ -565,6 +565,7 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
       await sendOn({ provider: 'codex', content: `Push with ${KEY}` });
       await sendOn({ provider: 'codex', content: GO_AHEAD });
       expect(lastPrompt()).toContain(KEY);
+      expect(lastSpawn()).not.toHaveProperty('resumeSessionId');
 
       await sendOn({ provider: 'anthropic', content: GO_AHEAD });
 

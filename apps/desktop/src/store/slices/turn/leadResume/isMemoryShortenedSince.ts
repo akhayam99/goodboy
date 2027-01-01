@@ -5,23 +5,25 @@ type Params = {
 };
 
 export const isMemoryShortenedSince = ({ events }: Params): boolean | null => {
-  let hasEnded = false;
+  let end: 'none' | 'ok' | 'failed' = 'none';
   for (let index = events.length - 1; index >= 0; index -= 1) {
     const event = events[index];
     if (event?.kind === 'decision_note' && event.memory === 'shortened') {
       return true;
     }
-    if (event?.kind === 'done') {
-      hasEnded = true;
-      continue;
+    if (end === 'none' && event?.kind === 'error') {
+      end = 'failed';
+    }
+    if (end === 'none' && (event?.kind === 'done' || event?.kind === 'usage')) {
+      end = 'ok';
     }
     if (event?.kind !== 'user_text') {
       continue;
     }
-    if (hasEnded && event.deliveredBy === 'auto') {
+    if (end === 'ok' && event.deliveredBy === 'auto') {
       return false;
     }
-    hasEnded = false;
+    end = 'none';
   }
   return null;
 };

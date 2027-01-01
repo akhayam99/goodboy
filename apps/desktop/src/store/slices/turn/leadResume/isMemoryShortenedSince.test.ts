@@ -56,6 +56,43 @@ describe('isMemoryShortenedSince', () => {
     ).toBe(false);
   });
 
+  it('is false after a delivery on a provider that only reports its usage', () => {
+    const usage = {
+      inputTokens: 10,
+      outputTokens: 10,
+      cachedInputTokens: 0,
+      estimatedCostUsd: 0,
+    };
+    expect(
+      isMemoryShortenedSince({
+        events: [
+          delivery({ run: 1 }),
+          shortened({ run: 1 }),
+          done({ run: 1 }),
+          delivery({ run: 2 }),
+          { kind: 'usage', runId: runIdOf({ run: 2 }), usage, at },
+          delivery({ run: 3 }),
+        ],
+      }),
+    ).toBe(false);
+  });
+
+  it('stays true when the delivery after it failed', () => {
+    expect(
+      isMemoryShortenedSince({
+        events: [
+          delivery({ run: 1 }),
+          shortened({ run: 1 }),
+          done({ run: 1 }),
+          delivery({ run: 2 }),
+          done({ run: 2 }),
+          { kind: 'error', runId: runIdOf({ run: 2 }), message: 'stopped', at },
+          delivery({ run: 3 }),
+        ],
+      }),
+    ).toBe(true);
+  });
+
   it('stays true while the delivery after it did not end', () => {
     expect(
       isMemoryShortenedSince({

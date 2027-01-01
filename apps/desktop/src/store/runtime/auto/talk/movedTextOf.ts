@@ -1,5 +1,5 @@
 import { joinDeliveryParts, type LeadDeliveryPart } from '@goodboy/core/auto';
-import { redactSecrets } from '../../../shared/utils/redactSecrets';
+import { redactSecrets } from '../../../../shared/utils/redactSecrets';
 
 const SENT_NOW_PARTS: ReadonlyArray<string> = ['user', 'attachments'];
 
