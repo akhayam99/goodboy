@@ -90,38 +90,8 @@ jobs:
       - name: build workspace deps
         run: pnpm turbo run build --filter=@goodboy/desktop^...
 
-      - name: build speech engine helper (universal)
-        working-directory: apps/desktop/src-tauri/helpers/transcribe
-        env:
-          GGML_NATIVE: 'OFF'
-          CMAKE_OSX_DEPLOYMENT_TARGET: '13.0'
-          MACOSX_DEPLOYMENT_TARGET: '13.0'
-        run: |
-          set -euo pipefail
-          GGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 \
-            cargo build --release --locked --features metal --target aarch64-apple-darwin
-          GGML_AVX2=ON GGML_FMA=ON GGML_F16C=ON GGML_AVX512=OFF \
-            cargo build --release --locked --features whisper --target x86_64-apple-darwin
-          mkdir -p dist
-          lipo -create -output dist/goodboy-transcribe \
-            target/aarch64-apple-darwin/release/goodboy-transcribe \
-            target/x86_64-apple-darwin/release/goodboy-transcribe
-          lipo -info dist/goodboy-transcribe
-
-      - name: build reply voice helper (arm64 only)
-        working-directory: apps/desktop/src-tauri/helpers/speak
-        env:
-          MACOSX_DEPLOYMENT_TARGET: '13.0'
-        run: |
-          set -euo pipefail
-          cargo build --release --locked --target aarch64-apple-darwin
-          mkdir -p dist
-          cp target/aarch64-apple-darwin/release/goodboy-speak dist/goodboy-speak
-          slices="$(lipo -archs dist/goodboy-speak)"
-          if [ "$slices" != "arm64" ]; then
-            echo "the reply voice helper must be arm64 only, got: $slices" >&2
-            exit 1
-          fi
+      - name: speech engine and reply voice helpers
+        uses: ./.github/actions/mac-helpers
 
       - name: build goodboy mail (universal)
         working-directory: apps/desktop/src-tauri/helpers/mail

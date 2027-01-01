@@ -9,6 +9,10 @@ on:
       - '.github/workflows/release-cache.yml'
       - '.github/actions/cargo-key/**'
       - 'scripts/cargo-key.mjs'
+      - '.github/actions/mac-helpers/**'
+      - 'apps/desktop/src-tauri/helpers/build-release.sh'
+      - 'apps/desktop/src-tauri/helpers/transcribe/**'
+      - 'apps/desktop/src-tauri/helpers/speak/**'
   schedule:
     - cron: '0 5 * * 1'
 
@@ -27,6 +31,7 @@ jobs:
     outputs:
       macos: ${{ steps.macos.outputs.cache-hit }}
       macos_debug: ${{ steps.macos-debug.outputs.cache-hit }}
+      helpers: ${{ steps.transcribe.outputs.cache-hit == 'true' && steps.speak.outputs.cache-hit == 'true' }}
     steps:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,6 +63,22 @@ jobs:
             ~/.cargo/git
             apps/desktop/src-tauri/target
           key: cargo-debug-macOS-ARM64-${{ steps.cargo.outputs.channel }}-${{ steps.cargo.outputs.hash }}
+
+      - name: look for the transcribe helper
+        id: transcribe
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          lookup-only: true
+          path: apps/desktop/src-tauri/helpers/transcribe/dist
+          key: goodboy-transcribe-macOS-ARM64-${{ hashFiles('apps/desktop/src-tauri/helpers/build-release.sh', 'apps/desktop/src-tauri/helpers/transcribe/src/**', 'apps/desktop/src-tauri/helpers/transcribe/build.rs', 'apps/desktop/src-tauri/helpers/transcribe/Cargo.toml', 'apps/desktop/src-tauri/helpers/transcribe/Cargo.lock', 'rust-toolchain.toml') }}
+
+      - name: look for the speak helper
+        id: speak
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          lookup-only: true
+          path: apps/desktop/src-tauri/helpers/speak/dist
+          key: goodboy-speak-macOS-ARM64-${{ hashFiles('apps/desktop/src-tauri/helpers/build-release.sh', 'apps/desktop/src-tauri/helpers/speak/src/**', 'apps/desktop/src-tauri/helpers/speak/build.rs', 'apps/desktop/src-tauri/helpers/speak/Cargo.toml', 'apps/desktop/src-tauri/helpers/speak/Cargo.lock', 'rust-toolchain.toml') }}
 
   macos:
     name: warm macos universal
@@ -179,6 +200,46 @@ jobs:
       - name: drop the app crate from the cache
         if: steps.cache.outputs.cache-hit != 'true'
         run: cargo clean --locked --target aarch64-apple-darwin -p goodboy-desktop --manifest-path apps/desktop/src-tauri/Cargo.toml
+
+  helpers:
+    name: warm the mac helpers
+    needs: lookup
+    if: ${{ needs.lookup.outputs.helpers != 'true' }}
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: cargo key
+        id: cargo
+        uses: ./.github/actions/cargo-key
+
+      - name: setup rust
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: ${{ steps.cargo.outputs.channel }}
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+
+      - name: speech engine and reply voice helpers
+        id: helpers
+        uses: ./.github/actions/mac-helpers
+
+      - name: save the transcribe helper
+        if: github.ref == 'refs/heads/main' && steps.helpers.outputs.transcribe-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/desktop/src-tauri/helpers/transcribe/dist
+          key: ${{ steps.helpers.outputs.transcribe-key }}
+
+      - name: save the speak helper
+        if: github.ref == 'refs/heads/main' && steps.helpers.outputs.speak-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/desktop/src-tauri/helpers/speak/dist
+          key: ${{ steps.helpers.outputs.speak-key }}
 
   linux:
     name: warm linux bundles

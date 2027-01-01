@@ -33,8 +33,9 @@ There are three targets, all attached to the same draft release:
   prints the `gh workflow run <file> --ref main` that makes it good; then run the
   failed jobs of the release again. The scene measures count when every scene was
   measured: their findings are advisory ([testing.md](testing.md)).
-- The `build` job has no secret and a read-only token. It compiles the two
-  helpers and the universal app, unsigned, and packs `Goodboy.app` in a tar,
+- The `build` job has no secret and a read-only token. It compiles
+  the universal app, unsigned, takes the two helpers from the cache of `main` or
+  compiles them (`.github/actions/mac-helpers`), and packs `Goodboy.app` in a tar,
   because a workflow artifact loses file modes. The tar is the artifact
   `goodboy-unsigned-app`, and its SHA-256 is an output of the job. Before
   compiling, Tauri runs `pnpm build:bundle`, which is `vite build` only. The
@@ -144,6 +145,12 @@ nothing in the cache. The app crate is dropped before a cache is saved.
 small Linux job looks first, so no Mac is asked for when the cache is there. The
 debug builds carry no debug information (`CARGO_PROFILE_DEV_DEBUG: 0`) in every
 workflow that shares a cache, or the dependencies would be built twice.
+
+The speech engine and the reply voice are crates of their own and take 15 minutes to
+compile. `release-cache.yml` saves each `dist` folder under the hash of its source,
+its lock file, `helpers/build-release.sh` (every flag is in there) and the toolchain,
+and the release compiles one only when that hash is new. The slices are checked
+after a restore as after a build.
 
 The git tag decides the release name. The version built into the app comes
 from `tauri.conf.json`. So the two must match.

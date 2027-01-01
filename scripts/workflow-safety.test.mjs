@@ -147,7 +147,9 @@ describe('a cache', () => {
       .filter(({ text }) => !text.includes('uses: ./.github/actions/cargo-key'))
       .map(({ path }) => path);
     assert.deepEqual(own, []);
-    assert.ok(sources.every(({ text }) => !text.includes("hashFiles('apps/desktop/src-tauri")));
+    assert.ok(
+      sources.every(({ text }) => !text.includes("hashFiles('apps/desktop/src-tauri/Cargo.lock")),
+    );
   });
 });
 
