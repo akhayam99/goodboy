@@ -44,7 +44,7 @@ export const PullRequestTitle = ({ title, edit, noun = 'Pull request' }: Props) 
   return (
     <Tooltip
       content={edit.hasKey ? `${title}. Edit title (E)` : `${title}. Edit title`}
-      anchorClassName="min-w-0"
+      anchorClassName="min-w-0 max-w-full"
     >
       <button
         type="button"

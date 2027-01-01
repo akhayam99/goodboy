@@ -34,6 +34,15 @@ for (const size of [SMALL, SMALLEST]) {
   });
 }
 
+test('read how far a fix run is beside an open comment', async ({ page }) => {
+  await openScene({ page, scene: 'branch-narrow' });
+  const count = page.getByRole('button', { name: /^Open transcript/ }).first();
+  const stop = page.getByRole('button', { name: /^Stop fixing/ });
+  await expect(stop).toBeVisible();
+  const room = await count.evaluate((button) => button.scrollWidth - button.clientWidth);
+  expect(room).toBeLessThanOrEqual(1);
+});
+
 test('give a field the room it needs beside an open panel', async ({ page }) => {
   await openScene({ page, scene: 'hero-desk' });
   await page.getByRole('button', { name: 'Robin Hale', exact: true }).click();
