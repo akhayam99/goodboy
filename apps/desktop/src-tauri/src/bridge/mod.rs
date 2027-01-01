@@ -532,9 +532,13 @@ pub async fn bridge_pairing_decide(
 }
 
 #[tauri::command]
-pub async fn bridge_reset_pairing(state: State<'_, BridgeState>) -> Result<(), BridgeError> {
+pub async fn bridge_reset_pairing(
+    app: AppHandle,
+    state: State<'_, BridgeState>,
+) -> Result<(), BridgeError> {
     state.stop().await;
     state.identity.lock().await.reset_pairing(&KeychainVault)?;
+    announce_phones(&app);
     Ok(())
 }
 

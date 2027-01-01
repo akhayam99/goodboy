@@ -34,7 +34,9 @@ const h = vi.hoisted(() => ({
   worktreeSyncBranchRef: vi.fn(async (): Promise<BranchRefSync> => ({ kind: 'unchanged' })),
 }));
 
-vi.mock('@goodboy/core/github', () => ({
+vi.mock('@goodboy/core/github', async (importOriginal) => ({
+  isGithubUnreachable: (await importOriginal<typeof import('@goodboy/core/github')>())
+    .isGithubUnreachable,
   detectRepoSlug: vi.fn(async () => 'acme/web'),
   listPrsForBranch: h.listPrsForBranch,
   fetchLinkedIssues: vi.fn(async () => []),

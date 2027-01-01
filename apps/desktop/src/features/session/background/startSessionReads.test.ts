@@ -11,8 +11,13 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { listAnsweredQuestionsForSessions, listArtifactsForSessions } from '@goodboy/db';
+import {
+  listAnsweredQuestionsForSessions,
+  listArtifactsForSession,
+  listArtifactsForSessions,
+} from '@goodboy/db';
 import { anAgent, TEST_NOW } from '@goodboy/types/testing';
+import { followArtifactAnnouncements } from '../../../store/runtime/auto/followArtifactAnnouncements';
 import { firstWorkspacePaint } from '../../../store/slices/boot/firstWorkspacePaint';
 import { stageInfosOf } from '../../../store/slices/session-view/stageInfosOf';
 import {
@@ -57,7 +62,8 @@ beforeEach(async () => {
   });
   await resetStoryStore();
   firstWorkspacePaint.open();
-  vi.mocked(listArtifactsForSessions).mockClear().mockResolvedValue([]);
+  vi.mocked(listArtifactsForSession).mockResolvedValue([]);
+  vi.mocked(listArtifactsForSessions).mockReset().mockResolvedValue([]);
   vi.mocked(listAnsweredQuestionsForSessions).mockClear();
   useAppStore.setState({
     workspaces: [harborline],
@@ -112,6 +118,57 @@ describe('what the Mac reads by itself after launch', () => {
     expect(listArtifactsForSessions).toHaveBeenLastCalledWith(
       expect.objectContaining({ sessionIds: [added.id] }),
     );
+  });
+
+  it('reads a session that arrived during the read, right after it', async () => {
+    const added = sessionOf({ goal: 'Rounding drift' });
+    vi.mocked(listArtifactsForSessions).mockImplementationOnce(async () => {
+      useAppStore.setState((state) => ({ sessions: [...state.sessions, added] }));
+      return [];
+    });
+
+    await useAppStore.getState().loadDocumentsOfSessions();
+
+    expect(useAppStore.getState().sessionArtifacts[added.id]).toEqual([]);
+    expect(listArtifactsForSessions).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops looking when new sessions never end', async () => {
+    vi.mocked(listArtifactsForSessions).mockImplementation(async () => {
+      const added = sessionOf({ goal: 'One more' });
+      useAppStore.setState((state) => ({ sessions: [...state.sessions, added] }));
+      return [];
+    });
+
+    await useAppStore.getState().loadDocumentsOfSessions();
+
+    expect(listArtifactsForSessions).toHaveBeenCalledTimes(5);
+  });
+
+  it('shows a document that another window wrote during the read', async () => {
+    const report = buildStoryReportArtifact({ sessionId: FINISHED.id, agentId: SCOUT.id });
+    let tellWritten = (_payload: unknown): void => undefined;
+    await followArtifactAnnouncements({
+      bus: {
+        emit: async () => undefined,
+        listen: async ({ onPayload }) => {
+          tellWritten = onPayload;
+          return () => undefined;
+        },
+      },
+      get: useAppStore.getState,
+      set: useAppStore.setState,
+    });
+    vi.mocked(listArtifactsForSession).mockResolvedValue([report]);
+    vi.mocked(listArtifactsForSessions).mockImplementationOnce(async () => {
+      tellWritten({ sessionId: FINISHED.id });
+      return [];
+    });
+
+    await useAppStore.getState().loadDocumentsOfSessions();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(reasonNow()).toBe('report ready');
   });
 
   it('keeps the newer documents of a session that was opened during the read', async () => {

@@ -8,6 +8,7 @@ import {
   type StoryStore,
 } from '../../storyHarness';
 import { buildSessionProjectMounts } from '../worktrees/buildSessionProjectMounts';
+import { GITHUB_UNREACHABLE } from '../github/githubRequestErrorOf';
 import { ASK_AGAIN_AFTER_MS } from './prefetchGithubBranches';
 import type { SweepRequestsParams } from './types';
 
@@ -130,6 +131,19 @@ describe('the sweep while GitHub cannot be reached', () => {
     expect(gh).toHaveBeenCalledTimes(2);
     expect(entriesNow()).toHaveLength(MOUNTS.length);
     expect(entriesNow().every((entry) => entry.failedAt !== null && !entry.loading)).toBe(true);
+  });
+
+  it('marks the branches of a pressed refresh at once, and says in one sentence what is wrong', async () => {
+    stubStoryInvoke({ gh_run: () => OUT });
+
+    const swept = store.getState().sweepRequests({ sessionId: SESSION.id, isForced: true });
+    expect(entriesNow().map((entry) => entry.loading)).toEqual([true, true, true]);
+    await vi.advanceTimersByTimeAsync(ASK_AGAIN_AFTER_MS);
+    await swept;
+
+    expect(entriesNow().map((entry) => ({ loading: entry.loading, error: entry.error }))).toEqual(
+      MOUNTS.map(() => ({ loading: false, error: GITHUB_UNREACHABLE })),
+    );
   });
 
   it('fails nothing when only the first question met a short break', async () => {

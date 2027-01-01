@@ -15,6 +15,7 @@ import { prefetchOptionsOf } from './prefetchOptionsOf';
 import { refreshMountRequests } from './refreshMountRequests';
 import { refreshMountThreads } from './refreshMountThreads';
 import { REVIEW_REFRESH_CONCURRENCY } from './requestRefreshConcurrency';
+import { showMountsLoading, type LoadingMount } from './showMountsLoading';
 
 const SWEEP_OPTIONS = { silent: true, retries: 1 } as const;
 
@@ -48,6 +49,7 @@ const sweepMatching = ({
   const baseOptions = isForced ? FORCED_OPTIONS : SWEEP_OPTIONS;
   const tasks: Array<(prefetched: Prefetched) => Promise<void>> = [];
   const githubTargets: Array<GithubSweepTarget> = [];
+  const loadingMounts: Array<LoadingMount> = [];
   for (const session of sessions) {
     if (onlySessionId !== null && session.id !== onlySessionId) {
       continue;
@@ -73,6 +75,7 @@ const sweepMatching = ({
       }
       const repoSlug = target.mount.repoSlug;
       if (facts.host === 'github' && repoSlug !== null && repoSlug !== '') {
+        loadingMounts.push({ sessionId: session.id, mount: target.mount });
         githubTargets.push({
           mountId,
           repoSlug,
@@ -117,9 +120,11 @@ const sweepMatching = ({
   if (githubTargets.length < MIN_GITHUB_TARGETS_TO_BATCH) {
     return run({ prefetched: NO_PREFETCH });
   }
+  const stopShowing = showMountsLoading({ set, mounts: isForced ? loadingMounts : [] });
   return prefetchGithubBranches({ targets: githubTargets })
     .catch(() => NO_PREFETCH)
-    .then((prefetched) => run({ prefetched }));
+    .then((prefetched) => run({ prefetched }))
+    .finally(stopShowing);
 };
 
 const sweepScheduled = ({ set, get }: SliceDeps) => {

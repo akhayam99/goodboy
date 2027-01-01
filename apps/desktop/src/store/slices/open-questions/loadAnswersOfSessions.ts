@@ -2,6 +2,7 @@ import { listAnsweredQuestionsForSessions, listUndeliveredAnswersForSessions } f
 import type { OpenQuestion, SessionId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { isLiveSession } from '../../../shared/utils/isLiveSession';
+import { readUntilNoneMissing } from '../../runtime/state-writes/readUntilNoneMissing';
 import type { GetFn, SetFn } from './types';
 import { withUnsentAnswers } from './withUnsentAnswers';
 
@@ -40,17 +41,20 @@ const readAnswers = async ({ set, sessionIds }: ReadParams): Promise<void> => {
   });
 };
 
-const readMissing = async ({ set, get }: Deps): Promise<void> => {
+const sessionsWithoutAnswersOf = ({ get }: Pick<Deps, 'get'>): ReadonlyArray<SessionId> => {
   const { sessions, sessionAnsweredQuestions } = get();
-  const sessionIds = sessions
+  return sessions
     .filter(
       (session) => isLiveSession({ session }) && sessionAnsweredQuestions[session.id] === undefined,
     )
     .map((session) => session.id);
-  if (sessionIds.length > 0) {
-    await readAnswers({ set, sessionIds });
-  }
 };
+
+const readMissing = ({ set, get }: Deps): Promise<void> =>
+  readUntilNoneMissing({
+    missing: () => sessionsWithoutAnswersOf({ get }),
+    read: ({ sessionIds }) => readAnswers({ set, sessionIds }),
+  });
 
 export const loadAnswersOfSessions = ({ set, get }: Deps) => {
   let reading: Promise<void> | null = null;

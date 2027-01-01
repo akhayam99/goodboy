@@ -2,6 +2,8 @@ import type { SessionArtifact, SessionId } from '@goodboy/types';
 import { listArtifactsForSessions } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { isLiveSession } from '../../../shared/utils/isLiveSession';
+import { readUntilNoneMissing } from '../../runtime/state-writes/readUntilNoneMissing';
+import { readingDocuments } from './readingDocuments';
 import type { GetFn, SetFn } from './types';
 
 type Deps = {
@@ -14,7 +16,10 @@ type ReadParams = Pick<Deps, 'set'> & {
 };
 
 const readDocuments = async ({ set, sessionIds }: ReadParams): Promise<void> => {
-  const artifacts = await listArtifactsForSessions({ db: tauriDatabase, sessionIds });
+  sessionIds.forEach((sessionId) => readingDocuments.add(sessionId));
+  const artifacts = await listArtifactsForSessions({ db: tauriDatabase, sessionIds }).finally(() =>
+    sessionIds.forEach((sessionId) => readingDocuments.delete(sessionId)),
+  );
   const bySession = new Map(
     sessionIds.map((sessionId) => [sessionId, new Array<SessionArtifact>()]),
   );
@@ -39,14 +44,18 @@ const readPlanComments = async ({ get }: Pick<Deps, 'get'>): Promise<void> => {
   }
 };
 
-const readMissing = async ({ set, get }: Deps): Promise<void> => {
+const sessionsWithoutDocumentsOf = ({ get }: Pick<Deps, 'get'>): ReadonlyArray<SessionId> => {
   const { sessions, sessionArtifacts } = get();
-  const sessionIds = sessions
+  return sessions
     .filter((session) => isLiveSession({ session }) && sessionArtifacts[session.id] === undefined)
     .map((session) => session.id);
-  if (sessionIds.length > 0) {
-    await readDocuments({ set, sessionIds });
-  }
+};
+
+const readMissing = async ({ set, get }: Deps): Promise<void> => {
+  await readUntilNoneMissing({
+    missing: () => sessionsWithoutDocumentsOf({ get }),
+    read: ({ sessionIds }) => readDocuments({ set, sessionIds }),
+  });
   await readPlanComments({ get });
 };
 

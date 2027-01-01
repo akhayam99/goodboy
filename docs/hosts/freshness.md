@@ -41,6 +41,10 @@ it answered. When it did not, each mount of the rest gets that failure and no
 `gh` of its own, so a dropped connection costs one process per repository and
 one more, not two per branch. The next round is the five-minute one.
 
+A refresh the person pressed marks the branches as loading before the batch is
+asked (`showMountsLoading`) and says a network failure in one sentence
+(`githubRequestErrorOf`).
+
 ## The watch while checks run
 
 The five-minute round has a second pace beside it, the PR watch, in

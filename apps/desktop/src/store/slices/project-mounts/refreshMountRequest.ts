@@ -50,6 +50,10 @@ type LoadingEntry = {
   readonly loading: boolean;
 };
 
+type HostParams = {
+  readonly error: unknown;
+};
+
 export type MountRequestAdapter<TEntry extends LoadingEntry, TContext> = {
   readonly read: (state: AppStore) => TEntry | undefined;
   readonly apply: (params: {
@@ -61,6 +65,7 @@ export type MountRequestAdapter<TEntry extends LoadingEntry, TContext> = {
   readonly load: (
     params: EntryParams<TEntry, TContext> & CurrentParams,
   ) => Promise<RefreshOutcome<TEntry>>;
+  readonly sayError?: (params: HostParams) => string;
   readonly failedEntry: (params: {
     readonly current: TEntry;
     readonly error: string | null;
@@ -80,10 +85,6 @@ type RefreshParams<TEntry extends LoadingEntry, TContext> = {
   readonly opts?: RefreshRequestOptions;
   readonly adapter: MountRequestAdapter<TEntry, TContext>;
   readonly host?: ReachabilityHost;
-};
-
-type HostParams = {
-  readonly error: unknown;
 };
 
 const hostFailureKindOf = ({ error }: HostParams): HostFailureKind | null =>
@@ -172,6 +173,7 @@ const loadMountRequest = async <TEntry extends LoadingEntry, TContext>({
       }
     }
     const failureKind = hostFailureKindOf({ error: lastError });
+    const sayError = adapter.sayError ?? (({ error }: HostParams) => formatError(error));
     if (!isCurrent()) {
       return failureKind;
     }
@@ -184,7 +186,7 @@ const loadMountRequest = async <TEntry extends LoadingEntry, TContext>({
         state,
         entry: adapter.failedEntry({
           current,
-          error: opts?.silent === true ? null : formatError(lastError),
+          error: opts?.silent === true ? null : sayError({ error: lastError }),
         }),
       });
     });

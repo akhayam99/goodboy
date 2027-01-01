@@ -24,8 +24,10 @@ import {
   refreshMountRequest,
   syncRequestLinks,
 } from '../project-mounts/refreshMountRequest';
+import { githubRequestErrorOf } from './githubRequestErrorOf';
 import { applyMountGithub, pullRequestFromLink } from './mountGithub';
 import { githubRequestHost, githubRequestIdentity, toMountPullRequestLink } from './mountPrLink';
+import { pendingMountGithubOf } from './pendingMountGithubOf';
 import { type MountPrFetch } from './resolveSessionPrFetch';
 import { syncBranchRefToPr } from './syncBranchRefToPr';
 import type { GetFn, SetFn } from './types';
@@ -123,26 +125,8 @@ export const refreshMountPr = async ({
         workspaceId: target.session.workspaceId,
         projectId: mount.projectId,
       }),
-      pendingEntry: ({ existing }) => ({
-        mountId,
-        projectId: mount.projectId,
-        revision,
-        repository: existing?.repository ?? mount.repoSlug,
-        host: existing?.host ?? null,
-        branch: mount.branch,
-        prs: existing?.prs ?? [],
-        links: existing?.links ?? [],
-        pr: existing?.pr ?? null,
-        linkedIssues: existing?.linkedIssues ?? [],
-        fetchedAt: existing?.fetchedAt ?? null,
-        failedAt: existing?.failedAt ?? null,
-        loading: true,
-        error: null,
-        detail: existing?.detail ?? null,
-        detailFetchedAt: existing?.detailFetchedAt ?? null,
-        detailLoading: existing?.detailLoading ?? false,
-        detailError: existing?.detailError ?? null,
-      }),
+      pendingEntry: ({ existing }) => pendingMountGithubOf({ mount, existing }),
+      sayError: githubRequestErrorOf,
       load: async ({ existing, context: ghOptions, isCurrent }) => {
         const wanted = opts?.request ?? null;
         if (wanted === null && opts?.prefetchError !== undefined) {
