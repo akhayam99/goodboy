@@ -110,7 +110,6 @@ fn answers_the_folder_walk() {
             crate::file_versions::folder_commands::file_versions_folder_forget,
             crate::file_versions::folder_presence::file_versions_folder_presence,
             crate::session_dir::session_dir_exists,
-            crate::session_dir::session_dir_remove,
             crate::worktree::worktree_create,
             crate::worktree::worktree_status,
             crate::worktree::worktree_inspect,

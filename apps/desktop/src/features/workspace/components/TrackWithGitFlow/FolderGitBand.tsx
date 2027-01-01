@@ -4,7 +4,7 @@ import { FolderGitNotice } from '../../../../shared/components/FolderGitNotice';
 import { useAppStore } from '../../../../store';
 import { FolderGitChips } from './FolderGitChips';
 import { FolderGitPanels } from './FolderGitPanels';
-import { FOLDER_GIT_ACTION_LABEL } from './folderGitActionLabel';
+import { FOLDER_GIT_ACTION_LABEL } from '../../folderGitActionLabel';
 import { folderGitSubline } from './folderGitSubline';
 import { useFolderGitActions } from './useFolderGitActions';
 

@@ -33,7 +33,6 @@ export const RUST_COMMANDS: ReadonlySet<string> = new Set([
   'file_versions_folder_forget',
   'file_versions_folder_presence',
   'session_dir_exists',
-  'session_dir_remove',
   'worktree_create',
   'worktree_status',
   'worktree_inspect',

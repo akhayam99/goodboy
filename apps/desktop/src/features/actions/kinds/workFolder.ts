@@ -1,5 +1,5 @@
 import { FolderOpen, GitBranch, Upload } from '@goodboy/ui/icons';
-import { FOLDER_GIT_ACTION_LABEL } from '../../workspace/components/TrackWithGitFlow/folderGitActionLabel';
+import { FOLDER_GIT_ACTION_LABEL } from '../../workspace/folderGitActionLabel';
 import type { ObjectKindDefinition, WorkFolderActionTarget } from '../types';
 
 export type WorkFolderFacts = {

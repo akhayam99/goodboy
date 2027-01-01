@@ -1,4 +1,4 @@
-import type { FolderGitAction } from './folderGitActionsOf';
+import type { FolderGitAction } from './components/TrackWithGitFlow/folderGitActionsOf';
 
 export const FOLDER_GIT_ACTION_LABEL: Readonly<Record<FolderGitAction, string>> = {
   track: 'Track with git',

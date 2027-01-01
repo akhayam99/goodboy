@@ -26,6 +26,7 @@ export const FolderCardMenu = ({ sessionId, folder, git }: Props) => {
     git.actions.includes(action) && (action !== 'branches' || isOnline);
   const startOf = ({ action }: CardActionParams): (() => void) | null =>
     isOffered({ action }) ? () => git.start({ action }) : null;
+  const open = (): void => void openFolder({ path: folder.rootPath, sessionId });
   if (!CARD_ACTIONS.some((action) => isOffered({ action }))) {
     return (
       <IconButton
@@ -34,7 +35,7 @@ export const FolderCardMenu = ({ sessionId, folder, git }: Props) => {
         icon={FolderOpen}
         label={`${OPEN_FOLDER} ${folder.name}`}
         tooltip={OPEN_FOLDER}
-        onClick={() => void openFolder({ path: folder.rootPath, sessionId })}
+        onClick={open}
       />
     );
   }
