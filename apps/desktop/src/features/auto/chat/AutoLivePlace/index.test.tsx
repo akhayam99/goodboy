@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { createDecisionDesk } from '../../decisions/decisionDesk';
-import { DecisionScope } from '../../decisions/decisionSurfaces';
-import { AutoLivePlace } from './AutoLivePlace';
-import type { AutoLiveRowFacts } from './autoLiveRowOf';
+import { createDecisionDesk } from '../../../decisions/decisionDesk';
+import { DecisionScope } from '../../../decisions/decisionSurfaces';
+import { AutoLivePlace } from '.';
+import type { AutoLiveRowFacts } from '../autoLiveRowOf';
 
 const WRITING: AutoLiveRowFacts = { state: 'working', phrase: 'Writing the answer' };
 const LIVE_PLACE = 'auto-live-tree-ledger-core';

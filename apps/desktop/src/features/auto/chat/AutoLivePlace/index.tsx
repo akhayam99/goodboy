@@ -1,6 +1,6 @@
-import { useKeptPlace } from '../../decisions/decisionSurfaces';
-import type { AutoLiveRowFacts } from './autoLiveRowOf';
-import { AutoLiveRowView } from './AutoLiveRowView';
+import { useKeptPlace } from '../../../decisions/decisionSurfaces';
+import type { AutoLiveRowFacts } from '../autoLiveRowOf';
+import { AutoLiveRowView } from '../AutoLiveRowView';
 
 type Props = {
   readonly place: string;
