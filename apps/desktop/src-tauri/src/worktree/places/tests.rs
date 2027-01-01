@@ -41,10 +41,14 @@ fn git_ok(cwd: &Path, args: &[&str]) -> String {
         .to_string()
 }
 
+fn native_temp() -> PathBuf {
+    crate::util::native_path::canonicalize(std::env::temp_dir()).unwrap()
+}
+
 impl Disk {
     fn new(name: &str) -> Self {
-        let base =
-            std::env::temp_dir().join(format!("goodboy-place-{name}-{}", crate::util::uuid_v4()));
+        let id = crate::util::uuid_v4();
+        let base = std::env::temp_dir().join(format!("gb-{name}-{}", &id[..8]));
         let place = base.join("Fast disk").join("worktrees");
         let repo = base.join("ledger-core");
         std::fs::create_dir_all(&place).unwrap();
@@ -366,6 +370,17 @@ fn a_long_place_is_counted_as_windows_counts_it() {
         r"D:\{}",
         "harborline".repeat(10)
     ))));
+}
+
+#[test]
+fn the_folder_of_these_tests_fits_where_a_windows_runner_keeps_its_temporary_files() {
+    let disk = Disk::new("longest-name-of-a-disk");
+    let inside = disk.place.strip_prefix(native_temp()).unwrap();
+    let on_windows = format!(
+        r"C:\Users\runneradmin\AppData\Local\Temp\{}",
+        inside.display()
+    );
+    assert!(!is_too_long(Path::new(&on_windows)), "{on_windows}");
 }
 
 #[test]

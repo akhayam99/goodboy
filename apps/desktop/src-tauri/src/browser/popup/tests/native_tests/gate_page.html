@@ -191,8 +191,10 @@
       },
     };
     const wanted = asks.get('case');
-    if (cases[wanted]) main.innerHTML = cases[wanted]();
-    scenes[wanted]?.();
+    const drawn = new Map(Object.entries(cases)).get(wanted);
+    if (typeof drawn === 'function') main.innerHTML = drawn();
+    const played = new Map(Object.entries(scenes)).get(wanted);
+    if (typeof played === 'function') played();
     if (at('host')) at('host').attachShadow({ mode: 'open' }).innerHTML = `<p>${WARNING}</p>`;
     main.addEventListener('click', (event) => {
       const pressed = event.target.closest('.act');

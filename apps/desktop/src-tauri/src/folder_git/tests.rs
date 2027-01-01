@@ -453,7 +453,8 @@ const SHARED_NAMES: &str =
 
 #[derive(serde::Deserialize)]
 struct SecretNames {
-    secret: Vec<String>,
+    #[serde(rename = "secret")]
+    held: Vec<String>,
     plain: Vec<String>,
 }
 
@@ -461,8 +462,8 @@ struct SecretNames {
 fn a_secret_name_is_told_apart_as_in_the_list_the_typescript_side_is_tested_against() {
     let names: SecretNames = serde_json::from_str(SHARED_NAMES).unwrap();
 
-    assert!(!names.secret.is_empty() && !names.plain.is_empty());
-    for name in &names.secret {
+    assert!(!names.held.is_empty() && !names.plain.is_empty());
+    for name in &names.held {
         assert!(super::is_secret_name(name), "{name}");
     }
     for name in &names.plain {
@@ -476,7 +477,7 @@ fn a_secret_in_capital_letters_stays_out_on_a_disk_that_tells_case_apart_too() {
     git_out(&root, &["init", "-q"]);
     git_out(&root, &["config", "core.ignorecase", "false"]);
     write(&root, "README.md", "# ledger-core");
-    let secrets = [
+    let kept_out = [
         ".ENV",
         "config/.Env.Local",
         "keys/DEPLOY.PEM",
@@ -485,7 +486,7 @@ fn a_secret_in_capital_letters_stays_out_on_a_disk_that_tells_case_apart_too() {
         "keys/ID_RSA",
         "keys/Credentials.JSON",
     ];
-    for name in secrets {
+    for name in kept_out {
         write(&root, name, "northwind");
     }
 
@@ -509,7 +510,7 @@ fn a_secret_in_capital_letters_stays_out_on_a_disk_that_tells_case_apart_too() {
         ]
     );
     assert_eq!(committed(&root), [".gitignore", "README.md"]);
-    for name in secrets {
+    for name in kept_out {
         assert!(super::is_ignored(&root, name).unwrap(), "{name}");
     }
     std::fs::remove_dir_all(root).unwrap();
@@ -524,7 +525,7 @@ fn a_folder_named_like_a_secret_goes_in_as_the_preview_says() {
         "docs/old.key/notes.md",
         "deploy/.env.d/readme.md",
     ];
-    let secrets = [
+    let kept_out = [
         "credentials",
         "src/Credentials/credentials",
         "tls.key",
@@ -533,7 +534,7 @@ fn a_folder_named_like_a_secret_goes_in_as_the_preview_says() {
         "deploy/.env.d/.env.local",
         "id_rsa",
     ];
-    for name in inside.iter().chain(&secrets) {
+    for name in inside.iter().chain(&kept_out) {
         write(&root, name, "northwind");
     }
 
@@ -549,7 +550,7 @@ fn a_folder_named_like_a_secret_goes_in_as_the_preview_says() {
     let files = committed(&root);
     assert_eq!(shown, 4);
     assert_eq!(files.len(), 5, "{files:?}");
-    for name in secrets {
+    for name in kept_out {
         assert!(super::is_ignored(&root, name).unwrap(), "{name}");
     }
     std::fs::remove_dir_all(root).unwrap();
@@ -601,10 +602,9 @@ fn a_look_counts_for_the_version_git_add_writes_also_with_windows_line_ends() {
 
     assert_eq!(written, before);
     assert!(made.is_ok(), "{:?}", made.err());
-    for secret in &plan.history_secrets {
-        let blob = git_out(&root, &["rev-parse", &format!("HEAD:{}", secret.path)]);
-        assert_eq!(secret.versions[0].blob, blob, "{}", secret.path);
-    }
+    assert!(plan.history_secrets.iter().all(|file| {
+        git_out(&root, &["rev-parse", &format!("HEAD:{}", file.path)]) == file.versions[0].blob
+    }));
     std::fs::remove_dir_all(root).unwrap();
 }
 
@@ -681,14 +681,14 @@ fn an_env_file_that_is_an_example_by_its_name_goes_in_and_the_real_ones_stay_out
         "app/.env.sample",
         "app/.env.template",
     ];
-    let secrets = [
+    let kept_out = [
         ".env",
         ".env.local",
         ".env.production",
         ".env.example.local",
         "app/.env",
     ];
-    for name in examples.iter().chain(&secrets) {
+    for name in examples.iter().chain(&kept_out) {
         write(&root, name, "TOKEN=northwind");
     }
 
@@ -698,7 +698,7 @@ fn an_env_file_that_is_an_example_by_its_name_goes_in_and_the_real_ones_stay_out
     expected.push(".gitignore");
     expected.sort_unstable();
     assert_eq!(committed(&root), expected);
-    for name in examples.iter().chain(&secrets) {
+    for name in examples.iter().chain(&kept_out) {
         assert!(
             super::is_secret_name(name.rsplit('/').next().unwrap()),
             "{name} is still kept from an agent"
