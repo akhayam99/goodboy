@@ -2,6 +2,7 @@ import { isWindows } from '../../shared/platform/isWindows';
 import { shellQuote } from '../../shared/utils/shellQuote';
 import { commandLinesOf } from '../scripts/commandLinesOf';
 import { extractPreviewLine } from '../scripts/extractPreviewLine';
+import { isCommandLine } from '../scripts/isCommandLine';
 import { typedCommandOf } from './typedCommandOf';
 
 type Params = {
@@ -9,12 +10,13 @@ type Params = {
 };
 
 export const savedInvocationOf = ({ body }: Params): string => {
-  const lines = commandLinesOf({ body });
-  if (lines.length < 2) {
+  if (commandLinesOf({ body }).length < 2) {
     return extractPreviewLine({ body });
   }
   if (isWindows()) {
-    return typedCommandOf({ text: lines.join('\n') });
+    const lines = body.split(/\r?\n/);
+    const first = lines.findIndex((line) => isCommandLine({ line }));
+    return typedCommandOf({ text: lines.slice(first).join('\n') });
   }
   return typedCommandOf({ text: `bash -c ${shellQuote({ value: body.trim() })}` });
 };

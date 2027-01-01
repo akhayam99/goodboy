@@ -28,4 +28,12 @@ describe('savedInvocationOf', () => {
     vi.stubGlobal('navigator', { userAgent: WINDOWS });
     expect(savedInvocationOf({ body: TWO_LINES })).toBe(`pnpm install${SHIFT_ENTER}pnpm test`);
   });
+
+  it('keeps what a text of several lines holds on Windows: comments, blank lines and spaces', () => {
+    vi.stubGlobal('navigator', { userAgent: WINDOWS });
+    const body = "$notes = @'\n# Harborline\n\n  - berths\n'@\nSet-Content notes.md $notes";
+    expect(savedInvocationOf({ body: `# saves the notes\n${body}\n` })).toBe(
+      body.replaceAll('\n', SHIFT_ENTER),
+    );
+  });
 });
