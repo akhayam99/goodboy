@@ -438,7 +438,7 @@ const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Context window',
-        desc: 'The most one call can hold. The context meter in each turn footer shows how full it is.',
+        desc: 'The most a chat holds before the model forgets older parts. The model mark under a reply opens how full it is.',
       },
     ],
     links: [],

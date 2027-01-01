@@ -1,5 +1,5 @@
 import { contextTokensForUsage } from '@goodboy/core/providers';
-import { contextWindowFor } from './contextWindowFor';
+import { chatRoomOf } from './chatRoomOf';
 import { contextShareOf } from '../../shared/utils/contextShareOf';
 import type { ProviderContextUsage } from './ProviderContextUsage';
 
@@ -18,7 +18,7 @@ export const contextFillOf = ({ usage }: Params): ContextFill | null => {
     return null;
   }
   const tokens = contextTokensForUsage({ contextTokens: usage.contextTokens });
-  const window = contextWindowFor(usage.model);
+  const window = chatRoomOf({ model: usage.model, tokens });
   const share = contextShareOf({ tokens, window });
   if (tokens === null || window === null || share === null) {
     return null;

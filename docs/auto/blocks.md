@@ -495,7 +495,9 @@ work there.
 
 ### A turn is news and the ledger
 
-The Lead resumes its provider session. The delivery keeps two texts: the whole
+The Lead resumes its provider session on Claude, Copilot and the opencode family.
+Codex, Cursor, Gemini and the ACP agents keep none, so they get the whole text at every
+turn and no block of prior turns. The delivery keeps two texts: the whole
 one (the system prompt, the digest, the artifact ledger, the budget, the mounts,
 the notes of the conversation
 ([context-updates.md](../turns/context-updates.md#lead-notes)), the last
@@ -508,8 +510,14 @@ already holds carries an empty `resumedText`.
 - `deliverNext` stores the whole text and hands both to `startAutoTurn`
   (`resumeText`, sent as `leadResumeContent`). `buildTurnPrompt` swaps in the
   news only when `isLeadResumeOf` holds: a Lead, the same provider as the stored
-  session, a stored session id and no retry. Then `buildTurnSpawn` passes the
+  session, one that can be resumed, a stored session id and no retry. Then `buildTurnSpawn` passes the
   session id as `resumeSessionId`. A turn that cannot resume sends the whole text.
+- After the provider shortened the chat, the next delivery carries the whole text
+  once, in the same session (`isWholeTextDue`): the ledger, the asks and the last
+  exchanges are only in the whole text.
+- When the Lead ever ran on another provider, a turn with no session to resume gets
+  the whole text with its secrets masked (`movedTextOf`, sent as
+  `leadMovedContent`). The message of the user in that delivery stays as written.
 - A resumed turn that fails before any answer is sent again once, on the same
   provider and model, without the session and with the whole text
   (`recoverTurnFailure`). The ledger and the digest rebuild what the Lead needs,

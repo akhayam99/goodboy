@@ -224,6 +224,11 @@ const spawns = () => storySpies.runTurn.mock.calls.map((call) => call[0]);
 
 const lastSpawn = () => spawns().at(-1);
 
+const notes = (): ReadonlyArray<string> =>
+  (useAppStore.getState().transcripts[AGENT_ID] ?? []).flatMap((event) =>
+    event.kind === 'decision_note' ? [event.message] : [],
+  );
+
 const lastPrompt = (): string => String(lastSpawn()?.prompt ?? '');
 
 beforeAll(async () => {
@@ -490,6 +495,201 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
     });
   });
 
+  describe('a chat that no longer fits', () => {
+    const FULL = 'Prompt is too long';
+
+    const failFull = () =>
+      storySpies.runTurn.mockImplementationOnce(async function* ({ runId }: Spawned) {
+        yield { kind: 'assistant_text', runId, delta: FULL, at: NOW };
+        yield* parseProviderLine({
+          provider: 'anthropic',
+          line: JSON.stringify({
+            type: 'result',
+            subtype: 'success',
+            is_error: true,
+            result: FULL,
+            session_id: 'claude-full',
+          }),
+          ctx: { runId, now: () => NOW },
+        });
+      });
+
+    it('goes on in a new session with the stored turns, and resumes that one after', async () => {
+      await planOn({ provider: 'anthropic', sessionId: 'claude-full' });
+      failFull();
+      answerOnce({ sessionId: 'claude-new', text: 'Done.' });
+
+      await sendOn({ provider: 'anthropic', content: GO_AHEAD });
+
+      expect(spawns().map((spawn) => spawn?.resumeSessionId)).toEqual([
+        undefined,
+        'claude-full',
+        undefined,
+      ]);
+      expect(lastPrompt()).toContain(`assistant: ${PLAN_REPLY}`);
+      expect(lastPrompt()).toContain(GO_AHEAD);
+      expect(lastPrompt()).not.toContain('already started');
+      expect(notes()).toEqual([
+        'This chat no longer fits in Claude. A new session goes on from the saved turns.',
+      ]);
+
+      await sendOn({ provider: 'anthropic', content: 'now add the jitter' });
+
+      expect(lastSpawn()).toMatchObject({ resumeSessionId: 'claude-new' });
+    });
+
+    it('does it once, then shows the error', async () => {
+      await planOn({ provider: 'anthropic', sessionId: 'claude-full' });
+      failFull();
+      failFull();
+
+      await sendOn({ provider: 'anthropic', content: GO_AHEAD }).catch(() => undefined);
+
+      expect(spawns()).toHaveLength(3);
+    });
+
+    it('never moves to another provider for it', async () => {
+      failOnce({ message: FULL });
+
+      await sendOn({ provider: 'anthropic', content: GO_AHEAD }).catch(() => undefined);
+
+      expect(spawns()).toHaveLength(1);
+    });
+  });
+
+  describe('a key in an older message', () => {
+    const KEY = ['ghp', 'abcdefghijklmnopqrstuvwxyz012345'].join('_');
+
+    it('is hidden from the next provider and kept for the one that got it', async () => {
+      answerOnce({ sessionId: 'codex-thread', text: 'Saved.' });
+      await sendOn({ provider: 'codex', content: `Push with ${KEY}` });
+      await sendOn({ provider: 'codex', content: GO_AHEAD });
+      expect(lastPrompt()).toContain(KEY);
+
+      await sendOn({ provider: 'anthropic', content: GO_AHEAD });
+
+      expect(lastPrompt()).toContain('user: Push with [redacted]');
+      expect(lastPrompt()).not.toContain(KEY);
+    });
+  });
+
+  describe('the turns of a Lead', () => {
+    const KEY = ['ghp', 'abcdefghijklmnopqrstuvwxyz012345'].join('_');
+
+    type DeliveryParams = Readonly<{ provider: MovedProvider; turn: number }>;
+
+    const wholeOf = ({ turn }: Pick<DeliveryParams, 'turn'>) =>
+      `ARTIFACT LEDGER ${turn}\nEARLIER Push with ${KEY}\nNEWS ${turn}`;
+
+    const deliver = async ({ provider, turn }: DeliveryParams) => {
+      await routeTo({ provider });
+      await useAppStore.getState().sendTurn({
+        sessionId: SESSION_ID,
+        agentId: AGENT_ID,
+        content: wholeOf({ turn }),
+        leadResumeContent: `NEWS ${turn}`,
+        leadMovedContent: wholeOf({ turn }).replace(KEY, '[redacted]'),
+        titleSource: 'retries',
+        origin: 'delegation',
+      });
+    };
+
+    const timesIn = ({ text }: Readonly<{ text: string }>) => lastPrompt().split(text).length - 1;
+
+    beforeEach(async () => {
+      const db = await import('@goodboy/db');
+      vi.mocked(db.getSessionById).mockResolvedValue(
+        buildStorySession({ id: SESSION_ID, workspaceId: WORKSPACE_ID, goal: 'steady retries' }),
+      );
+      vi.mocked(db.getWorkspaceById).mockResolvedValue(
+        buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline', slug: 'hl' }),
+      );
+      vi.mocked(db.getWorkspaceValue).mockResolvedValue(null);
+      useAppStore.setState({
+        sessionPhaseRuns: {
+          [SESSION_ID]: [
+            buildStoryAgent({ id: AGENT_ID, sessionId: SESSION_ID, name: 'lead', kind: 'auto' }),
+          ],
+        },
+      });
+    });
+
+    it('carry the whole state once on a provider that keeps no session', async () => {
+      answerOnce({ sessionId: 'codex-thread', text: 'One.' });
+      await deliver({ provider: 'codex', turn: 1 });
+      await deliver({ provider: 'codex', turn: 2 });
+
+      expect(lastSpawn()?.resumeSessionId).toBeUndefined();
+      expect(lastPrompt()).not.toContain(PRIOR_TURNS);
+      expect(timesIn({ text: 'ARTIFACT LEDGER 2' })).toBe(1);
+      expect(timesIn({ text: 'NEWS 2' })).toBe(1);
+      expect(lastPrompt()).not.toContain('ARTIFACT LEDGER 1');
+      expect(lastPrompt()).toContain(KEY);
+    });
+
+    it('carry the whole state once after a move, without the keys of older messages', async () => {
+      answerOnce({ sessionId: 'claude-session', text: 'One.' });
+      await deliver({ provider: 'anthropic', turn: 1 });
+      await deliver({ provider: 'codex', turn: 2 });
+
+      expect(timesIn({ text: 'ARTIFACT LEDGER 2' })).toBe(1);
+      expect(lastPrompt()).not.toContain(PRIOR_TURNS);
+      expect(lastPrompt()).not.toContain(KEY);
+    });
+
+    it('carry the whole state once more after the provider shortened the chat', async () => {
+      answerOnce({ sessionId: 'claude-session', text: 'One.' });
+      await deliver({ provider: 'anthropic', turn: 1 });
+      storySpies.runTurn.mockImplementationOnce(async function* ({ runId }: Spawned) {
+        yield* parseProviderLine({
+          provider: 'anthropic',
+          line: JSON.stringify({
+            type: 'system',
+            subtype: 'compact_boundary',
+            session_id: 'claude-session',
+            compact_metadata: { trigger: 'auto', pre_tokens: 367_000 },
+          }),
+          ctx: { runId, now: () => NOW },
+        });
+        yield* replyOf({ runId, sessionId: 'claude-session', text: 'Two.' });
+        yield { kind: 'done', runId, at: NOW };
+      });
+      await deliver({ provider: 'anthropic', turn: 2 });
+      expect(lastPrompt()).not.toContain('ARTIFACT LEDGER');
+      expect(notes()).toEqual([
+        'The chat got long. The model now works from a shorter memory of it.',
+      ]);
+
+      storySpies.runTurn.mockImplementationOnce(async function* ({ runId }: Spawned) {
+        yield* replyOf({ runId, sessionId: 'claude-session', text: 'Three.' });
+        yield { kind: 'done', runId, at: NOW };
+      });
+      await deliver({ provider: 'anthropic', turn: 3 });
+      expect(lastSpawn()?.resumeSessionId).toBe('claude-session');
+      expect(lastPrompt()).toContain('ARTIFACT LEDGER 3');
+
+      await deliver({ provider: 'anthropic', turn: 4 });
+      expect(lastPrompt()).not.toContain('ARTIFACT LEDGER');
+    });
+
+    it('go on in a new session with the whole state when the chat is full, and say so', async () => {
+      answerOnce({ sessionId: 'claude-session', text: 'One.' });
+      await deliver({ provider: 'anthropic', turn: 1 });
+      storySpies.runTurn.mockImplementationOnce(async function* ({ runId }: Spawned) {
+        yield { kind: 'assistant_text', runId, delta: 'Prompt is too long', at: NOW };
+        yield { kind: 'error', runId, message: 'Prompt is too long', at: NOW };
+      });
+
+      await deliver({ provider: 'anthropic', turn: 2 });
+
+      expect(lastSpawn()?.resumeSessionId).toBeUndefined();
+      expect(lastPrompt()).toContain('ARTIFACT LEDGER 2');
+      expect(notes()).toEqual([
+        'This chat no longer fits in Claude. A new session goes on from the plan, the decisions and the work of its agents.',
+      ]);
+    });
+  });
+
   describe('the warning near the context limit', () => {
     const NEARLY_FULL = 950_000;
 
@@ -513,12 +713,23 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
       expect(warnings()[0]?.body).toContain('(95%)');
     });
 
+    it('warns before the provider shortens the chat, and names no command', async () => {
+      answerOnce({ sessionId: 'claude-session', text: PLAN_REPLY, contextTokens: 360_000 });
+      await sendOn({ provider: 'anthropic', content: PLAN_REQUEST });
+
+      await sendOn({ provider: 'anthropic', content: GO_AHEAD });
+
+      await vi.waitFor(() => expect(warnings()).toHaveLength(1));
+      expect(warnings()[0]?.body).toContain('361,000 of 400,000 tokens');
+      expect(warnings()[0]?.body).not.toContain('/compact');
+    });
+
     it('estimates the message alone when the provider gave no count', async () => {
       await planOn({ provider: 'anthropic', sessionId: 'claude-session' });
       await sendOn({ provider: 'anthropic', content: GO_AHEAD });
       expect(warnings()).toEqual([]);
 
-      await sendOn({ provider: 'anthropic', content: 'x'.repeat(2_000_000) });
+      await sendOn({ provider: 'anthropic', content: 'x'.repeat(800_000) });
 
       await vi.waitFor(() => expect(warnings()).toHaveLength(1));
       expect(warnings()[0]?.body).toContain('(91%)');

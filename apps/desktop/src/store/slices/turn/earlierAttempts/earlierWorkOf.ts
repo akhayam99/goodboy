@@ -1,5 +1,8 @@
+import { classifyProviderError } from '@goodboy/core/providers';
 import type { ProviderRunId, TurnEvent } from '@goodboy/types';
 import { displayPath } from '../../../../shared/utils/display-path';
+
+const MAX_REFUSAL_CHARS = 200;
 
 type ToolOutcome = 'finished' | 'failed' | 'unrecorded';
 
@@ -61,7 +64,16 @@ export const earlierWorkOf = ({ events, runId, workingDir }: Params): EarlierWor
       }
     }
   }
-  if (runIds.size === 0) {
+  for (const [textRunId, text] of texts) {
+    if (
+      classifyProviderError({ message: text }).kind === 'context_full' &&
+      text.length <= MAX_REFUSAL_CHARS
+    ) {
+      texts.delete(textRunId);
+    }
+  }
+  const hasWork = files.size > 0 || toolCalls.size > 0 || texts.size > 0;
+  if (runIds.size === 0 || !hasWork) {
     return null;
   }
   return {

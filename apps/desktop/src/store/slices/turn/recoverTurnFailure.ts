@@ -30,7 +30,7 @@ import {
   createTranscriptOwnedTurnError,
   isTranscriptOwnedTurnError,
 } from '../../../features/chat/turn-errors';
-import { PROVIDER_LABEL } from '../../../features/providers/providerLabel';
+import { newSessionNoteOf } from './lostSession/newSessionNoteOf';
 import { KIND_TO_ROLE } from '../../../features/session/agent-kind';
 import { cursorMaxModeAdvisory } from '../../../shared/lib/cursorMaxModeAdvisory';
 import { applyAgentTurnState, cancelledRunIds } from '../sessions/sessionMutators';
@@ -73,6 +73,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   const {
     sessionId,
     content,
+    leadMovedContent,
     attachments,
     override,
     force: isForced,
@@ -301,6 +302,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
         sessionId,
         agentId: activeAgentId,
         content,
+        ...(leadMovedContent !== undefined && { leadMovedContent }),
         ...answersOfAsks,
         ...confinement,
         ...(attachments !== undefined && { attachments }),
@@ -367,6 +369,11 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     }
     return await retryTurn({ provider: fallbackPlan.provider, model: fallbackPlan.model });
   }
+  const isContextFull =
+    failure.kind === 'context_full' &&
+    ctx.resumeSessionId !== undefined &&
+    !cancelledBeforeFailure &&
+    !isOwnFailure;
   const isResumeFailure =
     ctx.isLeadResume &&
     retry === undefined &&
@@ -374,21 +381,14 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     !cancelledBeforeFailure &&
     !isOwnFailure &&
     !isAlreadySent;
-  if (isResumeFailure) {
-    await updateProviderRunStatus(tauriDatabase, runId, {
-      kind: 'failed',
-      finishedAt: now(),
-      error: toldMessage,
-    });
-    return await retryTurn({ provider, model: spawnModel });
-  }
   const isSessionLost =
     ctx.resumeSessionId !== undefined &&
     assistantText === '' &&
     !cancelledBeforeFailure &&
     !isOwnFailure &&
     isLostSessionError({ message: rawMessage });
-  if (isSessionLost) {
+  const isNewSessionNeeded = isContextFull || isResumeFailure || isSessionLost;
+  if (isNewSessionNeeded) {
     await updateProviderRunStatus(tauriDatabase, runId, {
       kind: 'failed',
       finishedAt: now(),
@@ -397,10 +397,15 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     get().appendTurnEvent(activeAgentId, sessionId, {
       kind: 'decision_note',
       runId,
-      message: `${PROVIDER_LABEL[provider]} no longer has this chat. A new session goes on from the saved turns.`,
+      message: newSessionNoteOf({
+        provider,
+        isFull: isContextFull,
+        isLost: isSessionLost,
+        isLead: earlyAgentKind === 'auto',
+      }),
       at: now(),
     });
-    return await retryTurn({ provider, model: spawnModel, isSessionLost });
+    return await retryTurn({ provider, model: spawnModel, isSessionLost: true });
   }
   if (failure.kind === 'usage_limit' && !cancelledBeforeFailure) {
     const isAutoTurn =

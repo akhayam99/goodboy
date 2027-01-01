@@ -27,13 +27,15 @@ describe('isHistoryReplayed', () => {
   });
 
   it('always replays on a provider that keeps no history', () => {
+    const codex = { ...base, provider: 'codex', resumeSessionId: 'codex-thread' } as const;
+    expect(isHistoryReplayed(codex)).toBe(true);
+    expect(isHistoryReplayed({ ...codex, origin: 'delegation' })).toBe(true);
+    expect(isHistoryReplayed({ ...codex, kind: 'auto', origin: 'mount-continuation' })).toBe(true);
+  });
+
+  it('never replays a delivery to the Lead, which carries its own state', () => {
     expect(
-      isHistoryReplayed({
-        ...base,
-        provider: 'codex',
-        kind: 'auto',
-        resumeSessionId: 'codex-thread',
-      }),
-    ).toBe(true);
+      isHistoryReplayed({ ...base, provider: 'codex', kind: 'auto', origin: 'delegation' }),
+    ).toBe(false);
   });
 });

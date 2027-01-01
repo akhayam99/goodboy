@@ -103,15 +103,17 @@ because it runs in another directory.
 `isHistoryReplayed` decides per turn who gets a block of prior turns:
 
 - Cursor, Codex, Gemini and the ACP agents (`shouldReplayHistoryAsText` in
-  `providerFlags.ts`), on every turn. Their block also holds the request being
-  sent.
+  `providerFlags.ts`), on every turn but a delivery to the Lead
+  (`isTextHistorySent`). Their block also holds the request being sent. They
+  never resume, even with a stored session id.
 - Any other provider, only on a turn with no session to resume: a fallback or a
   change of model from another provider, also back to one used before, and a
   mount continuation. Their block stops before the request being sent
   (`turnsBeforeRequest`), so a first message gets none. It also leaves out the
   `step_transition` of that request, which the prompt already carries.
-- Never the Lead or a turn Auto delivers (`origin: 'delegation'`) on those other
-  providers: Auto writes what they need into the message
+- Never a delivery to the Lead, on any provider, nor a turn Auto delivers
+  (`origin: 'delegation'`) on those other providers: Auto writes what they need
+  into the message
   ([auto/providers.md](../auto/providers.md#a-provider-that-stops-mid-work)).
 
 The block (`buildPriorTurnsBlock`) is capped at
@@ -122,7 +124,15 @@ only send less of the chat.
 **Context near the limit.** On a turn that resumes a chat the provider holds,
 `contextWarningOf` adds the new prompt to the real count of the last turn
 (`lastTurnTokensOf`). With no count, after a change of provider or on a provider
-that gets the prior turns as text, it estimates the prompt alone.
+that gets the prior turns as text, it estimates the prompt alone. The limit is the
+point where the provider shortens the chat (`chatRoomOf`): `autoCompactWindow` of the
+catalog, 400,000 tokens on the Claude models with a window of 1M, else the window of the
+model.
+
+**Keys on a move.** `groupPriorTurns` masks the secrets of every turn another provider
+ran (`redactSecrets`). An agent that ever ran on another provider
+(`hasRunOnOtherProvider`) also gets its shared context masked. The stored rows are not
+changed, and the message being sent is never masked.
 
 - The first user message is always carried, shortened to a quarter of the
   budget when longer.

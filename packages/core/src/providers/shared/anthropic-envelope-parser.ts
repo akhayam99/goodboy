@@ -36,6 +36,8 @@ export type AnthropicEnvelopeParserOptions = {
   readonly logTag: string;
 };
 
+const MEMORY_SHORTENED_NOTE = 'The chat got long. The model now works from a shorter memory of it.';
+
 const KNOWN_PAYLOAD_TYPES: ReadonlySet<string> = new Set([
   'system',
   'assistant',
@@ -407,6 +409,18 @@ export const parseAnthropicEnvelopeValue = ({
             kind: 'provider_session_init',
             runId: ctx.runId,
             providerSessionId: sessionId,
+            at,
+          },
+        ];
+      }
+      if (subtype === 'compact_boundary' && payload.parent_tool_use_id == null) {
+        delete ctx.lastAssistantContextTokens;
+        return [
+          {
+            kind: 'decision_note',
+            runId: ctx.runId,
+            message: MEMORY_SHORTENED_NOTE,
+            memory: 'shortened',
             at,
           },
         ];

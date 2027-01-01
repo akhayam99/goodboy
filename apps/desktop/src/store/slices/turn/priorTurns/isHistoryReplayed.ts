@@ -1,7 +1,7 @@
-import { providerFlags } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
 import type { AgentKind } from '../../../../features/session/agent-kind';
 import type { SendTurnInput } from '../types';
+import { isTextHistorySent } from './isTextHistorySent';
 
 type Params = {
   readonly provider: ProviderId;
@@ -18,7 +18,7 @@ export const isHistoryReplayed = ({
   resumeSessionId,
   isSessionLost,
 }: Params): boolean => {
-  if (providerFlags({ id: provider }).shouldReplayHistoryAsText) {
+  if (isTextHistorySent({ provider, origin, kind })) {
     return true;
   }
   const isWrittenByAuto = kind === 'auto' || (origin === 'delegation' && !isSessionLost);

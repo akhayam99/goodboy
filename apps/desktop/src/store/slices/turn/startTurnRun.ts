@@ -35,6 +35,7 @@ import { CHECK_STATE } from '../notifications/errorRecovery';
 import { releaseUnstartedTurn } from './unstartedTurn/releaseUnstartedTurn';
 import { hasOwnTurnRun } from './hasOwnTurnRun';
 import { readEarlierWorkNotice } from './earlierAttempts/readEarlierWorkNotice';
+import { isTextHistorySent } from './priorTurns/isTextHistorySent';
 import { resolvePhaseAgent } from './resolvePhaseAgent';
 import type { GetFn, SetFn, WithInput, TurnPhaseValue } from './types';
 import { turnDone, turnReady } from './turnPhase';
@@ -77,7 +78,11 @@ export const startTurnRun = async ({ set, get, ctx }: Params) => {
           get,
           agentId: activeAgentId,
           runId,
-          provider,
+          isTextReplayed: isTextHistorySent({
+            provider,
+            origin: ctx.input.origin,
+            kind: ctx.turnAgentKind,
+          }),
           workingDir: ctx.workingDir,
         });
   const runHistory = get().agentRunHistory[activeAgentId] ?? [];

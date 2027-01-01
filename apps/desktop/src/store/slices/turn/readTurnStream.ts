@@ -164,7 +164,9 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       progress.streamFailure === null &&
       (turnFailureReasonOf({ message: rawEvent.message }) !== null ||
         classifyProviderError({ message: rawEvent.message }).kind === 'read_only_unheld' ||
-        (resumeSessionId !== undefined && isLostSessionError({ message: rawEvent.message })));
+        (resumeSessionId !== undefined &&
+          (isLostSessionError({ message: rawEvent.message }) ||
+            classifyProviderError({ message: rawEvent.message }).kind === 'context_full')));
     if (isTerminalStreamFailure) {
       progress.streamFailure = rawEvent.message;
     }

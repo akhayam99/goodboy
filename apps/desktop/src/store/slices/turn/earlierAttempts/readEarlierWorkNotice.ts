@@ -1,6 +1,5 @@
-import { providerFlags } from '@goodboy/core/providers';
 import { listTurnEventEntriesForAgent } from '@goodboy/db';
-import type { AgentId, ProviderId, ProviderRunId } from '@goodboy/types';
+import type { AgentId, ProviderRunId } from '@goodboy/types';
 import { tauriDatabase } from '../../../../shared/lib/db';
 import { flushTurnEvents } from '../../transcripts/buffer';
 import { mergeTranscript } from '../../transcripts/mergeTranscript';
@@ -12,7 +11,7 @@ type Params = Readonly<{
   get: GetFn;
   agentId: AgentId;
   runId: ProviderRunId;
-  provider: ProviderId;
+  isTextReplayed: boolean;
   workingDir: string;
 }>;
 
@@ -20,7 +19,7 @@ export const readEarlierWorkNotice = async ({
   get,
   agentId,
   runId,
-  provider,
+  isTextReplayed,
   workingDir,
 }: Params): Promise<string | null> => {
   flushTurnEvents();
@@ -39,6 +38,6 @@ export const readEarlierWorkNotice = async ({
   return earlierWorkNotice({
     work,
     workingDir,
-    isTextReplayed: providerFlags({ id: provider }).shouldReplayHistoryAsText,
+    isTextReplayed,
   });
 };

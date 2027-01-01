@@ -39,6 +39,7 @@ import { holdForAsks } from './asks/holdForAsks';
 import { deliveryPartsOf } from './branchFacts/deliveryPartsOf';
 import type { OwnTurns } from './createOwnTurns';
 import { chooseDeliveryRows } from './deliveryRows';
+import { movedTextOf } from './movedTextOf';
 import { leaveBudgetBlock } from './blocked/leaveBudgetBlock';
 import { refusalGateOf } from './refusals/refusalGateOf';
 import type { AutoTurnEnded, TurnStartOutcome } from './ports';
@@ -368,6 +369,7 @@ export const deliverNext = async ({
   const parts = isStoredKept ? null : await deliveryPartsOf({ ctx, tree, rows, nowMs: at });
   const text = parts === null ? (stored?.text ?? '') : joinDeliveryParts({ parts });
   const resumeText = parts === null ? undefined : joinDeliveryParts({ parts, isResumed: true });
+  const movedText = movedTextOf({ text, parts });
   const runId = ctx.ports.newId();
   const claims = claimStatements({ ctx, tree, rows, runId, text, at });
   const claimed = await ctx.db.transaction({ statements: claims });
@@ -389,6 +391,7 @@ export const deliverNext = async ({
       rowIds: rows.map((row) => String(row.id)),
       text,
       ...(resumeText !== undefined && { resumeText }),
+      ...(movedText !== text && { movedText }),
       titleText: userTextOfRows({ rows }),
       ownText: ownTextOfRows({ rows }),
       images: userImagesOf({ rows }),

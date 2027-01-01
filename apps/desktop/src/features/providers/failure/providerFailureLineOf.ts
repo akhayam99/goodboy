@@ -45,6 +45,8 @@ export const providerFailureLineOf = ({
       return `${name} couldn't be reached. Check your connection, then retry.`;
     case 'timeout':
       return `${name} took too long to answer.`;
+    case 'context_full':
+      return `This is too long for ${name}. Send a shorter message, or start a new agent.`;
     case 'read_only_unheld':
       return readOnlyUnheldLineOf({ name, reason: cause.reason });
     case 'other':

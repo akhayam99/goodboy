@@ -151,6 +151,7 @@ export type StartAutoTurnParams = Readonly<{
   rowIds?: ReadonlyArray<string>;
   text: string;
   resumeText?: string;
+  movedText?: string;
   titleText?: string;
   ownText?: string;
   images?: ReadonlyArray<MessageAttachment>;

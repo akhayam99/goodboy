@@ -26,6 +26,7 @@ export type ProviderErrorClassification =
     }
   | { readonly kind: 'unreachable' }
   | { readonly kind: 'timeout' }
+  | { readonly kind: 'context_full' }
   | { readonly kind: 'read_only_unheld'; readonly reason: ReadOnlyUnheldReason | null }
   | { readonly kind: 'other' };
 

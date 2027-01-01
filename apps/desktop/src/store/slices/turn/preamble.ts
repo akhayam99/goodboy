@@ -1,11 +1,11 @@
 import { PREAMBLE_SLOT_TOTAL_BUDGET, type SlotKey } from '@goodboy/core/context';
 import type { LeadDeliveryPart } from '@goodboy/core/auto';
 import { DECISION_FIRST_RULE } from '@goodboy/core/decisionFirstRule';
-import type { ContextSlot, SessionContextItem, TurnEvent } from '@goodboy/types';
+import type { ContextSlot, ProviderId, SessionContextItem, TurnEvent } from '@goodboy/types';
 import type { FigmaFrameAccess } from '../../../features/session/figmaLink/figmaFrameAccess';
 import { figmaFramePromptLine } from '../../../features/session/figmaLink/figmaFramePromptLine';
-import { contextWindowFor } from '../../../features/session/contextWindowFor';
 import { estimateTokens } from '../../../shared/utils/estimate-tokens';
+import { redactSecrets } from '../../../shared/utils/redactSecrets';
 import { closeOpenFence } from './priorTurns/closeOpenFence';
 import { startsWithFence } from './priorTurns/startsWithFence';
 import { sharedContextOf } from './sharedContext/sharedContextOf';
@@ -81,6 +81,7 @@ type PriorTurnLine = {
 type PriorTurnsParams = {
   readonly transcripts: ReadonlyArray<TurnEvent>;
   readonly maxTokens: number;
+  readonly provider: ProviderId;
 };
 
 type LineParams = {
@@ -89,6 +90,7 @@ type LineParams = {
 
 type TranscriptParams = {
   readonly transcripts: ReadonlyArray<TurnEvent>;
+  readonly provider: ProviderId;
 };
 
 type ShortenParams = {
@@ -117,16 +119,32 @@ const shorten = ({ line, maxTokens }: ShortenParams): string | null => {
   return `${line.label}:\n${closeOpenFence({ text: cut })}\n[shortened: ${line.text.length - cut.length} characters left out]`;
 };
 
-const groupPriorTurns = ({ transcripts }: TranscriptParams): ReadonlyArray<PriorTurnLine> => {
+const groupPriorTurns = ({
+  transcripts,
+  provider,
+}: TranscriptParams): ReadonlyArray<PriorTurnLine> => {
   const grouped: PriorTurnLine[] = [];
   let pendingAssistant = '';
+  let isForeign = false;
+  const push = ({ label, text }: PriorTurnLine): void => {
+    grouped.push({ label, text: isForeign ? redactSecrets({ text }) : text });
+  };
+  const flushAssistant = (): void => {
+    if (pendingAssistant.length > 0) {
+      push({ label: 'assistant', text: pendingAssistant });
+      pendingAssistant = '';
+    }
+  };
   for (const ev of transcripts) {
+    if (ev.kind === 'provider_session_init' && ev.provider !== undefined) {
+      flushAssistant();
+      isForeign = ev.provider !== provider;
+      continue;
+    }
     if (ev.kind === 'user_text') {
-      if (pendingAssistant.length > 0) {
-        grouped.push({ label: 'assistant', text: pendingAssistant });
-        pendingAssistant = '';
-      }
-      grouped.push({ label: 'user', text: ev.text });
+      flushAssistant();
+      isForeign = ev.provider !== undefined && ev.provider !== provider;
+      push({ label: 'user', text: ev.text });
       continue;
     }
     if (ev.kind === 'assistant_text') {
@@ -134,26 +152,22 @@ const groupPriorTurns = ({ transcripts }: TranscriptParams): ReadonlyArray<Prior
       continue;
     }
     if (ev.kind === 'step_transition') {
-      if (pendingAssistant.length > 0) {
-        grouped.push({ label: 'assistant', text: pendingAssistant });
-        pendingAssistant = '';
-      }
-      grouped.push({
-        label: 'workflow handoff (carried forward)',
-        text: ev.carryForwardContext,
-      });
+      flushAssistant();
+      push({ label: 'workflow handoff (carried forward)', text: ev.carryForwardContext });
     }
   }
-  if (pendingAssistant.length > 0) {
-    grouped.push({ label: 'assistant', text: pendingAssistant });
-  }
+  flushAssistant();
   return grouped
     .map((line) => ({ label: line.label, text: line.text.trim() }))
     .filter((line) => line.text.length > 0);
 };
 
-export const buildPriorTurnsBlock = ({ transcripts, maxTokens }: PriorTurnsParams): PriorTurns => {
-  const lines = groupPriorTurns({ transcripts });
+export const buildPriorTurnsBlock = ({
+  transcripts,
+  maxTokens,
+  provider,
+}: PriorTurnsParams): PriorTurns => {
+  const lines = groupPriorTurns({ transcripts, provider });
   if (lines.length === 0) {
     return NO_PRIOR_TURNS;
   }
@@ -203,8 +217,4 @@ export const buildPriorTurnsBlock = ({ transcripts, maxTokens }: PriorTurnsParam
     leftOut,
     isShortened,
   };
-};
-
-export const getModelContextWindow = (model: string): number | null => {
-  return contextWindowFor(model);
 };

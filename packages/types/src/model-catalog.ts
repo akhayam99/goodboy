@@ -23,6 +23,7 @@ export type BaseModel = {
   readonly label: string;
   readonly tier: ModelTier;
   readonly contextWindow: number;
+  readonly autoCompactWindow?: number;
   readonly presentation: ModelPresentation;
   readonly minCliVersion?: string;
   readonly legacy?: true;

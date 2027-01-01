@@ -1,5 +1,5 @@
 import { inputTokensForUsage } from '@goodboy/core/providers';
-import { contextWindowFor } from '../../session/contextWindowFor';
+import { chatRoomOf } from '../../session/chatRoomOf';
 import type { TurnFooterData } from '../components/TurnFooter/useTurnFooter';
 
 export type UsageFigures = {
@@ -23,7 +23,7 @@ export const usageFigures = ({ data }: Params): UsageFigures => {
   return {
     totalInput,
     cachedPct: totalInput > 0 ? Math.round((data.cachedInputTokens / totalInput) * 100) : null,
-    contextWindow: data.model !== null ? contextWindowFor(data.model) : null,
+    contextWindow: data.model !== null ? chatRoomOf({ model: data.model }) : null,
     hasUsage: totalInput > 0 || data.outputTokens > 0,
   };
 };

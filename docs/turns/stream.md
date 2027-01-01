@@ -204,3 +204,7 @@ for the whole turn, not what the context holds, so after each Codex usage event
 `codexMeasuredUsage` reads the latest `last_token_usage` from the thread's
 rollout file under `$CODEX_HOME/sessions` (default `~/.codex`). When it cannot
 be read, the parsed usage stands.
+
+Claude shortens a long chat by itself and says it with a `compact_boundary` line. The
+parser turns it into a `decision_note` with `memory: 'shortened'`, so the chat shows it and
+an older build draws the sentence. The count from before it is dropped.

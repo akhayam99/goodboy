@@ -68,7 +68,8 @@ the goal. When none tells, the line is English.
 
 ## Lead notes
 
-A Lead keeps no chat memory, so a session with a Lead agent reads its slots as
+A Lead can lose its chat memory at any turn (a move to another provider, a long
+chat), so a session with a Lead agent reads its slots as
 fixed notes (`leadNotesOf`): **Goal**, **Decided**, **Constraints you
 stated**, **Open questions** and **What failed and why**. The preamble of a
 Lead turn renders only these, from the `goal`, `decisions`, `open_questions`
