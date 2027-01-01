@@ -179,7 +179,7 @@ Settings opens from the foot of the sidebar or with **⌘,**, on the page you us
 Its pages sit in their own list at its left, which folds. Each page is one thing you came to change.
 
 - **On this Mac** holds About you, Look and alerts, Editor, terminal, git, Fido and meetings, Keyboard shortcuts, Storage, and Updates and backup.
-- The second list has the name of the open workspace: **Models**, Initiative, Limits, Instructions, Branches and Review replies. A click opens them on the Workspace page. They count in that workspace, with two exceptions that say so in place: a permission rule you save for all workspaces, and the repositories you trust, one list for the whole Mac.
+- The second list has the name of the open workspace: **Models**, Initiative, Limits, Instructions, Branches and Review replies. A click opens them on the Workspace page. They count in that workspace, with two exceptions. You can save a permission rule for all workspaces. The repositories you trust are one list for the whole Mac.
 - The run defaults live on the **Rules** tab, in **Initiative** and **Limits**, and so does the most an agent may do. The Lead model and the weights live in **Models**.
 - The **iPhone** page joins the list once a phone is paired. Until then Search or run finds it.
 - The **Now** pill in the top bar lists your iPhone under **This Mac**. Its row says Live, Offline or a pairing problem, and a click opens the iPhone page. A switch on that page hides the row.

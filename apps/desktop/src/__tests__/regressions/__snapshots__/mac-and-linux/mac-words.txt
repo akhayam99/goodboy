@@ -121,7 +121,6 @@ This session isn't on your Mac.
 This step opens a page in the browser. Start it on your Mac.
 This workspace isn't on your Mac.
 Transcription isn't available on this Mac
-Under Worktrees, the branches safe to delete; Recently deleted restores one. Rules, Branches on Workspace says what goes after a merge: Ask first, Delete on this Mac or Delete here and on origin. A branch with later commits stays.
 Use Touch ID or your Mac password to sign in to
 Use the mail of this Mac
 Use this Mac's calendars

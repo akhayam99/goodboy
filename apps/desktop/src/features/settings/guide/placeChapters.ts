@@ -394,7 +394,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.aboutYou,
-        desc: 'Your name, your job and how agents answer you. Click your name in the sidebar. What agents know is kept for each workspace, and a new workspace starts with the same answers.',
+        desc: 'Your name, your job and how agents answer you. Click your name in the sidebar. Each workspace keeps its own answers, and a new one starts with the same.',
       },
 
       {
