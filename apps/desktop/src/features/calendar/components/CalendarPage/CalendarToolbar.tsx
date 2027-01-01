@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react';
-import { AnchoredPopover, Button, IconButton, SegmentedTabs, useDropdown } from '@goodboy/ui';
-import { ChevronLeft, ChevronRight } from '@goodboy/ui/icons';
+import {
+  AnchoredPopover,
+  Button,
+  ICON_SIZE,
+  IconButton,
+  SegmentedTabs,
+  useDropdown,
+} from '@goodboy/ui';
+import { Crosshair, ChevronLeft, ChevronRight } from '@goodboy/ui/icons';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import type { StepDirection } from '../../calendarStepOf';
 import type { CalendarView } from '../../calendarView';
@@ -53,7 +60,7 @@ export const CalendarToolbar = ({
   return (
     <div
       data-calendar-head=""
-      className="flex min-w-0 flex-wrap items-center justify-end gap-default"
+      className="flex min-w-0 flex-wrap items-center justify-end gap-tight @xl/title:gap-default"
     >
       <AnchoredPopover
         dropdown={month}
@@ -90,7 +97,7 @@ export const CalendarToolbar = ({
           }}
         />
       </AnchoredPopover>
-      <div data-calendar-head-group="step" className="flex items-center gap-tight">
+      <div data-calendar-head-group="step" className="flex items-center @xl/title:gap-tight">
         <IconButton
           icon={ChevronLeft}
           label="Previous"
@@ -102,9 +109,11 @@ export const CalendarToolbar = ({
           size="xs"
           variant="quiet"
           title={`Today, ${shortcutGlyphs('calendar.today')}`}
+          aria-label="Today"
           onClick={onToday}
         >
-          Today
+          <Crosshair size={ICON_SIZE.row} aria-hidden className="@xl/title:hidden" />
+          <span className="hidden @xl/title:inline">Today</span>
         </Button>
         <IconButton
           icon={ChevronRight}
@@ -121,7 +130,7 @@ export const CalendarToolbar = ({
         value={span}
         onChange={onSpan}
       />
-      <div data-calendar-head-group="list" className="flex items-center gap-tight">
+      <div data-calendar-head-group="list" className="flex items-center @xl/title:gap-tight">
         <CalendarMeetings isOpen={isMeetingsOpen} onToggle={onToggleMeetings} />
         {sources}
       </div>
