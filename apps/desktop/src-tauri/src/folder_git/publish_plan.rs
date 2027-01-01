@@ -14,6 +14,7 @@ use super::{
     author_of, blocking, candidate_paths, canonical_folder, has_goodboy_sessions, publish_commit,
     state_of, FirstCommit, FirstCommitPlan, FolderGitError, PlanStart, DEFAULT_BRANCH,
 };
+use crate::file_versions::is_left_by_undo;
 use crate::proc::git::Git;
 use crate::publish::other_branch_line;
 use crate::repo::{has_commit, RepoState};
@@ -197,7 +198,7 @@ fn read_tracked(root: &Path, head: &str) -> Result<FilesAndSecrets, FolderGitErr
         let secrets = secrets_in_history(root, head);
         (joined(status), joined(tree), secrets)
     });
-    let files = read_status(&status?, path_set(&tree?)).map_err(|Unmerged(count)| {
+    let mut files = read_status(&status?, path_set(&tree?)).map_err(|Unmerged(count)| {
         let files = match count {
             1 => "file has",
             _ => "files have",
@@ -206,6 +207,7 @@ fn read_tracked(root: &Path, head: &str) -> Result<FilesAndSecrets, FolderGitErr
             "{count} {files} conflicts. Solve them, then retry."
         ))
     })?;
+    files.fresh.retain(|path| !is_left_by_undo(path));
     let mut secrets = secrets?;
     add_what_waits(root, &mut secrets, |path| files.changed.contains(path))?;
     Ok((files, secrets))

@@ -1,6 +1,10 @@
 import { formatAge } from '../../../shared/utils/time/formatAge';
 import { processesInWorktree } from '../mount-cleanup/cleanupPolicy';
-import { storageFolderBucket, storageFolderLastChange } from '../storage/classifyStorageFolder';
+import {
+  storageFolderBucket,
+  storageFolderLastChange,
+  wasProjectFolder,
+} from '../storage/classifyStorageFolder';
 import type { StorageFolder, StorageFolderTerminals, StorageRoot } from '../storage/types';
 import type { CleanupFileItem, CleanupGroup, CleanupItem } from './types';
 import { baseNameOf } from '../../../shared/utils/nativePath/baseNameOf';
@@ -46,7 +50,7 @@ const whyOfFolder = ({
   mergedMountIds,
 }: FolderParams): string | null => {
   const facts = folder.facts;
-  if (folder.branch === '' || facts === null) {
+  if (folder.branch === '' || facts === null || wasProjectFolder({ folder })) {
     return null;
   }
   if (facts.verdict !== 'safe' || facts.localOnlyCommits !== 0) {

@@ -118,6 +118,21 @@ describe('tracksOfWorkspace', () => {
     expect(worktrees.safeBytes).toBe(700);
   });
 
+  it('leaves a folder that was a project once out of the safe ones, and lists it', () => {
+    const clean = folderOf({ name: 'clean' });
+    const former = folderOf({ name: 'former', facts: { reasons: ['used-by-removed-project'] } });
+
+    const worktrees = tracksOfWorkspace({
+      folders: [clean, former],
+      repoRoot: REPO,
+      terminals: NO_TERMINALS,
+    });
+
+    expect(worktrees.count).toBe(2);
+    expect(worktrees.safe.map((track) => track.folder.branch)).toEqual(['ac/clean']);
+    expect(worktrees.safeBytes).toBe(100);
+  });
+
   it('says no size until one folder is measured', () => {
     const worktrees = tracksOfWorkspace({
       folders: [folderOf({ name: 'new', patch: { sizeBytes: null, sizedAt: null } })],

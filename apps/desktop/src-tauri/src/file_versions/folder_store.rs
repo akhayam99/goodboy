@@ -11,6 +11,7 @@ use super::folder_left_out::{
     is_cloud_only, is_in_skipped_folder, is_skipped_folder, is_still_there, save_in_mirror,
     LeftOut, Saved, CLOUD_ONLY, FOLDER_LIMIT, UNREADABLE,
 };
+use super::folder_links::{is_temp_name, Temp};
 use super::folder_presence::is_disk_root;
 use super::folder_progress::FirstCopy;
 use super::FileVersionsError;
@@ -192,6 +193,7 @@ pub(super) struct Walk {
     pub(super) files: Vec<WalkFile>,
     pub(super) skipped: Vec<FolderSkip>,
     pub(super) left_out: LeftOut,
+    pub(super) temps: Vec<PathBuf>,
     pub(super) total_bytes: u64,
 }
 
@@ -376,16 +378,16 @@ fn try_clone(_source: &Path, _target: &Path) -> bool {
 }
 
 pub(super) fn copy_atomic(source: &Path, target: &Path) -> Result<(), FileVersionsError> {
-    let parent = target
-        .parent()
-        .ok_or(FileVersionsError::InvalidRelativePath)?;
-    let temp = parent.join(format!(".gb-{}.tmp", crate::util::uuid_v4()));
-    if let Err(error) = fs::copy(source, &temp) {
-        let _ = fs::remove_file(&temp);
+    if target.parent().is_none() {
+        return Err(FileVersionsError::InvalidRelativePath);
+    }
+    let temp = Temp::beside(target);
+    if let Err(error) = fs::copy(source, temp.path()) {
+        let _ = fs::remove_file(temp.path());
         return Err(FileVersionsError::Io(error));
     }
-    if let Err(error) = crate::proc::rename::replace(&temp, target) {
-        let _ = fs::remove_file(&temp);
+    if let Err(error) = crate::proc::rename::replace(temp.path(), target) {
+        let _ = fs::remove_file(temp.path());
         return Err(FileVersionsError::Io(error));
     }
     Ok(())
@@ -417,10 +419,10 @@ pub(super) fn copy_file_into(
         .parent()
         .ok_or(FileVersionsError::InvalidRelativePath)?;
     fs::create_dir_all(parent)?;
-    let temp = parent.join(format!(".gb-{}.tmp", crate::util::uuid_v4()));
-    let copied = write_copy(source, &temp, target, can_clone);
+    let temp = Temp::beside(target);
+    let copied = write_copy(source, temp.path(), target, can_clone);
     if copied.is_err() {
-        let _ = fs::remove_file(&temp);
+        let _ = fs::remove_file(temp.path());
     }
     copied
 }
@@ -506,6 +508,7 @@ pub(super) fn walk_folder_where(
         files: Vec::new(),
         skipped: Vec::new(),
         left_out: LeftOut::default(),
+        temps: Vec::new(),
         total_bytes: 0,
     };
     let mut first_over_limit: Option<String> = None;
@@ -538,6 +541,10 @@ pub(super) fn walk_folder_where(
                 continue;
             };
             let kind = metadata.file_type();
+            if !kind.is_dir() && is_temp_name(&name) {
+                walk.temps.push(path);
+                continue;
+            }
             if kind.is_symlink() {
                 let reason = link_reason(root, &path);
                 push_skip(&mut walk, relative, reason, None);

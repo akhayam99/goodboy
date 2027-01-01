@@ -72,6 +72,12 @@ export const isStorageFolderIdle = ({ folder, now, suggestAfterDays }: IdleParam
   return now - lastChange >= suggestAfterDays * DAY_MS;
 };
 
+export const wasProjectFolder = ({ folder }: FolderParams): boolean =>
+  folder.facts?.reasons.includes('used-by-removed-project') === true;
+
+export const isSafeWithOthers = ({ folder, liveTerminals }: StatusParams): boolean =>
+  storageFolderStatus({ folder, liveTerminals }) === 'safe' && !wasProjectFolder({ folder });
+
 export const isStorageFolderSuggested = ({
   folder,
   now,
@@ -79,7 +85,7 @@ export const isStorageFolderSuggested = ({
   liveTerminals,
 }: SuggestParams): boolean =>
   storageFolderBucket({ folder, now }) === 'review' &&
-  storageFolderStatus({ folder, liveTerminals }) === 'safe' &&
+  isSafeWithOthers({ folder, liveTerminals }) &&
   isStorageFolderIdle({ folder, now, suggestAfterDays });
 
 export const STORAGE_DAY_MS = DAY_MS;

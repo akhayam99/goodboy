@@ -2,6 +2,7 @@ import type { SessionId } from '@goodboy/types';
 import { isSamePlace } from '../../../../shared/utils/nativePath/isSamePlace';
 import { historyCandidatesOf } from '../../project-mounts/inPlaceFoldersOf';
 import type { GetFn } from '../types';
+import { hasHadMountOf } from './hasHadMountOf';
 import { PlaceChanged } from './PlaceChanged';
 
 type Params = Readonly<{
@@ -25,7 +26,7 @@ export const mountPublishedFolder = async ({ get, sessionId }: Params): Promise<
     (project) =>
       project.kind === 'repo' && isSamePlace({ path: project.rootPath, other: last.folderPath }),
   )[0];
-  if (published === undefined) {
+  if (published === undefined || (await hasHadMountOf({ sessionId, projectId: published.id }))) {
     return;
   }
   await get().ensureProjectMounted({

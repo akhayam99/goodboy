@@ -7,12 +7,14 @@ mod secret_contents;
 mod secret_names;
 mod undo;
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+use crate::file_versions::is_left_by_undo;
 use crate::proc::git::Git;
 use crate::repo::{has_commit, repo_state, RepoState};
 
@@ -250,6 +252,23 @@ fn split_paths(raw: &str) -> Vec<String> {
         .collect()
 }
 
+fn take_undo_copies_out_of_the_index(root: &Path) -> Result<(), FolderGitError> {
+    let mut staged: BTreeSet<String> = split_paths(&run(root, &["ls-files", "-z", "--cached"])?)
+        .into_iter()
+        .filter(|path| is_left_by_undo(path))
+        .collect();
+    if staged.is_empty() {
+        return Ok(());
+    }
+    if has_commit(root) {
+        let committed = run(root, &["ls-tree", "-r", "-z", "--name-only", "HEAD"])?;
+        for path in split_paths(&committed) {
+            staged.remove(&path);
+        }
+    }
+    publish_commit::take_out_of_the_index(root, &staged)
+}
+
 struct ScratchGitDir(PathBuf);
 
 impl ScratchGitDir {
@@ -273,6 +292,12 @@ impl Drop for ScratchGitDir {
 }
 
 fn candidate_paths(root: &Path, start: PlanStart) -> Result<Vec<String>, FolderGitError> {
+    let mut paths = every_path_git_sees(root, start)?;
+    paths.retain(|path| !is_left_by_undo(path));
+    Ok(paths)
+}
+
+fn every_path_git_sees(root: &Path, start: PlanStart) -> Result<Vec<String>, FolderGitError> {
     if start == PlanStart::NoCommits {
         let mut paths = split_paths(&run(
             root,
@@ -539,6 +564,7 @@ fn scaffold(
     write_shared_ignore(root, &ignore_lines(&plan.entries, include, root)?)?;
     verify_left_out(root, &plan.entries, include)?;
     run(root, &["add", "--all", "--", "."])?;
+    take_undo_copies_out_of_the_index(root)?;
     let files = verify_no_secret_staged(root)?;
     let sha = commit(root, &plan.author, FIRST_COMMIT_MESSAGE)?;
     Ok(FirstCommit {
@@ -641,5 +667,7 @@ mod publish_exact_tests;
 mod publish_look_tests;
 #[cfg(test)]
 mod publish_tests;
+#[cfg(test)]
+mod temp_tests;
 #[cfg(test)]
 mod tests;

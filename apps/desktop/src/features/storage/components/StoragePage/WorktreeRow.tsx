@@ -4,6 +4,7 @@ import { useWorktreeActionTarget } from './useWorktreeActionTarget';
 import { ROW_POINTER, SelectionCheckbox, Skeleton, Tooltip, cn } from '@goodboy/ui';
 import type { TerminalTab } from '../../../../shared/types/terminal';
 import {
+  isSafeWithOthers,
   isStorageFolderIdle,
   storageFolderLastChange,
   storageFolderStatus,
@@ -69,7 +70,7 @@ export const WorktreeRow = ({
     folder.origin !== 'in-use' &&
     !isStorageFolderIdle({ folder, now, suggestAfterDays });
   const lastChange = storageFolderLastChange({ folder });
-  const isSelectable = status === 'safe' && !isRemoving;
+  const isSelectable = isSafeWithOthers({ folder, liveTerminals: terminals.length }) && !isRemoving;
   const actions = useWorktreeActionTarget({ folder, status, onRemove: setIntent });
   const menu = useObjectMenuTrigger({
     target: actions.target,

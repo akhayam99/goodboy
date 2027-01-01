@@ -42,6 +42,12 @@ impl WorktreeFolderFacts {
         self.verdict = folder_verdict(&self.reasons, self.changed_files, self.is_registered);
         self
     }
+
+    fn used_by_removed_project(mut self) -> Self {
+        self.reasons
+            .push(WorktreeRemovalReason::UsedByRemovedProject);
+        self
+    }
 }
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
@@ -239,9 +245,10 @@ fn folder_facts_in(
 
 fn folder_facts_blocking(
     requests: Vec<FolderFactsRequest>,
-    projects: &ProjectRoots,
+    projects: ProjectRoots,
     is_lease_live: &mut dyn FnMut(&Path) -> bool,
 ) -> Vec<WorktreeFolderFacts> {
+    let here = projects.clone().still_in_the_app();
     let mut run_git = |cwd: &Path, args: &[&str]| git(cwd, args);
     let mut local_only = |folder: &Path| local_only_commit_count(folder);
     let mut registered: HashMap<String, Vec<(PathBuf, Option<String>)>> = HashMap::new();
@@ -260,8 +267,12 @@ fn folder_facts_blocking(
                 is_lease_live,
                 &mut local_only,
             );
-            match projects.use_worktree(repo_root, Path::new(&request.path), &mut run_git) {
-                true => facts.used_by_project(),
+            let folder = Path::new(&request.path);
+            if here.use_worktree(repo_root, folder, &mut run_git) {
+                return facts.used_by_project();
+            }
+            match projects.use_worktree(repo_root, folder, &mut run_git) {
+                true => facts.used_by_removed_project(),
                 false => facts,
             }
         })
@@ -277,7 +288,7 @@ pub async fn worktree_folder_facts(
     let registry = leases.0.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let projects = ProjectRoots::of_app(&app)?;
-        Ok(folder_facts_blocking(requests, &projects, &mut |target| {
+        Ok(folder_facts_blocking(requests, projects, &mut |target| {
             crate::turn::is_folder_held(&app, &registry, target)
         }))
     })
@@ -551,18 +562,19 @@ mod tests {
         let root = init_repo("facts-project");
         let used = add_goodboy_worktree(&root, "study-plan");
         let free = add_goodboy_worktree(&root, "rounding-drift");
+        let former = add_goodboy_worktree(&root, "ledger-close");
         std::fs::write(used.join("tracked.txt"), "changed\n").unwrap();
         let conn = rusqlite::Connection::open_in_memory().unwrap();
-        conn.execute_batch("CREATE TABLE projects (root_path TEXT)")
+        conn.execute_batch("CREATE TABLE projects (root_path TEXT, disconnected_at INTEGER)")
             .unwrap();
-        for project in [&root, &used] {
+        for (project, disconnected_at) in [(&root, None), (&used, None), (&former, Some(1))] {
             conn.execute(
-                "INSERT INTO projects VALUES (?1)",
-                [project.to_string_lossy()],
+                "INSERT INTO projects VALUES (?1, ?2)",
+                rusqlite::params![project.to_string_lossy(), disconnected_at],
             )
             .unwrap();
         }
-        let requests = [&used, &free]
+        let requests = [&used, &free, &former]
             .map(|path| super::FolderFactsRequest {
                 repo_root: root.to_string_lossy().into_owned(),
                 path: path.to_string_lossy().into_owned(),
@@ -571,7 +583,7 @@ mod tests {
 
         let found = super::folder_facts_blocking(
             requests,
-            &crate::worktree::ProjectRoots::read(&conn).unwrap(),
+            crate::worktree::ProjectRoots::read(&conn).unwrap(),
             &mut |_| false,
         );
 
@@ -581,6 +593,11 @@ mod tests {
         assert_eq!(found[0].verdict, FolderVerdict::Unavailable);
         assert!(found[1].reasons.is_empty());
         assert_eq!(found[1].verdict, FolderVerdict::Safe);
+        assert_eq!(
+            found[2].reasons,
+            vec![WorktreeRemovalReason::UsedByRemovedProject]
+        );
+        assert_eq!(found[2].verdict, FolderVerdict::Safe);
     }
 
     #[test]

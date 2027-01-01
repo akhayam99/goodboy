@@ -23,6 +23,7 @@ mod folder_store;
 mod folder_tests;
 mod folder_turns;
 
+pub(crate) use folder_links::is_left_by_undo;
 pub(crate) use folder_prune::saved_versions_bytes_blocking;
 
 const FILE_VERSIONS_DIR: &str = "file-versions";

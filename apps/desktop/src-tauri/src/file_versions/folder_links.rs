@@ -1,9 +1,19 @@
+use std::collections::HashSet;
+use std::ffi::OsString;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use super::folder_store::{copy_file_into, remove_if_present};
+use super::folder_store::{
+    copy_file_into, folder_lock, has_staging, open_folder, remove_if_present, walk_folder, Store,
+};
 use super::FileVersionsError;
+
+const LEFT_AFTER: Duration = Duration::from_secs(10 * 60);
+#[cfg(any(windows, test))]
+const LONGEST_NAME_TO_CARRY: usize = 180;
 
 pub(super) fn is_link(path: &Path) -> bool {
     fs::symlink_metadata(path).is_ok_and(|found| found.file_type().is_symlink())
@@ -40,8 +50,167 @@ fn make_link(target: &str, link: &Path) -> io::Result<()> {
     std::os::windows::fs::symlink_file(target, link)
 }
 
-fn beside(path: &Path) -> PathBuf {
-    path.with_file_name(format!(".gb-{}.tmp", crate::util::uuid_v4()))
+fn temps_in_use() -> MutexGuard<'static, HashSet<OsString>> {
+    static IN_USE: OnceLock<Mutex<HashSet<OsString>>> = OnceLock::new();
+    IN_USE
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+}
+
+pub(super) struct Temp {
+    name: OsString,
+    path: PathBuf,
+}
+
+impl Temp {
+    pub(super) fn beside(target: &Path) -> Self {
+        Self::named(target, format!(".gb-{}.tmp", crate::util::uuid_v4()))
+    }
+
+    #[cfg(any(windows, test))]
+    pub(super) fn aside_of(target: &Path) -> Self {
+        let id = crate::util::uuid_v4();
+        let start = format!(".gb-{id}.{}.was", crate::util::now_millis_u64());
+        let known = target
+            .file_name()
+            .and_then(|name| name.to_str())
+            .filter(|name| name.len() <= LONGEST_NAME_TO_CARRY);
+        let name = match known {
+            Some(name) => format!("{start}.{name}"),
+            None => start,
+        };
+        Self::named(target, name)
+    }
+
+    fn named(target: &Path, name: String) -> Self {
+        let name = OsString::from(name);
+        temps_in_use().insert(name.clone());
+        Self {
+            path: target.with_file_name(&name),
+            name,
+        }
+    }
+
+    pub(super) fn path(&self) -> &Path {
+        &self.path
+    }
+}
+
+impl Drop for Temp {
+    fn drop(&mut self) {
+        temps_in_use().remove(&self.name);
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum LeftName<'a> {
+    Copy,
+    SetAside { at_ms: u64, name: Option<&'a str> },
+}
+
+fn is_our_id(id: &str) -> bool {
+    id.bytes().enumerate().all(|(at, byte)| match at {
+        8 | 13 | 18 | 23 => byte == b'-',
+        14 => byte == b'4',
+        19 => matches!(byte, b'8' | b'9' | b'a' | b'b'),
+        _ => matches!(byte, b'0'..=b'9' | b'a'..=b'f'),
+    })
+}
+
+fn left_name_of(name: &str) -> Option<LeftName<'_>> {
+    let rest = name.strip_prefix(".gb-")?;
+    let (id, end) = (rest.get(..36)?, rest.get(36..)?);
+    if !is_our_id(id) {
+        return None;
+    }
+    if end == ".tmp" {
+        return Some(LeftName::Copy);
+    }
+    let (at, name) = end.strip_prefix('.')?.split_once(".was")?;
+    if !at.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    let at_ms = at.parse().ok()?;
+    let name = match name {
+        "" => None,
+        name => Some(name.strip_prefix('.')?),
+    };
+    Some(LeftName::SetAside { at_ms, name })
+}
+
+pub(super) fn is_temp_name(name: &str) -> bool {
+    left_name_of(name).is_some()
+}
+
+pub(crate) fn is_left_by_undo(path: &str) -> bool {
+    let is_set_aside = |part: &str| matches!(left_name_of(part), Some(LeftName::SetAside { .. }));
+    path.rsplit('/').next().is_some_and(is_temp_name) || path.split('/').any(is_set_aside)
+}
+
+#[cfg(unix)]
+fn changed_at(found: &fs::Metadata) -> Option<SystemTime> {
+    use std::os::unix::fs::MetadataExt;
+    let seconds = u64::try_from(found.ctime()).ok()?;
+    UNIX_EPOCH.checked_add(Duration::from_secs(seconds))
+}
+
+#[cfg(not(unix))]
+fn changed_at(found: &fs::Metadata) -> Option<SystemTime> {
+    Some(found.created().ok()?.max(found.modified().ok()?))
+}
+
+fn is_long_ago(then: SystemTime, now: SystemTime) -> bool {
+    now.duration_since(then)
+        .is_ok_and(|since| since > LEFT_AFTER)
+}
+
+fn settle_left(left: &Path, now: SystemTime) -> Result<(), FileVersionsError> {
+    let name = left.file_name().and_then(|name| name.to_str());
+    match name.and_then(left_name_of) {
+        Some(LeftName::Copy) => {
+            let changed = changed_at(&fs::symlink_metadata(left)?);
+            if changed.is_some_and(|then| is_long_ago(then, now)) {
+                remove_entry(left)?;
+            }
+        }
+        Some(LeftName::SetAside {
+            at_ms,
+            name: Some(name),
+        }) => {
+            let then = UNIX_EPOCH.checked_add(Duration::from_millis(at_ms));
+            let target = left.with_file_name(name);
+            let is_free = fs::symlink_metadata(&target)
+                .is_err_and(|error| error.kind() == io::ErrorKind::NotFound);
+            if is_free && then.is_some_and(|then| is_long_ago(then, now)) {
+                crate::proc::rename::move_exclusive(left, &target)?;
+            }
+        }
+        Some(LeftName::SetAside { name: None, .. }) | None => {}
+    }
+    Ok(())
+}
+
+pub(super) fn settle_left_temps(
+    store: &Store,
+    folder_path: &str,
+    now: SystemTime,
+) -> Result<(), FileVersionsError> {
+    let folder = open_folder(store, folder_path)?;
+    let lock = folder_lock(&folder.key);
+    let _guard = lock.lock().unwrap_or_else(PoisonError::into_inner);
+    if has_staging(&folder) {
+        return Ok(());
+    }
+    for left in walk_folder(&folder.root, u64::MAX)?.temps {
+        let is_in_use = left
+            .file_name()
+            .is_some_and(|name| temps_in_use().contains(name));
+        if !is_in_use {
+            crate::logging::note_failure("an entry left by an undo", settle_left(&left, now));
+        }
+    }
+    Ok(())
 }
 
 #[cfg(unix)]
@@ -59,26 +228,31 @@ fn rename_over(from: &Path, target: &Path) -> Result<(), FileVersionsError> {
     if !is_there || !(leads_to_a_folder(from) || leads_to_a_folder(target)) {
         return Ok(crate::proc::rename::replace(from, target)?);
     }
-    let aside = beside(target);
-    crate::proc::rename::replace(target, &aside)?;
+    swap_by_setting_aside(from, target)
+}
+
+#[cfg(any(windows, test))]
+pub(super) fn swap_by_setting_aside(from: &Path, target: &Path) -> Result<(), FileVersionsError> {
+    let aside = Temp::aside_of(target);
+    crate::proc::rename::replace(target, aside.path())?;
     if let Err(error) = crate::proc::rename::replace(from, target) {
         crate::logging::note_failure(
             "the entry an undo set aside",
-            crate::proc::rename::replace(&aside, target),
+            crate::proc::rename::replace(aside.path(), target),
         );
         return Err(error.into());
     }
-    remove_entry(&aside)
+    remove_entry(aside.path())
 }
 
 fn put_in_place_of(
     target: &Path,
     make: impl FnOnce(&Path) -> Result<(), FileVersionsError>,
 ) -> Result<(), FileVersionsError> {
-    let made = beside(target);
-    let done = make(&made).and_then(|()| rename_over(&made, target));
+    let made = Temp::beside(target);
+    let done = make(made.path()).and_then(|()| rename_over(made.path(), target));
     if done.is_err() {
-        crate::logging::note_failure("the copy of a failed undo", remove_entry(&made));
+        crate::logging::note_failure("the copy of a failed undo", remove_entry(made.path()));
     }
     done
 }

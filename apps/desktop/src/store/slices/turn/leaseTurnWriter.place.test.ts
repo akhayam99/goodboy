@@ -1,9 +1,19 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  insertProject,
+  insertSessionEvent,
+  insertSessionWorktree,
+  listSessionMounts,
+  updateSessionMountLifecycle,
+} from '@goodboy/db';
+import {
   brandId,
   type AgentId,
+  type IsoDateTime,
   type MountId,
   type Project,
+  type SessionEventId,
+  type SessionEventKind,
   type SessionId,
   type SessionProjectMount,
   type TurnEvent,
@@ -211,6 +221,106 @@ describe('the place is read again once the folder is free', () => {
       expect(spawnedIn()).toEqual([BRANCH_PATH]);
     },
   );
+
+  const PAST = brandId<IsoDateTime>({ value: '2026-12-01T00:00:00.000Z' });
+
+  type PastParams = Readonly<{ project: Project; sessionId: SessionId }>;
+
+  const closeABranchOf = async ({ project, sessionId }: PastParams): Promise<void> => {
+    const mountId = brandId<MountId>({ value: `mount-closed-${sessionId}` });
+    await insertSessionWorktree(storySqlite(), {
+      id: mountId,
+      sessionId,
+      worktreePath: BRANCH_PATH,
+      branch: 'dr/prices',
+      parallelIndex: 1,
+      projectId: project.id,
+      mountName: project.name,
+      createdAt: Date.parse(PAST),
+    });
+    await updateSessionMountLifecycle({
+      db: storySqlite(),
+      sessionId,
+      mountId,
+      worktreePath: null,
+      isAttached: false,
+      diskState: 'removed',
+      expectedRevision: 0,
+      updatedAt: PAST,
+    });
+    expect(await listSessionMounts({ db: storySqlite(), sessionId })).toHaveLength(1);
+  };
+
+  type PastEventParams = PastParams & Readonly<{ kind: SessionEventKind }>;
+
+  const remember = ({ project, sessionId, kind }: PastEventParams): Promise<void> =>
+    insertSessionEvent({
+      db: storySqlite(),
+      event: {
+        id: brandId<SessionEventId>({ value: `event-${sessionId}` }),
+        sessionId,
+        kind,
+        payload: { projectId: project.id, projectName: project.name, branch: 'dr/prices' },
+        createdAt: PAST,
+      },
+    });
+
+  type AgentParams = Readonly<{ sessionId: SessionId; agentId: AgentId }>;
+
+  const goOnAfterPublish = async ({ sessionId, agentId }: AgentParams) => {
+    const turn = testTurn({ runId: 'run-before', folderPath: kit.root, changes: [] });
+    kit.stubInvoke({ overrides: { file_versions_folder_list_turns: [turn] } });
+    const ensureProjectMounted = vi.fn(async () => {
+      useAppStore.setState({
+        sessionProjectMounts: {
+          [sessionId]: [aBranchOf({ project: kit.project, sessionId, path: BRANCH_PATH })],
+        },
+      });
+      return { status: 'already-mounted' as const, mountIds: [] };
+    });
+    useAppStore.setState({ ensureProjectMounted, projects: [{ ...kit.project, kind: 'repo' }] });
+    await kit.send({ sessionId, agentId });
+    return ensureProjectMounted;
+  };
+
+  it('a branch that was closed or cleaned up does not come back by itself', async () => {
+    const agent = await kit.startAgent();
+    await closeABranchOf({ project: kit.project, sessionId: agent.sessionId });
+
+    expect(await goOnAfterPublish(agent)).not.toHaveBeenCalled();
+    expect(storySpies.runTurn).toHaveBeenCalledOnce();
+  });
+
+  it.each(['project_materialized', 'worktree_created', 'project_detached'] as const)(
+    'a branch taken out of the session does not come back by itself (%s)',
+    async (kind) => {
+      const agent = await kit.startAgent();
+      await remember({ project: kit.project, sessionId: agent.sessionId, kind });
+
+      expect(await goOnAfterPublish(agent)).not.toHaveBeenCalled();
+      expect(storySpies.runTurn).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('a branch of another project, or one that could not be made, does not count', async () => {
+    const agent = await kit.startAgent();
+    const other = aProject({
+      workspaceId: kit.workspace.id,
+      name: 'ledger-core',
+      rootPath: '/tmp/Projects/ledger-core',
+      kind: 'repo',
+    });
+    await insertProject({ db: storySqlite(), project: other });
+    await closeABranchOf({ project: other, sessionId: agent.sessionId });
+    await remember({
+      project: kit.project,
+      sessionId: agent.sessionId,
+      kind: 'project_materialization_refused',
+    });
+
+    expect(await goOnAfterPublish(agent)).toHaveBeenCalledOnce();
+    expect(spawnedIn()).toEqual([BRANCH_PATH]);
+  });
 
   it('a session that never wrote in a published folder gets no branch by itself', async () => {
     const agent = await kit.startAgent();

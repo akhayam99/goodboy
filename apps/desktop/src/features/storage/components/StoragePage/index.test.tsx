@@ -481,6 +481,27 @@ describe('StoragePage', () => {
     });
   });
 
+  it('removes a folder that was a project once only from its own row', () => {
+    const former = folder('study-plan', {
+      facts: facts('/repos/ledger-core/.goodboy/worktrees/study-plan', {
+        reasons: ['used-by-removed-project'],
+      }),
+    });
+    state.storageFolders = [former];
+    render(<StoragePage />);
+
+    expect(screen.queryByRole('button', { name: /safe folder/ })).toBeNull();
+    expect(screen.queryByText(/safe to remove$/)).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: `Select ${former.branch}` })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Remove/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Remove this folder?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
+
+    expect(state.removeStorageFolders).toHaveBeenCalledWith({ paths: [former.path], mode: 'safe' });
+  });
+
   it('floats a selection bar from a row checkbox and confirms above it', () => {
     render(<StoragePage />);
 

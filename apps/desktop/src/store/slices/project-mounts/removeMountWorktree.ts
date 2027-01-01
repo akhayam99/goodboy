@@ -18,6 +18,7 @@ export type RemoveMountWorktreeInput = {
   readonly sessionId: SessionId;
   readonly mountId: MountId;
   readonly mode: WorktreeRemovalMode;
+  readonly isFromStorage?: boolean;
   readonly expected?: MountRemovalSnapshot;
 };
 
@@ -55,6 +56,7 @@ export const removeMountWorktree = ({ set, get }: Params) => {
     sessionId,
     mountId,
     mode,
+    isFromStorage = false,
     expected,
   }: RemoveMountWorktreeInput): Promise<RemoveMountWorktreeResult> => {
     const views = await loadMountViews({ get, sessionId });
@@ -71,6 +73,7 @@ export const removeMountWorktree = ({ set, get }: Params) => {
       get,
       mode,
       keepDirectory: false,
+      isFromStorage,
       finish: 'clear-path',
       expectedRevision: view.revision,
       isStillRemovable: async () => {

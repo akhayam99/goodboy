@@ -234,21 +234,17 @@ pub async fn worktree_folder_remove(
             );
         }
         let (repo, folder) = (Path::new(&repo_path), Path::new(&path));
-        ProjectRoots::of_app(&app)?.unless_used(
-            repo,
-            folder,
-            &mut |cwd, args| git(cwd, args),
-            || {
-                remove_worktree_folder_allowing(
-                    repo,
-                    folder,
-                    selected,
-                    allow_local_commits.unwrap_or(false),
-                    &mut |cwd, args| git(cwd, args),
-                    &mut |target| crate::turn::is_folder_held(&app, &registry, target),
-                )
-            },
-        )
+        let projects = ProjectRoots::of_app(&app)?.still_in_the_app();
+        projects.unless_used(repo, folder, &mut |cwd, args| git(cwd, args), || {
+            remove_worktree_folder_allowing(
+                repo,
+                folder,
+                selected,
+                allow_local_commits.unwrap_or(false),
+                &mut |cwd, args| git(cwd, args),
+                &mut |target| crate::turn::is_folder_held(&app, &registry, target),
+            )
+        })
     })
     .await
     .map_err(|e| WorktreeError::Io(std::io::Error::other(e.to_string())))?
