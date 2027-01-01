@@ -26,7 +26,7 @@ import { useProsePolishDeps } from '../../../hooks/useProsePolishDeps';
 import { useStepDeleteUndo } from '../../../hooks/useStepDeleteUndo';
 import { stepPolishFields } from '../../../stepPolishFields';
 import { DragGhost } from '../DragGhost';
-import { EditorMenu } from './EditorMenu';
+import { EditorActions } from './EditorActions';
 import { NoProvidersNotice } from './NoProvidersNotice';
 
 type Props = {
@@ -136,11 +136,6 @@ export const WorkflowEditor = ({
 
   const error = editor.formError ?? editor.generationError ?? polishError ?? saveError;
   const isNew = !editor.isSavedWorkflow;
-  const startReason = blocked
-    ? 'Wait for the steps to be drafted'
-    : editor.saveStatus === 'saved'
-      ? undefined
-      : 'Wait until the workflow is saved';
   const errorNotice =
     error === null ? null : <Notice tone="danger" placement="inline" role="alert" title={error} />;
 
@@ -163,27 +158,7 @@ export const WorkflowEditor = ({
         )
       }
       meta={isNew ? null : <span role="status">{STATUS_LABEL[editor.saveStatus]}</span>}
-      actions={
-        isNew ? null : (
-          <>
-            <Button
-              size="sm"
-              disabled={startReason !== undefined}
-              title={startReason}
-              onClick={onStartRun}
-            >
-              Start a run
-            </Button>
-            <EditorMenu
-              isDirty={editor.isDirty}
-              isDisabled={blocked}
-              onDuplicate={() => editor.duplicate({})}
-              onUndo={editor.undoSinceOpened}
-              onDelete={editor.remove}
-            />
-          </>
-        )
-      }
+      actions={isNew ? null : <EditorActions editor={editor} onStartRun={onStartRun} />}
     >
       <div className="flex min-w-0 flex-col gap-section">
         <GuideFields

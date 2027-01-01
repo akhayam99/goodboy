@@ -428,7 +428,6 @@ export const InboxStudio = ({
     onToggleStar: toggleRecordStar,
   };
 
-  const hasNothingToSort = !isLoading && connected.length === 0 && records.length === 0;
   const menuFacts = { isRefreshing: isLoading, onRefresh: refetch, onManageTools: openSettings };
   const list = (
     <PaneShell
@@ -440,21 +439,19 @@ export const InboxStudio = ({
       actions={<TaskListMenu facts={menuFacts} />}
       guide={<PageGuideButton />}
       toolbar={
-        hasNothingToSort ? undefined : (
-          <InboxListHeader
-            query={query}
-            onQueryChange={setQuery}
-            searchRef={searchRef}
-            sessionLabel={sessionFilterLabel}
-            onClearSession={() => setSessionFilter(null)}
-            scope={view.scope}
-            onScopeChange={(scope) => changeView({ ...view, scope })}
-            groupBy={view.groupBy}
-            onGroupBy={(groupBy) => changeView({ ...view, groupBy })}
-            activeFilterCount={activeFilterCount({ filters })}
-            facets={facets}
-          />
-        )
+        <InboxListHeader
+          query={query}
+          onQueryChange={setQuery}
+          searchRef={searchRef}
+          sessionLabel={sessionFilterLabel}
+          onClearSession={() => setSessionFilter(null)}
+          scope={view.scope}
+          onScopeChange={(scope) => changeView({ ...view, scope })}
+          groupBy={view.groupBy}
+          onGroupBy={(groupBy) => changeView({ ...view, groupBy })}
+          activeFilterCount={activeFilterCount({ filters })}
+          facets={facets}
+        />
       }
     >
       <InboxList
