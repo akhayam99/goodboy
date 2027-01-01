@@ -1,169 +1,90 @@
 # Mock screenshots
 
-> **Read this when** you need a real-app screenshot with fake, advanced,
-> non-empty state (for a social post, a README image, a deck), or you add a
-> mock scene. Scenes serve screenshots and tests: the a11y suite mounts and
-> scans every scene, and a scene with clickable writes is clicked by its twin
-> test. **Not for** proving behavior, which lives in harness tests (see
-> `docs/testing.md`).
+> **Read this when** you need a picture of the app with fake data that looks
+> lived in, or you turn on mock mode to look at a screen in the browser. **Not
+> for** proving behavior, which lives in harness tests
+> ([testing.md](testing.md)), or adding a scene
+> ([recipes/mock-scene.md](recipes/mock-scene.md)).
 
-Every published screenshot follows one rule: real components, fake data, never
-an empty state, never real client or project names. Getting there the slow way
-takes an afternoon. This page is the fast way, written down once, in full.
+Every published picture follows one rule: real components, fake data, never an
+empty state, never a real client or project name. Scenes serve pictures and
+tests: the accessibility suite mounts and scans every scene, and a scene with
+clickable writes is clicked by its twin test.
 
-## Do not run the Tauri desktop app
+- [scenes.md](mock-screenshots/scenes.md): read it when you look for the scene
+  that already shows your screen, or need a frame, a seed or an answer for a new
+  one.
+- [guide-figures.md](mock-screenshots/guide-figures.md): read it when you shoot
+  or reshoot a picture of a guide or the README.
+- [changelog-pictures.md](mock-screenshots/changelog-pictures.md): read it when
+  a changelog entry gets a before and after picture.
+- [demo-site.md](mock-screenshots/demo-site.md): read it when you build or
+  deploy demo.getgoodboy.dev, or something must not reach the public bundle.
+- [demo.md](mock-screenshots/demo.md): read it when you change what a visitor of
+  the demo sees: its groups, top bar, story and steps.
+- [demo-engine.md](mock-screenshots/demo-engine.md): read it when you change how
+  the demo plays a scene, draws a hint or counts a press.
 
-Your first instinct is to launch the real `.app` and drive it. Don't. Two
-problems add up. First, a second instance fights the production build over
-window focus and the same bundle identifier. Second, a Tauri dev build's
-WKWebView can keep showing old content, even after `curl` confirms, byte for
-byte, that the served source is correct. Nobody found out why. Every
-diagnostic was tried, then the hunt was dropped. No root cause was found, and
-the fix was to stop using the desktop shell entirely.
+## Take pictures from the browser, not from the app
 
-Run `VITE_PORT=5230 pnpm dev` in `apps/desktop` and open
-`http://localhost:5230` in an ordinary browser. Every screenshot script on this
-page expects that one port. Without `VITE_PORT` Vite uses 1421, the port of
-`tauri.conf.json`'s `devUrl`, which no script here reads. The app's own code only needs the Tauri runtime when a
-component calls `invoke()` directly. The mock scenes below never do, so this
-works as is. The browser's own devtools (console, network, DOM) also let you
-see things the Tauri webview hides.
+For a picture, don't launch the real `.app`. A second instance fights the
+installed one over window focus and the same bundle identifier, and the webview
+of a development build can keep showing old content while the served source is
+already new. This is about pictures only: to check that a built app starts,
+follow [testing.md](testing.md#manual-release-gate-the-window-must-appear).
+
+Run `VITE_PORT=5230 pnpm dev` in `apps/desktop` and open `http://localhost:5230`
+in an ordinary browser. Every screenshot script expects that one port. Without
+`VITE_PORT` Vite uses 1421, the port of `tauri.conf.json`'s `devUrl`, which no
+screenshot script reads. The app's own code only needs the Tauri runtime when a
+component calls `invoke()` directly. The mock scenes never do, so this works as
+is. The browser's own devtools (console, network, DOM) also let you see things
+the Tauri webview hides.
 
 ## Turn on mock mode
 
 - Set `VITE_GOODBOY_MOCK=1` in the shell that starts `pnpm dev`, or put it in
   the gitignored `apps/desktop/.env.local`. Vite reads either form before the
   app starts.
-- `apps/desktop/src/shared/lib/mockMode.ts` exports `MOCK_ENABLED =
-import.meta.env.VITE_GOODBOY_MOCK === '1' && import.meta.env.MODE !== 'test'`.
+- `apps/desktop/src/shared/lib/mockMode.ts` exports
+  `MOCK_ENABLED = import.meta.env.VITE_GOODBOY_MOCK === '1' && import.meta.env.MODE !== 'test'`.
   The test-mode half is not optional. Vitest reads the same `.env.local`.
   Without that half, every suite that renders `App` gets a mock scene instead.
-  It then fails in a way that looks like a regression in the feature under
-  test.
+  It then fails in a way that looks like a regression in the feature under test.
 - `main.tsx` checks it once, outside any component, when it decides what to
   render at the root: `MOCK_ENABLED ? <MockEntry /> : <App />`. `MockEntry`
   (`MockScene/MockEntry.tsx`) loads through `lazy()` behind a `Suspense` and
   lazy-loads either the phone page or `MockScene`, so the scenes and their seed
   data are a separate chunk that a production build never fetches. `App.tsx`
-  itself has no mock branch, so a hot-reload never has to reconcile a
-  different hook count between the two.
-- Before it renders, `main.tsx` takes `mockRuntime()` from the scene chunk (`installMockRuntime.ts`) and hands the in-memory chat and ask backends and the mock fixtures to `installBackends` (`app/installBackends.ts`), which registers them (`registerChatBackend`, `registerAskBackend`, `registerMockFixtures`). Production code starts on the Tauri backends and reads no fixture; no in-memory backend, seed or fixture is in the main bundle.
-- `MockScene` (`apps/desktop/src/app/components/MockScene/`) reads a
-  `?scene=` query param and renders one of several scene components, one per
-  screenshot. To add a scene, follow [recipes/mock-scene.md](recipes/mock-scene.md).
-
-## Static demo build
-
-`pnpm --dir apps/desktop build:demo` typechecks and builds a production mock
-site into the gitignored `apps/desktop/dist-demo/`. The script in
-`apps/desktop/package.json` enables `VITE_GOODBOY_MOCK=1`, uses mode `demo`
-and sets a relative asset base, so the same output serves the root of
-`demo.getgoodboy.dev` and `vite preview` without the Tauri runtime. It uses the existing mock entry in `apps/desktop/src/main.tsx`.
-`apps/desktop/src/shared/lib/scrollerStyle.ts` returns the browser scrollbar
-default before scene IPC is installed, so the root provider does not call
-native IPC during that first mount.
-Do not include private values in `VITE_*` or `TAURI_ENV_*` variables: the
-`envPrefix` in `apps/desktop/vite.config.ts` exposes those prefixes to the client.
-
-Mode `demo` also changes the scene a bare URL opens: `MockScene/index.tsx`
-falls back to `demo` (the playground) in that mode and to `workspace` in mock
-dev. Preview with `pnpm --dir apps/desktop exec vite preview --outDir dist-demo --port 5194 --strictPort`
-and open `http://localhost:5194/` for the playground, or
-`http://localhost:5194/?scene=chat-shell` for a single frame.
-
-A phone never gets the playground. When the pointer is coarse and nothing
-hovers (`(hover: none) and (pointer: coarse)`, never a width), `MockEntry`
-lazy-loads `MockScene/demo/phone/DemoPhone` instead of `MockScene`, so no
-scene chunk and no iframe loads. The page says what Goodboy is, stars the
-repository and hands the canonical demo link (with a valid chapter hash) to
-the Web Share API, or copies it and confirms only once the clipboard
-resolves. A cancelled share changes nothing; a failed copy shows the link in a
-read-only field to select by hand and turns the button into Try again. A tablet with a trackpad reports a fine pointer and gets the
-playground. `shouldOpenDemoPhone.ts` owns the rule and `DemoPhone.test.tsx`
-pins it.
-
-Keep source maps off for public output. The eager registry in `MockScene/registry/index.ts` bundles
-every scene fixture, not only the playground's, so every fixture is public:
-paths are `~/code/<mock company>/<repo>` (never `/Users/` or `/home/`), email
-addresses sit on a mock company or reserved domain, and nothing is shaped like
-a provider or GitHub token. `__tests__/regressions/scene-fixtures-are-public-safe.test.ts`
-fails CI on any of the three under `MockScene/`.
-
-### Published demo
-
-The demo lives at `demo.getgoodboy.dev`, a Vercel project of its own next to
-the website's. `apps/desktop/vercel.json` holds the build: no framework,
-`pnpm install --frozen-lockfile --ignore-scripts` (the root `prepare` runs
-`lefthook install`, which fails without a `.git` folder, and the demo needs no
-other install script), `pnpm build:demo`, output `dist-demo`, clean URLs, a
-year of `immutable` cache on the hashed `/assets/`, revalidation on every
-other path, and headers that allow framing by the same origin only (the
-playground iframes its own beats). The file sits outside `dist/` and
-`src-tauri/`, so the Tauri build never reads it. The demo bundle carries no telemetry and no cookie. Its one
-network call is Vercel Web Analytics, cookieless, added by the `demoPlugins` Vite plugin in
-`apps/desktop/vite/demoHtml.ts`: it runs only for `--mode demo` and only in a build, and adds
-`<script defer src="/_vercel/insights/script.js">` and an early theme script to `dist-demo/index.html`,
-plus a static "Loading the Goodboy demo" line under the boot tile, which leaves
-with `#boot-shell` when the app mounts.
-The Tauri build, `pnpm dev` and the app's own `index.html` never carry either, and
-`apps/desktop/vite/demoHtml.test.ts` pins that.
-
-The last section of the website links it on a computer, through `SITE.demo` in
-`website/src/lib/site.ts`. A phone gets no link.
-
-Production deploys only on a release commit, so the demo always matches the
-version on the download page. Vercel creates no deployment on a push
-(`git.deploymentEnabled` is false in `apps/desktop/vercel.json`): the `vercel`
-workflow (`.github/workflows/vercel.yml`) runs
-`scripts/demo-ignore-build.mjs` and deploys with the Vercel CLI only when it
-says so. On `VERCEL_ENV=production` it builds only when a
-release subject (`chore(repo): release X.Y.Z`, with or without ` (#N)`) landed
-since the last ready production deploy, which the workflow reads from Vercel,
-or, when that commit is unknown, when the first line of
-`VERCEL_GIT_COMMIT_MESSAGE` is one. It skips every other push to `main`. A preview of another branch builds only when the branch
-changes what the demo shows: `apps/desktop/src`, `index.html`, `public`, `vite`,
-the Vite and TypeScript config, `package.json` and `vercel.json` of
-`apps/desktop`, `packages/*/src`, `packages/*/package.json`,
-`tsconfig.base.json` or `pnpm-lock.yaml`. A pull request diffs against its merge base with `origin/main`. In a shallow
-clone `scripts/lib/changedSinceBaseOf.mjs`
-fetches `main` and deepens the clone, up to five times by 1000 commits, until
-the merge base appears, through
-`origin` or the GitHub repository Vercel names. When it still finds no base, or
-git fails, the preview builds. A new demo input outside these paths joins
-`DEMO_PATHS` in the script, or its change never reaches a preview.
-`scripts/demo-ignore-build.test.mjs` and
-`scripts/lib/changedSinceBaseOf.test.mjs` pin every answer.
-
-The owner sets these by hand in the Vercel project, since `vercel.json` cannot:
-
-- Git repository `akhayam99/goodboy`, Root Directory `apps/desktop`, "Include
-  files outside the root directory in the Build Step" on (the default), so the
-  install reaches the workspace root and `scripts/`.
-- Production Branch `main`, Node.js version 22.x or later.
-- Environment variable `ENABLE_EXPERIMENTAL_COREPACK=1`, so the build uses the
-  `packageManager` pin in the root `package.json`.
-- Domain `demo.getgoodboy.dev`, with the DNS record Vercel asks for.
-- Web Analytics on for this project, which serves `/_vercel/insights/script.js`,
-  and Speed Insights off. Leave every other environment variable empty:
-  anything named `VITE_*` would ship in the bundle.
+  itself has no mock branch, so a hot-reload never has to reconcile a different
+  hook count between the two.
+- Before it renders, `main.tsx` takes `mockRuntime()` from the scene chunk
+  (`installMockRuntime.ts`) and hands the in-memory chat and ask backends and
+  the mock fixtures to `installBackends` (`app/installBackends.ts`), which
+  registers them (`registerChatBackend`, `registerAskBackend`,
+  `registerMockFixtures`). Production code starts on the Tauri backends and
+  reads no fixture; no in-memory backend, seed or fixture is in the main bundle.
+- `MockScene` (`apps/desktop/src/app/components/MockScene/`) reads a `?scene=`
+  query param and renders one of several scene components, one per screenshot.
+  To add a scene, follow [recipes/mock-scene.md](recipes/mock-scene.md).
 
 ## Reuse the real components, never rebuild the UI
 
 Every scene should render the real production component the feature uses, fed
-with fake props or fake store state. A hand-built copy drifts away from the
-real app as soon as either one changes, and it shows.
+with fake props or fake store state. A hand-built copy drifts away from the real
+app as soon as either one changes, and it shows.
 
 There are two cases, and each needs a different approach:
 
-**The component is pure props.** `WeightModelRow` works
-this way. Read the component's prop type and build fake data that matches it.
-Use real branded id casts (e.g. `'x' as Agent['id']`) and real enum values.
-Pass it straight in. No store involved.
+**The component is pure props.** `WeightModelRow` works this way. Read the
+component's prop type and build fake data that matches it. Use real branded id
+casts (e.g. `'x' as Agent['id']`) and real enum values. Pass it straight in. No
+store involved.
 
-**The component reads the zustand store.** `SessionOverviewPane`
-and `StageBoard` work
-this way. `useAppStore` is a bare `create()` store: no `persist` middleware,
-and no Tauri side effect on `setState`. So it is safe to fill it directly:
+**The component reads the zustand store.** `SessionOverviewPane` and
+`StageBoard` work this way. `useAppStore` is a bare `create()` store: no
+`persist` middleware, and no Tauri side effect on `setState`. So it is safe to
+fill it directly:
 
 ```tsx
 useEffect(() => {
@@ -178,71 +99,68 @@ useEffect(() => {
 ```
 
 The hard part is knowing which keys to fill. Read the component's hook calls
-(`useAppStore((s) => s.foo[id])`), then every hook those call in turn, not
-only the top-level props. If a hook one level down needs a key you didn't
-fill, nothing crashes. It quietly renders empty, and that looks like a bug in
-the component instead of a gap in the mock.
+(`useAppStore((s) => s.foo[id])`), then every hook those call in turn, not only
+the top-level props. If a hook one level down needs a key you didn't fill,
+nothing crashes. It quietly renders empty, and that looks like a bug in the
+component instead of a gap in the mock.
 
-## Gotchas hit while building the scenes
+## Traps of a scene
 
-- **Every "role" badge goes through `classifyAgent`.** The
-  `agentKindOverride` entry for the agent id wins, then `agent.kind`, then the
-  agent name. Setting `kind: 'implementer'` on the agent is enough.
-  Functions that take `agentKindOverride` as a parameter
-  (`sessionSpendByAgent`, `buildTimelineGroups`) read what they are given, not
-  the store.
+- **Every "role" badge goes through `classifyAgent`.** The `agentKindOverride`
+  entry for the agent id wins, then `agent.kind`, then the agent name. Setting
+  `kind: 'implementer'` on the agent is enough. Functions that take
+  `agentKindOverride` as a parameter (`sessionSpendByAgent`,
+  `buildTimelineGroups`) read what they are given, not the store.
 - **Provider/model routing badges** fall back to `run.modelOverride` /
   `run.providerOverride` on the `Agent` object when the
-  `agentModelOverride`/`agentProviderOverride` prop maps are empty. Use real
-  ids from `packages/core/src/providers/*/catalog.ts` (e.g. cursor's
+  `agentModelOverride`/`agentProviderOverride` prop maps are empty. Use real ids
+  from `packages/core/src/providers/*/catalog.ts` (e.g. cursor's
   `composer-2.5-fast`, codex's `gpt-6-astra` or `gpt-5.6-sol`), not made-up
   strings. `RoutingLabel` and the model picker look up their labels in that
   catalog.
-- **Fan-out / sub-agents** in the workflow detail come from
-  `sessionPhaseRuns`: an agent with `parentAgentId` set is a child of that
-  step. `RunGraph` numbers it (`2.1`, `2.2`) and draws it one step in under its
-  parent. You don't compute or render that yourself.
-- **Mounting anything that calls `useToast` on its own throws `useToast must
-be used inside ToastProvider`.** `main.tsx` renders `MockScene` in place of
-  `App` under the `MOCK_ENABLED` gate, so a scene never inherits `App`'s
-  `ToastProvider`. A scene that renders such a component wraps itself in
+- **Fan-out / sub-agents** in the workflow detail come from `sessionPhaseRuns`:
+  an agent with `parentAgentId` set is a child of that step. `RunGraph` numbers
+  it (`2.1`, `2.2`) and draws it one step in under its parent. You don't compute
+  or render that yourself.
+- **Mounting anything that calls `useToast` on its own throws
+  `useToast must be used inside ToastProvider`.** `main.tsx` renders `MockScene`
+  in place of `App` under the `MOCK_ENABLED` gate, so a scene never inherits
+  `App`'s `ToastProvider`. A scene that renders such a component wraps itself in
   `ToastProvider`.
-- **`AppShell` already has a `leftRail` slot.** You need no layout code to
-  add the places rail to a scene. Pass the component into that prop.
+- **`AppShell` already has a `leftRail` slot.** You need no layout code to add
+  the places rail to a scene. Pass the component into that prop.
 - **A fixed timestamp drifts every day.** The UI measures elapsed and relative
-  times against the real clock, so a literal `'2026-08-25T17:57:00.000Z'`
-  reads as a step running for days. Wrap every seeded instant in
-  `sceneClock` (`apps/desktop/src/app/components/MockScene/sceneClock.ts`):
-  `clock.iso({ at })` and
-  `clock.ms({ at })` shift it so the anchor lands on the moment the scene
-  loaded, and the gaps between events stay exact. Files that share seed data
-  use the same anchor. The anchor must be at or after the latest instant its
-  clock shifts, including instants computed from a seeded one, or events land
-  in the future. A grep for ISO literals misses dates assembled at runtime, so
-  also search the scene for template literals such as
+  times against the real clock, so a literal `'2026-08-25T17:57:00.000Z'` reads
+  as a step running for days. Wrap every seeded instant in `sceneClock`
+  (`apps/desktop/src/app/components/MockScene/sceneClock.ts`):
+  `clock.iso({ at })` and `clock.ms({ at })` shift it so the anchor lands on the
+  moment the scene loaded, and the gaps between events stay exact. Files that
+  share seed data use the same anchor. The anchor must be at or after the latest
+  instant its clock shifts, including instants computed from a seeded one, or
+  events land in the future. A grep for ISO literals misses dates assembled at
+  runtime, so also search the scene for template literals such as
   `${DAY_TWO}T10:05:00.000Z`, date-only constants such as `'2026-09-17'`,
   `Date.UTC`, `new Date(` with numbers, and arithmetic that adds minutes to a
   seeded NOW. A scene built on `Date.now()` needs no clock.
-
 - **A studio can reach `invoke()` through a hook you never render.** The rule
   above says the render must never depend on the Tauri runtime, and
-  `ImpactStudio` keeps it. Its `useImpactMetrics` queries the database
-  directly, fails, and catches its own error. The provider scope the scene
-  opens on renders nothing from it. Filling the store cannot reach that hook,
-  because it does not go through a store action. When a scene mounts a studio,
-  open it on the scope whose panels read from the store. Check the console
-  before you trust a screenshot that looks full. `?scene=impact-deleted` fills
-  every panel instead: it answers the Impact queries through `mockIPC`
-  (`impactDeletedSeed.ts` matches each SELECT by its text) and seeds the
-  deleted sessions into `dormantSpend`. Capture it without `&brand=1`: the brand
-  chrome pins the Home Spend card to a fixed figure that ignores deleted sessions.
+  `ImpactStudio` keeps it. Its `useImpactMetrics` queries the database directly,
+  fails, and catches its own error. The provider scope the scene opens on
+  renders nothing from it. Filling the store cannot reach that hook, because it
+  does not go through a store action. When a scene mounts a studio, open it on
+  the scope whose panels read from the store. Check the console before you trust
+  a screenshot that looks full. `?scene=impact-deleted` fills every panel
+  instead: it answers the Impact queries through `mockIPC`
+  (`impactDeletedSeed.ts` matches each SELECT by its text) and seeds the deleted
+  sessions into `dormantSpend`. Capture it without `&brand=1`: the brand chrome
+  pins the Home Spend card to a fixed figure that ignores deleted sessions.
 
 ## Capture the actual image, not a browser-pane screenshot
 
 The screenshot tool of an interactive browser pane adds its own chrome (a tab
 badge, capture-indicator artifacts), and it caps the image at a smaller size.
-For the file that gets committed and posted, run headless Chrome from the
-shell against the same localhost URL:
+For the file that gets committed and posted, run headless Chrome from the shell
+against the same localhost URL:
 
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
@@ -272,694 +190,9 @@ seeds the Settings storage folders, so Settings > Storage shows what can go.
 
 Fake workspace names, session goals and usernames must be generic but
 believable. They must never be a real client, project or person. Seeds use one
-fixed vocabulary: workspaces Harborline, Northwind, Acme, Cascade and
-Cascadia; repos ledger-core, notify-relay, payments-api, billing-api,
-web-console, storefront-web, core-api and reporting-analytics; people named by role (platform lead, finance lead, reviewer),
-never by a personal name. Include at least one "hard" task among the fake ones
-(a rate-limiting bug, a rounding bug), not only trivial ones. If every task
-looks easy, the product looks like it's only for easy tasks.
-
-## What already exists
-
-`apps/desktop/src/app/components/MockScene/` holds one scene component per
-screenshot. Each one is registered by its id through the `scenes/u*/`, `scenes/surfaces/*/` and `scenes/hero/` globs ([recipes/mock-scene.md](recipes/mock-scene.md)) and filled
-from `apps/desktop/src/app/components/MockScene/mockFixtureData.ts` plus its own seed module. Read
-`scenes.txt` before you build anything. The surface you need is often already there,
-and the keys are the `?scene=` values. The scenes cost nothing at runtime when
-`VITE_GOODBOY_MOCK` is unset.
-
-README images always show the app around the feature. Two frames wrap them:
-
-- `ShellFrame` in `scenes/shellChrome.tsx` (top bar, sessions sidebar,
-  footer) is for anything inside a session. Fill it with `seedShellChrome`.
-- `StudioFrame` in `scenes/StudioFrame.tsx` (top bar and footer) is for studios
-  such as Settings, Impact and Tasks. Fill it with `seedStudioChrome`.
-
-Every frame (these two, `audit/WorkspaceFrame` and the board shell) takes its
-column actions, studio and overlay layers from `scenes/useSceneShell`, which
-runs the app's own `useAppOverlays`: Board, Tasks, Chat, Workflows and Settings
-in the column work as in the app, Settings opens as a page beside the column and
-**Back to app** returns. A scene that installs its own IPC answers goes through
-`scenes/mockSceneIpc.ts`, which answers editor and browser detection, `db_select`,
-the workflow and budget rule lists and the unread list with an empty list, and
-`db_execute` with no rows touched, when the scene has nothing, so Settings and
-the Branch page open there too. A bare `mockIPC` answers `undefined` and the
-real code crashes on it in a browser, never in a unit test that mocks `invoke`. The `shell`
-scene mounts the real `SessionWorkspace` (session head, **Ask**, page rows that
-move), and a scene that opens a session seeds its agents and plans so the
-overview never stays on its loading skeleton.
-
-A scene whose flow writes can be clicked through, not only looked at.
-`scenes/sceneDatabase.ts` (`installSceneDatabase`) keeps the settings rows in
-memory and answers the live session ids, so **Pin session** and **Unpin
-session** run the real `changeSessionPins` and the Pinned group follows (the
-sidebar scenes seed the pin row too, so a new pin never wipes the seeded ones),
-and a held run's approval writes its rows. `scenes/scenePlanEngine.ts`
-(`installScenePlanEngine`) answers the plan flows at the store: an added
-comment is a draft, **Send to planner** marks it sent, runs the planner as a
-running turn for 1.4s and lands v3 with the comments addressed (or answers
-without a change for the reply-only scene), **Save** writes the new text as the
-next version unless the scene is the conflict one, and the next step starts at
-once. Approving a plan is the real `approveWorkflowRunPlan`. The plan drawer
-scenes and the plan scenes of the run page install both. `plan-drawer-follow`
-opens the drawer over the Overview, so **Approve** raises the "Plan approved"
-toast with **Follow the run**; over the run page the toast has no action,
-because the page is already there. `plan-drawer-approved` is the orchestrated
-case: the run has no next step yet, `?approve=1` presses **Approve** on its own,
-and reopening the plan through **Review plan** shows **Approved** with no
-primary.
-
-Scenes that set a state through query params (`&mode=`, `&v=`, `&open=`,
-`&view=`) live in `scenes/audit/`, one file per scene, and share the frame,
-settings and workspace seeds there. They are registered in `MOCK_SCENES` like
-every other scene. A scene opens a studio through the same entrance the app
-uses (a store opener or a click on the real control), never by mounting the
-studio itself.
-
-The setup and Workspaces scenes live in `scenes/onboarding/` and sit in one
-`ONBOARDING_SCENES` block of `registry/base.ts`, each state once per theme:
-`onboarding-step-<state>-<theme>` for the first launch (six agents states, three
-of the code, three of the first task),
-`onboarding-new-workspace-<state>-<theme>` for the one form,
-`onboarding-home-<state>-<theme>` (list, new, empty),
-and `onboarding-brand-tile-<theme>`. The step
-scenes share `wizardSceneSeed.ts` (Acme web, the plain Acme docs, four agent
-CLIs) and settle all motion, because a headless capture does not advance CSS
-motion. Two take params instead, for the guide figures, whose shots switch
-theme with `&theme=`: `onboarding` opens the real first launch through its open
-event, with `&step=first-session` for the last step, `&agents=` an agents state
-(`looking`, `ready`, `several`, `signin`, `none`, `error`, `outdated`), `&code=` what the
-search finds (`found`, `many`, `nothing`) and `&ws=` a workspace state (`none`, `repo` for
-Acme web, `folder` for Acme docs), and
-`onboarding-home&state=` shows Workspaces in `list`, `new` or `empty`.
-
-`demo` is the playground, a guided path and not a catalog. Its unit is the
-step: one action the visitor does in the app. A group (`demoChapters.ts`, names
-and one line in `demoGroups.ts`, which the phone page reads too) is an ordered
-list of steps and a list of frames. A step is a hint (`hints/demoHintTypes.ts`):
-`instruction` for the one line before the press, `working` for the lines after it,
-`limitMs` for the time after which the dock says the step is stuck, `beat` for the frame it lives in,
-an anchor, and two checks. A frame (`DemoBeat`) is another scene loaded in an
-iframe of the same server (`?scene=<id>&<params>&theme=<dark|light>`), so every
-frame gets a clean store and its own timers. The stage fills the space the page
-leaves it and the app fills the stage: a frame's viewport is the stage box
-divided by a scale that is the one of a 1280 by 800 app fitted to the box and
-never above 1 (`appSize.ts`, `stageFitOf.ts`, measured by `useStageBox`), so the
-app is never zoomed: a bigger stage shows more room, not bigger type. Every
-group uses the same scale. With no rail the stage takes the whole width, so the
-scale is set by the height.
-`#<group id>` in the URL opens a group the visitor may open, and anything else
-opens Set up (`defaultGroupId.ts`); a hash that names a locked
-group is rewritten in place (`replaceState`) to the first open group, a page
-load on a finished group is rewritten in place to the group where the story
-stands (the first open one, or Get Goodboy once every group is done,
-`useAutoAdvance`), and a
-hash that names no group is rewritten in place to the group shown (on load the
-one it opens, later the one already on screen). Every
-group the visitor picks adds a history entry (`pushState` in `useChapterHash`),
-so Back moves to the group before and never leaves the site.
-
-The top bar holds the position: three ticks (`DemoTicks`, a `tick` word per
-group in `demoGroups.ts`: Set up, Run, Ship), then Hide hints,
-Restart and the theme switch. There is no rail, no chapter title and no footer
-navigation around the app: the page is the top bar, the stage and the dock. A
-done tick carries a check, the open one is selected, a locked one is muted. Each
-tick names its group to a screen reader, and a hidden `h1` carries the group title. The
-number of the step is only in the dock. Get Goodboy joins the ticks as the last tick once
-every group is done. A tick label never wraps. Below 1280 px the getgoodboy.dev
-link leaves the top bar, and below 1024 px the Playground word goes and Show
-hint, Hide hints and Restart keep only their icon (`DemoTopBar`), so every tick
-and Get fit from 768 px up. Keys still move between groups (`useDemoKeys`).
-
-The path is sequential (`hints/groupAccessOf.ts`). A group is `done` once all its
-steps are, `locked` while a group before it is not done, and `open` otherwise;
-the first group is open from the start. A locked
-tick is muted and `aria-disabled`: a click does nothing and it preloads nothing.
-A done group stays open to
-replay: its tick keeps its check, and a press on it (or the arrow keys, or Back) resets that
-group only and plays it again in a fresh frame (`onReplay`); the groups after it
-that are not done lock again until it is done. A hash that names a locked group
-opens the first open group. Get Goodboy is locked until every group is done.
-
-A group moves on by itself (`useAutoAdvance`). The moment its last step is credited
-(`isDone` of `stepsOf`) the playground opens the next group that is not done, the way Next
-does: the hash gets a history entry, the tick is selected and the focus goes back to the
-playground. Only the last step of the demo stays (`dwellMs`, 2.4 seconds) before Get
-Goodboy. There is no card and no click. Under reduced motion the swap has no fade, the same
-as any frame swap. Inert frames never take the focus: a directed frame refuses
-a programmatic `focus()` while its iframe is `inert` (`guardInertFocus.ts`,
-installed with the demo IPC), so a preloaded frame that boots cannot blur the
-field the visitor is typing in. A frame that still grabs the focus while it
-boots (Chrome lets even an inert or preloaded one do it, with no `focusin` on
-the playground) is caught on the window `blur`: the stage gives the focus back
-to the playground. The outline and the dock wait for the
-320ms crossfade of a frame swap to end, so a hint never lands on the frame
-that is fading out.
-Restart clears every group and goes back to the first step of Set up. The top bar's
-left side holds the logo and a getgoodboy.dev link back to the website (both
-carry the current `?theme=`). The download lives only on the Get Goodboy
-screen (`DemoClosing`) and follows the visitor's system (`currentPlatform`,
-`closingCopyOf`): Download for macOS, Download for Linux, or on Windows a note
-that Windows is on the way and no button. Its link carries the current
-`?theme=` (`downloadHrefOf.ts`), and a ghost Star on GitHub link, the one the
-phone page uses, sits beside it, with a ghost Replay the demo that restarts
-from Set up. Above them stand the title and one sentence
-(`closingCopyOf`). While Get
-Goodboy is open the top bar drops Hide hints and Show hint, and its tick
-turns done once visited (until Restart). A hint the visitor dismissed shows a Show hint
-button in the top bar. The stage keeps the frames it preloads `inert`, and
-takes the focus back if one gets it, so the wrapper keys work on a fresh load.
-The page behind the stage uses the
-`surround` surface, a touch darker than the app surfaces (lighter than the
-first cut in dark), so the app frame reads as a window.
-
-The theme has one owner, `useDemoTheme`: the `?theme=dark|light` of the url
-wins on first load, then the choice kept under `goodboy-demo-theme` (every read
-and write survives blocked storage), then dark, and the param is stripped from
-the url right after. The website appends it at click time from its own theme
-(`website/src/lib/syncDemoLinks.ts`, one delegated listener, never read
-during render because the site prerenders). Toggling the theme never reloads a
-frame: frames are keyed by scene, params and replay (`frameKey.ts`), not by
-theme, the stage sends every ready frame a `theme` command, and the frame
-applies it live. The app's own theme control inside a frame reports `theme` to
-the playground (same envelope, origin and source checks, one report per change
-the frame did not receive from the playground), which switches the wrapper and
-sends it on to every other frame.
-
-Every beat frame carries `&director=1`. Without that param a scene stays as
-static as before, so screenshots and the a11y suite never see a director. With
-it, `MockScene` mounts `demo/DemoDirector`, which waits for fonts and two
-painted frames, then builds the scene's timeline from the seeded store
-(`demo/director/demoTimelines.ts`: `story-bring` and `story-start` share
-`storyStartTimeline`, then `story-run`,
-`story-review` and `demo-storage`; any other scene gets an empty one). A timeline rewinds the
-seeded state in `prepare` and replays it as cues `{ atMs, apply }` against the
-real `useAppStore`, on a playback clock that leaves pauses out. A played flow
-shows the work before the result: the user message, a Thinking beat of one to
-one and a half seconds, the agent's text, its tool calls, then the hand-off, with
-the final state and the coach reveal written in the last cue only
-(`demo/director/cueClock.test.ts` keeps each script inside its budget). Assistant
-text streams a sentence every 600ms (`TEXT_SENTENCE_MS` in
-`director/textCuesEndMs.ts`). The review fix (`director/resolveFixCues.ts`)
-ends at 4500ms. The run of the story plays in the chat of the Lead, in runs of cues that end
-inside 3 seconds each and never more than two in a row before the next press. Tool calls and
-edits replay what `storyContent.ts` and the shared Auto seed already hold.
-Assistant text
-marks the live text registry first, so it streams through the product's own
-reveal. The frame and the playground talk over `postMessage` on channel
-`goodboy-demo`, version 1, both sides checking origin and the exact source
-window. The frame reports `ready` (seeded and painted, cues waiting), `progress`,
-`complete` and `hint` (a cue's `hint({ text })`, for step hints the shell does
-not draw yet); the playground sends `play` once the frame it shows is ready.
-The frame still answers `pause` and `restart` (a restart carries a higher
-generation, restores the store it had before the first cue and drops every
-report from an older generation), but the shell no longer sends them. The
-stage shows a frame only once it reports `ready`, keeping the previous one on
-screen until then. A step counts as done only when its played run has written its final state (Start: the open question exists), so a group never finishes mid-run. A group that continues the same story (`isContinuation` in `demoChapters.ts`: Run the work) keeps the live frame when the visitor moves on right after finishing the one before (`carry` in `useBeatPlayer`), so the run just watched is not reseeded; a direct entry, a replay or Review and ship loads the scene's own seed. The story-start and story-run frames install the same flow (`installStoryFlow.ts`) for that reason. Inside a group nothing moves on by itself: the visitor
-drives, and the frame changes only when the next step lives in another frame,
-after the result of the step before it was shown; only a finished group hands
-over to the next one by itself. The frame shown is the one named by the step in
-progress (`useDemoHints` returns `beatIndex`; `useBeatPlayer` only loads it), so
-a state earlier than one already reached is never shown again. Several steps can
-share a frame, and then the visitor's own actions in the app move the scene
-(each of the first three groups is one frame, Review and ship has two). Replay loads the group's frame in a
-fresh frame and clears its progress. A pointer or key press inside
-a frame settles its cues at once (`settle` in `createSceneDirector.ts` applies
-every cue left and reports `complete`), so the scene never writes over the
-visitor's changes and there is nothing to pause. Under reduced motion the
-frame runs `prepare` and applies every cue before it reports `ready`, so it
-opens on the timeline's final state (a working run ends finished). In a directed frame `sendTurn` is
-simulated: it appends the user turn, runs the agent and streams a reply
-through the same live text path, so a composer never reaches IPC. Sends and
-answers share one `createReplyRuns` per frame: every run gets its own id, a
-second reply for an agent waits until the first one ends (the agent stays
-running in between), and a timer whose run is no longer active writes nothing.
-Every reply, queued or streaming, and every other simulation (a run step, a
-review fix, an Auto run) registers in the one run scope of `demoRunRegistry.ts`
-and leaves it once its last cue lands. A simulated reply calls the send's
-`onSettled` when it ends or is stopped, so sent plan comments turn addressed
-only when their own reply finishes and go back to drafts when Stop ends it. A restart or a closed frame cancels the pending replies and
-the whole scope before the director restores the store, and a timer from an
-older generation writes nothing. Stop cancels the agent's runs through the same
-scope, and
-`useFakeTauri` keeps its fake boundary for the whole visit.
-
-A directed frame also installs one demo IPC boundary before the scene mounts
-(`demo/director/installDemoIpc.ts`). A scene's own handlers (`useFakeTauri`,
-`mockIPC`) stack on top of it; the boundary answers settings from a local table,
-accepts writes, answers a few list and status commands, and parks every other
-read until a scene handler can answer it, so a seeded store is never wiped and
-nothing throws. Commands that would leave the mock world (`git_push`, GitHub
-writes, links, editor and Finder opens, chat replies) show a calm Demo playground
-notice through the undo toast bridge instead (`demoExitNotices.ts`). A timeline's `setup` swaps the store actions a flow needs for local simulations that change the real store only as their simulated step lands. The demo tells one story, HBL-412 (retried webhooks post a second credit), in three groups and thirteen presses, one tick each for Set up (an agent, Use Harborline, Linear, Start), Run (Answer, Send, Approve and build) and Ship (line 29, Fix now, Apply, Push 1 commit, Merge when checks pass, Delete folder and branch); the copy of every step is in `demo/hints/`, the story's own text in `scenes/story/storyContent.ts`.
-
-Set up is `story-bring` (`StoryBringScene.tsx`, `useStoryBring/`, `storyBringIpc.ts`, `hints/setupHints.ts`): the real first launch seeded by `seedWizardScene` with Claude, Codex and Cursor ready, three folders for code and no workspace. It takes four presses, all by the visitor: no hint presses a button by itself. The first outline is around the three agents, so nobody is preferred. Use Harborline goes through the real `createWorkspaceWithFolders`. Linear opens the product's own connect frame in place; `pasteExampleKey.ts` pastes `STORY_EXAMPLE_KEY` on it as a person would, the product's own check runs `linear_key_proof`, and `storyBringIpc.ts` answers it after 900 ms (any other key gets the real error). When Linear is connected and its proof has gone, `typeStoryTask.ts` picks HBL-412 and writes the task into the real field. Start runs `landOnRun.ts`: it seeds the story world, installs the story's simulations, plays `storyStartCues.ts` and hands the agent of the first press to the session (`providerPreference`), so `storyProvidersOf` lets that one lead and the next one in the order Claude, Codex, Cursor take over at the limit. The setup closes on the chat of the Lead, where its question comes, and Run goes on in the same frame.
-
-`story-start` (`StoryStartScene.tsx`, `useStoryStart/`, `landOnTasks.ts`) is no step of the demo. It opens the Tasks page on HBL-412 with the same simulations, for the browser test that starts a run from an issue.
-
-Run the work is `story-run` (`StoryRunScene.tsx`): the chat of the Lead with its question open, which is where the Start of Set up ends. In the playground that Start plays instead of landing there. `installStoryStart.ts` swaps `openSessionDraft` so the brief the product drafted from the issue is cleared and written back in steps (`storyBriefCues.ts`: title at 100ms, the sentences up to 600ms and the draft ready at 700ms; the product shows no drafting state, so the box stays empty with its own Start disabled until the first text, and pressing Start early stops the writing). It swaps `startSessionFromDraft` for a local one that seeds only the shell (`seedStoryShell` in `storyWorld.ts`) and plays `storyStartCues.ts`: the Lead speaks, a Scout finds the cause, the Lead asks. The cue that writes the question also picks its recommended answer (`pickStoryAnswer`), so one press of Answer is enough. `showStoryRun.ts` keeps a visitor inside the session on that chat.
-
-The visitor stays on that chat for the three steps, and the cues never draw a line of their own: they change the tree view, the transcripts and the agents, and the app decides what to show. `storyAnswerCues.ts` lets a Planner write plan 1, then `storyDraftCues.ts` writes the change into the real box, letter by letter, and does not send it. Send goes through the real `sendTurn` (`installStoryRun.ts`): the message sets `sentChange` on the view, so the app puts plan 1 on hold and takes Approve away, and `storyChangePlanCues.ts` starts the Planner on the same plan (`openReviseDelegationId`) and writes plan 2 with one more step. `storyIpc.ts` answers the read of plan 1, so the card marks the step **New**. `Approved plan v2.` runs `storyWorkCues.ts`: an Implementer in payments-api and a Scout that reads ledger-core side by side, the Scout moves to the next provider at the limit, then a Tester, and the Lead asks to open the pull request (`askStoryPullRequest.ts`). Who the agents are, their task and their result is one table (`storyCast.ts`), and `storyProvidersOf.ts` is the one place that says who works first and who takes over.
-
-Review and ship starts on `story-review` (`StoryReviewScene.tsx`, `storyReviewSeed.ts`): the real Branch page of the resolve seed on its Changes tab, at the webhook file, with a pull request dana-r opened and no comment yet. One value, the phase (`storyBranchPhase.ts`: asked, fixed, pushed, armed, merged, clean), gives every answer: `showStoryBranch` writes the pull request, its checks, reviewers, threads and mount, `storyReviewGit.ts`, `storyCommitsOf.ts` and `storyDiffOf.ts` (six files, and the five lines of the fix from the phase fixed on) answer git, and `storyGhAnswerOf.ts` answers GitHub, so nothing from an earlier phase can show after a later one. `installStoryReview.ts` runs the fix (`installResolveActions.ts`, `resolveFixCues.ts`), and its presses are the real ones of the page: line 29 opens the comment box and `typeStoryComment.ts` writes the comment into it when it is empty, without sending it; Fix now starts an agent whose answer lands under that line; Apply makes the commit and lands on the first tab; Push 1 commit sends it and nadia-p approves; Merge when checks pass turns on auto-merge through the port and the merge comes 2.6 s later, and Delete folder and branch leaves the line with Undo, which brings the folder back.
-
-A hint can name the controls its step does not want pressed (`isBlocked`): the guard stops a click, Enter or Space on them, so one press moves a step. `isOtherControl` spares any control that carries a `data-demo-anchor`; the Set up and Hand off steps block every control and every Tasks row (`isAnyControl` and `role="option"`) except the step's own target, so no other tool, task or setting can end the group early. The scene hides the Run started and Session started toasts of a directed frame, so a toast never sits under a coach mark. `&theme=dark`
-now forces dark the same way `&theme=light` forces light, so a frame never
-follows a stored preference.
-
-Keys inside a frame: a directed frame registers `palette.open` (Cmd+K) and
-`search.open` (Cmd+Shift+F) and `find.view` (Cmd+F, the Browser's bar or else the page bar) itself, through `scenes/useSceneShortcuts`, since `App`
-and `useAppShortcuts` never mount in a scene. Every shell frame supplies
-`AppShell.leftRail`, the places rail, which has no fold. When the focus is on the playground and not in the frame, `useDemoKeys`
-hands Cmd+K, Cmd+F and Cmd+B to the stage, which focuses the frame and sends a
-`shortcut` command; the frame replays it as a keydown for the same shortcut.
-The wrapper's own keys (arrows, H, R) ignore a text field, and a frame that has
-the focus keeps its keys to itself. Search answers from the simulated store
-(`director/runDemoSearch.ts`: session goals and the visitor's messages), not
-from the search index.
-
-Studios outside the flows answer calmly instead of waiting: the demo boundary
-answers the Impact aggregates, the starred issues, GitHub issue and PR lists,
-the default branch, the monitor snapshot, the folder lookups and the search
-index size (`demoIpcHandlers.ts`, `isEmptyRead.ts`, which only matches the
-Impact queries and never a read that loads the sessions), and a directed frame
-seeds a loaded Context for each session (`installDemoContext.ts`) and a quiet
-Monitoring snapshot (`installDemoMonitor.ts`). Start on a plan, and any next
-step that spawns an agent, runs `createSimulatedSpawn.ts`: it adds the agent to
-the session, opens it and streams a short reply, and a timeline that has its
-own spawn (Auto) keeps it for its session.
-
-A group carries an ordered list of hints (`demo/hints/`, typed in
-`demoHintTypes.ts`), and each one is a step: an id, the `instruction` (what to press, with
-the name of the control in bold), `working` (each line of the work with the check that makes
-it true; the last true one shows), `limitMs`, the `beat` (the frame it needs), an anchor
-and two checks, reveal when and done when. The anchor is a
-selector inside the frame (an existing `aria-label` or role, or a
-`data-demo-anchor` that only the demo reads), and the two checks read the real
-store and DOM of the frame. Once a frame is ready the stage sends it `hints`
-(the group id and the ids of the steps already done); the frame's
-`createHintEngine` re-measures on store changes, DOM mutations, scroll and
-resize in one animation frame, and every 250 ms in case a layout shift or a
-stalled frame hid the change, and works on one step only, the first one not yet
-done, in the authored order: it reports `anchor` (that step, with its rect, or
-`isOffscreen` when a scroll container or the viewport hides it) and `tried`
-(its done check held after its reveal check did). A new step, a step whose
-control goes from no rect to a rect, or a step that switches between its own
-control and its way back is reported only once its control holds still: the
-same rect on two animation frames in a row (`STABLE_FRAMES` in
-`director/createHintEngine.ts`) and no finite animation or transition running on
-the control or a parent (`getAnimations()` on the frame document, so a drawer
-that slides in after its first paint is waited for). A looping animation never
-holds a hint, and after 1200 ms (`ARRIVAL_CAP_MS`) the hint shows anyway, so a
-hint appears once, in its final place; a step already shown follows its
-control on the next frame, so the ring tracks a scroll. A later step is never lit,
-never armed and never credited early, and a press on a later control counts for
-nothing. The done check compares against the store as it was when the reveal
-check first held, so data a scene seeds after the engine starts never counts as
-the visitor's action; a reveal check therefore waits for its control to render.
-A step whose control is gone once it is passed (the question after Answer, the
-composer after Add comment) also holds its reveal and done checks on the store,
-so a visitor who went ahead with Hide hints on, or answered another way, still
-gets it credited. A hint may name a way back, `recoveryAnchor` and `recovery`
-(`instruction`, in `hints/demoHintTypes.ts`): the engine
-tries the step's own anchor, then the way back, and reports `isRecovering` on
-the anchor report when it used the second; a press on the way back never counts
-as the step's press. While recovering, the dock says `recovery.instruction`. Start uses the row of HBL-412
-as its way back when the visitor closed the task. A step that names its own control (`press`)
-counts only a press of that control.
-Reports carry the frame's generation and the stage drops any from an older
-generation or another frame. A frame that reports `ready` again (it reloaded)
-loses its note, and the stage sends it `play` and `hints` again. The guide
-never draws a sentence inside the app frame. The stage draws one 2px outline on
-the target through the stage scale (`DemoCoachMark`, the only layer inside the
-stage, never taking a click) and the sentence sits in a dock below the frame
-(`DemoDock`, a fixed row of 52px so the frame never resizes when a sentence comes
-or goes, and the one live region of the page). Before the press it holds "6 of 10"
-(`hints/stepNumberOf.ts`, the only place that counts, over all the groups) and the
-instruction, which stays until the press. After it a dot and the `working` line. Past
-`limitMs` it says "This takes longer than it should. Press Restart." A step that is done
-leaves its last working line there until the next control is on screen, then the next
-number shows (`hints/stepLineOf.ts` decides, `RESULT_DWELL_MS` is 0). The dismiss button is
-there while the outline is, and Show control for an offscreen control.
-There is no tip, no blur, no halo and no pill over the app. The outline goes away as
-soon as the visitor presses that control (`isPressed`, the press on the very
-element the hint anchors; a click that only focuses the composer keeps it), so
-it never covers what the control opens. The press is reported from the click's own
-capture phase, before the control can go away, so the line of the
-work shows at once. The press ends once the lit control is another one that is still on
-the page, so a step that points back at an earlier control lights it again. A
-pressed control that leaves the page keeps the press until the step is done or
-its way back is lit, so the outline of a step whose press swaps the screen (Create
-workspace, Start fix) is never drawn again over the next screen. A control
-scrolled out of view gets Show control in the dock,
-which sends `reveal` so the frame scrolls it into view once. Before that the guide
-scrolls by itself (`director/createControlScroller.ts`): it waits until the
-control has kept its place for five painted frames, so it never pulls against a page that is
-still opening, and never scrolls again after the visitor did. The coach X and
-Escape put only the open outline away and keep the line (`dismiss` in `useDemoHints`; the next step
-shows as usual) and H or Show hint in the top bar brings it back. The frame
-forwards the playground keys (`director/forwardDemoKeys.ts`, installed by
-`useSceneDirector`): a keydown of ArrowLeft, ArrowRight, h or H inside the frame,
-with no Cmd, Ctrl or Alt, outside a text field and not handled by the app, is
-dispatched again on the frame element and bubbles to the playground, so the
-keys work after a click in the stage. Escape is not forwarded: the app owns it
-for drawers and confirms. Only Hide hints and Show hints in the top
-bar turn every hint off, and the choice is kept in the tab. There is no Skip, as
-a step the visitor did not do would break the story after it.
-
-`hints/visitorCopy.test.ts` holds an instruction to 16 words and a working line to 8.
-Simulated replies speak as the agent on the
-sample project and never mention the app or the demo. Progress is the list of
-done steps per group, kept in `sessionStorage` under `goodboy-demo-hints`
-(every read and write survives blocked storage), so a new tab starts fresh,
-and Replay clears the open group only. A page load, or leaving the group for
-another one, drops the done steps of a group that is not fully done, because its
-scene restarts from the beginning (`hints/settledProgressOf.ts`, `settle` in
-`useHintProgress`); a finished group keeps its check and its unlock. Replay bumps the group's `epoch`; a mark
-made against an older epoch is dropped, so a stale tab cannot bring a replayed
-group back. A `tried` report is accepted only for the step that is next, in
-`useDemoHints`, as well as in the engine. Every group has its data file:
-`setupHints.ts`, `runHints.ts` and `shipHints.ts`. `data-demo-anchor` marks only controls with no stable name:
-the setup buttons, Start session on a task, the Start button of the New session
-page, Auto's approve button, Start fix and the storage Remove button. Every group is walked to
-its last step in a test.
-
-The story, review and Storage frames seed Harborline through
-`activityRunSeed.ts`, `resolveSeed.ts` and `audit/settingsSeed.ts`, and all
-three take its id from `BRAND_WORKSPACE_ID` in `brand/canon.ts`. The avatar
-color is a hash of the workspace id, so a seed with its own id paints
-Harborline another color (`scenes/demo/harborlineAccent.test.ts`).
-
-`pnpm e2e` is the check of the playground
-([testing.md](testing.md#the-app-is-pressed-in-a-real-browser)). For a picture of
-every step, or its layout shift and long tasks, start the mock dev server on 5230,
-then run `pnpm demo:walk --out-dir <folder>` (`scripts/demo-walk.mjs`). It
-presses every step's control in headless Chrome, as a visitor would, and saves a
-coach and a result picture per step (the second one shows the next instruction) plus `walk-<size>-<theme>.json`. Before each
-press it re-reads the control until the ring holds still and the control is
-enabled. It reads the dock (`[data-testid=demo-dock]`), the ring
-inside `demo-coach-mark` and the three ticks (`nav[aria-label="Playground
-groups"]`), and it watches layout shift and long tasks in every frame with a
-`PerformanceObserver` installed before the page loads. A step fails
-when its instruction never shows with an outline, its ring never holds still on a usable control, the
-number never goes on, its group's last step never moves on to the next group,
-a guide layer is drawn inside the app frame, the dock covers any of the frame,
-its layout shifted by more than 0.05 or one task ran longer than 200 ms
-(a shift in the 500 ms after a press does not count, as the browser rules for
-layout shift say)
-(`scripts/lib/demoStepProblemOf.mjs` holds the limits). When the point at the
-ring centre is not a control, the walker presses the smallest control inside the
-same anchored block and fails the step. A step that fails on layout shift prints its five largest sources
-(node, previous and current rect, and the milliseconds from the press) and saves
-them in `<n>-<step>-shifts-<size>-<theme>.txt`; `walk-<size>-<theme>.json` keeps
-the top eight per step in `shiftSources`, and `resultTrace` keeps the number and the
-line of the dock over time. A shift counts whether or not it follows a press. The summary line prints the fallback
-count, which is zero on a green walk. `--theme
-light` the light theme, and `--only fix-line,fix-push` keeps the pictures of
-those steps while it still walks every step before them. `--stop-after
-fix-push` ends the walk after that step, with no closing picture, `--clip
-8,64,1420,824` saves each step picture as a WebP at quality 80 cut to that box
-(x, y, width, height in CSS pixels), the shape a changelog picture takes, and `--base
-http://localhost:5251` walks a dev server on another port, such as the one of
-an older tag. The exit code is 1 when a step failed.
-
-While a hint points at something on screen, only the outline marks it: nothing
-dims, blurs or recedes, and the top bar and the app keep full strength.
-The anchor report carries only the target rectangle, with no region, opened-result or chrome rectangles. A control
-below the fold or cut by an edge is scrolled to the centre of its pane once per
-hint (`scrolled` in `createHintEngine`) before it is lit, and the report follows
-scroll and resize, so the outline stays aligned. A hint with no visible anchor
-(a control that could not be scrolled in) shows no outline and offers Show
-control in the dock. The frame reports `isClicked` once the visitor pressed the
-control, and the outline lifts then, and on Escape or when the step is done. The report also
-carries `workingIndex`, the line of the work that holds. When a step is done,
-`createHintEngine` reports the next hint in the same pass, so its outline shows as
-soon as its control is on screen and no timer or entrance wait stands between the page and
-the outline. Only a gate the step names holds it back (`revealWhen`).
-`director/createResultTracker.ts`
-finds the result: what appeared in the 450ms after a trusted press (a popover
-portal whose wrapper has no height counts through its visible children), kept
-until the visitor presses somewhere else or it closes. The engine never
-scrolls to the next control while a result is open; Show control still does.
-
-No fast click can skip a step. While hints are on, the frame stops a trusted
-click, Enter or Space on the control of a later step (the anchor of a hint after
-the active one, text fields apart) and reports `blocked` for the active hint. The
-stage then shows its outline again, even if it was dismissed, with a short pulse
-(`pulse` in `CoachMark`), and the line stays the same. Enter
-pressed on no control is stopped the same way while such a control is on
-screen, so the setup's own Enter handler cannot go past the outlined step.
-A step may own Enter (`isEnterPress`): the card of a decision answers to Enter, so Enter
-pressed on no control counts as its press. A key typed in a field that the step blocks is
-stopped too, so the change the demo wrote stays as it is.
-With Hide hints on the guard is off (`isGuarding` in the `hints` message). `createHintEngine.guard.test.ts` pins it. Two steps the
-frame finishes in the same tick are both credited, in order (`pendingIdsRef` in
-`useDemoHints`).
-The outlined control takes the focus when it shows, without a scroll, but only after the
-visitor has pressed something in this visit and never while the hints are hidden
-(`isFocusing` in the `hints` message, `focusControl` in `createHintEngine`), so Enter is
-enough from the second step on. After
-a press, the demo frame ignores a programmatic `focus()` on the composer for
-3 seconds unless the press was inside the composer, so the opened view keeps
-focus (the real app focuses the composer on opening a helper; that stays in the
-app and is refused only in the demo frame).
-A group switch answers at once: the tick is selected, and `DemoStageLoading`
-covers the stage until the new frame reports ready, whether it is the first one
-or a switch. It says "Loading the demo"; a beat has no label of its own.
-The frame the next step needs is loaded in advance (`preloadBeat` in
-`useBeatPlayer`, from `nextBeatIndex` of `useDemoHints`), so a frame change after
-a result is a swap. Hovering, focusing or pressing an open group row preloads
-that group's opening frame instead. Once the first step of a group is
-credited, the next group's first frame takes the one preload slot (after the
-next beat of the same group), so it has the whole group to boot before Next.
-In the demo the setup checklist stays closed (`isDirectedScene`).
-In a directed frame `answerOpenQuestions` is simulated too: it marks the
-answer, keeps the unsent draft and streams a short acknowledgment.
-
-Set up runs the real first launch end to end. `scenes/onboarding/setupSceneAnswer.ts`
-answers the search for code (`SCENE_CODE_FOLDERS`: Harborline, Acme web, Cascadia), the
-folder picker with `~/Code/harborline`, the git checks and a committed `db_transaction`,
-so Use goes through the real `createWorkspaceWithFolders`. The standalone `onboarding`
-scene starts a sample Scout (`startSampleScout.ts`): it seeds a Scout session, appends the
-visitor's prompt and streams a reply picked by `sampleScoutReply.ts`, and `OnboardingScene`
-shows that session in the app shell once the setup closes. The reply runs on
-`sampleScoutRuns`: Stop cancels its timers and marks Scout stopped, and leaving or
-reseeding the scene cancels them too. The Linear issues are Harborline's (HBL-412 first,
-from `scenes/story/storyIssues.ts`).
-
-The Settings frames of the default shell are `settings-general-pinned` and
-`settings-providers-rail`; they live in `scenes/u21/settings.tsx`. Each mounts `audit/AppFrame` and opens
-Settings through the store. Both use the same places rail through
-`AppShell.leftRail`: `settings-general-pinned` shows Look and alerts, and
-`settings-providers-rail` opens the Claude page in Connections, where provider pages moved, with Claude seeded near its
-limit to show the notice on its page. The audit scenes `settings-providers` and
-`settings-tools` keep their names: with a `provider` or `tool` they open that
-page in Connections (`audit/ConnectionsFrame`), and `settings-providers` without
-one opens This workspace, Models in Settings.
-
-The dense capture fixtures are `rules-teleport`,
-`rules-no-limits`, `rail-ticket-ids`, and `activity-groups` (it opens the finished
-run's `6 steps` count row and then a `subagents` count row). The resolver
-fixture uses `fix-run&live=1&pane=transcript`; add
-`&flow=recheck` or `&flow=follow-up` for its other starts. It builds the
-provider message with the production kickoff and handoff builders and leaves
-the resolver waiting for its first reply. Settings scenes install browser
-responses for Backup previews and permission lists, so those pages do not
-need a Tauri runtime.
-
-Scenes that share one seed live in a folder, with one file per scene, a
-`fixtures.ts` for the data and a `seeds.ts` that writes it into the store.
-`scenes/flow-audit/` covers the open questions cluster, the transcript and the
-command palette over one Harborline session. `?scene=open-question-prose` shows one blocking question the agent
-asked in prose, with an answer written under it and **Send as message** beside
-**Answer** (`scenes/flow-audit/OpenQuestionProseScene.tsx`).
-
-The README and feature-area guide docs are captured from these scenes. The
-`brand-*` scenes in `scenes/brand/` tell one Harborline story (issue HBL-412,
-branch `hl/fix-duplicate-credit`, payments-api #318 and notify-relay #57, with
-ledger-core only read), and `scenes/brand/canon.ts` holds the names and numbers
-every picture shares. Add `&brand=1` to skip onboarding and hide the toasts a
-browser tab raises. The README images live in `docs/readme/`, each as a dark and a light
-file: a hero that moves through nine pages, eight tiles cropped to one detail, and three diagrams
-(`readme-run`, `readme-tools`, `readme-parts`) that are SVG with live text, so edit both themes. All of
-them sit on the website's landscape (`website/scripts/draw-landscape.mjs`), one hour of the day each. The
-feature-area guide images live in the public
-[goodboy-media](https://github.com/akhayam99/goodboy-media) repo, as dark and
-light `.webp` pairs. The website holds its own photos of
-the app, taken from these scenes: see `website/README.md` under Product views.
-
-The scenes listed in `FRAME_SCENES` (`scripts/validateScenesFrame.mjs`) are also measured by the scene job at three window widths, so changing their layout can fail the frame probe: [testing.md](./testing.md) → Frame probe.
-
-## Pictures for feature-area guides
-
-Every figure in a feature-area guide sits in a stage frame: a thin slate border
-in dark, a pale blue-gray one in light, with the app clip inside it. `scripts/feature-shots.mjs` captures a scene in both themes,
-clips it, draws the frame around it and writes
-`<name>-{dark,light}.webp` into `features/` of a goodboy-media checkout,
-`../goodboy-media` next to this repo or the folder `GOODBOY_MEDIA_DIR` names:
-
-```bash
-pnpm features:shots --scene 'board-shell&brand=1' --probe '[role="region"]' --window 1280x720
-pnpm features:shots --scene 'board-shell&brand=1' --out board-stage --selector 'main' --window 1280x600
-```
-
-- `--probe` prints the box, classes and text of the matching elements, so you
-  can pick a `--selector` or a `--clip x,y,w,h` without opening a browser.
-- The clip renders at `--scale 3` (default) and the frame is drawn at the same
-  device scale, so the app pixels are never resampled.
-- The frame has a 16 px radius. The clip inside it takes the larger of 8 px and
-  the frame radius minus the frame padding and its 1 px border, the same rule as
-  `--r-shot` in `website/src/styles/base.css`. Frames drawn before this rule keep the
-  old radii until their file is captured again.
-- The frame's corners are transparent, so one file reads on both GitHub
-  themes. The dark and light files still follow the OS through `<picture>`.
-- The script prints the frame's css width. A frame narrower than 880 gets
-  `width="<that width>"` on its `<img>`, or GitHub enlarges it.
-- `GOODBOY_SHOT_URL` or `--base` points at the dev server
-  (default `http://localhost:5230`).
-- The script waits for the app to start before it counts `--wait`, and stops when
-  the app does not start in 40 seconds. Look at every file before keeping it.
-- Put `%20` for spaces inside `--scene`, or Chrome never loads the page.
-- `--click "Commits,Sort"` clicks, in order, the buttons, tabs, links or `role="button"` rows whose text starts with each name, after the scene loads and before the capture. It shoots a state a scene does not open by itself, such as a second tab or an open picker. A name that matches nothing stops the run.
-- `--hover "<css selector>"` moves the pointer to the center of the first match, after the clicks and before the capture. It shoots a tooltip or a hover card the scene does not open by itself, such as the label of the Now pill in the top bar (`--hover '[data-now-limit]'`).
-- `--scroll "<css selector>"` scrolls the first match to the top of the window, after the clicks and before the capture. It shoots a pane the scene stacks below the first screen, such as the activity log under the session overview (`--scroll 'input[placeholder^="Search entries"]'`).
-- `--frozen-at 2026-11-05T16:00:00` fixes the page clock, so the dark and the light shot of one figure show the same times.
-- `--out-dir <folder>` writes the two files straight into `<folder>` and records nothing in `docs/figures.json`. Use it for a trial shot.
-- `--version x.y.z` names the version the manifest records for the figure. Without it the shot takes the version of `apps/desktop/package.json` of the checkout that runs the script.
-
-Each feature-area guide points at each file with its raw URL,
-`https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/<name>-dark.webp`.
-Pictures live outside this repo so each reshoot does not grow its history:
-push the new files to goodboy-media first, then the text here. Reusing a name
-replaces the picture in place, within the five minutes GitHub caches it.
-
-Every guide figure has one caption line under its `<picture>`, after a blank line:
-`<sub>Screenshot from Goodboy <version></sub>`. A README figure has none, so the
-page stays short on a phone, and the check fails if one gets a caption. `docs/figures.json` is the one
-source of that version, keyed `features/<name>` for a guide figure and
-`readme/<name>` for a README figure. `pnpm features:shots` writes the entry when a capture ends, with the shot args as
-its `recipe`, quoted so a POSIX shell reruns it as typed, so re-shooting a figure moves its version and a figure left alone
-keeps the version it was shot at. A trial shot under a name no guide uses adds
-an entry no picture uses: delete it, because `pnpm run check:doc-refs` fails on
-it. The same check fails when a figure has no entry, when a caption differs
-from its entry, or when an entry is newer than the repo version.
-`node scripts/check-figure-versions.mjs --write` rewrites the caption lines from
-the manifest. In a worktree, `../goodboy-media` does not resolve: set
-`GOODBOY_MEDIA_DIR` to the checkout of goodboy-media.
-
-All capture scripts start headless Chrome from
-`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`. Set
-`GOODBOY_CHROME` to another binary on Linux or a non-standard install.
-
-### Reshoot every figure
-
-Start the dev server on 5230 with mock mode on, then run:
-
-```bash
-pnpm features:reshoot
-```
-
-It replays the `recipe` of every guide figure in `docs/figures.json` through
-`scripts/feature-shots.mjs`, one after the other. The README figures have no
-recipe. Each finished figure moves to the version of the
-checkout. A failed figure is named at the end and the exit code is 1; the rest
-still run.
-
-- `--area <guide>` shoots the figures named `<guide>` or `<guide>-*`, such as
-  `--area inbox`.
-- `--theme dark|light` shoots one theme. A figure with one new theme and one
-  old theme would lie about its version, so versions do not move.
-- `--out-dir <folder>` writes under `<folder>/features`. Versions do not move.
-  Use it for a trial run.
-- `--dry-run` lists what would be shot. A figure with no recipe is listed as
-  "shoot by hand".
-- `--base`, `--version` and `--wait` pass through to the shot scripts.
-
-`node scripts/check-figure-versions.mjs --report-stale` lists each figure shot
-before the newest change of its guide: it reads the `area=` meta of every
-`CHANGELOG.md` entry, maps the area to the guides it touches (the table in
-`scripts/lib/staleFigures.mjs`) and compares. The `app`, `integrations` and
-`scripts` areas map to no guide and never mark a figure old. The report never
-fails the check; run it before a reshoot to see what to redo.
-
-A figure shows exactly the feature named by the heading it sits under, and its
-alt text names what is visible.
-
-## Pictures for the changelog
-
-A changelog entry can carry a before/after picture (`image=<name>` in
-`CHANGELOG.md`, see [changelog.md](changelog.md)). These come from the
-same mock scenes, captured a different way: `scripts/changelog-shots.mjs
-<scene> <name> <before|after>` drives headless Chrome over CDP against the
-scene at `http://localhost:5230/?scene=<scene>&theme=<dark|light>` (start
-`pnpm dev` in `apps/desktop` first, same as everywhere else on this page), and
-saves `docs/changelog/next/<name>-<before|after>-{dark,light}.webp`.
-
-- **`[data-shot]` marks the capture target.** The scene's own root element
-  needs this attribute; nothing else does. It is not the same target as a
-  README screenshot, which captures the whole viewport. The script clips to
-  this element's box, at 680×425 CSS pixels, DPR 2 (1360×850 physical), and
-  converts through `cwebp -q 80`. A taller element grows the window to fit, so
-  a column can be framed alone with its own width and height. A scene without `[data-shot]` is captured
-  whole instead, at a 1360×850 window and DPR 1, so the picture keeps the same
-  size. Extra scene params ride in the scene argument
-  (`'session-start&kind=workflow'`), and `GOODBOY_SHOT_URL` points the script
-  at a dev server on another port. `GOODBOY_SHOT_WAIT` (milliseconds) lengthens
-  the render wait, and `GOODBOY_SHOT_BLUR=1` drops focus before the capture so no
-  focus ring or tooltip shows.
-- **Both themes, one command each.** The script captures dark and light in
-  one run; a scene that renders differently per theme needs no extra work,
-  the `&theme=` query param already switches it (`MockScene/index.tsx`).
-- **Timing.** A PR that changes an existing screen photographs the scene on
-  `main`, before the change, as `-before-`; after the change, the same scene,
-  same name, as `-after-`. A brand-new screen only ever gets `-after-`: there
-  is nothing to be "before".
-- **Frame the change, not the screen.** Crop to the changed element plus a
-  little context, landscape, at most about 800 CSS pixels tall (`[data-shot]`
-  on that element does it). A full-window shot is for a change that is the
-  whole window, such as a new frame or page. A picture whose changed part is
-  a small share of its area gets a tighter crop or no picture.
-- **Before and after differ only by the change.** Same scene, seed, state,
-  scroll position, window size and crop. The element the entry talks about
-  (selected row, open menu, highlight) is in both frames, so the Before frame
-  never loses it. The seed tells one coherent story: no visible bug, nothing
-  cut off, mock names only. A before and after that differ in size, or that
-  look the same, mean the shot is wrong.
-- **Check it in What's new.** Files are not enough: open each pair in the
-  What's new window on the release branch, in dark and light, and press
-  Before and After. The change shows, the selected element is in both frames,
-  the two sizes match and nothing is cut off.
-- **What's new shows it whole.** A picture keeps its own shape, shrunk to at
-  most 480px tall, and a Before and After pair share one frame height. A tall
-  rail is shrunk until it is unreadable, so crop landscape. The
-  `release-image-shape` probe in `scripts/validate-scenes.mjs` measures the
-  `u32-release-images` scene.
-- **Promotion at the version bump.** The `next` folder under `docs/changelog` holds
-  work-in-progress pictures across PRs in the same release. The PR that bumps
-  the version numbers renames the `next` folder to `docs/changelog/<version>/` and sets
-  `image=<name>` on the entry. `changelogImageBudget.test.ts` then checks
-  names, complete dark/light pairs (only the pinned theme for an entry with
-  `theme=`), that a `before` has a matching `after`, and, from 0.41.0 on, that
-  an `Improved` image has a `before`, that before and after (and dark and
-  light) have the same size, and that a picture is landscape and at most 1600
-  physical pixels tall,
-  at most 12 images and 2 MB per release, and no orphan file.
-- **Retroactive from the release's own code.** A release that already
-  shipped can gain pictures, but never capture today's app under an old
-  entry's name: the picture would show a screen the release never had.
-  Capture `-after-` from a checkout of that release's tag and `-before-`
-  from the previous release's tag. The app loads pictures from `main` first
-  and falls back to the tag, so files committed after the tag still show.
-
-Task-link controls have three scenes: `task-links` for idle chips and visible
-branch placement, `task-links-hover` for keyboard focus revealing unlink, and
-`task-links-undo` for compound unlink with the Undo toast and Activity Re-link.
-They use the real overview, chip and placement components in both themes.
-
-A new scene goes in `scenes/surfaces/<surface>/`, a folder named after the screen it shows, never after the round that built it. The `scenes/u*/` round folders are folded at each release: a scene that a surface test or a validate probe already covers is deleted, the rest move to a surface folder with their relative imports one level deeper. Before deleting one, list what reaches it: the scene ids in README and site figures (the figure check fails on an unused key), the probes in `scripts/validate-scenes.mjs`, and `node scripts/scene-backed-tests.mjs`. Moving a folder never changes a scene id, so `scenes.txt` stays as it is.
-
-The sorted scene list is committed at
-`apps/desktop/src/app/components/MockScene/scenes.txt`. The registry discovers
-scene maps exported from the numbered scene folders automatically. A duplicate
-id reports both source files. An unknown scene id shows an alert and nearby ids;
-omitting the scene parameter opens the workspace.
+fixed vocabulary: the names of rule 10 in [AGENTS.md](../AGENTS.md), and the
+four people of `BRAND_PEOPLE` in `scenes/brand/canon.ts`. The story they share
+is in [website/README.md](../website/README.md#one-invented-world). Include at
+least one "hard" task among the fake ones (a rate-limiting bug, a rounding bug),
+not only trivial ones. If every task looks easy, the product looks like it's
+only for easy tasks.

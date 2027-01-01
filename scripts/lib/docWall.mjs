@@ -25,7 +25,6 @@ export const PAGES_OVER_THE_WALL = [
   'docs/event-bus.md',
   'docs/file-system.md',
   'docs/hosts.md',
-  'docs/mock-screenshots.md',
   'docs/mounts.md',
   'docs/navigation/context-menus.md',
   'docs/navigation/dock-grid.md',
