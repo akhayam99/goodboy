@@ -1,5 +1,6 @@
 use super::error::WorktreeError;
 use super::git::git;
+use super::many_paths::hashes_of;
 use super::names_on_disk::NamesOnDisk;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
@@ -42,13 +43,22 @@ pub(super) fn dirty_paths(porcelain_z: &str) -> Vec<String> {
     paths
 }
 
-pub(super) fn hash_of(cwd: &Path, names: &NamesOnDisk, path: &str) -> String {
-    if !names.holds_file(path) {
-        return DELETED.to_string();
-    }
-    git(cwd, &["hash-object", "--", path])
-        .map(|out| out.trim().to_string())
-        .unwrap_or_else(|_| DELETED.to_string())
+pub(super) fn entries_of(cwd: &Path, names: &NamesOnDisk, paths: &[String]) -> Vec<SnapshotEntry> {
+    let present: Vec<&str> = paths
+        .iter()
+        .map(String::as_str)
+        .filter(|path| names.holds_file(path))
+        .collect();
+    let mut hashes = hashes_of(cwd, &present);
+    paths
+        .iter()
+        .map(|path| SnapshotEntry {
+            path: path.clone(),
+            hash: hashes
+                .remove(path.as_str())
+                .unwrap_or_else(|| DELETED.to_string()),
+        })
+        .collect()
 }
 
 pub(super) fn worktree_snapshot_blocking(
@@ -65,17 +75,10 @@ pub(super) fn worktree_snapshot_blocking(
         p,
         &["status", "--porcelain=v1", "-z", "--untracked-files=all"],
     )?;
-    let paths = dirty_paths(&porcelain);
+    let mut paths = dirty_paths(&porcelain);
     let is_partial = paths.len() > SNAPSHOT_FILE_LIMIT;
-    let names = NamesOnDisk::of(p);
-    let entries = paths
-        .iter()
-        .take(SNAPSHOT_FILE_LIMIT)
-        .map(|path| SnapshotEntry {
-            path: path.clone(),
-            hash: hash_of(p, &names, path),
-        })
-        .collect();
+    paths.truncate(SNAPSHOT_FILE_LIMIT);
+    let entries = entries_of(p, &NamesOnDisk::of(p), &paths);
     Ok(WorktreeSnapshot {
         head,
         entries,
@@ -124,6 +127,12 @@ mod tests {
         sh(&dir, &["add", "-A"]);
         sh(&dir, &["commit", "-q", "-m", "first"]);
         dir
+    }
+
+    fn hash_of(cwd: &Path, path: &str) -> String {
+        entries_of(cwd, &NamesOnDisk::of(cwd), &[path.to_string()])
+            .remove(0)
+            .hash
     }
 
     #[test]
@@ -196,9 +205,8 @@ mod tests {
         sh(&root, &["commit", "-m", "ledger"]);
         sh(&root, &["mv", "ledger.md", "Ledger.md"]);
 
-        let names = NamesOnDisk::of(&root);
-        assert_eq!(hash_of(&root, &names, "ledger.md"), DELETED);
-        assert_ne!(hash_of(&root, &names, "Ledger.md"), DELETED);
+        assert_eq!(hash_of(&root, "ledger.md"), DELETED);
+        assert_ne!(hash_of(&root, "Ledger.md"), DELETED);
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -225,10 +233,7 @@ mod tests {
             let entry = snapshot.entries.iter().find(|entry| entry.path == name);
             assert_eq!(entry.map(|entry| entry.hash.len()), Some(40), "{name}");
         }
-        assert_eq!(
-            hash_of(&root, &NamesOnDisk::of(&root), "gi\u{e0}.md"),
-            DELETED
-        );
+        assert_eq!(hash_of(&root, "gi\u{e0}.md"), DELETED);
         std::fs::remove_dir_all(root).unwrap();
     }
 

@@ -115,6 +115,22 @@ pub(crate) fn git(cwd: &Path, args: &[&str]) -> Result<String, WorktreeError> {
     Ok(Git::new().cwd(cwd).args(args).batch_auth().stdout()?)
 }
 
+pub(super) fn git_fed(
+    cwd: &Path,
+    args: &[&str],
+    input: String,
+) -> Result<GitOutput, WorktreeError> {
+    #[cfg(test)]
+    git_argv_log::record(args);
+
+    Ok(Git::new()
+        .cwd(cwd)
+        .args(args)
+        .batch_auth()
+        .input(input)
+        .output()?)
+}
+
 pub(super) fn read_beside<Beside: Send, Own>(
     beside: impl FnOnce() -> Beside + Send,
     own: impl FnOnce() -> Own,

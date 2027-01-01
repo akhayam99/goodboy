@@ -8,9 +8,9 @@ use super::secret_contents::{bytes_on_disk, contents_of, read_blobs, HeldKey, Se
 use super::secret_names::{is_likely_secret_to_commit, is_secret_to_commit};
 use super::FolderGitError;
 use crate::proc::git::Git;
+use crate::util::path_groups::path_groups;
 
 const HISTORY_TIMEOUT: Duration = Duration::from_secs(300);
-const MAX_PATHS_BYTES: usize = 16 * 1024;
 const COMMIT_MARK: char = '\u{1}';
 const SUBMODULE: &str = "160000";
 
@@ -120,22 +120,6 @@ fn secret_paths(root: &Path, tip: &str) -> Result<Vec<String>, FolderGitError> {
     Ok(found)
 }
 
-fn in_groups(paths: &[String]) -> Vec<Vec<&str>> {
-    let mut groups: Vec<Vec<&str>> = Vec::new();
-    let mut room = 0;
-    for path in paths {
-        if groups.is_empty() || path.len() > room {
-            groups.push(Vec::new());
-            room = MAX_PATHS_BYTES;
-        }
-        room = room.saturating_sub(path.len() + 1);
-        if let Some(group) = groups.last_mut() {
-            group.push(path);
-        }
-    }
-    groups
-}
-
 type VersionsByPath = BTreeMap<String, Vec<SecretVersion>>;
 
 fn blob_written(row: &str) -> Option<&str> {
@@ -183,7 +167,7 @@ pub(crate) fn secrets_in_history(
 ) -> Result<Vec<HistorySecret>, FolderGitError> {
     let paths = secret_paths(root, tip)?;
     let mut found: VersionsByPath = paths.iter().cloned().map(|path| (path, vec![])).collect();
-    for group in in_groups(&paths) {
+    for group in path_groups(&paths) {
         let raw = log(
             root,
             tip,

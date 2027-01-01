@@ -1,4 +1,5 @@
 use super::{worktree_turn_files_blocking, TurnBefore, TurnFile, TurnFiles};
+use crate::worktree::git::git_argv_log;
 use crate::worktree::snapshot::worktree_snapshot_blocking;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -371,4 +372,75 @@ fn a_rename_by_case_that_git_was_told_is_a_new_name_and_an_old_one_that_is_gone(
         assert_eq!(old.status, "deleted");
     }
     std::fs::remove_dir_all(&dir).expect("cleanup");
+}
+
+#[test]
+fn a_folder_that_became_a_file_counts_the_lines_of_the_file() {
+    let dir = repo("folder-to-file");
+    write(&dir, "notes/a.md", "one\n");
+    ok(&dir, &["add", "-A"]);
+    ok(&dir, &["commit", "-q", "-m", "notes"]);
+    let start = before(&dir);
+    std::fs::remove_dir_all(dir.join("notes")).expect("remove");
+    write(&dir, "notes", "one\ntwo\nthree\n");
+
+    let turn = files(&dir, start);
+
+    let counts = |path: &str| {
+        let file = find(&turn.own, path);
+        (file.status, file.additions, file.deletions)
+    };
+    assert_eq!(counts("notes"), ("modified", Some(3), Some(0)));
+    assert_eq!(counts("notes/a.md"), ("deleted", Some(0), Some(1)));
+    std::fs::remove_dir_all(&dir).expect("cleanup");
+}
+
+#[test]
+fn thirty_uncommitted_files_cost_as_many_git_calls_as_one() {
+    let spawned_for = |count: usize| {
+        let dir = repo(&format!("calls-{count}"));
+        for index in 0..count {
+            write(&dir, &format!("src/tracked-{index}.ts"), "one\n");
+        }
+        ok(&dir, &["add", "-A"]);
+        ok(&dir, &["commit", "-q", "-m", "files"]);
+        for index in 0..count {
+            write(&dir, &format!("src/tracked-{index}.ts"), "one\ntwo\n");
+            write(&dir, &format!("src/new-{index}.ts"), "one\n");
+        }
+        git_argv_log::reset();
+        let start = before(&dir);
+        let first = git_argv_log::recorded().len();
+        for index in 0..count {
+            write(
+                &dir,
+                &format!("src/tracked-{index}.ts"),
+                "one\ntwo\nthree\n",
+            );
+            write(&dir, &format!("src/new-{index}.ts"), "one\ntwo\n");
+        }
+        git_argv_log::reset();
+        let turn = files(&dir, start);
+        let second = git_argv_log::recorded();
+        assert_eq!(turn.own.len(), count * 2);
+        for file in &turn.own {
+            let wanted = match file.path.starts_with("src/new-") {
+                true => "added",
+                false => "modified",
+            };
+            assert_eq!(
+                (file.status, file.additions, file.deletions),
+                (wanted, Some(2), Some(0)),
+                "{}",
+                file.path
+            );
+        }
+        std::fs::remove_dir_all(&dir).expect("cleanup");
+        (first, second.len(), second)
+    };
+
+    let (first, second, spawned) = spawned_for(15);
+
+    assert_eq!((first, second), (3, 9), "{spawned:#?}");
+    assert_eq!(spawned_for(1).1, second);
 }

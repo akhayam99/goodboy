@@ -1,10 +1,11 @@
 use super::base::{normalized_base, resolve_base};
 use super::error::WorktreeError;
-use super::git::{commit_exists, git, git_as_written};
+use super::git::{commit_exists, git};
+use super::many_paths::{counts_since, held_by, tracked_among, LineCounts};
 use super::names_on_disk::NamesOnDisk;
-use super::snapshot::{dirty_paths, hash_of, SnapshotEntry, SNAPSHOT_FILE_LIMIT};
+use super::snapshot::{dirty_paths, entries_of, SnapshotEntry, SNAPSHOT_FILE_LIMIT};
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
 
 const COUNT_LIMIT_BYTES: u64 = 1_048_576;
@@ -41,7 +42,7 @@ fn split_paths(raw: &str) -> BTreeSet<String> {
 }
 
 fn committed_paths(cwd: &Path, before_head: &str, head: &str) -> BTreeSet<String> {
-    if before_head.is_empty() || before_head == head || !commit_exists(cwd, before_head) {
+    if before_head == head {
         return BTreeSet::new();
     }
     git(cwd, &["diff", "--name-only", "-z", before_head, head])
@@ -70,17 +71,11 @@ fn dirty_changed(
         .iter()
         .map(|entry| (entry.path.as_str(), entry.hash.as_str()))
         .collect();
-    Ok(dirty_paths(&porcelain)
+    Ok(entries_of(cwd, names, &dirty_paths(&porcelain))
         .into_iter()
-        .filter(|path| {
-            before_hashes.get(path.as_str()) != Some(&hash_of(cwd, names, path).as_str())
-        })
+        .filter(|entry| before_hashes.get(entry.path.as_str()) != Some(&entry.hash.as_str()))
+        .map(|entry| entry.path)
         .collect())
-}
-
-fn existed_before(cwd: &Path, before_head: &str, path: &str) -> bool {
-    !before_head.is_empty()
-        && git_as_written(cwd, &["cat-file", "-e", &format!("{before_head}:{path}")]).is_ok()
 }
 
 fn untracked_lines(path: &Path) -> Option<u32> {
@@ -95,41 +90,65 @@ fn untracked_lines(path: &Path) -> Option<u32> {
     Some(String::from_utf8_lossy(&bytes).lines().count() as u32)
 }
 
-fn counts_of(cwd: &Path, before_head: &str, path: &str) -> (Option<u32>, Option<u32>) {
-    if before_head.is_empty() {
-        return (untracked_lines(&cwd.join(path)), Some(0));
-    }
-    let tracked = git_as_written(cwd, &["diff", "--numstat", before_head, "--", path])
-        .ok()
-        .and_then(|raw| {
-            let line = raw.lines().next()?;
-            let mut parts = line.splitn(3, '\t');
-            let added = parts.next()?.parse::<u32>().ok()?;
-            let removed = parts.next()?.parse::<u32>().ok()?;
-            Some((added, removed))
-        });
-    if let Some((added, removed)) = tracked {
-        return (Some(added), Some(removed));
-    }
-    if git_as_written(cwd, &["ls-files", "--error-unmatch", "--", path]).is_ok() {
-        return (None, None);
-    }
-    (untracked_lines(&cwd.join(path)), Some(0))
+struct FactsSince<'a> {
+    cwd: &'a Path,
+    names: &'a NamesOnDisk<'a>,
+    existed: HashSet<String>,
+    counts: HashMap<String, Option<LineCounts>>,
+    tracked: HashSet<String>,
 }
 
-fn file_of(cwd: &Path, names: &NamesOnDisk, before_head: &str, path: &str) -> TurnFile {
-    let is_present = names.holds_file(path);
-    let status = match (is_present, existed_before(cwd, before_head, path)) {
-        (false, _) => "deleted",
-        (true, false) => "added",
-        (true, true) => "modified",
-    };
-    let (additions, deletions) = counts_of(cwd, before_head, path);
-    TurnFile {
-        path: path.to_string(),
-        status,
-        additions,
-        deletions,
+impl<'a> FactsSince<'a> {
+    fn read(
+        cwd: &'a Path,
+        names: &'a NamesOnDisk<'a>,
+        known_head: Option<&str>,
+        before_head: &str,
+        paths: &[&str],
+    ) -> Self {
+        let mut facts = Self {
+            cwd,
+            names,
+            existed: HashSet::new(),
+            counts: HashMap::new(),
+            tracked: HashSet::new(),
+        };
+        if let Some(head) = known_head {
+            facts.existed = held_by(cwd, head, paths);
+            facts.counts = counts_since(cwd, head, paths);
+        }
+        if !before_head.is_empty() {
+            let uncounted: Vec<&str> = paths
+                .iter()
+                .copied()
+                .filter(|path| facts.counted(path).is_none())
+                .collect();
+            facts.tracked = tracked_among(cwd, &uncounted);
+        }
+        facts
+    }
+
+    fn counted(&self, path: &str) -> Option<LineCounts> {
+        self.counts.get(path).copied().flatten()
+    }
+
+    fn file(&self, path: &str) -> TurnFile {
+        let status = match (self.names.holds_file(path), self.existed.contains(path)) {
+            (false, _) => "deleted",
+            (true, false) => "added",
+            (true, true) => "modified",
+        };
+        let (additions, deletions) = match self.counted(path) {
+            Some((added, removed)) => (Some(added), Some(removed)),
+            None if self.tracked.contains(path) => (None, None),
+            None => (untracked_lines(&self.cwd.join(path)), Some(0)),
+        };
+        TurnFile {
+            path: path.to_string(),
+            status,
+            additions,
+            deletions,
+        }
     }
 }
 
@@ -145,7 +164,9 @@ pub(super) fn worktree_turn_files_blocking(
     let head = git(cwd, &["rev-parse", "HEAD"])
         .map(|out| out.trim().to_string())
         .unwrap_or_default();
-    let committed = committed_paths(cwd, &before.head, &head);
+    let known_head = Some(before.head.as_str())
+        .filter(|sha| !sha.is_empty() && (*sha == head || commit_exists(cwd, sha)));
+    let committed = known_head.map_or_else(BTreeSet::new, |sha| committed_paths(cwd, sha, &head));
     let names = NamesOnDisk::of(cwd);
     let edited = dirty_changed(cwd, &names, &before)?;
     let branch_own = branch_own_paths(cwd, base_branch.as_deref());
@@ -162,11 +183,13 @@ pub(super) fn worktree_turn_files_blocking(
         from_base.push(path);
     }
     let is_partial = own_paths.len() > SNAPSHOT_FILE_LIMIT;
-    let own = own_paths
+    let listed: Vec<&str> = own_paths
         .iter()
         .take(SNAPSHOT_FILE_LIMIT)
-        .map(|path| file_of(cwd, &names, &before.head, path))
+        .map(String::as_str)
         .collect();
+    let facts = FactsSince::read(cwd, &names, known_head, &before.head, &listed);
+    let own = listed.iter().map(|path| facts.file(path)).collect();
     Ok(TurnFiles {
         own,
         from_base,
