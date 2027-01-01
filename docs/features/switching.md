@@ -16,7 +16,7 @@ The sidebar lists the workspace's sessions on every screen. **Pinned** sessions 
 - **⌘N** opens New session. Its row sits under the workspace switcher at the top of the sidebar, and an icon in the top bar takes its place while the sidebar is hidden.
 - **⌘⇧H** opens the Board.
 - **⌘O** opens the workspace switcher, and **⌘1** to **⌘9** switch workspaces.
-- **⌘,** opens Settings, and Settings and Help sit at the foot of the rail.
+- **⌘,** opens Settings, which sits at the foot of the sidebar.
 
 #### Move between sessions
 
@@ -45,13 +45,15 @@ When the window is too narrow for the panes, only the one you are in shows. The 
 
 ### Now pill
 
-See what's running from any screen. The pill in the top bar counts the sessions and scripts running, and reads a muted **Idle** when nothing does. Beside the count it shows one ring per provider, filled by how much of the plan is used. It never says what needs you, because the number on **Board** does that.
+See what's running from any screen. The pill in the top bar counts the sessions and scripts running, and draws only a faint ring when nothing does. While a call is transcribed it shows the time too. It never says what needs you, because the number on **Board** does that.
 
-A click opens a list. Each running row jumps to its session and says what its agent is doing, with the same line as its Board card. Below that come the usage of each provider, the ports in use and your iPhone. A usage row opens that provider's page in **Accounts**, the ports row opens **Ports**, and the iPhone row opens its settings. Today's spend isn't here, but you can find it in **Impact**.
+A click opens a list. Each running row opens its session and says what its agent is doing, with the same line as its Board card. Below that come the ports in use and your iPhone. The ports row opens **Monitoring**, and the iPhone row opens its settings.
+
+Beside the pill, one ring per provider fills with how much of the plan is used. A click lists the limits of each one, and a row opens that provider's page in **Accounts**. Spend is in **Impact**.
 
 #### Sessions that need you
 
-- An amber number on **Board** in the places rail counts them. It turns red when one of them is broken, and it shows 9+ above nine. The top bar doesn't repeat the number.
+- An amber number on **Board** in the sidebar counts them. It turns red when one of them is broken, and it shows 9+ above nine. The top bar doesn't repeat the number.
 - **⌥⌘↓** goes to the next one. Click the number for the board, where what needs you leads **Running**.
 - The count ignores the project filter, so a session in another project is still counted.
 - A run that stopped, paused at its limit or waits for you to continue counts like a question does. So do a Lead waiting for your OK and a Slack reply waiting for approval.

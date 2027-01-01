@@ -59,8 +59,56 @@ test('a file name that no tracked file carries fails and names doc and line', ()
   assert.match(result.stderr, /docs\/owner\.md:2 file Gone\.test\.tsx/);
 });
 
+test('a test file in a folder that does not hold it fails, and the folder it has passes', () => {
+  const root = makeFixture({ doc: 'See `live/a.test.ts`.\nSee `gone/a.test.ts`.\n' });
+  writeFileSync(join(root, 'apps/desktop/src/features/live/a.test.ts'), 'export const b = 1;\n');
+  execFileSync('git', ['add', '.'], { cwd: root });
+  const result = runOn({ root });
+  assert.match(result.stderr, /docs\/owner\.md:2 file gone\/a\.test\.ts/);
+  assert.doesNotMatch(result.stderr, /docs\/owner\.md:1 /);
+});
+
+test('a pnpm script that no package has fails and names doc and line', () => {
+  const root = makeFixture({ doc: 'Run `pnpm check:live`.\n```\npnpm check:gone\n```\n' });
+  writeFileSync(join(root, 'package.json'), '{ "scripts": { "check:live": "true" } }\n');
+  execFileSync('git', ['add', '.'], { cwd: root });
+  const result = runOn({ root });
+  assert.match(result.stderr, /docs\/owner\.md:3 script pnpm check:gone/);
+  assert.doesNotMatch(result.stderr, /docs\/owner\.md:1 /);
+});
+
 test('a file name carried by a tracked file passes', () => {
   const root = makeFixture({ doc: 'See `a.ts` for it.\n' });
   const result = runOn({ root });
   assert.doesNotMatch(result.stderr, /Docs name what does not exist/);
+});
+
+test('a test file that is not tracked yet passes, and one that git ignores fails', () => {
+  const root = makeFixture({ doc: 'See `Other/index.test.tsx`.\nSee `Skipped/index.test.tsx`.\n' });
+  const features = join(root, 'apps/desktop/src/features');
+  writeFileSync(join(root, '.gitignore'), '/apps/desktop/src/features/Skipped/\n');
+  for (const name of ['Other', 'Skipped']) {
+    mkdirSync(join(features, name), { recursive: true });
+    writeFileSync(join(features, name, 'index.test.tsx'), 'export const b = 1;\n');
+  }
+  const result = runOn({ root });
+  assert.doesNotMatch(result.stderr, /docs\/owner\.md:1 /);
+  assert.match(result.stderr, /docs\/owner\.md:2 file Skipped\/index\.test\.tsx/);
+});
+
+test('a link to a file that does not exist fails, with a title, a heading or neither', () => {
+  const doc = [
+    '[a](gone.md)',
+    '[b](gone.md "title")',
+    "[c](gone.md 'title')",
+    '[d](gone.md#rows "title")',
+    '<a href="gone.md">e</a>',
+    '[f](owner.md "title") [g](../docs/owner.md) [h](https://example.com/gone.md "title")',
+  ].join('\n');
+  const result = runOn({ root: makeFixture({ doc }) });
+  assert.notEqual(result.status, 0);
+  for (const number of [1, 2, 3, 4, 5]) {
+    assert.match(result.stderr, new RegExp(`docs/owner\\.md:${number} link docs/gone\\.md`));
+  }
+  assert.doesNotMatch(result.stderr, /docs\/owner\.md:6 /);
 });

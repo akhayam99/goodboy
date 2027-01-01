@@ -79,7 +79,7 @@ describe('lookups by id go through the index', () => {
     expect(
       grown,
       `read a session or a project by id with sessionById, projectById, selectSessionById or ` +
-        `selectProjectById (docs/file-system.md, Store slices). A lookup by another field may ` +
+        `selectProjectById (docs/file-system.md#store-slices). A lookup by another field may ` +
         `stay, but the allowlist only shrinks:\n${grown.join('\n')}`,
     ).toEqual([]);
   });

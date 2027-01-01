@@ -1,10 +1,13 @@
 # The Commits tab
 
-> **Read this when** you change the Commits tab of the Branch page: the graph, a live edit, Undo and Redo, backups and previous versions, Rebase on main or the history rewriter's copy. **Not for** the rebase banner and stop panel on every tab ([branch-push.md](branch-push.md#the-banners)) or Rebase all ([linked-tasks-and-rebase-all.md](linked-tasks-and-rebase-all.md#rebase-all)).
+> **Read this when** you change the Commits tab of the Branch page: the graph, a
+> live edit, Undo and Redo, backups and previous versions, Rebase on main or the
+> history rewriter's copy. **Not for** the panel of a stopped rebase, see
+> [branch-push.md](branch-push.md#the-banners), or Rebase all, see
+> [linked-tasks-and-rebase-all.md](linked-tasks-and-rebase-all.md#rebase-all).
 
-The Commits tab is where the branch is rewritten. There is no Rewrite history page:
-the old history address, the palette verb and Activity history rows land on
-`branch/commits`. A stored `diff` target with `page: 'history'` opens it too.
+The Commits tab is where the branch is rewritten. The palette verb and the history
+rows of Activity land here.
 
 ## The graph
 
@@ -12,8 +15,6 @@ The tab draws the branch as a graph (`history_graph`): a grey main trunk, your
 branch leaving it at the real fork point, one row per commit newest first, and the
 base row at the fork.
 
-- There is no row of fact chips over it: the graph already says how many commits
-  are yours, how far main moved and what is online.
 - At rest the section is one column (`grid-cols-1`) on a 72px lane (trunk at x 20,
   lane at x 52). It fills the page column at every width.
 - One row per commit: the title, then sha, author and age in `text-meta`, a faint
@@ -22,21 +23,21 @@ base row at the fork.
 - Each row's `...` menu lives in a fixed cell that shows on hover and focus
   (`row-actions`, `HistoryRowActions`). Move up, Move down and Copy subject are in
   ⌘K, since the drag handle moves a commit.
-- Next to the commit count sits one `?` button (`HistoryKeysHint`, an anchored popover) with
-  `How to edit commits` (the Guide chapter Commits) and the keys of the focused row
-  (`useHistoryKeys/historyKeys.ts`); no teaching line sits under the list.
+- Next to the commit count sits one `?` button (`HistoryKeysHint`, an anchored
+  popover) with `How to edit commits` (the Guide chapter Commits) and the keys of
+  the focused row (`useHistoryKeys/historyKeys.ts`); no teaching line sits under the
+  list.
 - Merged and Closed make the page read only: Commits shows its list without editing
   or Rebase.
 
 ### Editing
 
-The graph shows the live branch. There is no preview column, saved edit plan or
-Apply step. The registry verb for `mount.rewriteHistory` and `diff.rewriteHistory`
-reads `Edit commits`.
+The graph shows the live branch, and each edit changes it at once. The registry verb
+for `mount.rewriteHistory` and `diff.rewriteHistory` reads `Edit commits`.
 
 - Drag a row between two others to move it, or onto another to fixup into it.
-- Focused-row keys: Alt with arrows to move, C for Combine, drop message, S for Combine, keep message, R
-  or Enter to reword, Delete or Backspace to drop.
+- Focused-row keys: Alt with arrows to move, C for Combine, drop message, S for
+  Combine, keep message, R or Enter to reword, Delete or Backspace to drop.
 - Row titles and accessible names read the refreshed commits after each successful
   edit.
 - The graph updates immediately when a commit is moved, folded, renamed or
@@ -77,6 +78,19 @@ Each live edit takes the shown mount, branch, worktree and expected head
 - Empty commits stay; only removed or folded commits disappear. Commits before the
   first edit keep their shas.
 
+### The history journal
+
+The journal records expected head, target head, backup ref and branch, an
+optional fifth line with the stash SHA, and a line with the exact ownership
+message. `pending_stash` and `write_journal` own this contract.
+
+- It is replaced atomically and synchronized before files are set aside, so a
+  pending intent can find its stash after a crash before the SHA was recorded.
+- A `restoring` marker, cleared on conflict, lets bring-back detect an
+  interrupted restore. A restored marker prevents applying it twice if cleanup
+  was interrupted.
+- A pending intent with no stash is rolled back, never kept.
+
 ## Backups
 
 Every move leaves a backup under `refs/goodboy/backup/`, in a namespace made from
@@ -87,7 +101,7 @@ the full branch name.
 - Restoring an older version uses the retained policy: the newest 20 per branch are
   kept, and an older one is dropped only while another retained ref contains its
   commit. The newest backup is never pruned.
-- Older backups from the former naming remain read-only.
+- Backups with the former naming are read only.
 
 ### Previous versions
 
@@ -112,7 +126,8 @@ agent.
    backup ref and a push with lease.
 3. A conflict stops the rebase with the branch as it was and asks in the panel
    (`RebaseConflictPrompt` inside `RebaseStopPanel`). No agent starts by itself:
-   - **Resolve with the Lead**;
+   - **Send to Lead**, or **Start new Lead** when the session has none
+     (`rebaseVerbLabelOf`);
    - **Resolve in terminal** (`resolveRebaseMyself`: `worktree_start_rebase` in the
      worktree, then the terminal; `worktree_rebase_conflicts` reads each file's
      markers and `worktree_continue_rebase` finishes it);

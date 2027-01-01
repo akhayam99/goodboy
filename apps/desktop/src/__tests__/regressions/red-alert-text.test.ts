@@ -60,8 +60,8 @@ describe('an error is FieldError, reportError or ErrorStrip, never a red alert s
       grown,
       [
         'A field you are typing in shows FieldError, a one-click action calls reportError',
-        'and leaves the row as it was, a failed load is ErrorStrip (DESIGN.md, Status and',
-        'signals). A red role="alert" sentence is none of them. The baseline only falls.',
+        'and leaves the row as it was, a failed load is ErrorStrip (DESIGN.md#status--signals).',
+        'A red role="alert" sentence is none of them. The baseline only falls.',
         grown.join('\n'),
       ].join('\n'),
     ).toEqual([]);

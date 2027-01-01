@@ -86,7 +86,7 @@ describe('hand-indented disclosure bodies only ever shrink', () => {
     if (grown.length > 0) {
       throw new Error(
         `Hand indents grew. Use Disclosure from @goodboy/ui, whose body indent is measured from ` +
-          `its toggle (DESIGN-SYSTEM.md, Disclosure). A cleanup that removes indents ` +
+          `its toggle (packages/ui/design/motion.md#motion-registry). A cleanup that removes indents ` +
           `regenerates the baseline with GOODBOY_UPDATE_BASELINE=1.\n\n${grown.join('\n')}`,
       );
     }

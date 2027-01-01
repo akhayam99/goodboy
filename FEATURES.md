@@ -39,7 +39,7 @@ Connect your trackers and code hosts once. Their work lands in one list called T
 
 Begin from an issue, a workflow or a question. Everything starts as one draft, and it becomes a session only when you press Start, so empty sessions don't pile up.
 
-- **The New session page**: Start a session from your goal: write it or pick an issue, then choose the kind of run.
+- **The New session page**: Start a session from your goal: write it, or pick an issue from Tasks.
 - **Start a run**: Write what you want done and press Start.
 - **Start from a task**: Start a session from an issue in Tasks, with the issue linked and its goal written in.
 - **Initiative**: A run's initiative is one level from 1 to 5: how much the Lead or a workflow does on its own inside the goal.
@@ -95,7 +95,7 @@ Move between the tasks of a workspace without losing your place, and see from an
 The Branch page holds one branch: its pull request, review comments, changed files, commits and checks. Use it to read your own diff, let an agent turn review comments into commits and send everything back with one push. It works the same on GitHub, GitLab and Bitbucket.
 
 - **Resolve**: Turn review comments into commits without writing the fixes yourself.
-- **Review sources**: The Review section lists pull request comments and your own notes together.
+- **Review sources**: The Comments tab lists pull request comments and your own notes together.
 - **Run from a comment**: A comment that asks for a rework starts a run instead of a quick fix.
 - **Push fixes and replies**: Finish a review with Push N commits in the Branch header.
 - **Read the code**: Read the branch against its base in Changes, in one column or two.
@@ -205,7 +205,7 @@ A workspace keeps your folders together, and one session can work across several
 Free disk space and clean up branches, with what is safe to remove spelled out. Goodboy tells you why each folder or branch exists and what removing it costs, so you can clear space without guessing.
 
 - **Cleanup**: Clean every other leftover from one list.
-- **Worktrees of a project**: Manage the worktrees of a project from its block on the session overview.
+- **Worktrees of a project**: Manage the worktrees of a project from a session.
 - **Worktree folders**: Free disk space from the checkout folders of archived, deleted or gone sessions.
 - **Branches**: Delete old branches with confidence.
 - **N GB can be freed**: Goodboy tells you about reclaimable space once, when idle safe folders pass 10 GB or the disk runs low.
@@ -363,7 +363,7 @@ Say or type what you want done, check the steps, confirm and undo.
 - **Dictate into a field**: Put the cursor in a text field and hold fn.
 - **Ask a question**: Ask Fido about your work and it answers in one short line.
 - **Confirm and undo**: Each step is a row with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
-- **Fido in the dock**: Fido is the last tool in the dock rail.
+- **Fido in the dock**: Fido is the last of the tools at the foot of the window.
 
 [More on voice control](docs/features/voice.md)
 

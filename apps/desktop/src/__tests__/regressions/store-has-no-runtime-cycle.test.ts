@@ -139,7 +139,7 @@ describe('the store has no runtime import cycle', () => {
       `a slice, and what a slice loads, never imports the store back at runtime, so which ` +
         `module exists first never depends on load order. Move the pure part out of the ` +
         `hook or the component file, or hand the value in through the slice factory ` +
-        `(docs/file-system.md, Store slices):\n${cycle.join('\n')}`,
+        `(docs/file-system.md#store-slices):\n${cycle.join('\n')}`,
     ).toEqual([]);
   });
 });

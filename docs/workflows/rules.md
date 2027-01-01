@@ -1,10 +1,10 @@
 # Workflow rules
 
-> **Read this when** you change the Every run tab, the run defaults a new run
-> copies, standing guidance, run and session limits, or how steps pick a
-> provider. **Not for** the provider order and limits themselves
-> ([../providers.md](../providers.md)) or how the Lead routes its helpers
-> ([../auto.md](../auto.md#providers)).
+> **Read this when** you change the defaults a new run copies (the level, the
+> limit, the instructions), the limit of a run or a session and how an amount is
+> read, or which provider a step starts on. **Not for** the provider order itself,
+> see [../providers.md](../providers.md), or what each level asks, see
+> [../auto/permissions.md](../auto/permissions.md).
 
 Rules are the workspace defaults every new run starts from. A run copies them
 when it is attached (`session_workflows.rules_snapshot`, written by
@@ -17,15 +17,14 @@ caller asked for.
 ## The rules for every run
 
 The rules live in the **Rules** tab of the Workspace page, in **Initiative**,
-**Instructions** and **About you**. Settings has no
-Runs page: every link to the run defaults (`openRunDefaults`, a search hit, the
-section id `general` or `workflow_orchestrator`) opens Rules, Initiative on the
-Workspace page (`workspaceAddressOf`), with the searched row in view
-(`SettingRowFocusContext`). `⌘K` finds that section by its earlier names too (Runs, Run
-defaults, Rules, Workflow rules, Start as, Every run; `WORKSPACE_SEARCH_PLACES`).
-Lead and workflows finds the **Workflows** tab. Copy settings
-and Put every rule back, in the menu of the page, still carry the run defaults and
-list them as Every run.
+**Instructions** and **About you**. Every link to the run defaults
+(`openRunDefaults`, a search hit, the section id `general` or
+`workflow_orchestrator`) opens Rules, Initiative on the Workspace page
+(`workspaceAddressOf`), with the searched row in view (`SettingRowFocusContext`).
+`⌘K` finds that section by its earlier names too (Runs, Run defaults, Rules,
+Workflow rules, Start as, Every run; `WORKSPACE_SEARCH_PLACES`). Lead and workflows
+finds the **Workflows** tab. Copy settings and Put every rule back, in the menu of
+the page, still carry the run defaults and list them as Every run.
 
 Each section holds its bands (`RulesSectionBody`): `AskingBand`, `SpendBand` and
 `InstructionsBand` from `WorkflowRulesPanel/`. **Older plan runs**
@@ -41,7 +40,7 @@ copy, and `scoutTree` still reads `parallelAgents` for one.
 
 ### Initiative
 
-**New runs** (`DefaultLevelSetting`, `useStopsLevel`) offers the five levels of
+**Runs with a Lead** (`DefaultLevelSetting`, `useStopsLevel`) offers the five levels of
 initiative ([auto/permissions.md](../auto/permissions.md)), one level for
 workflows and the Lead. The menu also holds the upgrade note.
 
@@ -53,8 +52,7 @@ workflows and the Lead. The menu also holds the upgrade note.
 
 `useStopsLevel` reads that one key, an unsaved key as the Lead default (3).
 Workflows and the Lead read the same value. A run keeps the copy of its rules
-it started with. m266 removed the old `WorkflowRules.autonomy` copy from the
-workspace and kept the Lead's value. The key reaches other windows on the
+it started with. The key reaches other windows on the
 data-changed bus (`announceWorkspaceChange`, `listenSettingChanges`), and so do
 the overrides and the profile of a workspace. `saveWorkspaceInstructions` reads
 both again before it writes, and answers `changed` instead of writing over a
@@ -66,10 +64,10 @@ text this window never showed.
 Each run can have a limit in dollars, and pauses at it. **Pause runs** or **Warn
 only** is a choice of the session's limit (`SpendLimitFields`).
 
-- The run limit starts at the **Limit for each run** of the workspace. A workspace that never saved
-  rules reads $5 (`DEFAULT_RUN_LIMIT_USD`), shown in the field too; saved rules with
-  a blank amount are No limit (`runLimitOf`). You change it on the run or in Start a run.
-- The orchestrator decides how many steps to plan based on the goal.
+- The run limit starts at the **Limit for each run** of the workspace. A workspace
+  that never saved rules reads $5 (`DEFAULT_RUN_LIMIT_USD`), shown in the field too;
+  saved rules with a blank amount are No limit (`runLimitOf`). You change it on the
+  run or in Start a run.
 - **Limit for each run** (`DefaultLimitSetting`) applies on Enter or when the
   field loses focus (`useLimitAmountDraft` in `shared/hooks`).
 - One limit covers every run, the Lead included: Start a run, `moveToAuto` and
@@ -104,13 +102,14 @@ run.` and notifies "Run is over its limit"
 The rules carry a markdown text every new run starts with, called **Instructions** on
 the page. An empty text adds nothing.
 
-- It is one text with two old homes: `standingGuidance` of the rules and `workingRules`
-  of the profile. `workspaceInstructionsOf` joins them for every reader, and keeps the longer one
-  when it holds the other whole (`holdsWholeText`). Nothing else is dropped. The first save
-  (`saveWorkspaceInstructions`) writes the whole text to `standingGuidance`, adds the old
-  `workingRules` to every open run that holds a text (`addRulesToOpenRuns`), then clears
-  them; when a later write fails the first is put back, so both stay. Copy settings and
-  the way back to the defaults go through `writeWorkspaceSettings`, one transaction
+- It is one text with two old homes: `standingGuidance` of the rules and
+  `workingRules` of the profile. `workspaceInstructionsOf` joins them for every
+  reader, and keeps the longer one when it holds the other whole (`holdsWholeText`).
+  Nothing else is dropped. The first save (`saveWorkspaceInstructions`) writes the
+  whole text to `standingGuidance`, adds the old `workingRules` to every open run
+  that holds a text (`addRulesToOpenRuns`), then clears them; when a later write
+  fails the first is put back, so both stay. Copy settings and the way back to the
+  defaults go through `writeWorkspaceSettings`, one transaction
 - An agent gets the text once (`turnProfileOf`): a run carries it as its guidance, and an
   agent outside a run reads it with the profile, for the roles that read working rules
   (`PROFILE_ACCESS`). A workspace chat gets it in `buildChatSystemPrompt`
@@ -125,8 +124,9 @@ the page. An empty text adds nothing.
   keeps it in the `run.guidance` workspace value and sends it to every child
   ([../auto.md](../auto.md)).
 
-Steps whose role got it show a **Guidance** tag. **Polish** uses `polishWorkflowGuidance` in `packages/core`: one rule per
-line, the input's language, every rule kept and none added.
+Steps whose role got it show a **Guidance** tag. **Polish** uses
+`polishWorkflowGuidance` in `packages/core`: one rule per line, the input's
+language, every rule kept and none added.
 
 ## Provider priority for steps
 
@@ -136,8 +136,5 @@ scope `step` (no writer guard). The rule is always by order: your provider
 order wins, and a provider is skipped only when its real reading (not an
 estimate) is 80% of a limit or more (`bestCandidate`).
 
-`spreadByHeadroom` is retired: nothing reads it, `WorkflowRules` no longer has
-the field, and a stored `"spreadByHeadroom"` key is ignored on read and dropped
-on the next write. The Rust settings and the migrations keep writing the key, so
-no migration was needed. The Models page orders the providers and nothing else
-([../providers.md](../providers.md#defaults-and-weights)).
+The Models page orders the providers and nothing else
+([models-settings.md](../providers/models-settings.md)).

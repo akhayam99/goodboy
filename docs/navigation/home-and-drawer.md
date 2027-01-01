@@ -13,11 +13,11 @@ restores the saved place instead. `HomePage` is the page (`features/home/`); its
 `MainRegion` layer mounts only while Home is shown. What it shows and where each
 number comes from is in [features/board.md](../features/board.md#home).
 
-- **A tool takes the place of Home.** Open Terminal, Browser, Scripts, Ports or Ask on Home and
-  Home goes away: `selectIsPageYielded` is true, `useShellRight` puts it on the grid spec
-  (`isPageYielded`) and `yieldedGridOf` in `packages/ui` gives the open tools the whole area, the
-  tools under the page folded into columns. Close the last tool and Home comes back.
-  Maximize works the same way, with one tool.
+- **A tool takes the place of Home.** Open one on Home and Home goes away:
+  `selectIsPageYielded` is true, `useShellRight` puts it on the grid spec
+  (`isPageYielded`) and `yieldedGridOf` in `packages/ui` gives the open tools the
+  whole area, the tools under the page folded into columns. Close the last tool and
+  Home comes back. Maximize works the same way, with one tool.
 - ⌃1 empties the main cell, so Home appears (`openDestination({ id: 'home' })`); ⌃2 opens the Board.
 - Home has no parent: ⌘↑, ⌘W and Esc do nothing there. The Board keeps the badge;
   Home carries none, so no second number competes with it.
@@ -25,7 +25,6 @@ number comes from is in [features/board.md](../features/board.md#home).
   studio or the draft ⌃1 pushes the place, so Back returns to where you were.
 - A window layout stores Home as the Board (`savedLocationOf`), so the previous build opens
   every saved place. A layout that says `home` or `board` is read as it was (`windowLayout.ts`).
-- A workspace with one session no longer opens that session by itself; it opens Home.
 
 ## Workspaces
 
@@ -126,7 +125,7 @@ with that folder picked, in setup the next step.
 
 New session says where the work happens, **Works in** and the path, when every
 folder it could use works in place. The folder goes online later, from **Publish** in
-the folder's row or card ([lens-surfaces.md](lens-surfaces.md#the-overview)).
+the folder's row or card ([overview.md](overview.md)).
 
 ## Creating a session
 
@@ -137,7 +136,7 @@ The new session form always lands on Overview.
   not an issue picker; the section hides when none is connected.
 - It picks no project: the session is born on the workspace with only a container
   directory, and projects materialize when work reaches them
-  ([concepts.md](../concepts.md) → Lazy sessions).
+  ([lazy-sessions.md](../concepts/lazy-sessions.md)).
 - Every start from a task says **Start from** and the identifier (`startFromLabel`):
   **Start from HBL-412** in Tasks and the draft, **Start from #318** in the one-step
   panel, **Start work from chat** in Chat. **Review pull request** is the exception,
@@ -147,7 +146,7 @@ The new session form always lands on Overview.
 
 New, ⌘N, the board, the palette and the checklist open the `New session` draft (the
 `session-draft` place, address `new`); on Chat, Terminal and inside Ask the same
-chord is new chat, new terminal and New question ([keyboard.md](../keyboard.md)).
+chord is still a new session ([shortcuts.md](shortcuts.md#one-new)).
 
 - **Nothing is written**: no row in the database, the column or the board. The title
   says `New session`, faint and not renamable, with no crumbs, `⋯` or chip. The
@@ -211,17 +210,3 @@ plain overview with its actions.
 **Start blank** (`startBlankSession`) creates a session with no title and no goal
 slot on its normal Overview (`Untitled session`, `Add a goal`, the start form
 inline); nothing is required, and the draft stays for the next New.
-
-## The right drawer
-
-Every drawer is one primitive, `DrawerColumn` from `@goodboy/ui`, never a split
-inside a pane. Containers, tiers, the push rule, the slot store, focus and Esc are in
-[right-drawer.md](right-drawer.md); each kind's content in
-[drawer-kinds.md](drawer-kinds.md).
-
-## The dock saved on the window
-
-Each workspace window remembers its dock (open tools, columns, widths, the split of two
-stacked panels, the bottom region, the focus) under `shell.dock` in `workspace_values`.
-A session change moves nothing. The rules and the failure table are in
-[dock-grid.md](dock-grid.md#the-dock-saved-on-the-window).

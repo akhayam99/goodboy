@@ -4,8 +4,7 @@
 > collisions, the schema gate, checkpoints, the copy taken before a migration,
 > a database from a newer build, or a wipe. **Not for** the steps to add one
 > ([recipes/migration.md](../recipes/migration.md)) or who writes a table
-> ([architecture.md](../architecture.md#who-writes-each-table)). The other
-> pages are listed in [architecture.md](../architecture.md).
+> ([table-owners.md](table-owners.md)).
 
 To add one, follow [recipes/migration.md](../recipes/migration.md). Once a
 migration has shipped, never edit it.
@@ -68,7 +67,7 @@ migration runs. An empty file (no version, no table) gets no copy.
   (`downgradeGuard.ts`).
 - **Retention.** Found by the `data.db.pre-m` prefix and aged by the trailing
   timestamp; the two newest are kept. A copy made once meetings are recorded
-  (after m248) holds their transcripts, so a copy outlives a deleted meeting
+  holds their transcripts, so a copy outlives a deleted meeting
   until a newer copy replaces it or `db_remove_migration_snapshot` removes it.
   `db_wipe` empties the live file only.
 
@@ -95,10 +94,10 @@ database was upgraded by a newer Goodboy." It cannot name that version, because
 running turn, summary, planner, script and terminal. Then `db_wipe` empties the
 file in one atomic step (`SQLITE_DBCONFIG_RESET_DATABASE` plus `VACUUM`), and
 the chain replays from m001. Meetings, recordings, transcripts, notes and
-reports (m248) live in that file, so they go with it. The size shown under
+reports live in that file, so they go with it. The size shown under
 Updates and backup is the size of the file, so it counts them. It never drops tables one by one: that leaves
 views like `live_agents` behind, and the replay's first `ALTER TABLE ... RENAME`
-fails on them ([traps](../traps.md#traps-in-the-toolchain)).
+fails on them ([traps](../traps/toolchain.md)).
 
 A file an older build wiped that way is healed at launch. `db::open` finishes
 the wipe only when a view reads a missing table and one of `schema_version`,

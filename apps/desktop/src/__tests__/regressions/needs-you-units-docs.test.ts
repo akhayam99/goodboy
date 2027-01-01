@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { needsYouText } from '../../shared/utils/needsYouText';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..', '..');
-const DOCS = ['docs/navigation/shell.md', 'docs/concepts.md'] as const;
+const DOCS = ['docs/navigation/shell/top-bar.md', 'docs/concepts.md'] as const;
 const UNIT_LINE = /Needs you counts three units.*?The bell is unchanged\./;
 
 type DocParams = {

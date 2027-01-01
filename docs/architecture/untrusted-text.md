@@ -3,8 +3,7 @@
 > **Read this when** text a stranger wrote (a model reply, an issue, a ticket,
 > a check log, a page in a browser tab) reaches a prompt, a renderer, a lookup
 > table or a network fetch. **Not for** how to report a vulnerability
-> ([SECURITY.md](../../SECURITY.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> ([SECURITY.md](../../SECURITY.md)).
 
 ## In a prompt
 
@@ -261,5 +260,5 @@ keeps console lines, requests and errors in separate rings in the page. Rust
 parses every read as untrusted: each entry on its own, every field capped, the
 sensitive headers dropped again (`console::SENSITIVE_HEADERS`). Picked elements
 are page data too (`pick::pick_answer_of` caps every field), and the note about
-them is typed in the app ([browser.md](../browser.md) → Console and Pick an
-element).
+them is typed in the app ([console.md](../browser/console.md),
+[pick.md](../browser/pick.md)).

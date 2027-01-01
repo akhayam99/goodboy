@@ -1,6 +1,6 @@
 # Drawer kinds
 
-> **Read this when** you change what one drawer kind shows: an artifact, Ask, a transcript, Context and its decisions, a comment, a script run, a file diff. **Not for** the frame, tiers and slots, or adding a kind ([right-drawer.md](right-drawer.md#kinds-and-the-host)).
+> **Read this when** you change what one drawer kind shows: an artifact, Ask, a transcript, the Context tab and its decisions, a comment, a script run, a file diff. **Not for** the frame, tiers and slots, or adding a kind ([right-drawer.md](right-drawer.md#kinds-and-the-host)).
 
 ## An artifact opens by one rule
 
@@ -57,7 +57,7 @@ panels.
 - The Calendar studio hosts the panel itself through `useStudioDrawer`, and
   `useShellRight` leaves the shell's detail empty while a studio shows one.
 - `applyLocation` keeps one while the calendar studio is shown, so Back reopens it.
-  `UNSAVED_DRAWER_KINDS` keeps all five out of the saved layout, so a rollback
+  `UNSAVED_DRAWER_KINDS` keeps them out of the saved layout, so a rollback
   opens the calendar without the panel.
 - A pick in the **+N** list replaces the list with `calendar-event`. A meeting that
   left the days on screen shows a one line note and Close.
@@ -87,8 +87,7 @@ entry, `selectIsAskOpen` reads it ([session-tools.md](session-tools.md#opening-t
 - Start work on a finished answer adds a brief drafted from the thread to this
   session and opens Start a run there (`startWorkFromAsk`). The questions stay in the
   session's `ask` threads, never in the Chat door.
-- The header is **Ask** and a **New question** icon button (no key,
-  also in ⌘K), with no session title or scope chip.
+- The header is **Ask** and a **New question** icon button (no key, also in ⌘K).
 - The thread follows a reply only while you sit at the bottom (`useAskFollow`).
 - Reset starts a clean thread (`newAskThread`, `askThreadId` back to `null`) and the
   old one stays under **Earlier**, so no Undo is needed. It waits while a reply
@@ -128,38 +127,32 @@ transcript always opens here, on its Branch's Comments tab
 
 ## Context
 
-`context` carries `{ section, view }`: `section` (`goal`, `decisions`, `summary`,
-`explanations`) is the part it scrolls to; `view` is `current` or `versions` (the
-slot's old versions, with Restore and a **Back to Context** link).
+Context is a tab of the session, not a panel: `ContextTab` draws `ContextDrawer` in page
+mode, and `openContextDrawer` goes to the tab and keeps `section`, `view` and the
+highlight in the rows of the place (`PLACE_ROWS`). `section` (`goal`, `decisions`,
+`summary`, `explanations`) is the part it scrolls to; `view` is `current` or `versions`
+(the slot's old versions, with Restore and a **Back to Context** link).
 
-- The **Context** tool toggles it on any session page; ⌘⌥C opens the Context tab
-  instead, and a restored Context panel opens as that tab.
 - It opens on Goal unless the caller names a section (an Activity decision change
   opens Decisions).
-- The old addresses `s/{session}/context`, `context/goal`, `context/decisions`,
-  `context/summary`, and a saved drawer with `tab` instead of `section` (`learned`
-  reads `explanations`), map through `withoutRemovedPages` to the overview with this
-  drawer open; the lens kinds `context`, `goal`, `decisions` and
-  `last_output_summary` no longer exist.
 - The header's one action, **Copy context**, copies Goal, Decisions, Summary and
   Open questions in that order (`shareableContext`).
 
 ### What is new since you read
 
-The chip carries a quiet dot, never a count, while the decisions ledger holds a
-change you have not read (`sessions.context_seen_at` against the ledger rows in
-`decisionChangesSince`: added, removed and reworded rows, leaving out your own and
-what came and went unseen).
+A decision that changed since you last read is marked on its row (`decisionMarkOf`); the
+tab shows no count. What is new comes from `sessions.context_seen_at` against the ledger rows
+in `decisionChangesSince`: added, removed and reworded rows, leaving out your own and what
+came and went unseen.
 
 - Leaving the tab marks the changes as read (`useReadOnLeave`, `markContextRead`); a
   page drawn again on the same tab does not.
 - A session never looked at sets its baseline on first load, so old rows never read
   as new.
-- The last read is refetched when the drawer opens and on window focus
+- The last read is refetched when the tab opens and on window focus
   (`loadSessionContextSeen`, from `useViewedOnReturn`) and only moves forward, so
   reading in one window clears the other's marks.
-- The chip pulses while the summarizer writes and shows a danger glyph on failure,
-  with Retry in the line at the top of the page.
+- A failure of the summarizer shows with Retry in the line at the top of the page.
 
 ### The page
 
@@ -183,7 +176,7 @@ under it, three rows and the rest behind a button.
 ### Decisions
 
 The Decisions part reads the decisions ledger
-([turns.md](../turns.md#the-decisions-ledger)) as one list, newest first, the order the
+([context-updates.md](../turns/context-updates.md#the-decisions-ledger)) as one list, newest first, the order the
 prompt sends.
 
 - A row shows two lines of text and who settled it (`Implementer, 1h ago`). `New` or
@@ -197,8 +190,8 @@ prompt sends.
   Restore. A closed row points at its replacement (`→ 7` scrolls and highlights) and
   quotes the reason.
 - **Add a decision** opens a field, Enter adds. While the summarizer writes, rows stay
-  readable and edits wait. A new row comes in with `Reveal` (200ms), a reworded text
-  fades in (180ms, `animate-text-swap`), both `motion-safe`.
+  readable and edits wait. A new row comes in with `Reveal`, a reworded text fades in
+  (`animate-text-swap`), both `motion-safe`.
 
 ### A decision change in Activity
 
@@ -267,10 +260,10 @@ branch.
   from the chat) or a commit (a GitHub commit link in a session; outside one it
   opens in the browser), unified and wrapped. A worktree peek's Open full page opens
   the Branch Changes tab on that mount with the file in focus; a changed file in
-  Explore offers the same arrow, and its `⋯` holds no `Open in Files`.
+  All files offers the same arrow.
 - `identifier-peek` (`{ worktreePath, word, selected }`, reader width) holds every
   result of the diff's identifier popover; the page does not move
   ([diff-notes.md](diff-notes.md#where-a-name-is-defined)).
-- No drawer exists for notes: a note lives on its line in Changes and as a row in
+- A note has no drawer: it lives on its line in Changes and as a row in
   Comments, and `Fix comments` (kind `fix-comments`) is the one fix action. A note
   without a branch sits in `Unassigned comments` on the Session overview.

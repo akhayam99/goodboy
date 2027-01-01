@@ -1,16 +1,10 @@
 # Model picker
 
-> **Read this when** building or changing how a user picks a model or effort.
-> **Not for** installing/connecting a provider CLI (`docs/providers.md`).
+> **Read this when** you build or change how a person picks a model or an effort. **Not for** the catalog data or the order of providers, see [providers.md](providers.md).
 
-This page answers one question. How does a user choose which model runs the
-next turn, and how much thinking to pay for, without learning a different
-control for each provider? The catalog data behind it is in
-[providers.md](providers.md).
-
-The rule that keeps this working: **the catalog describes, the picker renders.**
-Every grouping, ordering and label is data written on the catalog entry. No
-component parses a model id, and no component branches on a provider.
+The rule that keeps one control for every provider: **the catalog describes, the
+picker renders.** Every grouping, ordering and label is data written on the catalog
+entry. No component parses a model id, and no component branches on a provider.
 
 ## One picker, many mounts
 
@@ -42,7 +36,7 @@ The row above the provider icons is one component with two meanings.
   under a Models page label and the run page and builder orchestrator pills read
   that answer from `useResolution`, so they name the same model. When a pin is
   skipped, the row's muted line says why through `explainResolution`
-  ([providers.md](providers.md#defaults-internals)). Auto names a model line, so a
+  ([routing.md](providers/routing.md)). Auto names a model line, so a
   new catalog entry takes over on its own: Scout and the Haiku background tasks run
   on Haiku 5.5, and a Claude CLI below 2.1.293 keeps them on Haiku 4.5. The
   background rows are named for the agent they drive: **History rewriter**
@@ -106,7 +100,7 @@ escape), the orchestrator model menu (`orchestratorModelPool`), routing availabi
 task fallback, and the Ask and Chat defaults. An explicit choice bypasses it:
 a step or agent lock, and a hand pick for one agent.
 A hand pick also runs on a provider that is Off
-([providers.md](providers.md#defaults-and-weights), Order).
+([models-settings.md](providers/models-settings.md), Order).
 When no allowed model is left for a role, `resolveRoleRouting` sets
 `noAllowedModel` and the spawn refuses inline instead of running a hidden model. The
 current value always shows in the picker, marked `Hidden in the picker`. The settings
@@ -153,7 +147,7 @@ axis. That is why Opus 5 renders no Variant row.
 
 No shipped model has variants. Codex Sol, Terra and Luna are separate catalog
 keys, because one key covering three prices let a routing slot spawn the wrong
-one ([providers.md](providers.md#models-and-effort)). The axis stays in the shape
+one ([models-and-effort.md](providers/models-and-effort.md)). The axis stays in the shape
 for a provider that ships a real variant list. A variant list is a tuning choice
 inside one billable model, never a set of models that bill differently.
 
@@ -189,12 +183,12 @@ Transcripts store what the provider echoed, and those strings carry effort
 suffixes that the catalog key does not.
 
 `onChange` fires on every click, the provider chips included, and a mount treats
-each route as the new draft. A mount where a pick does something that the next
-pick cannot undo, such as appending a model to a set, never acts in `onChange`.
-It passes `commit` (`{ label, onCommit }`) and the picker renders one button,
-disabled while Auto is in view, that hands over the route in view once. The role
-model set in Defaults does this: choosing Opus and then its version is one
-choice, so it adds one model.
+each route as the new draft. A mount where a pick does something that the next pick
+cannot undo, such as appending a model to a set, never acts in `onChange`. It passes
+`commit` (`{ label, onCommit }`) and the picker renders one button, disabled while
+Auto is in view, that hands over the route in view once. The model set of a role on
+the Models page does this: choosing Opus and then its version is one choice, so it
+adds one model.
 
 ## Max Mode
 

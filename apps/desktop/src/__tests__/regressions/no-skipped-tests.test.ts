@@ -24,7 +24,7 @@ describe('no test is skipped, focused or left as a todo', () => {
       .map(([path, found]) => `  - ${path}: ${found}`);
     expect(
       offenders,
-      `A skipped or focused test hides a failure or the rest of its file. Fix it or delete it. docs/testing.md, Content and rules, has the rule.\n${offenders.join('\n')}`,
+      `A skipped or focused test hides a failure or the rest of its file. Fix it or delete it. docs/testing.md#content-and-rules has the rule.\n${offenders.join('\n')}`,
     ).toEqual([]);
   });
 });

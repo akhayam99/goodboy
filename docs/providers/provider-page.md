@@ -1,12 +1,12 @@
 # The provider page
 
-> **Read this when** you change a provider's page in Connections: its head, its
+> **Read this when** you change a provider's page in Accounts: its head, its
 > Usage, Models in the picker and Account groups, **Check again** or **History**.
 > **Not for** how the numbers are read ([usage-limits.md](usage-limits.md)) or
 > how the standing is worked out ([sign-in-checks.md](sign-in-checks.md)).
 
-A provider tile in **Connections** opens its page, with one back
-button that reads Accounts (Esc does the same). A built-in provider's Add tile opens
+A provider tile in **Accounts** opens its page, with one back button that reads
+Accounts (Esc does the same). A built-in provider's Add tile opens
 on its install or sign in step. Settings has no provider pages.
 
 ## Layout

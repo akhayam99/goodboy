@@ -46,7 +46,7 @@ describe('a unit test never asserts a time budget', () => {
     const grown = grownEntries({ current, baseline });
     expect(
       grown,
-      `A time budget fails when the runner is loaded, not when the code is slow. Move it to a *.perf.test.ts file and keep the result assertion in the unit test. docs/testing.md, No stopwatch in the gate, has the rule.\n${grown.join('\n')}`,
+      `A time budget fails when the runner is loaded, not when the code is slow. Move it to a *.perf.test.ts file and keep the result assertion in the unit test. docs/testing.md#no-stopwatch-in-the-gate has the rule.\n${grown.join('\n')}`,
     ).toEqual([]);
   });
 });

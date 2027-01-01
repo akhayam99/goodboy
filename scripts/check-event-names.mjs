@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, extname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { deadEventLines } from './lib/docEvents.mjs';
 
 const ROOT_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const RUST_DIRECTORY = resolve(ROOT_DIRECTORY, 'apps/desktop/src-tauri/src');
@@ -20,12 +21,13 @@ const RUST_CONSTANT =
 const RUST_LITERAL_EMIT = /\bemit\(\s*"([^"]+)"/g;
 const FRONTEND_CONSTANT = /\bconst\s+([A-Z][A-Z0-9_]*)\s*=\s*(['"])([^'"]+)\2/g;
 const FRONTEND_CALL = /\b(listen|emit)(?:<[^>()]*>)?\(\s*(?:(['"])([^'"]+)\2|([A-Z][A-Z0-9_]*))/g;
-const WINDOW_EVENT_LITERAL = /(['"`])(goodboy:[a-z][a-z-]*)(?::[^'"`]*)?\1/g;
+const WINDOW_EVENT_LITERAL = /(['"`])(goodboy:[a-z][a-z-]*)(?::(?:(?!\1).)*)?\1/g;
+
+const isScenePath = ({ path }) => path.includes('/MockScene/');
 
 const isTestPath = ({ path }) =>
   /\.test\.tsx?$/.test(path) ||
   path.includes('/__tests__/') ||
-  path.includes('/MockScene/') ||
   path.endsWith('/storyHarness.ts') ||
   path.endsWith('/mock-data.ts');
 
@@ -161,22 +163,31 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     extensions: ['.rs'],
     isIncluded: () => true,
   });
-  const frontendSources = readSources({
+  const appSources = readSources({
     directory: FRONTEND_DIRECTORY,
     extensions: ['.ts', '.tsx'],
     isIncluded: ({ path }) => !isTestPath({ path }),
   });
+  const frontendSources = appSources.filter(({ path }) => !isScenePath({ path }));
   const rustNames = rustEventNames({ sources: rustSources });
   if (rustNames.size === 0) {
     throw new Error('No Rust event names found');
   }
   const windowNames = windowEventNames({ sources: frontendSources });
-  const problems = verifyEventNames({
-    rustNames,
-    frontend: frontendTauriCalls({ sources: frontendSources }),
-    windowNames,
-    doc: readFileSync(EVENT_DOC_PATH, 'utf8'),
-  });
+  const doc = readFileSync(EVENT_DOC_PATH, 'utf8');
+  const problems = [
+    ...verifyEventNames({
+      rustNames,
+      frontend: frontendTauriCalls({ sources: frontendSources }),
+      windowNames,
+      doc,
+    }),
+    ...deadEventLines({
+      path: relative(ROOT_DIRECTORY, EVENT_DOC_PATH),
+      doc,
+      knownNames: new Set([...rustNames, ...windowEventNames({ sources: appSources })]),
+    }),
+  ];
   if (problems.length > 0) {
     console.error(problems.join('\n'));
     process.exitCode = 1;

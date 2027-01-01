@@ -11,13 +11,30 @@ Every turn sends the session's mode to its CLI, not only to Claude.
 `sendTurn` sends its `runsAs` value, and `providers/cli_args.rs` turns it into
 flags. A mode a CLI can't honor runs as the next stricter one, never a looser one.
 
-| Mode                              | Claude              | Codex                                                       | Antigravity                                           | Copilot                                            | Cursor                                  | opencode family                                 |
-| --------------------------------- | ------------------- | ----------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- | --------------------------------------- | ----------------------------------------------- |
-| Read only (`plan`)                | `plan`              | `-s read-only`, connectors off                              | `--mode plan --sandbox`, `--settings` with deny rules | the deny flags, no `--allow-all-tools`             | `--mode plan`, deny rules in its config | `--agent goodboy-read-only`: reads and searches |
-| Don't ask (`dontAsk`)             | `dontAsk`           | runs Read only                                              | runs Read only                                        | runs Read only                                     | runs Read only                          | runs Read only                                  |
-| Ask first (`default`)             | `default`           | runs Read only                                              | runs Read only                                        | runs Read only                                     | runs Read only                          | runs Read only                                  |
-| Edits allowed (`acceptEdits`)     | `acceptEdits`       | `-s workspace-write`: commands run too, inside the projects | `--mode accept-edits --sandbox`                       | `--deny-tool=shell`: edits run, commands do not    | runs Read only                          | runs Read only                                  |
-| Full access (`bypassPermissions`) | `bypassPermissions` | `-s workspace-write`                                        | `--dangerously-skip-permissions`                      | `--allow-all-urls`, files stay inside the projects | `--force`                               | `--dangerously-skip-permissions`                |
+## The table
+
+What each mode becomes. "Read only" in a line means that the CLI can't honor the
+mode, so it runs as `plan`.
+
+- **Claude:** every mode as it is, with its own name.
+- **Codex:** Read only is `-s read-only` with connectors off. Edits allowed and
+  Full access are `-s workspace-write`, where commands run too, inside the
+  projects. Ask first and Don't ask run Read only.
+- **Antigravity:** Read only is `--mode plan --sandbox` with deny rules in
+  `--settings`. Edits allowed is `--mode accept-edits --sandbox`, Full access
+  `--dangerously-skip-permissions`. Ask first and Don't ask run Read only.
+- **Copilot:** Read only is the deny flags without `--allow-all-tools`. Edits
+  allowed is `--deny-tool=shell`: edits run, commands do not. Full access is
+  `--allow-all-urls`, and files stay inside the projects. Ask first and Don't ask
+  run Read only.
+- **Cursor:** Read only is `--mode plan` with deny rules in its config. Full access
+  is `--force`. Every other mode runs Read only.
+- **opencode family:** Read only is `--agent goodboy-read-only`, which reads and
+  searches. Full access is `--dangerously-skip-permissions`. Every other mode runs
+  Read only.
+
+The modes are Read only (`plan`), Don't ask (`dontAsk`), Ask first (`default`),
+Edits allowed (`acceptEdits`) and Full access (`bypassPermissions`).
 
 ## What holds Read only
 
@@ -28,15 +45,30 @@ page writes the line (`readOnlyUnheldLineOf`). The turn then moves to another
 provider (`classifyProviderError` reads the code, `planTurnFallback` picks). For an agent of a Lead it counts as a failed
 start, so the Lead's next pick for that role leaves the provider out.
 
-| Provider                               | What enforces it                                                                                                                                                                                       | When it does not start                                                              |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| Claude                                 | `--permission-mode plan` blocks the edit tools. A command outside Claude's own list of reads needs an allow rule, and Goodboy sends no saved rule that runs or writes. A Lead's child gets reads alone | Never                                                                               |
-| Codex                                  | The OS sandbox (`-s read-only`), sub agents too. Connectors run outside it, so each one is off for the run                                                                                             | `codex mcp list` fails, or a connector has a name a flag can't carry                |
-| Antigravity                            | `--settings` denies `command`, `write_file`, `mcp` and `execute_url`. A deny wins over every allow. Plan mode alone is only a prefix on the prompt                                                     | Its help does not list `--settings`                                                 |
-| Cursor                                 | A config of its own denies `Shell(*)` and `Write(**)`, next to plan mode                                                                                                                               | The repository's `.cursor/cli.json` has permissions, because they replace the rules |
-| Copilot                                | Deny flags for write, shell and memory. Without `--allow-all-tools` a headless run refuses what it would ask, a connector's tool included                                                              | Never                                                                               |
-| OpenCode, OpenRouter, Moonshot, custom | An agent of its own that denies every tool and allows the ones that read. No shell, no edit, no sub agent, no plugin or connector tool                                                                 | `opencode debug agent` does not show that every other tool is off                   |
-| ACP agents                             | The agent's own read only or asking mode, taken before the prompt. Every ask gets a no, and a change made without asking stops the turn                                                                | The agent offers no such mode, or refuses it                                        |
+What enforces it, and when the CLI does not start:
+
+- **Claude:** `--permission-mode plan` blocks the edit tools. A command outside
+  Claude's own list of reads needs an allow rule, and Goodboy sends no saved rule
+  that runs or writes. A Lead's child gets reads alone. It always starts.
+- **Codex:** the OS sandbox (`-s read-only`), sub agents too. Connectors run
+  outside it, so each one is off for the run. It does not start when `codex mcp
+list` fails, or when a connector has a name a flag can't carry.
+- **Antigravity:** `--settings` denies `command`, `write_file`, `mcp` and
+  `execute_url`. A deny wins over every allow. Plan mode alone is only a prefix on
+  the prompt. It does not start when its help does not list `--settings`.
+- **Cursor:** a config of its own denies `Shell(*)` and `Write(**)`, next to plan
+  mode. It does not start when the repository's `.cursor/cli.json` has
+  permissions, because they replace the rules.
+- **Copilot:** deny flags for write, shell and memory. Without
+  `--allow-all-tools` a headless run refuses what it would ask, a connector's tool
+  included. It always starts.
+- **OpenCode, OpenRouter, Moonshot, custom:** an agent of its own that denies every
+  tool and allows the ones that read. No shell, no edit, no sub agent, no plugin
+  or connector tool. It does not start when `opencode debug agent` does not show
+  that every other tool is off.
+- **ACP agents:** the agent's own read only or asking mode, taken before the
+  prompt. Every ask gets a no, and a change made without asking stops the turn. It
+  does not start when the agent offers no such mode, or refuses it.
 
 Three limits stay:
 
@@ -51,10 +83,8 @@ A reading role (`confinedRole`) in a session with a looser mode keeps the shape 
 [turns/spawn.md](../turns/spawn.md#confined-roles). There OpenCode's `plan` agent
 still runs shell commands.
 
-## Per CLI
+## Claude
 
-- **Copilot**: no real turn has exercised its rules, so `modeSupport.ts` marks the
-  cells Partly. The Auto role runs on Copilot like on Cursor, on that basis
 - **Claude**: 2.1.282 lists `manual` in place of `default` but still accepts
   `default` as a hidden alias. Goodboy keeps sending `default`, because `manual`
   would break older CLIs
@@ -76,7 +106,12 @@ still runs shell commands.
   side job has no command tool. On a Mac and on Linux the list and the environment
   stay as they are given
 
-### opencode
+## Copilot
+
+No real turn has exercised its rules, so `modeSupport.ts` marks the
+cells Partly. The Auto role runs on Copilot like on Cursor, on that basis
+
+## opencode
 
 opencode follows the level: only Full access (`bypassPermissions`) carries
 `--dangerously-skip-permissions`, and a confined read-only role never does. Read
@@ -99,7 +134,7 @@ Checked on `opencode` 1.19.0 with `opencode debug agent <name> --tool <tool>`:
 write outside the folder. It does not wait.
 The app's own summarizer runs do not pass the flag.
 
-### Cursor read-only jobs
+## Cursor
 
 - `--mode plan` is read-only planning with no edits, passed without `--force`.
   A Read only turn also runs on the config `cursor-run-read-only`, which denies
@@ -129,10 +164,9 @@ has not been checked.
 
 ## MCP read tools per provider
 
-One table, `MCP_READ_ALLOWLIST`, names the read tools every provider may call
-(Figma `whoami`, `create_session`, `get_metadata`, `get_screenshot`,
-`get_design_context`, `get_variable_defs`, and the Linear `get_*` and `list_*`
-tools). The choice never reads the model or the provider weight.
+One table, `MCP_READ_ALLOWLIST` (`mcp_read_allowlist.rs`), names the read tools
+every provider may call: six of Figma, and the `get_*` and `list_*` tools of
+Linear. The choice never reads the model or the provider weight.
 
 - **Claude**: every session turn gets a generated MCP config
   (`mcp_claude_config.rs`) and `--strict-mcp-config`, so only the allowlisted
@@ -334,7 +368,7 @@ public hooks and permissions pages of the CLI. No real turn has exercised it.
   `bypassPermissions` for a row inserted without the column
 - A new session takes its workspace's default, set on **Workspace › Rules ›
   Permissions**. A session with a Lead runs in the stricter of that default and
-  the mode of its level ([auto/permissions.md](../auto/permissions.md#the-mode-a-person-chose-wins-when-it-is-stricter))
+  the mode of its level ([level.md](../auto/permissions/level.md#the-mode-a-person-chose-wins-when-it-is-stricter))
 - `stricterModeOf` in `packages/core/src/permissions/` holds the one order of
   modes, strict to loose: Read only, Don't ask, Ask first, Edits allowed, Full
   access

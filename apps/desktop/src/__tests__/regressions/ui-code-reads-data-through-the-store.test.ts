@@ -146,7 +146,7 @@ describe('UI code reads data through the store', () => {
     expect(
       grown,
       `a component or a hook reads and writes through a store action, so the write names its ` +
-        `target, applies after success and is tested once (docs/file-system.md, Store slices). ` +
+        `target, applies after success and is tested once (docs/file-system.md#store-slices). ` +
         `The allowlist only shrinks:\n${grown.join('\n')}`,
     ).toEqual([]);
   });

@@ -17,7 +17,7 @@
 
 A Lead is one row of the tab like any other run: dot, title, state word, age and a
 verb. It carries no spend there. See
-[branch-work.md](../navigation/branch-work.md#work).
+[branch-work.md](../navigation/branch-work.md#runs).
 
 ## The Lead page
 
@@ -92,6 +92,34 @@ own role ordinal (`autoChildLabelsOf`), so the text Auto reads does not change. 
 line in the chat; a click or Enter on it opens that agent's page, and the selection
 is the address, so reload, Back and Forward restore it. A queued note shows in the
 composer tray, with its own Edit and Remove.
+
+## How the graph is built
+
+`runGraphOf` (`features/auto/graph/`) turns one `AutoTreeView` and the agents of
+its session into the rows, folds and counts of a run, memoized on the view.
+`numbersOf` gives the numbers, `runParentsOf` finds the result a run read,
+`refusalFoldsOf` folds a `spec_invalid` refusal into the request after it, and
+`foldsOf` folds a finished request. The refusals come from `refusalsOf` in the
+auto-view slice (`AutoTreeView.refusals`), over pending, claimed and accepted
+rows, so a refusal a Lead turn has claimed stays drawn. The requests come from
+`requestMessagesOf` (`AutoTreeView.requests`): every accepted note after the one
+that opened the generation, so a follow-up sent while no agent works opens a
+request too. The state of a row is `agentStateOf`, the spend is
+`agentSpendById`. `spawnedByRunIdOf` reads the field of a delegation that
+records the run that started it, and returns null for a row older than it, which
+then numbers at the top level. `agentEventsOf` lists the events of a run newest
+first (changed files, a verdict, a refusal, a move to another model, sent back
+or continued by the Lead, a question for you, a plan written or approved, a
+report, your request), each with its subject, the other agents it names, a tone
+and sentence parts as data. A folded request carries `reportCount` and its time
+span next to the counts, from the same rows as the graph.
+
+A delegation row keeps the Lead run that admitted it in
+`auto_delegations.spawned_by_run_id`. `admitBatch` in
+`store/runtime/auto/admit.ts` writes the run id; `continueChild` and the
+adoption insert leave it NULL. The delegation read model and `AutoTreeView`
+carry it as `spawnedByRunId`, and `sameAutoTreeViews` compares it so a view
+redraws when it changes.
 
 ## Lead state words
 

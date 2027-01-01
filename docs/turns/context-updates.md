@@ -3,7 +3,7 @@
 > **Read this when** you change the session summarizer, the decisions ledger
 > or the learnings pass that run after a successful turn. **Not for** the
 > workflow's post-step summarizer
-> ([../workflows.md](../workflows.md#the-post-step-summarizer)) or helper
+> ([code-map.md](../workflows/code-map.md#core)) or helper
 > retries ([failure-and-fallback.md](failure-and-fallback.md#helper-retry-chain)).
 
 ## The session summarizer

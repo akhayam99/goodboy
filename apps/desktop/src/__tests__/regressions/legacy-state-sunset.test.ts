@@ -84,7 +84,7 @@ describe('an old state shape is read only until the release the doc names', () =
 
     expect(
       overdue,
-      `docs/versioning.md, Retired state: remove the read of the old shape in the code, then delete the row.\n${overdue.join('\n')}`,
+      `docs/versioning.md#retired-state: remove the read of the old shape in the code, then delete the row.\n${overdue.join('\n')}`,
     ).toEqual([]);
   });
 });

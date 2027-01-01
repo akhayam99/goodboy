@@ -29,7 +29,7 @@ both sides of a rename).
 - `verified.changedLines` is the number of added and removed lines of the same
   committed diff (`changedLinesOfPatch`). Only a writer gets it, and it is left out
   when the diff cannot be read. The Reviewer floor sums it
-  ([roles.md](roles.md#reviewer-floor)).
+  ([reviewer.md](roles/reviewer.md#when-a-review-pays)).
 
 ### In a folder
 

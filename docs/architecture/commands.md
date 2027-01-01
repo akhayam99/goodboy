@@ -3,8 +3,7 @@
 > **Read this when** you add or change a Tauri command and must choose between
 > a plain `fn` and an `async fn`. **Not for** how a command is wired end to end
 > ([recipes/tauri-command.md](../recipes/tauri-command.md)) or Rust style
-> ([rust.md](../rust.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> ([rust.md](../rust.md)).
 
 A Tauri command declared as a plain `fn` runs on the main thread, the one that
 draws the window and handles input. While it works, nothing else in the app
@@ -24,7 +23,7 @@ moves. So the split is by what the command does.
   frontend (`mount_command_result`, `worktree_writer_*`, `frame_stage`).
 - **Call presence: `#[tauri::command(async)]`, memory only.** `call_presence_snapshot`,
   `call_presence_watch` and `call_presence_expect` read and set the state of the presence service
-  ([meeting-recorder.md](./meeting-recorder.md#call-presence-the-service)).
+  ([call-presence.md](./meeting-recorder/call-presence.md#the-service)).
   The snapshot is `every-window`. The watch and the expect are `main-only` in
   `window-commands.json`: each is a process wide switch, so no other window can
   flip it. The Core Audio read never runs in a command: the service's own thread

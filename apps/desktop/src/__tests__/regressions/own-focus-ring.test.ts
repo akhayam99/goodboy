@@ -95,7 +95,7 @@ describe('a control takes its focus ring from FOCUS_RING', () => {
     if (grown.length > 0) {
       throw new Error(
         `A focus ring was written by hand. Compose FOCUS_RING from @goodboy/ui, with ` +
-          `ring-inset beside it for a clipped control (docs/styling.md, Focus rings). A cleanup ` +
+          `ring-inset beside it for a clipped control (docs/styling.md#focus-rings). A cleanup ` +
           `that removes rings regenerates the baseline with GOODBOY_UPDATE_BASELINE=1.\n\n` +
           `${grown.join('\n')}`,
       );

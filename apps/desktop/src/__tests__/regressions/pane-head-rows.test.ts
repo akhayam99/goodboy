@@ -119,7 +119,7 @@ describe('a page head is two rows: the title row, then the tool row', () => {
         'The title row holds the title, the meta line, at most one primary action and the',
         'overflow menu. Search, scope, filter and group sit in the tool row under it, in that',
         'order, through the toolbar slot. A page whose one tool is a Filter ends its title row',
-        'with it (packages/ui/design/layout.md, Pane anatomy).',
+        'with it (packages/ui/design/layout.md#pane-anatomy).',
         'The baseline only falls.',
         grown.join('\n'),
       ].join('\n'),

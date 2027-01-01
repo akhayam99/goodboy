@@ -62,4 +62,4 @@ nothing to attach to an issue.
   `boot_breadcrumb.rs`; the disclosure in [SECURITY.md](../../SECURITY.md)
   moves with it.
 - The window reveal has no in-process seam, so every release checks it by
-  hand ([testing.md](../testing.md) → Manual release gate).
+  hand ([testing.md](../testing.md#manual-release-gate-the-window-must-appear)).

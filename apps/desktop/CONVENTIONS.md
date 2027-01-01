@@ -1,8 +1,9 @@
 # Conventions: @goodboy/desktop
 
-> **Read this when** you're writing code inside `apps/desktop` and need to know where Tauri, state and routing code may go. **Not for** process rules for the whole repo (`CONVENTIONS.md`), folder layout (`docs/file-system.md`), or TypeScript style (`docs/typescript/`).
+> **Read this when** you write code inside `apps/desktop` and need to know where a Tauri call, state, an error or a process start may go. **Not for** process rules for the whole repo (`CONVENTIONS.md`), folder layout (`docs/file-system.md`), or TypeScript style (`docs/typescript/`).
 
-The Tauri desktop app. It uses every internal package.
+The Tauri desktop app. It uses every internal package, and it runs on the
+person's machine only. The scripts are in `package.json`.
 
 ## Scope
 
@@ -19,7 +20,7 @@ The folder rule, stated once in [docs/file-system.md](../../docs/file-system.md)
 - Each command gets one thin wrapper, in the feature's `features/<domain>/<domain>.ts` (or `shared/lib/` when no feature owns it). Store actions and feature wrapper modules may call `invoke`. Components and hooks never import it. They pass a wrapper instead, including where a `@goodboy/core` helper takes an `invokeFn`.
 - Rust rules (errors, the one clock, wire structs) are owned by [docs/rust.md](../../docs/rust.md). This section keeps the command wiring.
 - A command returns a Rust `Result<T, E>`. Tauri resolves with `T` on `Ok(T)` and **rejects** on `Err(E)`. No tagged `{ ok, value }` envelope travels over the wire.
-- Every `E` serializes to an object with `kind` and `message`: an error enum calls `impl_error_serialize!` from `util/mod.rs` and gives each variant a `kind()`; a command with no enum of its own returns `util::MessageError` (`refused` or `failed`). An enum whose variants carry data the UI reads (`BranchCleanupError`) serializes the same two fields by hand and adds that data as extra fields. Never a bare string, and every message reads as a sentence to a user.
+- What `E` looks like (`kind` and `message`) is R4 of [docs/rust.md](../../docs/rust.md). Every message reads as a sentence to a user.
 - Shared Rust helpers live in `src-tauri/src/util/`: `time.rs` (the one clock and calendar, [docs/rust.md](../../docs/rust.md) R6), `ids.rs` (`uuid_v4`) and `encoding.rs` (`percent_encode`). A module never defines its own copy.
 - `db_select`, `db_execute` and `db_transaction` compile through `prepare_cached` (cache of 128 statements, set in `open_connection`). A compiled statement outlives a migration, so column names are read from the row after the first step, never before it. New SQL in `db.rs` uses `prepare_cached`.
 - On the TS side, wrappers call `invokeCommand` from `shared/lib/invokeCommand.ts`, never `invoke`. It turns any rejection into a `CommandError` with `kind` and `message`, and keeps the raw rejection as `cause` so extra fields stay reachable (`asBranchCleanupError` reads them from there). Callers branch on `kind` and never on message text; `unknown` means the wrapper could not tell.
@@ -37,14 +38,14 @@ The folder rule, stated once in [docs/file-system.md](../../docs/file-system.md)
   - `scripts.rs`: `bash -c` on a workspace script the user wrote.
   - `terminal.rs`: the user's login shell.
   - `provider_lifecycle.rs`: install, update and login.
-- **Which processes replay the login environment** is owned by [docs/architecture.md](../../docs/architecture.md) → Subprocess environment. A script body the user wrote gets it. Everything else gets only PATH. Where it is replayed it is broad: the resolved env is the user's own shell, not a sandbox.
+- **Which processes replay the login environment** is owned by [docs/architecture/environment.md](../../docs/architecture/environment.md). A script body the user wrote gets it. Everything else gets only PATH. Where it is replayed it is broad: the resolved env is the user's own shell, not a sandbox.
 - Every provider process start removes the env vars of a nested session (`CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT`, `CLAUDE_AGENT_SDK_VERSION`), through `aux_spawn::scrub_nested_session_env`. If they stay, the CLI refuses to run or falls back to broken auth.
 
 ## State (Zustand)
 
 - One store, built from one slice package per domain under `store/slices/<domain>/` ([docs/file-system.md](../../docs/file-system.md)). A feature does not own a store.
 - No `useEffect` to copy props into store state. Derive the value when you read it, or pass it explicitly.
-- Selector rules live in [AGENTS.md](../../AGENTS.md) → Store selectors and memoization.
+- Selector rules live in [selectors.md](../../docs/typescript/selectors.md).
 - Async actions live in the store. Components dispatch them and react to derived state.
 - Use `zustand/middleware/persist` only for UI preferences. Domain data lives in SQLite.
 - Never build a singleton at the top level of a module. Create stores in a factory if tests need to stay isolated.
@@ -64,7 +65,7 @@ The data folder (`~/.goodboy`) is named once, in `src-tauri/src/app_paths.rs`. A
 
 ## Naming
 
-General rules live in [AGENTS.md](../../AGENTS.md) → Naming. For desktop only: `store/store.ts` exports `useAppStore`, and `store/index.ts` re-exports it. Slices are folders, not `<feature>-store.ts` files. Tauri wrappers use the command name in camelCase, in the owning feature's `<domain>.ts`.
+General rules live in [AGENTS.md](../../AGENTS.md#where-new-code-goes). For desktop only: `store/store.ts` exports `useAppStore`, and `store/index.ts` re-exports it. Slices are folders, not `<feature>-store.ts` files. Tauri wrappers use the command name in camelCase, in the owning feature's `<domain>.ts`.
 
 ## Testing
 

@@ -3,7 +3,6 @@
 > **Read this when** you change what happens between launch and the first idle
 > moment. **Not for** the migration runner boot calls first
 > ([migrations.md](migrations.md)) or a launch trap ([traps.md](../traps.md)).
-> The other pages are listed in [architecture.md](../architecture.md).
 
 ## Two rules
 

@@ -15,7 +15,7 @@ default is the Limit of Rules › **Initiative**, and a start never stores a
 limit: an amount typed on the form is for that run only.
 
 - The **Limit** chip of **Start a run** (`useAutoTreeLimit`) starts on the
-  workspace's workspace default (`runDefaultLimitOf`), or on the session
+  workspace default (`runDefaultLimitOf`), or on the session
   budget when it pauses and is smaller ("Limit for this run", with **No
   limit**), and on No limit when neither is set (`autoLimitOf`). The smallest limit pauses Auto.
 - A new tree starts on the smaller of the session cap and the workspace Limit
@@ -46,7 +46,7 @@ figures, then the **Change limit** form (`LeadLimitForm`) with the limit ("$5.00
 names the winner, "this Lead" once set), and the popover ends with the chain ("This Lead $5.00, then session $8.00, then
 Harborline $5.00. $5.00 comes first.").
 
-- The chip reads "$98.84 of $100.00" (`spentOfLimitTextOf`). What the popover lists is in [chat.md](chat.md#the-page). With no limit the raise steps are absent and the **Change limit** form stays.
+- The chip reads "$98.84 of $100.00" (`spentOfLimitTextOf`). What the popover lists is in [page.md](chat/page.md#the-spend-chip). With no limit the raise steps are absent and the **Change limit** form stays.
 - The popover applies on Enter or close, also while the tree
   runs, with **Undo**. **Change limit** on a message the limit held opens it
   (`autoLimitOpenEvent`).
@@ -63,7 +63,7 @@ resumes after a raise.
 
 ## No limit
 
-A blank amount is **No limit**, a NULL `cap_usd` (m231), never a sentinel. A tree
+A blank amount is **No limit**, a NULL `cap_usd`, never a sentinel. A tree
 is created with NULL when the run picks No limit, or when the workspace saved
 rules with no amount and no session budget that pauses applies (`autoTreeCapUsd`). No limit is
 refused while a session budget that pauses exists.

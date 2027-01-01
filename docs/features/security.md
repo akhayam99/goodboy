@@ -4,7 +4,7 @@ Keep tokens out of what you save, move your setup between machines, and update w
 
 ### Security findings
 
-Catch a token pasted into a saved script before it travels. Each time you save a project script, Goodboy checks it for keys and tokens on your Mac. Findings show under **Secrets in saved scripts** on **Workspace › Rules › Trust**, and on the workspace's **Permissions** page. **Not a secret** dismisses one and **Flag again** brings it back.
+Catch a token pasted into a saved script before it travels. Each time you save a project script, Goodboy checks it for keys and tokens on your Mac. Findings show under **Secrets in saved scripts** on **Workspace › Rules › Permissions**. **Not a secret** dismisses one and **Flag again** brings it back.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-findings-dark.webp">
@@ -17,7 +17,7 @@ Catch a token pasted into a saved script before it travels. Each time you save a
 
 Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. An agent that would load that config anyway doesn't start: Cursor on Full access, or OpenCode, Copilot and Antigravity when the repository ships plugins or hooks for them.
 
-**Workspace › Rules › Permissions › Trusted repositories** lists each repository that ships one. **Look and trust** shows the files first, and **Stop trusting** takes it back. If the config changes, Goodboy asks again, and it never loads the config of a pull request from outside the repository. Trust also lets Goodboy run the project's setup, such as `pnpm install`, in a new folder. In a project you have not allowed, the setup waits on the Branch page until you press **Run**. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
+**Workspace › Rules › Permissions › Trusted repositories** lists each repository that ships one. **Look and trust** shows the files first, and **Stop trusting** takes it back. If the config changes, Goodboy asks again, and it never loads the config of a pull request from outside the repository. Trust also lets Goodboy run the project's setup, such as `pnpm install`, in a new folder. In a project you have not allowed, the setup waits on the Branch page until you press **Run**. Trust never changes what an agent may do.
 
 A copied folder whose own git settings run a program asks the same question. Goodboy runs none of those programs before your yes.
 
@@ -100,7 +100,7 @@ When the database can't be opened at all, the start screen offers **Retry** firs
 
 ### Updates
 
-Get updates in the background, then see what is new. When one is ready, the Update mark at the foot of the rail opens a card with **Restart now** and **Later**, and a **What's new** link in its sentence. With agents running, **Restart when they finish** waits for them. The Updates band of **Settings › This Mac › Updates and backup** shows the installed version and **Check now**.
+Get updates in the background, then see what is new. When one is ready, the **Update** mark at the foot of the sidebar opens a card with **Restart now** and **Later**, and a **What's new** link in its sentence. With agents running, **Restart when they finish** waits for them. The Updates band of **Settings › This Mac › Updates and backup** shows the installed version and **Check now**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-updates-dark.webp">
@@ -111,7 +111,7 @@ Get updates in the background, then see what is new. When one is ready, the Upda
 
 ### Changelog in the app
 
-Read release notes inside the app, in the **What's new** tab of Help, searchable, with links into the screen each change touched. The Goodboy mark at the foot of the rail opens it, with a dot while new notes are unread.
+Read release notes inside the app, in the **What's new** tab of Help, searchable, with links into the screen each change touched. Open it from **Help**, the **?** at the top of a page, which carries a dot while new notes are unread.
 
 - Every release in the list shows its version, its date and whether it is installed.
 - A release that changes your data carries a quiet mark.
@@ -140,6 +140,6 @@ Learn how Goodboy works in short chapters, one per page with Previous and Next. 
 
 **Also in this area**
 
-| Feature     | What it does for you                                         |
-| ----------- | ------------------------------------------------------------ |
-| Update mark | A quiet mark at the foot of the rail when an update is ready |
+| Feature     | What it does for you                                            |
+| ----------- | --------------------------------------------------------------- |
+| Update mark | A quiet mark at the foot of the sidebar when an update is ready |

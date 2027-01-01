@@ -3,8 +3,7 @@
 > **Read this when** you change a file or folder the app keeps under
 > `~/.goodboy`, the artifact mirror, or saved file or folder versions. **Not
 > for** where a session writes its code ([mounts.md](../mounts.md)) or the app
-> log ([logging.md](logging.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> log ([logging.md](logging.md)).
 
 Everything the app saves for itself lives in `~/.goodboy`, an owner-only folder
 (`0700`). `data.db`, its `-wal` and `-shm` files and every `.bak` copy are

@@ -1,6 +1,6 @@
 # Settings
 
-> **Read this when** you change the Settings studio: its scopes rail, a page, a setting row, Restore defaults and Copy from, Storage or the security findings. **Not for** providers and integrations, which live in Connections ([connections.md](connections.md)), or the studio frame ([studios.md](studios.md)).
+> **Read this when** you change the Settings studio: its scopes rail, a page, a setting row, Restore defaults and Copy from, Storage or the security findings. **Not for** providers and integrations, which live in Accounts ([connections.md](connections.md)), or the studio frame ([studios.md](studios.md)).
 
 ## A page with its own scopes rail
 
@@ -96,12 +96,16 @@ never moves a row under the pointer (`appSections.ts`).
 
 Projects, About you, Models, Lead and workflows, Permissions, Branches, Replies and
 commits are no longer Settings pages. Every old way in lands on the Workspace page
-through one mapper, `workspaceAddressOf` (`features/workspace/`): Projects, `track-with-git`,
-`dev-project`, `folder-options` and `details` (with the details form) open the Projects tab, `models` and every model
-task id open the Models tab, `workflows` opens the Workflows tab, and the rest open Rules at its section (`profile` to
-About you, `general` to Initiative, `permissions`, `security-findings`
-to Trust, `branches` and `after-merge` to Branches, `review-replies` to Replies and
-commits). An unknown id opens Projects.
+through one mapper, `workspaceAddressOf` (`features/workspace/`): Projects,
+`track-with-git`, `dev-project`, `folder-options` and `details` (with the details
+form) open the Projects tab, `models` and every model task id open the Models tab,
+`workflows` opens the Workflows tab, and the rest open Rules at its section
+(`profile` to About you, `general` to Initiative, `permissions`, `trust` and
+`security-findings` to Permissions, `branches` and `after-merge` to Branches,
+`review-replies` to Replies and commits). An unknown id opens Projects.
+
+Inside Settings, `appSectionOf` opens the old `updates` id on **Updates and backup**
+and `advanced` on **Editor, terminal, git**; an unknown id opens the first page.
 
 - `SettingsStudio` keeps a legacy `scope: 'workspace'` focus as a redirect only: it
   replaces the history entry with the Workspace page (`openWorkspacePage`) and
@@ -139,7 +143,7 @@ first.` Starred never folds; `Show N more` stays under Other folders.
 - Clicking the name opens an inline editor card below the row (description, base
   branch, After merge for repos, folder, scripts, facts, footer actions), starting
   at the name column (`grid-cols-subgrid`). Its `Scripts` field is in
-  [session-tools.md](session-tools.md#pins-and-suggestions).
+  [session-tools.md](session-tools.md#pins).
 - `starredProjectsFirst({ projects, inside })` is the one order: starred first,
   then by `name` in Settings and `recency` in pickers (`groupProjects`). The
   Sessions folder filter with a starred project and six or more projects shows the
@@ -294,9 +298,7 @@ deletes the unused ones. Artifacts never nudge on their own.
 address lands on Permissions.
 
 - It scans the text Goodboy keeps for a workspace for known token shapes
-  (`scanTextForSecrets`, packages/core). Saved scripts are scanned today; workflow
-  steps, the profile, reply templates and permission rules are named in the design
-  but not wired yet.
+  (`scanTextForSecrets`, packages/core). Only saved scripts are scanned.
 - Each hit is fingerprinted with sha256, never stored as a value
   (`security_findings`, `recordSecurityFindings`).
 - A save reconciles that subject: new fingerprints open, missing ones resolve, and
@@ -317,7 +319,7 @@ the strict `invoke` mock to keep it free of commands at render.
 | Storage | info with "N GB can go" past 10 GB of clean idle folders; warning under 10 GB free with at least 1 GB to go (`storageAttention`) |
 
 - A dot means "needs you", never "connected": provider and tool health lives on
-  the Connections tiles and door.
+  the rows and the door of Accounts.
 - No rail row is red. Destructive actions close their page in a `Danger zone`
   (Delete all data, Disconnect) and turn red only in their inline confirm.
 - Every group is a named `Band` (eyebrow outside) with gap and no `Divider`; a band

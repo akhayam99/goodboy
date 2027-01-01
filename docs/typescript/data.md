@@ -1,10 +1,8 @@
 # Data & types
 
-> **Read this when** declaring a type or data shape, or reading input you do not
-> control. **Not for** naming or
-> where the type lives (`AGENTS.md` → Naming, `docs/file-system.md`).
-
-This page covers how we declare data shapes. For type naming and placement, see [AGENTS.md](../../AGENTS.md) → Naming and [file-system.md](../file-system.md) → Shared types.
+> **Read this when** you declare a type or a data shape, switch over a union, or
+> read input you do not control. **Not for** where the type lives
+> ([file-system.md](../file-system.md#shared-types)).
 
 ## `type`, never `interface`
 
@@ -51,7 +49,7 @@ type Fetch =
 
 ## Branded IDs
 
-String IDs are branded, so a `WorkspaceId` is not assignable to a `SessionId`. The brand definitions and helpers live in `packages/types`. Import them. Do not redeclare a brand locally.
+String IDs are branded, so a `WorkspaceId` is not assignable to a `SessionId`. The brand definitions and `brandId` live in `packages/types`. Import them. Do not redeclare a brand locally.
 
 ## Untrusted input
 

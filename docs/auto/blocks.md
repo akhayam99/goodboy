@@ -12,10 +12,9 @@
 Claude's Auto lead uses `--permission-mode default` at every session mode but
 Full access, where it uses `bypassPermissions`, with
 `--tools Grep,Glob` (`Read` joins them only on a turn with an attached file) and explicit shell and write denies
-(`effective_permission_mode` in `providers/cli_args.rs`). Other Claude read-only
-roles keep plan mode, except a role whose capability row grants commands (scout,
-reviewer, scribe): it runs in `default` mode with a Bash allow list
-([roles.md](roles.md#what-each-job-may-do)). Codex keeps `-s read-only` and
+(`effective_permission_mode` in `providers/cli_args.rs`). Every other
+job of the Lead that holds no `write` set runs in `default` mode with a Bash allow list
+([tools.md](roles/tools.md#what-each-job-may-do)). Codex keeps `-s read-only` and
 Cursor `--mode plan`. A role without `editFiles` never gets a write sandbox on any CLI.
 
 Auto has no shell and never calls Goodboy inside its turn: no bridge command, no
@@ -32,7 +31,7 @@ markers; the delegation lines show what it did.
 
 | Action                      | Fields                                                          | Does                                                                                                     |
 | --------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `delegate`                  | `requestId` (optional, derived from the run), `children`        | Hands one to four children to agents of a role (`parseDelegateSpec`)                                     |
+| `delegate`                  | `requestId` (optional, derived from the run), `children`        | Hands children to agents of a role, in any number (`parseDelegateSpec`)                                  |
 | `propose`                   | `primary`, up to two `alternatives`                             | Offers a child that waits for confirmation; alternatives have a label and a role, no brief and no budget |
 | `answer`                    | `delegation`, `question`, `text`, optional `artifact`           | Answers a child's question ([returns.md](returns.md#answering-the-parent))                               |
 | `release`                   | `delegation`, `reason`                                          | Says a returned child is no longer needed ([returns.md](returns.md#auto-must-decide))                    |
@@ -40,7 +39,7 @@ markers; the delegation lines show what it did.
 | `stop`                      | `delegation`, `reason`                                          | Stops a working child                                                                                    |
 | `close`                     | `target`, `as`, `reason`                                        | Tidies the Lead's own work                                                                               |
 | `finish`                    | `summary`                                                       | Says the work is done                                                                                    |
-| `approve`                   | `artifact`, `revision`, `message`                               | Approves the waiting plan on the owner's word ([approve](#approve))                                      |
+| `approve`                   | `artifact`, `revision`, `message`                               | Approves the waiting plan on the user's word ([approve](#approve))                                       |
 | `edit`                      | `mount`, `message`, `edits` (`file`, `old`, `new`)              | Fixes a small text itself: the app writes it and commits it ([edit](#edit))                              |
 | `plan`                      | see [plan](#plan)                                               | Writes the Lead's plan, or changes it                                                                    |
 | `follow`, `hold`, `deviate` | see [workflows-and-plans.md](workflows-and-plans.md#the-blocks) | Only on a run that follows a workflow                                                                    |
@@ -85,7 +84,7 @@ branch can come before the delegate block that uses it. `hold` is the last block
 - A small change is one writer: no review, no Lead turn after it. The app
   decides it from the measured diff of the stored result (`isSmallChange`), not
   from a weight or a `solo` flag, and `crew_too_big` is advice for a Planner or
-  Reviewer beside a writer weighed `light` ([auto.md](../auto.md#the-leads-model-and-tools)).
+  Reviewer beside a writer weighed `light` ([lead.md](roles/lead.md#what-goes-to-agents)).
 - `more` (`true`) on a child says more work follows this step, so the run does
   not end on it even when its diff is small. It is read as a boolean only
   (`isMore`, stored in the request as `more`); any other value is ignored.
@@ -101,7 +100,7 @@ branch can come before the delegate block that uses it. `hold` is the last block
   ([providers/routing.md](../providers/routing.md#a-model-the-user-names)).
 - `browser` is an address, `https` or `http` on this computer (`browserAddressOf`); any
   other is refused `spec_invalid`. It makes the child a Scout that works in a tab, which
-  starts by itself or waits for your click ([../auto.md](../auto.md#a-lent-browser-tab)). The
+  starts by itself or waits for your click ([browser-work.md](browser-work.md#when-it-starts-by-itself)). The
   tab opens at the whole address only when your latest message holds that exact address or it
   is a page of the session; otherwise at the site alone (`browserStartOf`). One agent works in
   the browser at a time: a second one is refused `browser_busy` with the name of the first
@@ -113,7 +112,7 @@ branch can come before the delegate block that uses it. `hold` is the last block
 - `branch` gives a writer a folder of its own
   ([projects.md](projects.md#a-branch-of-its-own)). `title` is in [children.md](children.md#names); `replaces` and `decisions` in
   [returns.md](returns.md); `facts` in
-  [roles.md](roles.md#branch-facts-for-a-scout); `forQuestion` in
+  [branch-facts.md](roles/branch-facts.md#the-facts); `forQuestion` in
   [returns.md](returns.md#substeps); `publish` in
   [pushing.md](pushing.md#publish).
 
@@ -208,23 +207,23 @@ Refused while an agent is open or a result waits, with the reason.
 
 ### approve
 
-The owner tells the Lead in its chat to approve the plan or run it, in any
+The user tells the Lead in its chat to approve the plan or run it, in any
 words. The Lead ends its turn with `approve`, citing the plan, the version that
 waits and the id of that message. The delivery prints every message id.
 
 The app accepts the call only when the message is an `operator` row of this
-chat, written after that version was ready, the latest one the owner wrote, and
+chat, written after that version was ready, the latest one the user wrote, and
 already delivered to the Lead, in this turn or an earlier one
 (`approvalOnWordOf`). A result, a question, a file, a system row or another
 agent is never a message. Anything else is an `approval_refused` refusal and
 nothing is approved. The refusal says which of those failed
-(`approvalRefusalTextOf`). A message from the owner that lands between that
-check and the write does not block the approval; the owner sees the line.
+(`approvalRefusalTextOf`). A message from the user that lands between that
+check and the write does not block the approval; the user sees the line.
 
-An accepted call is the owner's approval. It writes what the Approve button
+An accepted call is the user's approval. It writes what the Approve button
 writes, ends an open revise, adds the line "Approved v3 from your message" to the
 chat and wakes the Lead, so the agents that write start as after a press. The
-prompt says never to ask the owner to press a button they asked the Lead to
+prompt says never to ask the user to press a button they asked the Lead to
 press, and never to revise a plan only to republish it.
 
 ### edit
@@ -426,7 +425,7 @@ block was not started (<code>)` and tells the Lead to say so when its last
   per change (see What the app changes). Only what is unsafe or impossible is
   refused: permission and confinement, budget, a named model that cannot run,
   a target that does not exist.
-- One refused child no longer refuses the batch: `parseDelegateSpec` returns the
+- One refused child does not refuse the batch: `parseDelegateSpec` returns the
   valid children with their slots and the refused ones, `delegate` starts the
   valid ones and writes the refused as one `refusal` row (`isPartial`) that waits
   with the next results under PARTLY STARTED. A child the admission refuses alone
@@ -475,7 +474,7 @@ No code scans a brief for a command its job lacks. A child starts as written, it
 tool allow and deny list confines it (`roleToolFlags.ts`), and it answers that it
 needs another job with `needs="role:<job>"`, which never fails it. `review_small`,
 `same_brief_relaunch` and `crew_too_big` are advice. The capability lines of the
-prompt print the jobs table ([roles.md](roles.md#what-each-job-may-do)).
+prompt print the jobs table ([tools.md](roles/tools.md#what-each-job-may-do)).
 
 ## The delivery text
 

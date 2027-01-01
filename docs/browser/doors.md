@@ -1,7 +1,12 @@
 # Doors and the click rule
 
-> **Read this when** you change a door, Send to agent or `openTarget`.
-> **Not for** the keymap and ⌘K ([keys.md](keys.md)).
+> **Read this when** you change what opens a tab, where a link, a file or a folder
+> opens (`openTarget`), Send to agent, the Figma read, how a tab is lent and taken
+> back, or the card and lines a person sees when an agent clicks or types. **Not
+> for** the list of what an agent is refused in a tab
+> ([browser-acts.md](../security/browser-acts.md)), when a Lead starts a Scout in
+> one ([browser-work.md](../auto/browser-work.md)) or the keymap and ⌘K
+> ([keys.md](keys.md)).
 
 ## Doors
 
@@ -79,7 +84,7 @@ never calls this command; it is walled like every other.
 
 The Lead never reads or presses in a tab. It asks for a Scout in the browser. One click on that
 card, or a yes you gave before, opens the site, lends the tab and starts the Scout
-([auto.md](../auto.md#a-lent-browser-tab) has the table). No menu row and no voice command lends a tab.
+([browser-work.md](../auto/browser-work.md#when-it-starts-by-itself) has the table). No menu row and no voice command lends a tab.
 `browser.takeBack` takes the shown tab back by voice or from the command field.
 
 While a tab is lent, one line sits under the address (`BrowserLendLine`), also while you
@@ -245,7 +250,7 @@ the centre of the page, then the one around it, then the window. Type refuses un
 field. An ask is kept on the lend (`desk.rs`), one per tab. Its plan carries the
 generation of the lend it was read under: under a newer lend it neither opens nor presses. It
 outlives the turn that asked, so a yes that comes later still presses
-([../auto.md](../auto.md#a-lent-browser-tab)).
+([browser-work.md](../auto/browser-work.md#when-it-starts-by-itself)).
 A turn that is over opens no new one. `controls` drops what it read when
 the lend, the site or the page changed during the read. While an ask waits,
 `browser/act/held.rs` keeps the control outlined in the page (`hold`) and removes it
@@ -548,7 +553,7 @@ says **In your browser**.
 - With no session, it opens your browser whatever Links says; the Links help
   text says "in a session".
 - A wireframe always opens your browser: it is agent-written HTML with
-  scripts, held back until the wall audit.
+  scripts, and it stays out of a tab.
 - `place: 'outside'` forces your browser: the sponsor link, bug report and
   crash links, the Jira, Linear, Sentry and Slack connect steps, the provider
   connect and reset links, and a saved copy opened from the Storage page.

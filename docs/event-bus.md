@@ -1,166 +1,313 @@
-# Custom window events
+# Events
 
-> **Read this when** dispatching or listening for custom window events in apps/desktop. **Not for** events between app windows, which go through Tauri `emit`/`listen` (see Cross-window events below).
+> **Read this when** you add, rename or look for an event: inside one window,
+> between windows, or from Rust to the page. Also when you add a timer that
+> repeats. **Not for** the verbs an agent calls from its terminal, see
+> [query-bridge.md](query-bridge.md), or state one window shares through the
+> store, see [state-writes.md](typescript/state-writes.md).
 
-Every event on this page is a browser CustomEvent sent via `window.dispatchEvent()` and received via `window.addEventListener()` or a picker's `openEvent` prop. Payloads are the `detail` field. The events with a fixed name and no id go through `dispatchWindowEvent({ name, detail })` (`shared/lib/dispatchWindowEvent/`), whose name union and payload types are `windowEvents.ts`, so a misspelled name or a wrong payload fails to compile. Window events are the cross-feature entry: a feature asks the app shell to open a studio or a surface without importing it.
+There are three roads:
 
-## Navigation
+- **Inside one window:** a browser CustomEvent, named `goodboy:verb-noun`. It
+  lets a feature ask the shell, or the owner of an object, to do something
+  without importing it.
+- **Between windows:** Tauri `emit` and `listen`, each name owned by one file.
+- **From Rust:** `AppHandle::emit`.
 
-| Event                             | Payload                                                 | Dispatched from                                                                                                                                                                                                                                                                                                                           | Listened in                                         | Purpose                                                                                                                                                                                                                                                                                                                                                                                                            |
-| --------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `goodboy:new-session`             | none                                                    | requestNewSession.ts (its callers), SetupChecklist/ChecklistBody.tsx, StageBoard/BoardEmpty, ImpactStudio/index.tsx                                                                                                                                                                                                                       | useSessionSurfaceEvents, NewSessionBridge/index.tsx | Open the new session draft on the current workspace.                                                                                                                                                                                                                                                                                                                                                               |
-| `goodboy:attention-handled`       | none                                                    | landAttentionTarget.ts                                                                                                                                                                                                                                                                                                                    | useAttentionTargets                                 | Show the Already handled toast when a tapped notification, palette row or banner points at a reason that no longer holds, or a session that is archived or gone.                                                                                                                                                                                                                                                   |
-| `goodboy:reveal-chat`             | none or `{ intent: 'open-agent' }`                      | shared/utils/openAgentReveal.ts (its callers: HandoffChip, NotificationToastBridge, useBoardNavigation, StartStepPrimary, OpenStepPrimary, RunRow/openSessionRun, AgentFollowUpChild, openAsker.ts, startRoutedRun.ts, artifactActionRuns.ts, useReportRegenerate, useWireframeRespawn), actions/kinds/agent.ts, actions/kinds/message.ts | useSessionSurfaceEvents                             | Close the app studio and show the agent conversation. `open-agent` is built by `openAgentRevealEvent` in shared/utils/openAgentReveal.ts; the agent page has no tabs, so both forms land on the same conversation. Every door that opens or follows an agent sends `open-agent`; the plain event is for the doors that point at the chat (Message this agent, Quote in reply, the long-run hint, a handoff block). |
-| `goodboy:open-folder`             | `{ path }`                                              | ProjectRowEditor.tsx                                                                                                                                                                                                                                                                                                                      | useOpenLinkEvent                                    | Open a project folder through `openTarget`: the editor when one is set, the file manager when none.                                                                                                                                                                                                                                                                                                                |
-| `goodboy:open-link`               | `{ url, sessionId?, place?, hasMetaKey?, hasCtrlKey? }` | requestOpenLink.ts (ExternalRefActions, ScribeProposalChip, ToolImageScope, registerWebLinks.ts, useCommitLinkInterceptor, connectProvider.ts)                                                                                                                                                                                            | useOpenLinkEvent                                    | Open a web address through `openTarget`, from code that has no component, with the session and the command key read at the click. `place: 'outside'` opens your browser.                                                                                                                                                                                                                                           |
-| `goodboy:open-workspace-switcher` | none                                                    | useAppShortcuts/index.ts                                                                                                                                                                                                                                                                                                                  | WorkspaceIdentityRow/index.tsx (via openEvent prop) | Open the workspace switcher popover.                                                                                                                                                                                                                                                                                                                                                                               |
-| `goodboy:open-run-menu`           | none                                                    | runMenuRequest.ts (useAppShortcuts, the `mount.scripts` action)                                                                                                                                                                                                                                                                           | TerminalRunMenu/index.tsx                           | Open the Run menu of the terminal; a request made before the menu exists waits in `consumeRunMenuRequest`.                                                                                                                                                                                                                                                                                                         |
-| `goodboy:open-command-palette`    | none                                                    | CommandCenter.tsx                                                                                                                                                                                                                                                                                                                         | useAppOverlays                                      | Open the command palette.                                                                                                                                                                                                                                                                                                                                                                                          |
-| `goodboy:toggle-update-card`      | none                                                    | updateCardRequest.ts (UpdateRailMark.tsx, UpdatePill/index.tsx)                                                                                                                                                                                                                                                                           | useUpdateArrivalCard/index.ts                       | Open the update card, or close and snooze it when it is open.                                                                                                                                                                                                                                                                                                                                                      |
+To find who sends or hears an event, run `git grep '<name>' apps/desktop`. This
+page says what each one asks for, and the file that answers.
 
-## Studios
+## Adding an event
 
-| Event                        | Payload                                | Dispatched from                                                                                                                                    | Listened in                  | Purpose                                                                                             |
-| ---------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------- |
-| `goodboy:open-report-sheet`  | `{ notice?: { title, body }, crash? }` | openReportSheet.ts (ShellLeft/ReportBugButton.tsx, useCommandEntries, NotificationRowDetail.tsx, actions/kinds/notification.ts, offerLastCrash.ts) | ReportSheetHost.tsx          | Open the report sheet, with a notification attached when one is given. The Help panel opens it too. |
-| `goodboy:open-notifications` | none                                   | Toast/index.tsx                                                                                                                                    | NotificationCenter/index.tsx | Open the notifications popover.                                                                     |
-| `goodboy:reload-app`         | none                                   | menuActions.ts (the View menu row Reload Goodboy)                                                                                                  | useWindowShortcuts/index.ts  | Reload Goodboy, or the browser tab without cache when the browser holds the keyboard.               |
+- Send it and hear it in the same pull request, and add its line here in the
+  same commit. A listener nobody calls is dead code.
+- The payload holds only the ids and enums needed to route. Past three fields,
+  the routing belongs in a store method.
+- An event with a fixed name goes through
+  `dispatchWindowEvent({ name, detail })` (`shared/lib/dispatchWindowEvent/`).
+  `windowEvents.ts` types its names and payloads, so a wrong one fails to
+  compile.
+- Open a page with `navigate({ studio })`, never with an event.
+- Never add an event for git or request state
+  ([below](#git-and-request-state-is-not-on-the-bus)).
+- A new fact that other windows show is a new `kind` of `goodboy:data-changed`,
+  never a new channel.
 
-## Session
+## Window events that open something
 
-| Event                              | Payload                                          | Dispatched from                                                                                                                 | Listened in                                                     | Purpose                                                                                                                                                                                                           |
-| ---------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `goodboy:open-plan-studio`         | `{ sessionId, planId? }`                         | PlanChip/index.tsx, HandoffSectionBody.tsx                                                                                      | useSessionSurfaceEvents                                         | Open a plan in the drawer, or the plans lens when no plan is given.                                                                                                                                               |
-| `goodboy:open-start-run`           | `{ sessionId? }`                                 | ChatEmptyState.tsx, commandExecutor.ts                                                                                          | useSessionSurfaceEvents                                         | Open Start a run on Runs (`openStartRun`); with no `sessionId`, on the current session, and nothing when none is open (the drawer needs a session to attach to; the Board starts one with `goodboy:new-session`). |
-| `goodboy:start-run:<sessionId>`    | `{ text, file?, branch? }`                       | session/startRun/openStartRun.ts (after `goodboy:open-start-run`, the New form action and the session actions navigate to Runs) | StartRun/StartRun.tsx, SessionWorkspace/parts/WorkflowsPane.tsx | Open the Start a run form of that session on Runs and fill its text, file and branch. The name is built by `startRunEventName`; with no session it ends in `new`.                                                 |
-| `goodboy:edit-session-spend-limit` | `{ sessionId }`                                  | requestSessionSpendLimitEdit.ts (RaiseCapPrimary.tsx, openSessionSpendLimitEdit.ts, SessionCostChip.tsx)                        | SessionCostChip.tsx                                             | Open the spend popover of the session with the limit editor open.                                                                                                                                                 |
-| `goodboy:toggle-step-routing`      | `{ runId }`                                      | requestStepRouting.ts (the `workflowRun.routing` action)                                                                        | OrchestratedRouting.tsx                                         | Open the Model per step panel of the orchestrated run.                                                                                                                                                            |
-| `goodboy:release-follow`           | none, a bubbling DOM event on the transcript row | chat/releaseFollowAt.ts (every jump to a chat row)                                                                              | ChatView/listenUserInput.ts (`useScrollPin` `releaseFollow`)    | Stop the transcript following its end before it jumps to a row, so the pin does not snap back to the bottom.                                                                                                      |
+- `goodboy:new-session`: open the new session draft on the current workspace.
+  `NewSessionBridge`, and `useSessionSurfaceEvents`.
+- `goodboy:reveal-chat`, `{ intent: 'open-agent' }` or nothing: close the app
+  studio and show the conversation of the agent. Every door that opens or
+  follows an agent sends the intent, built by `openAgentRevealEvent`; the plain
+  form is for a door that points at the chat. `useSessionSurfaceEvents`.
+- `goodboy:open-plan-studio`, `{ sessionId, planId? }`: open a plan in the
+  drawer, or the plans when none is given. `useSessionSurfaceEvents`.
+- `goodboy:open-start-run`, `{ sessionId? }`: open Start a run on Runs. With no
+  session open nothing happens, because the drawer needs one.
+  `useSessionSurfaceEvents`.
+- `goodboy:start-run:<sessionId>`, `{ text, file?, branch? }`: fill the Start a
+  run form of that session. The name comes from `startRunEventName`; with no
+  session it ends in `new`. `StartRun.tsx`.
+- `goodboy:open-folder`, `{ path }`: open a project folder in the editor, or the
+  file manager when none is set. `useOpenLinkEvent`.
+- `goodboy:open-link`, `{ url, sessionId?, place?, hasMetaKey?, hasCtrlKey? }`:
+  open a web address from code that has no component, with the session and the
+  command key read at the click. `place: 'outside'` opens your browser. Send it
+  with `requestOpenLink.ts`. `useOpenLinkEvent`.
+- `goodboy:open-workspace-switcher`: the workspace popover.
+  `WorkspaceIdentityRow`.
+- `goodboy:open-command-palette`: the command palette. `useAppOverlays`.
+- `goodboy:open-run-menu`: the Run menu of the terminal. A request made before
+  the menu exists waits in `consumeRunMenuRequest`. `TerminalRunMenu`.
+- `goodboy:toggle-update-card`: open the update card, or close and snooze it.
+  `useUpdateArrivalCard`.
+- `goodboy:open-report-sheet`, `{ notice?, crash? }`: the report sheet, with the
+  notification attached. `ReportSheetHost.tsx`.
+- `goodboy:open-notifications`: the notifications popover. `NotificationCenter`.
+- `goodboy:open-model-picker` and `goodboy:open-effort-picker`: the model
+  picker, the second on its effort row. `ComposerRoutingPicker`.
+- `goodboy:open-permission-picker`: the permission mode, or the level of a Lead.
+  `PermissionModePicker` and `LevelChip.tsx`.
+- `goodboy:edit-session-spend-limit`, `{ sessionId }`: the spend popover with
+  the limit editor open. `SessionCostChip.tsx`.
+- `goodboy:open-onboarding-wizard`: go on with setup. `useOnboardingWizard`.
 
-## Pickers and progress
+## Window events that say something happened
 
-| Event                              | Payload                             | Dispatched from                                                                                      | Listened in                                                  | Purpose                                                                                                |
-| ---------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `goodboy:open-model-picker`        | none                                | useAppShortcuts/index.ts                                                                             | chat/ComposerRoutingPicker (openEvent prop)                  | Open the model picker.                                                                                 |
-| `goodboy:open-effort-picker`       | none                                | useAppShortcuts/index.ts                                                                             | chat/ComposerRoutingPicker (effortEvent prop)                | Open the model picker on its effort row.                                                               |
-| `goodboy:open-permission-picker`   | none                                | useAppShortcuts/index.ts                                                                             | PermissionModePicker/index.tsx (via openEvent prop)          | Open the permission mode picker.                                                                       |
-| `goodboy:workflow-step-started`    | `{ stepId, stepIndex, stepLabel? }` | activateWorkflowAgent.ts                                                                             | WorkflowFollowToastBridge/index.tsx                          | Announce that a workflow step began.                                                                   |
-| `goodboy:script-ended`             | `{ sessionId, scriptKey, runId }`   | registerScriptRunListeners.ts (a run that exits on its own, never a stop or a replay after a reload) | ScriptEndToastBridge/index.tsx                               | Say that a script ended while its session is not on screen: one toast with Open output.                |
-| `goodboy:onboarding-progress`      | none                                | onboardingSettings.ts                                                                                | useOnboardingWizard/index.ts, useOnboardingProgress/index.ts | Signal a change of setup progress: a step done, setup paused, finished or resumed.                     |
-| `goodboy:open-onboarding-wizard`   | none                                | onboardingSettings.ts (resumeSetup)                                                                  | useOnboardingWizard/index.ts                                 |
-| `goodboy:cursor-max-mode-advisory` | none                                | cursorMaxModeAdvisory.ts                                                                             | cursorMaxModeAdvisory.ts (subscribe)                         | Signal a Cursor Max Mode advisory update.                                                              |
-| `goodboy:needs-you-feedback`       | `{ text }`                          | SessionSwitcher/announceNeedsYou.ts (goToNextNeedsYou.ts)                                            | AppTopBar/NeedsYouFeedback.tsx                               | Say for two seconds which session the next-needs-you shortcut went to, or that nothing else needs you. |
+- `goodboy:attention-handled`: a tapped notification points at a reason that no
+  longer holds, or a session that is gone, so the Already handled toast shows.
+  `useAttentionTargets`.
+- `goodboy:needs-you-feedback`, `{ text }`: say for two seconds which session
+  the shortcut went to. `NeedsYouFeedback.tsx`.
+- `goodboy:script-ended`, `{ sessionId, scriptKey, runId }`: a script ended by
+  itself, never by a stop or a replay, while its session is not on screen.
+  `ScriptEndToastBridge`.
+- `goodboy:onboarding-progress`: a setup step is done, or setup was paused,
+  finished or resumed. `useOnboardingProgress`.
+- `goodboy:cursor-max-mode-advisory`: the Cursor Max Mode advisory changed.
+  `cursorMaxModeAdvisory.ts`.
+- `goodboy:release-follow`, a DOM event that bubbles from a transcript row: the
+  transcript stops following its end before a jump, so it does not snap back to
+  the bottom. `listenUserInput.ts`.
+- `goodboy:reload-app`: reload Goodboy, or the browser tab without cache when
+  the browser holds the keyboard. `useWindowShortcuts`.
 
-## Mock scenes only
+## Requests to the owner of an object
 
-`goodboy:mock-open-cursor-picker`, `goodboy:mock-open-codex-picker` and `goodboy:mock-open-claude-picker` are `openEvent` names that `ModelPickerScenes.tsx` hands to the model picker so a mock scene can open it. Nothing in the app dispatches them, on purpose.
+A row, a menu or a tour step asks the surface that owns an object to act. The
+asker sends with `dispatchAfterNavigation`, which waits for the place to render,
+or from a `request*` helper. A name that ends in `:<id>` carries the id of its
+session, project, tree or mount, so one open surface answers only its own. A
+cancelable event reports `defaultPrevented`, so the asker knows that an owner
+took it.
 
-## Request events
+- `goodboy:rename-object`, `{ objectKey, anchorKey }`, cancelable: start the
+  inline rename. `useRenameRequest`.
+- `goodboy:review-request`, `{ sessionId, request }`, cancelable: compose, edit,
+  route or push a review comment. `useReviewCommentController`.
+- `goodboy:write-review-edit`, `{ sessionId, draftId }`: open a drafted line
+  comment. `LineComment.tsx`.
+- `goodboy:ask-focus`: put the cursor in the Ask composer. `AskComposer.tsx`.
+- `goodboy:ask-reset`: clear the Ask thread of the open session.
+  `useAskResetRequest`.
+- `goodboy:artifact-edit`: edit the open artifact document.
+  `ArtifactDocumentShell.tsx`.
+- `goodboy:artifact-regenerate`, `{ artifactId }`: open the hint field of the
+  report. `ReportRegenerateBar`.
+- `goodboy:open-new-artifact:<sessionId>`: the new artifact menu. Heard by
+  `ArtifactNewMenu.tsx`, sent by nobody.
+- `goodboy:diff-change-base` and `goodboy:diff-rebase-onto`: the base control,
+  and the branch picker of Rebase on another branch. `useBranchControls`.
+- `goodboy:history-show-backups`: the backups of the history.
+  `useHistoryVersionsDrawer`.
+- `goodboy:history-focus-base`: bring the base row into view.
+  `HistoryBaseRow.tsx`.
+- `goodboy:link-issue:<sessionId>`: the issue linker. `LinkIssueAction.tsx`.
+- `goodboy:write-from-work:<sessionId>`: write the goal from the work done so
+  far. `useGoalFromWork`.
+- `goodboy:mount-put-task:<mountId>`: the put-task popover of a mount.
+  `PutOnBranchPopover.tsx`.
+- `goodboy:project-new-branch:<sessionId>:<projectId>`: the new-branch field of
+  a project. `NewBranchMountAction.tsx`.
+- `goodboy:project-worktrees:<sessionId>:<projectId>`: the worktrees sheet of a
+  project. `ProjectWorktrees`.
+- `goodboy:project-detach`, `ProjectDetachRequest`: start detaching a project.
+  `useProjectDetachRequest`.
+- `goodboy:archive-session`, `ArchiveRequest`: archive, asking first while an
+  agent works. `SessionArchiveBridge.tsx`.
+- `goodboy:move-to-auto`, `{ agentId }`: hand an agent to a Lead.
+  `AgentDetailPane`.
+- `goodboy:auto-limit-open:<treeId>`: the limit editor of a Lead.
+  `LeadSpendChip`.
+- `goodboy:port-edit-description`, `{ port }`: describe a pinned port.
+  `PinnedRow.tsx`.
+- `goodboy:port-force-stop` and `goodboy:port-show-command`, `{ pid }`: the
+  force stop strip, or the command line, on the row of a process.
+  `useRowRequests`.
+- `goodboy:pr-edit-details:<sessionId>` and
+  `goodboy:pr-request-review:<sessionId>`: edit the title of the pull request,
+  or open its reviewers. `usePullRequestTitleEdit` and `ReviewersProperty.tsx`.
 
-A row, a menu or a tour step asks the surface that owns an object to act (select, rename, edit, open a popover). The asker sends the event with `dispatchAfterNavigation` (it waits for the place to render) or from a `request*` helper; the owner listens in the file named below. A name that ends in `:<id>` carries the id of the session, project, tree or mount it is for, so one open surface answers only its own. A cancelable event reports `defaultPrevented` to the asker, which then knows an owner handled it.
+Two names in `windowEvents.ts` have no sender and no listener:
+`goodboy:toggle-step-routing` and `goodboy:workflow-step-started`. Never build
+on them.
 
-| Event                                                                          | Payload                                | Dispatched from                                                       | Listened in                                                                     | Purpose                                                            |
-| ------------------------------------------------------------------------------ | -------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `goodboy:select-object`                                                        | `{ objectKey, anchorKey }`, cancelable | actions/selectRequest.ts                                              | actions/useSelectRequest                                                        | Select the row that owns the object.                               |
-| `goodboy:rename-object`                                                        | `{ objectKey, anchorKey }`, cancelable | shared/utils/renameRequest.ts                                         | shared/hooks/useRenameRequest                                                   | Start the inline rename of the object.                             |
-| `goodboy:review-request`                                                       | `{ sessionId, request }`, cancelable   | review/reviewRequest.ts                                               | BranchPage, useReviewCommentController                                          | Compose, edit, route or push a review comment on the comments tab. |
-| `goodboy:write-review-edit`                                                    | `{ sessionId, draftId }`               | review/writeReviewRequest.ts                                          | WriteReview/LineComment.tsx                                                     | Open a drafted line comment for editing.                           |
-| `goodboy:ask-focus`                                                            | none                                   | session/ask/askFocusEvent.ts (openAsk, AskPaneBody)                   | AskDrawer/AskComposer.tsx                                                       | Put the cursor in the Ask composer.                                |
-| `goodboy:ask-reset`                                                            | none                                   | session/ask/requestAskReset.ts                                        | session/ask/hooks/useAskResetRequest                                            | Clear the Ask thread of the open session.                          |
-| `goodboy:artifact-edit`                                                        | none                                   | actions/kinds/artifact.ts                                             | ArtifactShell/ArtifactDocumentShell.tsx                                         | Start editing the open artifact document.                          |
-| `goodboy:artifact-regenerate`                                                  | { artifactId }                         | actions/kinds/artifact.ts, ArtifactShell/ArtifactDocumentShell.tsx    | reports/components/ReportRegenerateBar                                          | Open the hint field of the open report.                            |
-| `goodboy:open-new-artifact:<sessionId>`                                        | none                                   | none: no action sends it                                              | ArtifactList/ArtifactNewMenu.tsx                                                | Open the new artifact menu of that session.                        |
-| `goodboy:diff-change-base`                                                     | none                                   | actions/kinds/diff.ts                                                 | branch/hooks/useBranchControls                                                  | Open the change-base control of the branch.                        |
-| `goodboy:diff-rebase-onto`                                                     | none                                   | actions/kinds/diff.ts                                                 | branch/hooks/useBranchControls                                                  | Open the branch picker of Rebase on another branch.                |
-| `goodboy:history-show-backups`                                                 | none                                   | actions/kinds/diff.ts                                                 | history/CommitsHistory/useHistoryVersionsDrawer                                 | Open the backups of the history.                                   |
-| `goodboy:history-focus-base`                                                   | none                                   | actions/kinds/diff.ts, suggestions/startRebaseTarget.ts               | history/CommitsHistory/HistoryBaseRow.tsx                                       | Bring the base row of the history into view.                       |
-| `goodboy:link-issue:<sessionId>`                                               | none                                   | actions/kinds/session.ts, TaskPlacement/PutOnBranchPopover.tsx        | SessionOverviewPane/LinkIssueAction.tsx                                         | Open the issue linker of that session.                             |
-| `goodboy:write-from-work:<sessionId>`                                          | none                                   | ContextDrawer/WriteFromWorkButton/index.tsx, actions/kinds/session.ts | session/hooks/useGoalFromWork                                                   | Write the goal from the work done so far.                          |
-| `goodboy:mount-put-task:<mountId>`                                             | none                                   | actions/kinds/mount.ts                                                | TaskPlacement/PutOnBranchPopover.tsx                                            | Open the put-task popover of that mount.                           |
-| `goodboy:project-new-branch:<sessionId>:<projectId>`                           | none                                   | actions/kinds/project.ts                                              | SessionOverviewPane/ProjectMountRows/NewBranchMountAction.tsx (via `openEvent`) | Open the new-branch field of that project.                         |
-| `goodboy:project-worktrees:<sessionId>:<projectId>`                            | none                                   | storage/openProjectWorktrees.ts                                       | storage/components/ProjectWorktrees (via `openEvent`)                           | Open the worktrees sheet of that project block.                    |
-| `goodboy:project-detach`                                                       | `ProjectDetachRequest`                 | actions/kinds/project.ts                                              | ProjectMountRows/useProjectDetachRequest                                        | Start detaching a project from the session.                        |
-| `goodboy:archive-session`                                                      | `ArchiveRequest`                       | session/archiveRequest.ts (⌘⇧⌫)                                       | session/components/SessionArchiveBridge.tsx                                     | Archive that session, asking first while an agent works.           |
-| `goodboy:move-to-auto`                                                         | `{ agentId }`                          | HandoffChip/AutoHandoffChip.tsx, actions/kinds/agent.ts               | AgentDetailPane                                                                 | Adopt an agent into Auto.                                          |
-| `goodboy:auto-limit-open:<treeId>`                                             | none                                   | auto/chat/autoLimitOpenEvent.ts (ChatInput/hooks/useQueuedRows)       | auto/spend/LeadSpendChip/index.tsx                                              | Open the limit editor of that Auto tree.                           |
-| `goodboy:port-edit-description`                                                | `{ port }`                             | actions/kinds/port.ts                                                 | MonitoringStudio/PinnedRow.tsx                                                  | Edit the description of a pinned port.                             |
-| `goodboy:port-force-stop`                                                      | `{ pid }`                              | actions/kinds/port.ts                                                 | monitoring/hooks/useRowRequests                                                 | Open the force stop strip on the row of that process.              |
-| `goodboy:port-show-command`                                                    | `{ pid }`                              | actions/kinds/port.ts                                                 | monitoring/hooks/useRowRequests                                                 | Show the command line on the row of that process.                  |
-| `goodboy:pr-edit-details:<sessionId>`, `goodboy:pr-request-review:<sessionId>` | none                                   | actions/kinds/pullRequest.ts                                          | branch/usePullRequestTitleEdit, PullRequestTab/ReviewersProperty.tsx            | Edit the pull request title, or open its reviewers picker.         |
-| `goodboy:terminal-picker-page`                                                 | none                                   | TerminalStudioBody.tsx                                                | NewTerminalMenu (via `openEvent`)                                               | Open the new terminal picker of the page.                          |
+Mock scenes open a model picker with `goodboy:mock-open-cursor-picker`,
+`goodboy:mock-open-codex-picker` and `goodboy:mock-open-claude-picker`. Nothing
+in the app sends them, on purpose.
 
 ## Cross-window events
 
-Events between app windows use Tauri `emit`/`listen`, not the window bus. `features/workspace/window.ts` owns `goodboy:presence`, `goodboy:presence-request` and `goodboy:window-closing` (which workspace each window shows). `features/review/prWriteBus.ts` owns `goodboy:pr-write`, which claims and releases a pull request write so two windows never push the same PR at once. `features/storage/worktreesChannel.ts` owns `goodboy:worktrees-changed` with `{ repoRoots, source }`: after a committed `forkMount` or `removeMountWorktree`, or a Storage removal or undo, the listeners of the same window run at once and every other window reads the project again (a window drops the echo of its own `source`). An open worktrees sheet reads and measures its project; a closed project block reads only, so its count stays current. `features/auto/bridge/autoBridgeProtocol.ts` owns `goodboy:auto-artifacts-changed` with `{ sessionId }`: each window runs the Leads of the workspace it shows, and tells the others that an Auto admission or revise changed that session's plans, so `followArtifactAnnouncements` reloads them when the window shows the session. `features/session/attentionTargetChannel.ts` owns `goodboy:attention-target`: a tap on another workspace writes the target to local storage and emits it, and the window that shows that workspace takes it once its board is ready (`useAttentionTargets`), so a notification, palette row or banner lands in the right window. `features/workspace/studioTarget/studioTargetChannel.ts` owns `goodboy:studio-target`, the same channel (`createTargetChannel`) for a page: a thread of Team or a task (`openStudioTarget`, taken by `useStudioTargets`). `shared/lib/dataChanged/` owns `goodboy:data-changed`, the one event for "a fact other windows show was written": after a committed write the writing window sends `{ kind, ..., origin }` (a random id of that window), and every other window reads that fact again and shows it (a window drops the echo of its own origin). `kind: 'setting'` with the `key` is the first user: `saveSetting` announces after the database write and the store change, and `listenSettingChanges` (mounted in `App.tsx` through `listenWindowFacts`) calls `loadSetting` for that key, so a setting saved in one window shows in the others without a reload. `kind: 'agent-turn'` with `sessionId` and `agentId` is sent by `announceAgentTurn` after a decision of yours is saved (`turnEventsSaved`) and when a turn settles, and `listenAgentTurnChanges` calls `refreshAgentAsks`, then `drainAgentQueue`, so a window that kept an ask or a queued message learns the other window answered it. `kind: 'open-question'`, `'slack-draft'`, `'agent-seen'` and `'run-state'` carry a `sessionId`. `announceSessionFact` (`shared/lib/dataChanged/`) sends them after the database write committed: an answer, a dismissal or a restore of an open question, a Slack draft sent or discarded (on the Mac or from the phone, both through `sendSessionSlackDraft` and `discardSessionSlackDraft`), and a run marked seen or unseen. `listenSessionFactChanges` (mounted by `listenWindowFacts`) reads the open questions of that session again (and its answered and dismissed lists when this window holds them), the Slack drafts when this window holds that session's list, and the seen time of its agent rows (`refreshAgentsSeen`), so a second window shows the same unread rows and questions without a reload. `run-state` is sent by the Auto scheduler after a tree phase moved (`createAutoScheduler`), and `listenAgentTurnChanges` reads the same fact when an `agent-turn` arrives; `refreshRunState` reads the session's agent rows again, merges their status, run id and stop facts into the rows this window holds, adds a run the other window started, and reloads the tree views when it holds them. A window that holds nothing for that session skips it. A write that saved only some rows still announces, and a write that failed announces nothing. Every reload of these facts, and of the answered and dismissed lists, goes through `createLatestOnly()`, so a late answer for an old request is dropped. A write here reloads its own list after it commits, so an older load cannot bring the old row back. `kind: 'repo-pull'` with `projectId` and `pull` is sent by `announceRepoPull` when a pull of a project's base branch starts, is refused or ends, and `listenRepoPulls` calls `followRepoPull`, so the row and the count of a second window follow it. A pull that never reports its end is dropped after 5 minutes. A new shared fact adds a `kind` there, never a channel of its own. `shared/lib/attentionChannel/` owns `goodboy:attention`, the one exception because it carries a value instead of asking for a read: after its needs-you count changes, and every 30 seconds, a window sends `{ workspaceId, count, tone, reasonWords, origin }` for the workspace it shows, a window drops the echo of its own origin, and `useAttentionSync` (mounted by `AwayAlertsBridge`) keeps the reports of the other windows in `attentionFromWindows`. A report counts only for a workspace some window shows (`windowPresence`); for any other workspace the sidebar slice uses `attentionFromDatabase`, read from the `workspaces_attention` command, which counts the saved facts. Surfaces read the two through `useWorkspaceAttentionEntry` and `useAttentionElsewhere`, so a number is computed by `attentionByWorkspaceOf` once. `src-tauri/src/app_menu.rs` emits one event, `goodboy://menu` with `{ id }`, to the focused window only, when you choose any item of the macOS menu bar; `useMenuCommands` listens on its own webview window and replays the registry shortcut or runs the menu action of that id (`runMenuCommand`). There is one listener and no per-item event, so a new menu item never adds an event.
+A window drops the echo of its own event (`source` or `origin`).
 
-Turn output is one such event. Rust emits every `turn_event` (and every `chat_event`) to all windows with `AppHandle::emit`, never `emit_to` the owning window, because a detached window and a second window read the same session. Each window installs one listener per event name, in `features/chat/createRunEventRouter.ts`, and routes an envelope to the handler of its `runId`; the listener is removed when the last run leaves and installed again for the next one. `runTurn` and `attachTurn` (`features/chat/turn.ts`) subscribe to the `turn_event` router, and `streamChatTurn` to the `chat_event` router. A consumer that stops reading a stream must close it (`return()` on the iterator), or its handler keeps the listener alive. Eight or thirty-two streaming runs cost one listener call per envelope, which `STREAM_BUDGETS` pins (see [testing.md](testing.md) → No stopwatch in the gate).
+- `goodboy:presence`, `goodboy:presence-request` and `goodboy:window-closing`
+  (`features/workspace/window.ts`): which workspace each window shows.
+- `goodboy:pr-write` (`features/review/prWriteBus.ts`): claims and releases a
+  pull request write, so two windows never push the same one at once.
+- `goodboy:worktrees-changed`, `{ repoRoots, source }`
+  (`features/storage/worktreesChannel.ts`): after a worktree was made, removed
+  or put back, every window reads that project again. An open worktrees sheet
+  reads and measures; a closed block only reads, so its count stays current.
+- `goodboy:auto-artifacts-changed`, `{ sessionId }`
+  (`features/auto/bridge/autoBridgeProtocol.ts`): each window runs the Leads of
+  the workspace it shows, and tells the others that an admission or a revise
+  changed the plans of a session.
+- `goodboy:attention-target` (`features/session/attentionTargetChannel.ts`): a
+  tap that points at another workspace is written to local storage and sent, and
+  the window that shows that workspace takes it once its board is ready.
+- `goodboy:studio-target`
+  (`features/workspace/studioTarget/studioTargetChannel.ts`): the same channel
+  (`createTargetChannel`) for a page, such as a thread of Team or a task.
+- `goodboy:data-changed` (`shared/lib/dataChanged/`) and `goodboy:attention`
+  (`shared/lib/attentionChannel/`): the next two sections.
 
-Terminal, script and provider lifecycle output follow the same rule: `terminal-output` and `terminal-exit`, `script-output` and `script-exit`, `provider-lifecycle-output` and `provider-lifecycle-exit` each have one listener per window, installed by `createOutputStream` in `shared/lib/`, and every reader of a stream (a terminal panel, a run action, a replay) subscribes to it instead of calling `listen` itself. A new output stream is one more `createOutputStream` call. `shared/lib/createOutputStream.test.ts` pins one listener per event kind and an exit delivered once to each subscriber; `features/providers/provider-lifecycle.stream.test.ts` pins it for the three readers of the lifecycle stream.
+### A fact that other windows show
+
+`goodboy:data-changed` carries `{ kind, ..., origin }`. The window that wrote
+sends it after the database write committed, and every other window reads that
+fact again. A write that failed sends nothing; one that saved only some rows
+still sends. Every reload goes through `createLatestOnly()`, so a late answer
+for an old request is dropped, and a window that holds nothing for that session
+skips it.
+
+- **`setting`**, with `key`: sent by `saveSetting`. `listenSettingChanges` calls
+  `loadSetting` for that key.
+- **`agent-turn`**, with `sessionId` and `agentId`: sent when a decision of
+  yours is saved and when a turn settles. `listenAgentTurnChanges` reads the
+  asks again and drains the queue, so the other window learns that you answered.
+- **`open-question`, `slack-draft`, `agent-seen`**, with `sessionId`: sent by
+  `announceSessionFact`. `listenSessionFactChanges` reads the questions, the
+  drafts or the seen time of that session.
+- **`run-state`**, with `sessionId`: sent by the Auto scheduler after a phase
+  moved. `refreshRunState` merges status, run id and stop facts into the agent
+  rows, and adds a run that the other window started.
+- **`repo-pull`**, with `projectId` and `pull`: sent when a pull of the base
+  branch starts, is refused or ends. A pull that never reports its end is
+  dropped after 5 minutes.
+
+### How many things need you
+
+`goodboy:attention` is the one exception, because it carries a value and not a
+request to read: `{ workspaceId, count, tone, reasonWords, origin }`, sent when
+the count changes and every 30 seconds. A report counts only for a workspace
+some window shows (`windowPresence`). For the others the sidebar reads
+`attentionFromDatabase`, from the `workspaces_attention` command.
+`attentionByWorkspaceOf` is the one place that computes the number.
 
 ## Events from Rust
 
-Rust sends these to the webview with `AppHandle::emit`. A rename in Rust compiles and then fails silently in the webview, so `scripts/check-event-names.mjs` (part of `pnpm check:doc-refs`) compares them: every name below must be emitted in `src-tauri/src`, named by a frontend file, and listed here, and every name the frontend listens to must be emitted by Rust or by the frontend. An event whose listener lands in a later pull request goes in `UNHEARD_REASON_BY_EVENT` with a reason, and the check fails once the frontend names it, so the entry leaves with the listener. The wire names keep three styles for now (`snake_case`, `kebab-case`, `scheme://path`); a new event uses `kebab-case`, and a rename lands in Rust and in the frontend in one commit so the check stays green.
+A rename in Rust compiles and then fails in silence on the page, so
+`scripts/check-event-names.mjs`, part of `pnpm check:doc-refs`, compares the
+three sides: a name here, one in `src-tauri/src` and one in the frontend. An
+event whose listener comes later goes in `UNHEARD_REASON_BY_EVENT` with a
+reason, and leaves with the listener. A new event uses `kebab-case`; the older
+names keep their style.
 
-| Event                                                  | Payload                                                                                               | Emitted by                 | Listened in                                        |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------- | -------------------------------------------------- |
-| `turn_event`                                           | envelope with `runId`, `seq` and the turn event                                                       | turn.rs                    | chat/createRunEventRouter.ts                       |
-| `chat_event`                                           | envelope with `runId`, `chatId`, `seq` and the event                                                  | chat.rs                    | chat/createRunEventRouter.ts                       |
-| `worktree_writer_event`                                | `{ path, holder, reason }`                                                                            | worktree_writer.rs         | session/resolve/worktreeWriterBridge.ts            |
-| `terminal-output`, `terminal-exit`                     | output chunk and exit of a terminal                                                                   | terminal.rs                | shared/lib/createOutputStream.ts                   |
-| `script-output`, `script-exit`                         | output chunk and exit of a script run                                                                 | scripts.rs                 | shared/lib/createOutputStream.ts                   |
-| `work-changed`                                         | `{ sessionId, mountId }`, at most one a second per session, to every window                           | live_work.rs               | live-state/listenWorkChanged.ts                    |
-| `provider-lifecycle-output`, `provider-lifecycle-exit` | output chunk and exit of an install, login or update                                                  | provider_lifecycle.rs      | shared/lib/createOutputStream.ts                   |
-| `orphans-swept`                                        | `{ count }`                                                                                           | proc/orphan_sweep.rs       | monitoring/listenOrphansSwept.ts                   |
-| `clone-progress`                                       | `{ requestId, phase, percent }` of a running clone                                                    | repo_clone.rs              | shared/lib/repoClone/onCloneProgress.ts            |
-| `goodboy://menu`                                       | `{ id }`, to the focused window only                                                                  | app_menu.rs                | app/hooks/useMenuCommands                          |
-| `goodboy://quit-ask`                                   | `{ id, count }` of the agents at work and the answers about to go out, to the window in front         | app_quit.rs                | workspace/appQuit.ts (`AppQuitSheet`)              |
-| `goodboy://quit-stop`                                  | every window stops its agents and answers `app_quit_stopped`                                          | app_quit.rs                | workspace/appQuit.ts (`AppQuitSheet`)              |
-| `slack-changed`                                        | `{ teamId, userId, channelId, revision }`, to every window, which then asks `slack_snapshot`          | slack/reader/world.rs      | team/teamReader.ts                                 |
-| `query-bridge://mount-command`                         | `{ id, ... }`, answered by `mount_command_result`                                                     | query_bridge/mount.rs      | session/mountQueryBridge                           |
-| `query-bridge://project-materialize`                   | `{ id, runId, sessionId, projectId, projectName, reason }`                                            | query_bridge/project.rs    | session/projectMaterializeBridge.ts                |
-| `query-bridge://tool-need`                             | `{ id, runId, sessionId, workspaceId, tool, isReading }`, answered by `tool_need_answer`              | query_bridge/tool_need.rs  | connect/listenToolNeeds.ts                         |
-| `query-bridge://tool-need-settled`                     | `{ ids }`: reads that went on, were given up or ran out, so every window drops only those             | query_bridge/tool_need.rs  | connect/listenToolNeeds.ts                         |
-| `bridge://command`                                     | a phone command to run                                                                                | bridge/server.rs           | companion/commandExecutor.ts                       |
-| `bridge://pairing-request`                             | a new phone with a valid code waits for Allow                                                         | bridge/mod.rs              | companion/listenPairingRequests.ts                 |
-| `browser://tab-opened`                                 | the facts of a popup tab, to the opener's window only                                                 | browser/popup.rs           | browser/listenTabOpened.ts (useOpenedPopups)       |
-| `browser://tab-ended`                                  | `{ tabId, sessionId, openerId }` of a popup that closed itself, to its window                         | browser/popup.rs           | browser/listenTabEnded.ts (`useEndedPopups`)       |
-| `browser://popup-refused`                              | `{ openerId, sessionId, reason }` of a popup that did not open, to the opener's window                | browser/popup.rs           | browser/listenPopupRefused.ts (`useRefusedPopups`) |
-| `browser://tab-state`                                  | the facts of a tab gone live, asleep or closed, to its window                                         | browser/lifecycle.rs       | browser/listenTabState.ts                          |
-| `browser://tab-load`                                   | a tab's load `started` or `finished`, with its id and address, to its window                          | browser/load.rs            | browser/listenTabLoad.ts (`useTabLoad`)            |
-| `browser://page-key`                                   | `{ tabId, combo }` of an app chord pressed in a focused page, to its window                           | browser/page_keys.rs       | browser/hooks/usePageKeys                          |
-| `browser://tab-lend`                                   | a tab's lend `lent` (with the last act) or `ended` (with why), never with page content, to its window | browser/lend.rs            | browser/listenTabLend.ts (`useBrowserLends`)       |
-| `browser://step`                                       | a step that is over (`BrowserStepNote`: names and counts, never the typed text), to its window        | browser/act/               | browser/listenBrowserStep.ts (`listenWindowFacts`) |
-| `calendar-alert`                                       | `{ eventId, moment, start, end }` of a call moment, to the main window                                | alerts_runner.rs           | calendar/chip/callChipEvents.ts                    |
-| `calendar-chip-view`                                   | `{ view, canClose }` of the view due, to the `call-chip` window only                                  | alerts_commands.rs         | calendar/chip/callChipEvents.ts                    |
-| `voice-transcript`                                     | `{ captureId, text, language, isFinal, phrase?, error? }`, to the capturing window                    | voice/events.rs            | voice/listenVoiceEvents.ts                         |
-| `voice-mic-state`                                      | `{ state }` of the mic, to the capturing window                                                       | voice/events.rs            | voice/listenVoiceEvents.ts                         |
-| `voice-level`                                          | `{ level }` from 0 to 1, at most every 100 ms, to the capturing window                                | voice/events.rs            | voice/listenVoiceEvents.ts                         |
-| `voice-listen-state`                                   | `{ listenId, state, reason? }` of listening, to its window                                            | voice/events.rs            | voice/listenVoiceEvents.ts                         |
-| `voice-fn-hold`                                        | `{ phase }` with `down`, `up` or `broken`, when fn is held in the front window                        | voice/fn_key.rs            | voice/listenFnHold.ts                              |
-| `calendar-chip-action`                                 | `{ kind }` of a click in the call chip, to the main window only                                       | alerts_commands.rs         | calendar/chip/callChipEvents.ts                    |
-| `meeting-recorder-state`                               | the recorder snapshot after every change, to every window                                             | meeting_recorder/events.rs | meeting-recorder/meetingRecorderEvents.ts          |
-| `call-presence`                                        | the call presence snapshot after every change, to every window                                        | meeting_recorder/events.rs | meeting-recorder/meetingRecorderEvents.ts          |
-| `transcribe-model`                                     | the speech model status after every change, to every window                                           | transcribe/events.rs       | shared/speechModel/transcribeEvents.ts             |
-| `transcribe-speakers`                                  | `{ captureId, speakers }` once a call's lines got their speaker labels                                | transcribe/events.rs       | shared/speechModel/transcribeEvents.ts             |
-| `voice-reply-state`                                    | `{ replyId, state, reason? }` of a spoken reply, to the window that asked                             | speak/events.rs            | voice/reply/listenReplyEvents.ts                   |
-| `voice-reply-model`                                    | `{ language, voice, model }`, a voice's download status after every change, to every window           | speak/events.rs            | voice/reply/listenReplyEvents.ts                   |
-| `mail://changed`                                       | `{ accountId }`, at most one every 2 seconds per watched account                                      | mail/commands.rs           | features/mail/mailCommands.ts                      |
+| Event                                                  | What it carries                                           |
+| ------------------------------------------------------ | --------------------------------------------------------- |
+| `turn_event`, `chat_event`                             | one event of a run, with `runId` and `seq`                |
+| `worktree_writer_event`                                | `{ path, holder, reason }`                                |
+| `work-changed`                                         | `{ sessionId, mountId }`, at most one a second            |
+| `terminal-output`, `terminal-exit`                     | a terminal                                                |
+| `script-output`, `script-exit`                         | a script run                                              |
+| `provider-lifecycle-output`, `provider-lifecycle-exit` | an install, login or update                               |
+| `orphans-swept`                                        | `{ count }`                                               |
+| `clone-progress`                                       | `{ requestId, phase, percent }`                           |
+| `goodboy://menu`                                       | `{ id }` of a menu item, to the focused window            |
+| `goodboy://quit-ask`                                   | `{ id, count }` of agents at work, to the window in front |
+| `goodboy://quit-stop`                                  | stop your agents, then call `app_quit_stopped`            |
+| `slack-changed`                                        | ids and `revision`; then ask `slack_snapshot`             |
+| `query-bridge://mount-command`                         | answered by `mount_command_result`                        |
+| `query-bridge://project-materialize`                   | a run asks for a project                                  |
+| `query-bridge://tool-need`                             | a run needs a tool, answered by `tool_need_answer`        |
+| `query-bridge://tool-need-settled`                     | `{ ids }` of the reads to drop                            |
+| `bridge://command`                                     | a command from the phone                                  |
+| `bridge://pairing-request`                             | a new phone waits for Allow                               |
+| `browser://tab-opened`                                 | a popup tab, to the window of its opener                  |
+| `browser://tab-ended`                                  | a popup that closed itself                                |
+| `browser://popup-refused`                              | `{ openerId, sessionId, reason }`                         |
+| `browser://tab-state`                                  | a tab is live, asleep or closed                           |
+| `browser://tab-load`                                   | a load `started` or `finished`                            |
+| `browser://page-key`                                   | `{ tabId, combo }` of an app chord in a page              |
+| `browser://tab-lend`                                   | `lent` or `ended`, never page content                     |
+| `browser://step`                                       | names and counts, never the typed text                    |
+| `calendar-alert`                                       | a call moment, to the main window                         |
+| `calendar-chip-view`                                   | `{ view, canClose }`, to the `call-chip` window           |
+| `calendar-chip-action`                                 | `{ kind }` of a click in the chip                         |
+| `meeting-recorder-state`                               | the recorder after a change                               |
+| `call-presence`                                        | the call presence after a change                          |
+| `transcribe-model`                                     | the status of the speech model                            |
+| `transcribe-speakers`                                  | `{ captureId, speakers }`                                 |
+| `voice-transcript`                                     | the words heard, to the window that listens               |
+| `voice-mic-state`                                      | `{ state }`                                               |
+| `voice-level`                                          | `{ level }`, at most every 100 ms                         |
+| `voice-listen-state`                                   | `{ listenId, state, reason? }`                            |
+| `voice-fn-hold`                                        | `{ phase }`: `down`, `up` or `broken`                     |
+| `voice-reply-state`                                    | `{ replyId, state, reason? }`                             |
+| `voice-reply-model`                                    | `{ language, voice, model }`                              |
+| `mail://changed`                                       | `{ accountId }`, at most one every 2 seconds              |
+
+A menu item never adds an event: `app_menu.rs` sends `goodboy://menu` for all of
+them, and `useMenuCommands` runs the action of that id.
+
+### One listener per stream
+
+- Rust emits every `turn_event` and `chat_event` to all windows, never to the
+  owner only, because a second window reads the same session.
+- Each window installs one listener per event name, in
+  `features/chat/createRunEventRouter.ts`, and routes by `runId`. The listener
+  goes when the last run leaves.
+- Whoever stops reading a stream closes it (`return()` on the iterator), or its
+  handler keeps the listener alive.
+- Terminal, script and provider output follow the same rule through
+  `createOutputStream` in `shared/lib/`. A new output stream is one more call of
+  it, never a `listen` of your own.
+
+`STREAM_BUDGETS` pins one listener call per envelope, whatever the number of
+runs.
 
 ## Git and request state is not on the bus
 
-No window event announces a push or a new pull request. The
-store action that changes git or request state refreshes the mount itself
-(`refreshSessionPr`, forced, for that mount), and the Overview row reads the
-store, so it updates without a listener. Changes made outside the app are
-picked up by `recheckSessionMounts` on turn end and on window focus, and by the
-header's Refresh. [mounts.md](mounts.md) lists every trigger. Do not add a
-window event for this: a feature that wants fresh request state calls the store
+No event announces a push or a new pull request. The store action that changes
+git or request state refreshes the mount itself (`refreshSessionPr`, forced, for
+that mount), and the screens read the store. Changes made outside the app are
+picked up by `recheckSessionMounts` on turn end and on window focus, and by
+Refresh in the header. A feature that wants fresh request state calls the store
 action.
 
 ## Polling
 
-Every repeating timer goes through `startPoll` (`shared/lib/usePoll/startPoll.ts`), and a hook uses its hook form `usePoll`; [file-system.md](file-system.md) gives the call. The gate is one rule for all of them: a `visible` poll never ticks while the window is hidden and reads once when it shows again, a `focused` poll also waits for window focus, and an `always` poll keeps ticking in a hidden window. `always` is for what must tick there, such as the window heartbeat, the run watchdog, the PR write and worktree writer bridges, the resolve heartbeat, the Auto runtime and the shared Auto tree poll of a session (`sharedPoll`), which reads every 2 seconds and every 10 while the window is hidden, so Auto's waits reach the board and the away banner. `usePoll/index.test.ts` and `startPoll.test.ts` pin the gates and the cleanup, and the `raw-set-interval` ratchet fails on a `setInterval` anywhere else in product code.
+Every repeating timer goes through `startPoll`
+(`shared/lib/usePoll/startPoll.ts`), and a hook uses its hook form `usePoll`;
+[file-system.md](file-system.md) gives the call. The gate decides when it ticks:
 
-## Adding an event
+- **`visible`** never ticks while the window is hidden, and reads once when it
+  shows again.
+- **`focused`** also waits for window focus.
+- **`always`** keeps ticking in a hidden window. It is for what must go on
+  there: the window heartbeat, the run watchdog, the PR write and worktree
+  writer bridges, the resolve heartbeat and the Auto runtime.
 
-Event names follow the pattern `goodboy:verb-noun` (e.g., `goodboy:open-plan-studio`, `goodboy:reveal-chat`). Every event must be dispatched and listened in the same pull request, and its row lands here in the same commit; a listener without a dispatch is unreachable code. Payloads should stay minimal: pass only the ids and enums needed to route or initialize a feature, never entire objects. If an event grows past three fields, reconsider whether routing logic belongs in a store method instead.
+The `raw-set-interval` ratchet fails on a `setInterval` anywhere else in product
+code.

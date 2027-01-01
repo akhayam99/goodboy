@@ -14,5 +14,5 @@ export const COUNT_PILL_RULE = {
         CHIP_TEXT.test(line) &&
         BOX_SHAPE.test(line),
     ).length,
-  hint: 'a counter is CountBadge: a tone dot with the number beside it, never a number inside a filled pill (packages/ui/DESIGN-SYSTEM.md, Count badge)',
+  hint: 'a counter is CountBadge: a tone dot with the number beside it, never a number inside a filled pill (packages/ui/design/lists.md#count-badge)',
 };

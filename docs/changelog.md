@@ -2,9 +2,9 @@
 
 > **Read this when** you write a section of `CHANGELOG.md`, or your pull
 > request changes something a user sees and you need to know which pages,
-> figures and Guide lines move with it. **Not for** how the sentences read
+> figures and Guide lines move with it. **Not for** how words read everywhere else
 > ([writing.md](writing.md)) or how the pictures are shot
-> ([mock-screenshots.md](mock-screenshots.md) → Pictures for the changelog).
+> ([changelog-pictures.md](mock-screenshots/changelog-pictures.md)).
 
 The maintainer writes the section of a release when the release is cut. A pull
 request brings its own docs, site text, figures and Guide lines, and leaves the
@@ -64,7 +64,7 @@ theme=<light|dark> pr=<numbers> -->` (`area` required, the rest optional, no spa
   `docs/changelog/<version>/<name>-{before,after}-{dark,light}.webp`, captured
   with `scripts/changelog-shots.mjs <scene> <name> <before|after>` from a
   mock scene: the full 1360×850 window, or the scene's `[data-shot]` element
-  when it has one (`docs/mock-screenshots.md`, "Pictures for the changelog").
+  when it has one ([changelog-pictures.md](mock-screenshots/changelog-pictures.md)).
   Run it once per checkout with `pnpm dev` up in `apps/desktop`, then move
   the files from the `next` staging folder to `docs/changelog/<version>/`. A
   brand-new screen only ever gets an `after` pair. A release that already
@@ -81,12 +81,25 @@ theme=<light|dark> pr=<numbers> -->` (`area` required, the rest optional, no spa
   theme, for a change that only one theme shows (a light mode entry gets
   `theme=light`). What's new and the GitHub body then show that theme's files
   whatever theme the reader uses, and the folder keeps only that theme's
-  `<name>-{before,after}-<theme>.webp`. An app older than 0.38.0 does not know
-  `theme=` and shows that whole release as plain markdown, without pictures.
+  `<name>-{before,after}-<theme>.webp`.
+
+## How an entry reads
+
+- The opening sentence names the one or two changes that matter most. It isn't a
+  list of the entries.
+- A title is the name of the feature, in words a person would search for.
+- An entry opens on what you can do now. It says why only when that isn't
+  obvious, in one sentence that starts with "We".
+- A fix starts with "Fixed" and names what you saw go wrong. Never the cause, how
+  long it lasted or who it hit.
+- Use the words on the screen. Small changes on one screen are one line that
+  names the screen.
+- Left out: what a person can't see, limits and numbers of the machinery, where a
+  security problem was, and anything about the site, the docs or the notes.
 
 ## What a pull request updates
 
-[AGENTS.md](../AGENTS.md) → Docs move with the code holds the rule. For a change
+[AGENTS.md](../AGENTS.md#docs-move-with-the-code) holds the rule. For a change
 a user sees, it means these pages:
 
 - Update `README.md`, the relevant `docs/features/<area>.md`, its index

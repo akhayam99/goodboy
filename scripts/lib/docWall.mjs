@@ -1,0 +1,48 @@
+import { isAgentPage } from './docKinds.mjs';
+import { readPages } from './docPages.mjs';
+
+export const ONE_ANSWER = 25_000;
+export const AGENTS_WALL = 14_000;
+export const WORTH_A_LOOK = 14_000;
+
+export const PAGES_OVER_THE_WALL = [
+  'CONVENTIONS.md',
+  'docs/auto/blocks.md',
+  'docs/browser/doors.md',
+  'docs/companion.md',
+  'docs/navigation/dock-grid.md',
+  'docs/navigation/session-rail.md',
+  'docs/providers/cli-flags.md',
+  'docs/styling.md',
+  'docs/testing.md',
+];
+
+const wallOf = ({ path }) => (path === 'AGENTS.md' ? AGENTS_WALL : ONE_ANSWER);
+
+const agentPagesOf = ({ root }) =>
+  new Map([...readPages({ root })].filter(([path]) => isAgentPage({ path })));
+
+export const longDocLines = ({ root, listed = [] }) => {
+  const pages = agentPagesOf({ root });
+  const isOver = ({ path }) => (pages.get(path)?.length ?? 0) > wallOf({ path });
+  return [
+    ...[...pages]
+      .filter(([path]) => isOver({ path }) && !listed.includes(path))
+      .map(
+        ([path, { length }]) =>
+          `  - ${path}: ${length} characters, over ${wallOf({ path })}. An agent reads it in one answer, which is cut past 30,000: shorten it or move a section to a page of its own`,
+      ),
+    ...listed
+      .filter((path) => !isOver({ path }))
+      .map(
+        (path) =>
+          `  - ${path}: under the wall or gone, take its name out of PAGES_OVER_THE_WALL in scripts/lib/docWall.mjs`,
+      ),
+  ];
+};
+
+export const reportLines = ({ root }) =>
+  [...agentPagesOf({ root })]
+    .filter(([, { length }]) => length > WORTH_A_LOOK)
+    .sort(([, left], [, right]) => right.length - left.length)
+    .map(([path, { length }]) => `${length} ${path}`);

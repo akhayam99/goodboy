@@ -8,8 +8,8 @@ Open a real login shell in the workspace folder or any linked worktree.
 
 #### Open a terminal
 
-- On any page, **Terminal** at the foot of the right rail, **⌃** with the backtick key shows or hides the Terminal dock. In a session it opens on the session's worktree. Anywhere else it opens in the workspace folder.
-- The dock stays open as you move between pages. Each session keeps its own terminals running while you are away. The rail button shows how many run.
+- On any page, **Terminal** at the bottom right of the window, or **⌃** with the backtick key, shows or hides the Terminal dock. In a session it opens on the session's worktree. Anywhere else it opens in the workspace folder.
+- The dock stays open as you move between pages. Each session keeps its own terminals running while you are away. The tooltip of the button says how many run.
 - The worktree menu and ⌘K **Open <repo · branch> in terminal** open that worktree in the dock.
 - **File › New Terminal** and ⌘K **New terminal** add a fresh tab in the dock, on the active worktree or on the workspace folder when the session has no branch.
 - Drag a shell tab to reorder it, out of the strip to split it into a new Terminal panel beside or below, or onto another strip to join it. You can have three Terminal panels. **Split right**, **Split down** and ⌘K do the same without the mouse, or press Shift+Enter on a tab, choose with the arrows, then Enter. ⌘Z undoes it. Each Terminal panel then moves like any other panel, and its + adds a shell to that panel.
@@ -21,7 +21,7 @@ In a terminal on a Mac, **⌘←** and **⌘→** jump to the start and end of t
 
 A terminal stays alive when you switch tabs or move it between the dock and the page. Nothing replays, and a tab you left keeps receiving output. A suggestion, an error or a command that ended with the app shows over the top of the terminal. The terminal never changes size while you type. Text uses JetBrains Mono, which ships with the app. If text still looks broken, turn on **Settings › This Mac › Editor, terminal, git › Draw it in a simpler way**. It draws text without the graphics card.
 
-The exit status comes from a small hook a zsh terminal adds when it starts. Your own shell files and hooks are never changed, and other shells show no status.
+The exit status comes from a small hook that a zsh terminal adds when it starts. Your own shell files are never changed, and other shells show no status.
 
 #### The tab strip
 
@@ -66,7 +66,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 
 #### Dot and file paths
 
-When a command that ran for more than ten seconds ends while the terminal dock is closed, **Terminal** on the right rail gets a dot ("pnpm test finished after 42s"). The dot doesn't say whether the command passed.
+When a command that ran for more than ten seconds ends while the terminal dock is closed, the **Terminal** button gets a dot ("pnpm test finished after 42s"). The dot doesn't say whether the command passed.
 
 A file path in a terminal's output is underlined, with or without a line and column, such as `src/billing/rounding.ts:42:13`.
 
@@ -106,8 +106,8 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 
 #### Keys in a list
 
-- **J** and **↓** go to the next row, **K** and **↑** to the one before, **Enter** opens the row in focus. This holds in Tasks, Mail, Team, Notifications, Chat, Runs, Artifacts, Workflows, Terminal and Monitoring. The Board takes **J** and **K** beside its arrows.
-- **/** goes to the search of a list that has one: Tasks, Team, the Run menu, Chat, Ports and the archived chats.
+- **J** and **↓** go to the next row, **K** and **↑** to the one before, **Enter** opens the row in focus. This holds in Tasks, Mail, Team, Notifications, Chat, Runs, Artifacts, Workflows and Monitoring. The Board takes **J** and **K** beside its arrows.
+- **/** goes to the search of a list that has one: Tasks, Team, the Run menu, Chat, Monitoring and the archived chats.
 - The letters type in a field and in a terminal, and wait while a dialog or a panel is open over the list.
 
 #### Keys on a move
@@ -119,7 +119,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 
 #### Tools in the dock
 
-A tool opened by its key or from the right rail opens in the dock beside the page. **⌃`** opens Terminal. **⌘L** opens Ask beside the page.
+A tool opened by its key or from the bottom right of the window opens in the dock beside the page. **⌃`** opens Terminal. **⌘L** opens Ask beside the page.
 
 - **⌘W** closes the tool in front first, then goes up one level.
 
@@ -157,8 +157,8 @@ The menu bar keys, the message keys, **Esc**, plain list keys and the digit rows
 #### Fold a column
 
 - **⌘B** shows and hides the sidebar, with its sessions.
-- **⌥⌘B** folds the column inside the page you are on. The places rail never folds.
-- That column is the Session pages column, the Chat and Terminal lists, the Guide chapters, the changelog versions or the Settings pages.
+- **⌥⌘B** folds the column inside the page you are on.
+- That column is the chat list, the Guide chapters, the versions in What's new, the Settings pages or the files of Changes.
 - Each page remembers it. On a page with no inner column the key does nothing.
 
 #### Undo, Esc and panels
@@ -180,10 +180,9 @@ The menu bar keys, the message keys, **Esc**, plain list keys and the digit rows
 
 On a Mac the menu bar carries the same keys.
 
-- File: New Session, New Chat, New Terminal, New Workspace, Close (**⌘W**) and Close the panel (**⌘⇧W**).
-- File: Search Everything (**⌘⇧F**). Edit: Find (**⌘F**).
-- View: Show or Hide the Sidebar (**⌘B**), Search or Run, Reset Panel Layout, zoom, Reload (**⌘R**) and Reload Goodboy.
-- Go: Back and Forward, then Home, Board, Tasks, Workflows, Chat, Calendar, Workspace, Accounts, Impact and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
+- File starts things and closes them: New Session, New Chat, New Terminal, New Workspace, Search Everything, Close and Close the panel.
+- Edit has Find. View has the sidebar, Search or Run, the panels, the zoom and Reload.
+- Go has Back and Forward, every place of the sidebar, Workflows, Impact and Notifications, then Show or Hide Terminal and Browser.
 - Help: Guide, What's New, Keyboard Shortcuts and Report a Bug.
 
 <picture>
@@ -232,10 +231,10 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 
 #### Open the browser
 
-- **Browser** at the foot of the right rail, or Go › **Show or Hide Browser**, shows or hides the browser beside the work, on any page. Its tooltip counts the open tabs.
+- **Browser** at the bottom right of the window, or Go › **Show or Hide Browser**, shows or hides the browser beside the work, on any page. Its tooltip counts the open tabs.
 - In a session the browser holds that session's tabs. On the Board, Home, Calendar and every other page it holds the workspace's own tabs, one set per workspace, kept across a restart. Opening a session never closes them, and they are back when you leave it.
 - No agent sees a workspace tab. **Select an element** stays off there, since no Lead takes it.
-- In a narrow window the right rail keeps its icons only, with the names in the tooltips. The Browser then opens over the page, behind a veil. A click on the veil or **⌘⇧W** closes it.
+- In a narrow window the Browser opens under the page. When it has to lie over the page, **⌘⇧W** closes it.
 
 #### The address bar
 
@@ -353,40 +352,4 @@ Each error shows once, with how many times it happened, when first and when last
 
 ## Under the hood
 
-This part is for contributors and agents who change the feature.
-
-- Passkeys: `browser/passkey_ceremony.rs` answers a tab's request with a key from `platform/passkey_enclave.rs`, and `passkey_store.rs` keeps the list. `BrowserPasskeyNotice` draws the line above the tab and `PasskeyRow` the row in `SiteDataPanel`. `passkey_tests.rs`, `passkeyWatchScript.test.ts` and `siteData.test.tsx` cover them.
-- Find bar: one `FindBar` primitive in `packages/ui` (pill, field, `findSummaryOf` count, previous, next, close, `popover-in` on mount, three placements: `window`, `pane`, `inline`) serves three hosts. The page is `FindSession`, with state in `store/slices/search-index`: `openViewFind`, `typeViewFind`, `stepViewFind`, `stopViewFind`. The terminal is `TerminalFindBar`. The Browser is `BrowserFindBar` with `useFindInPage`. `find.view` goes to `useFindShortcut`: a focused terminal keeps it, then the topmost `useFindClaim` (the Browser), else `openViewFind`. `findStepKey` reads `find.next` and `find.previous` in the Browser and terminal fields, and `FindInViewController` registers them only while a page bar is open. `browser_find` returns `isFound`, `count` and `index` from `window.find` and a text count of the visible page (`find.rs`). `findRouting.test.tsx` and `FindInViewController.test.tsx` cover the routing and the bar.
-- Terminal dock: ``⌃` `` (`terminal.studio`) runs `toggleTerminalDock` and passes `shouldFocusFirst`: an open Terminal without the focus gets it, a focused one closes. Off a session page it opens `openWorkspaceTerminal`, a drawer with `sessionId: null`. [terminal.md](../navigation/terminal.md) owns the Terminal panel.
-- Tools: no shortcut id switches a face: `session.desk` is gone from the registry and the menu, and a saved override for it is dropped (`overrides.test.ts`). `closeCurrentLevel` (⌘W) closes the tool in front before it goes up.
-- Moving a panel: `DockPanelHead` is focusable (`Move {title}`) and lifts through `DockDragSource.onLift`. `useDockDrag.lift` starts the drag, `useDockDragKeys` walks and drops, `dockZoneStepOf` orders the cards, and the one `DropLiveRegion` (`data-drop-live`) says the lift, each target and the drop. `moveShellPanel` focuses the moved head with `focusPanelHead`. A session pane lifts from `StageCellGrip` through `usePaneDrag.lift`, which draws every target from `paneMarksOf`, steps with `paneMarkStepOf` and drops through the same `commit` as the pointer. `stagePaneEntries` builds the palette step from the same marks. A maximized dock panel gets `DOCK_RESTORE_SOURCE` (keyboard only). `panelFocusRingOf` holds the staged tools and `stepPanelFocus` reads the focus from the DOM. `useDockDragKeys.test.ts`, `DockGridKeys.test.tsx` and `shellFocus.test.ts` cover each key.
-- Process on a tab: `terminal_list_live` returns `foregroundCommand`, shaped by `foregroundLabelOf`. `terminalCommandOf` is the fallback.
-- Terminal size: one tab has one PTY size, so a tab never shows in two panes. `createTerminalDriver` sends sizes through `createResizeQueue`, one `terminal_resize` at a time. It skips a size the PTY already has. It drops a measure that a newer one replaced while a call ran. A resize that lands before the PTY opens fails with `not_open`, so the fit after the first output sends the size again.
-- Exit status: `terminal_shell_hook.rs` writes zsh startup files under the app data `shell-integration/zsh` and points `ZDOTDIR` there. They source the user's own files. The hook runs under `emulate -L zsh`, appends to `precmd_functions` and `preexec_functions` and survives `setopt nounset`. Preexec keeps the command line, precmd prints `ESC ] 633;D;<code>;<command> BEL`. `terminal_exit_mark.rs` reads the mark, `terminal_list_live` returns `lastExitCode` and `lastExitCommand`, the status never comes from typed keys. The hook has no switch any more. A stored `terminal.exitStatus` of `false` is still read by Rust and keeps it off.
-- Terminal kept alive: `TerminalPane` passes `isKeptAlive`. `terminalInstanceCache` then keeps one `TerminalInstance` per terminal id. A tab switch moves its host element into the new container. `attach` fits and refreshes the atlas, and no snapshot is read.
-- The instance keeps its output and exit listeners while detached. `TerminalPane` sweeps the cache against `liveTerminalIdsOf` whenever the tabs change, so a closed tab frees its terminal. A panel without `isKeptAlive`, such as the provider login, builds and disposes as before.
-- Terminal overlay: `TerminalPane` draws the open error, the ended command strip and its `lead` in an absolute stack above the panel. The drawer passes its command suggestion as `lead`. None of them changes the row count.
-- Terminal renderer: the WebGL addon loads after the first `open`. `clearTextureAtlas` runs when a font loads, the window turns visible, the pixel ratio changes, the terminal is reattached or the theme changes (`watchTerminalAtlas`, `watchTerminalFit`).
-- The setting is `terminal.plainRenderer`, read by `useTerminalRenderer`. Only `true` turns the addon off, live. `LazyGenericTerminalPanel` waits for `loadTerminalFont` before the first panel mounts.
-- Terminal font: `JetBrainsMono-latin-400.woff2` and `-700.woff2` sit in `apps/desktop/src/assets/fonts`, declared in `styles.css`, with the licence beside them and in `THIRD_PARTY_NOTICES.md`. The cursor blinks and an inactive one is an outline.
-- Linux chords: a registry test fails any ⌘⌥ entry without its Ctrl+Shift+Alt chord.
-- Help key: `help.toggle` (`shift+Slash`, `yieldsToText`) is bound in `useAppShortcuts` and shows under Everywhere. `formatCombo` draws it as **?**. `pageKeysOf` in `features/help` picks the entries of the scopes that belong to the current page.
-- Shortcuts page: `shortcutDomainOf` gives every registry id one domain, `SHORTCUT_DOMAINS` names them and `shortcutDomainRows` folds the workspace and terminal tab digits into one row each. `alsoOf` lists the other ids that read the same glyphs. `shortcutRowsMatching` and `isShortcutQueryMatch` filter the rows, and a modifier word reads as its glyph. The Guide list is `GUIDE_SHORTCUTS` in `ShortcutsExtra`.
-- Changed shortcuts: the local setting `shortcuts.overrides`, by registry id.
-- One spelling per key: hints read the shortcut registry through the `shortcut` prop or `shortcutGlyphs`.
-- Stop the running agent: the registry id is `agent.stop`. The session composer registers it (`useEscapeStop`); `AgentComposer` (Chat and Ask) reads it in its own field. Both arm through `useEscapeArm`. The field yields to a menu, a popover or a hover surface (`isEscapeTakenAbove`); `keys.rows.tsx` walks the order in Ask.
-- Running agents: ⌘⌥A and ⌘⌥W both open Runs (`openToolPane`, `lens.workflows`), which opens the list of runs.
-- Reload where you are: `view.reload` runs `reloadWhereYouAre`, which picks one surface registered with `useReloadSurface` (`pickReloadSurface`). `app.reload` reloads the window. `scopedReload.test.tsx` pins both.
-- Browser: the pane is the `browser` drawer kind in `features/browser/`, and [browser.md](../browser.md#the-pane) owns the address rule, the live tabs and the overlay rule.
-- Browser doors: [browser.md](../browser.md#doors) owns `openInBrowser`, the click rule, the peek and the `browser.address` scope beside `ask.open`.
-- Add to message: `sendPageToAgent` reads through `browser_page_text` and queues the file for the agent `useHandOutputToAgent` names; [browser.md](../browser.md#doors) owns the rule and `browser.sendToAgent` is the key.
-- Browser console: `useConsoleEntries` pulls `browser_console_read`, and `applyConsoleRead` keeps the latest cursor. `BrowserToolsDock` places the dock, and `browserToolsDockPref` keeps its side and size per surface. `BrowserConsole` draws the console list, and `consoleAttachmentOf` the file. `NetworkTab` draws the request table (`networkRowsOf` filters it, `networkSummaryOf` writes the line under it) and `NetworkDetail` one request; `requestAttachmentOf` writes its file and `isHiddenHeader` keeps sensitive headers out of both. `consoleCounts` owns every count, the red one on Console (`BrowserToolsCapsule`) included, and `useBrowserTools` opens and closes the dock. `errorGroupsOf` groups the errors, `sourceFileOf` maps a frame to a worktree file, `ErrorsTab` draws them and `errorsAttachmentOf` writes the file. [browser.md](../browser.md#console) owns the hook, the read and the caps. `browser.console` is the key.
-- Pick an element: `useElementPick` drives `browser_pick` (`page_runtime/pick.js`), `PickToLeadField` draws the message box. `pickedAttachmentsOf` builds the `elementAttachmentOf` files with the `browser_element_snapshot` picture. `sendToLead` or `startNewLead` delivers them and `BrowserLeadLine` shows the answer. [browser.md](../browser.md#pick-an-element) owns the runtime, the read and the caps. `browser.pick` is the key; `pick.test.tsx` covers the flow.
-- Files: the Changes page switches between **Changed** and **All files** (`useChangesMode`); the file chord opens it on All files.
-
-- Context entry: `openContextDrawer` defaults to Goal; `withoutRemovedPages` restores former Context addresses beside Overview.
-
-- Places rail: `apps/desktop/src/App.tsx` supplies `AppShell.leftRail` without a fold control; `apps/desktop/src/app/components/ShellLeft/index.tsx` keeps it visible beside the page.
-- Move keys: `useMoveKeys` runs on the Overview column. Enter is `list.open` and clicks the `data-move-verb` button of `data-move-primary`, and declines when it is disabled. S is `move.notNow` and calls the `onNotNow` of the card's menu target, with its Undo. J and K reuse `useRowFocusKeys` on `data-move-verb`. Both keys wait unless `isOverviewShown`. The `list` scope entries live in `listShortcuts.ts`.
-- List keys: `useListKeys` follows a selected row (Tasks, Notifications). `useRowFocusKeys` moves the focus between the rows of a list with no selected row (Chat, Runs, Artifacts, Workflows, Terminal, Monitoring). The Board reads the same registry entries inside `useBoardArrowKeys`.
-- The pen shortcut: `capture.open` lives in `CAPTURE_SHORTCUTS` in `apps/desktop/src/shared/keyboard/captureShortcuts.ts`, merged by `pageShortcuts.ts`. `PenButton` binds it with `useShortcut`, and the panel itself is open or closed in the store (`openNotes`, `closeNotes`). `PAGE_KEY_IDS` carries it out of a browser page and `isTerminalAppChord` out of a terminal. `captureShortcuts.test.ts` pins the combos.
+How the terminal works is in [terminal.md](../navigation/terminal.md), the keys in [shortcuts.md](../navigation/shortcuts.md) and the browser in [browser.md](../browser.md).

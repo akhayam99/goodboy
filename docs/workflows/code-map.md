@@ -1,58 +1,30 @@
 # Workflow code map
 
-> **Read this when** you need to find the code behind workflows, change the
-> workflow tables, or wonder why a step role or a `phase*` name looks the way
-> it does. **Not for** the
-> database migration recipe ([../recipes/migration.md](../recipes/migration.md)).
+> **Read this when** you change the workflow tables, how a built-in workflow is
+> seeded or restored, how a run creates its agents, or wonder why a step role or a
+> `phase*` name looks the way it does. **Not for** how to write a migration, see
+> [../recipes/migration.md](../recipes/migration.md), or the screens, see
+> [studio.md](studio.md).
 
-## Where it lives
+## Who writes
 
-### Data
-
-- `packages/db/src/migrations/`: the workflow schema.
-- `packages/db/src/queries/workflow.ts`: `saveWorkflow` and `removeWorkflow`
-  write workflows and steps for edits. The seeder
+- `packages/db/src/queries/workflow.ts` writes workflows and steps for edits
+  (`saveWorkflow`, `removeWorkflow`). The seeder
   (`packages/core/src/workflows/seeder.ts`) writes the shipped presets through
-  `upsertWorkflow` and `restoreSeededWorkflow` in the same file. Rust does not
-  write them, except the backup import.
-- `packages/db/src/queries/agent-write.ts`: `insertAgent`, `insertAgentBatch`,
-  `recordAgentStatus` (the one status writer) and the other writes of
-  `agents`.
-- `apps/desktop/src-tauri/src/workflows.rs`: the reads of workflows and the
-  step library (`step_def_upsert` writes `step_library`).
+  `upsertWorkflow` and `restoreSeededWorkflow` in the same file. Rust does not write
+  them, except the backup import. It reads them and writes `step_library`
+  (`apps/desktop/src-tauri/src/workflows.rs`).
+- `packages/db/src/queries/agent-write.ts` writes `agents`, and `recordAgentStatus`
+  is the one status writer.
+- `apps/desktop/src/features/workflows/runProviderPool.ts` holds the provider pool of a
+  run, which wins. Outside a run a caller may pass the pool of the workspace.
+- The shipped presets are `WORKFLOW_LIBRARY` and the built-in steps `BUILTIN_STEPS`, both
+  in `packages/core/src/workflows/`. They live in code, not in a table. `ROLE_REGISTRY`
+  (`packages/core/src/roles.ts`) holds the roles a step can take.
 
-### Run logic
+## Core
 
-- `apps/desktop/src/features/workflows/runProviderPool.ts`: the provider pool
-  of an agent's run, which wins. Outside a run, or for a run with none, a
-  caller may pass the workspace pool (`features/auto/workspaceProviderPool.ts`).
-  Only Auto trees pass it, through `autoChildPool`.
-
-### Studio
-
-- `apps/desktop/src/features/workflows/components/WorkflowsPanel/`: the
-  Studio, the body of the Settings page "Lead and workflows"
-  (`apps/desktop/src/features/settings/workflowsPage.ts`). `useWorkflowEditor` owns the open workflow, autosave and Draft steps.
-  The Studio leaves the time and cost columns empty: a preset has no run to
-  estimate from.
-- `apps/desktop/src/features/workflows/components/WorkflowStudio/WorkflowEditor/`:
-  the editor, drawn on the shared step tree. `presetEdits.ts` marks steps
-  edited from their preset, in `features/workflows/`.
-- `apps/desktop/src/features/workflows/components/StepTree/`: the step tree.
-  Polish and the estimate note are optional, so a host without a session leaves
-  them out.
-- `apps/desktop/src/features/workflows/savedSteps.ts`: one shape for built-in
-  and workspace steps, read through `useSavedSteps`.
-
-### Core
-
-- `packages/core/src/summarizer/step-output.ts`: the rules every handoff
-  follows.
-- `packages/core/src/workflows/library.ts`: `WORKFLOW_LIBRARY`, the presets
-  that come with the app.
-- `packages/core/src/workflows/builtinSteps.ts`: `BUILTIN_STEPS`, the built-in
-  saved steps. They live in code, not in `step_library`.
-- `packages/core/src/roles.ts`: `ROLE_REGISTRY`, the roles a step can take.
+`packages/core/src/summarizer/step-output.ts` holds the rules every handoff follows.
 
 ## `phaseTemplate*` means workflow
 

@@ -2,20 +2,20 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isKnownTestPath, isTestPath, pathEndingsOf, unknownScriptsOf } from './lib/docNames.mjs';
+import { linksOf, listFiles, listPages, numberedLines } from './lib/docPages.mjs';
 
 const ROOT_DIRECTORY =
   process.env.DOC_REFS_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const EXCLUDED_DOCS = new Set(['CHANGELOG.md']);
 const SOURCE_PATHSPEC = [':!*.md', ':!scripts/check-doc-refs.mjs'];
 const PATH_ANCHOR = /^(apps|packages|docs|website|scripts|packaging|\.github)\//;
 const PATH_PLACEHOLDER = /[<>{}$]/;
 const GLOB_MARK = /\*/;
 const LINE_SUFFIX = /:\d+(-\d+)?$/;
 const FILE_NAME = /^(?:[A-Za-z0-9_.@-]+\/)*([A-Za-z0-9_@-][A-Za-z0-9_.@-]*\.(?:tsx?|mjs|rs|md))$/;
-const FILE_PLACEHOLDER = /^(name|foo|Name|useFoo|useName|mNNN-kebab-name)\./;
+const FILE_PLACEHOLDER = /(?:^|[/])(name|foo|Name|useFoo|useName|mNNN-kebab-name)[./]/;
 const IDENTIFIER =
   /^([a-z]+[A-Z][A-Za-z0-9]*|[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*|[A-Z][A-Z0-9]*_[A-Z0-9_]+)$/;
-const EXTERNAL_TARGET = /^[a-z][a-z0-9+.-]*:/;
 const ALLOWLIST_REASON_BY_REF = new Map([
   ['PascalCase', { kind: 'vocabulary', reason: 'naming convention name' }],
   ['SCREAMING_SNAKE_CASE', { kind: 'vocabulary', reason: 'naming convention name' }],
@@ -58,17 +58,28 @@ const isKnownPath = ({ path }) =>
 const isLiveGlob = ({ pattern }) =>
   globSync(pattern, { cwd: ROOT_DIRECTORY }).length > 0 || isGitIgnoredPath({ path: pattern });
 
-const listDocs = () =>
-  git({ args: ['ls-files', '*.md'] })
-    .split('\n')
-    .filter((path) => path !== '' && !EXCLUDED_DOCS.has(path));
+const readPackages = ({ files }) =>
+  files
+    .filter((path) => path === 'package.json' || path.endsWith('/package.json'))
+    .map((path) => JSON.parse(readFileSync(resolve(ROOT_DIRECTORY, path), 'utf8')));
 
-const collectKnownFileNames = () =>
-  new Set(
-    git({ args: ['ls-files'] })
-      .split('\n')
-      .map((path) => path.split('/').pop()),
-  );
+const keysOf = ({ packages, field }) =>
+  new Set(packages.flatMap((manifest) => Object.keys(manifest[field] ?? {})));
+
+const collectKnown = () => {
+  const files = listFiles({ root: ROOT_DIRECTORY, patterns: [] });
+  const packages = readPackages({ files });
+  return {
+    identifiers: collectKnownIdentifiers(),
+    fileNames: new Set(files.map((path) => path.split('/').pop())),
+    testEndings: pathEndingsOf({ paths: files }),
+    scripts: keysOf({ packages, field: 'scripts' }),
+    binaries: new Set([
+      ...keysOf({ packages, field: 'dependencies' }),
+      ...keysOf({ packages, field: 'devDependencies' }),
+    ]),
+  };
+};
 
 const collectKnownIdentifiers = () =>
   new Set(
@@ -77,17 +88,15 @@ const collectKnownIdentifiers = () =>
     }).split('\n'),
   );
 
-const collectLineMisses = ({ doc, line, lineNumber, knownIdentifiers, knownFileNames }) => {
+const isKnownFile = ({ path, fileName, known }) => {
+  const isListed = isTestPath({ path })
+    ? isKnownTestPath({ path, endings: known.testEndings })
+    : known.fileNames.has(fileName);
+  return isListed || isKnownPath({ path });
+};
+
+const collectLineMisses = ({ location, line, known }) => {
   const misses = [];
-  const location = `${doc}:${lineNumber}`;
-  for (const [, target] of line.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
-    if (EXTERNAL_TARGET.test(target)) {
-      continue;
-    }
-    if (!existsSync(resolve(ROOT_DIRECTORY, dirname(doc), target))) {
-      misses.push({ location, kind: 'link', ref: target });
-    }
-  }
   for (const [, raw] of line.matchAll(/`([^`\s]+)`/g)) {
     const token = raw.replace(/\(\)$/, '');
     const path = token.replace(LINE_SUFFIX, '');
@@ -102,52 +111,46 @@ const collectLineMisses = ({ doc, line, lineNumber, knownIdentifiers, knownFileN
     const fileName = FILE_NAME.exec(path)?.[1];
     const isFileName =
       fileName != null &&
-      !FILE_PLACEHOLDER.test(fileName) &&
+      !FILE_PLACEHOLDER.test(path) &&
       !isAnchored &&
       !PATH_PLACEHOLDER.test(path) &&
       !GLOB_MARK.test(path);
-    if (isFileName && !knownFileNames.has(fileName) && !isKnownPath({ path })) {
+    if (isFileName && !isKnownFile({ path, fileName, known })) {
       misses.push({ location, kind: 'file', ref: path });
     }
-    if (IDENTIFIER.test(token) && !knownIdentifiers.has(token)) {
+    if (IDENTIFIER.test(token) && !known.identifiers.has(token)) {
       misses.push({ location, kind: 'symbol', ref: token });
     }
   }
   return misses;
 };
 
-const collectDocMisses = ({ doc, knownIdentifiers, knownFileNames }) => {
-  const misses = [];
-  let isFenced = false;
-  readFileSync(resolve(ROOT_DIRECTORY, doc), 'utf8')
-    .split('\n')
-    .forEach((line, index) => {
-      if (line.trimStart().startsWith('```')) {
-        isFenced = !isFenced;
-        return;
-      }
-      if (isFenced) {
-        return;
-      }
-      misses.push(
-        ...collectLineMisses({
-          doc,
-          line,
-          lineNumber: index + 1,
-          knownIdentifiers,
-          knownFileNames,
-        }),
-      );
-    });
-  return misses;
+const collectLinkMisses = ({ doc, text }) =>
+  linksOf({ path: doc, text })
+    .filter(({ target }) => !existsSync(resolve(ROOT_DIRECTORY, target)))
+    .map(({ number, target }) => ({ location: `${doc}:${number}`, kind: 'link', ref: target }));
+
+const collectDocMisses = ({ doc, known }) => {
+  const text = readFileSync(resolve(ROOT_DIRECTORY, doc), 'utf8');
+  return [
+    ...collectLinkMisses({ doc, text }),
+    ...numberedLines({ text }).flatMap(({ line, number, isFenced }) => {
+      const location = `${doc}:${number}`;
+      const scriptMisses = unknownScriptsOf({ line, isFenced, ...known }).map((ref) => ({
+        location,
+        kind: 'script',
+        ref: `pnpm ${ref}`,
+      }));
+      return isFenced
+        ? scriptMisses
+        : [...scriptMisses, ...collectLineMisses({ location, line, known })];
+    }),
+  ];
 };
 
-const docs = listDocs();
-const knownIdentifiers = collectKnownIdentifiers();
-const knownFileNames = collectKnownFileNames();
-const allMisses = docs.flatMap((doc) =>
-  collectDocMisses({ doc, knownIdentifiers, knownFileNames }),
-);
+const docs = listPages({ root: ROOT_DIRECTORY });
+const known = collectKnown();
+const allMisses = docs.flatMap((doc) => collectDocMisses({ doc, known }));
 const usedAllowlistRefs = new Set(
   allMisses.filter(({ ref }) => ALLOWLIST_REASON_BY_REF.has(ref)).map(({ ref }) => ref),
 );
@@ -158,7 +161,7 @@ const unusedAllowlistRefs = [...ALLOWLIST_REASON_BY_REF.keys()].filter(
 
 if (misses.length > 0) {
   console.error(
-    `Docs name what does not exist:\n${misses
+    `Docs name what does not exist, fix the name or take it out:\n${misses
       .map(({ location, kind, ref }) => `${location} ${kind} ${ref}`)
       .join('\n')}`,
   );

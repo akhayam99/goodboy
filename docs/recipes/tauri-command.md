@@ -1,7 +1,7 @@
 # Recipe: a Tauri command
 
 > **Read this when** the frontend needs something only Rust can do. **Not for**
-> a table write that `packages/db` can do ([architecture.md](../architecture.md) → Who writes each table).
+> a table write that `packages/db` can do ([table-owners.md](../architecture/table-owners.md)).
 
 ## Steps
 
@@ -18,7 +18,7 @@ A `cargo test` for the command with a temp repo or database (`git init --bare -b
 
 ## Docs that move
 
-The doc that owns the concept ([README.md](../README.md) ownership table), and [hosts.md](../hosts.md) when a host is touched.
+The doc that owns the concept ([owners.md](../owners.md)), and [hosts.md](../hosts.md) when a host is touched.
 
 ## Failure-mode rows that apply
 

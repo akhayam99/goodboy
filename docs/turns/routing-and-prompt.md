@@ -1,9 +1,11 @@
 # Route and prompt
 
-> **Read this when** you change which provider, model and effort a turn runs
-> on, or what the prompt and system prompt carry. **Not for** an agent's first
-> message ([handoffs.md](handoffs.md)) or the per-provider flags
-> ([../providers.md](../providers.md)).
+> **Read this when** you change the order in which one turn takes its provider,
+> model and effort (retry, your pick, the agent's own), which run the model chip
+> names, or what the prompt and system prompt carry. **Not for** how Auto picks
+> among providers ([providers/routing.md](../providers/routing.md)), an agent's
+> first message ([handoffs.md](handoffs.md)) or the per-provider flags
+> ([cli-flags.md](../providers/cli-flags.md)).
 
 ## Which provider and model
 

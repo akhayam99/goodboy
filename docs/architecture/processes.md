@@ -3,8 +3,7 @@
 > **Read this when** you start, stop or list a process from the Rust shell.
 > **Not for** the environment it gets ([environment.md](environment.md)), the
 > Processes page ([monitor.md](monitor.md)) or the bytes a pty prints
-> ([terminal-output.md](terminal-output.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> ([terminal-output.md](terminal-output.md)).
 
 ## The spawn tag
 

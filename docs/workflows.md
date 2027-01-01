@@ -1,24 +1,19 @@
 # Workflows
 
-> **Read this when** you want to know how workflows work, or you are changing the workflow tables, the studio or the rules a Lead follows.
-> **Not for** the workflow header and back row ([navigation/session-rail.md](navigation/session-rail.md)).
+> **Read this when** you want to know what a workflow is, what a step carries, or
+> which page to open to change one. **Not for** how the Lead follows a workflow, see
+> [workflows-and-plans.md](auto/workflows-and-plans.md#following-a-workflow).
 
 A workflow is a reusable list of steps, such as scout, plan, implement and
-test, with a few lines that say when to use it and when to stop. The detail
-lives in [workflows/](workflows/), what a reader of the app sees in
-[features/workflows.md](features/workflows.md), and how the Lead follows a
-workflow in [auto.md](auto.md#following-a-workflow). Each object in Goodboy is
-explained in [concepts.md](concepts.md).
+test, with a few lines that say when to use it and when to stop. What a person sees is in
+[features/workflows.md](features/workflows.md).
 
 ## What a workflow is
 
 A workflow holds its steps and its guide fields: **Use it when**, **First,
 check**, **Stop and ask when**, **Then suggest** and **Keep steps in order**.
-It reaches a session in one of two ways:
-
-- Taken in **Start a run** (the suggestion under the goal, or **Use a workflow**
-  in the **+** menu), it starts a Lead that follows it.
-- From the palette's **Start from**, it is taken the same way.
+Taken in **Start a run** (the suggestion under the goal, **Use a workflow** in the
+**+** menu, or **Start from** in the palette), it starts a Lead that follows it.
 
 The same workflow can run many times in one session, and each run is separate.
 A session does not need a workflow: you can always add free agents next to a
@@ -45,9 +40,8 @@ step can split into several agents.
 
 ## Workflow rules
 
-Rules are the workspace defaults every new run copies, on the **Every run** tab
-of the Workflows studio: when a run stops for your OK, the limit and guidance
-([workflows/rules.md](workflows/rules.md)).
+Rules are the workspace defaults every new run copies, on the **Rules** tab of the
+Workspace page: the level of initiative, the limit and the instructions.
 
 ### Provider priority for steps
 
@@ -56,12 +50,11 @@ Steps start on the same candidates as the Lead's helpers, always by order
 
 ## Pages in this folder
 
-- [studio.md](workflows/studio.md): the workflow list, the workflow page, the
-  step editor, saved steps, run titles and when a run starts.
-- [rules.md](workflows/rules.md): the Every run tab, limits, guidance and
-  provider priority.
-- [runs-list.md](workflows/runs-list.md): the Runs tab, its grouping, routed
-  starts and switching a held run.
-
-- [code-map.md](workflows/code-map.md): the files, the tables, and why Resolve
-  is not a step role.
+- [studio.md](workflows/studio.md): you change the list of workflows, the page of one,
+  the step editor, saved steps or run titles.
+- [rules.md](workflows/rules.md): you change what every new run starts with, a limit, or
+  which provider a step starts on.
+- [runs-list.md](workflows/runs-list.md): you change the list of runs, which branch a run
+  belongs to, or how one starts.
+- [code-map.md](workflows/code-map.md): you touch the tables, the seeder or a name that
+  starts with `phase`.

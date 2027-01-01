@@ -431,14 +431,14 @@ export const RULES = [
   lineRule({
     id: 'footer-cta-bar',
     matches: (line) => FOOTER_CTA_BAR.test(line),
-    hint: 'a form or creation ends with FormActions inline after its content, never a footer bar with a divider (packages/ui/design/layout.md, Form actions)',
+    hint: 'a form or creation ends with FormActions inline after its content, never a footer bar with a divider (packages/ui/design/forms.md#form-actions)',
   }),
   DIFF_FONT_SANS_RULE,
   {
     id: 'page-title-row',
     kinds: ['ts'],
     count: countPageTitleRows,
-    hint: 'a page title is PaneTitleRow, the only h1 at text-title; a document own heading is content (packages/ui/design/layout.md, The page header)',
+    hint: 'a page title is PaneTitleRow, the only h1 at text-page; a document own heading is content (packages/ui/design/type.md#one-role-per-job)',
   },
   {
     id: 'half-step-spacing',
@@ -467,7 +467,7 @@ export const RULES = [
     id: 'entity-keyed-setting',
     ledger: 'own',
     matches: (line) => ENTITY_KEYED_SETTING.test(line),
-    hint: 'a value that belongs to one workspace, project or session goes in workspace_values or project_values (or a column), never in a settings key built with its id (docs/file-system.md, Where a preference lives)',
+    hint: 'a value that belongs to one workspace, project or session goes in workspace_values or project_values (or a column), never in a settings key built with its id (docs/file-system/shared-helpers.md#where-a-preference-lives)',
   }),
   RAW_COLOR_RULE,
   MOTION_BYPASS_RULE,
@@ -497,7 +497,7 @@ export const RULES = [
     kinds: ['ts'],
     ledger: 'guards',
     count: (file) => (isFlatHook({ path: file.path }) ? 1 : 0),
-    hint: 'a hook is a folder useFoo/index.ts, even alone; only Name/useName.ts beside its component may stay flat (docs/file-system.md, Hooks)',
+    hint: 'a hook is a folder useFoo/index.ts, even alone; only Name/useName.ts beside its component may stay flat (docs/file-system.md#hooks)',
   },
   {
     id: 'props-named-props',

@@ -104,7 +104,7 @@
         },
         {
           "title": "The New session page",
-          "text": "Start a session from your goal: write it or pick an issue, then choose the kind of run.",
+          "text": "Start a session from your goal: write it, or pick an issue from Tasks.",
           "group": "Start a task",
           "main": true
         },
@@ -1817,7 +1817,7 @@
         },
         {
           "title": "Worktrees of a project",
-          "text": "Manage the worktrees of a project from its block on the session overview.",
+          "text": "Manage the worktrees of a project from a session.",
           "group": "Storage",
           "main": true
         },

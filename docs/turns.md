@@ -67,74 +67,37 @@ resolve queue, opens the mount continuation and drains the agent queue.
 
 ## Pages in this folder
 
-| Page                                                           | Open it when you change                                                                                         |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [turns/pipeline.md](turns/pipeline.md)                         | A message sent after a result, which path closes the provider run row, what runs after a turn succeeds          |
-| [turns/routing-and-prompt.md](turns/routing-and-prompt.md)     | Which provider and model a turn runs on, the prior turns block, the system prompt and its guards, context slots |
-| [turns/write-destination.md](turns/write-destination.md)       | Where a turn writes, the writer and write set leases, resolver candidates, saved versions in a plain folder     |
-| [turns/handoffs.md](turns/handoffs.md)                         | An agent's first turn, the handoff record and block, the kickoff, fan-out children, resolver fix runs           |
-| [turns/spawn.md](turns/spawn.md)                               | How `turn_spawn` starts a CLI, confined roles, how Stop is confirmed, the end-of-turn cleanup                   |
-| [turns/stream.md](turns/stream.md)                             | Reading the stream, when a turn ends, partial output, turn events, tool call states, context measurement        |
-| [turns/text-reveal.md](turns/text-reveal.md)                   | The pace live text is written in, its hosts, blocks that fade in when they land                                 |
-| [turns/recovery.md](turns/recovery.md)                         | Reload, quit, update and crash: the backlog, delivery ids, re-attach, resume, turn admission                    |
-| [turns/live-state.md](turns/live-state.md)                     | The tail line, its adapters, clock and glyphs, the thinking line, the `live_work` read                          |
-| [turns/chat-view.md](turns/chat-view.md)                       | The reading order, the turn footer and usage card, chat scroll and row heights                                  |
-| [turns/failure-and-fallback.md](turns/failure-and-fallback.md) | Failure classes, the fallback plan, the usage-limit stop, the helper retry chain                                |
-| [turns/spans-and-estimates.md](turns/spans-and-estimates.md)   | Turn spans, touched mounts, turn file sets, active time, estimates and time left                                |
-| [turns/context-updates.md](turns/context-updates.md)           | The session summarizer, the decisions ledger, the learnings pass                                                |
-| [turns/composer.md](turns/composer.md)                         | The agent composer, Send, Queue and Stop, the durable send, One composer (`PromptField`) and attachments        |
-| [turns/workspace-chat.md](turns/workspace-chat.md)             | A read-only workspace chat turn, its images, storage, default model and Start work from chat                    |
-| [turns/session-ask.md](turns/session-ask.md)                   | A session Ask turn, its scope, staged files, pack and answer format                                             |
-
-## Where a turn writes
-
-The destination order, the leases a writer takes and the saved versions of a
-plain folder are in [turns/write-destination.md](turns/write-destination.md).
-
-## Surviving a reload or a restart
-
-Rust owns every CLI process, so the webview can go away while a turn runs.
-Re-attach, resume and Stopped by restart are in
-[turns/recovery.md](turns/recovery.md).
-
-### Turn admission
-
-The `turn_admissions` row that keeps another window from stopping an agent
-that has not spawned yet is in
-[turns/recovery.md](turns/recovery.md#turn-admission).
-
-## Turn events
-
-What each `TurnEvent` arm means is in
-[turns/stream.md](turns/stream.md#turn-events).
-
-## Failure and fallback
-
-Failure classes and fallback moves are in
-[turns/failure-and-fallback.md](turns/failure-and-fallback.md).
-
-### Helper retry chain
-
-How background helper calls retry is in
-[turns/failure-and-fallback.md](turns/failure-and-fallback.md#helper-retry-chain).
-
-## Turn spans
-
-The `agent_turn_spans` row every run closes with is in
-[turns/spans-and-estimates.md](turns/spans-and-estimates.md#turn-spans).
-
-## Measured time and estimates
-
-Active time and estimates are in
-[turns/spans-and-estimates.md](turns/spans-and-estimates.md#measured-time-and-estimates).
-
-## The decisions ledger
-
-The ledger behind the `decisions` slot is in
-[turns/context-updates.md](turns/context-updates.md#the-decisions-ledger).
-
-## Workspace chat turns
-
-The read-only workspace chat pipeline is in
-[turns/workspace-chat.md](turns/workspace-chat.md), and the session Ask that
-reuses it is in [turns/session-ask.md](turns/session-ask.md).
+- [pipeline.md](turns/pipeline.md): a message sent after a result, which path
+  closes the provider run row, what runs after a turn succeeds.
+- [routing-and-prompt.md](turns/routing-and-prompt.md): which provider and model
+  a turn runs on, the prior turns block, the system prompt and its guards,
+  context slots.
+- [write-destination.md](turns/write-destination.md): where a turn writes, the
+  writer and write set leases, resolver candidates, saved versions in a plain
+  folder.
+- [handoffs.md](turns/handoffs.md): an agent's first turn, the handoff record
+  and block, the kickoff, fan-out children, resolver fix runs.
+- [spawn.md](turns/spawn.md): how `turn_spawn` starts a CLI, confined roles, how
+  Stop is confirmed, the end-of-turn cleanup.
+- [stream.md](turns/stream.md): reading the stream, when a turn ends, partial
+  output, turn events, tool call states, context measurement.
+- [text-reveal.md](turns/text-reveal.md): the pace live text is written in, its
+  hosts, blocks that fade in when they land.
+- [recovery.md](turns/recovery.md): reload, quit, update and crash: the backlog,
+  delivery ids, re-attach, resume, turn admission.
+- [live-state.md](turns/live-state.md): the tail line, its adapters, clock and
+  glyphs, the thinking line, the `live_work` read.
+- [chat-view.md](turns/chat-view.md): the reading order, the turn footer and
+  usage card, chat scroll and row heights.
+- [failure-and-fallback.md](turns/failure-and-fallback.md): failure classes, the
+  fallback plan, the usage-limit stop, the helper retry chain.
+- [spans-and-estimates.md](turns/spans-and-estimates.md): turn spans, touched
+  mounts, turn file sets, active time, estimates and time left.
+- [context-updates.md](turns/context-updates.md): the session summarizer, the
+  decisions ledger, the learnings pass.
+- [composer.md](turns/composer.md): the agent composer, Send, Queue and Stop,
+  the durable send, One composer (`PromptField`) and attachments.
+- [workspace-chat.md](turns/workspace-chat.md): a read-only workspace chat turn,
+  its images, storage, default model and Start work from chat.
+- [session-ask.md](turns/session-ask.md): a session Ask turn, its scope, staged
+  files, pack and answer format.

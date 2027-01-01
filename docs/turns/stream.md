@@ -157,8 +157,8 @@ behavior beyond rendering:
 - `user_text` with `deliveredBy: 'auto'` covers Auto's deliveries and a child's
   first brief (origin `delegation`). Resume, the preamble and retry still send
   it as written. The chat keeps it as the `auto_delivery` item, which keeps its
-  `runId` and starts a turn but draws nothing (see [../auto.md](../auto.md), The
-  chat).
+  `runId` and starts a turn but draws nothing (see
+  [auto/chat.md](../auto/chat.md)).
 - `operator_text` is written when Auto takes the message. Nothing that resumes
   or counts turns reads it, and the question ordinals ignore it
   (`isOperatorEcho`). Its `attachments` are the images already written.
@@ -195,8 +195,7 @@ turns a tool call plus its context into one of six states, the alphabet of
 `cluster-operations.ts` absorbs both permission events into the cluster of the
 tool call they gate. `OperationsCluster` derives one aggregate state (approval
 beats running beats stopped beats failed beats done). Its header rail appears
-only for `approval` (`DESIGN.md` → "A row that needs you or went wrong carries
-a tone rail").
+only for `approval` ([DESIGN.md](../../DESIGN.md): a neutral row carries no tone).
 
 ## Context measurement
 

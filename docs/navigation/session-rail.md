@@ -1,12 +1,11 @@
 # The session page tabs, head and back button
 
-> **Read this when** you change a session's page tabs, its head and title row, its back button, Esc inside a session, or how the user moves between sessions. **Not for** linked tasks and Rebase all ([linked-tasks-and-rebase-all.md](linked-tasks-and-rebase-all.md)), the tools beside the page ([session-tools.md](session-tools.md)) or what each tab shows ([lens-surfaces.md](lens-surfaces.md)).
+> **Read this when** you change a session's page tabs, its head and title row, its back button, Esc inside a session, or how the user moves between sessions. **Not for** linked tasks and Rebase all ([linked-tasks-and-rebase-all.md](linked-tasks-and-rebase-all.md)), the tools in the footer bar ([session-tools.md](session-tools.md)) or what each tab shows ([lens-surfaces.md](lens-surfaces.md)).
 
 ## Session page tabs
 
-There is no session column. The places rail keeps Board current while a session is
-open, and the Pinned and Sessions sections of the sidebar list the sessions; a row
-opens its session on Overview.
+There is no session column. The Pinned and Sessions sections of the sidebar list the
+sessions, the open one lit; a row opens its session on Overview.
 
 The session's pages are page tabs under the session title (`SessionPageTabs`, on
 `PageTabs`): Overview, Runs, Artifacts and Context, on every session,
@@ -16,7 +15,7 @@ with or without a branch, from one list (`pagesOf` in
 - **No Changes tab.** Changes belong to a branch, so they open on the Branch page
   Changes tab ([addresses.md](addresses.md#aliases-live-in-canonicallocation)); a
   branchless session's `files` place shows its file versions as a detail.
-- **No face switch.** A tool from the right rail opens in the dock beside the page
+- **No face switch.** A tool from the footer bar opens in the dock beside the page
   ([surfaces.md](surfaces.md#the-tools-open-in-the-dock)).
 - **The tab is the stored place.** The selected tab is read from the open lens
   (`currentSignOf` over `useSessionPageLens`), so a reload restores it. A lens the
@@ -29,23 +28,21 @@ with or without a branch, from one list (`pagesOf` in
   `context.view`, `context.highlight`); it opens no drawer.
 - **A pull request page shows its own tab row** under its title
   ([branch-page.md](branch-page.md)). Never two tab rows.
-- **No fold, no width.** `SessionFrame` keeps the session tools rail and its
-  drawer inset only. The tools are a thin icon toolbar at the right edge, the same
-  on every page ([session-tools.md](session-tools.md)).
-- A studio over the session covers the page; the places rail lights that studio.
+- **No fold, no width.** `SessionFrame` keeps its drawer inset only. The tools are in
+  the footer bar, the same on every page ([session-tools.md](session-tools.md)).
+- A studio over the session covers the page; the sidebar lights its row.
 
 ### Counts and the current sign
 
 - Counts sit on Runs and Artifacts in one right-aligned slot as wide as
   its content: the total in tabular gray (`countSlotText`) at rest; the running
   count beside the 6px info dot while something runs; the warning dot first with
-  its own count for a run that waits on you or failed (the dot of
-  ). There is no Questions tab: an open question is a row of Needs
+  its own count for a run that waits on you or failed. There is no Questions tab: an open question is a row of Needs
   you on the Overview, and the answered ones are a section of the Activity.
 - Every number comes from `pageSlotOf` over `usePageCountFacts` (its count word
   from `pageCountWordOf`, `features/session/pageCountWord.ts`), so the label, the
   count and the dot never differ between tabs and tooltips. A tooltip holds the
-  label, the count word ("1 running") and the shortcut (⌘⌥O, W, P, Q, F).
+  label, the count word ("1 running") and the shortcut.
 - The Runs count is `sessionRunCountsOf` over the `sessionRunsOf` rows the page
   lists, pinned to the Now card by `sessionRunsOf.test.ts`; the Artifacts count is
   `liveArtifactCountOf`, pinned to the page's All tab. A list page repeats no count
@@ -111,13 +108,16 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
 
 ### Archive and Delete ask
 
-The archive verb carries a confirm (`archiveConfirmOf`, "Archive session?", saying
-how many agents still run, from `runningAgentCountOf`, and that they keep
-running). The `⋯`, the board card's right click menu, the palette and ⌘⇧A ask the
+The archive verb carries a confirm only while agents run
+(`archiveConfirmOf`, "Stop 2 agents and archive?", from `runningAgentCountOf`): archive
+stops them first and keeps what they wrote. With none running it archives at once. The `⋯`, the board card's right click menu, the palette and ⌘⇧A ask the
 same way: `SessionArchiveBridge` anchors the ⌘⇧A confirm at the window corner, the
 `⋯` anchors it to itself (`ArmedActionPopover`), and Undo on the toast restores.
-Delete asks with the registry's delete confirm ("Delete session?"), and works only on an
-archived or an empty session. ⌘⇧⌫ on any other says "Archive it first", with Archive.
+An agent that does not stop keeps the session where it was (`archiveTask`).
+Delete asks with the registry's delete confirm ("Delete session?"), stops the Lead and
+the live agents first (`deleteTask`,
+[auto/stops.md](../auto/stops.md#deleting-the-session)), and works only on an archived
+or an empty session. ⌘⇧⌫ on any other says "Archive it first", with Archive.
 
 ### Rename in place
 
@@ -225,7 +225,7 @@ address yet.
 - ⌘⌥P does the same for Artifacts (`OBJECT_PAGE_LENSES` in `useAppShortcuts`). A
   studio or drawer over the list, and a generating artifact page
   (`focusedRunAgentId`, cleared by the key), count as below it. ⌘⌥L is free.
-- Runs stays selected while any run, agent or Auto conversation is in the centre
+- Runs stays selected while any run, agent or Auto conversation is in the centre.
   An Auto row opens that conversation and no tool.
 
 ### A gone object says so
@@ -393,7 +393,7 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   says anything, no surface remounts. The cells come back once the room is 24 px past
   the minimum, so a drag never flickers between the two.
 - Focus is `currentSessionId`: the focused cell is the leaf with that id. Tools
-  (Terminal, Browser, Scripts, Ports, Ask) stay global edges and follow it, except a
+  (`RAIL_TOOLS`) stay global edges and follow it, except a
   Terminal or Browser placed among the sessions as a guest.
 - Ways to open a session beside: drag a sidebar row, a Board card or a list row onto
   a cell; **Open

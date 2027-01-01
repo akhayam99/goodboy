@@ -1,8 +1,8 @@
 # Control flow
 
-> **Read this when** structuring conditionals, branches or early returns in a
-> function. **Not for** data-shape or component rules (see the sibling docs in
-> `docs/typescript/`).
+> **Read this when** you write a condition, a branch or an early return, or the
+> typed lint refuses one. **Not for** a `switch` over a union
+> ([data.md](data.md)).
 
 ## Guard clauses, keep code left
 

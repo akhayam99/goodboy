@@ -133,6 +133,6 @@ pnpm tauri:dev
 
 ### Contribute
 
-Try Goodboy on your own work and [open an issue](https://github.com/akhayam99/goodboy/issues) when something feels off. If you want to send a pull request, start from the [contributor map](./docs/README.md).
+Try Goodboy on your own work and [open an issue](https://github.com/akhayam99/goodboy/issues) when something feels off. If you want to send a pull request, start from [how to contribute](./CONTRIBUTING.md).
 
 Goodboy is open source under the [MIT license](./LICENSE.md).

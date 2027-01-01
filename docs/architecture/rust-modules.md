@@ -2,8 +2,7 @@
 
 > **Read this when** you add a file to the worktree, history or config export
 > module, or name a folder a tool can rebuild. **Not for** how a git process
-> starts ([git.md](git.md)) or Rust style ([rust.md](../rust.md)). The other
-> pages are listed in [architecture.md](../architecture.md).
+> starts ([git.md](git.md)) or the rules for Rust code ([rust.md](../rust.md)).
 
 ## One shape for every module
 
@@ -40,7 +39,7 @@ keeping the restore refs. lib.rs, `turn.rs` and the worktree module use its
 re-exports.
 
 - **`dirty`** holds the uncommitted work a run sets aside, in the shared stash
-  ([traps.md](../traps.md#history-stashes-are-shared-across-worktrees)).
+  ([git.md](../traps/git.md#history-stashes-are-shared-across-worktrees)).
 - **`live`** is the edit that runs in the worktree under its writer lease
   (`history_live_edit`).
 - **`reason`** holds the codes Rust returns when it cannot read the worktree

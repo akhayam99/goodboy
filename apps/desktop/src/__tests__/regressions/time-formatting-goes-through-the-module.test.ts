@@ -171,8 +171,8 @@ describe('dates and times are formatted by shared/utils/time', () => {
     );
     if (grown.length > 0) {
       throw new Error(
-        `Date or time formatting grew outside shared/utils/time. docs/file-system.md, ` +
-          `Shared utilities, names the module. A cleanup that removes call ` +
+        `Date or time formatting grew outside shared/utils/time. docs/file-system/shared-helpers.md#dates-and-durations ` +
+          `names the module. A cleanup that removes call ` +
           `sites regenerates the baseline with GOODBOY_UPDATE_BASELINE=1.\n\n${grown.join('\n')}`,
       );
     }

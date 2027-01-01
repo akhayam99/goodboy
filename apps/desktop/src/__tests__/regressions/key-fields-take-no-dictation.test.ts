@@ -51,7 +51,7 @@ describe('a field that holds a key, a command or a web address', () => {
   it('carries the one mark that keeps spoken text out', () => {
     expect(
       fields.filter((path) => !isMarked({ path })),
-      'spread NO_DICTATION on the field or on its form (docs/features/voice.md, Dictate into a field)',
+      'spread NO_DICTATION on the field or on its form (docs/features/voice.md#dictate-into-a-field)',
     ).toEqual([]);
   });
 

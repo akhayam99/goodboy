@@ -44,7 +44,7 @@ refuses the turn), and `readTurnStream` sends `launchGuardRulesOf` as
 `launchGuard`: Claude deny rules for add and upgrade commands and for edits of
 manifests, lockfiles and protected patterns (appended to `--disallowedTools` in
 `cli_args.rs`); the offline settings in the env (`providers/launch_guard.rs`,
-which refuses a guard on any CLI but Claude or Codex and any reserved name); and
+which refuses a reserved or malformed name); and
 for Codex no `sandbox_workspace_write.network_access=true`. Codex has no per-file
 rule, so for protected files the backstop is the enforcement.
 
@@ -135,13 +135,3 @@ pull request path runs the same check (`hostChangeRefusalOf`).
 A refused change stays in the worktree. A later attempt's own diff no longer
 shows it, so that attempt can land, but the publish still sees it and holds until
 an allowance covers it.
-
-## Tests
-
-- `launchGuard.test.ts` (one case per manager) and `launchGuard.sqlite.test.ts`
-  (Allow, the stored guard, a later row change, Do it without, a protected path).
-- `turn/fake_cli_tests.rs`: rules, settings and network at Ask, byte-equal at
-  Allow.
-- `changeGate.test.ts`, `launchGuard/readHostChanges.test.ts`,
-  `launchGuard/changeGate.sqlite.test.ts` and the Rust
-  `a_range_diff_from_the_merge_base_leaves_out_what_the_base_changed_since`.

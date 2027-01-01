@@ -126,7 +126,7 @@ describe('store mocks in desktop tests only ever shrink', () => {
     });
     if (grown.length > 0) {
       throw new Error(
-        `A test mocks the store. docs/testing.md, Rules for every change, says what to use instead. ` +
+        `A test mocks the store. docs/testing.md#rules-for-every-change says what to use instead. ` +
           `A cleanup that converts a file regenerates the baseline on the integration branch ` +
           `with GOODBOY_UPDATE_BASELINE=1.\n\n${grown.join('\n')}`,
       );

@@ -3,7 +3,6 @@
 > **Read this when** you change how a terminal, a script run or a provider
 > login keeps and replays what it printed, or how a script run is recorded.
 > **Not for** how the process starts and stops ([processes.md](processes.md)).
-> The other pages are listed in [architecture.md](../architecture.md).
 
 A pty never loses what it printed. Rust keeps a ring per process, the window
 keeps a tail per id, and a remount writes the snapshot and then only the bytes
@@ -68,14 +67,13 @@ fix to the tail, the offset or the replay lands once.
 ## The script ledger
 
 A script run leaves a row in `work_events`
-([architecture.md](../architecture.md#who-writes-each-table)). `scripts.rs`
+([table-owners.md](table-owners.md)). `scripts.rs`
 writes it at start, with the mount's branch in the payload, and stamps the end
 and exit code before `script-exit` fires. A run stopped through
 `workspace_script_cancel` is stamped 143, whatever the wait returned, so reloaded history reads it as
 `cancelled`.
 
-`listScriptLedger` reads the last run of each script per mount; no screen reads
-it yet. Given those rows, `buildSessionScripts` gives every group `available`,
+`listScriptLedger` reads the last run of each script per mount. Given those rows, `buildSessionScripts` gives every group `available`,
 each saved and discovered script with its last run, pinned or not.
 `workOutcomeOf` is the one outcome rule: `ok`, `error`, `cancelled` for an exit
 of 130, 137 or 143, or `unfinished` when the end never landed (a quit). The

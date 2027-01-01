@@ -1,14 +1,14 @@
 # Studios
 
-> **Read this when** you add or change a studio (Tasks, Chat, Workflows, Notifications, the Guide), its band, its page rail or a record page. **Not for** Settings ([settings.md](settings.md)) or the Terminal page ([terminal.md](terminal.md)).
+> **Read this when** you add or change a page that opens over the session (a studio: Tasks, Chat, Notifications, the Guide, `StudioKind`), its band, its page rail or a record page. **Not for** Settings ([settings.md](settings.md)) or the tools of the dock ([session-tools.md](session-tools.md)).
 
-Every studio (Tasks, Chat, Workflows, Terminal, Impact, Notifications, Settings,
-Changelog, the guide, Add workspace) is a page in the one main slot, drawn inside
-the content sheet over the page it replaces.
+Every studio (`StudioKind`, one row each in `STUDIO_META`) is a page in the one main
+slot, drawn inside the content sheet over the page it replaces. On screen it is called by
+its own name, never studio.
 
 - The page under it stays mounted and inert, and every session drawer parks until
   the studio closes ([surfaces.md](surfaces.md#the-dock-keeps-its-panels)). The
-  places rail stays live beside it (`App.tsx` supplies `AppShell.leftRail`).
+  sidebar stays live beside it.
 - One studio is open at a time.
 - There is no Close button. A door page leaves by another door, Back or Esc; an
   app page (Settings, Help, New workspace) shows `Back to app` with the Esc chip
@@ -18,44 +18,41 @@ the content sheet over the page it replaces.
   door when that is gone (Search or run), unless focus already sits outside the
   studio (`restoreStudioOpener`). That focus is handed back quietly: it mutes
   focus tooltips for 150 ms (`tooltipFocusMute`), so no tooltip opens on the door.
-- On Workspaces, which has no column, the app studios take the whole window: Settings
+- On Workspaces, which has no sidebar, the app studios take the whole window: Settings
   (its corner gear, ⌘, or ⌘/ for shortcuts) and the guide. Search or run opens
   there too.
 
 ## History and frame
 
-- **An open studio is a history entry.** Opening a studio, or switching to
-  another, pushes an entry over the page underneath (`navigate({ studio })`). Reopening the
+- **An open studio is a history entry.** Opening a studio, or switching to another,
+  pushes an entry over the page underneath (`navigate({ studio })`). Reopening the
   same studio, a Settings scope change and the Tasks' provider and record amend it
-  (`amendStudio`), so Back from Workflows reopens Tasks with its record. A Workspace address that names a project (`project:{id}` section, opened from an Overview row) is its own entry, so Back returns to Overview. Close and
-  Esc fold every studio entry stacked on the same page into that page
-  (`closeStudio`): closing ends the side trip, Back is one step.
+  (`amendStudio`), so Back reopens Tasks with its record. A Workspace address that
+  names a project (`project:{id}` section, opened from an Overview row) is its own
+  entry, so Back returns to Overview. Close and Esc fold every studio entry stacked
+  on the same page into that page (`closeStudio`): closing ends the side trip, Back
+  is one step.
 - **Navigating closes the studio.** A forward move to a place (another session, a
   lens, an agent, the board) arrives with no studio, from Search or run, a
   needs-you row, a shortcut or a link inside the studio. Switching workspace, a
-  session key (⌃Tab, ⌥⌘↓, ⌘⇧[) and any column row close it too.
+  session key (⌃Tab, ⌥⌘↓, ⌘⇧[) and any row of the sidebar close it too.
 - **One frame for every studio.** `StudioFrame` (`app/components/StudioFrame`)
   mounts only while a studio is open and stays mounted across switches. It owns
   the 48px band, the Esc layer and the motion: `studio-in` on open, `studio-out`
-  on close, and on a switch only the band's name fades while the new body enters
-  in 160ms. With no studio open, no frame node exists.
+  on close, and on a switch only the band's name fades while the new body
+  enters. With no studio open, no frame node exists.
 - A studio body still renders `StudioShell`, which hands its chrome to the band.
   Until a body's chunk arrives, the frame shows the opaque skeleton of that page
-  (`STUDIO_META[kind].skeleton`, through `PageSkeleton`): `rows` (Tasks, Work,
-  Workflows, Ports, Notifications, Settings, Add workspace), `prose` (the
-  guide, What's new), `room` (Chat), `terminal` and `cards` (Impact), plus a rail
-  skeleton where the page has a rail.
+  (`STUDIO_META[kind].skeleton`), plus a rail skeleton where the page has a rail.
 
 ### The band holds no title
 
 `StudioBand` never draws a title, an icon or a subtitle; the page `h1` is
 the one title. `STUDIO_META[kind].close` places the exit:
 
-| `close` | Studios                                                        | Band                                                         |
-| ------- | -------------------------------------------------------------- | ------------------------------------------------------------ |
-| `none`  | Tasks, Chat, Workflows, Terminal, Impact, Ports, Notifications | none; the door or Escape leaves                              |
-| `back`  | Settings, Help, Add workspace                                  | 40px, only `Back to app` and the Esc chip, in a `PageColumn` |
-
+- `none`: a door, Back or Escape leaves, and no band is drawn.
+- `back` (Settings, Help, New workspace): only `Back to app` and the Esc chip, in a
+  `PageColumn`.
 - A band also appears when the body passes a header accessory. While a band
   shows, the frame hands its body `UnderTrailContext`, so the title adds no inset;
   a bandless page sits on the 24px header inset (`frameGeometryOf`), like a
@@ -63,22 +60,19 @@ the one title. `STUDIO_META[kind].close` places the exit:
   the page never remounts.
 - The frame root carries `data-studio-title` for the journey tests.
 - Each studio has one `h1` in the 32px title row (`PaneTitleRow`, fixed `h-8`,
-  actions at its right, a long title truncates): Tasks the view's name;
-  Workflows with its tab strip under it and `New workflow` as the one primary at
-  the end of the tab row; Impact with the period selector in the row and a meta
-  line under it; Help and Notifications through `PaneShell`; the Chat thread's
-  title (`ChatHeader`). Exactly one `h1` per studio scene.
+  actions at its right, a long title truncates): Tasks the view's name, Impact with
+  the period selector in the row, the Chat thread's title (`ChatHeader`). Exactly
+  one `h1` per studio scene.
 
 ### A page inside a studio
 
 A page opened from a studio's own page (a workflow, Saved steps, a provider or a
-session in Spend, a provider or a tool in Connections, a full Tasks record, a
+session in Spend, a provider or a tool in Accounts, a full Tasks record, a
 meeting, the meetings list, archived chats) wears the head of a session
 page: one back button, then its title on one line under it.
 
 - The page asks `useStudioBack({ word, onBack })` and hands the result to
-  `PaneShell` as `back`. The word is the parent's name: `Workflows`, `Spend`,
-  `Accounts`, `Tasks`, `Calendar`, `Meetings`, `Chat`.
+  `PaneShell` as `back`. The word is the parent's name from `NAMES`.
 - The same hook claims `studioUpSlot`, so Esc and ⌘↑ do what the button does.
 - The head is `PageHead` in `@goodboy/ui`, the one `SessionPageHead` draws too, and
   it stays pinned while the page scrolls.
@@ -99,19 +93,20 @@ layer only.
   suspended while the studio is open and keeps its place.
 - A focused field may claim Esc first with `preventDefault`, and the stack leaves
   it alone.
-- `useKeepFullScreenOnEscape` is the one raw Esc listener left, because it must
-  see the key when no layer is open ([shortcuts.md](shortcuts.md)).
+- `useKeepFullScreenOnEscape` is the one raw Esc listener left, because it must see
+  the key when no layer is open
+  ([shortcuts.md](shortcuts.md#esc-never-leaves-full-screen-on-macos)).
 - `__tests__/regressions/escape-and-keys-use-the-stack.test.ts` counts `'Escape'`
   literals and window key listeners per file and fails on growth.
 
 ## Notifications
 
 **Not every studio earns a door.** Notifications opens from the bell popover's
-footer (Open all notifications, a door: `door: true`) and from Go to in Search or
-run, never from the column, since the bell shows the unread count. While it is
-open the bell is its one lit control (read from the column place through
-`AppTopBar`), and the page has no exit control. The popover never deletes
-history: that lives in the studio, behind its confirm.
+footer (Open all notifications, a door) and from Search or run, never from the
+sidebar, since the bell shows the unread count. While it is open the bell is its one
+lit control (read from `useColumnPlace` in `AppTopBar`), and the page has no exit
+control. The popover never deletes history: that lives in the studio, behind its
+confirm.
 
 ### One row, two densities
 
@@ -204,13 +199,12 @@ Tasks uses the rows and the list keys, but no day grouping and no rail.
 
 ## Page rails
 
-- **A list that belongs to the page sits in the page.** Chat's chats,
-  Changelog's releases, the guide's chapters and the Tasks and Notifications
-  filters are content beside their detail: `StudioRailLayout` with
-  `placement="page"` draws the list on the page background with the resize edge
-  as the only line. Every page rail opens at 288px (`standard`). A narrow list
-  beside a detail is not two sidebars: the app never puts a panel on each side of
-  the content.
+- **A list that belongs to the page sits in the page.** Chat's chats, the releases
+  of What's new, the Guide's chapters, the settings pages and the files of Changes
+  are content beside their detail: `StudioRailLayout` with `placement="page"` draws
+  the list on the page background with the resize edge as the only line. A narrow
+  list beside a detail is not two sidebars: the app never puts a panel on each side
+  of the content.
 - **A page rail folds.** With `onCollapsedChange` the rail's first row starts
   with "Hide <rail name>" (⌥⌘B). A folded rail leaves a 44px strip with "Show
   <rail name>" at the same x, plus any `foldedActions`. `useStudioRailFold`
@@ -219,32 +213,27 @@ Tasks uses the rows and the list keys, but no day grouping and no rail.
   and publishes the width per surface (`studioRailPaneStore`). Under 880px of page
   every list folds without saving; Show opens it over the page
   (`data-rail-over-page`, Esc or Hide folds it, nothing saved), and it docks again
-  once there is room. A rail portaled out of its page (the file list of Changes) passes the page as `pane` with `hasPageOutside`.
-- A folded rail leaves the `FilterButton` (28px, the count of active filters) in
-  the title row, opening the same facets in a popover; docking again is the Show
-  strip or ⌥⌘B, never a header button. Tasks' search moves into the title row too.
+  once there is room. A rail portaled out of its page (the file list of Changes)
+  passes the page as `pane` with `hasPageOutside`.
 - **⌥⌘B** (`innerColumn.toggle`) folds the inner column of the page you are on:
   each foldable column registers with `useInnerColumn` while its page shows, and
   the key toggles the last one (`innerColumnStore.toggleCurrent`). Search or run
   lists it by the column's name (Hide chat list, Show session pages); on a page
   with none, the key does nothing.
-- **Every studio list resizes** (`StudioRailLayout` in Settings, Guide, Chat,
-  Changelog, Bitbucket, Tasks, Notifications) from its right edge between 220 and
-  420px (a page may pass `min` and `max`), 8px per arrow key (32 with Shift), back
-  to its default (256 narrow, 288 standard) on a double click. Each studio keeps
-  its width (`goodboy:studio-rail-width:<studio>:v1`), and the skeleton opens at
-  it. `useResizableWidth` (`@goodboy/ui`) owns read, clamp and save for these
-  rails and the drawer: during a drag the width lives in a CSS variable, so
-  nothing renders or saves until the drag ends.
+- **Every studio list resizes** from its right edge or with the arrow keys, and goes
+  back to its default (`railWidth` in `STUDIO_META`) on a double click. Each studio
+  keeps its width (`goodboy:studio-rail-width:<studio>:v1`), and the skeleton opens
+  at it. `useResizableWidth` (`@goodboy/ui`) owns read, clamp and save for these
+  rails and the drawer: during a drag the width lives in a CSS variable, so nothing
+  renders or saves until the drag ends.
 
 ## Records
 
-- **Disconnecting is scoped.** An integration studio disconnects from its own
-  header, which clears the workspace credential, never a system-level session. A
-  workspace on the system `gh` CLI has nothing to clear, so it offers no
-  disconnect and points to `gh auth logout`. The control reads credential state
-  alone, not the git remote, so a leftover scoped key on a non-GitHub workspace
-  can still be cleared.
+- **Disconnecting is scoped.** The page of a tool disconnects it, which clears the
+  workspace credential, never a system-level session. A workspace on the system `gh`
+  CLI has nothing to clear, so it offers no disconnect and points to
+  `gh auth logout`. The control reads credential state alone, not the git remote, so
+  a leftover scoped key on a non-GitHub workspace can still be cleared.
 - **A code-host record keeps its verbs outside a session.** A GitLab merge request
   from Tasks approves, merges, closes and reopens through the workspace's GitLab
   host. A Bitbucket pull request shows its verbs blocked with the reason until

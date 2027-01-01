@@ -27,7 +27,7 @@ A row action that fails leaves the row as it was and writes one line to the log 
 
 #### By branch
 
-With two or more branches among the artifacts, a switch groups the list **By branch** or **By state**, the same choice as on Runs. Goodboy takes the branch from the mounts the artifact was made for, and falls back to its agent, then to its run.
+With two or more branches among the artifacts, a switch groups the list **By branch** or **By state**. Goodboy takes the branch from the mounts the artifact was made for, and falls back to its agent, then to its run.
 
 Each branch or series is its own group, and the groups that need you come first. **No branch** holds what isn't tied to one. An artifact on two branches shows in both, marked **Also on**.
 
@@ -163,7 +163,6 @@ Export a wireframe as a folder of pages, or redraw it at the other fidelity.
 
 This part is for contributors and agents who change the feature.
 
-- Branch Runs tab: it holds runs only. The artifacts of a branch live on this page, grouped by branch (`groupArtifactRowsByBranch`, drawn by `ArtifactBranchList` as `ArtifactWorkGroup`). **Open branch** here lands on that tab (`openBranchWorkTab`).
-- Fact card on a row: `artifactStateCardOf` builds the card that opens on the state of a row.
 - A plan's Needs you: `artifactStateOf` reads only `plannerQuestionCount`, the open questions of the plan's own planner (`plannerQuestionsOf`). The list rows, the reader and the plan model pass the same count, so a question from another agent leaves every plan where it was.
-- Branch return: `ArtifactBranchList` unfolds the saved row before `useRowReturn` scrolls to it. `useArtifactBranchItems` keys provenance retries by state, and `useArtifactMountIds` follows a pending empty or failed read with the latest requested phase. The Back regression is in `apps/desktop/src/features/artifacts/components/ArtifactStudio/byBranch.test.tsx`; retry coverage is in `apps/desktop/src/features/artifacts/hooks/useArtifactBranchItems/index.test.ts`.
+- Branch return: `ArtifactBranchList` unfolds the saved row before `useRowReturn` scrolls to it.
+- How plans, reports and wireframes are saved is in [Artifacts](../concepts/artifacts.md).

@@ -1,10 +1,11 @@
 # Dependency policy
 
-> **Read this when** adding a new package or checking whether one is
-> justified. **Not for** which workspace may import which (see that
-> workspace's `CONVENTIONS.md`).
+> **Read this when** you add or upgrade a package, check whether one is
+> justified, or when an audit is red. **Not for** which workspace may import
+> which, see [CONVENTIONS.md](../CONVENTIONS.md#monorepo-structure) and the
+> `CONVENTIONS.md` of that workspace.
 
-This is the single source of truth for adding and checking dependencies. Every dependency is a liability. Add the fewest you can, check each one, and audit them regularly.
+Every dependency is a liability. Add the fewest you can, and check each one.
 
 ## Before adding any dependency, verify
 
@@ -61,252 +62,105 @@ This is the single source of truth for adding and checking dependencies. Every d
   when one is missing.
 - Anything else needs a justification in the PR description.
 
-## Rust crates audit
+## Libraries we looked at and refused
 
-Checked against the rules above on 25 September 2026, with crates.io numbers.
-Versions are the ones in `apps/desktop/src-tauri/Cargo.lock`. All three are
-past the 6 month release gap. That rule blocks new dependencies. For crates we
-already ship, a gap on a mature crate with wide use is a watch, not a removal.
+| Library                                | For              | Why not                                                                        |
+| -------------------------------------- | ---------------- | ------------------------------------------------------------------------------ |
+| `pty-process`                          | the terminal     | Unix only. `portable-pty` covers macOS, Linux and Windows behind one API       |
+| `qrcodegen`                            | the pairing code | its last release is older than the one of `qrcode`, so switching gains nothing |
+| `objc2-event-kit`                      | the calendar     | raw `objc2` messages reach EventKit (`platform/event_kit.rs`)                  |
+| a time zone database                   | the calendar     | a calendar link carries its own VTIMEZONE                                      |
+| a public suffix list                   | the browser      | macOS has one (`platform/public_suffix.rs`), so none is bundled or fetched     |
+| an IMAP or MIME library                | mail             | ours, in `mail/`                                                               |
+| a crate that reads numbers aloud       | the reply voice  | none covers the five languages with gender and passes the rules                |
+| an icon package in the app or the site | glyphs           | both draw the components that `scripts/generate-glyphs.mjs` writes             |
 
-- **`snow` 0.9.7** (Noise protocol for the companion bridge handshake): keep,
-  watch. Latest 0.10.3 (1 December 2026), 27M downloads. It is cryptography, which we
-  never write in-house, and it is the reference Rust implementation of Noise.
-  Move to 0.10 in a separate PR. Replace it if a security issue goes unanswered.
-- **`portable-pty` 0.9.0** (the terminal, project scripts and provider login
-  shells): keep, watch. Latest 0.9.0 (February 2025), 17M downloads. It comes
-  from the WezTerm project and covers macOS, Linux and Windows behind one API.
-  An in-house version would be thousands of lines of platform code. The only
-  smaller option, `pty-process`, is Unix only.
-- **`qrcode` 0.14.1** (the QR code that pairs the companion): keep, watch.
-  Latest 0.14.1 (July 2024), 21M downloads. The encoder is a finished spec with
-  no network or file access. The usual alternative, `qrcodegen`, has an older
-  last release (April 2022), so switching gains nothing.
+## Crates with a reason to remember
 
-`ring` 0.17 is a dev-dependency of `goodboy-desktop`, already in the lock file
-through `rustls`. It is the software signer behind the passkey tests
-(`browser/passkey_ceremony.rs`), so no test touches the chip, and it never
-ships. The app signs through the Security framework
-(`platform/passkey_enclave.rs`), with no helper binary and no new crate. The
-public suffix list is the one macOS carries (`platform/public_suffix.rs`), so
-no list is bundled and none is fetched.
+- **`snow`** (the handshake of the phone), **`portable-pty`** (terminal, scripts
+  and provider sign in) and **`qrcode`** (the pairing code) can go longer than 6
+  months without a release. That rule blocks new dependencies. For a mature
+  crate we already ship it means watch, not remove. `snow` is cryptography,
+  which we never write in-house: replace it if a security issue goes unanswered.
+- **`chrono`** is listed as unmaintained, with no known hole. Our own version
+  would read the time zone of the system on macOS, Linux and Windows, which is
+  platform code. Replace it if a hole goes unanswered.
+- **`ring`** as a dev-dependency is the software signer of the passkey tests
+  (`browser/passkey_ceremony.rs`), so no test touches the chip. The app signs
+  through the Security framework (`platform/passkey_enclave.rs`).
+- **`webview2-com`** and **`windows-core`** move with `wry`, which brings both.
+  They are there for one setting `tauri` does not offer: F5, Ctrl+R and Ctrl+P
+  stay with the page (`platform/browser_keys.rs`).
+- **`core-foundation-sys`**, **`windows-sys`**, **`nix`**, **`block2`**,
+  **`rustls-webpki`**, **`rustls-pki-types`**, **`flate2`** and **`quick-xml`**
+  were in the tree already. When a crate is needed directly, pin the version the
+  lock file holds: it adds no new crate.
+- **`tauri-plugin-notification`** (crate) and `@tauri-apps/plugin-notification`
+  (npm) are pinned exactly and move in the same commit: `tauri build` refuses a
+  crate and an npm package on different minors, and the cargo and npm dependabot
+  groups each bump only one side.
+- **`webpki-roots`** is the list of certificate authorities for mail and for
+  every call our code makes with `reqwest` 0.12: they never read the list of the
+  system. An update can drop one. 1.0.12 no longer has DigiCert Trusted Root G4,
+  Atos TrustedRoot 2011, Certigna Root CA, SecureSign Root CA12, both Buypass
+  roots, two of QuoVadis and three of emSign. A server whose chain ends at one of
+  them, such as a self-hosted GitLab, is refused.
+- **`rustls`** stays at 0.23.47. From 0.23.48 its `ring` provider is deprecated,
+  and the other one needs a C library. **`flate2`** stays at 1.1.9: the newer
+  ones bring a second copy of the same unpacker and fix no hole.
+- **`cpal`** plays the reply voice and is a dependency on macOS only. On Linux it
+  needs the ALSA headers, which CI does not install, and the voice runs on Apple
+  silicon only. The standard library has no audio output, and a raw CoreAudio
+  binding would be an unsafe copy of what `cpal` maintains.
+- **`@carbon/icons`** is the source of every app glyph, and the app never
+  imports it: the generator reads it through `scripts/lib/carbonPathOf.mjs`. It
+  brings `@ibm/telemetry-js`, which runs from a `postinstall` script. It is not
+  in `onlyBuiltDependencies` in the root `package.json`, so pnpm never runs that
+  script and nothing is sent. Keep it off that list.
+- **`@playwright/test`** presses the demo and the core flows in a real browser
+  ([testing.md](testing.md#the-app-is-pressed-in-a-real-browser)). An install
+  downloads no browser: a local run uses the Chrome of the machine, and WebKit is
+  installed only by the nightly job and by the pull request of a release.
 
-`core-foundation-sys` (macOS) and `windows-sys` (Windows) are direct
-platform-gated dependencies of `goodboy-desktop` for native default-browser
-detection (`artifact_mirror.rs`, Launch Services and `AssocQueryStringW`).
-Neither is new to the dependency tree: both already resolved as transitive
-deps of `tauri`/`objc2` at the exact versions now pinned directly, so this
-added zero new crates and a two-line `Cargo.lock` diff.
+## Advisories we still carry
 
-`webview2-com` 0.39 and `windows-core` 0.62 (Windows) are direct platform-gated
-dependencies of `goodboy-desktop` for one setting of the web view that `tauri`
-does not offer: F5, Ctrl+R and Ctrl+P stay with the page
-(`platform/browser_keys.rs`). `wry` already brings both at these versions, so this
-adds zero new crates and a two-line `Cargo.lock` diff. They move with `wry`.
+The nightly audit reads the same lock files and opens an issue when a list has
+an advisory. A row leaves this table when its crate does.
 
-`nix` 0.31 (unix) is a direct platform-gated dependency of `goodboy-desktop`
-with only the `net` feature, for listing network interfaces safely
-(`platform/interface_addresses.rs`, `getifaddrs`) instead of raw `libc` pointers.
-It already resolved as a transitive dep of `zip` at 0.31.3, and `memoffset`
-0.9.1 was already in the tree, so this adds zero new crates and a two-line
-`Cargo.lock` diff.
+| Crate                                       | Advisory                            | Why it stays                                                                             | Goes with                                            |
+| ------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `glib` 0.18, `proc-macro-error`             | RUSTSEC-2024-0429, 2024-0370        | Linux only, through the GTK of Tauri                                                     | Tauri 2.13, which needs Rust 1.92                    |
+| `tao` 0.37.1                                | RUSTSEC-2026-0717                   | Linux only, when no X11 display can be opened. 0.37.2 also rewrites the Mac window code. | its own pull request, with the windows tried by hand |
+| `zvariant`, `zvariant_derive`, `zbus_names` | RUSTSEC-2026-0370 to 0372           | Linux only, through the notifications. Merged into `zbus` 6, no known hole.              | a `notify-rust` on `zbus` 6                          |
+| `zbus` 4, `zvariant` 4                      | RUSTSEC-2026-0724, 0740, 0741, 0752 | Linux only, through `keyring`                                                            | a `keyring` on a newer `zbus`                        |
+| `chrono` 0.4                                | RUSTSEC-2026-0543                   | Unmaintained, no known hole                                                              | a replacement                                        |
+| `paste` (voice helper)                      | RUSTSEC-2024-0436                   | Unmaintained, runs only at build time                                                    | `candle`                                             |
 
-`chrono` 0.4 (features `clock` and `std` only) is a direct dependency of
-`goodboy-desktop` for the calendar reader (`calendar/ics/`): civil dates,
-weekdays and the local offset of a floating event time on every system. The
-lockfile already held it as an optional dep of `serde_with`, so the
-`Cargo.lock` diff is one line, but no crate compiled it before: the build now
-also compiles `chrono` and `iana-time-zone`, which `chrono` itself needs for
-the local clock. Both are `MIT OR Apache-2.0`. `chrono` is listed as
-unmaintained since September 2026 (RUSTSEC-2026-0543), though 0.4.46 came out on
-10 December 2026. It has no known hole. Replace it if one goes unanswered.
-The in-house version would need its own reader of the system time zone on
-macOS, Linux and Windows, which is platform code. Time
-zones named in a calendar link come from the link's own VTIMEZONE, so no time
-zone database crate is needed. EventKit is reached with raw `objc2` messages
-(`platform/event_kit.rs`), so `objc2-event-kit` is not added.
+## Helpers
 
-`block2` 0.6 (macOS) is a direct platform-gated dependency of `goodboy-desktop`
-for the native key monitor (`platform/key_monitor.rs`): `NSEvent`'s local
-monitor takes an Objective-C block, and `block2` builds one from a Rust
-closure. It already resolved as a transitive dep of `objc2-app-kit` at 0.6.2,
-so this adds zero new crates and a one-line `Cargo.lock` diff.
+Each program under `apps/desktop/src-tauri/helpers` is a separate crate with its
+own `Cargo.toml` and `Cargo.lock`, outside the app build. `release.yml` builds
+and signs them.
 
-`tauri-plugin-notification` 2.8.1 (crate) and `@tauri-apps/plugin-notification`
-2.8.1 (npm) raise the local banner when an agent needs you while no window is in
-front. Both are pinned exactly and move in the same commit: `tauri build` refuses
-a crate and npm package on different minors, and the cargo and npm dependabot
-groups each bump only one side. Checked on 24 October 2026 against the
-registries:
+- `transcribe`, the speech engine: crates, licences, features and build flags are
+  in its [DEPENDENCIES.md](../apps/desktop/src-tauri/helpers/transcribe/DEPENDENCIES.md).
+- `speak`, the reply voice: crates, licences, messages and platforms are in its
+  [DEPENDENCIES.md](../apps/desktop/src-tauri/helpers/speak/DEPENDENCIES.md).
+- `mail` is Goodboy Mail, the small app that talks to the Mail app, and
+  `mail-wire` holds the messages between the two. They take only crates the app
+  already has.
 
-- **In-house**: no. The banner goes through the operating system's notification
-  service on each platform, which is platform code.
-- **Maintenance and adoption**: the official Tauri plugins workspace, the same
-  organisation as `tauri-plugin-dialog`, `-process` and `-updater` we ship. Last
-  release 14 October 2026, monthly cadence, 8.1M crate downloads. The plugin is
-  older than one year; 2.6.0 added the click report on desktop that we use.
-- **Licence**: `Apache-2.0 OR MIT` for the plugin and `notify-rust`,
-  `mac-notification-sys`, `tauri-winrt-notification`; `zbus`, `zvariant` and
-  their helpers (Linux D-Bus only) are `MIT`.
-- **Network**: none. `src-tauri/tests/outbound_hosts.rs` still passes, and
-  [SECURITY.md](../SECURITY.md) → Alerts while you are away says so.
-- **Lockfile diff**: 12 new crates in `Cargo.lock` (the notification chain and a
-  second `zbus` 5 beside the 4 that `keyring` pulls), one new npm package, no new
-  transitive npm package. `pnpm audit` is clean.
+Licences outside the rule above ship in the two speech helpers and nowhere else: `whisper-rs` and `whisper-rs-sys` (Unlicense), `foldhash` (Zlib),
+`yoke` and `zerofrom` with their derive crates (Unicode-3.0). All are permissive.
+Another one needs the maintainer.
 
-`@carbon/icons` 11.92.0 (npm, pinned exactly, a root dev dependency) is the
-source of every app glyph. The app never
-imports it: `scripts/generate-glyphs.mjs` reads its 32 unit icon descriptors
-through `scripts/lib/carbonPathOf.mjs` and writes one small component per
-glyph into `packages/ui/src/icons/generated/`, which `@goodboy/ui/icons`
-serves. Checked on 25 November 2026 against the registry:
+The models the helpers use are downloaded after install and never bundled. Each
+file is pinned by its SHA-256, and its release tag carries the licence text.
+[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) holds the notices of code and
+models, and `bundle.resources` in `tauri.conf.json` ships it inside the app.
 
-- **In-house**: the drawn glyphs are. The package stays only as the source the
-  generator reads.
-- **Maintenance**: released 4 November 2026, weekly cadence, maintained by the
-  Carbon Design System team at IBM.
-- **Adoption**: 100K downloads a week. **Licence**: Apache-2.0.
-- **Transitive deps**: one, `@ibm/telemetry-js` (Apache-2.0), which the
-  package runs from a `postinstall` script. It is not in `onlyBuiltDependencies`
-  in the root `package.json`, so pnpm never runs that script and nothing is
-  sent. Keep it off that list. Nothing of either package ships in the app.
-
-The website draws the same glyphs: `website/scripts/sync-icons.mjs` copies the
-generated drawings it imports, under the names `@goodboy/ui/icons` exports,
-into the site mocks, so the site has no icon dependency of its own.
-
-`@playwright/test` 1.66.1 (npm, pinned exactly, a dev dependency of
-`apps/desktop`) presses the demo and the core flows in a real browser
-([testing.md](testing.md#the-app-is-pressed-in-a-real-browser)). Checked on 29
-December 2026 against the registry:
-
-- **In-house**: `scripts/demo-walk.mjs` is that version, over the DevTools
-  protocol, for one page and Chrome only. Locators that wait, traces, workers
-  and WebKit are thousands of lines more.
-- **Maintenance**: released 18 December 2026, a release every month, maintained by
-  Microsoft. The package dates from 2020.
-- **Licence**: Apache-2.0, for it and for `playwright` and `playwright-core`.
-- **Transitive deps**: those two, 19 MB on disk. No install script, so an install downloads no browser: a local run uses the
-  Chrome of the machine, and only the nightly job installs WebKit.
-- Nothing of it ships in the app or in the demo.
-
-`tokio-rustls` 0.26, `rustls` 0.23 (features `ring`, `std` and `tls12`) and
-`webpki-roots` 1 are direct dependencies of `goodboy-desktop` for the mail
-reader (`apps/desktop/src-tauri/src/mail/dial.rs`), which speaks IMAP over TLS. All three were already
-in the lock file through `reqwest`, so this adds zero new crates. The IMAP
-client and the MIME reader are ours.
-
-`webpki-roots` is the list of certificate authorities for mail and for every call
-our code makes with `reqwest` 0.12: they never read the list of the system. An
-update can drop one. 1.0.12 no longer has DigiCert Trusted Root G4, Atos
-TrustedRoot 2011, Certigna Root CA, SecureSign Root CA12, both Buypass roots, two
-of QuoVadis and three of emSign. A server whose chain ends at one of them, such
-as a self-hosted GitLab, is refused.
-
-The mail sender check (`mail_sender/`) takes four crates that were already in
-`Cargo.lock`, at the locked versions, so no new crate is compiled for it except
-where a feature adds code: `rustls-webpki` 0.103 (`ring`, verifies a mark
-certificate chain), `rustls-pki-types` 1 (reads PEM), `flate2` 1 (unpacks the
-certified SVG) and `quick-xml` 0.42 (reads that SVG before it is shown).
-
-### Advisories we still carry
-
-Checked on 27 December 2026. The nightly audit reads the same list.
-
-| Crate                                       | Advisory                     | Why it stays                                                                               | Goes with                                            |
-| ------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| `curve25519-dalek` 4.1.3                    | RUSTSEC-2026-0620            | Only nightly builds on a processor with AVX-512 have the wrong math. We build with stable. | `snow` 0.10                                          |
-| `glib` 0.18, `proc-macro-error`             | RUSTSEC-2024-0429, 2024-0370 | Linux only, through the GTK of Tauri                                                       | Tauri 2.13, which needs Rust 1.92                    |
-| `tao` 0.37.1                                | RUSTSEC-2026-0717            | Linux only, when no X11 display can be opened. 0.37.2 also rewrites the Mac window code.   | its own pull request, with the windows tried by hand |
-| `zvariant`, `zvariant_derive`, `zbus_names` | RUSTSEC-2026-0370 to 0372    | Linux only, through the notifications. Merged into `zbus` 6, no known hole.                | a `notify-rust` on `zbus` 6                          |
-| `chrono` 0.4                                | RUSTSEC-2026-0543            | Unmaintained, no known hole                                                                | a replacement                                        |
-| `paste` (voice helper)                      | RUSTSEC-2024-0436            | Unmaintained, runs only at build time                                                      | `candle`                                             |
-
-`rustls` stays at 0.23.47. From 0.23.48 its `ring` provider is deprecated, and
-the other one needs a C library. `flate2` stays at 1.1.9: the newer ones bring a
-second copy of the same unpacker and fix no hole.
-
-## Speech engine helper
-
-The helper in `apps/desktop/src-tauri/helpers/transcribe` is a separate crate
-with its own `Cargo.toml` and `Cargo.lock`, outside the app build. The release
-workflow builds it per slice, signs it with the app's Team ID and ships it next
-to the app binary. Its features, build flags and measurements are in its
-[DEPENDENCIES.md](../apps/desktop/src-tauri/helpers/transcribe/DEPENDENCIES.md).
-
-| Crate            | Version                       | Licence           | Why                                       | Feature   |
-| ---------------- | ----------------------------- | ----------------- | ----------------------------------------- | --------- |
-| `serde`          | 1.0                           | MIT OR Apache-2.0 | frame headers                             | always    |
-| `serde_json`     | 1.0                           | MIT OR Apache-2.0 | frame headers                             | always    |
-| `whisper-rs`     | 0.16.0 (pinned with `=`)      | Unlicense         | Rust binding of whisper.cpp               | `whisper` |
-| `whisper-rs-sys` | 0.15.0 (through `whisper-rs`) | Unlicense         | builds the bundled whisper.cpp with CMake | `whisper` |
-| `tract-onnx`     | 0.23.11 (pinned with `=`)     | MIT OR Apache-2.0 | pure Rust ONNX runtime, speaker model     | `speaker` |
-
-`tract-onnx` brings about 110 crates (`tract-*`, `ndarray`, `rayon`, `prost`,
-`rustfft`, `half` and their dependencies). Every licence in the lockfile is
-MIT, Apache-2.0, Unlicense, Zlib, BSD-2-Clause, BlueOak-1.0.0 or Unicode-3.0
-(`unicode-ident`, with MIT or Apache-2.0), alone or in an `OR` choice with MIT
-or Apache-2.0. `r-efi` also offers LGPL-2.1-or-later as one choice, and the
-helper takes it under MIT. tract has no native library, no C++ and no
-build script that needs CMake. The `whisper` feature turns `speaker` on, so
-each engine build carries it. `bindgen`, `cmake`, `cc`, `clang-sys`, `regex`,
-`syn` and their dependencies are build tools of `whisper-rs-sys`, never linked
-into the binary.
-
-The rules above allow only MIT, Apache 2.0, BSD and ISC. `whisper-rs` and
-`whisper-rs-sys` are Unlicense (public domain): the owner approved this one
-exception for the helper (G-DEPS), and it covers those two crates only.
-
-The helper also uses two models that the app downloads after install and never
-bundles: the Whisper weights (MIT) and the WeSpeaker ResNet34 speaker model.
-Each model's file is pinned by its SHA-256, and its release tag carries the
-licence text beside the file. The app does not fetch that text.
-[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) holds the notices of the
-helper's code and models, with the attribution the speaker model's licence
-asks for, and `bundle.resources` in `tauri.conf.json` ships it inside the app.
-
-The speaker model's licence is stated two ways, Apache-2.0 on its repository
-and CC BY 4.0 on WeSpeaker's pretrained models page, which says a model
-follows the licence of its training data. Both allow commercial use with
-attribution. Its manifest keeps `isPublished` at `false` until the owner has
-confirmed the licence and mirrored the exact file, with its licence text, to
-the `models-speaker-v1` release. The Whisper manifest does the same for
-`models-whisper-v1`.
-
-## Read answers aloud helper
-
-The helper in `apps/desktop/src-tauri/helpers/speak` turns text into speech on
-the CPU with Kyutai's Pocket TTS weights. It is a separate crate with its own
-`Cargo.toml` and `Cargo.lock`, outside the app build. `release.yml` builds it
-for Apple silicon only and signs it with the speech engine helper, and the
-app starts it from `src-tauri/src/speak` on the first line to say. Its voices
-download when you turn on **Read answers aloud** in Settings. CI checks it in the `speak` job of
-`.github/workflows/rust.yml`. Its crate table, messages, platforms and
-measurements are in its
-[DEPENDENCIES.md](../apps/desktop/src-tauri/helpers/speak/DEPENDENCIES.md).
-
-`apps/desktop/src-tauri/helpers/mail` is Goodboy Mail, the small app that talks
-to the Mail app, and `helpers/mail-wire` holds the messages between the two. They
-use `serde`, `serde_json`, `objc2`, `block2`, `core-foundation-sys` and `libc`,
-all already in the app. The `macos pr` workflow checks both.
-
-The app plays the sound with `cpal` 0.18.2 (Apache-2.0, RustAudio), a direct
-dependency of `goodboy-desktop` on macOS only. It reaches CoreAudio through
-`coreaudio-rs`, `dasp_sample`, `mach2` and `objc2` crates, each offered under
-MIT or Apache-2.0. On Linux `cpal`
-needs the ALSA headers, which CI does not install, and the reply voice runs on
-Apple silicon only, so no other target takes it. The standard library has no
-audio output, and a raw CoreAudio binding would be an unsafe copy of what
-`cpal` maintains.
-
-Its direct crates are `candle-core` and `candle-nn` 0.11.1 (MIT OR Apache-2.0),
-`tokenizers` 0.23.1 (Apache-2.0), `rand`, `rand_distr`, `rayon`, `regex`,
-`serde` and `serde_json` (MIT OR Apache-2.0). It has no native library, no C or
-C++ and no network client. Three licences in its lockfile are outside the
-rule above and wait for the owner before a release ships the helper:
-`foldhash` (Zlib), `yoke` and `zerofrom` with their derive crates
-(Unicode-3.0), and `unicode-ident` (MIT or Apache-2.0, with Unicode-3.0).
-
-The rules for internal workspace deps (the `workspace:*` protocol, no phantom deps) live in [CONVENTIONS.md](../CONVENTIONS.md) → pnpm.
+The rules for internal workspace deps (the `workspace:*` protocol, no phantom
+deps) live in [CONVENTIONS.md](../CONVENTIONS.md#pnpm).
 
 ## Upgrades: stable over newest
 
@@ -337,4 +191,4 @@ Follow the stable release most people use, not the latest tag.
 
 ## Enforcement
 
-`pnpm audit --prod` runs in CI on every pull request that changes `pnpm-lock.yaml` ([CONVENTIONS.md](../CONVENTIONS.md#ci-pipeline), `audit`). Every night on `main` the same script also reads `website/pnpm-lock.yaml` and, with `cargo audit`, the three `Cargo.lock` files: the app and its two helpers. It opens or updates one issue labeled `security` when a list has an advisory, and also when a list could not be checked. `cargo-audit` is a tool of that job at a fixed version, never a dependency of the app. Someone reviews the `pnpm-lock.yaml` diff by hand on every PR.
+`pnpm audit --prod` runs in CI on every pull request that changes `pnpm-lock.yaml` ([CONVENTIONS.md](../CONVENTIONS.md#ci-pipeline), `audit`). Every night on `main` the same script also reads `website/pnpm-lock.yaml` and, with `cargo audit`, the `Cargo.lock` of the app and of every helper. It opens or updates one issue labeled `security` when a list has an advisory, and also when a list could not be checked. `cargo-audit` is a tool of that job at a fixed version, never a dependency of the app. Someone reviews the `pnpm-lock.yaml` diff by hand on every PR.

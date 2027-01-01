@@ -1,13 +1,14 @@
 # Components & exports
 
-> **Read this when** writing a component's exports, props or ref pattern.
-> **Not for** where the component's file goes (`docs/file-system.md`).
+> **Read this when** you write a component's exports, props or refs, split a
+> component, or declare the parameters of any function. **Not for** where the file
+> goes ([file-system.md](../file-system.md)).
 
 Component placement and folder layout: [file-system.md](../file-system.md) → Components.
 
 ## `export const`, never `export function`
 
-React class components (error boundaries that require `class`) are the only exception. Named exports only. One export per file ([AGENTS.md](../../AGENTS.md) → Components and exports).
+React class components (error boundaries that require `class`) are the only exception. Named exports only. One export per file ([AGENTS.md](../../AGENTS.md#rules-card)).
 
 ## React component patterns
 

@@ -51,8 +51,8 @@ collapsed slot takes no space; nothing else may.
 The semantic scale picks which `gap` to use, not the component. A gap between
 blocks is one of three names: `gap-tight` (8), `gap-default` (16) or
 `gap-section` (32). The mapping lives in
-[DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md)'s gap table. Never an
-arbitrary value, and never `gap-3` or `gap-6`.
+[spacing.md](../packages/ui/design/spacing.md#spacing-scale). Never an arbitrary
+value, and never `gap-3` or `gap-6`.
 
 ## Padding is for surface insets only
 
@@ -70,8 +70,8 @@ The role picks the padding, and the name says which role it is.
 | a control                           | its size sets it    | the `size` prop of the control |
 
 The 12 is lateral only (`px-3`, `pl-3`, `pr-3`). `p-3`, `py-3`, `pt-3`, `pb-3`,
-`p-5`, `py-5` and `pb-5` are gone, and `padding-off-scale` counts them.
-A card never takes more than `p-default`.
+`p-5`, `py-5` and `pb-5` fail `padding-off-scale`. A card never takes more than
+`p-default`.
 
 ## Edge insets belong to the host, not the child
 
@@ -99,7 +99,7 @@ the extra space at the end sits below the scroller, not inside it.
 ## Radius and type: pick from the scale, never inline a value
 
 Radius comes from the scale and is never written inline. The mapping and
-values are in [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#radius-scale)'s
+values are in [surface-ladder.md](../packages/ui/design/surface-ladder.md#radius-scale)'s
 radius table.
 
 Type takes a role, never a size, a weight, a leading and a tracking written
@@ -108,7 +108,7 @@ one by one. A page reads in five levels: `text-page` (22/28), `text-heading`
 (13/20) and `text-meta` (12/16). A number that lines up (time, cost, count)
 adds `tabular-nums`; `text-meta` and `text-chip` do not force it. Spacing takes whole steps of the 4px grid, never a half
 step. The roles and the ratchets that count the raw classes and the half steps
-are in [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#type-scale).
+are in [type.md](../packages/ui/design/type.md#type-scale).
 
 Four more scales are ratcheted to zero by `scale-rules.test.ts` and
 `row-heights-on-the-scale.test.ts`: an icon is `ICON_SIZE.mark`, `row`, `control`,
@@ -117,7 +117,7 @@ Four more scales are ratcheted to zero by `scale-rules.test.ts` and
 inside one control, never `gap-3`, `gap-5`, `gap-6`, `gap-7` or `gap-10`; a one-line row is 24, 28, 32, 36, 40 or 48px high;
 `font-mono` is code (a branch, a path, a command, a sha), and a number is sans
 with `tabular-nums`. Text colour follows `TEXT_ROLE` (label, secondary, hint,
-disabled). See [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#icon-ladder-and-row-scale).
+disabled). See [icons.md](../packages/ui/design/icons.md#icon-ladder-and-row-scale).
 
 `no-token-bypass.test.ts` rejects any `text-[Npx]`, a display grade above `2xl`,
 `font-bold`, `rounded-xs` or `rounded-xl` and up, and an arbitrary `shadow-[`.
@@ -137,14 +137,14 @@ four jobs: `border-soft` decorates, `border` is the quiet edge of a box,
 `border-control` outlines a field, a checkbox or a select, and `border-strong`
 emphasises a control on hover. The roles, the light-mode axes
 and the contrast floors are in
-[DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#surface-ladder). A colour
+[surface-ladder.md](../packages/ui/design/surface-ladder.md#surface-ladder). A colour
 class with no `--color-*` token behind it fails `no-token-bypass.test.ts`.
 
 `bg-chrome` is the app frame and nothing else. `AppShell` paints the window
 once with `bg-backdrop` (flat chrome, no glow), and the top bar and the left
 column stay transparent on it, so one field runs behind both. The glass
 material changes that field and the floating layers through tokens only
-([DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#surface-ladder)): never
+([surface-ladder.md](../packages/ui/design/surface-ladder.md#surface-ladder)): never
 add a blur or a translucent fill at a call site, a floating surface takes
 `FLOATING_SURFACE` and gets the material with it, and a control on the page is
 flat with glass on and off (`glass-stays-on-the-frame.test.ts`). The main pane
@@ -169,139 +169,113 @@ columns exist and what each one may do.
 Top bar and left column are one chrome field, and the page container is a
 **sheet** on it (`SHEET_CLASSES` in `packages/ui/src/sheet.ts`, drawn by
 `DrawerColumn` with `frame="sheet"`; `AppShell`'s `main` is the grid cell it
-sits in). Beside the places rail the shell keeps a right inset of `tight`
-(8px, `pr-tight` on `main`), the same step as the top bar's side padding, so the
-sheet reads as a card: it rounds all four corners (`rounded-frame`, 10px) with
-one uniform 1px `frame-edge` border (`pushed`, set by `hasRightInset` on
-`DrawerColumn`), and the top bar's usage chip and bell end on that same right
-edge. The footer row spans the window outside the inset. `wrapped` (left corners
-only, no right edge) remains for a studio's detail sheet beside its own rail.
-With no left column the sheet has no radius, no inset and only a top and
-bottom edge (`flush`). The places rail has a resize handle on its right edge; the handle draws
-the 1px edge on hover and focus. A studio is drawn
-inside this sheet, over the page it replaces (`[data-studio-slot]`, `z-studio`),
-so it keeps the sheet's shape. A studio that draws its own sheets beside a
-panel (Tasks, Chat, Workflows, `data-studio-sheet-owner`) turns the outer
-sheet's border and background off while it is open, and back on as it leaves.
+sits in). Beside the places rail the shell keeps a right inset of `tight` (8px,
+`pr-tight` on `main`), the same step as the top bar's side padding, so the sheet
+reads as a card: it rounds all four corners (`rounded-frame`) with one uniform
+1px `frame-edge` border (`pushed`, set by `hasRightInset` on `DrawerColumn`),
+and the last control of the top bar ends on that same right edge. The footer row
+spans the window outside the inset. `wrapped` (left corners only, no right edge)
+remains for a studio's detail sheet beside its own rail. With no left column the
+sheet has no radius, no inset and only a top and bottom edge (`flush`). The
+sidebar has a resize handle on its right edge; the handle draws the 1px edge on
+hover and focus. A studio is drawn inside this sheet, over the page it replaces
+(`[data-studio-slot]`, `z-studio`), so it keeps the sheet's shape. A studio that
+draws its own sheets beside a panel (`canHostDrawer` in `STUDIO_META`,
+`data-studio-sheet-owner`) turns the outer sheet's border and background off
+while it is open, and back on as it leaves.
 
-The top bar is drawn outside the window grid. Its centred layout uses two
-equal flexible outer columns around the command center. The footer bar (the
-five tools, bottom right) is the `footer` slot of `AppShell`: full window width
-under the sidebar and the page, `h-9`, on the same `bg-backdrop`. The page head stays
-in the content column of the pane that owns them and do not set the top bar's
-size.
+The top bar is drawn outside the window grid. Its centred layout uses two equal
+flexible outer columns around the command center. The footer bar (the tools,
+bottom right) is the `footer` slot of `AppShell`: full window width under the
+sidebar and the page, `h-9`, on the same `bg-backdrop`. The page head stays in
+the content column of the pane that owns it and does not set the top bar's size.
 
 The sheet is drawn by `DrawerColumn`, not by `main`: `AppShell`'s `main` is a
 plain grid cell and `DrawerColumn` with `frame="sheet"` draws the page
 container (`data-container="page"`, the sheet shape above) and, beside it, the
-drawer container (`data-container="drawer"`). The drawer container holds the
-panel and the tool rail: one surface (`bg-drawer`, one step quieter than
-`bg-background`), inside the same 8px right inset, rounded on all four
-corners (`rounded-frame`), with a `frame-edge` border on every side, 12px from
-the page container (the resize handle sits in that gap). The page container
-rounds all four corners whenever the rail is there. Closed, the container is the
-rail alone, 56px wide, 44px and icons only under a 1100px window
-(`TOOL_RAIL_WIDTH_PX`, the same form as the places rail), and its aside is that plus
-`DRAWER_GUTTER`, the 12px `SHELL_GUTTER_PX`. `DrawerDockBox` draws one rail host
-(`data-drawer-edge`) as the last child of the container. `DrawerColumn` hands
-it to the page through `DrawerEdgeContext`. The session tools no longer portal into
-it: `ToolbarPortal` sends them to the footer bar, so the host is empty. The host is the same element
-closed, pushing, over the page and while a handle drags. The rail stays pinned
-to the right inset and the dock opens to its left, with no gap, line or
-radius between them. `DrawerColumn` keeps a 12px bottom inset below the shell
-containers. The aside is the panel width plus `DRAWER_GUTTER` plus the rail
-(`drawerAsideWidthOf` takes `railWidth`). The pane gives up that width and the centred column slides
-left to re-centre in what is left of it (see The content column). The drawer
-pushes only while the content, excluding the session rail and tools, keeps 464px
-for a side drawer or 560px for a reader, plus 48px of gutters. `drawerLayoutOf`
-owns this rule and takes the measured rail width as the content inset and as
-`edgeWidth`; `DrawerContentContext` supplies the whole column width. Every tier
+drawer container (`data-container="drawer"`): one surface (`bg-drawer`, one step
+quieter than `bg-background`), inside the same 8px right inset, rounded on all
+four corners (`rounded-frame`), with a `frame-edge` border on every side, 12px
+from the page container (`DRAWER_GUTTER`; the resize handle sits in that gap).
+No tool rail stands at the window's edge: `ToolbarPortal` sends the session
+tools to the footer bar. The geometry still takes a `railWidth`, which is zero
+in the app, and `DrawerDockBox` keeps its empty host (`data-drawer-edge`).
+`DrawerColumn` keeps a 12px bottom inset below the shell containers.
+
+The aside is the panel width plus `DRAWER_GUTTER`. The pane gives up that width
+and the centred column slides left to re-centre in what is left of it (see The
+content column). The drawer pushes only while the content keeps 464px for a side
+drawer or 560px for a reader or a tool, plus 48px of gutters and the 16px of
+`DRAWER_INSET` in `pushReserveOf`. `drawerLayoutOf` owns this rule. Every tier
 shrinks toward its minimum before it covers: it pushes at `min(saved, room)`
-while the room holds the minimum (384 side, 480 reader and tool). A side
-drawer pushes from 968px of column width (912 of content plus the 56px rail),
-956px beside the 44px rail, so at the smallest window (1024 by 700, a 980px
-column) a narrow panel still pushes; a reader pushes from 1160px. The 8px
-`DRAWER_INSET` remains part of the sizing reserve in `pushReserveOf`. Below the
-minimum the drawer lies over the page, full height, with no veil, and the page
-stays live. Over the page the aside is absolute at the window edge and a spacer
-of the closed width stays in the flow, so the page does not grow; the rail sits
-in the same container, so a tool can still switch or close the panel. The host is
-measured after every commit (and by a `ResizeObserver` after that), so the
-overlay panel plus the rail always fit in the sheet and the column never covers
-the panel's primary or its Close. Over the page the dock reveals to the left
-of the rail through a clip (`animate-drawer-dock-in`) and clips back on close
-(`animate-drawer-dock-out`). The keyframes in `apps/desktop/src/styles.css`
-keep the rail still. `useSnapAfterFloat` lands the aside at its closed width
-with no width transition.
-`sizing` on `DrawerColumn` is `side` (400, drag 384 to 560), `reader`
-(720, drag 480 to 1000) and `tool` (every tool: Terminal, Browser, Monitor, Scripts, Ask; 720, drag 480 to the room the session column leaves, so
-past 1000 on a wide window; it shrinks to the room on a narrower window while 480 fits, so at
-1440 it pushes like the terminal instead of lying over the page); each tier
-has its own saved width and a handle. `placement="overlay"` skips the push
-rule for a drawer that always lies over the page; the thresholds (928 for
-`side`, 1344 for `reader`, 1104 for `tool`) are pinned by `drawerGeometry.test.ts`. The pure geometry lives in
+while the room holds the minimum (384 side, 480 reader and tool). So a side
+drawer pushes from 912px of column width and a reader or a tool from 1104px.
+Below the minimum the drawer lies over the page, full height, with no veil, and
+the page stays live. Over the page the aside is absolute at the window edge and
+a spacer of the closed width stays in the flow, so the page does not grow. Over
+the page the dock reveals to the left through a clip (`animate-drawer-dock-in`)
+and clips back on close (`animate-drawer-dock-out`). `useSnapAfterFloat` lands
+the aside at its closed width with no width transition.
+
+`sizing` on `DrawerColumn` is `side` (400, drag 384 to 560), `reader` (720, drag
+480 to 1000) and `tool` (every tool: Terminal, Browser, Monitor, Scripts, Ask;
+720, drag 480 to the room the session column leaves, so past 1000 on a wide
+window; it shrinks to the room on a narrower window while 480 fits, so at 1440
+it pushes like the terminal instead of lying over the page); each tier has its
+own saved width and a handle. `placement="overlay"` skips the push rule for a
+drawer that always lies over the page. The pure geometry lives in
 `packages/ui/src/drawerGeometry.ts` (`drawerLayoutOf`, with `drawerWidthOf`,
-`drawerModeOf` and `mainWidthOf` on top of it) and `drawerGeometry.test.ts`
-sweeps every main from 600 to 2400 and runs a width matrix: 1024, 1440 and
-1920 windows at zoom 0.8, 1 and 1.25, beside a left column of 240 and 400.
-`selectDrawerSizing.test.ts` takes every drawer kind at 1280 and 1440 and
-checks the panel ends on the column edge in both modes, with `DRAWER_GUTTER`
-inside the aside. A pushing card grows from the window's right edge: the aside
-eases its width with its right edge fixed (`justify-end`, `overflow-clip`, so a
-field focused while it opens cannot scroll the track), the card follows it with
-its border and corners in view (the card clips with `overflow-clip` too: a
+`drawerModeOf` and `mainWidthOf` on top of it) and `drawerGeometry.test.ts` pins
+the thresholds over every width, zoom and sidebar width.
+`selectDrawerSizing.test.ts` checks that the panel ends on the column edge in
+both modes. A pushing card grows from the window's right edge: the aside eases
+its width with its right edge fixed (`justify-end`, `overflow-clip`, so a field
+focused while it opens cannot scroll the track), the card follows it with its
+border and corners in view (the card clips with `overflow-clip` too: a
 `scrollIntoView` inside would scroll an `overflow-hidden` card out of reach),
-and the content keeps its final width
-(`--goodboy-drawer-panel` minus its 1px border, in `DrawerDockBox`)
-pinned beside the rail and fades in once there is room (`drawer-content-in`).
-Closing, the card keeps a copy of its content for `DURATION_BASE_MS` (200ms) while the
-width eases to 0 and the copy fades (`drawer-content-out`). `drawer-overlay-in`
-slides at most the 8px inset; the overlay card starts that far outside the
-sheet and is clipped by it. `drawer-overlay-out` and `drawer-fade-out` run
-`DRAWER_EXIT_MS` (120ms) while `useDrawerExit` keeps the overlay card mounted
-after a close. `DrawerColumn.test.tsx` pins the structure that math assumes (the two
-containers as siblings, a 12px `w-3` handle gutter, the overlay container's
+and the content keeps its final width (`--goodboy-drawer-panel` minus its 1px
+border, in `DrawerDockBox`) pinned at its final place and fades in once there is
+room (`drawer-content-in`). Closing, the card keeps a copy of its content for
+`DURATION_BASE_MS` (200ms) while the width eases to 0 and the copy fades
+(`drawer-content-out`). `drawer-overlay-in` slides at most the 8px inset; the
+overlay card starts that far outside the sheet and is clipped by it.
+`drawer-overlay-out` and `drawer-fade-out` run `DRAWER_EXIT_MS` (120ms) while
+`useDrawerExit` keeps the overlay card mounted after a close.
+`DrawerColumn.test.tsx` pins the structure that math assumes (the two containers
+as siblings, a 12px `w-3` handle gutter, the overlay container's
 `rounded-l-frame` and `border-l`, the overlay track's min width and the push
-panel variable). `DrawerColumnRail.test.tsx` checks that the rail is last and
-stays on the window edge as a panel opens or resizes.
-[navigation/home-and-drawer.md](navigation/home-and-drawer.md#the-right-drawer) owns what goes in it.
+panel variable).
+[navigation/right-drawer.md](navigation/right-drawer.md)
+owns what goes in it.
 
 **The dock solver.** `dockLayoutOf` (`packages/ui/src/dockLayout.ts`) lays out
-the whole frame from left to right: page, one detail, a grid of at most two
-columns of two tool panes, and the tool rail on the window's right edge. It
-reads the tier sizes from `DRAWER_TIERS`, the page minimum from
-`pushReserveOf` (528 for narrow panes, 624 once a reader or a tool
-pushes, so the page keeps 516 or 612) and `SHELL_GUTTER_PX` (12) between
-page, detail, columns and rows and above the bottom edge. The last column
-touches the rail. It gives way in one order: panes narrow to their minimum,
-the tools first, then the reader, then narrow panes; then two single panes
-stack in one column; then a detail lies over the page while the grid still
-pushes; only then does everything lie over the page, ending at the rail and
-starting at least 24 from the page's left edge. `dockLayout.test.ts` pins the
-window table (1728, 1440, 1280 and 1024) and sweeps every window from 900 to
-2600; `regressions/drawer-rule.test.ts` keeps its sizes in their owners. It
-also picks the rail form: under a 1100px window (`shellRailFormOf`) both rails
-turn 44 wide, icons only (`SHELL_RAIL_WIDTH_PX`, `TOOL_RAIL_WIDTH_PX`), and
-reports it as `railForm`; a caller may still pass its own rail widths. At 1024
-by 700 a narrow pane pushes beside a page of 524 and the Browser lies over the
-page, left of the rail that stays at the edge. `DrawerColumn` runs it for every
-combination, one tool, the detail alone and `placement="overlay"` (`canPush`
-false) included, passing the measured column and the rail it hosts
-(`useDockGrid`, `DockGrid`, a CSS grid whose tracks are the column widths and
-12px gutters, so a pane keeps its node when the pair turns or stacks); the
-narrow tool rail is what lets its narrow panel push at 1024
-(`DrawerColumnNarrowWindow.test.tsx`). A detail that the solver lays over the
-page while the tools push floats alone, left of the dock, and the tools stay
-beside the page.
-`DrawerColumnGrid.test.tsx` pins the order, the widths, the stack, the focus
-border and the turn key.
+the whole frame from left to right: page, one detail, then a grid of tool panes
+(`DOCK_GRID_CAP`). It reads the tier sizes from `DRAWER_TIERS`, the page minimum
+from `pushReserveOf` (528 for narrow panes, 624 once a reader or a tool pushes,
+so the page keeps 516 or 612) and `SHELL_GUTTER_PX` (12) between page, detail,
+columns and rows and above the bottom edge. It gives way in one order: panes
+narrow to their minimum, the tools first, then the reader, then narrow panes;
+then two single panes stack in one column, and more than two fold into tabs;
+then a detail lies over the page while the grid still pushes; only then does
+everything lie over the page, starting at least 24 from the page's left edge.
+`dockLayout.test.ts` pins the window table and sweeps the widths between;
+`regressions/drawer-rule.test.ts` keeps its sizes in their owners.
 
-**The sidebar never folds, and it resizes.** `AppShell` takes it as `leftRail` and gives
-it an `auto` grid column sized by the `--goodboy-sidebar-width` variable the
-shell sets on the grid (`useResizableWidth`): 232px by default, a drag from 200
-to 400px on the handle on its right edge, a double click back to 232, arrow keys
-in steps of 8. The width is saved under `goodboy:left-sidebar-width:v4`. There
-are no fold layers, and the shell takes no other left column.
+`DrawerColumn` runs it for every combination, one tool, the detail alone and
+`placement="overlay"` (`canPush` false) included, passing the measured column
+(`useDockGrid`, `DockGrid`, a CSS grid whose tracks are the column widths and
+12px gutters, so a pane keeps its node when the pair turns or stacks). A detail
+that the solver lays over the page while the tools push floats alone, left of
+the dock, and the tools stay beside the page. `DrawerColumnGrid.test.tsx` pins
+the order, the widths, the stack, the focus border and the turn key.
+
+**The sidebar resizes, and one toggle hides it.** `AppShell` takes it as
+`leftRail` and gives it an `auto` grid column sized by the
+`--goodboy-sidebar-width` variable the shell sets on the grid
+(`useResizableWidth`): 232px by default, a drag from 200 to 400px on the handle
+on its right edge, a double click back to 232, arrow keys in steps of 8. The
+width is saved under `goodboy:left-sidebar-width:v4`. It never folds to icons,
+and the shell takes no other left column.
 
 The top bar's left zone starts with the sidebar toggle. It adds `--titlebar-inset`, which defaults to 0px in
 `styles.css`; on macOS `useTitlebarInset` raises it to 72px so the traffic
@@ -311,44 +285,52 @@ keeps a 36px drag strip at its top edge instead.
 
 ## The content column
 
-Every main pane renders through `PaneShell`, and its head and body
-sit in one `PageColumn`. At rest the column is centred in the pane, with equal
-space either side: Overview, Runs, Agents, Artifacts, the session pages, Chat,
-Workflows, Tasks detail, settings pages, agent and pull request detail. The
-session head (the title row and the tabs, or the back button and the page's title, drawn once by `SessionWorkspace` on
-the `column` measure), the page header, the body and the footer share the same column
-edges, so moving from Overview to Runs to Agents to a settings page never shifts the first
-letter, and the head never moves between tabs. Its actions end at the column's right edge,
-the page header actions' right edge. A detail page (an agent, a lead, a run) draws no title
-of its own: `SessionHeadFrame` hands it slots through `SessionHeadSlotsContext` (`page`,
-`aside`, `lead`), and the Lead, agent, branch and artifact pages fill `page` through
-`PageHeadFill`, one title row, details line and tabs under
-the back button. A lead or agent page puts the run controls and the more menu at the right end of
-that title row, and a side column such as the lead's Agents beside the head and the page, full height, with
-its header on the frame first row (`PANE_RHYTHM.firstRow`). The head and the page then
-centre in the space left of that column, so they keep one left edge. The frame has the same
-slot on its left (`data-session-lead`), which holds the file list of the branch Changes tab
-(`useBranchRailSlot`). Only the page on screen
-fills the slots: `HeadSlotsGate` gives a kept lens layer that is hidden (under an agent page, or
-an earlier tab) no slot, so a run page under a step page never adds its name or controls. The head sits above
-the page (`data-session-head-band`, `z-40`), and `useHeadInset` writes its height as
-`--head-inset` on the column, on mount, on every change inside the head (a mutation observer, so a
-banner that arrives lays out with its inset in the same frame) and on every resize; the page's outermost `RevealPane` (it reads
-`UnderHeadContext`, which it clears for everything inside it) reaches up by that inset
-(`relative`, `-top` and a height of 100% plus the inset, the same reach-under a
-`ScrollFade` uses, never a margin) and its `RevealRegion` pads the pinned overlay by it, so
-content scrolls under the title row, the tabs and the pinned rows alike, behind
-one opaque `sticky-surface-head`. `RevealRegion` clips only on the vertical axis, so the title row's actions, nudged 8px right to put the last glyph on the content edge, are never cut. A page that is not a `PaneShell` starts below the head. The head is compact and breathes through two tokens, never per page: `PANE_RHYTHM.head.rows` (8px between the title row
-and the tabs) and `PANE_RHYTHM.head.inset` (24px above and 8px below a session head, on the band; 8px and 8px once it condenses). The
-page is named once, by its title row.
-The open head is 104px on the Lead page and on an agent page, at every width and title length, 144px on the branch page with its tabs and 104px on the
-Overview; `validate-scenes --only head-height` reads them in both themes and fails a row
-whose text is off its centre or a head off the left edge of the page's content. Inside a page header the blocks (the title with its meta
-line, the tabs, the toolbar) sit `PANE_RHYTHM.head.block` (8px) apart; a title and its meta line
-stay one block. The gutter is 24px a side, 16px once the
-pane is under 720px wide. The gutter switch is a container query on the pane
-(`@container` on the `PaneShell` root, `@max-[720px]:` on the column), never a
-media query on the window, because the space that counts is the pane's.
+Every main pane renders through `PaneShell`, and its head and body sit in one
+`PageColumn`. At rest the column is centred in the pane, with equal space either
+side: every page but the work surfaces. The session head (the title row and the
+tabs, or the back button and the page's title, drawn once by `SessionWorkspace`
+on the `column` measure), the page header, the body and the footer share the
+same column edges, so moving from Overview to Runs to Agents to a settings page
+never shifts the first letter, and the head never moves between tabs. Its
+actions end at the column's right edge, the page header actions' right edge. A
+detail page (an agent, a lead, a run) draws no title of its own:
+`SessionHeadFrame` hands it slots through `SessionHeadSlotsContext` (`page`,
+`aside`, `lead`), and the Lead, agent, branch and artifact pages fill `page`
+through `PageHeadFill`, one title row, details line and tabs under the back
+button. A lead or agent page puts the run controls and the more menu at the
+right end of that title row, and a side column such as the lead's Agents beside
+the head and the page, full height, with its header on the frame first row
+(`PANE_RHYTHM.firstRow`). The head and the page then centre in the space left of
+that column, so they keep one left edge. The frame has the same slot on its left
+(`data-session-lead`), which holds the file list of the branch Changes tab
+(`useBranchRailSlot`). Only the page on screen fills the slots: `HeadSlotsGate`
+gives a kept lens layer that is hidden (under an agent page, or an earlier tab)
+no slot, so a run page under a step page never adds its name or controls. The
+head sits above the page (`data-session-head-band`, `z-40`), and `useHeadInset`
+writes its height as `--head-inset` on the column, on mount, on every change
+inside the head (a mutation observer, so a banner that arrives lays out with its
+inset in the same frame) and on every resize; the page's outermost `RevealPane`
+(it reads `UnderHeadContext`, which it clears for everything inside it) reaches
+up by that inset (`relative`, `-top` and a height of 100% plus the inset, the
+same reach-under a `ScrollFade` uses, never a margin) and its `RevealRegion`
+pads the pinned overlay by it, so content scrolls under the title row, the tabs
+and the pinned rows alike, behind one opaque `sticky-surface-head`.
+`RevealRegion` clips only on the vertical axis, so the title row's actions,
+nudged 8px right to put the last glyph on the content edge, are never cut. A
+page that is not a `PaneShell` starts below the head. The head is compact and
+breathes through two tokens, never per page: `PANE_RHYTHM.head.rows` (8px
+between the title row and the tabs) and `PANE_RHYTHM.head.inset` (24px above and
+8px below a session head, on the band; 8px and 8px once it condenses). The page
+is named once, by its title row. The open head is 104px on the Lead page and on
+an agent page, at every width and title length, 144px on the branch page with
+its tabs and 104px on the Overview; `validate-scenes --only head-height` reads
+them in both themes and fails a row whose text is off its centre or a head off
+the left edge of the page's content. Inside a page header the blocks (the title
+with its meta line, the tabs, the toolbar) sit `PANE_RHYTHM.head.block` (8px)
+apart; a title and its meta line stay one block. The gutter is 24px a side, 16px
+once the pane is under 720px wide. The gutter switch is a container query on the
+pane (`@container` on the `PaneShell` root, `@max-[720px]:` on the column),
+never a media query on the window, because the space that counts is the pane's.
 
 An element with `@container` never carries an `@[...]:` class for that container:
 it follows the container outside it, while its children follow this one, and
@@ -356,27 +338,25 @@ between the two widths they disagree. Put `@container` on a wrapper.
 `container-never-asks-itself.test.ts` finds the pair.
 
 The reading column is 960 wide (`--column-max`) plus its two gutters, centred,
-one column for every reading page. The title's left edge is the
-column's left edge. The Board, the diff and the Terminal are full width with the
-same 24px gutter. `validate-scenes --only page-column` measures the session
-overview, Tasks and Artifacts: a column over 1008 wide, one off centre or a
-title off the column edge fails, and a full-width page that does not fill its
-pane fails.
+one column for every reading page. The title's left edge is the column's left
+edge. The Board and the Calendar are full width with the same 24px gutter.
+`validate-scenes --only page-column` measures the session overview, Tasks and
+Artifacts: a column over 1008 wide, one off centre or a title off the column
+edge fails, and a full-width page that does not fill its pane fails.
 
 ## The page layout
 
 One primitive draws the top of every page: `PageHeader`
 (`packages/ui/src/components/PaneShell/PageHeader.tsx`). It owns the top inset
-(`PANE_RHYTHM.headerInset`, 24px, none under a studio band), the 32px title
-row (`PaneTitleRow`, the only title row), the space under it (`PANE_RHYTHM.below`,
-so the band is 64px, or 80px with a meta line), a `badge` beside the title (a
+(`PANE_RHYTHM.headerInset`, 24px, none under a studio band), the 32px title row
+(`PaneTitleRow`, the only title row), the space under it (`PANE_RHYTHM.below`,
+so the band is 88px, or 104px with a meta line), a `badge` beside the title (a
 quiet count chip, as Tasks shows "1,024 open"), a `toolbar` row of 36px under
-the band for the controls of a list (Tasks: scope, search, filters, grouping, menu;
-100px in all, no meta line), the title's left edge (its
-`PageColumn`) and the Close a studio frame hands down. `PaneShell` draws it, and a
-page with its own frame (the Board, the Terminal, the chat room header)
-mounts it directly. No page sets its own header padding: the Settings detail,
-the board frame and the terminal drop their own top rows.
+the band for the controls of a list (Tasks: scope, search, filters, grouping,
+menu; no meta line), the title's left edge (its `PageColumn`) and the Close a
+studio frame hands down. `PaneShell` draws it, and a page with its own frame
+(the Board, the chat room header) mounts it directly. No page sets its own
+header padding.
 
 Tabs versus filters: the tabs that change what a page is (Overview, Comments, Changes on a pull
 request; the Connections, Impact, Workflows and Meeting pages the same) are `PageTabs`, a 36px row of pills under the title with one sliding selected fill, no
@@ -384,15 +364,14 @@ underline and no hairline, that adds 36 to the band. A
 segmented control (`SegmentedTabs`) is a filter on a list, such as Open and Resolved, and sits in
 the body toolbar. A page never stacks two boxed groups.
 
-The columns beside the page do not take the page inset: the session rail top row
-(`data-rail-top`, `data-header-line`), the first icon of the right rail
-and every drawer header row (`DrawerFrame`, `PANE_RHYTHM.drawerInset`) start 8px
-down, 32px tall (`headerRow`), and the page title sits 16px lower.
-`validate-scenes --only header-line` measures all four on
-`r4-rail-tools-open` at 1100, 1440 and 1920 and fails a drift over 1px.
-`validate-scenes --only title-band` measures the band of the Board, the
-session overview and the agent transcript and fails a height outside 40, 56, 64
-and 80 (plus 36 per tab row or toolbar, which it does not count).
+The columns beside the page do not take the page inset: the top row of a rail
+(`data-rail-top`, `data-header-line`) and every drawer header row
+(`DrawerFrame`, `PANE_RHYTHM.drawerInset`) start 8px down, 32px tall
+(`headerRow`), and the page title sits 16px lower. `validate-scenes --only
+header-line` measures them on `r4-rail-tools-open` at 1100, 1440 and 1920 and
+fails a drift over 1px. `validate-scenes --only title-band` measures the band of
+the Board, the session overview and the agent transcript and fails a height
+outside its list (plus 36 per tab row or toolbar, which it does not count).
 
 The columns of a split page (`StudioRailLayout`) start on one row grid: the
 first row is 40px in every column (`data-grid-row="1"`: the rail toggle and the
@@ -401,54 +380,53 @@ down), the next rows are marked `data-grid-row="2"` and `"3"`
 and never take a top offset or a sibling gap of their own. The panel head is
 the model: one row for the title, the switcher and the head actions. `validate-scenes --only row-start` measures the scenes in
 `validateScenesRowStart.mjs` at 1440 and fails a first row whose center line
-drifts over 1px between columns (a page head is left out: it starts lower), a toolbar whose controls share no center line,
-a grid row whose top or bottom differs between columns, and a list heading
-(`data-list-heading`) whose left edge is more than 1px off the title row above
-it; its line names how many list headings it compared, so Runs and Questions
-cannot pass by measuring nothing. It waits for running animations to finish
-and skips controls hidden behind a sticky header. Settings, New session, a
-session overview, Board, Tasks, Chat, Impact and Workflows are on its list.
-Its frame check and mark check (`sidebarMarkFailures`) still look for the
-retired sidebar (`[data-side-column]`), so on the places rail they find no
-column and measure nothing until they are pointed at the rail.
+drifts over 1px between columns (a page head is left out: it starts lower), a
+toolbar whose controls share no center line, a grid row whose top or bottom
+differs between columns, and a list heading (`data-list-heading`) whose left
+edge is more than 1px off the title row above it; its line names how many list
+headings it compared, so a page cannot pass by measuring nothing. It waits for
+running animations to finish and skips controls hidden behind a sticky header.
+Its checks of the sidebar look for `[data-side-column]`, which nothing draws, so
+they measure nothing: do not read their pass as a proof.
 
-A page root names its kind (`page="overview"`, `page="terminal"`) and
-`PAGE_MEASURE` in `packages/ui/src/frameGeometry.ts` gives the column it sits on:
+A page root names its kind (`page="overview"`) and `PAGE_MEASURE` in
+`packages/ui/src/frameGeometry.ts` gives the column it sits on:
 
-| Measure | Pages                                                                                                                                                     |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| column  | Overview, Runs, a run, an Auto run, Artifacts, a plan or report, Questions, the branch pages, Tasks, Workflows, Storage, Monitoring, Notifications, Guide |
-| form    | Settings (600px), but for Storage, which holds tables                                                                                                     |
-| measure | an agent conversation and the chat room (header, thread, composer)                                                                                        |
-| full    | the Board, the Terminal, the Browser                                                                                                                      |
+| Measure | Pages                                                 |
+| ------- | ----------------------------------------------------- |
+| column  | every page that is not named below                    |
+| form    | Settings (600px), but for Storage, which holds tables |
+| measure | Home, an agent conversation and the chat room         |
+| full    | the Board and the Calendar                            |
 
 A loading page draws `PageSkeleton` with the same kind, so its title bar and
-body start where the page will: `STUDIO_META[kind].skeleton` names the body shape
-of each studio (`rows`, `prose`, `room`, `terminal`, `cards`) and whether it has a
-rail, and the Sessions list loads on list rows, the board on lanes. A lazy boundary or a page waiting on its first data draws `PlaceSkeleton` (`shared/components/PlaceSkeleton`) in the shape of what lands, after 150 ms and never over cached content. A page empty
-state sits on the page column at the top left, at the title's left edge (the
-empty chat stage stays centred). `app/components/StudioFrame/pageLayout.test.ts` fails when a
-door or session page skips the primitive, sets its own header padding, picks a
-width beside its kind, borrows another page's skeleton or puts its empty state off
-the column.
+body start where the page will: `STUDIO_META[kind].skeleton` names the body
+shape of each studio (`rows`, `prose`, `room`, `cards`) and whether it has a
+rail. A lazy boundary or a page waiting on its first data draws `PlaceSkeleton`
+(`shared/components/PlaceSkeleton`) in the shape of what lands, after 150 ms and
+never over cached content. A page empty state sits on the page column at the top
+left, at the title's left edge (the empty chat stage stays centred).
+`app/components/StudioFrame/pageLayout.test.ts` fails when a door or session
+page skips the primitive, sets its own header padding, picks a width beside its
+kind, borrows another page's skeleton or puts its empty state off the column.
 
 ## The frame map
 
 `packages/ui/src/frameGeometry.ts` holds one typed map, `PAGE_FRAME: Record<FramePage, FrameType>`.
 A page with no entry fails typecheck. Four frame types:
 
-| Type   | Pages                                                                                                                                                       | Width                | Title left                         |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ---------------------------------- |
-| column | Overview, Activity, Runs, a run, Agents, an agent, an Auto run, Questions, Workflows, Impact, Connections, Scripts, Artifacts, Explore, Storage, Monitoring | 1008, centred        | column + 24                        |
-| reader | a plan, a report, a wireframe page, a release, a Guide chapter body                                                                                         | 1008, centred        | column + 24                        |
-| stage  | Board, Calendar, Terminal, Browser                                                                                                                          | fluid                | 24                                 |
-| split  | Chat, Branch, Changes, Guide, What's new, Tasks, Notifications, Settings                                                                                    | `[rail 288][detail]` | the detail's column, in its detail |
+| Type   | Pages, for example                                                          | Width            | Title left                         |
+| ------ | --------------------------------------------------------------------------- | ---------------- | ---------------------------------- |
+| column | Home, Overview, Runs, an agent, Workflows, Impact, Notifications, Workspace | 1008, centred    | column + 24                        |
+| reader | a plan, a report, a wireframe page, a release, a Guide chapter body         | 1008, centred    | column + 24                        |
+| stage  | Board, Calendar                                                             | fluid            | 24                                 |
+| split  | Tasks, Mail, Team, Chat, Branch, Changes, Guide, What's new, Settings       | `[rail][detail]` | the detail's column, in its detail |
 
-`frameGeometryOf({ page })` returns the type, the space above the title (the 24px
-header inset), the title row (32px), the title centre (24px), the drawer row
-(32px) and `titleLeft` read from the type.
-`STUDIO_META[kind].page` names the page of a studio and `frameTierOf` gives the tier its band
-draws at; a test fails when the two disagree.
+`frameGeometryOf({ page })` returns the type, the space above the title (the
+24px header inset), the title row (32px), the title centre (40px), the drawer
+row (32px) and `titleLeft` read from the type. `STUDIO_META[kind].page` names
+the page of a studio and `frameTierOf` gives the tier its band draws at; a test
+fails when the two disagree.
 
 Five rules:
 
@@ -460,12 +438,12 @@ Five rules:
    The detail cell of `StudioRailLayout` is a block, not a flex box, so a detail root
    that is not `StudioDetail` takes `h-full`: `flex-1` there does nothing, and an empty
    child (a native view) measures zero high.
-2. **One page rail.** Every split page uses `StudioRailLayout` with `railWidth="standard"`
-   (288, resizable 220 to 420). No page draws a second rail column. The one exception is the
-   file list of the branch Changes tab: it is portaled into the session frame's left slot
-   as a full height column so the session head and the page keep their centred column. An
-   Auto run has no rail.
-3. **Stage pages are only the Board, the Terminal and the Browser.** Nothing else is fluid.
+2. **One page rail.** A split page draws its rail with `StudioRailLayout` (288,
+   resizable 220 to 420). No page draws a second rail column. The one exception
+   is the file list of the branch Changes tab: it is portaled into the session
+   frame's left slot as a full height column so the session head and the page
+   keep their centred column. An Auto run has no rail.
+3. **Stage pages are only the Board and the Calendar.** Nothing else is fluid.
 4. **The drawer header is as tall as the page title row.** `DrawerFrame` draws its
    header row as tall as the page title row (`PANE_RHYTHM.drawerInset` and `headerRow`: 8px
    inset, 32px row), with one close control.
@@ -484,7 +462,7 @@ Three width tiers, one rule each:
 | ------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | measure | `--measure`, 720px    | prose and conversations: plan prose, comment and note bodies, a Brief, the chat room, an agent conversation (`PANE_RHYTHM.prose`, `PageColumn width="measure"`) |
 | column  | `--column-max`, 960px | the page column, centred: Overview, settings, cards (`PageColumn`)                                                                                              |
-| full    | the pane, fluid       | work surfaces, from the pane's left edge: the terminal, Tasks lists, the Board (`PageColumn width="full"`)                                                      |
+| full    | the pane, fluid       | work surfaces, from the pane's left edge: the Board, the Calendar (`PageColumn width="full"`)                                                                   |
 
 The session head takes the column on every session page; on an agent conversation it takes the centred measure, so the transcript shares the head's left edge.
 
@@ -546,13 +524,15 @@ turn, 12px between paragraphs of a message. The last line sits 68px above the co
 (`TRANSCRIPT_FLOOR_PX`, 60, plus the composer's 8px top), room for the line that floats over the
 box, and a sent message 40px under the top of the view, both in `useScrollPin`.
 
-**The Branch page** is one detail whose header, Ask button and every section body share the 960px
-column, so nothing moves from one section to the next. Its sections are the tab strip under its
-title, so the page has no rail of its own (`BranchDetail` draws the studio band first when a host
-hands one through `StudioBandContext`). The Changes tab puts its file list in the session
-frame's left slot, outside the column, so the diff keeps the column. The Pull request entry is one column: a label 96 property block in
-three groups, then the description and the activity. Comments is one full-width list; the open comment and its
-properties read in the comment drawer beside it.
+**The Branch page** is one detail whose header, Ask button and every section
+body share the 960px column, so nothing moves from one section to the next. Its
+sections are the tab strip under its title, so the page has no rail of its own
+(`BranchDetail` draws the studio band first when a host hands one through
+`StudioBandContext`). The Changes tab puts its file list in the session frame's
+left slot, outside the column, so the diff keeps the column. The Pull request
+entry is one column: a label 96 property block in three groups, then the
+description and the activity. Comments is one full-width list; the open comment
+and its properties read in the comment drawer beside it.
 
 ## Layout: fixed-height shell, scroll on content
 
@@ -685,24 +665,24 @@ cover the title row the way a pinned overlay can.
 
 Every scroll region is wrapped in `ScrollFade` from `@goodboy/ui`. Raw
 `overflow-y-auto` is forbidden (the `raw-scroller` ratchet only ever shrinks).
-The viewport hides its native scrollbar, and `ScrollFade` draws its own thumb
-in overlay: a track 2px from the edge, a 6px pill that grows to 8px under the
+The viewport hides its native scrollbar, and `ScrollFade` draws its own thumb in
+overlay: a track 2px from the edge, a 6px pill that grows to 8px under the
 pointer, in the `scrollbar-thumb` / `scrollbar-thumb-active` tokens. Under a
-pinned zone (`isUnderPinned`) the track starts at the head's hairline
-(`top: var(--reveal-inset)` plus 4px) and runs the full content height, and the
-thumb length comes from the visible height over the content height, never the
-whole box, so the head costs no vertical space and the track follows the inset.
-when the head folds. It never
-takes width from the content, so a mouse user can see how long a list
-is without scrolling first, and the fade is not the only sign a region scrolls. It shows on scroll or on hover, hides 900ms after the last of either,
-and stays lit permanently under the system's "always show scrollbars" setting
-(read once through the `system_scroller_style` Tauri command, exposed to
+pinned zone (`isUnderPinned`) the track starts at the head's hairline (`top:
+var(--reveal-inset)` plus 4px) and runs the full content height, and the thumb
+length comes from the visible height over the content height, never the whole
+box, so the head costs no vertical space and the track follows the inset when
+the head folds. It never takes width from the content, so a mouse user can see
+how long a list is without scrolling first, and the fade is not the only sign a
+region scrolls. It shows on scroll or on hover, hides 900ms after the last of
+either, and stays lit permanently under the system's "always show scrollbars"
+setting (read once through the `system_scroller_style` Tauri command, exposed to
 `ScrollFade` through `ScrollerStyleContext`). Pass `scrollbar="none"` to a
 `ScrollFade` that must never show a thumb (rare; most viewports want the
-default). A region that must drive its own scroll (a log that follows its
-tail) passes `viewportRef` and `onViewportScroll` instead of reaching for a
-raw scroller. A `textarea` or a `contenteditable`, which cannot be wrapped,
-gets the `.native-scroll` class instead: a thin native scrollbar in the same
+default). A region that must drive its own scroll (a log that follows its tail)
+passes `viewportRef` and `onViewportScroll` instead of reaching for a raw
+scroller. A `textarea` or a `contenteditable`, which cannot be wrapped, gets the
+`.native-scroll` class instead: a thin native scrollbar in the same
 `scrollbar-thumb` token.
 
 **Give it a bounded height**: `min-h-0 flex-1` inside a flex column, or a
@@ -722,42 +702,41 @@ sharp.
 
 **A sticky header blurs what passes under it; it never casts a shadow.** The
 pinned back row, the artifact page's pinned zone (back row and status bar
-together), the sliding header of a `RevealRegion` and the sticky rows of a
-list take `sticky-surface`: the background at 80% with `blur(12px) saturate(1.4)`.
-A header on `subtle`, a drawer's title row and a diff file header take
-`sticky-surface-subtle`, the light frost at 90% with `blur(3px) saturate(1.2)`,
-so a row that parks under the pinned zone never stacks two strong frosts. Under a
-session head the overlay and the sliding header take `sticky-surface-head`
-instead, the opaque `background` with no blur, and the pinned row adds none of its
-own, so the transcript never reads through the head controls and the head ends on
-one hairline. The two frosts are opaque under `prefers-reduced-transparency: reduce`. No `shadow-*`, no gradient band, no
-`bg-background` on the header itself. Its block padding leans down: the pinned zone
-is `pt-inset pb-default` (`PANE_RHYTHM.pinnedInset`), the page inset above, and a header under or inside it adds no
-inset of its own. Page content scrolls under the pinned zone, so the blur is
-what the reader sees there, and the scroller's top fade is off under it. A
-drawer's back link sits in the frame above its scroller, so nothing passes
+together), the sliding header of a `RevealRegion` and the sticky rows of a list
+take `sticky-surface`: the background at 80% over `--material-blur-thin`. A
+header on `subtle`, a drawer's title row and a diff file header take
+`sticky-surface-subtle`, the light frost at 90% over the same blur, so a row
+that parks under the pinned zone never stacks two strong frosts. Under a session
+head the overlay and the sliding header take `sticky-surface-head` instead, the
+opaque `background` with no blur, and the pinned row adds none of its own, so
+the transcript never reads through the head controls and the head ends on one
+hairline. The two frosts are opaque under `prefers-reduced-transparency:
+reduce`. No `shadow-*`, no gradient band, no `bg-background` on the header
+itself. Its block padding leans down: the pinned zone is `pt-inset pb-default`
+(`PANE_RHYTHM.pinnedInset`), the page inset above, and a header under or inside
+it adds no inset of its own. Page content scrolls under the pinned zone, so the
+blur is what the reader sees there, and the scroller's top fade is off under it.
+A drawer's back link sits in the frame above its scroller, so nothing passes
 under it and it needs no surface. The only edge is the `border-soft` hairline of
-`ScrollFade edge="line"`, which fades in over `--duration-quick` once the view is
-scrolled; the page scroller under a `RevealRegion` header takes it by default,
-without a top mask so a sticky row inside it stays sharp, drawn at the bottom of
-the pinned row when the scroller runs under it.
-`fadeEdges="end"` keeps the top edge to the sticky rows, so no hairline fade is
-drawn there.
+`ScrollFade edge="line"`, which fades in over `--duration-quick` once the view
+is scrolled; the page scroller under a `RevealRegion` header takes it by
+default, without a top mask so a sticky row inside it stays sharp, drawn at the
+bottom of the pinned row when the scroller runs under it. `fadeEdges="end"`
+keeps the top edge to the sticky rows, so no hairline fade is drawn there.
 
 ## Dividers separate chrome from content, never content from content
 
-Chrome and content separate with the edge of the content sheet, not with a
-line: the top bar, the left column and a studio rail draw no horizontal `Divider`
-against the content (the left column's one `h-px` separator between its doors and the
-Sessions list is inside the chrome), and the board header sits `gap-section` above its columns. A
+Chrome and content separate with the edge of the content sheet, not with a line:
+the top bar, the left column and a studio rail draw no horizontal `Divider`
+against the content and the board header sits `gap-section` above its columns. A
 `Divider` marks what is left of the boundary between chrome and a pane's
-content, never a boundary inside content. Allowed: a vertical divider inside
-the chrome (between top bar or footer groups), a pane's fixed header against its
+content, never a boundary inside content. Allowed: a vertical divider inside the
+chrome (between top bar or footer groups), a pane's fixed header against its
 scrolling body (the chat composer in a `PaneShell` dock, the `DrawerFrame`
-header, the comment action bar under the Branch thread), and inside a
-floating surface (popover, Search or run) the seam between its header or input and
-its list, at most one per side. A page whose dock reads as the end of its
-document (the orchestrated run, its queued hints over the composer) passes
+header, the comment action bar under the Branch thread), and inside a floating
+surface (popover, Search or run) the seam between its header or input and its
+list, at most one per side. A page whose dock reads as the end of its document
+(the orchestrated run, its queued hints over the composer) passes
 `dockEdge="space"` to `PaneShell`: no divider, the composer's own surface and
 the dock's padding separate it.
 
@@ -812,7 +791,7 @@ measured, not written down.
 acts at once with Undo. That way the thing being destroyed stays visible while
 the user decides and the page under it never moves. Its behaviour and trigger
 styling belong to
-[layout.md](../packages/ui/design/layout.md#action-zones).
+[actions.md](../packages/ui/design/actions.md#action-zones).
 
 **`Dialog` survives for the three cases an anchor cannot serve**: a full-screen
 viewer, a multi-step flow that owns the whole screen, and a blocking system
@@ -832,7 +811,7 @@ full-page surface, because their trigger stays visible and clickable no matter
 what is open under it. These use named tokens from the `@theme` block in
 `styles.css`, under `--z-index-*`. Tailwind v4 turns each key into a
 `z-<name>` utility. The values and their order are the table in
-[DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#z-index-tokens), with a
+[surface-ladder.md](../packages/ui/design/surface-ladder.md#z-index-tokens), with a
 native `<dialog>` above all of them in the browser's top layer.
 `no-token-bypass.test.ts` rejects `z-[N]` and a bare `z-N` above 40. A new global layer gets a named
 token and a row in the table.

@@ -1,16 +1,17 @@
 # Terminal in the dock
 
-> **Read this when** you change where a terminal opens, its folder picker, its tabs, its signals, Run in terminal, or its panel head. **Not for** the rail button ([session-tools.md](session-tools.md)) or the dock grid ([dock-grid.md](dock-grid.md)).
+> **Read this when** you change where a terminal opens, its folder picker, its tabs, its signals, Run in terminal, or its panel head. **Not for** the button in the footer bar ([session-tools.md](session-tools.md)) or the dock grid ([dock-grid.md](dock-grid.md)).
 
-One Terminal panel serves every terminal, and it only lives in the dock. The dock can hold up to three Terminal panels, each a group of shells
-([dock-grid.md](dock-grid.md#terminal-panels)); a shell no panel lists shows in the first. A terminal id is `<sessionId>::t<n>` for a session
-and `ws:<workspaceId>::t<n>` for the workspace (`terminalOwner.ts`). A session has
-no Terminal page of its own. A saved location naming an old Terminal page or session
-terminal lens lands on the Overview (`withoutRemovedPages`).
+One Terminal panel serves every terminal, and it only lives in the dock. The dock
+can hold up to three Terminal panels, each a group of shells
+([dock-grid.md](dock-grid.md#terminal-panels)); a shell no panel lists shows in the
+first. A terminal id is `<sessionId>::t<n>` for a session and
+`ws:<workspaceId>::t<n>` for the workspace (`terminalOwner.ts`). There is no
+Terminal page.
 
 ## Terminal opens in the right dock
 
-⌃` (`terminal.studio`), the rail button, the Go menu and
+⌃` (`terminal.studio`), the tool button, the Go menu and
 Search or run all run `toggleTerminalDock`: on a session page the session's terminal
 on its worktree, elsewhere the workspace folder terminal (`openWorkspaceTerminal`,
 owner `ws:<workspaceId>`, drawer `sessionId: null`).
@@ -35,7 +36,7 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
 }`, `TerminalDrawer` in `DrawerHost`, side sizing). Every door uses it: the mount
   row and diff `Open in Terminal`, the rebase banners (`openMountTerminal`), the
   session row menu, ⌘K `Open <repo · branch> in terminal`
-  (`session.openWorktreeTerminal`, one per worktree) and ⌘⌥T.
+  (`session.openWorktreeTerminal`, one per worktree).
 - **Run in terminal** (a command tool card or a shell block in a message,
   `useRunInTerminal`) is that path with a `prefill` from `typedCommandOf`: one line as
   typed, several as one bracketed paste, control characters dropped, no line end. It
@@ -61,18 +62,21 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   never runs under the menu, and the selected tab scrolls into view. The
   head keeps `terminalHeadMinWidthOf` for one tab and the plus. A merged cell keeps natural
   widths in its own scroller.
-- **A tab** is a state dot, the terminal icon, the name (double click renames) and an x,
-  on every tab at any width (no action shows only on hover). Below 96px an exited tab
-  keeps its Restart only while it is the shown tab. The dot is `running`, `idle`, `stopped` (the shell exited),
-  `failed` (the last command exited non-zero, or the shell did not open) or `needsYou`
-  (a run that opened no port in 30 seconds and still runs), from `terminalTabStateOf`. An exited tab keeps a Restart beside the x. There is no port chip.
-- **Hover on a tab** (`TerminalTabCard` on the shared `HoverCard`, a registered hover
-  surface that stays while the pointer is on it, and the Branch page keeps no port chip): the state, what runs, the folder, the branch, the session it belongs
-  to and its uptime, and one button per port the terminal's process tree listens on
-  (`useTerminalPorts`). One poll of `terminal_list_live` feeds the busy ledger and the ports
-  (`terminalLiveFeed`, read by `useTerminalLive`); it runs while a reader is mounted and
-  stops with none. A port opens through `openWebLink`, in the Goodboy browser unless
-  the links setting says otherwise.
+- **A tab** is a state dot, the terminal icon, the name (double click renames) and
+  an x, on every tab at any width (no action shows only on hover). Below 96px an
+  exited tab keeps its Restart only while it is the shown tab. The dot is `running`,
+  `idle`, `stopped` (the shell exited), `failed` (the last command exited non-zero,
+  or the shell did not open) or `needsYou` (a run that opened no port in 30 seconds
+  and still runs), from `terminalTabStateOf`. An exited tab keeps a Restart beside
+  the x.
+- **Hover on a tab** (`TerminalTabCard` on the shared `HoverCard`, a registered
+  hover surface that stays while the pointer is on it): the state, what runs, the
+  folder, the branch, the session it belongs to and its uptime, and one button per
+  port the terminal's process tree listens on (`useTerminalPorts`). One poll of
+  `terminal_list_live` feeds the busy ledger and the ports (`terminalLiveFeed`, read
+  by `useTerminalLive`); it runs while a reader is mounted and stops with none. A
+  port opens through `openWebLink`, in the Goodboy browser unless the links setting
+  says otherwise.
 - The scope chip is `TerminalScopePicker`, a combobox named `Terminal folder` at the
   left of the foot: the last segment of the branch in mono
   (`scopeNamesOf`), cut with an ellipsis when it is still long. Its tooltip names the
@@ -80,19 +84,21 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   shows the worktree folder hash. A small info dot on it counts the running shells of other sessions
   (`elsewhereNoteOf`, the dot's label, for example `1 shell running in other
 sessions`).
-- Its menu follows the session in front of the page (`terminalFocusSessionOf`), so with two
-  sessions side by side it follows the focused cell, and a moved focus reorders the list and
-  the default of a new tab. The shell on screen never moves. It names each place
-  `project · branch` in one searchable list (`terminalTargets`, from `pickerClusters`, the
-  builder the Terminal studio uses): first the worktrees of that session, then the attached
-  worktrees of the other open sessions of the workspace, each group under its session title,
-  then the main checkout of each project and the workspace folder, and, without a branch, the
-  session folder. A search also matches the session title. An info dot marks a place where a
-  shell runs a process. A pick opens or reuses a shell there (`openSessionTerminal`): the tab
-  belongs to the session that owns the worktree, so a pick from another cell opens a tab of
-  that session while the dock stays on the focused one; the workspace folder opens a
-  workspace-owned tab. Each scope keeps its own tabs, and nothing is killed. A session with
-  several worktrees has no strip of worktree tabs: the menu is the switch.
+- Its menu follows the session in front of the page (`terminalFocusSessionOf`), so
+  with two sessions side by side it follows the focused cell, and a moved focus
+  reorders the list and the default of a new tab. The shell on screen never moves.
+  It names each place `project · branch` in one searchable list (`terminalTargets`,
+  from `pickerClusters`, shared with the other pickers): first the worktrees of that
+  session, then the attached worktrees of the other open sessions of the workspace,
+  each group under its session title, then the main checkout of each project and the
+  workspace folder, and, without a branch, the session folder. A search also matches
+  the session title. An info dot marks a place where a shell runs a process. A pick
+  opens or reuses a shell there (`openSessionTerminal`): the tab belongs to the
+  session that owns the worktree, so a pick from another cell opens a tab of that
+  session while the dock stays on the focused one; the workspace folder opens a
+  workspace-owned tab. Each scope keeps its own tabs, and nothing is killed. A
+  session with several worktrees has no strip of worktree tabs: the menu is the
+  switch.
 - The menu's `Elsewhere` group names the running shells of other sessions by session,
   project and branch; a pick remembers that folder for the session and opens it
   (`pickElsewhereShell`), so the shell shown is the one picked. The Run menu
@@ -134,3 +140,41 @@ failed in <project>` (or `finished`), with `Open output`, from
 - `⌘T` (`terminal.newTab`) adds a tab to the selected worktree while one has focus.
   ⌘K has `Terminal` (`goto:terminal`, the dock), `New terminal`
   (`action:new-terminal`) and, with worktrees, `Open <repo · branch> in terminal`.
+
+## The shell and its screen
+
+- **One tab has one PTY size**, so a tab never shows in two panes.
+  `createTerminalDriver` sends sizes through `createResizeQueue`, one
+  `terminal_resize` at a time: it skips a size the PTY already has and drops a
+  measure that a newer one replaced. A resize that lands before the PTY opens fails
+  with `not_open`, so the fit after the first output sends the size again.
+- **A terminal stays alive.** `terminalInstanceCache` keeps one `TerminalInstance` per
+  terminal id (`isKeptAlive`), and a tab switch moves its host element into the new
+  container, so nothing replays. It keeps its output and exit listeners while detached.
+  `TerminalPane` sweeps the cache against `liveTerminalIdsOf` whenever the tabs change, so
+  a closed tab frees its terminal. A panel without `isKeptAlive`, such as the provider
+  login, builds and disposes.
+- **Nothing above the shell changes its rows.** The open error, the ended command strip
+  and the command suggestion (`lead`) lie in an absolute stack over the panel.
+- **Exit status.** `terminal_shell_hook.rs` writes zsh startup files under the app data
+  folder and points `ZDOTDIR` there; they source the person's own files. The hook runs
+  under `emulate -L zsh`, appends to `precmd_functions` and `preexec_functions` and
+  survives `setopt nounset`. It prints `ESC ] 633;D;<code>;<command> BEL`, which
+  `terminal_exit_mark.rs` reads, so the status never comes from typed keys. It has no
+  switch; a stored `terminal.exitStatus` of `false` still keeps it off.
+- **What a tab runs** is `foregroundCommand` of `terminal_list_live`, shaped by
+  `foregroundLabelOf`, with `terminalCommandOf` as the fallback.
+- **Renderer.** The WebGL addon loads after the first `open`. `clearTextureAtlas`
+  runs when a font loads, the window turns visible, the pixel ratio changes, the
+  terminal is reattached or the theme changes (`watchTerminalAtlas`,
+  `watchTerminalFit`): an old atlas draws broken text. `terminal.plainRenderer` set
+  to `true` turns the addon off, live. `LazyGenericTerminalPanel` waits for
+  `loadTerminalFont` before the first panel mounts.
+
+### The command strip
+
+`TerminalCommandSuggestion` keeps the first `run-failing-test` or `next-script` move on
+screen (`terminalCommandMoveOf`), and `commandRunOf` decides whether it runs or types.
+Typed text is a `cd` to its folder first, never a return at the end (`promptTextOf`), and
+goes only to the terminal on screen. Add to prompt is off while that shell is busy or
+ended. Not now has Undo, as in Next.

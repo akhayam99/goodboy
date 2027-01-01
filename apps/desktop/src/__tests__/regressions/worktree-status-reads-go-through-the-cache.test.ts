@@ -89,7 +89,7 @@ describe('git state of a worktree is read through the cache', () => {
       grown,
       `read the git state of a worktree with readWorktreeStatusNow, ensure or read from ` +
         `store/runtime/worktreeStatuses/cache.ts, so every surface shares one answer ` +
-        `(docs/file-system.md, Store slices). The allowlist only shrinks:\n${grown.join('\n')}`,
+        `(docs/file-system.md#store-slices). The allowlist only shrinks:\n${grown.join('\n')}`,
     ).toEqual([]);
   });
 

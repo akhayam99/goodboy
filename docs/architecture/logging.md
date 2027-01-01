@@ -2,8 +2,7 @@
 
 > **Read this when** you write a log line, print an error, or change where the
 > app log lives and how it rotates. **Not for** render crashes
-> ([frontend.md](frontend.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> ([frontend.md](frontend.md)).
 
 Every build starts the log plugin first in `setup` (`src-tauri/src/logging.rs`),
 before anything else that can warn. It writes one local file, `goodboy.log`, in
@@ -46,8 +45,7 @@ only, credentials inside URLs hidden, cut at 200 characters.
 - **A step that ended silently.** `step_end_log::log_step_end` writes
   `[turns] step ended without a result agent <id>: <reason>` when a workflow
   step still runs after its turn settled with nothing to continue it
-  ([workflows.md](../workflows.md) → When a step stops without its done
-  marker). It holds the agent id and a fixed reason, nothing from the
+  ([stream.md](../turns/stream.md)). It holds the agent id and a fixed reason, nothing from the
   conversation. Control characters become spaces, and each field is cut at 200
   characters.
 

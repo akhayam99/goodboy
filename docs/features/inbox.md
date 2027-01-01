@@ -4,7 +4,7 @@ Connect your trackers and code hosts once. Their work lands in one list called T
 
 ### Supported tools
 
-Connect GitHub, GitLab, Bitbucket, Jira, Linear, Sentry and Slack in **Accounts**, a place of the rail. Slack threads have their own page, [Team](team.md). The others feed Tasks and can start a session with its brief drafted.
+Connect GitHub, GitLab, Bitbucket, Jira, Linear, Sentry and Slack in **Accounts**, in the sidebar. Slack threads have their own page, [Team](team.md). The others feed Tasks and can start a session with its brief drafted.
 
 ### Agents use your tools
 
@@ -39,7 +39,7 @@ A tool that didn't load, or is rate limited, says so in a notice under its group
 
 #### See what is new
 
-What arrived since you last looked has a small dot before its title, and the chip counts them ("2 new"). The dots stay until you leave, and the next visit starts clean. The very first visit marks nothing. Tasks in the places rail shows a dot while something assigned to you arrived and you haven't looked yet.
+What arrived since you last looked has a small dot before its title, and the chip counts them ("2 new"). The dots stay until you leave, and the next visit starts clean. The very first visit marks nothing. **Tasks** in the sidebar shows a dot while something assigned to you arrived and you haven't looked yet.
 
 #### Open an item
 

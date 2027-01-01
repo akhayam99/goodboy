@@ -238,7 +238,7 @@ codex exec --json --skip-git-repo-check --model <ID> --cd <DIR> -s <SANDBOX> -
   `--dangerously-bypass-approvals-and-sandbox`
 - With `workspace-write` Goodboy adds `-c sandbox_workspace_write.network_access=true`,
   except for an Auto child whose launch guard asks before dependencies
-  (`launchGuard.isNetworkOff`, [the launch guard](../auto.md#launch-guard))
+  (`launchGuard.isNetworkOff`, [the launch guard](../auto/launch-guard.md))
 - `--skip-git-repo-check` is required, or codex refuses folders it does not trust
 - On Windows every run gets `-c windows.sandbox=unelevated`: a restricted token
   of the same person. The elevated sandbox runs commands as another user, who

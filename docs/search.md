@@ -1,9 +1,6 @@
 # Search
 
-> **Read this when** you change what ⇧⌘F finds, how the local search index is
-> kept, or how a hit lands in its view. **Not for** ⌘K Search or run (see
-> [navigation/model.md](navigation/model.md#the-k-palette)) or code search
-> inside a repository (the editor and the Explore pane).
+> **Read this when** you change what ⇧⌘F finds, how the local search index is kept, how a hit lands in its view, or the find bar of ⌘F. **Not for** ⌘K Search or run, see [palette.md](navigation/palette.md), or who claims ⌘F, see [shortcuts.md](navigation/shortcuts.md#find-and-search).
 
 Search reads one local index in the app's own database. Nothing leaves the
 machine: the index holds only text the database already holds, lives in the
@@ -59,7 +56,7 @@ skips the delete trigger still leaves one doc.
 A trigger body reads only its own row and the `search_*` tables. It never
 reads another source table: a trigger that names a table breaks the
 `ALTER TABLE ... RENAME` of that table's next rebuild (see
-[traps.md](traps.md#traps-in-the-toolchain)). So a doc stores only what its
+[toolchain.md](traps/toolchain.md)). So a doc stores only what its
 own row knows. The workspace of a message, the provider of an agent and the
 archived state of a session are joined at query time, which also keeps them
 current when they change.
@@ -184,19 +181,23 @@ results and its preview.
 one target from its kind and its state, and `openSearchHit` runs it through
 the one door (`navigate`, or the opener the rest of the app uses). When an artifact opens in the panel, the find bar in view reads the panel body only (`startViewFind` `scope: 'panel'`).
 
-| Kind                    | Lands on                                                                                                     | Refuses when                               |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| Session                 | The session                                                                                                  | It is archived                             |
-| Message                 | Its agent's transcript, scrolled to the message                                                              | The session is archived, the agent is gone |
-| Agent                   | The agent                                                                                                    | Same                                       |
-| Plan, report, wireframe | The panel beside the session you are on; otherwise its Artifacts page (`openArtifactAnywhere`)               | The session is archived                    |
-| Decision                | The Context drawer on its number, highlighted                                                                | The decision is gone                       |
-| Question                | The Questions lens with the question focused                                                                 | The session is archived                    |
-| Issue                   | The issue lens of its session, or the Tasks record when it is starred                                        | Nothing to open                            |
-| Pull request            | Its Branch page on Pull request (**Open pull request**), or its page on the code host when no session has it | No session and no link                     |
-| Branch                  | The Branch page of its mount                                                                                 | The branch left the session                |
-| Workflow                | The Lead and workflows page of Settings with that workflow open (a step hit opens its workflow)              | Its workspace is gone                      |
-| Comment                 | The Comments tab of the Branch page                                                                          | The session is archived                    |
+The switch in `searchHitTarget` is the list. What it does not explain:
+
+- A message opens its agent's transcript, scrolled to the message.
+- An artifact opens in the panel beside the session you are on, otherwise on its
+  Artifacts page (`openArtifactAnywhere`).
+- A question opens on its own run or agent page (`openQuestion`), a decision on its
+  number in the Context tab, highlighted.
+- An issue opens in its session, or as a Tasks record when it is starred.
+- A pull request opens its Branch page, or its page on the code host when no session has
+  it.
+- A branch opens its Changes, a comment the Comments tab, or the Overview when the note
+  has no branch.
+- A workflow opens in the Workflows tab of the Workspace page; a step hit opens its
+  workflow.
+
+A hit is refused when its session is archived, or when the agent, the decision, the
+branch or the workspace it needs is gone.
 
 A refused hit stays in the list, dimmed, and the preview says why; Enter
 does nothing on it. A hit in another workspace switches to it first, the

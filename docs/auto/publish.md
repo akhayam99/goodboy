@@ -196,17 +196,3 @@ keeps them held ("Not opened: you declined the push of <branch>, and the pull
 request needs it online first"), Push now opens them. One held at Allow with no
 grant is checked against the row of now, and asks (`grant-pr-held-<delegation>`)
 if it now says Ask.
-
-## Tests
-
-`publishGates.sqlite.test.ts` runs both gates on one mount per host (GitHub,
-GitLab, Bitbucket): held pushes and their answers, retries, a newer commit,
-force, the held text and its answers, the pull request behind the push row, the
-pinned commit, a refused host change, a stale generation and a failed save after
-the host opened it. The `work-lead-push` scene data is
-`features/auto/testing/workLeadPushView.ts`. `mergeReach.sqlite.test.ts` runs
-each merging choice, a host with no auto-merge, a throw, Open on a held pull
-request and a merge ask on a non scribe. `mergeAsk.sqlite.test.ts` runs the ask:
-yes, no, a refusing host, two windows, a restart, a stop, a push of a newer commit, an
-auto-merge that can't be turned off and the finish. `mergeCommit.sqlite.test.ts` runs
-the rule of the commit and what the host really has.

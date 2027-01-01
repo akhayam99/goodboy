@@ -1,6 +1,11 @@
-# The Checks and Work tabs
+# The Checks and Runs tabs
 
-> **Read this when** you change the Checks tab or the Work tab of the Branch page, a check agent on its row, the Runs tab of a branch or how a run opened from it comes back. **Not for** the header step that starts a check fix ([branch-page.md](branch-page.md#the-one-step)) or the session's own Runs ([lens-surfaces.md](lens-surfaces.md#runs)).
+> **Read this when** you change the Checks tab or the Runs tab of the Branch page, a
+> check agent on its row or how a run opened from it comes back. **Not for** the
+> header step that starts a check fix, see
+> [branch-page.md](branch-page.md#the-one-step), the chain from analysis to push,
+> see [next-steps.md](../concepts/next-steps.md#failing-checks), or the list of runs
+> of a session, see [runs-list.md](../workflows/runs-list.md).
 
 ## Checks
 
@@ -15,25 +20,32 @@ The checks of the pull request.
   `checkRowResultOf`), and the Checks tab carries a live dot on every tab
   (`checkTabLiveOf`). One agent works per branch
   ([branch-page.md](branch-page.md#every-verb-does-the-work-where-you-stand)).
+- **The words.** `checkItemWorkStateOf` turns the chain of an analyzed check into a word
+  of `ITEM_WORK_WORDS`, and `checksWordOf` words the checks of the whole request, for
+  every place that shows them. `useAnalyzedCheck` finds the fix of a check that ran again
+  by its name.
+- **No row jumps.** `useHeldCheckGroups` keeps each row in the group it had when the tab
+  opened, for that session, branch and request.
 - **`Run again`** sits on a failed or timed out GitHub Actions row of a live request
   (`useCheckRerun`, `checkReruns`). It runs every failed job of that workflow run
   (`gh run rerun --failed`). The state is kept per repository and workflow run, so
   each failed row of the run reads `Runs again` until GitHub answers or 90 seconds
-  pass, and a second press asks nothing. A newer job of the same run is a new failure. A refusal shows its
-  reason on the row, which stays red. Next's Rerun goes through the same door.
+  pass, and a second press asks nothing. A newer job of the same run is a new
+  failure. A refusal shows its reason on the row, which stays red. Next's Rerun goes
+  through the same door.
 - **Other hosts.** A GitLab or Bitbucket session reads its checks through the same
   five states once its host's `canReadChecks` is on (GitLab: the jobs of the head
   pipeline, a job allowed to fail counts as skipped; Bitbucket: its commit
-  statuses). A token that cannot read pipelines gets the denied notice with `Open
-GitLab in Connections`. While it is off the tab says Goodboy does not show that
-  host's checks yet (`checksViewOf`).
+  statuses). A token that cannot read pipelines gets the denied notice with
+  `Give it access` and `Check again` (`ChecksDeniedNotice`). While it is off the tab
+  says Goodboy does not show that host's checks yet (`checksViewOf`).
 
-## Work
+## Runs
 
-The last tab is named `Runs`. It holds the runs that worked on the branch as one
-list (`BranchWorkRuns`, over the branch group the session page draws for this
-mount, `branchGroupKeyOfMount`), so the two can never disagree. It draws from the
-runs alone: it waits for no question and no artifact.
+The last tab (`work` in the address and in the code) holds the runs that worked on
+the branch as one list (`BranchWorkRuns`, over the branch group the session page
+draws for this mount, `branchGroupKeyOfMount`), so the two can never disagree. It
+draws from the runs alone: it waits for no question and no artifact.
 
 - A row is a dot, the title, a state word, an age and one verb
   (`BranchWorkRunRow`). A Lead is a row like any other run; its agents are on its
@@ -49,15 +61,13 @@ runs alone: it waits for no question and no artifact.
   `branchGroupShownCountOf`). An archived row keeps its row menu, so `Restore`
   is on it. A branch whose runs are all archived shows only that fold. Artifacts
   and questions are not on this tab.
-- The tab reads the Leads of the session when the store has none
-  (`useBranchWork`), so an older or finished Lead is listed even when no other page read it. A Lead that
-  worked on two branches is on both, once each
+- The tab reads the Leads of the session when the store has none (`useBranchWork`),
+  so an older or finished Lead is listed even when no other page read it. A Lead
+  that worked on two branches is on both, once each
   ([runs-list.md](../workflows/runs-list.md) has the membership rule).
 - The tab loads the session's open questions when the store has none
   (`useBranchWork`), so a reload on this page still reads `Answer`.
-- The tab has no story line, no `Leads` block, no cost, model, origin or progress
-  column, no `also on` chip, no branch chip and no `All runs` button, since the tab
-  already is the branch.
+- The rows show no branch and no `Also on` chip, since the tab already is the branch.
 - With no run the tab says `No runs on this branch yet`.
 
 ### The count
@@ -84,7 +94,7 @@ The tab body comes from one registration module of the session feature,
 
 ### Leaving and coming back
 
-- A run or an agent opened from Work, by a row or by a row menu action, marks the
+- A run or an agent opened from this tab, by a row or by a row menu action, marks the
   new history entry with `Focus.runGroup` (`useMarkBranchWorkLeave`, written on the
   entry as it lands, not through `amendFocus`, which would sync that entry to the
   page still showing). So Scripts keep the mount the run was opened from

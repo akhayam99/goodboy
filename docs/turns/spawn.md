@@ -13,7 +13,7 @@
   [../query-bridge.md](../query-bridge.md).
 - **The child is its own process, not a clean one.** It inherits the app's
   environment with the resolved PATH on top
-  ([../architecture.md](../architecture.md#subprocess-environment)), minus the
+  ([environment.md](../architecture/environment.md)), minus the
   variables a parent Claude session would leak. It runs in its own process
   group, so cancelling a turn stops everything it started.
 - **Write scope is explicit.** The writable mounts and their git common
@@ -28,7 +28,7 @@
 - **One envelope per line.** Each stdout line is a `turn_event`, capped per
   line, then one end envelope with the exit code and stderr. When the end of
   the turn stopped processes the CLI left running, a `reaped` envelope comes
-  first ([../architecture.md](../architecture.md) → Processes Goodboy starts)
+  first ([processes.md](../architecture/processes.md))
   and becomes a `processes_stopped` event.
 
 ## Confined roles
@@ -39,17 +39,25 @@ says, so `bypassPermissions` never widens it. An agent started by hand sends
 none. The Lead's children send their role, every turn of the Lead sends `auto`
 (`confinedRoleOf.ts`), and **Answer without editing** sends `scout`.
 
-`scout`, `planner`, `investigator`, `reviewer`, `auto` and any unknown role
-are read-only:
+`scout`, `planner`, `investigator`, `reviewer`, `scribe`, `git`, `auto` and any
+unknown role are read-only (`READ_ONLY_ROLES`):
 
-| CLI             | Read-only shape                                                                                                                                                                                                                                                                                                      |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude          | `--tools Read,Grep,Glob` in plan mode (Auto, `confinedRole: 'auto'`, runs in `default` mode, or `bypassPermissions` in Full access: `effective_permission_mode`), `--allowedTools` with scoped `Read(...)` grants only (`is_scoped_read_grant`), a deny list with Bash, the edit tools and the native subagent tools |
-| Codex           | `-s read-only`, no extra roots: no writes, read-only commands still run                                                                                                                                                                                                                                              |
-| Cursor          | Loses its bypass flags, runs `--mode plan`                                                                                                                                                                                                                                                                           |
-| Agy             | `--mode plan`                                                                                                                                                                                                                                                                                                        |
-| Gemini, Copilot | Lose their bypass flags                                                                                                                                                                                                                                                                                              |
-| opencode        | Loses its bypass flag, runs `--agent plan`: no edits, shell commands still run                                                                                                                                                                                                                                       |
+- **Claude**: `--tools Read,Grep,Glob` in plan mode, `--allowedTools` with scoped
+  `Read(...)` grants only (`is_scoped_read_grant`), and a deny list with Bash, the
+  edit tools and the native subagent tools. Two roles differ
+  (`effective_permission_mode`):
+  - A child of the Lead carries the tools of its job (`roleTools`), which add a
+    Bash allow list, and runs in `default` mode
+    ([tools.md](../auto/roles/tools.md#what-each-job-may-do)).
+  - The Lead holds `Grep` and `Glob` only, with `Read` on a turn with an attached
+    file, and runs in `default` mode, or `bypassPermissions` in Full access.
+- **Codex**: `-s read-only`, no extra roots. No writes; read-only commands still
+  run.
+- **Cursor**: loses its bypass flags, runs `--mode plan`.
+- **Agy**: `--mode plan`.
+- **Copilot**: loses its bypass flags.
+- **opencode**: loses its bypass flag, runs `--agent plan`. No edits; shell
+  commands still run.
 
 A read-only Claude or Copilot role also gets `--add-dir` for the session's project
 folders and each project's main checkout (`readRoots`, built by `buildTurnReadRoots`),
@@ -65,8 +73,9 @@ on top, and a child's grants lose the checks, `git fetch` and every history comm
 (`roleToolFlagsOf`, `isReadOnly`).
 
 Auto has no Bash allow rule and never calls Goodboy from inside its turn; its
-decision is the block it ends its reply with. For `implementer`, `tester` and
-`docs` the session mode stays, and Claude loses `Task` and `Agent`.
+decision is the block it ends its reply with. For a writer role
+(`WRITER_ROLES`: `implementer`, `tester`, `docs`, `ci-fixer`, `rewriter`) the session
+mode stays, and Claude loses `Task` and `Agent`.
 
 Before the spawn, `providers/cli_probe.rs` reads the binary's `--version` and
 `--help` once per file (resolved path, size and modification time, so an update

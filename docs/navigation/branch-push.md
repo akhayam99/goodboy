@@ -1,10 +1,15 @@
 # Pushing from the Branch page
 
-> **Read this when** you change how the Branch page pushes: `Push N fixes` and its preview, the push banner, the rebase job banner, a failed push and its fix agent, stale dependencies or the worktree setup line. **Not for** which step the header shows ([branch-page.md](branch-page.md#the-one-step)) or the rebase on Commits ([branch-commits.md](branch-commits.md)).
+> **Read this when** you change how the Branch page pushes: `Push N fixes` and its
+> preview, the push banner, the rebase job banner, a failed push and its fix agent,
+> stale dependencies or the worktree setup line. **Not for** which step the header
+> shows, see [branch-page.md](branch-page.md#the-one-step), how a reply is
+> published, see [fix-runs.md](../concepts/fix-runs.md#publishing), or the rebase on
+> Commits, see [branch-commits.md](branch-commits.md#rebase-on-main).
 
-Push, Publish and Retry go through the publish machinery: a frozen preview pinned
-under the session head, drift, and the result per thread. Only the header pushes
-everything: a thread has no Push, Push again or Sync button.
+Push, Publish and Retry go through one publisher: a frozen preview, drift, and the
+result per thread. Only the header pushes everything: a thread has no Push, Push
+again or Sync button.
 
 ## Push N fixes
 
@@ -59,9 +64,9 @@ A commit of somebody else leads the header instead: `Add it under yours` runs
 ## The banners
 
 **The push banner** (`PushBanner`, the only push one) sits first in `BranchBodyTop`,
-under the tabs and above the scroller, so it never scrolls or steps away.
-**The rebase job banner** sits under it, one gap below (`JobBanner`, `features/history/JobBanner`):
-one strip for a rebase on main, on every tab.
+under the tabs and above the scroller, so it never scrolls or steps away. **The
+rebase job banner** sits under it, one gap below (`JobBanner`,
+`features/history/JobBanner`): one strip for a rebase on main, on every tab.
 
 The job banner reads the branch's stop (`rebaseStopOf`, through `useRebaseStop` and
 `selectRebaseStop`): the run in `historyRuns` while this window has it, else one
@@ -210,5 +215,5 @@ The header also holds the worktree setup line (`BranchSetupOffer` around
 works, and on a failure the error's last line with **Retry**; a setup that ran fine
 shows nothing, and so does one still waiting once an agent has worked in that
 folder, unless it is held for the person
-([mounts.md](../mounts.md#a-new-worktree-starts-usable)). On Changes it is a slim row under the toolbar
-([branch-changes.md](branch-changes.md#the-toolbar)).
+([new-worktree.md](../mounts/new-worktree.md#what-a-new-worktree-lacks)). On Changes it is a slim
+row under the toolbar ([branch-changes.md](branch-changes.md#around-the-code)).

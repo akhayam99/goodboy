@@ -1,13 +1,13 @@
 # Recipe: add a provider
 
-> **Read this when** a new agent CLI or API provider joins the app next to Claude, Cursor, Codex, Gemini, Copilot, OpenCode, OpenRouter, Moonshot, Grok Build, Droid and Kimi Code.
-> **Not for** a new model of an existing provider ([providers.md](../providers.md) → Models and effort owns that), or a new host for pull requests ([host-adapter](host-adapter.md)).
+> **Read this when** a new agent CLI or API provider joins the app next to the ones in `PROVIDER_IDS`.
+> **Not for** a new model of an existing provider ([models-and-effort.md](../providers/models-and-effort.md)), or a new host for pull requests ([host-adapter](host-adapter.md)).
 
 A provider is one row of two tables that a test keeps equal, plus the catalog, the commands and the screens that name it. Do the steps in this order; each one has a guard that fails when it is skipped.
 
 ## Steps
 
-1. Read the rule first: every version and sign-in check runs through `proc/probe.rs`, which puts the CLI in its own process group and kills and reaps it on the deadline ([providers.md](../providers.md) → How the checks read the answer). A check that starts a CLI any other way is wrong.
+1. Read the rule first: every version and sign-in check runs through `proc/probe.rs`, which puts the CLI in its own process group and kills and reaps it on the deadline ([sign-in-checks.md](../providers/sign-in-checks.md#how-the-checks-read-the-answer)). A check that starts a CLI any other way is wrong.
 2. Add the id to `ProviderId` and `PROVIDER_IDS` in `packages/types/src/provider-registry.ts`, and its kind to `PROVIDER_KIND` in `packages/core/src/providers/provider-catalog.ts`. The compiler then lists every `Record<ProviderId, ...>` that needs a row.
 3. Add the Rust row: `PROVIDER_SPECS` in `apps/desktop/src-tauri/src/providers/spec.rs` (id, CLI family, binary, chat shape, sign-in check). A new CLI family also adds a `Cli` variant in `providers/cli_args.rs` with its argv, its read-only policy and its stdin rule, and a case in `providers/cli_probe.rs` for the flags it must list. A provider that rides an existing binary reuses that binary and CLI.
 4. Add the sign-in check in `providers.rs` (`check_<name>_auth`, parsed from the CLI's own words, exit code and output together), and the `refresh_<name>_status` command with its entry in `lib.rs` and `window-commands.json`.
@@ -27,7 +27,7 @@ A provider is one row of two tables that a test keeps equal, plus the catalog, t
 
 ## Docs that move
 
-[providers.md](../providers.md) (the table of providers, Commands per provider, Connect tiers, The provider table), [features/providers.md](../features/providers.md) when a person sees the provider, and the matching line of `FEATURES.md`.
+[sign-in-checks.md](../providers/sign-in-checks.md) (the provider table, the connect tiers, the commands per provider), [connect.md](../providers/connect.md) (what a person does to connect it), [features/providers.md](../features/providers.md) when a person sees the provider, and the matching line of `FEATURES.md`.
 
 ## Failure-mode rows that apply
 

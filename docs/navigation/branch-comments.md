@@ -1,78 +1,147 @@
-# The Comments tab and fix runs
+# The Comments tab
 
-> **Read this when** you change the Comments tab of the Branch page: its list, the open comment drawer, the comment words, `Fix comments`, a fix run's drawer or a count on a Comments surface. **Not for** threads drawn in the diff ([diff-notes.md](diff-notes.md)), pushing the fixes ([branch-push.md](branch-push.md)) or bulk answers and Undo ([concepts.md](../concepts.md)).
+> **Read this when** you change the Comments tab of the Branch page: what a
+> comment or a note is, its word and group, the list, the open comment and its
+> keys, the drawer of a fix run, what git says about a comment, or a count of
+> comments. **Not for** how a fix starts, lands and is pushed, see
+> [fix-runs.md](../concepts/fix-runs.md), a run started from comments, see
+> [comment-runs.md](comment-runs.md), or threads drawn in the diff, see
+> [diff-notes.md](diff-notes.md).
 
-Comments is one flow: the list across the page, and the open comment in the drawer
-beside it (kind `conversation`, side tier), the same pattern as a check opening the
-Debugger.
+Comments is one flow: the list across the page, and the open comment in the
+drawer beside it (kind `conversation`, side tier).
 
-- It exists when a pull request exists or any comment does, a local note or a
-  thread open or resolved. Without a pull request the primary is `Create PR` (the
-  form replaces the tab body) and
-  Comments lists the session's notes.
-- Everything it shows comes from one durable conversation model and everything it
-  sends goes through one publisher, so a restart finds the same rows in the same
-  states and no second path pushes a reply or closes a thread.
-- "Resolve" names the area, never a button.
+- The tab exists when a pull request exists or any comment does, a note or a
+  thread, open or resolved.
+- Everything it shows comes from one saved model and everything it sends goes
+  through one publisher, so a restart finds the same rows in the same states and
+  no second path pushes a reply or closes a thread.
+- "Resolve" names the area in the code, never a button. "Review" is the former
+  name of the tab.
+
+## Notes and threads
+
+A **note** is a comment on a line of the diff that stays in Goodboy: yours, or one
+an agent reviewer left. A note never publishes on its own.
+
+A `resolve_threads` row (`packages/db/src/queries/resolve-thread.ts`) is the saved
+record of one review thread, issue comment or note. It keeps its state, its
+verdict, its draft reply and the commits that answer it. Every open review thread
+gets one as soon as Goodboy reads the pull request, and so does every open note.
+
+- An agent reviewer's comments on a branch without a pull request are kept as
+  notes, and stay notes when one arrives. Only `Post to GitHub` turns a note into a
+  draft review comment and closes it.
+- A note has no reply to write: `Apply fix` keeps the fix and closes the note.
+  Reopening a closed note opens a new generation of the record, so the resolved
+  history stays beside it.
+- A note shows even while the host is still loading or failed.
+
+## Reading the pull request
+
+Goodboy reads every page of threads GitHub returns. If the read fails, the tab
+shows the error from `gh` instead of an empty list.
+
+The detail reads reviews, review requests and checks in three separate `gh pr
+view` calls, so a field the access cannot read never hides the others. Each read
+comes back `ok`, `denied` or `failed` (`checksRead`, `reviewsRead`,
+`reviewRequestsRead`) with the first line of the error.
+
+- `classifyGhFailure` decides `denied`. It mirrors the marker lists in
+  `apps/desktop/src-tauri/src/github.rs`, and a parity test fails when they
+  drift.
+- When GitHub denies the checks rollup, the list and view calls ask again
+  without it and the pull request carries `checksUnknown`. The Checks tab and
+  the merge gates then say Checks unknown, never no checks.
+
+## The word of a comment
+
+Every comment shows one word, the same on every surface. One pure projection owns
+it (`apps/desktop/src/features/resolve/commentProjection.ts`):
+`RESOLVE_WORD_LABEL` holds the words, `RESOLVE_GROUP_OF_WORD` the group of each and
+`RESOLVE_WORD_RANK` the order. The groups are **Needs you**, **Working**, **Done**
+and **Left open on** the host. A comment nobody started reads **Open** and sits in
+Needs you.
+
+What the words do not say by themselves:
+
+- **Fix ready** and **Answered** wait for you: a fix, or a reply with no change.
+- **Applied** means accepted and not pushed. **Fixed** means the fix is on the
+  branch and the reply is not sent. **Replied** means delivered and resolved on the
+  host.
+- **Left open** is a comment you skipped. It never blocks the push.
+- **Done** also covers a thread that somebody else closed on the host.
+- A finished turn with no result for a comment reads Failed with Retry, never a
+  question.
+- **Queued**, **Pushing**, **Stopped** and **Needs a run** replace the word while
+  they hold.
+- What git says, `Comment changed` and `Checks failed` are chips beside the word,
+  never in place of it.
+
+Needs you is the only warning tone, and Failed the danger one, except a stop by
+you. `useHeldReviewGroups` keeps each comment in its group while the tab stays
+open, so no row jumps under the pointer.
+
+### Why a fix failed
+
+The sentence (`failureSentence`) comes from `resolve_attempts.failure_cause`: the
+fix didn't start, the provider stopped, every provider is over its limit, you
+stopped it, the app closed while it worked, it conflicts with a fix you accepted,
+the worktree is gone, or the fix couldn't be saved from its copy. A failed run also
+shows the last command it ran with its result and a link to the transcript.
 
 ## The list
 
-One 36 toolbar (`ReviewToolbar`): the source switch `All 9 · Notes 3 · On GitHub 6`
-(only while both kinds exist), `Open 5 · Resolved 12` (from the first thread on, the
-Open count warm while a thread needs you, with the quiet count of a batch fix), and
-`Fix N comments`, the one fix action, with the fix run on the same row.
+`ReviewToolbar` holds the source switch (`All`, `Notes`, `On GitHub`, only while
+both kinds exist), `Open` and `Resolved` with their counts, and the fix run on the
+same row: its count, its bulk buttons and the fixes that are ready. The verb that
+fixes everything is the step of the Branch header
+([branch-page.md](branch-page.md#the-one-step)), not a button of the list.
 
-- Groups by delivery: `Needs you`, `Working`, `Ready to push`, `Open`, `Left open on
-GitHub`; `Done` under `Resolved`. Labels carry their count and no verbs.
 - A row: the author and age, `path:line`, the body's first line (`commentPreviewOf`
   drops heading hashes, HTML comments, severity badges, images and bot boilerplate)
-  and a `Note` chip only while sources mix.
-- A note keeps `Post to GitHub` (moving it into the pull request's review draft and
-  closing it) and `Delete` under its thread, and shows even while the host is still
-  loading or failed.
-- One full-width list at every width, no back link; the last row opened stays marked
-  after the drawer closes.
-- **One word per comment**, from `RESOLVE_WORD_LABEL` in `commentProjection.ts`:
-  Question, Fix ready, Push failed, Failed, Fixing, Fixed (a fix on the branch whose
-  reply is not sent), Replied (delivered and resolved on the host), Done, Left open,
-  Open. `reviewTally` is the one count behind them.
+  and a chip for a note only while sources mix.
+- The work shows on the row. `commentWorkOf` says Fixing, or Queued with its place,
+  and `CommentWorkLine` draws it with Stop and Open transcript. A result opens under
+  the row in the one `CommentResult` block, with `Apply`, `Reply` and `Discard`.
+- One full-width list at every width; the last row opened stays marked after the
+  drawer closes.
 
 ## The open comment
 
-`ReviewCommentDrawer` ([drawer-kinds.md](drawer-kinds.md#conversation)):
-
-- a 40 header, `Comment · 4 of 8`, with the menu and close;
-- the author row (`CommentDrawerAuthor`: picture, name, age, state chip) as content,
-  the file and line as a mono line under it;
-- the code around the line above the thread (`hunkAround`, linking to Changes);
-- the proposed change as a file card (`FileChangeCard`, reusing `FileHeader` at 32),
-  its verbs in one 32 row with one primary;
-- the properties (Origin, Attempts, Fix commit) inline under the thread, never in a
-  margin rail;
-- the actions at the end of the content through `FormActions`
-  (`CommentDrawerActions`), never a bar pinned to the page bottom;
-- the header `⋯` holding the transcript, Resolve without a reply, Open on the host
-  and Copy link, shown only with two or more of them (one shows as a quiet button).
+`ReviewCommentDrawer` ([drawer-kinds.md](drawer-kinds.md#conversation)), from top to
+bottom: the author row, the file and line, the code around the line (`hunkAround`,
+linking to Changes), the thread, the proposed change as a file card, the properties
+inline, and the actions at the end of the content through `FormActions`
+(`CommentDrawerActions`), never a bar pinned to the page bottom. `⋯` in the header
+holds the rarer verbs and shows only with two or more.
 
 Accepting, replying, editing and Push live in Comments, never in a fix run drawer.
 
-## Fixing comments
+### Verbs and keys
 
-1. A comment nobody started has `Fix` in its drawer (and `F`), opening the **Fix
-   comments** drawer (kind `fix-comments`, side tier) with it checked.
-2. A checkbox on hover picks comments: `X` on the focused row, Cmd+A for every
-   fixable one (open or failed; not in the shortcut table, the system reserves it),
-   Esc clears.
-3. The bar `N selected · Fix N` opens the same panel, or `Apply N fixes` for comments
-   with a fix ready.
+`reviewBarPlanOf` picks the verbs for the word of the comment, the primary last on
+the right, each with its single key (`review.*` in
+`apps/desktop/src/shared/keyboard/registry.ts`). A verb that fails says why there,
+and its button reads Retry.
 
-- With no fix run the line under the tabs says `Fix N`; the Overview card and the
-  board card open the same panel pre-filled.
-- A fix is taken with `Apply fix` in the drawer and `Apply N fixes` in the bar.
-- **A fix run is one agent and one transcript for all its comments.** Answers,
-  retries and hints continue it; only a model the owner picks starts a new one. A
-  finished turn with no result for a comment reads Failed with Retry, never a
-  question.
+- `Fix` (F) starts one fix at once, on the comment you are on, with no drawer first.
+- `Apply fix` (A) marks the comment for the push and lands the commit on the local
+  branch. It never talks to GitHub.
+- `Edit` (E) reads `Answer` when the agent asked and `Redraft with the new comment`
+  when the reviewer changed the comment.
+- `Reply only` (R) drops the change and sends a reply.
+- `Skip` (S), and `Undo` (U) until the push.
+- Apply fix and Skip move to the next open comment. J and K, or the arrows, move;
+  Escape closes the drawer on the row you were on.
+- Edit, Answer and Reply share one text box: ⌘Enter sends, Esc cancels.
+- A hover checkbox picks comments: X toggles, ⌘A picks every fixable one (it is not
+  in the shortcut table, the system reserves it), Esc clears. The bar `N selected`
+  opens the Fix comments drawer with them.
+
+The actions are the `review` and `reviewComment` kinds of the action registry
+(`features/actions/kinds/`), so the buttons, `⋯`, the right click and Search or run
+list the same set.
 
 ## The resolver stays on its comment
 
@@ -147,6 +216,84 @@ mountId, threadIds: [first comment that waits on you] }`. A `threads` destinatio
   from a page reached otherwise opens Comments on it. No return pills: the Diff and a
   fix run transcript come back through Back.
 
+## Git state of a comment
+
+The tab reads git after a fetch when it opens and again before every push, and
+keeps one state per thread in `resolve_threads.git_state`: `local`, `on_origin`,
+`fixed_elsewhere`, `folded` or `missing`. The facts live in `sessionThreadGit`,
+the per-thread computation in `store/slices/resolve/threadGitState.ts`, the git
+side in `src-tauri/src/thread_git.rs`.
+
+- **Already on origin**: the fix sha is already on `origin/<branch>`. It offers
+  `Reply and resolve`, the header Push does not count it, and
+  `preparePublication` pushes only the local threads.
+- **Looks fixed**: no fix of ours, and a commit on origin that Goodboy did not
+  make changed the commented line, or `git cherry` finds the fix under another
+  sha. It shows the commit, its author and a few lines of its change, read in
+  the thread's own worktree (`useOriginCommitDiff`, never the mount that takes
+  the writes), or **Couldn't read this commit**. `Reply and resolve` posts
+  "Handled in <sha> by @<author>", and `Fix anyway` returns to the normal flow.
+  It is always a suggestion, never an automatic resolve.
+- **Folded in** (`folded`): `computeThreadGitFacts` first asks
+  `worktree_locate_fix`, and the same patch on HEAD under another sha folds the
+  thread. It stays in the push with the remapped sha, and the push flow posts
+  "Fixed in <old>, squashed into <new>" after the push lands. Only `on_origin`
+  skips the push.
+- **Fix went missing**: a fix sha on neither the branch nor origin, or a pushed
+  sha origin lost. It has its own detail, and the `missing_commit` push blocker
+  points to it.
+- **You replied**: a reply you wrote by hand after the draft, whatever its text.
+  `Resolve only` posts nothing, and `reconcileReplyOperation` recognises it too.
+
+### Re-check
+
+If git cannot answer, **Re-check** (`recheckThread`) spawns a read-only scout
+(`sourceKind` `comment_recheck`, FixMode `recheck`) on the provider's cheapest
+model. It ends with `<<comment-verdict threadId verdict sha evidence>>`
+(`fixed-here`, `not-relevant`, `still-needed`), parsed by `extractCommentVerdict`
+into `resolve_threads.verdict_json`.
+
+The verdict offers one action (Reply and resolve, Close with this reply, Fix
+again) and never acts alone. Where `canResolve` is false, as on Bitbucket, they
+read `Reply` and `Post this reply`, with no `Resolve only`. `settleItemAnswered`
+takes `allowIntegrated`, so a missing fix can be answered without undoing its
+accepted decision.
+
+## Comment changed
+
+A comment turns to Comment changed only when the reviewer edits the original.
+Every refresh compares the root comment's fingerprint with the one in
+`resolve_threads.source_snapshot_json`, and a mismatch stores the new text, its
+author and when Goodboy saw it.
+
+- A plain write to the thread (a resolved flag, a phase, a stage) never marks
+  it. The store moves the open item and its ready candidate to the new thread
+  revision in the same transaction, as long as the reply, the commits, the
+  question and the outcome are unchanged. A write that changes any of those
+  leaves the item behind on purpose.
+- Accept and Won't fix that miss on the revision reload the item. If the answer
+  on screen is unchanged they retry once with the fresh revision; otherwise the
+  buttons say "This answer changed since you opened it. Review it again."
+- Opening a session moves any open item whose revision lags its thread, when its
+  candidate is still ready and the thread is not working, asking or failed.
+- `Keep the draft` adopts the new text as the baseline. `Redraft with the new
+comment` moves the baseline when the agent starts.
+
+GitHub's outdated flag (The line moved) and a new reply after the draft (New
+reply from the author) are facts on the comment, not states, and never block
+Accept.
+
+## Which branch a comment belongs to
+
+`threadMountIdOf` is the one owner of the mount a comment sits on, and
+`commentBranchPlaceOf` turns it into the place of every door.
+
+1. A note matches the mount of its project and branch.
+2. A host thread matches the mount that carries its request
+   (`reviewSourceEntriesOf`).
+3. A project with a single mount is the last resort. With no owner the branch on
+   screen stays.
+
 ## One function per number
 
 - `commentStateCountsOf` counts threads: `open` is every thread not done or replied,
@@ -159,7 +306,7 @@ mountId, threadIds: [first comment that waits on you] }`. A `threads` destinatio
   the tab keeps every branch thread.
 - **The pull request page** counts the `On GitHub` source (the list, the
   Activity line, the review apps;
-  [branch-conversation.md](branch-conversation.md#the-activity)).
+  [branch-conversation.md](branch-conversation.md#the-conversation)).
 - `commentsCountOf` counts the same open threads for the merge label and actions,
   a thread left open on the host unresolved too.
 - **During a fix of two or more comments** the bar reads `Fixing · 2 of 3`

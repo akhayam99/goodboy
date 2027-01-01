@@ -1,6 +1,11 @@
 # Linked tasks and Rebase all on the Overview
 
-> **Read this when** you change the linked tasks of a session (the key, `+N`, `+` and their list), dragging a task onto a branch, Rebase all, or mounting a project and starting a branch from the Overview. **Not for** the Branch page a row opens ([branch-page.md](branch-page.md)) or the worktree states ([mounts.md](../mounts.md)).
+> **Read this when** you change the linked tasks of a session (the key, `+N`, `+`
+> and their list), dragging a task onto a branch, Rebase all, or mounting a project
+> and starting a branch from the Overview. **Not for** the rest of the Overview, see
+> [overview.md](overview.md), the Branch page a row opens, see
+> [branch-page.md](branch-page.md), or the worktree states, see
+> [mounts.md](../mounts.md).
 
 The Overview is the one place where a session shows its tasks, its projects and its
 branches. The Context tab holds none of them.
@@ -55,10 +60,11 @@ branch** in Search or run opens the picker (`PutOnBranchPopover`, one per live r
 ## Rebase all
 
 `RebaseAllCard` is one line above the branches, drawn only when two or more are
-behind and Next does not offer the same rebase (`isRebaseOffered`): `n branches behind` with **Rebase all**. While a batch runs it says
+behind and Next does not offer the same rebase (`isRebaseOffered`):
+`n branches behind` with **Rebase all**. While a batch runs it says
 `Rebasing 2 of 9` with **Abort**, then **Dismiss** once it ended, or
-`The Lead has the rest`. It draws no list of its own: each branch says its own state,
-from the batch in the store (`rebaseAllRuns`, `rebaseAllBranchOf`).
+`The Lead has the rest`. It draws no list of its own: each branch says its own
+state, from the batch in the store (`rebaseAllRuns`, `rebaseAllBranchOf`).
 
 `branchRunWordOf` owns the word a run puts in the state column of a branch, in place
 of the state of its pull request:
@@ -95,9 +101,10 @@ from the workspace (`mountWithUndo`). A folder of repositories, a project of ano
 workspace or a failure says why and offers Open workspace projects.
 
 **New branch** stands beside it (`NewBranchButton`): one press with one project, a
-menu of the projects with more. It is also in the menu of a branch, under its project,
-with **Worktrees** and **Close branch and remove from session** (`project.closeAndDetach`). That
-act asks first, removes a clean folder and keeps every folder with work in it. Once the
-branches are closed the menu says **Remove from session**. `ProjectPopovers` hosts the forms, one
-set per project of the session, so the registry verb (`project.newBranch`) opens the
-same form from Search or run and by voice.
+menu of the projects with more. It is also in the menu of a branch, under its
+project, with **Worktrees** and **Close branch and remove from session**
+(`project.closeAndDetach`). That act asks first, removes a clean folder and keeps
+every folder with work in it. Once the branches are closed the menu says **Remove
+from session**. `ProjectPopovers` hosts the forms, one set per project of the
+session, so the registry verb (`project.newBranch`) opens the same form from Search
+or run and by voice.
