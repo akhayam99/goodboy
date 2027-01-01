@@ -14,8 +14,8 @@ bridge.
 1. `readTurnStream` marks a child's spawn `isAutoChild` (`isAutoChildTurn`: the
    agent has a stored delegation, whoever started the turn, or the turn is a
    delegation with a confined role other than `auto`).
-2. `turn_spawn` refuses an `isAutoChild` spawn with no child role or on a CLI
-   other than Claude or Codex (`ensure_auto_child`), and records the pid it
+2. `turn_spawn` refuses an `isAutoChild` spawn with no child role, and a git job
+   on a CLI other than Claude (`ensure_auto_child`), and records the pid it
    starts until it ends (`spawn_turn` in `query_bridge/auto_child.rs`).
 3. `dispatch` refuses, before any host call, every `Access::Publish` verb whose
    socket peer descends from that pid. The pid comes from the socket, never from
@@ -31,7 +31,7 @@ The child reads `auto_child_act` and "Goodboy pushes after its checks. Say in
 your report what should be pushed." Reads, comments, thread replies and resolves
 stay open. A hand started turn keeps every verb; a process from no recorded turn
 is refused `caller_unknown`. An Implementer's default done-when ends "Nothing is
-pushed." Scope: Auto children on Claude and Codex.
+pushed." This holds for every Auto child, on every provider.
 
 No child env holds a git host token: `apply_git_host_access` in `turn.rs` removes
 every name in `HOST_TOKEN_ENV` (`GH_TOKEN`, `GITHUB_TOKEN`, the GitHub

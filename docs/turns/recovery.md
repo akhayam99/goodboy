@@ -267,7 +267,7 @@ it left off: <task>", so the tree continues the same agent with `retryOf`.
   root when the view has not loaded.
 - A message you type on such a child goes from `sendTurn` to
   `routeAutoChildTurn`, which continues its delegation through Auto
-  (`docs/auto.md`, Talking to a child) before any spawn.
+  ([auto/children.md](../auto/children.md)) before any spawn.
 - Only a child of a finished, stopped or detached tree keeps the plain
   confined turn.
 

@@ -66,7 +66,7 @@ joins a force push. The prompt stays under 1,500 words at every level, which
 does every job: asked for one, the Lead says so in one line and splits the work by
 job.
 
-The Lead reads the code itself and sends a small change to one writer
+The Lead never reads code: a scout reads, and a small change goes to one writer
 ([the Lead's tools](../auto.md#the-leads-model-and-tools)). When it says what
 happens next it names the hand over by its job. It writes as "I" and follows the
 six rules of the Lead voice ([tone-of-voice.md](../tone-of-voice.md#lead-voice)).
@@ -281,7 +281,7 @@ reads (`jobCapabilitiesOf`, `roleHasCapability`).
 | `text`    | the `read` row plus `writeToHost` (published by Goodboy, no shell write)                                                     |
 | `write`   | the `read` row plus `editFiles`, `commit`, `pushBranch`                                                                      |
 | `history` | the `read` row plus `commit`, `pushBranch`, `retargetPullRequest`, `closePullRequest`, `deleteRemoteBranch` (no `editFiles`) |
-| the Lead  | Not in the table: it keeps `Read`, `Grep`, `Glob` and no shell                                                               |
+| the Lead  | Not in the table: it keeps `Grep` and `Glob`, no shell, and `Read` only on a turn with an attached file                      |
 
 `roleToolFlagsOf` turns the set of a job into the Claude flags of its turn. A
 `write` job keeps its tools and takes only the denies (`git push`, the host

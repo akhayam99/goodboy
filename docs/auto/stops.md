@@ -8,26 +8,38 @@
 
 ## What stops an Auto tree
 
-No fixed count of agents, runs or turns ends a tree or refuses a hand over: a
-tree with 12 agents, 20 attempts or 30 turns keeps going. Only guards that
-protect the user stop it:
+The size of a tree never stops it. Agents, attempts and turns are counted and
+shown, and a tree with 12 agents, 20 attempts or 30 turns keeps going.
 
-- the spend cap ([limits.md](limits.md));
-- `AUTO_TREE_LIMITS`: question cycles per delegation, the no progress streak and
-  the [caps on returns](#caps-on-returns).
+What stops it is money or a loop. **The loop caps are deliberate. Never remove
+one, and never raise one to let a tree through.** With no spend limit they are
+the only thing that ends a Lead that repeats itself.
 
-Nothing counts delegate calls per turn or refused calls per conversation.
+These block the whole tree until you act:
+
+- **Spend.** Less than `AUTO_TURN_CEILING_USD` (0.50 USD) is left
+  ([limits.md](limits.md)).
+- **No progress.** The Lead replied `noProgressStreak` (3) times in a row with no
+  next step (`turnGate`).
+- **Refusals.** Two Lead turns in a row (`refusalsPerUserMessage`) ended in a
+  refused block (`refusalGateOf`, [blocks.md](blocks.md#refusals)).
+- **Returns.** Six returns in 30 minutes ([caps on returns](#caps-on-returns)).
+
+These close one piece of work, and the tree goes on:
+
+- **Returns of one chain, a light writer not ok twice, a task briefed again too
+  often**: the hand over is refused and the Lead reads what to do instead
+  ([caps on returns](#caps-on-returns)).
+- **Questions.** A child that asks more than `questionCyclesPerDelegation` (3)
+  times ends `blocked`, reason `question_limit`.
+
+The values are `AUTO_TREE_LIMITS` in `packages/core/src/auto/limits.ts`.
 
 ### Columns kept and not read
 
-These stay with no migration. Do not start reading them again.
-
-| Column                                                                             | State                                               |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `auto_trees`: `turn_delegate_calls`, `refusals_used`, `last_refusal_key`, `grants` | Never written or read                               |
-| `auto_trees`: `delegations_used`, `attempts_used`, `turns_used`                    | Only count and show; high counts resume as they are |
-| `auto_trees`: `hard_deadline_at`; `auto_delegations`: `deadline_at` (`NOT NULL`)   | Written and never read                              |
-
+`auto_trees` and `auto_delegations` keep columns from older guards, such as
+`turn_delegate_calls`, `refusals_used`, `last_refusal_key`, `hard_deadline_at`
+and `deadline_at`. Nothing decides on them. Do not start reading them again.
 `message_limit` and `substep_cap` stay refusal codes only so stored refusals
 still read.
 
@@ -50,15 +62,15 @@ Both lineage caps count from the root of the chain down every branch
 - A propose block that waits for you is not refused by the lineage caps; its
   child still names the return. At level 5 it starts at once, so the caps apply.
 - The Lead's messages to a working child have no cap.
-- With a spend cap, the cap stops a costly loop and any number of returns reach
-  the Lead. Retry clears the window mark. A tree blocked on its limit whose limit
+- The window of six returns holds with a spend limit and without one. Retry
+  clears the window mark. A tree blocked on its limit whose limit
   is removed while such a return waits moves to the returns block (`blockTree`
   replaces only a budget block), so it reads Retry, not Raise limit.
 
 ## Blocked and Retry
 
 A tree is blocked when a guard stops the next delivery (three answers with no
-progress, the budget, six returns in 30 minutes with no limit), when the
+progress, two refused turns, the budget, six returns in 30 minutes), when the
 provider refuses the Lead's turn, or when the Lead stopped answering. A tree
 still deciding 10 minutes after its delivery (`AUTO_STALE_DECIDE_MS`) with no
 live root run settles from what the run left, or with nothing stored blocks with

@@ -182,7 +182,7 @@ while it waits, and the phone answer says the message waits.
   `isMergedWaived` set), then delivers them as any other. A second press finds
   pending rows and sends nothing more. Later messages of the tree find a row with
   `isMergedWaived` and are not held, and the delivery states the choice instead of
-  "This branch is finished" (see `docs/auto/blocks.md`).
+  "This branch is finished" ([blocks.md](blocks.md)).
 - **A new run, on a new branch** first takes each held message without a picture off this
   branch through the withdraw port (which takes `branch_merged` rows like `stopped`
   ones), then runs `startLeadFromNotes` with the texts it took as the goal and opens

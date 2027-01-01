@@ -138,8 +138,8 @@ press. There is no undo once a writer took the plan.
 
 ### The plan gate
 
-A writer (Implementer, Tester, Docs, Scribe, CI fixer, Rewriter) taking a plan
-needs its current revision approved while Approve the plan reads Ask
+A writer, which is any job whose set is not `read` (`isAutoWriterRole`), taking a
+plan needs its current revision approved while Approve the plan reads Ask
 (`isAdmissionPlanGateOn`). Levels 4 and 5 read Skip (`levelGateOf` on the plan approval).
 The admission snapshot carries the level for every handoff.
 

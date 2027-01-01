@@ -44,7 +44,7 @@ refuses the turn), and `readTurnStream` sends `launchGuardRulesOf` as
 `launchGuard`: Claude deny rules for add and upgrade commands and for edits of
 manifests, lockfiles and protected patterns (appended to `--disallowedTools` in
 `cli_args.rs`); the offline settings in the env (`providers/launch_guard.rs`,
-which refuses a guard on any CLI but Claude or Codex and any reserved name); and
+which refuses a reserved or malformed name); and
 for Codex no `sandbox_workspace_write.network_access=true`. Codex has no per-file
 rule, so for protected files the backstop is the enforcement.
 

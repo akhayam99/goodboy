@@ -295,10 +295,6 @@ retry reaches Auto as a failed end with that sentence (`startDeliveredTurn`
 at** button at a usage limit: its attempt moves, waits or ends failed
 ([providers.md](providers.md#a-provider-that-stops-mid-work)).
 
-A reading role (Scout, Planner, Investigator, Reviewer) cannot write: Read, Grep
-and Glob on Claude, plus a Bash allow list of read commands for a Scout and a
-Reviewer (`git log`, `diff`, `show`, `status`, `branch`, `ls-remote`, `gh pr
-view`, `gh pr diff`, `gh api` GET), in plan mode for a Planner and an
-Investigator and in `default` mode for a role with that list; the read-only
-sandbox on Codex (read-only commands still run), `--mode plan` without `--force`
-on Cursor.
+A reading role (Scout, Planner, Investigator, Reviewer) cannot write. What it may
+run is in [roles.md](roles.md#what-each-job-may-do), and how each CLI holds it in
+[spawn.md](../turns/spawn.md#confined-roles).

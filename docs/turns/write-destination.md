@@ -42,8 +42,8 @@ whatever the window does, and released again when the turn ends.
 
 ### The Lead's writers
 
-A writer `confinedRole` is implementer, tester, docs, scribe, ci-fixer or
-rewriter: the turns of a Lead tree, which is Auto in code. Its write set is its
+A writer `confinedRole` is implementer, tester, docs or ci-fixer
+(`isConfinedWriterRole`): the turns of a Lead tree, which is Auto in code. Its write set is its
 working folder, the session's sibling mounts, each repo's common metadata
 folder and each linked worktree's own git folder (`.git/worktrees/<name>`, from
 `worktree_git_dir`). That is the list `turnWriteSet` hands to the CLI as

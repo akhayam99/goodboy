@@ -1,6 +1,6 @@
 # Auto
 
-> **Read this when** you change or explain the Lead, the Auto agent in code: its release gate,
+> **Read this when** you change or explain the Lead, the Auto agent in code:
 > how a person starts it, what it shows in the Overview and its chat,
 > how a plan is approved, and which providers it may use. **Not for** the
 > tables and the scheduler behind it ([architecture.md](architecture.md), Auto
@@ -12,9 +12,10 @@ under [auto/](auto/) that hold the detail.
 
 ## How the Lead works
 
-Auto is the agent the screens call the Lead. It answers questions itself, reads
-and searches the code itself, and hands the work that is long, parallel or
-isolated to agents of the right role, with a model it picks for each. It waits
+Auto is the agent the screens call the Lead. It answers questions and searches
+the code by name and pattern, but never reads code itself: a Scout reads and
+reports. It hands the work to agents of the right role, with a model it picks for
+each. It waits
 for their results, reads them and goes on. It is always on, with no switch to
 turn it off.
 An Auto conversation is a row of the session's one **Runs** entry ("Lead", or
@@ -150,8 +151,7 @@ holds writers until its first check passes. See
 
 ## What stops an Auto tree
 
-No fixed count of agents, runs or turns ends a tree; the spend cap, the caps on
-returns and the no progress streak do. See
+The size of a tree never ends it; the spend cap and the loop caps do. See
 [auto/stops.md](auto/stops.md#what-stops-an-auto-tree) and
 [auto/limits.md](auto/limits.md).
 

@@ -86,14 +86,13 @@ old Generalist agents, through the registry verbs `agent.moveToAuto` and
 1. The verb replaces the agent's composer with **What should the Lead do next?**
    (`MoveToAutoPanel`); the field may stay empty. A handoff marker with
    `kind=auto` shows the same panel from the chip **Agent suggests: the Lead**.
-2. `moveToAuto` (`features/auto/moveToAuto.ts`) checks the release gate.
-3. `adoptAgent` (`store/runtime/auto/adoptAgent.ts`) writes the whole transfer in
+2. `adoptAgent` (`store/runtime/auto/adoptAgent.ts`) writes the whole transfer in
    one guarded transaction: a new Auto agent and tree (in `merging`), one settled
    adopted delegation for the source (`adopted = 1`), its plan and report
    artifacts in `auto_artifacts`, and one `user` outbox row with the kickoff
    (`composeAdoptionKickoff`: the ask, the last reply, the artifacts, the mount,
    your words).
-4. `moveToAuto` drives the tree through `autoDrivePort` at once. A window whose
+3. `moveToAuto` (`features/auto/moveToAuto.ts`) drives the tree through `autoDrivePort` at once. A window whose
    runtime has not started leaves it to the first tick.
 
 The transaction refuses, writing nothing: an agent with a delegation row or a

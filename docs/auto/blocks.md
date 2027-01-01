@@ -12,9 +12,8 @@
 Claude's Auto lead uses `--permission-mode default` at every session mode but
 Full access, where it uses `bypassPermissions`, with
 `--tools Grep,Glob` (`Read` joins them only on a turn with an attached file) and explicit shell and write denies
-(`effective_permission_mode` in `providers/cli_args.rs`). Other Claude read-only
-roles keep plan mode, except a role whose capability row grants commands (scout,
-reviewer, scribe): it runs in `default` mode with a Bash allow list
+(`effective_permission_mode` in `providers/cli_args.rs`). Every other
+job of the Lead that holds no `write` set runs in `default` mode with a Bash allow list
 ([roles.md](roles.md#what-each-job-may-do)). Codex keeps `-s read-only` and
 Cursor `--mode plan`. A role without `editFiles` never gets a write sandbox on any CLI.
 
@@ -32,7 +31,7 @@ markers; the delegation lines show what it did.
 
 | Action                      | Fields                                                          | Does                                                                                                     |
 | --------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `delegate`                  | `requestId` (optional, derived from the run), `children`        | Hands one to four children to agents of a role (`parseDelegateSpec`)                                     |
+| `delegate`                  | `requestId` (optional, derived from the run), `children`        | Hands children to agents of a role, in any number (`parseDelegateSpec`)                                  |
 | `propose`                   | `primary`, up to two `alternatives`                             | Offers a child that waits for confirmation; alternatives have a label and a role, no brief and no budget |
 | `answer`                    | `delegation`, `question`, `text`, optional `artifact`           | Answers a child's question ([returns.md](returns.md#answering-the-parent))                               |
 | `release`                   | `delegation`, `reason`                                          | Says a returned child is no longer needed ([returns.md](returns.md#auto-must-decide))                    |
