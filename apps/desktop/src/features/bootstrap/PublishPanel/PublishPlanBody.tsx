@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Button, Notice, SkeletonText } from '@goodboy/ui';
 import type { Project } from '@goodboy/types';
 import { useAppStore } from '../../../store';
-import { secretInHistoryLineOf } from '../../../store/slices/bootstrap/publishProject/secretInHistoryLineOf';
 import { pluralize } from '../../../shared/utils/pluralize';
+import { HistorySecrets } from './HistorySecrets';
 import { LabeledInput } from './LabeledInput';
 import { publishChangeLineOf } from './publishChangeLineOf';
 import { PublishFileList } from './PublishFileList';
@@ -56,10 +56,6 @@ export const PublishPlanBody = ({ project, form }: Props) => {
       <SkeletonText lines={2} label={`Reading ${project.name}`} />
     );
   }
-  const secretLine = secretInHistoryLineOf({ names: plan.plan.secretsInHistory });
-  if (secretLine !== null) {
-    return <Notice tone="danger" placement="inline" role="alert" title={secretLine} />;
-  }
   if (files.count === 0) {
     return <p className="text-meta text-muted-foreground">There are no files to publish yet.</p>;
   }
@@ -73,6 +69,11 @@ export const PublishPlanBody = ({ project, form }: Props) => {
           title={publishChangeLineOf({ changed: form.changed, name: project.name })}
         />
       )}
+      <HistorySecrets
+        rootPath={project.rootPath}
+        looked={form.looked}
+        isDisabled={isBusy || isOnline}
+      />
       <PublishFileList
         key={form.changed === null ? 'shown' : plan.plan.listId}
         plan={plan.plan}

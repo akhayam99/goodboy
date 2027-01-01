@@ -5,9 +5,11 @@ import { readPublishPlan } from '../../../../shared/lib/folderPublish/readPublis
 import { CommandError } from '../../../../shared/lib/invokeCommand';
 import type { PublishProgress } from './publishProgress';
 import type { PublishProjectParams } from './publishTypes';
-import { secretInHistoryLineOf } from './secretInHistoryLineOf';
 
-type Params = Pick<PublishProjectParams, 'plan' | 'include' | 'leaveOut' | 'author' | 'commit'> & {
+type Params = Pick<
+  PublishProjectParams,
+  'plan' | 'include' | 'leaveOut' | 'lookedAt' | 'author' | 'commit'
+> & {
   readonly project: Project;
   readonly progress: PublishProgress;
   readonly throwIfLost: () => void;
@@ -20,16 +22,13 @@ export const commitForPublish = async ({
   plan,
   include,
   leaveOut,
+  lookedAt,
   author,
   commit,
 }: Params): Promise<PublishPlan | null> => {
   const path = project.rootPath;
   progress.step = 'read';
   const found = await readPublishPlan({ path });
-  const secretLine = secretInHistoryLineOf({ names: found.secretsInHistory });
-  if (secretLine !== null) {
-    throw new Error(secretLine);
-  }
   if (commit !== undefined && found.settledCommit === commit) {
     progress.commit = commit;
     return null;
@@ -45,10 +44,12 @@ export const commitForPublish = async ({
       listId: plan.listId,
       include,
       leaveOut,
+      lookedAt,
       message: found.start === 'changes' ? `Update ${project.name}` : 'Initial commit',
       ...(author !== undefined && { author }),
     });
     progress.commit = made.commit;
+    progress.lookedAt = made.lookedAt;
     return null;
   } catch (error) {
     if (error instanceof CommandError && error.kind === 'list_changed') {

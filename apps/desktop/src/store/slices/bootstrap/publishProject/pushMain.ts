@@ -14,6 +14,7 @@ export const pushMain = async ({ project, progress }: Params): Promise<'up' | 'c
   const outcome = await pushAgreedCommit({
     projectPath: project.rootPath,
     commit: progress.commit ?? '',
+    lookedAt: progress.lookedAt,
     workspaceId: project.workspaceId,
     projectId: project.id,
   });

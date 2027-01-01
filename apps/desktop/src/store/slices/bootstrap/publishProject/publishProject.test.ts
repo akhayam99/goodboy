@@ -8,7 +8,7 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import { TEST_NOW } from '@goodboy/types/testing';
-import type { PublishPlan } from '../../../../shared/lib/folderPublish/publishPlan';
+import type { LookedAt, PublishPlan } from '../../../../shared/lib/folderPublish/publishPlan';
 import type { PushOutcome } from '../../../../shared/lib/folderPublish/pushAgreedCommit';
 import { answerFolderLease } from '../../../../test/answerFolderLease';
 import {
@@ -123,14 +123,12 @@ const ON_GITHUB: PublishRemote = {
 type PlanParams = {
   readonly files?: number;
   readonly start?: FirstCommitStart;
-  readonly secretsInHistory?: ReadonlyArray<string>;
   readonly settledCommit?: string | null;
 };
 
 const planOf = ({
   files = 23,
   start = 'no_git',
-  secretsInHistory = [],
   settledCommit = null,
 }: PlanParams = {}): PublishPlan => ({
   rootPath: ROOT,
@@ -150,7 +148,7 @@ const planOf = ({
     },
   ],
   hasIgnoreFile: false,
-  secretsInHistory,
+  secretsInHistory: [],
   nested: [],
   listId: `${start}:${files}`,
   settledCommit,
@@ -166,15 +164,29 @@ type Wire = {
   origin: string | null;
   linkError: string | null;
   isChangedAtCommit: boolean;
+  refusal: string | null;
   readonly committedLists: string[];
   readonly pushed: string[];
+  readonly pushedLooks: ReadonlyArray<LookedAt>[];
 };
 
 let wire: Wire;
 
 type CommitArgs = {
-  readonly args: { readonly message: string; readonly listId: string };
+  readonly args: {
+    readonly message: string;
+    readonly listId: string;
+    readonly lookedAt: ReadonlyArray<LookedAt>;
+  };
 };
+
+type PushArgs = {
+  readonly commit: string;
+  readonly lookedAt: ReadonlyArray<LookedAt>;
+};
+
+const LOOKED: LookedAt = { path: '.npmrc', blobs: ['b1', 'b2'] };
+const TICKED: LookedAt = { path: 'config/secrets.yaml', blobs: ['b3'] };
 
 type UnlinkArgs = {
   readonly remoteUrl: string;
@@ -190,6 +202,7 @@ const publish = (params: PublishParams = {}): Promise<PublishResult> =>
     plan: planOf(),
     include: [],
     leaveOut: [],
+    lookedAt: [],
     ...params,
   });
 
@@ -201,10 +214,19 @@ const answerGit = (): void =>
         wire.plan = planOf({ files: 24 });
         throw { kind: 'list_changed', message: 'The files changed since you looked.' };
       }
+      if (wire.refusal !== null) {
+        throw new Error(wire.refusal);
+      }
       wire.calls.push(`commit ${args.message}`);
       wire.committedLists.push(args.listId);
       wire.plan = planOf({ start: 'changes', settledCommit: 'abc1234' });
-      return { rootPath: ROOT, branch: 'main', commit: 'abc1234', files: 23 };
+      return {
+        rootPath: ROOT,
+        branch: 'main',
+        commit: 'abc1234',
+        files: 23,
+        lookedAt: [...args.lookedAt, TICKED],
+      };
     },
     gh_run: ({ args }: { readonly args: ReadonlyArray<string> }) => {
       if (args[1] === 'create') {
@@ -231,9 +253,10 @@ const answerGit = (): void =>
       wire.calls.push(`link ${remoteUrl}`);
       return { remoteUrl, added: previousUrl !== remoteUrl, previousUrl };
     },
-    project_publish_main: ({ commit }: { readonly commit: string }) => {
+    project_publish_main: ({ commit, lookedAt }: PushArgs) => {
       wire.calls.push('push');
       wire.pushed.push(commit);
+      wire.pushedLooks.push(lookedAt);
       return wire.outcome;
     },
     project_unlink_remote: ({ remoteUrl, previousUrl }: UnlinkArgs) => {
@@ -273,8 +296,10 @@ beforeEach(async () => {
     origin: null,
     linkError: null,
     isChangedAtCommit: false,
+    refusal: null,
     committedLists: [],
     pushed: [],
+    pushedLooks: [],
   };
   answerGit();
 });
@@ -310,6 +335,7 @@ describe('publishProject', () => {
       message: 'Permission denied',
       remoteUrl: REPO_URL,
       commit: 'abc1234',
+      lookedAt: [TICKED],
     });
     expect(kindInStore()).toBe('folder');
 
@@ -350,6 +376,7 @@ describe('publishProject', () => {
       message: 'This repository already has files. Pick an empty one.',
       remoteUrl: null,
       commit: 'abc1234',
+      lookedAt: [TICKED],
     });
     expect(wire.origin).toBeNull();
     expect(await storedPlace()).toMatchObject({ kind: 'folder', remote_url: null });
@@ -376,15 +403,21 @@ describe('publishProject', () => {
   });
 
   it('a secret in an earlier commit stops before anything is made', async () => {
-    wire.plan = planOf({ secretsInHistory: ['.env'] });
+    wire.refusal = '.env is in an earlier commit and would go online.';
 
-    expect(await publish({ plan: wire.plan })).toEqual({
+    expect(await publish()).toEqual({
       kind: 'failed',
-      step: 'read',
+      step: 'commit',
       message: '.env is in an earlier commit and would go online.',
       remoteUrl: null,
     });
     expect(wire.calls).toEqual([]);
+  });
+
+  it('tells the push what the person looked at, and what they ticked in the list', async () => {
+    await publish({ lookedAt: [LOOKED] });
+
+    expect(wire.pushedLooks).toEqual([[LOOKED, TICKED]]);
   });
 
   it('files that changed since the list was shown stop it and come back with the new list', async () => {

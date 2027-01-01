@@ -43,7 +43,7 @@ The monitor lists no processes there (`isPlatformSupported: false`), so `storage
 
 ### A secret in an old commit goes up with the push
 
-Leaving `.env` out of the next commit is not enough: a push takes every commit. The check reads the names in the whole history (`folder_git/history.rs`) before a repository is created, and once more after the commit. It reads names, never contents, so a key pasted in a source file is not found.
+Leaving `.env` out of the next commit is not enough: a push takes every commit. The check reads the names in the whole history (`folder_git/history.rs`) before a repository is created, and once more before the push. It opens only the files whose name may hold a secret, in every version, up to 64 MB each. So a key pasted in a source file is not found.
 
 ### An empty mount point answers like a folder
 

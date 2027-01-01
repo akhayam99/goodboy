@@ -56,6 +56,7 @@ export const publishHeldFolder = async ({
     step: 'read',
     remoteUrl: remote.kind === 'address' && from !== undefined ? remote.url : null,
     commit: from === undefined ? null : (request.commit ?? null),
+    lookedAt: request.lookedAt,
     link: null,
     isUp: from === 'finish',
   };
@@ -96,7 +97,7 @@ export const publishHeldFolder = async ({
       step: progress.step,
       message: formatError(error),
       remoteUrl: progress.remoteUrl,
-      ...(progress.commit !== null && { commit: progress.commit }),
+      ...(progress.commit !== null && { commit: progress.commit, lookedAt: progress.lookedAt }),
     };
   }
 };

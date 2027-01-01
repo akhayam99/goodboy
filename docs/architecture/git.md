@@ -162,8 +162,8 @@ session writes in it meanwhile. Each step runs only after the one before it:
 1. **Read.** `folder_git_publish_plan` reads the files and every commit again. Its
    `listId` is a digest of every path, its state and the commit the folder is at. A list
    that changed since the person looked goes back to them (`changed`) and nothing is
-   done. A name that looks like a secret in any commit stops here: "`.env` is in an
-   earlier commit and would go online."
+   done. A file with the name of a secret in any commit needs a look first (see
+   "A secret name in the history").
 2. **Commit.** `folder_git_commit_all` takes the `listId` and reads again. It refuses
    another list, a staged or committed name that was not in it, and a parent commit that
    was not there when the list was read. A failure puts the folder back as it was, but a
@@ -186,6 +186,16 @@ session writes in it meanwhile. Each step runs only after the one before it:
   shows the new list and **Publish** in the place of **Retry**. When `main` is up, Retry
   only finishes.
   It sends only the ticks that the list, read again, still offers (`offeredChoiceOf`).
+- **A secret name in the history** (`folder_git/history.rs`) is listed with every
+  version of it, the one not committed yet included. The person reads the text and ticks
+  the file. The tick is the path and the blob ids, lives while the panel is open and is
+  never saved, so a changed file asks again. Rust checks it before the commit, on what
+  the commit holds and before the push. A version that holds a private key or a token we
+  know has no tick, and Rust refuses it whatever it is sent
+  (`folder_git/secret_contents.rs`).
+- **A new file that may hold a secret** (`secrets.yaml`, `prod.env`) has a row of its own
+  in the list, left out until it is ticked. Its tick counts for the push too. One that
+  holds a real key can't be ticked.
 - **A password never leaves Rust.** The address comes back without one, and a replaced
   `origin` waits in the git config of the folder as `goodboy.previousorigin`.
 

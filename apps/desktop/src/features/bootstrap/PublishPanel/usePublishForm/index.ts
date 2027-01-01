@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { validateGithubRepoName, type GithubRepoVisibility } from '@goodboy/core/github';
 import type { FirstCommitPlan, Project } from '@goodboy/types';
+import type { HistorySecret } from '../../../../shared/lib/folderPublish/publishPlan';
 import { useAppStore } from '../../../../store';
 import type {
   PublishFailure,
@@ -10,6 +11,7 @@ import type {
 import { hasListChanged, type AgreedList } from '../hasListChanged';
 import { offeredChoiceOf } from '../offeredChoiceOf';
 import { publishFilesOf, type PublishFiles } from '../publishFilesOf';
+import { useLookedAt, type LookedAtModel } from '../useLookedAt';
 import { usePublishPlan, type PublishPlanModel } from '../usePublishPlan';
 
 export type PublishWhere = 'github' | 'address';
@@ -56,6 +58,7 @@ export type PublishForm = {
   readonly included: ReadonlyArray<string>;
   readonly leftOut: ReadonlyArray<string>;
   readonly toggle: (params: KeyParams) => void;
+  readonly looked: LookedAtModel;
   readonly failure: PublishFailure | null;
   readonly changed: PublishChange | null;
   readonly isBusy: boolean;
@@ -87,6 +90,8 @@ type RunParams = {
 
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+$/;
 
+const NO_SECRETS: ReadonlyArray<HistorySecret> = [];
+
 const canUseAuthor = ({ plan, fields }: AuthorParams): boolean =>
   !plan.author.isFallback ||
   (/^[^<>]+$/.test(fields.authorName.trim()) && EMAIL.test(fields.authorEmail.trim()));
@@ -107,6 +112,7 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
     return probe === undefined || probe.hasRemoteBranch ? null : probe.remoteUrl;
   });
   const plan = usePublishPlan({ path: project.rootPath });
+  const looked = useLookedAt({ secrets: plan.plan?.historySecrets ?? NO_SECRETS });
   const [picked, setPicked] = useState<PublishWhere | null>(null);
   const [fields, setFields] = useState<Fields>({
     repoName: project.name,
@@ -168,6 +174,7 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
   const settle = async ({ failed }: SettleParams): Promise<void> => {
     setFailure(failed);
     keepRepository({ remoteUrl: failed.remoteUrl });
+    looked.keep({ lookedAt: failed.lookedAt ?? [] });
     if (failed.step !== 'head' && failed.step !== 'finish') {
       await plan.reload();
     }
@@ -210,7 +217,7 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
     !plan.isLoading &&
     files !== null &&
     files.count > 0 &&
-    shown.secretsInHistory.length === 0 &&
+    (isOnline || looked.isDone) &&
     canUseAuthor({ plan: shown, fields });
   const start = isReady
     ? () =>
@@ -219,6 +226,7 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
             remote,
             plan: shown,
             ...choice,
+            lookedAt: looked.lookedAt,
             ...(shown.author.isFallback && {
               author: { name: fields.authorName.trim(), email: fields.authorEmail.trim() },
             }),
@@ -254,6 +262,7 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
         current.includes(key) ? current.filter((item) => item !== key) : [...current, key],
       );
     },
+    looked,
     failure,
     changed,
     isBusy,

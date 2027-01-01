@@ -1,6 +1,6 @@
 import type { FirstCommitAuthor, ProjectId } from '@goodboy/types';
 import type { GithubRepoVisibility } from '@goodboy/core/github';
-import type { PublishPlan } from '../../../../shared/lib/folderPublish/publishPlan';
+import type { LookedAt, PublishPlan } from '../../../../shared/lib/folderPublish/publishPlan';
 
 export type PublishRemote =
   | {
@@ -20,6 +20,7 @@ export type PublishFailure = {
   readonly message: string;
   readonly remoteUrl: string | null;
   readonly commit?: string;
+  readonly lookedAt?: ReadonlyArray<LookedAt>;
 };
 
 export type PublishListChanged = {
@@ -38,6 +39,7 @@ export type PublishProjectParams = {
   readonly plan: PublishPlan;
   readonly include: ReadonlyArray<string>;
   readonly leaveOut: ReadonlyArray<string>;
+  readonly lookedAt: ReadonlyArray<LookedAt>;
   readonly author?: Readonly<Pick<FirstCommitAuthor, 'name' | 'email'>>;
   readonly commit?: string;
   readonly from?: 'push' | 'finish';
