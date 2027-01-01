@@ -2,6 +2,7 @@ import { AFTER_MERGE_NEVER } from '../../shared/utils/afterMergeCopy';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
 import { DEFAULT_MODE_COPY } from '../../shared/copy/defaultModeCopy';
 import { PERMISSION_RULES_LABEL } from '../permissions/permissionRulesLabel';
+import { SECRETS_LABEL, SECRETS_ROW } from './secretsRow';
 import { WHAT_AGENTS_KNOW_LABEL } from './whatAgentsKnowLabel';
 import { LEVEL_SETTING_COPY } from '../workflows/levelSettingCopy';
 import { PULL_REQUEST_FROM_HELP, PULL_REQUEST_FROM_LABEL } from './pullRequestFromCopy';
@@ -46,6 +47,7 @@ export type SettingRow = {
   readonly words: ReadonlyArray<string>;
   readonly field: WorkspaceSettingField | null;
   readonly needs?: SystemThing;
+  readonly isWorkspaceOwned: boolean;
 };
 
 type RowParams = {
@@ -57,10 +59,12 @@ type RowParams = {
   readonly formerNames?: ReadonlyArray<string>;
   readonly field?: WorkspaceSettingField;
   readonly needs?: SystemThing;
+  readonly isWorkspaceOwned?: boolean;
 };
 
-const row = ({ formerNames = [], field, ...entry }: RowParams): SettingRow => ({
+const row = ({ formerNames = [], field, isWorkspaceOwned, ...entry }: RowParams): SettingRow => ({
   ...entry,
+  isWorkspaceOwned: isWorkspaceOwned ?? (entry.page.scope === 'workspace' || field !== undefined),
   formerNames: [...formerNames, ...formerNamesOf(entry.label)],
   words: SETTING_WORDS[entry.key] ?? [],
   field: field ?? null,
@@ -418,6 +422,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: ABOUT_YOU,
     band: NAMES.howAgentsAnswer,
     formerNames: ['Preferred language', 'Replies'],
+    isWorkspaceOwned: true,
   }),
   row({
     key: 'stops-for-ok',
@@ -484,6 +489,15 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     band: PERMISSION_RULES_LABEL,
     formerNames: [NAMES.permissions, 'Rules', 'Allow list'],
   }),
+  row({
+    key: SECRETS_ROW,
+    label: SECRETS_LABEL,
+    help: 'Keys or tokens in your saved scripts.',
+    page: rulesPage({ section: 'initiative' }),
+    band: null,
+    formerNames: ['Security findings'],
+  }),
+
   fieldRow({
     key: 'after-merge',
     section: 'branches',

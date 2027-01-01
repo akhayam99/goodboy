@@ -3,6 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 import type { WorkspaceId } from '@goodboy/types';
 import { Band, Button, EmptyLine, Notice, SkeletonRow } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { computerWord } from '../../../../shared/platform/computerWord';
 import { useRepoTrustRows } from '../../hooks/useRepoTrustRows';
 import { dismissRepoTrustNotice } from '../../../repoTrust/dismissRepoTrustNotice';
 import { isRepoTrustNoticePending } from '../../../repoTrust/isRepoTrustNoticePending';
@@ -17,7 +18,7 @@ const LABEL = 'Trusted repositories';
 
 const OTHERS = 'Not trusted';
 
-const HINT = 'Only these may load the agent settings, hooks and tools they ship.';
+const HINT = `Only these may load the agent settings, hooks and tools they ship. One list for every workspace on this ${computerWord()}.`;
 
 export const RepoTrustSection = ({ workspaceId }: Props) => {
   const projects = useAppStore(

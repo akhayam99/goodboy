@@ -75,6 +75,11 @@ const PHRASES: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
   ['backup', [row('backup-export'), 'setting:app:backup']],
   ['update', [row('background-download'), 'setting:app:backup']],
   ['reopen last workspace', [row('reopen-last')]],
+  ['git push', [row('permission-rules')]],
+  ['stop pushing', [row('permission-rules')]],
+  ['forbid', [row('permission-rules')]],
+  ['security findings', [row('secrets-in-scripts')]],
+  ['mailbox', ['goto:connections']],
   ['trust repository', [row('trusted-repositories')]],
   ['start over', [row('delete-all-data')]],
 ];
@@ -107,7 +112,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the words people type to reach a setting', () => {
-  it('finds the right row in the first six for all 43 phrases', () => {
+  it('finds the right row in the first six for every phrase', () => {
     const { result } = renderHook(() => useCommandEntries(), { wrapper });
 
     const missed = PHRASES.flatMap(([query, wanted]) => {
@@ -121,7 +126,7 @@ describe('the words people type to reach a setting', () => {
       return wanted.some((key) => shown.includes(key)) ? [] : [`${query}: ${shown.join(', ')}`];
     });
 
-    expect(PHRASES).toHaveLength(43);
+    expect(PHRASES).toHaveLength(48);
     expect(missed).toEqual([]);
   });
 

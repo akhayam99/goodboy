@@ -133,10 +133,23 @@ describe('workspaceAddressOf', () => {
   it.each([
     { section: 'permissions', row: 'permission-rules' },
     { section: 'trust', row: 'trusted-repositories' },
+    { section: 'security-findings', row: 'secrets-in-scripts' },
     { section: 'branches', row: undefined },
   ])('lights the row an old $section link asked for', ({ section, row }) => {
     expect(workspaceStudioOf({ section })).toMatchObject({ kind: 'workspace', tab: 'rules' });
     expect(workspaceAddressOf({ section }).row).toBe(row);
+  });
+
+  it('follows a row that moved out of the section an old link names', () => {
+    expect(workspaceStudioOf({ section: 'general', row: 'spend-limit' })).toEqual({
+      kind: 'workspace',
+      tab: 'rules',
+      section: 'limits',
+      row: 'spend-limit',
+    });
+    expect(workspaceStudioOf({ section: 'general', row: 'stops-for-ok' })).toMatchObject({
+      section: 'initiative',
+    });
   });
 
   it.each(['about-you', 'profile'])(

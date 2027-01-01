@@ -188,7 +188,7 @@ describe('SettingsStudio', () => {
     { section: 'general', tab: 'rules', placed: 'initiative' },
     { section: 'workflows', tab: 'workflows', placed: null },
     { section: 'permissions', tab: 'rules', placed: 'initiative', row: 'permission-rules' },
-    { section: 'security-findings', tab: 'rules', placed: 'initiative', row: 'permission-rules' },
+    { section: 'security-findings', tab: 'rules', placed: 'initiative', row: 'secrets-in-scripts' },
     { section: 'branches', tab: 'rules', placed: 'branches' },
     { section: 'after-merge', tab: 'rules', placed: 'branches' },
     { section: 'review-replies', tab: 'rules', placed: 'review-replies' },
@@ -355,7 +355,7 @@ describe('SettingsStudio', () => {
   });
 
   it.each([
-    { section: 'security-findings', place: { section: 'initiative', row: 'permission-rules' } },
+    { section: 'security-findings', place: { section: 'initiative', row: 'secrets-in-scripts' } },
     { section: 'branches', place: { section: 'branches' } },
   ])('moves the old $section link to the Workspace page', ({ section, place }) => {
     renderApp({ section });

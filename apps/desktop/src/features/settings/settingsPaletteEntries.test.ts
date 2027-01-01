@@ -271,4 +271,12 @@ describe('settingsPaletteEntries', () => {
     expect(placeOf('Order')).toBe('Models · Order');
     expect(placeOf('Name of a new branch')).toBe('Branches');
   });
+
+  it('offers no row of a workspace while none is open', () => {
+    const offered = entriesOf({ hasWorkspace: false }).map((entry) => entry.key);
+    const owned = ['your-job', 'about-work', 'explain-more', 'reply-length', 'preferred-language'];
+
+    expect(offered).toContain(`${SETTING_ROW_KEY_PREFIX}profile-name`);
+    expect(owned.filter((key) => offered.includes(`${SETTING_ROW_KEY_PREFIX}${key}`))).toEqual([]);
+  });
 });

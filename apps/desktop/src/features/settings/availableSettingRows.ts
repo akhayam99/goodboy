@@ -6,4 +6,4 @@ type Params = {
 };
 
 export const availableSettingRows = ({ hasWorkspace }: Params): ReadonlyArray<SettingRow> =>
-  offeredOnly({ entries: SETTING_ROWS }).filter((row) => hasWorkspace || row.page.scope === 'app');
+  offeredOnly({ entries: SETTING_ROWS }).filter((row) => hasWorkspace || !row.isWorkspaceOwned);

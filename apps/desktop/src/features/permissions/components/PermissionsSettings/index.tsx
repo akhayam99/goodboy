@@ -93,7 +93,8 @@ export const PermissionsSettings = ({ workspaceId, trust, secrets }: Props) => {
           }
         >
           <p className="text-ui text-muted-foreground">
-            Only Claude agents keep to them. Read only wins over an Allow.
+            Only Claude agents keep to them. Each one is for this workspace or for all of them. Read
+            only wins over an Allow.
           </p>
           {isAdding ? <AddRuleForm onAdd={addRule} onClose={() => setIsAdding(false)} /> : null}
           <ErrorStrip labels={['permission rules']} error={rules.error} onRetry={rules.retry} />

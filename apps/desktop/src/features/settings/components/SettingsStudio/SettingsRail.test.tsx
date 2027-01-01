@@ -116,7 +116,7 @@ describe('SettingsRail', () => {
     mount();
 
     screen.getByText('On this Mac');
-    screen.getByText('For Harborline');
+    screen.getByText('In Harborline');
     const rows = within(screen.getByRole('list', { name: 'Harborline settings' }));
     expect(rows.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Models',

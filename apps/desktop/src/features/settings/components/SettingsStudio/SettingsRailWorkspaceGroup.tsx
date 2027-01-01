@@ -9,7 +9,7 @@ type Props = {
 
 export const SettingsRailWorkspaceGroup = ({ name }: Props) => (
   <div data-settings-group="workspace" className="flex flex-col gap-tight">
-    <Eyebrow label={`For ${name}`} className="px-2" />
+    <Eyebrow label={`In ${name}`} className="px-2" />
     <ul aria-label={`${name} settings`} className="flex flex-col gap-0.5">
       {WORKSPACE_SETTINGS_PAGES.map((page) => (
         <li key={page.section}>

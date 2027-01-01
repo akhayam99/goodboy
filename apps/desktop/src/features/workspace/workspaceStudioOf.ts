@@ -1,6 +1,7 @@
 import type { StudioPlace } from '../../store/slices/navigation/studio';
 import type { SettingsFlow } from '../settings/settingsFocus';
 import { isAboutYouSection } from './isAboutYouSection';
+import { rulesSectionOfRow } from './rulesSectionOfRow';
 import { workspaceAddressOf } from './workspaceAddressOf';
 
 type Params = {
@@ -28,10 +29,11 @@ export const workspaceStudioOf = ({
   }
   const address = workspaceAddressOf({ section });
   const row = askedRow ?? address.row;
+  const home = rulesSectionOfRow({ row });
   return {
     kind: 'workspace',
     tab: address.tab,
-    section: address.section,
+    section: address.tab === 'rules' ? (home ?? address.section) : address.section,
     ...(row != null && { row }),
     ...(flow != null && { flow }),
   };

@@ -1,5 +1,6 @@
 import { TASKS } from '@goodboy/core/settings';
 import type { PlanPage } from '../settings/workspaceSettings/planPages';
+import { SECRETS_ROW } from '../settings/secretsRow';
 import { FORMER_RULES_SECTIONS, RULES_SECTIONS, type RulesSection } from './rulesSection';
 import type { WorkspaceTab } from './workspaceTab';
 
@@ -70,7 +71,7 @@ export const WORKSPACE_ADDRESS_OF_SECTION: ReadonlyMap<string, WorkspaceAddress>
   ['workflows', WORKFLOWS],
   ['permissions', PERMISSIONS],
   ['trust', { ...PERMISSIONS, row: 'trusted-repositories' }],
-  ['security-findings', PERMISSIONS],
+  ['security-findings', { ...PERMISSIONS, row: SECRETS_ROW }],
   ['after-merge', rulesAt({ section: 'branches' })],
   [TRACK_WITH_GIT_SECTION_ID, { tab: 'projects', section: TRACK_WITH_GIT_SECTION_ID }],
   [LEGACY_DEV_PROJECT_SECTION_ID, { tab: 'projects', section: LEGACY_DEV_PROJECT_SECTION_ID }],
