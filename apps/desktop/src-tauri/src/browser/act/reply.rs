@@ -24,6 +24,9 @@ const STILL_UPLOADING: &str =
 const NOT_ATTACHED: &str =
     "The files are not in the page. Do not hand the same files over again here. If an unfinished upload mark is left in a text field, leave it out when you save, and say in your report what happened.";
 
+const NOT_TAKEN_UP: &str =
+    "The hidden file field of the page holds the files, and nothing on the page shows that it took them. It may still have sent them without a word, and a form of its own sends them when it is saved. Do not hand the same files over again here. Look with page and controls, and say in your report what you found.";
+
 fn why_of(trouble: &Trouble) -> String {
     match trouble {
         Trouble::Failed(sent) => match sent.status {
@@ -33,6 +36,9 @@ fn why_of(trouble: &Trouble) -> String {
         Trouble::NoAnswer(sent) => format!("{} never answered", sent.what),
         Trouble::LeftAlone => {
             "the page still says it is uploading, and no request of it is running".to_string()
+        }
+        Trouble::Ignored => {
+            "the page did not react to the files, and nothing on it shows them".to_string()
         }
         Trouble::Said(message) => format!("the page says: {message}"),
     }
@@ -48,6 +54,9 @@ fn tell_landing(value: &mut Value, landing: &Landing) {
                 .map(|sent| format!("{} is still running", sent.what)),
             Some(STILL_UPLOADING),
         ),
+        Landing::Stuck(Trouble::Ignored) => {
+            ("stuck", Some(why_of(&Trouble::Ignored)), Some(NOT_TAKEN_UP))
+        }
         Landing::Stuck(trouble) => ("stuck", Some(why_of(trouble)), Some(NOT_ATTACHED)),
     };
     value["state"] = Value::from(state);

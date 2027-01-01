@@ -225,6 +225,8 @@ pub fn run() {
     boot_breadcrumb::record("process-start", Some("start"));
     #[cfg(target_os = "macos")]
     suppress_webkit_media_remote();
+    #[cfg(target_os = "macos")]
+    platform::web_punctuation::keep_as_written();
     let database = match db::open() {
         Ok(database) => Some(database),
         Err(error) => {

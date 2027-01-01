@@ -9,6 +9,8 @@ const NONCE: &str = "aGFyYm9ybGluZQ";
 
 const PAGE: &str = include_str!("upload_page.html");
 const JOBS: &str = include_str!("jobs_page.html");
+const WAYS: &str = include_str!("ways_page.html");
+const RELAY: &str = "addEventListener('activate', (e) => e.waitUntil(clients.claim())); addEventListener('message', ({ data, ports }) => fetch(data.url, { method: 'PUT', body: data.file }).then(() => ports[0].postMessage(1)));";
 const GATE: &str = include_str!("gate_page.html");
 
 #[derive(Clone, Debug)]
@@ -47,7 +49,7 @@ impl Reply {
 
     fn shared_with(mut self, origin: &str) -> Self {
         self.headers = format!(
-            "Access-Control-Allow-Origin: {origin}\r\nAccess-Control-Allow-Methods: POST\r\nAccess-Control-Allow-Headers: *\r\n"
+            "Access-Control-Allow-Origin: {origin}\r\nAccess-Control-Allow-Methods: POST, PUT\r\nAccess-Control-Allow-Headers: *\r\n"
         );
         self
     }
@@ -112,6 +114,12 @@ fn reply_to(asked: &Asked, sites: &UploadSite) -> Option<Reply> {
             "text/html",
             GATE.replace("STORE", &sites.store),
         )),
+        ("GET", "/ways") => Some(Reply::of(
+            "200 OK",
+            "text/html",
+            WAYS.replace("STORE", &sites.store),
+        )),
+        ("GET", "/relay.js") => Some(Reply::of("200 OK", "text/javascript", RELAY.to_string())),
         ("GET", "/slow") => {
             std::thread::sleep(Duration::from_millis(1500));
             let rows: Vec<String> = (1..=12).map(|n| format!("Invoice {n}")).collect();
@@ -137,7 +145,7 @@ fn reply_to(asked: &Asked, sites: &UploadSite) -> Option<Reply> {
             Reply::of("503 Service Unavailable", "text/plain", String::new())
                 .shared_with(&asked.origin),
         ),
-        ("POST", "/bucket") => Some(
+        ("POST" | "PUT", "/bucket") => Some(
             Reply::of("204 No Content", "text/plain", String::new()).shared_with(&asked.origin),
         ),
         _ => Some(Reply::of("404 Not Found", "text/plain", String::new())),

@@ -63,6 +63,7 @@ impl Bridge {
             scope: TurnScope {
                 workspace_id: Some("ws-acme".to_string()),
                 session_id: None,
+                working_dir: None,
             },
             role: Some("scout".to_string()),
             spawn: || {

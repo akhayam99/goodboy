@@ -288,6 +288,9 @@ in the fingerprint, and a different element in their place is `changed`. A shado
 the page made closed cannot be read, so a link inside one is not seen.
 
 `attach` puts files of the session into a page the way a person would, with no system panel.
+Files of the session are those of its mounts, of its artifacts, of the folder project the turn works
+in (`query_bridge/own_folder.rs`) and of the session's own folder when the turn works there, plus what
+the person attached. Another project of the workspace stays closed.
 `controls` lists a file input, also a hidden one behind its label, with the kind `file`, and a
 drop zone with the kind `dropzone`. A label, a button, a drop area or a text box stands for the
 one file input it owns: the one it names (`for`, `aria-controls`, `aria-owns`), the one in its
@@ -296,9 +299,18 @@ box that holds a second editor. With several the answer names their refs.
 
 The page script picks the way (`fits` in `attach.js`), and Rust holds it (`Way` in `files.rs`):
 
-1. `field`: the file input takes the files.
-2. `chooser`: there is no input yet, and a button that speaks of files makes one when it is
-   pressed. The act presses that button, and `platform/web_chooser.rs` answers the open panel of
+1. `field`: the file input takes the files. A page that hears only trusted events ignores that. When
+   the field is hidden, holds the files and nothing on the page, in its text or its requests moves for
+   four seconds, the answer is `stuck` and says that the page did not react. Nothing is handed over a
+   second time by itself: a worker or a frame may have sent the files in silence.
+2. `chooser`: there is no input yet, and a button, a menu entry, a link that stays on the page or a
+   clickable box that speaks of files makes one when it is pressed. The link and the box get a
+   drop when no chooser opens. A `javascript:` link is left out: the closed list refuses a click
+   on it, so the script does not offer it. WebKit collects an input that nobody holds, and the
+   files with it, so `keepPicker` holds the one the press clicked inside the document, and
+   `page_runtime/chooser.js` holds one that never enters it. Only the page's own world can hold that
+   input: the open panel gives Rust a frame and no element, and another world sees no click outside
+   the document. The page runtime runs in the top frame only, so a frame can still lose one. The act presses that button, and `platform/web_chooser.rs` answers the open panel of
    the page with the approved files, so none is drawn. WebKit reads a chosen file from disk,
    so `act/handed.rs` writes the checked bytes to a private folder in the system's temporary
    folder. The folder goes at once when the page took nothing, else a day later, at a start of the
@@ -311,6 +323,13 @@ The page script picks the way (`fits` in `attach.js`), and Rust holds it (`Way` 
    upload from a worker or a foreign frame is not heard. The answer says to look first, and a
    second `attach` of the same files to the same editor is a paste.
 
+With the smart punctuation of the Mac on, WebKit turns `--` into a long dash and straight quotes
+into curly ones, also in text that a page inserts by script. GitHub marks an upload with an HTML
+comment and looks for that same text when the upload ends, so a changed mark stays for ever, and
+a curly quote breaks the image tag. `platform/web_punctuation.rs` turns both off at the start of
+the app, for every webview and for the person's typing too. A choice stored for Goodboy itself
+wins over it.
+
 A click on a file input stays refused. A press of the agent that opens a chooser shows no panel:
 the page gets no file, and the answer says to run `attach` with the same ref. A click or a key of
 the person in that tab wins for a second (`platform/person_press.rs`): their panel opens as always
@@ -319,10 +338,13 @@ and gets none of the agent's files.
 `attach` ends when the page does. `act/landing.rs` looks at the page and at its running
 requests four times a second, up to 50 seconds, and answers one of three states: `attached`;
 `uploading`, when a request still runs; or `stuck`, with `why`: the request that failed with its
-status, the one that never answered, the mark the page left in the text, or the page's own
+status, the one that never answered, a page that did not react to files its hidden field holds, the mark the page left in the text, or the page's own
 message. A failure wins over names that show, after three calm seconds in which the page can try
 again by itself. `landed.js` reads an upload mark next to the name of the file, a new picture, address or
-name, a new alert, and words of failure beside the name of a file. Take back and Stop are read before every look, so they win in the middle
+name, a new alert, and words of failure before or after the name of a file in the same message. It
+looks around the control first, then in the whole page, since many pages list their files
+elsewhere: for the names, and for new `blob:` pictures and progress bars beside a name. Any other
+new bar of the page holds the answer for ten seconds at most, and a full bar holds nothing. Take back and Stop are read before every look, so they win in the middle
 of an upload. Only `attached` counts as a done step.
 
 A look (`page` or `controls`) first waits for the page (`act/settle.rs`): a quarter of a second
@@ -347,14 +369,18 @@ and tried, never the text. A page with a running clock is always new, so it is n
 
 `browser/act/files.rs` decides which files go. The folders come from the turn's session
 (`query_bridge/session_files.rs`): its mounts, its artifacts and the files attached to its
-messages. A link anywhere below the folder, a file with a second hard link, a hidden file or
+messages. The copy of an attached file that an agent was given stands for the original, also in
+a folder that is no mount. A link anywhere below the folder, a file with a second hard link, a hidden file or
 folder, a secret name (`browser/act/secret_files.rs`, on top of `is_secret_name`), a text `redact_text` changes, a folder and an
 empty file are refused. The file is opened once with no link followed, and the checks and the
-read use that handle. The limits are 10 MB a file, and 25 MB and 10 files a call.
+read use that handle. The folder itself is held by its identity on disk (`act/folder.rs`) from the
+check to the open, so one swapped for a link or another folder in between opens nothing. The limits are 10 MB a file, and 25 MB and 10 files a call.
 
 Many sites upload at the pick, so without the wide yes `attach` always asks, one question with every name, size and
 folder, or "you attached". A long name loses its middle, never its ending. The yes covers the
-path, size, time and digest of each file, read again at the yes. The facts of the question are
+path, size, time and digest of each file, read again at the yes. The folders of the session
+are read again then too (`act/grant.rs`), so a project that was removed, moved or added inside one
+while the question waited counts. The facts of the question are
 those of the file field that takes the files, also when the ref is its label or the zone around
 it, so its form is the one that is judged. The bytes travel in pieces of
 1 MiB, each its own page call, and are dropped when a check fails in between. The answer

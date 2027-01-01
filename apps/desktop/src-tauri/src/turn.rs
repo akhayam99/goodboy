@@ -714,6 +714,7 @@ fn spawn_one<E: TurnEmitter>(
                     scope: crate::query_bridge::TurnScope {
                         workspace_id: args.workspace_id.map(str::to_string),
                         session_id: args.session_id.map(str::to_string),
+                        working_dir: crate::util::native_path::canonicalize(args.working_dir).ok(),
                     },
                     role: args.confined_role.map(str::to_string),
                 },
@@ -1424,6 +1425,7 @@ mod tests {
                 scope: crate::query_bridge::TurnScope {
                     workspace_id: Some("ws-acme".to_string()),
                     session_id: Some("session-acme".to_string()),
+                    working_dir: None,
                 },
                 role: None,
             },
