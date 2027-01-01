@@ -1,4 +1,7 @@
-import { storageFolderLastChange } from '../../store/slices/storage/classifyStorageFolder';
+import {
+  storageFolderLastChange,
+  wasProjectFolder,
+} from '../../store/slices/storage/classifyStorageFolder';
 import type {
   StorageFolder,
   StorageFolderStatus,
@@ -76,7 +79,9 @@ export const tracksOfWorkspace = ({ folders, repoRoot, terminals }: Params): Pro
       };
     })
     .sort((a, b) => byLiveThenRecent({ a, b }));
-  const safe = tracks.filter((track) => track.verdict === 'safe');
+  const safe = tracks.filter(
+    ({ folder, verdict }) => verdict === 'safe' && !wasProjectFolder({ folder }),
+  );
   const isSized = tracks.some((track) => track.folder.sizeBytes !== null);
   return {
     tracks,

@@ -200,7 +200,7 @@ describe('cleanup list', () => {
     expect(state.cleanupKept).toEqual([{ name: 'transcribe-small', bytes: 573 }]);
   });
 
-  it('keeps a worktree with unpushed commits, changes, a terminal or a live session out of the list', async () => {
+  it('keeps a worktree with unpushed commits, changes, a terminal, a live session or a project of before out of the list', async () => {
     const unpushed = folderOf({
       path: `${REPO}/.goodboy/worktrees/unpushed`,
       facts: { ...folderOf().facts!, localOnlyCommits: 2 },
@@ -214,7 +214,11 @@ describe('cleanup list', () => {
       origin: 'in-use',
       sessionId: brandId<SessionId>({ value: 'live-session' }),
     });
-    useAppStore.setState({ storageFolders: [unpushed, dirty, inUse, folderOf()] });
+    const former = folderOf({
+      path: `${REPO}/.goodboy/worktrees/former`,
+      facts: { ...folderOf().facts!, reasons: ['used-by-removed-project'] },
+    });
+    useAppStore.setState({ storageFolders: [unpushed, dirty, inUse, former, folderOf()] });
     await useAppStore.getState().loadCleanup();
 
     const { cleanupItemsOf } = await import('./cleanupItemsOf');

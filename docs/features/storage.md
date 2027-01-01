@@ -36,7 +36,8 @@ Free disk space from the checkout folders of archived, deleted or gone sessions.
 - **Remove** for one folder sits in its **⋯**, and **Remove 3 safe folders in Harborline** clears them together.
 - Goodboy skips folders with changes, running agents or a process inside, and says why.
 - It also skips a folder with ignored files that exist only there, such as `.env.local` or a local database. **Remove anyway** names them first. Dependencies, build output and exact copies from the main checkout don't count.
-- A folder you added as a project, or with a project inside or around it, reads **A project uses this folder** and always stays. Its own repository, and a project around that repository, don't count.
+- A folder that is one of your projects, or has one inside or around it, stays. It sits under **In use** and names the project, such as **ledger-exports uses this folder**. Its own repository, a project around that repository, and a project around the folder you picked for worktrees don't count.
+- Once you remove that project from Goodboy, **Remove** is on the row of its folder. The folder never counts as safe to remove and never shows in **Cleanup**, so it goes only when you pick it.
 - Goodboy only proposes and never removes anything by itself. Nothing goes until you click, and a notice after a removal names what it freed.
 - **Suggest cleanup after**, the last row of **Worktrees**, sets how long a clean folder sits idle before it counts as safe to remove.
 - **Folder for new worktrees** keeps new worktrees in a folder you pick, on another disk too. The ones you have stay where they are, and the row can go back to the default.
@@ -87,7 +88,7 @@ See how much space the other coding tools keep, without risking their history. *
 
 This part is for contributors and agents who change the feature.
 
-- Folder verdict: `folder_verdict` in `apps/desktop/src-tauri/src/worktree/remove.rs`, sent as `verdict` by `worktree_folder_facts`. Ignored files come from `ignored_files_at_risk` in `apps/desktop/src-tauri/src/worktree/ignored.rs`. `loadStorage` asks it for every mount, the ones in use too. A folder that may belong to another repository (`different-repository`) stays and has no **Remove** (`isOfAnotherRepository`). One a project uses (`used-by-project`) does too (`isUsedByProject`).
+- Folder verdict: `folder_verdict` in `apps/desktop/src-tauri/src/worktree/remove.rs`, sent as `verdict` by `worktree_folder_facts`. Ignored files come from `ignored_files_at_risk` in `apps/desktop/src-tauri/src/worktree/ignored.rs`. `loadStorage` asks it for every mount, the ones in use too. A folder that may belong to another repository (`different-repository`) stays and has no **Remove** (`isOfAnotherRepository`). One a project uses (`used-by-project`) does too (`isUsedByProject`). Only projects still in the app count here (`still_in_the_app`). One that was a project before (`used-by-removed-project`) keeps its own verdict, and `wasProjectFolder` leaves it out of every bulk removal.
 - Worktrees sheet: `features/storage/components/ProjectWorktrees/`, its rows and every count from `tracksOfWorkspace` in `features/track/`. A folder in use goes through `removeMountWorktree` with the path, branch and revision Storage read, and is kept when the mount no longer matches them; its undo reloads the session with `loadSessionMounts`.
 - Sizes on open: `loadStorage({ shouldMeasureAll: false })`, then `measureStorageSizes({ paths })` measures only the sheet's folders.
 - Every window: `worktreesChannel` emits `goodboy:worktrees-changed` from `forkMount`, `removeMountWorktree` and a Storage removal or undo; an open Worktrees list of a project reads its folders again.

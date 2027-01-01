@@ -68,6 +68,7 @@ pub enum WorktreeRemovalReason {
     CommitsOnNoBranch,
     PlaceAway,
     UsedByProject,
+    UsedByRemovedProject,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]

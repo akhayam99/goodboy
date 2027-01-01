@@ -111,7 +111,8 @@ export type WorktreeRemovalReason =
   | 'unpushed-commits'
   | 'commits-on-no-branch'
   | 'place-away'
-  | 'used-by-project';
+  | 'used-by-project'
+  | 'used-by-removed-project';
 
 export type WorktreeRemovalResult =
   | { readonly kind: 'removed'; readonly path: string }
