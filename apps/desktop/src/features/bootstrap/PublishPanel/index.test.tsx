@@ -211,6 +211,53 @@ describe('PublishPanel', () => {
     expect(asked[1]?.from).toBeUndefined();
   });
 
+  it('retries with only the choices that the new list still offers', async () => {
+    answers = [
+      { kind: 'failed', step: 'push', message: 'Permission denied', remoteUrl: REPO_URL },
+      { kind: 'published', remoteUrl: REPO_URL },
+    ];
+    const { onPublished } = renderPanel();
+    await pickPrivate();
+    fireEvent.click(screen.getByRole('button', { name: 'Show files' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Commit notes.txt' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Commit node_modules/' }));
+    plan = {
+      ...PLAN,
+      start: 'changes',
+      entries: [
+        entryOf({ key: 'src/', files: 22, canToggle: false }),
+        entryOf({ key: 'node_modules/', files: 900, canToggle: false }),
+        entryOf({ key: '.env', kind: 'secret', isLeftOut: true, canToggle: false }),
+      ],
+    };
+    publish();
+
+    await screen.findByText('Publishing main failed');
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(onPublished).toHaveBeenCalledOnce());
+    expect(asked[0]).toMatchObject({ include: ['node_modules/'], leaveOut: ['notes.txt'] });
+    expect(asked[1]).toMatchObject({ plan, include: [], leaveOut: [] });
+  });
+
+  it('keeps a choice that the new list still offers', async () => {
+    answers = [
+      { kind: 'failed', step: 'create', message: 'No network', remoteUrl: null },
+      { kind: 'published', remoteUrl: REPO_URL },
+    ];
+    const { onPublished } = renderPanel();
+    await pickPrivate();
+    fireEvent.click(screen.getByRole('button', { name: 'Show files' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Commit notes.txt' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Commit node_modules/' }));
+    publish();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(onPublished).toHaveBeenCalledOnce());
+    expect(asked[1]).toMatchObject({ include: ['node_modules/'], leaveOut: ['notes.txt'] });
+  });
+
   it('retries only the last write when main is already online', async () => {
     answers = [
       { kind: 'failed', step: 'finish', message: 'disk full', remoteUrl: REPO_URL },
