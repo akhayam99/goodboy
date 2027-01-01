@@ -37,28 +37,26 @@ app below it has crashed.
 
 ## Pull request page
 
-The Overview of the Branch page is a document on the 960px column, the page
-example of the split frame: a rail of sections on the left (the pages under the
-current branch row of the Projects tree, `aria-current="page"` on the section on
-screen) and, on its right, the header with its state chip and one grid that ends
-at the column's right edge: a reading column of at most 680px, a 32px gap and a
-280px rail, from an 880px page container (`@container` query, not the window).
-Below it the rail sits above the reading column. The reading column holds, top to
-bottom, the merge box, the description card and the Activity.
+The pull request in the Branch page is a document on the 960px column: the
+header with its state chip and one grid that ends at the column's right edge,
+with a reading column of at most 680px, a 32px gap and a 280px rail from an
+880px page container (`@container` query, not the window). Below it the rail
+sits above the reading column. The reading column holds, top to bottom, the
+merge box, the description card and the Activity.
 
 The description is a card (`border-soft`, `rounded-lg`): an author row (a 24px
-picture, the name in `text-ui text-strong`, "opened" and the age, `Edit` at the right),
-the body, a markdown editor with Write and Preview, `Save` and `Cancel` at its
-end, and a fold at 320px behind `Show the full description`. The Activity is one
-timeline on a 2px `border-soft` spine: each item a 24px picture (a square glyph
-tile for a bot, a round tile with a glyph for a thing nobody did), "name verb" in
-`text-ui` with the name in `text-strong`, the age at the right in
-`tabular-nums`, and a quoted body in a card at `text-body`. Pushes by one person in
-a row fold into one line (`pushed 5 commits in 2 pushes`), and every bot folds into
-one row behind the Bots filter (`left 1 comment`). The filter is All, People and
-Bots, with the pushes and the checks under All only. A row that opens something
-takes `ROW_INTERACTIVE` and says what it opens (`Open comments`, `Open checks`), a
-row that opens nothing has no hover.
+picture, the name in `text-ui text-strong`, "opened" and the age, `Edit` at the
+right), the body, a markdown editor with Write and Preview, `Save` and `Cancel`
+at its end, and a fold at 320px behind `Show the full description`. The Activity
+is one timeline on a 2px `border-soft` spine: each item a 24px picture (a square
+glyph tile for a bot, a round tile with a glyph for a thing nobody did), "name
+verb" in `text-ui` with the name in `text-strong`, the age at the right in
+`tabular-nums`, and a quoted body in a card at `text-body`. Pushes by one person
+in a row fold into one line (`pushed 5 commits in 2 pushes`), and every bot
+folds into one row behind the Bots filter (`left 1 comment`). The filter is All,
+People and Bots, with the pushes and the checks under All only. A row that opens
+something takes `ROW_INTERACTIVE` and says what it opens (`Open comments`, `Open
+checks`), a row that opens nothing has no hover.
 
 The rail is four sections in one style: a `text-ui` muted label, 8px under it,
 rows of 28px. Reviewers (a 20px picture, the name, the state in words at the right:
@@ -94,53 +92,35 @@ outline reads `h1`, then the `h2` of Activity.
 `ReviewSourceCapabilities` of the active source: a control the host cannot do on
 an object that exists is shown disabled with its reason in words (`Bitbucket has
 no draft pull requests`, `Turned off in payments-api`, `Set by the project`), a
-control for a concept the host does not have is left out. The merge
-confirm is an inline panel with one `ChoiceCards` group (`ActionConfirm.choice`):
-the option cards carry the effect sentence, draw no icon tile when they have no
-icon, and a forbidden one is disabled with its reason. A card hugs its content: a title line with an optional `badge` tag, then one muted `hint` line. States follow the five of Empty states: no pull request is the branch page
-(the branch as the title, its pushed state and distance as the line under it, the
-create form with the Commits and Changes summary cards under it), the activity
-loads as a `SkeletonRow`, a failed read is an inline danger `Notice` with Retry.
+control for a concept the host does not have is left out. The merge confirm is
+an inline panel with one `ChoiceCards` group (`ActionConfirm.choice`): the
+option cards carry the effect sentence, draw no icon tile when they have no
+icon, and a forbidden one is disabled with its reason. A card hugs its content:
+a title line with an optional `badge` tag, then one muted `hint` line. States
+follow the five of Empty states: no pull request is the branch page (the branch
+as the title, its pushed state and distance as the line under it, the create
+form with the Commits and Changes summary cards under it), the activity loads as
+a `SkeletonRow`, a failed read is an inline danger `Notice` with Retry.
 
 ## Workspace chat
 
-The chat page (`features/workspace-chat/components/ChatStudio`) is a studio
-on `StudioRailLayout` with `placement="page"`: the chat list is the rail on
-the page `background`, one conversation is the detail beside it, and "Start work from chat" is the
-`DrawerColumn` drawer beside it, never a dialog.
+The chat page (`ChatStudio`) is a studio on `StudioRailLayout` with
+`placement="page"`: the chat list is the rail, one conversation is the detail
+beside it, and "Start work from chat" opens the `DrawerColumn` drawer, never a
+dialog.
 
-- **List rows** are `InteractiveRow`s: title `text-meta`, the last answer
-  as a `text-meta` snippet, time as `text-meta` on the right. Pin and
-  Archive are ghost `IconButton`s that replace the time on hover. Groups are
-  `Eyebrow` headings (Pinned, Today, This week, Idle). An idle row keeps its
-  shape and only drops a text step (`faint` title, `disabled` snippet); a
-  group action ("Archive idle") is a quiet text button at the end of its
-  heading, and its Undo line takes the group's place.
-- **The conversation** sits on `PageColumn`, the same 960px column as every
-  other page: the header, the thread and the composer share one left and one
-  right edge. Prose (paragraphs, lists, quotes, headings) stops at the 720px
-  measure, left aligned; tables and code blocks take the whole column. The
-  question is a `bg-subtle` bubble on the right in `text-prose`; the answer is
-  `Markdown` in `text-prose` with no bubble. Under it, in order: `Read N files`
-  (a quiet
-  disclosure listing paths in `text-code`), then one `h-7` row. Copy
-  (`CopyButton` with `tone="faint"`) and "Start work from chat" sit on the
-  left, quiet `text-meta` actions that show on hover or keyboard focus of
-  the answer (`group/answer`, `opacity-0` at rest so the row never shifts);
-  the model and effort that wrote the answer sit on the right as faint
-  `text-meta` text, always visible. A saved session link is a
-  `bg-subtle` note in the thread under the answer it came from. A streaming
-  answer with no text yet shows a pulsing `StatusDot` and "Reading {workspace}",
-  never a spinner.
-- **The header** holds the chat title as `text-heading`, the linked-sessions
-  chip and one secondary `Start work` button. The chip is a `border-soft`
-  button with the sessions glyph, "N sessions" and a `StatusDot` in the tone
-  of the most urgent linked session (`STAGE_TONE`); it opens an anchored
-  popover listing each session with its stage dot, title, origin and an Open
-  button. It is absent while no live session is linked.
-- **The composer** is the only pinned row: a `bg-subtle` box with the
-  textarea, the app `RoutingPicker` in its `pill` variant (chat providers
-  only, effort editable, a one-line footer for the providers that cannot
-  chat), the faint "Read only. Nothing is changed." hint from `@2xl/chat`, and a
-  square send button that turns into Stop while an answer streams. The Enter
-  and Shift+Enter keys live in the send button's tooltip.
+- **List rows** are `InteractiveRow`s with the title, the last answer as a
+  snippet and the time. Groups are Pinned, Today, This week and Idle. An idle
+  row keeps its shape and only drops a text step. The verbs of a chat are in the
+  menu of its row.
+- **The conversation** sits on the centred 720px measure, like an agent
+  conversation: the header, the thread and the composer share one left and one
+  right edge. The question is a bubble, the answer is `Markdown` in `text-prose`
+  with no bubble. Under it, in order: the files it read (a quiet disclosure),
+  then one 28px row with **Start work from chat**, who wrote the answer and the
+  copy button. A streaming answer with no text yet says what it reads, never
+  with a spinner.
+- **The header** holds the title, which renames in place, New chat and the menu.
+  From two linked sessions on, a chip says how many there are, with the state of
+  the most urgent one.
+- **The composer** is the only pinned row.

@@ -189,9 +189,9 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   page, on the same line height as before, so no head grows. In a narrow pane it
   is 18px.
 - **One left edge and one centred column per page.** The title, the tab labels,
-  the headings and the rows start on one left edge, and a hover or tab fill grows
-  outward from it. All of it sits in one centred column. A page picks its width
-  from the tiers (form, measure, reading, column, full), never its own.
+  the headings and the rows start on one left edge, and a hover or tab fill
+  grows outward from it. All of it sits in one centred column. A page picks its
+  width from the tiers (form, measure, column, full), never its own.
 - **A setting is one group.** The help sits right under its label, more space
   separates it from the next one, and the control stays near its name, in a
   column of 600px.
@@ -308,14 +308,15 @@ about its effect is a worse defect than one that reads badly.
   stops where it was. Unknown shows a dash or nothing, never a guess.
 - **Reversible acts immediately, definitive asks first.** Archive, close and
   removing a local setting (a spend limit) act at once, with Undo in the toast
-  through `undoable`, so ⌘Z takes them back too. Stop, of one agent or of many,
-  never asks: it acts and its toast offers Resume, which restarts the stopped
-  turns through `resumeStoppedAgents`. Esc twice stays the keyboard guard. Only
-  three things ask first, in a popover anchored to the trigger: deleting for
-  good, anything sent to a host (push, force push, disconnect), and throwing
-  away text the user typed. The confirm states exactly what is lost or sent,
-  including what stays on disk. The same action behaves the same way from
-  every entry point, and every Undo and every Resume has a test.
+  through `undoable`, so ⌘Z takes them back too. Archive asks only when it would
+  stop an agent that runs. Stop, of one agent or of many, never asks: it acts
+  and its toast offers Resume, which restarts the stopped turns through
+  `resumeStoppedAgents`. Esc twice stays the keyboard guard. Only three things
+  ask first, in a popover anchored to the trigger: deleting for good, anything
+  sent to a host (push, force push, disconnect), and throwing away text the user
+  typed. The confirm states exactly what is lost or sent, including what stays
+  on disk. The same action behaves the same way from every entry point, and
+  every Undo and every Resume has a test.
 - **Durable changes land in the timeline.** A change of destination, an archive
   or restore, a discard, a closed workflow, an answer, a publication outcome:
   each one is recorded and linked to the object it concerns. Transcript traffic

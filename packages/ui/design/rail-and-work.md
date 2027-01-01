@@ -4,31 +4,30 @@
 
 ## Activity and Needs you
 
-The Activity page is one list, newest first: an entry for each thing asked, a row for each fact.
-There is no Log tab, no filter and no preset. [docs/concepts/activity.md](../../../docs/concepts/activity.md)
-owns what each row says.
+The Activity page is one list, newest first: an entry for each thing asked, a
+row for each fact.
+[docs/concepts/activity.md](../../../docs/concepts/activity.md) owns what each
+row says.
 
-**Needs you** is a block on top of Activity, drawn only while it is not
-empty: a card on `bg-subtle` with one inner `warning` `ToneBar`, a neutral
-eyebrow and one row per owner, never one per child. The line is the only
-amber on the card: no ring, no triangle, muted row icons. A row is an icon,
-one line of text (`#318 · 1 question · 5 to review`,
-`Retry policy · 1 question`, `Rebase of feat/export stopped ×2`) and a ghost
-`xs` **Open** that goes to whoever owns the action: the first comment that waits on you (the question
-before the reviews, the reviews before the failures), the exact question, the
-branch. A pull request is one row however many fix runs it had. It never
-offers Push or Answer, because the verb stays with its owner. The owners come
-from the same row states as the rows themselves (`needsYouOwners`), so a
-question is counted once however many rows could show it.
+**Needs you** is a block on top of Activity, drawn only while it is not empty: a
+card on `bg-subtle` with one inner `warning` `ToneBar`, a neutral eyebrow and
+one row per owner, never one per child. The line is the only amber on the card:
+no ring, no triangle, muted row icons. A row is an icon, one line of text (`#318
+· 1 question · 2 fixes ready`, `Retry policy · 1 question`, `Rebase of
+feat/export stopped ×2`) and a ghost `xs` **Open** that goes to whoever owns the
+action: the first comment that waits on you (the question before the reviews,
+the reviews before the failures), the exact question, the branch. A pull request
+is one row however many fix runs it had. It never offers Push or Answer, because
+the verb stays with its owner. The owners come from the same row states as the
+rows themselves (`needsYouOwners`), so a question is counted once however many
+rows could show it.
 
 A fix run is one row, `Fix run · #318 · 9 comments`: the resolver agent's own
-row, with the tally of its comments in the five words (`5 ready · 1 needs you
-· 2 working · 1 couldn't fix`) as its state line, the model cell, and the time
-over the cost. It has no per-agent burst, no files below it, no `related` tag
-and no retry count: a fix run is one agent, and a follow-up or a retry is
-another turn of that agent. The row opens the run's page, and the comments
-stay in the Comments tab, one click away. The title and the tally count
-comments, never agents.
+row, with the tally of its comments (`resolveWordCountText`, such as `2 fixes
+ready · 1 failed`) as its state line, the model cell, and the time over the
+cost. A fix run is one agent, and a follow-up or a retry is another turn of that
+agent. The row opens the run's page, and the comments stay in the Comments tab,
+one click away. The title and the tally count comments, never agents.
 
 ## Rail vocabulary
 
@@ -54,17 +53,17 @@ columns (state, model cell, duration over cost) hang on the row's right edge and
 stay aligned across rows; the time gutter is unchanged. A lane of another group
 beside the marker that runs through a row and would touch the label (the next
 column over for the 5px count node, two columns or more for a full node) pushes
-that row's label to 10px past the lane, for every row kind.
-The run page keeps its one global rail width. The step ordinal is left-aligned in a 16px slot.
+that row's label to 10px past the lane, for every row kind. The run page keeps
+its one global rail width. The step ordinal is left-aligned in a 16px slot.
 
-A lane starts at its origin marker with a quarter curve out of the column of
-the row above it in the hierarchy and climbs through its members. The origin
-row (the Workflow row) sits at the run's start time, at the bottom of its
-members; the steps stand above it, newest on top. The subagents of a step open
-upward from the step's own marker: the child lane branches from that marker,
-never from the lane beside it. The lane takes the run's identity hue (one of
-six calm hues, never red or amber: status colour stays on the markers), a child
-lane the same hue. A discarded run dims its lane.
+A lane starts at its origin marker with a quarter curve out of the column of the
+row above it in the hierarchy and climbs through its members. The origin row
+(the Workflow row) sits at the run's start time, at the bottom of its members;
+the steps stand above it, newest on top. The subagents of a step open upward
+from the step's own marker: the child lane branches from that marker, never from
+the lane beside it. The lane takes the run's identity hue ([one of
+eight](../DESIGN-SYSTEM.md#identity-palettes), never red or amber: status colour
+stays on the markers), a child lane the same hue. A discarded run dims its lane.
 
 Time rules. Rows are in one time order whatever their level: a launch that
 started while a run was working sits at its own time between the steps and the
@@ -78,20 +77,19 @@ ends on its newest member.
 
 Folding. A branch folds only when it is finished. A live branch (a run that is
 not finished or asks you something, a step with a running, queued or failed
-subagent, a launch still working) shows
-all its members and has no control to fold it. A finished branch folds by
-default, whatever its size, into one count row that sits on its lane exactly
-where its children would be, above the parent: `6 steps · 1 question answered`
-over a run, `3 subagents` over a step, `2 outputs` over a launch. A tally follows the total only when not everything is done (`3
-subagents · 1 closed`). A click on the count row, or Right on it, opens the
-branch; the count row stays as the top cap of the lane and a second click, or
-Left, folds it again. There is no chevron and no chip at the right of a feed
+subagent, a launch still working) shows all its members and has no control to
+fold it. A finished branch folds by default, whatever its size, into one count
+row that sits on its lane exactly where its children would be, above the parent:
+`6 steps · 1 question answered` over a run, `3 subagents` over a step, `2
+outputs` over a launch. A tally follows the total only when not everything is
+done (`3 subagents · 1 closed`). A click on the count row, or Right on it, opens
+the branch; the count row stays as the top cap of the lane and a second click,
+or Left, folds it again. There is no chevron and no chip at the right of a feed
 row; the run tree's fold row is the one exception and ends in a chevron, down
-while it is folded and up while it is open.
-Right and Left work on every expandable row too: Right opens the branch the row
-carries, Left folds it, and Left on a child folds the branch it hangs in and
-moves the focus to its count row. A run that finishes while you watch it stays
-open until you fold it.
+while it is folded and up while it is open. Right and Left work on every
+expandable row too: Right opens the branch the row carries, Left folds it, and
+Left on a child folds the branch it hangs in and moves the focus to its count
+row. A run that finishes while you watch it stays open until you fold it.
 
 The lane is a control: a click on it opens the run page, with the tooltip `Open
 workflow: <title>` and its shortcut, Shift+Enter on a focused row does the same
@@ -133,14 +131,15 @@ working or failed, is not finished and stays open, and Needs you carries it.
 
 ## History graph
 
-Rewrite history draws one branch on the same grammar: newer above older,
-solid for what happened, dashed for what has not happened yet. Main is a
-straight `idle` trunk with its head node and one dot per commit it gained
-(the subject on hover); the branch leaves it with a quarter curve at the real
-fork point and climbs in a `muted-foreground` lane, one node per commit. The graph shows the local branch and updates after each successful edit.
-There is one full-width column at every window size. The moved row shows
-an inline busy state while Git works; controls ignore further edits until it
-finishes. Undo and Redo are icon buttons with tooltips in the Commits header.
+Rewrite history draws one branch on the same grammar: newer above older, solid
+for what happened, dashed for what has not happened yet. Main is a straight
+`idle` trunk with its head node and one dot per commit it gained (the subject on
+hover); the branch leaves it with a quarter curve at the real fork point and
+climbs in a `muted-foreground` lane, one node per commit. The graph shows the
+local branch and updates after each successful edit. There is one full-width
+column at every window size. The moved row shows an inline busy state while Git
+works; controls ignore further edits until it finishes. Undo and Redo are icon
+buttons with tooltips in the Commits header.
 
 Each action has one colour, read only through `HISTORY_ACTION_CLASSES` in
 `apps/desktop/src/features/history/historyActionClasses.ts`:
@@ -189,12 +188,12 @@ icon column), and sits on the canvas so the lane never shows through it.
 | `marker`   | `ring-1` in the concept tone            | the concept glyph         |
 | `mixed`    | arcs per state, 2px, 1.5px gap          | the state of the children |
 
-`mixed` is the node of a group row (a batch of resolves, a folded run or chain): the caller passes
-`parts` (a tone and a count each) and the ring is split into arcs whose length
-is proportional to the count, one tone per state, in the order given, with a
-1.5px gap between arcs (none for a single part). The centre is a dot: a ball
-shows a state and never a count, because a number in a ball reads as a step
-number. It keeps the same 20px box as every other state.
+`mixed` is the node of a group row (a batch of resolves, a folded run or chain):
+the caller passes `parts` (a tone and a count each) and the ring is split into
+arcs whose length is proportional to the count, one tone per state, in the order
+given, with a 1.5px gap between arcs (none for a single part). The centre is a
+dot: a ball shows a state and never a count, because a number in a ball reads as
+a step number. It keeps the same 20px box as every other state.
 
 `approval` is a pending permission request without a decision yet: a tool
 call waiting on you, distinct from `question` (an open question waiting on
@@ -203,19 +202,19 @@ turn's `blocked` state its own node this way instead of sharing `question`'s
 glyph.
 
 `failed` is the red `!` and means something broke. `alert` is the same sign in
-`warning` for what you must act on while nothing is broken (changes requested,
-comments the fix could not fix), so red stays rare. `approved` is a solid
-`success-solid` disc with an `on-success` check, 12px at `md` and at `sm`: ready to ship.
-`finished` is its twin in `merged-solid` violet: the same solid disc, ring and 12px
-`on-merged` check, for a session that is done. `merging` is a pull request waiting in
-the merge queue: a hollow `primary` ring around a core filled on its right half,
-drawn to the node's own scale, so it reads as in progress and never as a solid
-disc, a check or the dashed pending ring. Neither is `done`, which is an outline
-with a tinted fill and a `success` check (a finished workflow step). The glyph
-inside a node is never under 12px, so the `sm` node (14px) keeps its ring and
-only the glyph grew from 9px. Any state can also take `isSpinning`, which draws the running
-`spin-border` around the node's own ring and glyph in `spin-border-info` (motion-gated): the
-reason holds the session while an agent still works.
+`warning` for what you must act on while nothing is broken (changes requested, a
+comment whose fix failed), so red stays rare. `approved` is a solid
+`success-solid` disc with an `on-success` check, 12px at `md` and at `sm`: ready
+to merge. `finished` is its twin in `merged-solid` violet: the same solid disc,
+ring and 12px `on-merged` check, for a session that is done. `merging` is a pull
+request waiting in the merge queue: a hollow `primary` ring around a core filled
+on its right half, drawn to the node's own scale, so it reads as in progress and
+never as a solid disc, a check or the dashed pending ring. Neither is `done`,
+which is an outline with a tinted fill and a `success` check (a finished
+workflow step). The glyph inside a node is never under 12px, so the `sm` node
+(14px) keeps its ring. Any state can also take `isSpinning`, which draws the
+running `spin-border` around the node's own ring and glyph in `spin-border-info`
+(motion-gated): the reason holds the session while an agent still works.
 
 A node can also take `progress`, measured active time over the usual time,
 from 0 to 1 and clamped. A `running` node with progress draws a 2px `info` arc
@@ -242,25 +241,23 @@ What a row is doing is computed once, as a `RowState` (phase, reason, ask), in
 `apps/desktop/src/features/workTreeModel/rowState.ts`. Every surface reads that
 value: the node comes from `rowStateNode`, the status in the row's state slot
 from `statePresentationOf` (`workTreeModel/statePresentation.ts`), and the
-single visible action from the ask. The state slot is a fixed 112px space
-(96px under 790px) at the right of the label, right before the meta, so every
-row says its state at the same x and the title takes the rest and truncates.
-Quiet final states (Pushed, Accepted, Resolved, Reply only, Skipped, Closed)
-show as an icon in their tone, with the word in the tooltip and for screen
-readers; states that ask you or report trouble (Needs you, Ready,
-Couldn't fix, Step 3 ready) stay a word, in their short form,
-with the full sentence in the tooltip. A new state is a row in the
-`statePresentation` tables, never a branch in the component.
-When several conditions hold, failed wins, then waiting (an answer, then the
-next click, then the spend limit), then running, then queued, then done. The
-summarizer briefing the next step and a chat turn in flight are the machine
-working: they read as running, never as "Needs you". A run you stopped reads
-as `stopped`, an agent you closed as `closed`: finished is not the same as
-succeeded.
+single visible action from the ask. The state slot is a fixed 112px space (96px
+under 790px) at the right of the label, right before the meta, so every row says
+its state at the same x and the title takes the rest and truncates. Quiet final
+states (Pushed, Accepted, Resolved, Reply only, Skipped, Closed) show as an icon
+in their tone, with the word in the tooltip and for screen readers; states that
+ask you or report trouble (Needs you, Failed, Step 3 ready) stay a word, in
+their short form, with the full sentence in the tooltip. A new state is a row in
+the `statePresentation` tables, never a branch in the component. When several
+conditions hold, failed wins, then waiting (an answer, then the next click, then
+the spend limit), then running, then queued, then done. The summarizer briefing
+the next step and a chat turn in flight are the machine working: they read as
+running, never as "Needs you". A run you stopped reads as `stopped`, an agent
+you closed as `closed`: finished is not the same as succeeded.
 
-A fix run is a plain agent row. Its state line is the tally of its comments in
-the five words, and its row never opens or folds anything: the comments live in
-the Comments tab and the Needs you block carries the run when one waits on you.
+A fix run is a plain agent row. Its state line is the tally of its comments, and
+its row never opens or folds anything: the comments live in the Comments tab and
+the Needs you block carries the run when one waits on you.
 
 Subagents have no group row and no chip. A finished step or agent that has
 subagents has a count row above it on its own lane: `3 subagents`, with a tally
@@ -280,12 +277,12 @@ column whether it is open or not. A folded chain or run shows its descendants
 when it opens; the trees (the run page and a Brief) always show them.
 
 A resolver takes its row state from the comment it fixes, not from the agent:
-the `review` reason carries the Review state and its word, one of five (Working,
-Needs you, Ready, Couldn't fix, Done) or the quiet sub-word of a Done comment
-(Pushed), with Review's tone and node. An agent that fixes several comments
-counts them in comments ("3 ready · 1 needs you"), never as agents. A comment
-that needs you, has a ready fix or could not be fixed sets the `reviewComment`
-ask, so Needs you carries it and the row itself is not tinted.
+the `review` reason carries the state of the review and its word
+(`RESOLVE_WORD_LABEL`, or the quiet sub-word of a finished comment such as
+Pushed), with its tone and node. An agent that fixes several comments counts
+them in comments, never as agents. A comment that needs you, has a ready fix or
+failed sets the `reviewComment` ask, so Needs you carries it and the row itself
+is not tinted.
 
 ## Quiet nodes
 
@@ -305,10 +302,10 @@ work reads as calm good news, and only what needs you stands out.
 | every other state                         | as in the ringed look                                  |
 
 Needs you and Failed are the only solid nodes, so they outweigh a column of
-checks. A solid disc never draws the frozen progress arc; the running ring
-keeps its spin and its arc. The disc fills the `sm` node (14px) and is 16px in
-the `md` one. The spine draws every node quiet, so the overview, the Activity page and
-the run page take it at once.
+checks. A solid disc never draws the frozen progress arc; the running ring keeps
+its spin and its arc. The disc fills the `sm` node (14px) and is 16px in the
+`md` one. The spine draws every node quiet, so the overview, the Activity page
+and the run page take it at once.
 
 ## Activity row
 
@@ -317,9 +314,10 @@ the run page take it at once.
 surface keeps its own rail, order, folding and heights; the row draws what sits
 right of the rail.
 
-- `ActivityRow` lays out the marker, the ordinal (`4.2`), the role glyph, the task and the meta. `density="rail"` wraps
-  the task to two lines with every slot on the first line (the Agents list);
-  `density="feed"` keeps one line, centred in the height the surface gives it.
+- `ActivityRow` lays out the marker, the ordinal (`4.2`), the role glyph, the
+  task and the meta. `density="rail"` wraps the task to two lines with every
+  slot on the first line (the Agents list); `density="feed"` keeps one line,
+  centred in the height the surface gives it.
 - `tone` is `quiet`, `live`, `attention`, `failed` or `pending`. Attention
   carries a warning `ToneBar`, failed a danger one, the rest none, and no row is
   ever filled. Pending mutes the task.
@@ -345,7 +343,16 @@ diff (`ChangeTree`) take the shared string; a Board card washes
 whole through `boardCardShell` and its title button shows the pointer.
 `row-interactive-is-shared.test.ts` holds the listed rows to the shared string.
 
-A tree indents by one step. `treeIndentPx({ depth })` (12px a level on an 8px base) is the only source: the Changes tree and the All files tree set their row padding with it, so a user moving between them sees the same indent. Arrow keys in the Changes and Files trees are one pure function, `treeKeyMove` in `shared/utils`: Down and Up move a row, Right opens a branch and then enters its first child, Left closes an open branch and then goes to the parent, Enter and Space act on the row, Home and End jump. Each tree maps its rows to that shape and its result back to its own action. `hand-indent.test.ts` counts a `pl-5`, `pl-7` or `pl-9` and an inline `paddingLeft` that does not come from `treeIndentPx`.
+A tree indents by one step. `treeIndentPx({ depth })` (12px a level on an 8px
+base) is the only source: the Changes tree and the All files tree set their row
+padding with it, so a user moving between them sees the same indent. Arrow keys
+in the Changes and Files trees are one pure function, `treeKeyMove` in
+`shared/utils`: Down and Up move a row, Right opens a branch and then enters its
+first child, Left closes an open branch and then goes to the parent, Enter and
+Space act on the row, Home and End jump. Each tree maps its rows to that shape
+and its result back to its own action. `hand-indent.test.ts` counts a `pl-5`,
+`pl-7` or `pl-9` and an inline `paddingLeft` that does not come from
+`treeIndentPx`.
 
 **The rule of seen.** An agent is seen when it is open and the window is in
 front: visible and focused. Opening it (`selectAgent`) stamps it, and the agent
@@ -354,7 +361,8 @@ hidden or behind another stamps nothing, so a reply that arrived meanwhile keeps
 its dot; the stamp comes when the window returns, from one hook
 (`useViewedOnReturn`, on focus and on becoming visible) that marks the open
 agent seen. While an agent stays open and the window is in front, a child that
-finishes under it is seen too (`useMarkAgentViewed`), as it is when the agent is opened. Hover stays a second proof, as above. One test reads the window,
+finishes under it is seen too (`useMarkAgentViewed`), as it is when the agent is
+opened. Hover stays a second proof, as above. One test reads the window,
 `isWindowInFront` in `shared/lib/`, and `store.viewed-stamping.test.ts` holds
 each case.
 
@@ -373,78 +381,80 @@ card, the Board card signal, the Now chip rows, the palette's Needs you rows and
 the Guide legend all draw that `StatusMark`, so a Lead that needs you is the
 same amber hand everywhere, and the node's accessible label is the sentence.
 
-Every row of that family reads its facts from `useSessionRowFacts` (summary, node, mark, row title, task keys and plain title): a surface never repeats the three calls, and a surface that prints a session name uses `sessionTitle`, so a blank goal reads `Untitled session` on the rail, the switcher, the Now popover and a toast. A workspace row reads `useWorkspaceRowFacts` (last seen through `formatAdaptiveAge`, unread) and `NEW_WINDOW_TOOLTIP`. A suggestion card in the transcript (`NudgeCard`) draws its actions with `Button` and its dismiss with `IconButton`.
+Every row of that family reads its facts from `useSessionRowFacts` (summary,
+node, mark, row title, task keys and plain title): a surface never repeats the
+three calls, and a surface that prints a session name uses `sessionTitle`, so a
+blank goal reads `Untitled session` on the rail, the switcher, the Now popover
+and a toast. A workspace row reads `useWorkspaceRowFacts` (last seen through
+`formatAdaptiveAge`, unread) and `NEW_WINDOW_TOOLTIP`. A suggestion card in the
+transcript (`NudgeCard`) draws its actions with `Button` and its dismiss with
+`IconButton`.
 
-Red means broken, amber means you must answer, approve or act, green means
-ready to ship, blue (`primary`) means waiting in the merge queue, violet means
-done, cyan (`info`) means moving, and the quieter blue of `unread` means new.
-A `WorkNode` in a tree draws the same meaning inside its ring, typographic or
-12px: `?`, `!`, the approval hand, the check and the half-filled core of the
-queue.
+Red means broken, amber means you must answer, approve or act, green means ready
+to merge, violet means done, cyan (`info`) means moving, and the quieter blue of
+`unread` means new. A `WorkNode` in a tree draws the same meaning inside its
+ring, typographic or 12px: `?`, `!`, the approval hand, the check and the
+half-filled core of the queue.
 
-| reason                | mark                   | tone    | words                                    |
-| --------------------- | ---------------------- | ------- | ---------------------------------------- |
-| `agent-error`         | `failed`, `CircleX`    | danger  | An agent failed                          |
-| `run-stopped`         | `failed`, `CircleX`    | danger  | Failed (Not finished for a halted step)  |
-| `ci-failed`           | `failed`, `CircleX`    | danger  | Checks failing                           |
-| `push-failed`         | `failed`, `CircleX`    | danger  | 1 comment didn't go out                  |
-| `open-question`       | `question`             | warning | 1 question for you (plural by the count) |
-| `fix-needs-you`       | `question`             | warning | 3 comments need you                      |
-| `needs-approval`      | `approval`, `Hand`     | warning | Needs permission                         |
-| `plan-approval`       | `approval`, `Hand`     | warning | The plan needs approval                  |
-| `run-waits-for-go`    | `approval`, `Hand`     | warning | Step is ready                            |
-| `auto-needs-you`      | `approval`, `Hand`     | warning | Lead needs you                           |
-| `slack-reply-waiting` | `approval`, `Hand`     | warning | A Slack reply needs approval             |
-| `run-paused-at-limit` | `alert`                | warning | A run paused at its limit                |
-| `changes-requested`   | `alert`                | warning | Changes requested                        |
-| `fix-couldnt-fix`     | `alert`                | warning | 2 comments it couldn't fix               |
-| `pr-queued`           | `merging`, primary arc | primary | In merge queue                           |
-| `pr-approved`         | `approved`             | success | Approved, ready to merge                 |
-| `unread-reply`        | the unread dot         | info    | New reply from Scribe, 3 new replies     |
-| stage `done`          | `merged`               | merged  | Done                                     |
+The words and the tone of each reason live in that table and nowhere else. What
+the marks mean:
+
+- **`failed`, danger**: something broke. An agent, a run, the checks or a push.
+- **`question`, warning**: you have to answer, a question or a comment.
+- **`approval`, warning**: you have to allow something. A permission, a plan, a
+  step that is ready, the Lead, a Slack reply, a browser tab.
+- **`alert`, warning**: nothing is broken and you have to act. A run paused at
+  its limit, changes requested, a comment whose fix failed.
+- **`merging`**: a pull request in the merge queue. The mark turns in `primary`,
+  the word and the dot take `warning`, the tone of a queue everywhere.
+- **`approved`, success**: ready to merge.
+- **the unread dot**: a new reply.
 
 `pr-queued` is the one reason in the table that does not need you. It ranks
-below the needs-you reasons and above `pr-approved`, and it is mutually exclusive
-with it: a pull request in the merge queue is never also approved, ready to merge,
-whatever its review decision. The session stays in the review stage, so the Board
-card sits in In review with the `primary` tone bar, the Sessions row, the
-switcher and the hover card draw the `merging` mark and the words, and the Now
-chip and the palette's Needs you rows never list it. With several mounts, a mount in review or approved speaks for the
-session ahead of a mount in the queue, and failing checks speak ahead of both.
+below the needs-you reasons and above `pr-approved`, and it excludes it: a pull
+request in the merge queue is never also ready to merge, whatever its review
+decision. The session stays in the review stage, so the Board card sits in In
+review, the Sessions row, the switcher and the hover card draw the `merging`
+mark and the words, and the Now chip and the palette's Needs you rows never list
+it. With several mounts, a mount in review or approved speaks for the session
+ahead of a mount in the queue, and failing checks speak ahead of both.
 
-`plan-approval` names the plan's version when it is known and says "The plan
-waits for your approval" otherwise. Five waits are reasons of the same table, each read from the predicate that already draws it
-elsewhere, so the number is computed once: `auto-needs-you` from
-`autoTreeWordOf` (Needs you) or a stuck child, over trees whose root agent is in
-the session and children whose agent is not gone, and `slack-reply-waiting` from
-a pending Slack draft. Each opens its page (`attentionPlace`): the run page, the
-Auto root, the latest agent where the draft card sits. A reason the person put
-away with Not now (failing checks, an approved pull request) leaves the counted
-set while the dismissed fingerprint of its suggestion holds, and a reason that
-asks for input is never deferred. A session waiting for you also carries
-`attentionSince`, the time its winning reason became true when the store keeps
-one (a blocked turn, a question, a failed turn, an unread reply, a Slack draft),
-and the Needs you order follows it, falling back to the last edit. Mark as unread stamps the latest finished agent unseen (`markAgentUnviewed`, `lastViewedAt` cleared in the store and the database) and never the agent on screen in the open session, which counts as seen; Mark as read and Mark all as read stamp every unread agent (`markAllAgentsSeen`, `markSessionsRead`), and `sessionHasUnread` is the one test for a row's dot. An unread reply is not a mark: in a Sessions row it is the row's 6px dot alone
-in the mark box, unless the session asks you, failed or runs, which outranks it
-(`sessionMarkOf`), and the switcher and the hover card draw the same mark.
+Two reasons are read from the predicate that already draws them elsewhere, so
+the number is computed once: `auto-needs-you` from `autoTreeWordOf` or a stuck
+child, and `slack-reply-waiting` from a pending Slack draft. Each reason opens
+its page (`attentionPlace`). A reason the person put away with Not now (failed
+checks, an approved pull request) leaves the counted set while the dismissed
+fingerprint of its suggestion holds, and a reason that asks for input is never
+deferred. A session waiting for you also carries `attentionSince`, the time its
+winning reason became true when the store keeps one (a blocked turn, a question,
+a failed turn, an unread reply, a Slack draft), and the Needs you order follows
+it, falling back to the last edit.
 
-The Board count. The Board item of the places rail, the Needs you
-cards at the top of the Board's Running lane (one card per counted session,
-`needsYouOf`) and the Needs you group of the session order (`sessionOrderOf`)
-say how many sessions need you with one function, `attentionCountOf` (read
-through `useWorkspaceAttention`), over every session of the workspace and never
-the project filter. The Running lane's own count adds those cards to its
-running sessions. A session counts when its stage is needs you and one of its
-reasons is `warning` or `danger`; a session waiting only on `unread-reply` or
-`pr-approved` is quiet and does not count. On the places rail the Board item
-wears the count as a `CountBadge` dot on its glyph (`railMarkOf`), in `warning`, or
-`danger` as soon as one counted session has a danger reason (`agent-error`,
-`run-stopped`, `push-failed`, `ci-failed`); with only quiet sessions it wears no
-mark. The tooltip and the label keep the
-reasons ("3 need you: Checks failing, 1 question for you"). The top bar has no count of its own, and the Sessions control wears no dot:
-the Board badge is the one source of Needs you. The Now pill holds only running
-sessions and scripts: no needs you segment, group or Next button
-(`NowChip/index.test.tsx`).
+Mark as unread stamps the latest finished
+agent unseen (`markAgentUnviewed`, `lastViewedAt` cleared in the store and the
+database) and never the agent on screen in the open session, which counts as
+seen; Mark as read and Mark all as read stamp every unread agent
+(`markAllAgentsSeen`, `markSessionsRead`), and `sessionHasUnread` is the one
+test for a row's dot. An unread reply is not a mark: in a Sessions row it is the
+row's 6px dot alone in the mark box, unless the session asks you, failed or
+runs, which outranks it (`sessionMarkOf`), and the switcher and the hover card
+draw the same mark.
+
+**The Board count.** The Board item of the sidebar, the Needs you cards at the
+top of the Board's Running lane (one card per counted session, `needsYouOf`) and
+the Needs you group of the session order (`sessionOrderOf`) say how many
+sessions need you with one function, `attentionCountOf` (read through
+`useWorkspaceAttention`), over every session of the workspace and never the
+project filter. The Running lane's own count adds those cards to its running
+sessions. A session counts when its stage is needs you and one of its reasons is
+`warning` or `danger`; a session waiting only on `unread-reply` or `pr-approved`
+is quiet and does not count. On the places rail the Board item wears the count
+as a `CountBadge` dot on its glyph (`railMarkOf`), in `warning`, or `danger` as
+soon as one counted session has a danger reason (`agent-error`, `run-stopped`,
+`push-failed`, `ci-failed`); with only quiet sessions it wears no mark. The
+tooltip and the label keep the reasons ("3 need you: Checks failed, 1 question
+for you"). The top bar has no count of its own: the Board badge is the one
+source of Needs you. The Now pill holds what runs (`NowChip/index.test.tsx`).
 The next session that needs you is the `session.nextNeedsYou` shortcut
 (`goToNextNeedsYou`). `NeedsYouFeedback` is the inline status line in the top
 bar: it says "Nothing needs you in <workspace>", "This is the only one" or
@@ -452,12 +462,12 @@ bar: it says "Nothing needs you in <workspace>", "This is the only one" or
 toast.
 
 A state has one colour in the whole app: `WORK_STATE_TONE`
-(`apps/desktop/src/shared/utils/workStateTone.ts`). Branch rows, the pull request
-icon and word (`PULL_REQUEST_PRESENTATION`, `pullRequestStateToneOf`), the lanes of
-the Board (`STAGE_TONE`) and the attention reasons above all read it, and none keeps
-a table of its own. The colour sits on the icon and on the word of the state, never on
-a box, a border or a side bar. `stateToneMap.test.ts` walks every map and fails on a
-disagreement.
+(`apps/desktop/src/shared/utils/workStateTone.ts`). Branch rows, the pull
+request icon and word (`PULL_REQUEST_PRESENTATION`, `pullRequestStateToneOf`),
+the lanes of the Board (`STAGE_TONE`) and the attention reasons above all read
+it, and none keeps a table of its own. The colour sits on the icon and on the
+word of the state, never on a box, a border or a side bar.
+`stateToneMap.test.ts` walks every map and fails on a disagreement.
 
 | state                                            | tone    | words                             |
 | ------------------------------------------------ | ------- | --------------------------------- |
@@ -465,41 +475,44 @@ disagreement.
 | open, in review, approved, ready to merge        | success | Open, In review, Approved, green  |
 | in merge queue                                   | warning | In merge queue, amber             |
 | merged                                           | merged  | Merged, purple                    |
-| closed, checks failing, failed                   | danger  | Closed, Checks failing, red       |
+| closed, checks failed, failed                    | danger  | Closed, Checks failed, red        |
 | running, checks running, rebasing                | info    | Running, Checks running, blue     |
 | waits for you                                    | warning | Needs you, yellow                 |
 | changes requested, conflicts, remote branch gone | warning | Changes requested, Conflicts      |
 | no pull request, not pushed, nothing committed   | neutral | No pull request, Not pushed, gray |
 | done agent or step                               | neutral | a muted check, never green        |
 
-Open and approved are both green: the word and the check tell them apart. Lines added
-are `success` and lines removed `danger` (`text-success`, `text-danger`).
+Open and approved are both green: the word and the check tell them apart. Lines
+added are `success` and lines removed `danger` (`text-success`, `text-danger`).
 
 The run step meter paints by state only: a done segment fills
 `muted-foreground`, the running segment `primary` with a soft pulse, a step at a
 ready gate or a question `warning`, a failed one `danger` and one not started
 `border`. The role never colors a segment, it stays on the row icon, and green
 never appears, so the bar cannot read as a passed test. A run of two steps or
-fewer draws a tiny count (`1/2`, steps started over steps) instead of bars. The children of a Running row
-hang from one 1px `border` lane with a quarter elbow each; the
-shared `WorkNode` done node keeps its violet disc.
+fewer draws a tiny count (`1/2`, steps started over steps) instead of bars. The
+children of a Running row hang from one 1px `border` lane with a quarter elbow
+each; the shared `WorkNode` done node keeps its violet disc.
 
 The other marks are the stage's own. Running is the turning ring, done is the
 `merged` check (a session whose pull request closed unmerged keeps `closed`,
 the faint slash), and in review, building and archived leave the box empty; the
 words name the stage (never "Idle").
 
-Human-input reasons (`open-question`, `fix-needs-you`, `needs-approval`,
-`plan-approval`, `run-waits-for-go`, `run-paused-at-limit`, `auto-needs-you` and
-`slack-reply-waiting`) outrank running: the stage is needs you and, while an agent
-works, the row keeps the reason's mark, the Board card breathes as a running card, and the hover card
-adds a line with what the agent is doing, such as "Running pnpm test in payments-api". An agent error and a stopped run keep their place above running.
-Failing checks, changes requested, comments it couldn't fix, approved and unread
-rank below running, because an agent may be working on exactly that.
+The reasons that wait for a person (a question, an approval, a limit) outrank
+running: the stage is needs you and, while an agent works, the row keeps the
+reason's mark, the Board card breathes as a running card, and the hover card
+adds a line with what the agent is doing, such as "Running pnpm test in
+payments-api". An agent error and a stopped run keep their place above running.
+Failed checks, changes requested, a comment whose fix failed, approved and
+unread rank below running, because an agent may be working on exactly that.
 
 A sidebar session row (`PinnedSessionRow`, on `PinnedRow`) is a 32px
-`SelectableRow`: the mark, then the title in `text-ui` that truncates. Its hover
-wash and focus ring come from `ROW_INTERACTIVE` through `SelectableRow`, never a copy.
+`SelectableRow`: the keys of its tasks in mono, the title in `text-ui` that
+truncates, then the mark at the right end. In the sidebar the mark is calmer
+(`columnMarkOf`): a row that needs you draws an amber dot and a running row a
+blue one, while a red `failed` mark stays. Its hover wash and focus ring come
+from `ROW_INTERACTIVE` through `SelectableRow`, never a copy.
 
 The hover card is `bg-floating`, `floating-edge`, `shadow-lg`, 320px wide and `p-3`,
 and its title row, state rows and facts line are the `FactCard` parts
@@ -528,28 +541,32 @@ sessions`; the first `Tab` still selects the previous session wherever it sits.
 
 ## Shell rail
 
-`ShellRail` and `ShellRailItem` draw the shell's left column. In the `sidebar` form
-(the one the app uses) an item is a 32px row: a 16px icon, its name in `text-ui`
-and one mark at the end. `SidebarSection` heads a group with an `Eyebrow`, and
-`PinnedRow` draws a session as a truncated title with its `StatusMark` at the right end; a session on the stage takes the soft fill and a position glyph (`PinnedPlaceGlyph`: left, right, above or below), an Option click opens it beside and a drag lifts it into the stage. The
-current place takes `aria-current="page"` and the light pill (`place-pill`), the one
-row of the column that does, with its icon in the pill's ink. A tool that is
-open takes `aria-pressed`, the selected row and the caller's icon tone. An item carries at most one mark at its end: a count, a warning
-`CountBadge` for what needs you, the quiet `unread` dot, or a download percent. The
-mark's words join the item's name (`Board, 3 need you`). The sidebar is 232px
-wide at every window; its rows keep their name in the row and show a tooltip with
-the meaning and the shortcut. `isQuiet` draws a reference place in the hint tone at
-rest. Arrow up and down, Home and End move focus between the rows of one sidebar.
-The older tile forms (`wide`, `narrow`) stay for the `shell-rail` scene; the
-sidebar itself is `ShellLeft`, in `AppShell`'s `leftRail` slot.
+`ShellRail` (in its `sidebar` form) and `ShellRailItem` draw the shell's left
+column. An item is a 32px row: a 12px icon, its name in `text-ui` and one mark
+at the end. `SidebarSection` heads a group with an `Eyebrow`, and `PinnedRow`
+draws a session as a truncated title with its `StatusMark` at the right end; a
+session on the stage takes the soft fill and a position glyph
+(`PinnedPlaceGlyph`: left, right, above or below), an Option click opens it
+beside and a drag lifts it into the stage. The current place takes
+`aria-current="page"` and the light pill (`place-pill`), the one row of the
+column that does, with its icon in the pill's ink. A tool that is open takes
+`aria-pressed`, the selected row and the caller's icon tone. An item carries at
+most one mark at its end: a count, a warning `CountBadge` for what needs you,
+the quiet `unread` dot, or a download percent. The mark's words join the item's
+name (`Board, 3 need you`). A row shows a tooltip with the meaning and the
+shortcut. The width is in [layout.md](layout.md#the-left-column). `isQuiet`
+draws a reference place in the hint tone at rest. Arrow up and down, Home and
+End move focus between the rows of one sidebar. The sidebar itself is
+`ShellLeft`, in `AppShell`'s `leftRail` slot.
 
 ## Work meta
 
 The right end of a work row is `WorkMeta` in
 `packages/ui/src/components/WorkTree/`. Its columns have fixed widths from
 `WORK_META_COLUMN`, so every row reads down the same columns and a cost of
-`$12.40` never pushes the model of the row above out of line. A row says a duration one way, minutes and seconds ("4m 40s"),
-running or done, and so does every surface that reads `formatActiveTime`.
+`$12.40` never pushes the model of the row above out of line. A row says a
+duration one way, minutes and seconds ("4m 40s"), running or done, and so does
+every surface that reads `formatActiveTime`.
 
 | column     | width | holds                                                                                                                                                 | in a narrow row                                |
 | ---------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
@@ -562,10 +579,9 @@ running or done, and so does every surface that reads `formatActiveTime`.
 | menu       | 24px  | the reorder grip of a workflow builder row                                                                                                            | never drops                                    |
 
 The state slot of a work row (`WORK_ROW.stateSlot`) is not a column: it is
-`min-w-28 max-w-64` (112 to 256px), so a long state such as "3 ready · 4
-working · 1 couldn't fix" shows whole when the row has room, and the title is
-what truncates first. Under 790px of row it narrows to 96px, under 320px it
-leaves.
+`min-w-28 max-w-64` (112 to 256px), so a long state such as "3 fixes ready · 1
+failed" shows whole when the row has room, and the title is what truncates
+first. Under 790px of row it narrows to 96px, under 320px it leaves.
 
 A row inside a `WorkTimeProvider` always renders the time column, empty when
 it has nothing to say, so the columns stay in line. The cost column follows
@@ -582,98 +598,98 @@ The role is an icon only, never a coloured role-name pill: the 18px glyph has
 the role as its accessible name (`role="img"`) and in the card header. The
 workflow builder keeps its role pill because the role is a field there.
 
-The right side uses three columns, in this order after the state word: the
-model block (`ModelBlock`, drawn by `TimelineModelCell`), the stacked time and
-cost column (`TimelineRowMeta`) and, in a run tree, the action column. `ModelBlock` is the same
-trick as the time and cost stack: a 24px glyph cell centred on the row midline
-(14px icons, two providers overlap by 6px), then two 16px lines. Line 1 is the
-model and version and sits on the baseline of the time, line 2 is the variant
-and effort (`Thinking · High`, faint) and sits on the baseline of the cost; it
-is left out when empty. The models are read from the turn spans of the agent in
-run order. An agent that ran on two models shows the one it ended on with "from
-Kimi K3" on line 2, and "3 models" from three. A run row shows the model with
-most steps and "+ 2 models" under it. The card lists each model in order. The
-name truncates before the title does, and under 640px the lines go and the
-glyph cell stays. The title keeps a 160px floor (`WORK_ROW.label`) down to a
-640px row; under it the title truncates first, so a state word never pushes
-the model and the stack past the edge the other rows end on. A live agent ends on its current routing; an agent that has
-not started shows its planned model in faint. Every row holds the model and the
-stack, empty when it has nothing to say, so duration and cost line up down the
-feed. The action column of a run tree is a fixed 80px, `justify-end`, drawn on
-every row as soon as one row has an action, so the model and the stack end on
-the same edge in every row (`scripts/validate-scenes.mjs` measures it on
-`step-rows-activity`, `step-rows-runs` and `workflow-run-plan-review` at 1100,
-1440 and 1920). The log has no action column. Action labels are verbs from
-`ROW_ACTION_LABEL` (`features/workTreeModel/rowActionLabels.ts`): Answer and
-Open plan. A label never passes nine characters and the row title
-names the object. A row has no menu slot.
+The right side uses three columns, in this order after the state word: the model
+block (`ModelBlock`, drawn by `TimelineModelCell`), the stacked time and cost
+column (`TimelineRowMeta`) and, in a run tree, the action column. `ModelBlock`
+is the same trick as the time and cost stack: a 24px glyph cell centred on the
+row midline (14px icons, two providers overlap by 6px), then two 16px lines.
+Line 1 is the model and version and sits on the baseline of the time, line 2 is
+the variant and effort (`Thinking · High`, faint) and sits on the baseline of
+the cost; it is left out when empty. The models are read from the turn spans of
+the agent in run order. An agent that ran on two models shows the one it ended
+on with "from Kimi K3" on line 2, and "3 models" from three. A run row shows the
+model with most steps and "+ 2 models" under it. The card lists each model in
+order. The name truncates before the title does, and under 640px the lines go
+and the glyph cell stays. The title keeps a 160px floor (`WORK_ROW.label`) down
+to a 640px row; under it the title truncates first, so a state word never pushes
+the model and the stack past the edge the other rows end on. A live agent ends
+on its current routing; an agent that has not started shows its planned model in
+faint. Every row holds the model and the stack, empty when it has nothing to
+say, so duration and cost line up down the feed. The action column of a run tree
+is a fixed 80px, `justify-end`, drawn on every row as soon as one row has an
+action, so the model and the stack end on the same edge in every row. The log
+has no action column. Action labels are verbs from `ROW_ACTION_LABEL`
+(`features/workTreeModel/rowActionLabels.ts`): Answer and Open plan. A label
+never passes nine characters and the row title names the object. A row has no
+menu slot.
 
-The narrow rules are container queries, never window breakpoints, because
-the same feed sits in a wide overview and in a split pane. The activity feed
-puts the container on each row's content box (`WORK_ROW.container`, right of
-the time gutter and the rail), so the widths above are the room the label and
-the meta share, not the width of the panel. The label always gets what the
-meta leaves: the role and run glyphs are the same 18px circle at every width,
-the model cell keeps only its glyphs under 640px, and the state slot always reads the short form ("Needs you",
-"Step 3 ready"), with the full sentence in its tooltip. A row with no state
-word and no note draws no slot, so a finished row gives that room to its
-title. The slot never shrinks. The title keeps about 45% of the row: the
-meta gives way first, in this order, the cost leaves under 620px, the time
-under 500px. Only then does
-the title truncate, and the label keeps a 160px floor (`WORK_ROW.label`)
-until the row is under 440px. Under 320px the row state goes (the node and the
-action still say it). The cost stays in the time tooltip. A folded run or chain
-keeps its title whole before its summary: the summary takes the room left
-beside the title and truncates its tail first, then the title truncates. A list under 440px also
-drops the time gutter; the day and Now labels move beside the rail. Label segments keep their
-leading words and tokens whole ("Opened #612:") and only the last segment
-truncates. A row carries no hover hint on its right; the open target and the
-keys are read by screen readers (`aria-description`, `aria-keyshortcuts`).
-What leaves the row stays in the routing tooltip, which
-always reads the whole route ("Claude · Opus 5.5 · High"). The builder and the plan
-parts draw the same block through `RoutingModelBlock`, with no fill and no chip. Its words come from
+The narrow rules are container queries, never window breakpoints, because the
+same feed sits in a wide overview and in a split pane. The activity feed puts
+the container on each row's content box (`WORK_ROW.container`, right of the time
+gutter and the rail), so the widths above are the room the label and the meta
+share, not the width of the panel. The label always gets what the meta leaves:
+the role and run glyphs are the same 18px circle at every width, the model cell
+keeps only its glyphs under 640px, and the state slot always reads the short
+form ("Needs you", "Step 3 ready"), with the full sentence in its tooltip. A row
+with no state word and no note draws no slot, so a finished row gives that room
+to its title. The slot never shrinks. The title keeps about 45% of the row: the
+meta gives way first, in this order, the cost leaves under 620px, the time under
+500px. Only then does the title truncate, and the label keeps a 160px floor
+(`WORK_ROW.label`) until the row is under 440px. Under 320px the row state goes
+(the node and the action still say it). The cost stays in the time tooltip. A
+folded run or chain keeps its title whole before its summary: the summary takes
+the room left beside the title and truncates its tail first, then the title
+truncates. A list under 440px also drops the time gutter; the day and Now labels
+move beside the rail. Label segments keep their leading words and tokens whole
+("Opened #612:") and only the last segment truncates. A row carries no hover
+hint on its right; the open target and the keys are read by screen readers
+(`aria-description`, `aria-keyshortcuts`). What leaves the row stays in the
+routing tooltip, which always reads the whole route ("Claude · Opus 5.5 ·
+High"). The builder and the plan parts draw the same block through
+`RoutingModelBlock`, with no fill and no chip. Its words come from
 `routingLabelParts`, the same function behind the model picker trigger, so a
 row, the trigger, the queue and a header say a route the same way: the catalog
-label is the model name (`GPT-5.6 Sol`), the Cursor
-modes and the effort are details. Planned routing (a step that has not
-started) is faint; routing that ran is muted. The detail is faint while the
-effort is only planned and takes the row tone once the run reports the effort
-it was started with. When the run picked something other than the plan, in
-model, provider or observed effort, the whole cell is underlined dotted and
-its one tooltip names the plan ("Planned Opus 5 High, routing picked Sonnet 5
-Medium", "Planned High, ran Medium"). Nothing is struck through. The activity
-feed, the workflow run tree and the Subagents tree of a Brief all end their
-rows with this meta, so a step and its sub-agents read the same wherever they
-appear. Headers, cards, tables and the queue use the inline `RoutingLabel`. `RoutingLabel` says
-the effort only when it is not the default Medium ("Sonnet 5.5 · High", plain
-"Sonnet 5.5" at Medium), unless the effort diverged from the plan; its
-tooltip always reads the whole route. The picker trigger draws the provider mark in its brand color, reads "Auto ·
-Sonnet 5.5" while Auto resolves the route (`autoTrigger="resolved"`), and says
-a verbosity only when it is not
-Normal ("Verbose", "Terse"), and a pinned route as "· pinned" in gray.
+label is the model name (`GPT-5.6 Sol`), the Cursor modes and the effort are
+details. Planned routing (a step that has not started) is faint; routing that
+ran is muted. The detail is faint while the effort is only planned and takes the
+row tone once the run reports the effort it was started with. When the run
+picked something other than the plan, in model, provider or observed effort, the
+whole cell is underlined dotted and its one tooltip names the plan ("Planned
+Opus 5 High, routing picked Sonnet 5 Medium", "Planned High, ran Medium").
+Nothing is struck through. The activity feed, the workflow run tree and the
+Subagents tree of a Brief all end their rows with this meta, so a step and its
+sub-agents read the same wherever they appear. Headers, cards, tables and the
+queue use the inline `RoutingLabel`. `RoutingLabel` says the effort only when it
+is not the default Medium ("Sonnet 5.5 · High", plain "Sonnet 5.5" at Medium),
+unless the effort diverged from the plan; its tooltip always reads the whole
+route. The picker trigger draws the provider mark in its brand color, reads
+"Auto · Sonnet 5.5" while Auto resolves the route (`autoTrigger="resolved"`),
+and says a verbosity only when it is not Normal ("Verbose", "Terse"), and a
+pinned route as "· pinned" in gray.
 
 ## The plan in the workflow builder
 
-The builder draws the plan with the same grammar as the run, so a step
-looks the same before and after it starts. Every row is future, so every node is `queued` with its
-number and the lane is dashed in the run's identity colour. There is no
-ordinal column: nothing in the form can turn into a check. Each row draws
-its own lane segment over its own height, so an expanded row lengthens its
-segment and needs no second lane engine. A recipe reads top down: step 1 is the first row and
-**Add step** is the last node, under the last step, so the lane is a dashed
-line that ends at that node. The first row is the origin, so the lane starts at
-its node, and a drop zone above step 1 draws no lane. The run tree and the
-activity timeline keep growing upward to NOW on purpose. The form sits on the pane measure, the same column as the
-workflow detail, so the plan keeps its width when the run starts. The meta
-columns are `WorkMeta` with no `@container` above them, so the effort shows at
-every width, since choosing it is the point of the form. The row's trailing
-column is `WORK_META_COLUMN.menu`, sized to the reorder grip it holds. A row opens in place as
-one group (the rule in `docs/styling.md`), and its model axes are the
-`RoutingPicker` body mounted inline, not a copy of it. Once the workspace has
-enough measured steps and at least one step in the plan has an estimate, each
-row's time column holds its usual range and its cost column a cost range, in the same faint as the planned routing, and the
-name row carries the plan's total in a muted chip. Nothing in the form draws a
-percentage or an arc: nothing has run yet.
+The builder draws the plan with the same grammar as the run, so a step looks the
+same before and after it starts. Every row is future, so every node is `queued`
+with its number and the lane is dashed in the run's identity colour. There is no
+ordinal column: nothing in the form can turn into a check. Each row draws its
+own lane segment over its own height, so an expanded row lengthens its segment
+and needs no second lane engine. A recipe reads top down: step 1 is the first
+row and **Add step** is the last node, under the last step, so the lane is a
+dashed line that ends at that node. The first row is the origin, so the lane
+starts at its node, and a drop zone above step 1 draws no lane. The run tree and
+the activity timeline keep growing upward to NOW on purpose. The form sits on
+the pane measure, the same column as the workflow detail, so the plan keeps its
+width when the run starts. The meta columns are `WorkMeta` with no `@container`
+above them, so the effort shows at every width, since choosing it is the point
+of the form. The row's trailing column is `WORK_META_COLUMN.menu`, sized to the
+reorder grip it holds. A row opens in place as one group (the rule in
+`docs/styling.md`), and its model axes are the `RoutingPicker` body mounted
+inline, not a copy of it. Once the workspace has enough measured steps and at
+least one step in the plan has an estimate, each row's time column holds its
+usual range and its cost column a cost range, in the same faint as the planned
+routing, and the name row carries the plan's total in a muted chip. Nothing in
+the form draws a percentage or an arc: nothing has run yet.
 
 An orchestrated plan has no steps yet, so it draws the orchestrator as the
 origin node, the guidance disclosure under it and three example rows below:

@@ -10,21 +10,22 @@ neutral, the title is `foreground` and the body is `muted-foreground`. Tone
 never colors the text, fills the surface or draws a line.
 
 - **Tone**: `danger` (`CircleAlert`), `warning` (`TriangleAlert`), `info`
-  (`Info`), `success` (`CircleCheck`), always at `ICON_SIZE.notice` (16px). A notice for a named
-  concept may replace that mark with the concept icon while keeping the tone's
-  color and the same size.
+  (`Info`), `success` (`CircleCheck`), always at `ICON_SIZE.notice` (16px). A
+  notice for a named concept may replace that mark with the concept icon while
+  keeping the tone's color and the same size.
 - **No tone line, no border.** `inline` and `banner` sit on `bg-subtle`,
-  `rounded-md`, 12px padding, with no border, no ring, no `ToneBar` and no
-  side rail: a side line on a rounded box is the debt the design system
-  retires, and the icon already says the tone. `transcript` is the one
-  exception: it keeps a 2px edge at the left of its transparent surface,
-  because there it is a quote rail, not a box. `floating` (the keep-draft notice) takes the
-  one floating surface, `FLOATING_SURFACE`, like every other level 4 layer.
-  `tone-edges-are-inner-lines.test.ts` counts `border-l-2` next to a tone
-  class per file, and its allowance only shrinks.
-- **Placement** changes the surface and padding, never the anatomy.
-  `transcript` is transparent with no border, `inline` and `banner` sit on
-  `bg-subtle`, `floating` sits on `FLOATING_SURFACE`. Toasts draw their own card and use no `Notice`.
+  `rounded-md`, 12px padding, with no border, no ring, no `ToneBar` and no side
+  rail: a side line on a rounded box is the debt the design system retires, and
+  the icon already says the tone. `transcript` is the one exception: it keeps a
+  2px edge at the left of its transparent surface, because there it is a quote
+  rail, not a box. `floating` (the keep-draft notice) takes the one floating
+  surface, `FLOATING_SURFACE`, like every other level 4 layer.
+  `tone-edges-are-inner-lines.test.ts` counts `border-l-2` next to a tone class
+  per file, and its allowance only shrinks.
+- **Placement** changes the surface and padding, never the anatomy. `transcript`
+  is transparent with no border, `inline` and `banner` sit on `bg-subtle`,
+  `floating` sits on `FLOATING_SURFACE`. Toasts draw their own card and use no
+  `Notice`.
 - **One notice per state, one primary.** A state that already has a notice on
   the screen never gets a second box saying it again.
 - **Title names the action** that failed ("Couldn't load pull requests"). The
@@ -43,20 +44,22 @@ never colors the text, fills the surface or draws a line.
   owns, such as the terminal of a CLI update running inside the card.
 
 Every message shape in the desktop app renders through it. `ErrorStrip` is the
-one shape for a failed load, an inline danger `Notice` with Retry and Details
-(Empty states, state 4). It takes `labels`, so two failed reads of one view share one strip. Budget alerts
-and the unpriced-turns warning are banners. Guide tips, the partial brief after a step,
-the branch switch confirmation and merge conflicts are `inline`. So are three
-failures with the raw message behind Details: the wireframe viewer ("Couldn't show
-the pages", with Retry), the Scribe's pull request text ("Couldn't write the
-pull request text", with Retry) and the steps of Publish. The publish panel's missing GitHub tool is an
-`inline` `warning` Notice that holds the install command with `CopyButton` as
-its children and **Check again** as its action. A page that
-cannot load its list is an `inline` `danger` Notice with `role="alert"`
-(Empty states, state 4), and the startup error screen is the same Notice. The
-sign-in prompt in the chat is `transcript`. Toasts are one compact card on `FLOATING_SURFACE`, 12px padding, drawn by `ToastCard` and not by `Notice`: a tone icon and the title on one row with a quiet action and the dismiss button, then the message muted, cut to two lines with the full text in its tooltip. The card owns its timer, hover pause and dismiss. The stack sits in the window's bottom right corner, 16px from each edge, and lifts above a composer only when that composer is under the column. Chat errors in the desktop app go through `formatErrorForHumans`, which
-turns a known provider failure into a sentence and keeps the raw text as the
-detail.
+one shape for a failed load, an inline danger `Notice` with `role="alert"`,
+Retry and Details (Empty states, state 4). It takes `labels`, so two failed
+reads of one view share one strip. Budget alerts are banners, the sign-in prompt
+in the chat is `transcript`, and the rest is `inline`. A notice that asks for a
+command holds it with `CopyButton` as its children and **Check again** as its
+action.
+
+Toasts are one compact card on `FLOATING_SURFACE`, 12px padding, drawn by
+`ToastCard` and not by `Notice`: a tone icon and the title on one row with a
+quiet action and the dismiss button, then the message muted, cut to two lines
+with the full text in its tooltip. The card owns its timer, hover pause and
+dismiss. The stack sits in the window's bottom right corner, 16px from each
+edge, and lifts above a composer only when that composer is under the column.
+
+Chat errors in the desktop app go through `formatErrorForHumans`, which turns a
+known provider failure into a sentence and keeps the raw text as the detail.
 
 ## Action feedback
 
@@ -66,55 +69,56 @@ and answers again when the work ends. The product rules live in
 
 - **Pending is on the control.** The button that started the action takes
   `isBusy` (`Button`, `GhostActionButton`, `CardAction`, `Switch`,
-  `MenuTriggerButton`, `Listbox`, and the confirm button of `InlineConfirm`)
-  or `busy` (`IconButton`, `RefreshIconButton`, which takes `isLoading`).
-  One look for all of them, from `busyStyle.ts`: a 1px `spin-border` ring on
-  the control's own edge, in the info colour on secondary, ghost, quiet and
-  icon controls and in the control's own text colour on filled primary and
-  danger. On a bordered control the ring replaces the border, on a filled one it
-  runs just inside. The control keeps its live fill, text and icon, with no dot, no
-  glow and no layout shift, and an icon button keeps its width. `busyLabel`
-  replaces the label in the normal text colour. A busy control takes
-  `aria-busy` and `aria-disabled`, never `disabled`: focus stays on it, and
-  `busyClickOf` and `busyKeyDownOf` swallow its click, Enter, Space and form submit so the
-  handler cannot run twice. `MenuTriggerButton` is the exception: it only opens a menu and
-  never starts work, so it takes `aria-busy` and the ring, drops `aria-disabled`, and still
-  opens on click, Enter, Space and the arrow keys while the run of its object waits; the
-  menu rows say what is held. A `disabled` menu trigger wins over busy: it
-  stays disabled, grey and unfocusable, with no ring. The ring itself waits 150 ms in the CSS of
+  `MenuTriggerButton`, `Listbox`, and the confirm button of `InlineConfirm`) or
+  `busy` (`IconButton`, `RefreshIconButton`, which takes `isLoading`). One look
+  for all of them, from `busyStyle.ts`: a 1px `spin-border` ring on the
+  control's own edge, in the info colour on secondary, ghost, quiet and icon
+  controls and in the control's own text colour on filled primary and danger. On
+  a bordered control the ring replaces the border, on a filled one it runs just
+  inside. The control keeps its live fill, text and icon, with no dot, no glow
+  and no layout shift, and an icon button keeps its width. `busyLabel` replaces
+  the label in the normal text colour. A busy control takes `aria-busy` and
+  `aria-disabled`, never `disabled`: focus stays on it, and `busyClickOf` and
+  `busyKeyDownOf` swallow its click, Enter, Space and form submit so the handler
+  cannot run twice. `MenuTriggerButton` is the exception: it only opens a menu
+  and never starts work, so it takes `aria-busy` and the ring, drops
+  `aria-disabled`, and still opens on click, Enter, Space and the arrow keys
+  while the run of its object waits; the menu rows say what is held. A
+  `disabled` menu trigger wins over busy: it stays disabled, grey and
+  unfocusable, with no ring. The ring itself waits 150 ms in the CSS of
   `spin-border-control`, so a fast local action never flashes it, while
   `aria-busy` is set and a second press is blocked at once. A control whose busy
-  look already waited the 150 ms in `usePendingMark` carries `BUSY_MARKED`, which
-  skips the CSS wait, so the ring is never held twice. Under reduced motion the ring holds still and the
-  word carries the state. A real `disabled` still means "cannot be pressed
-  now" and keeps the grey look; busy is never drawn as disabled, and it wins
-  when a caller passes both. In a group of controls only the pressed one is
-  busy and its siblings stay `disabled`; `usePressed` holds which one was
-  pressed. A `disabled` that reads a busy fact is never the answer
-  (`busy-controls.test.ts`). A picker
-  that closes on its pick (the reviewer picker) keeps its trigger busy
-  and names what it is waiting for in one muted `role="status"` line under
-  the field. A confirm in a menu stays open when its action throws, so the
-  error can be read. Never a spinner, never a toast that says "started" when
-  the control already says it. The `busy-controls` scene (with `-light` and
-  `-glass`) shows every primitive idle, busy and disabled side by side.
+  look already waited the 150 ms in `usePendingMark` carries `BUSY_MARKED`,
+  which skips the CSS wait, so the ring is never held twice. Under reduced
+  motion the ring holds still and the word carries the state. A real `disabled`
+  still means "cannot be pressed now" and keeps the grey look; busy is never
+  drawn as disabled, and it wins when a caller passes both. In a group of
+  controls only the pressed one is busy and its siblings stay `disabled`;
+  `usePressed` holds which one was pressed. A `disabled` that reads a busy fact
+  is never the answer (`busy-controls.test.ts`). A picker that closes on its
+  pick (the reviewer picker) keeps its trigger busy and names what it is waiting
+  for in one muted `role="status"` line under the field. A confirm in a menu
+  stays open when its action throws, so the error can be read. Never a spinner,
+  never a toast that says "started" when the control already says it. The
+  `busy-controls` scene (with `-light` and `-glass`) shows every primitive idle,
+  busy and disabled side by side.
 - **Success is the new state.** The action refetches exactly the state it
   changed (the mount's request, the worktree status, the resolve rows), so
   the screen shows the result without a reload. A toast adds nothing when the
   result is on screen; it is only for a result that lands somewhere else, like
   an agent started with `focus: 'none'`.
-- **Failure is one log row.** The error goes to `reportError` with a title
-  that names the action ("Couldn't push the branch") and the real message as
-  its body. Recovery is required: an action or an audited sentence from
+- **Failure is one log row.** The error goes to `reportError` with a title that
+  names the action ("Couldn't push the branch") and the real message as its
+  body. Recovery is required: an action or an audited sentence from
   `apps/desktop/src/store/slices/notifications/errorRecovery.ts`. Only a path
-  that made no change uses Nothing was changed. A read suggests loading again;
-  a partial or uncertain write asks you to check the current state first.
+  that made no change uses Nothing was changed. A read suggests loading again; a
+  partial or uncertain write asks you to check the current state first.
   `hostErrorRecoveryOf` offers tool settings for rejected credentials and the
-  neutral sentence for other failures. The toast is its preview. The control comes back enabled, so the
-  click is the retry, and the row stays as it was. A field the user is typing
-  in shows `FieldError` instead, and a form the user is still looking at keeps
-  its error next to its actions, as DESIGN.md says. Never a toast, an inline
-  banner and a suggestion for the same outcome.
+  neutral sentence for other failures. The toast is its preview. The control
+  comes back enabled, so the click is the retry, and the row stays as it was. A
+  field the user is typing in shows `FieldError` instead, and a form the user is
+  still looking at keeps its error next to its actions, as DESIGN.md says. Never
+  a toast, an inline banner and a suggestion for the same outcome.
 - **One action, one row.** When one action fails on several objects with the
   same title, the failures fold into one row with the count and one Retry
   ("Couldn't delete 2 local branches"), never a row and a toast per object. An
@@ -152,20 +156,21 @@ failure never reaches the line; `registry-runs-return-their-work.test.ts`
 fails a run block that fires its work and forgets it.
 
 `usePendingAction` (`apps/desktop/src/shared/hooks/usePendingAction`) is the
-runner for a control with no result line: `run({ key, failureTitle, task })` keeps `key` in `pendingKeys`
-until `task` settles, drops a second run of the same key, reports a thrown
-error once through `reportError` and resolves to whether it worked. A store
-action that already logged its failure throws `ReportedError`, and a turn error
-the transcript already shows counts the same (`isReportedError`), so the runner
-never logs one failure twice. A store verb never turns a missing target into
-a quiet no-op: the pull request writes resolve their target through
-`prWriteContext`, which logs and throws `ReportedError` when the session,
-workspace, pull request or repository is missing. Every next-step suggestion
-runs through the runner: `SuggestionAction.run` returns a promise and carries its `failureTitle`, and
-`useSuggestionRunner` owns the runner (`useSuggestionActions` test guards every kind).
-A suggestion's `choices` (a rebase target, "Start tester instead") are items of
-the `⋯` menu of the board row, run through the same runner
-under their own key, and hold the row's other controls while one runs.
+runner for a control with no result line: `run({ key, failureTitle, task })`
+keeps `key` in `pendingKeys` until `task` settles, drops a second run of the
+same key, reports a thrown error once through `reportError` and resolves to
+whether it worked. A store action that already logged its failure throws
+`ReportedError`, and a turn error the transcript already shows counts the same
+(`isReportedError`), so the runner never logs one failure twice. A store verb
+never turns a missing target into a quiet no-op: the pull request writes resolve
+their target through `prWriteContext`, which logs and throws `ReportedError`
+when the session, workspace, pull request or repository is missing. Every
+next-step suggestion runs through the runner: `SuggestionAction.run` returns a
+promise and carries its `failureTitle`, and `useSuggestionRunner` owns the
+runner (`useSuggestionActions` test guards every kind). A suggestion's `choices`
+(a rebase target, "Start tester instead") are items of the `⋯` menu of the board
+row, run through the same runner under their own key, and hold the row's other
+controls while one runs.
 
 ### Agent work on an item
 
@@ -302,33 +307,20 @@ is the only shape for a one-line empty, never bare text in its own style.
 
 ### Page by state
 
-A cell names the shape that page uses. N/A means the state cannot happen
-there. The table is the contract: a page that does not draw its cell yet is a
-defect to fix when the page is touched, and its test moves with it.
+Every page takes the shape of its state from the list above, and a page that
+does not yet is a defect to fix when the page is touched, with its test. Where a
+page is different, and why:
 
-| Page           | Loading                               | First time                                                                                          | Nothing matches                                          | Can't load                                                          | Not connected                                      |
-| -------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------- |
-| Runs           | The run page draws goal, facts, steps | `page`: No runs yet, Run a workflow. `section`: No runs in progress                                 | N/A                                                      | N/A                                                                 | N/A                                                |
-| Agents         | Skeleton rows                         | `page`: No agents yet, Start an agent. `section`: No active agents                                  | N/A                                                      | N/A                                                                 | N/A                                                |
-| Artifacts      | Three skeleton rows                   | `page`: No artifacts yet, New artifact                                                              | `EmptyLine`: No plans in this session, Clear filter      | `ErrorStrip`: Couldn't load artifacts, Retry and Details            | N/A                                                |
-| Scripts        | Three skeleton rows                   | `page`: No scripts yet, Add folder. `section`: No scripts in a project, Pin a script, New script    | `EmptyLine`: No scripts match, Clear filter              | `ErrorStrip`: Couldn't load the scripts of a project, Retry         | N/A                                                |
-| Questions      | Skeleton rows                         | `page`: No questions yet, no primary                                                                | N/A                                                      | `ErrorStrip`: Couldn't load questions, Retry and Details            | N/A                                                |
-| Activity       | Skeleton rows                         | `section`: No runs or agents yet, See Log only while the log has entries                            | `EmptyLine`: No log entries match, Clear search          | N/A                                                                 | N/A                                                |
-| Notifications  | Skeleton rows                         | `section`: No notifications yet, one line and no Unread or All tabs                                 | `section`: You're caught up (Unread view)                | N/A                                                                 | N/A                                                |
-| Tasks          | Skeleton rows                         | `page`: No items yet                                                                                | `EmptyLine`: No items match these filters, Clear filters | `Notice`, warning for a permission problem, Retry and Open settings | `page`: No tool connected, Connect a tool          |
-| Board lanes    | The Archive row has no count yet      | One quiet line under the lane's name                                                                | N/A                                                      | N/A                                                                 | N/A                                                |
-| Checks         | Skeleton rows                         | `section`: No checks have reported yet                                                              | N/A                                                      | `Notice`, warning when the credential lacks access, Retry           | N/A                                                |
-| Comments       | Skeleton rows                         | `section`: No comments yet                                                                          | `EmptyLine`: No comments match, Clear filter             | `ErrorStrip`: Couldn't load comments, Retry and Details             | N/A                                                |
-| Commits        | Three skeleton rows                   | `section`: No commits yet on this branch. No project: Add a project to see its commits, Add project | N/A                                                      | `ErrorStrip`: Couldn't load commits, Retry and Details              | N/A                                                |
-| Impact         | Skeleton cards                        | `page`: Impact fills in as sessions finish, spend line                                              | N/A                                                      | `ErrorStrip`: one strip for the page, Retry and Details             | N/A                                                |
-| Chat           | Header, three messages and composer   | No rail and no empty page: the new chat, its message box reads Message an agent                     | `EmptyLine`: No chats match this filter, Clear filter    | `ErrorStrip`: Couldn't load chats, Retry and Details                | N/A                                                |
-| Workflows      | Three skeleton rows                   | `page`: No workflows yet, Restore built-in workflows                                                | `EmptyLine`: No workflows match, Clear search            | `ErrorStrip`: Couldn't load workflows, Retry and Details            | N/A                                                |
-| Monitoring     | Skeleton rows                         | `page`: No ports in use                                                                             | `EmptyLine`: No ports match, Clear search                | `ErrorStrip`: Couldn't load ports, Retry and Details                | N/A                                                |
-| Terminal       | A status line, Starting the shell     | `page`: No terminal yet, New terminal                                                               | `EmptyLine` in the New terminal picker                   | `ErrorStrip`: Couldn't open the terminal, Retry and Details         | N/A                                                |
-| Connections    | Skeleton rows                         | `page`: No providers connected, Connect a provider                                                  | `EmptyLine`: No tools match, Clear search                | `ErrorStrip`: Couldn't load connections, Retry and Details          | `IntegrationConnectPanel` on the page of each tool |
-| Search         | Skeleton rows, the query stays        | N/A                                                                                                 | `EmptyLine`: No results, Clear search                    | `ErrorStrip`: Couldn't search, Retry and Details                    | N/A                                                |
-| Palette        | `PaletteSkeleton`                     | N/A                                                                                                 | `EmptyLine`: No commands match                           | N/A                                                                 | N/A                                                |
-| Settings lists | Skeleton rows                         | `section` that says when rows are added (No rules yet, No decisions yet)                            | `EmptyLine`: No settings match, Clear search             | `ErrorStrip` that names the list, Retry and Details                 | N/A                                                |
+- **Questions** has no primary in its first-time state: nobody can start one.
+- **Notifications** says "You're caught up" when only the unread ones are
+  hidden, and has no tabs while there is nothing at all.
+- **Chat** has no empty page: with no chat it opens the new one, with its
+  message box.
+- **A Board lane** with no card keeps one quiet line under its name.
+- **Impact** loads on cards, not on rows, and shares one error strip for the
+  whole page.
+- **Checks and Tasks** use a warning `Notice` with the fix when the credential
+  lacks access, because Retry alone can't help.
 
 Inline empty states belong to a lens or a compact collection surface, and they
 are `section` states. `inline-empty-states-use-the-wrappers.test.ts` fails on any
