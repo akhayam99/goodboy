@@ -99,7 +99,7 @@ the extra space at the end sits below the scroller, not inside it.
 ## Radius and type: pick from the scale, never inline a value
 
 Radius comes from the scale and is never written inline. The mapping and
-values are in [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#radius-scale)'s
+values are in [DESIGN-SYSTEM.md](../packages/ui/design/surface-ladder.md#radius-scale)'s
 radius table.
 
 Type takes a role, never a size, a weight, a leading and a tracking written
@@ -108,7 +108,7 @@ one by one. A page reads in five levels: `text-page` (22/28), `text-heading`
 (13/20) and `text-meta` (12/16). A number that lines up (time, cost, count)
 adds `tabular-nums`; `text-meta` and `text-chip` do not force it. Spacing takes whole steps of the 4px grid, never a half
 step. The roles and the ratchets that count the raw classes and the half steps
-are in [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#type-scale).
+are in [DESIGN-SYSTEM.md](../packages/ui/design/type.md#type-scale).
 
 Four more scales are ratcheted to zero by `scale-rules.test.ts` and
 `row-heights-on-the-scale.test.ts`: an icon is `ICON_SIZE.mark`, `row`, `control`,
@@ -117,7 +117,7 @@ Four more scales are ratcheted to zero by `scale-rules.test.ts` and
 inside one control, never `gap-3`, `gap-5`, `gap-6`, `gap-7` or `gap-10`; a one-line row is 24, 28, 32, 36, 40 or 48px high;
 `font-mono` is code (a branch, a path, a command, a sha), and a number is sans
 with `tabular-nums`. Text colour follows `TEXT_ROLE` (label, secondary, hint,
-disabled). See [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#icon-ladder-and-row-scale).
+disabled). See [DESIGN-SYSTEM.md](../packages/ui/design/icons.md#icon-ladder-and-row-scale).
 
 `no-token-bypass.test.ts` rejects any `text-[Npx]`, a display grade above `2xl`,
 `font-bold`, `rounded-xs` or `rounded-xl` and up, and an arbitrary `shadow-[`.
@@ -137,14 +137,14 @@ four jobs: `border-soft` decorates, `border` is the quiet edge of a box,
 `border-control` outlines a field, a checkbox or a select, and `border-strong`
 emphasises a control on hover. The roles, the light-mode axes
 and the contrast floors are in
-[DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#surface-ladder). A colour
+[DESIGN-SYSTEM.md](../packages/ui/design/surface-ladder.md#surface-ladder). A colour
 class with no `--color-*` token behind it fails `no-token-bypass.test.ts`.
 
 `bg-chrome` is the app frame and nothing else. `AppShell` paints the window
 once with `bg-backdrop` (flat chrome, no glow), and the top bar and the left
 column stay transparent on it, so one field runs behind both. The glass
 material changes that field and the floating layers through tokens only
-([DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#surface-ladder)): never
+([DESIGN-SYSTEM.md](../packages/ui/design/surface-ladder.md#surface-ladder)): never
 add a blur or a translucent fill at a call site, a floating surface takes
 `FLOATING_SURFACE` and gets the material with it, and a control on the page is
 flat with glass on and off (`glass-stays-on-the-frame.test.ts`). The main pane
@@ -791,7 +791,7 @@ measured, not written down.
 acts at once with Undo. That way the thing being destroyed stays visible while
 the user decides and the page under it never moves. Its behaviour and trigger
 styling belong to
-[layout.md](../packages/ui/design/layout.md#action-zones).
+[layout.md](../packages/ui/design/actions.md#action-zones).
 
 **`Dialog` survives for the three cases an anchor cannot serve**: a full-screen
 viewer, a multi-step flow that owns the whole screen, and a blocking system
@@ -811,7 +811,7 @@ full-page surface, because their trigger stays visible and clickable no matter
 what is open under it. These use named tokens from the `@theme` block in
 `styles.css`, under `--z-index-*`. Tailwind v4 turns each key into a
 `z-<name>` utility. The values and their order are the table in
-[DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#z-index-tokens), with a
+[DESIGN-SYSTEM.md](../packages/ui/design/surface-ladder.md#z-index-tokens), with a
 native `<dialog>` above all of them in the browser's top layer.
 `no-token-bypass.test.ts` rejects `z-[N]` and a bare `z-N` above 40. A new global layer gets a named
 token and a row in the table.

@@ -7,7 +7,7 @@ import { DRAWER_EXIT_MS, DURATION_BASE_MS, DURATION_QUICK_MS } from '@goodboy/ui
 const DESKTOP_SRC = join(__dirname, '..', '..');
 const CSS = readFileSync(join(DESKTOP_SRC, 'styles.css'), 'utf8');
 const DOC = readFileSync(
-  join(DESKTOP_SRC, '..', '..', '..', 'packages', 'ui', 'DESIGN-SYSTEM.md'),
+  join(DESKTOP_SRC, '..', '..', '..', 'packages', 'ui', 'design', 'motion.md'),
   'utf8',
 );
 

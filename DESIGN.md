@@ -234,7 +234,7 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   control on the same screen already offers its verb, and a repair verb
   (refresh, resync) stays out when a key already runs it. The screen's primary
   action is never in its own `⋯`. Order, names and shape are in
-  [controls.md](packages/ui/design/controls.md#menus).
+  [controls.md](packages/ui/design/menus.md#menus).
 - **One filled button per row and per header, and every verb has an intent.**
   Primary is the one next step. Rebase, force push and reset are caution;
   delete, discard and Stop are destructive and quiet; filled only inside a
@@ -404,7 +404,7 @@ about its effect is a worse defect than one that reads badly.
 - **Tone only for risk.** A button has an intent: rebase and force push are
   caution, remove worktree and delete branch are destructive, both outline or
   quiet at rest and filled only in a confirm; every other verb is neutral or
-  the one primary ([packages/ui/DESIGN-SYSTEM.md](packages/ui/DESIGN-SYSTEM.md#action-intent)).
+  the one primary ([packages/ui/DESIGN-SYSTEM.md](packages/ui/design/actions.md#action-intent)).
 - **One signal hierarchy.** Toasts and inline nudges are _previews_. The
   notification inbox is the _log_. Nothing lives only in a toast.
 - **A toast says what already happened.** `success` means finished. `info`
@@ -536,12 +536,12 @@ keeps only how the app behaves.
 Every session row ends on one trailing column: one `StatusMark` per row, 16px,
 centred on the row. A ring means still moving, a bare glyph means it asks you,
 a circled glyph means settled, a dot means something new, a number counts
-([packages/ui/DESIGN-SYSTEM.md](packages/ui/DESIGN-SYSTEM.md#status-marks)).
+([packages/ui/DESIGN-SYSTEM.md](packages/ui/design/icons.md#status-marks)).
 
 ### Action zones
 
 Actions sit with the object they affect. The slots that carry each zone are in
-[layout.md](./packages/ui/design/layout.md#action-zones).
+[layout.md](packages/ui/design/actions.md#action-zones).
 
 - **Object actions live on the context row.** The fixed
   object-title row holds generic object actions (open folder, archive,
@@ -665,4 +665,4 @@ second home for them.
 
 Every pixel is intentional: if it carries no meaning, cut it.
 
-- Icons, rows, gaps and numbers sit on one ladder each (`ICON_SIZE`, 24 to 48px rows, 4/8/12/16/24/32 gaps, sans numbers with mono for code only), held by `scale-rules.test.ts` and `row-heights-on-the-scale.test.ts`; see [DESIGN-SYSTEM.md](packages/ui/DESIGN-SYSTEM.md#icon-ladder-and-row-scale).
+- Icons, rows, gaps and numbers sit on one ladder each (`ICON_SIZE`, 24 to 48px rows, 4/8/12/16/24/32 gaps, sans numbers with mono for code only), held by `scale-rules.test.ts` and `row-heights-on-the-scale.test.ts`; see [DESIGN-SYSTEM.md](packages/ui/design/icons.md#icon-ladder-and-row-scale).

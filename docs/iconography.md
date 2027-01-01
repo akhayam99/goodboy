@@ -36,7 +36,7 @@ Rules that hold everywhere:
 
 An icon takes one of the five `ICON_SIZE` tokens and the weight that goes with
 it, never a number. The sizes, the weights and the place of each are in
-[DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#icon-ladder-and-row-scale).
+[DESIGN-SYSTEM.md](../packages/ui/design/icons.md#icon-ladder-and-row-scale).
 
 To add a glyph, add its line to `packages/ui/src/icons/index.ts` and run
 `pnpm icons:glyphs`. `pnpm check:glyphs` fails when a generated file is stale.
@@ -108,9 +108,9 @@ Choices with a reason, so nobody undoes them:
 
 A session's state is one `StatusMark` (`sessionMarkOf`), never a concept icon
 and never a `WorkNode`, so a state has one glyph and one tone. The drawings are
-in [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#status-marks), the words
+in [DESIGN-SYSTEM.md](../packages/ui/design/icons.md#status-marks), the words
 and the tones of each reason in
-[rail-and-work.md](../packages/ui/design/rail-and-work.md#session-row-hover-card-and-switcher).
+[rail-and-work.md](../packages/ui/design/session-row.md#session-row-hover-card-and-switcher).
 
 On the Board a stage is the tone of the column heading. The stage glyph
 (`SESSION_STAGE_ICON`) is only for surfaces that explain the stage in prose,
@@ -122,7 +122,7 @@ Each agent kind has one glyph and one tone, both on its entry in
 `AGENT_KIND_PALETTE` (`features/session/agent-kind.ts`), read through
 `agentKindPalette({ kind })`. The tone comes from `agentToneOf`: five tones
 shared by roles of one kind of work, listed in
-[DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#agent-tones). A kind the app
+[DESIGN-SYSTEM.md](../packages/ui/design/identity.md#agent-tones). A kind the app
 does not know falls back to `Bot` in the muted tone. Where a kind means the same
 thing as a concept, it reuses the concept glyph. Kinds have no mascot drawing
 and no bare coloured dot.

@@ -431,14 +431,14 @@ export const RULES = [
   lineRule({
     id: 'footer-cta-bar',
     matches: (line) => FOOTER_CTA_BAR.test(line),
-    hint: 'a form or creation ends with FormActions inline after its content, never a footer bar with a divider (packages/ui/design/layout.md#form-actions)',
+    hint: 'a form or creation ends with FormActions inline after its content, never a footer bar with a divider (packages/ui/design/forms.md#form-actions)',
   }),
   DIFF_FONT_SANS_RULE,
   {
     id: 'page-title-row',
     kinds: ['ts'],
     count: countPageTitleRows,
-    hint: 'a page title is PaneTitleRow, the only h1 at text-title; a document own heading is content (packages/ui/DESIGN-SYSTEM.md#one-role-per-job)',
+    hint: 'a page title is PaneTitleRow, the only h1 at text-title; a document own heading is content (packages/ui/design/type.md#one-role-per-job)',
   },
   {
     id: 'half-step-spacing',
