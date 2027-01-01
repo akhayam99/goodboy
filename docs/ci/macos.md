@@ -8,12 +8,12 @@
 
 `.github/workflows/macos-pr.yml` runs on a pull request that touches
 `apps/desktop/src-tauri/**`, `rust-toolchain.toml` or the workflow itself. The
-Linux job in `.github/workflows/rust.yml` never compiles the macOS-only files
-(`apps/desktop/src-tauri/src/platform/event_kit.rs` today), so this is the
-only check that does before a tag.
+Linux job in `.github/workflows/rust.yml` never compiles the code behind
+`target_os = "macos"`, so this is the only check that does before a tag.
 
 - `check` runs on `macos-15` for `aarch64-apple-darwin`: `cargo build`,
-  `cargo clippy --all-targets -- -D warnings` and `cargo test`, all `--locked`.
+  `cargo clippy --all-targets -- -D warnings` and `cargo test`, all `--locked`,
+  then format, clippy and tests of Goodboy Mail (`helpers/mail`).
   The frontend is a stub page, as in `rust.yml`. The history and branch tests
   need git 2.45 or newer. The app reads `git` through the login shell path,
   which lists the git of the Xcode tools first on a runner, so a step puts the
@@ -39,8 +39,6 @@ changes rarely, like `.github/workflows/linux-build.yml`.
   A permission that works in `tauri dev` can still be refused in the signed
   app.
 - The launch job does not ask for a permission and does not capture audio.
-  When the capture code lands, its "not offered below the minimum system"
-  check extends the launch job.
 
 ## The rc dry run
 

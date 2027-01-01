@@ -5,9 +5,9 @@
 > **Not for** the app's own crates, which live in
 > [docs/dependencies.md](../../../../../docs/dependencies.md).
 
-The helper is a separate crate with its own `Cargo.toml` and `Cargo.lock`. It
-is not part of the app build and no release ships it yet: the app does not
-start it. CI checks it on Linux (`speak` job in `.github/workflows/rust.yml`).
+The helper is a separate crate with its own `Cargo.toml` and `Cargo.lock`,
+outside the app build. A release ships it for Apple silicon, and the app starts
+it on the first line to say. CI checks it on Linux (`speak` job in `.github/workflows/rust.yml`).
 The notices are in
 [THIRD_PARTY_NOTICES.md](../../../../../THIRD_PARTY_NOTICES.md).
 
@@ -47,9 +47,9 @@ The lockfile resolves 139 crates for Apple silicon. Every licence is MIT,
 Apache-2.0 or a choice that includes one of them, with these exceptions, all
 permissive and none copyleft: `foldhash` is Zlib only, `yoke`, `zerofrom` and
 their derive crates are Unicode-3.0 only, and `unicode-ident` adds Unicode-3.0
-to its MIT or Apache-2.0 choice. They come through candle. The app's rule
-names MIT, Apache 2.0, BSD and ISC, so the owner confirms these three names
-before a release ships the helper.
+to its MIT or Apache-2.0 choice. They come through candle, and
+[docs/dependencies.md](../../../../../docs/dependencies.md#helpers) allows them by
+name.
 
 No build script compiles C or C++, and none opens the network. Left out on
 purpose: the C regex engine (`onig`), the hub client and its TLS stack, Intel
@@ -160,13 +160,13 @@ helper does.
 | Linux                | CI builds and tests it (`speak` job), with candle's own math    |
 | Windows              | not built. The crate has no platform code and no native library |
 
-Speed outside Apple silicon is not measured. Measure it before a release
-ships the helper there.
+Speed outside Apple silicon is not measured. Measure it before a release ships
+the helper there.
 
 ## The app side
 
 `apps/desktop/src-tauri/src/speak` owns the voice files, the helper process
-and the sound output. No screen calls it yet.
+and the sound output. The webview calls it through `voiceReplySpeak`.
 
 - The release: `release.yml` builds the helper for `aarch64-apple-darwin`
   only, checks that the file holds one arm64 slice, and signs it in the same
@@ -241,7 +241,7 @@ cargo run --release --example measure_speak -- <model.safetensors> <tokenizer.js
 The weights hold 336 million numbers in half precision. The 96 large matrices
 of the language model stay in half precision in memory and are widened to
 `f32` inside the product, so the helper holds about half of what a full
-`f32` copy needs (1.39 GB before). A half precision number widens to the same
+`f32` copy needs. A half precision number widens to the same
 `f32` the full copy held, so the sound does not change.
 
 With the noise off and the text as written, the helper gives the same number
@@ -253,10 +253,8 @@ cargo run --release --example measure_speak -- <model> <tokenizer> <voice> <line
 ```
 
 An upgrade of candle is checked the same way against the version before it, with
-28 lines in each of the five languages. From 0.9.2 to 0.11.1 every line kept its
-number of samples, and with the noise off the correlation was 0.997 or more. With
-the noise on and a fixed seed, one French line of 140 drifted in its last second
-(0.79).
+28 lines in each of the five languages. Every line must keep its number
+of samples, and with the noise off the correlation stays at 0.997 or more.
 
 It prints PASS or FAIL. The weights are not in the repository and CI does not
 download them, so CI runs the protocol, the stop, the text rules, the split,

@@ -1,7 +1,7 @@
 # Recipe: a website page
 
 > **Read this when** you add or change a page under `website/`. **Not for**
-> release copy (the release units own it, [release.md](../release.md)).
+> the words of a release ([changelog.md](../changelog.md)).
 
 ## Steps
 
@@ -9,7 +9,7 @@
 2. Add the page under `website/src/pages/<name>/`, with its own `main.tsx`, and draw it from the shared pieces in `website/src/components/`. The tree map is at the top of [website/README.md](../../website/README.md).
 3. Copy is human first and short; no license terms, no internals ([writing.md](../writing.md)).
 4. Images use the brand pipeline ([brand.md](../brand.md)); a mock screenshot never carries a real name.
-5. Do not add telemetry. The exceptions are the cookieless visit counter, and Google Tag Manager with Google Analytics for visitors who accept measurement in the banner (`SECURITY.md`).
+5. Do not add telemetry. [SECURITY.md](../../SECURITY.md) names the only exceptions.
 6. A feature page changes `website/src/pages/features/features.data.json` together with `FEATURES.md`.
 
 ## Test

@@ -1,6 +1,6 @@
 # Rust rules
 
-> **Read this when** you're writing or reviewing Rust under `apps/desktop/src-tauri/src/`. **Not for** how a Tauri command is wired end to end ([recipes/tauri-command.md](./recipes/tauri-command.md)), the systems behind the app ([architecture.md](./architecture.md)), or the comment and dash bans, which [AGENTS.md](../AGENTS.md) owns for Rust too.
+> **Read this when** you write or review Rust under `apps/desktop/src-tauri/src/`: errors, processes and signals, the clock, `unsafe`, or a struct that crosses to the webview. **Not for** how a Tauri command is wired end to end ([recipes/tauri-command.md](./recipes/tauri-command.md)), the systems behind the app ([architecture.md](./architecture.md)), or the comment and dash bans, which [AGENTS.md](../AGENTS.md) owns for Rust too.
 
 The rules here are the ones a reviewer can cite and a cargo test can check. A rule is added when a file that needs it is touched, with its guard, not in advance. Rule numbers are stable: a gap means the rule is not written yet.
 
@@ -40,7 +40,3 @@ The rules here are the ones a reviewer can cite and a cargo test can check. A ru
 - A field inside an enum variant under a kebab-case `rename_all` is not covered by it: the enum adds `rename_all_fields = "camelCase"` (`MoveOutcome`, `BranchMergeState`), or the field keeps its own `rename`.
 - A wire boolean follows the name the TypeScript side uses (`isPlatformSupported`). An internal boolean takes an `is`, `has`, `can`, `should`, `was` or `will` prefix in new code and when its file is touched.
 - Guards: a `wire_shape` test per serialized struct pins its json (`util/wire_shape.rs`), and `util::wire_shape::a_field_never_renames_to_its_own_camel_case` fails on any `rename` that repeats the camelCase of the field it sits on.
-
-## Not written yet
-
-R1 to R3, R8 and R10 to R13 wait until a file they affect is touched.

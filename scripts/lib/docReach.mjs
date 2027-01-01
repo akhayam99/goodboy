@@ -2,7 +2,10 @@ import { posix } from 'node:path';
 import { linksOf } from './docPages.mjs';
 
 const STARTS = ['AGENTS.md', 'docs/README.md'];
-const DOOR_BY_FOLDER = new Map([['packages/ui/design', 'packages/ui/DESIGN-SYSTEM.md']]);
+const DOOR_BY_FOLDER = new Map([
+  ['packages/ui/design', 'packages/ui/DESIGN-SYSTEM.md'],
+  ['docs/features', 'docs/owners.md'],
+]);
 
 export const doorOf = ({ path, pages }) => {
   const folder = posix.dirname(path);

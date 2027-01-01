@@ -1,7 +1,8 @@
 # Recipe: a shared hook or utility
 
-> **Read this when** code is reused across features. **Not for** code for one
-> feature (it stays in `features/<domain>/`).
+> **Read this when** a second feature needs a hook or a helper that one feature
+> has. **Not for** a job that has a helper already
+> ([shared-helpers.md](../file-system/shared-helpers.md)).
 
 ## Steps
 

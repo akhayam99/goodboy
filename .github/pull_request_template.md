@@ -8,7 +8,7 @@ Full sentences: what now works and why.
 
 ## Docs
 
-- [ ] Updated: `<path>` (owner per docs/README.md)
+- [ ] Updated: `<path>` (owner per docs/owners.md)
 - [ ] None needed: `<one line why>`
 
 ## Checks

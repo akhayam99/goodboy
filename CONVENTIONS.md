@@ -33,7 +33,7 @@ documentation. How docs, commits and PR bodies read is in
 - `main` is protected. No direct push. A PR is required.
 - Branch naming: `<user>/<type>-<kebab-description>`, e.g. `ak/feat-integration-bindings`, `ak/chore-release-v0.1.31`. Never the worktree codename.
 - One concern per branch. Split it if it mixes two.
-- One integration branch, `ak/release-next`, for work that ships as one release. A unit branch is cut from it and its PR targets it. Never stack a unit on another unit or on an unmerged release, and never cut a release from an unmerged one. When the release lands on `main` as a squash, merge `main` into `ak/release-next` against the real base (`git merge-tree --merge-base`), never rebase and never force push.
+- One release branch, `ak/rel-X.Y.Z`, for work that ships as one release. A unit branch is cut from it and its PR targets it. Keep the prefix: `windows.yml` and `browser-tests.yml` run their full jobs on a pull request only when its branch starts with `ak/rel-`, so another name skips them and nothing turns red. Never stack a unit on another unit, and never cut a release from an unmerged one. When another release lands on `main` as a squash, merge `main` into the release branch against the real base (`git merge-tree --merge-base`), never rebase and never force push.
 - The release PR is the version and the changelog (with its pictures and the feature snapshot). Docs, site text, figures and the in-app Guide move with each unit PR.
 
 ### Conventional commits
@@ -42,8 +42,8 @@ Format: `type(scope): subject`
 
 - **types**: `feat`, `fix`, `refactor`, `docs`, `chore`, `test`, `ci`, `style`, `perf`.
 - **scopes**: `desktop`, `ui`, `core`, `db`, `types`, `repo` (for root config and website), `ci`.
-- Subject: lowercase, no period, max 72 chars. It says what changes in plain words ([docs/writing.md](./docs/writing.md) → Commits and pull requests).
-- Body: optional, explains WHY in full sentences. Wrap at 80 chars max.
+- Subject: lowercase, no period, and the whole header has at most 72 characters. It says what changes in plain words ([docs/writing.md](./docs/writing.md) → Commits and pull requests).
+- Body: optional, explains WHY in full sentences. `commitlint` refuses a line over 100 characters.
 - Footer: reference issues, `Closes #12`, `Refs #34`.
 
 Example: `feat(core): add the moonshot model catalog`
@@ -53,7 +53,6 @@ Example: `feat(core): add the moonshot model catalog`
 - The title follows the conventional commits format and has at most 62 characters: the squash adds ` (#N)` and the header limit is 72.
 - Description: fill in [the PR template](./.github/pull_request_template.md). Link the issue: `Closes #N`.
 - Every blocking step in the [CI pipeline](#ci-pipeline) must be green.
-- No squash-merge for PRs with several commits, unless every commit is chore-level. Prefer rebase or merge.
 - Review your own PR before you ask for a review.
 
 ## Issues as task manager
@@ -80,9 +79,9 @@ Code rules and the forbidden-patterns checklist live in [AGENTS.md](./AGENTS.md)
 
 - `changes`: on a pull request it diffs `HEAD^1..HEAD` on the merge ref (`scripts/ci-changes.mjs`). The tests are skipped only when every changed path is inert: `docs/**` except `docs/changelog/**` and `docs/features/**` (scripts read them), `website/**` except the four files `brand-mark-is-centered-in-its-tile.test.ts` reads (`website/src/components/Logo.tsx`, `website/src/styles/base.css`, `website/public/favicon.svg`, `website/scripts/brand-assets/tileMetrics.mjs`), the images in `.github/` and the pull request template. `scripts/ci-changes.test.mjs` scans every test under `apps/desktop/src` and `packages/*/src` for `join` and `resolve` calls into `website` or `docs` and fails when one of those paths counts as inert, so a new test that reads the site cannot be skipped silently. Markdown is not inert by itself: `CHANGELOG.md` is imported as code and tests read it. A push to `main`, a merge group, an empty diff or an unreadable diff runs everything. The workflow has `permissions: contents: read` and also triggers on `merge_group`.
   - It also picks the scope (`testScopeOf`). A pull request is `related` when every path that is not inert is a `.ts` or `.tsx` file under `apps/desktop/src/` or `packages/*/src/`, or a file under `apps/desktop/src-tauri/`, and there are at most `MAX_RELATED_PATHS` (40) of them. Anything else touches everything and runs the full suite: lockfiles, any `package.json`, `tsconfig`, eslint, vitest and turbo config, workflows and actions, `scripts/`, the regressions folder, the test setup folders, css, json and every other non-TypeScript file, and the docs and site files tests read.
-  - On a `related` change, `scripts/ci-related-tests.mjs` walks the import graph (static and dynamic imports, `vi.mock`, `import.meta.glob`, the `exports` maps of the packages) backwards from the changed files. The desktop selection is every reached unit test, plus every test under `src/__tests__/regressions/` and every test that reads files from disk, which the graph cannot see. The same walk lists the package tests it reaches for `pnpm gate:quick`; CI runs every package test. When the selection is more than half the suite the run is full. `desktop_shards` holds one shard per half a full shard of files (at most eight), because the guards and disk readers that always run are the slowest files: 352 related files took 739 s in one job where a full shard of 624 files takes 546 s, `zones` says whether a reached test is scene-backed, `a11y` whether the a11y suite is reached.
+  - On a `related` change, `scripts/ci-related-tests.mjs` walks the import graph (static and dynamic imports, `vi.mock`, `import.meta.glob`, the `exports` maps of the packages) backwards from the changed files. The desktop selection is every reached unit test, plus every test under `src/__tests__/regressions/` and every test that reads files from disk, which the graph cannot see. The same walk lists the package tests it reaches for `pnpm gate:quick`; CI runs every package test. When the selection is more than half the suite the run is full. `desktop_shards` holds one shard per half a full shard of files (at most eight), because the guards and disk readers that always run are the slowest files. `zones` says whether a reached test is scene-backed, and `a11y` whether the a11y suite is reached.
   - The contract: a pull request runs what it touches; the full run on every push to `main` and in the merge queue catches what a filter missed, and the nightly runs add the perf tests, the audit and the full scene sweep. A red `main` after a green related run is a gap in `scripts/ci-changes.mjs` or the graph, and the fix goes there.
-- `checks`: always runs, one job, in this order. Every step blocks, and every step after the setup runs with `if: ${{ !cancelled() }}`, so one red step never hides the result of the others (the baselines step in particular).
+- `checks`: always runs, one job. `ci.yml` holds every step in order, and the ones that need a word are below. Every step blocks, and every step after the setup runs with `if: ${{ !cancelled() }}`, so one red step never hides the result of the others (the baselines step in particular).
   - `typecheck`: `turbo run typecheck`, `tsc --noEmit` in each package. The typecheck tasks run in parallel; each depends on the package's `transit` task (`turbo.json`), which chains to the `transit` of every dependency and has no script. That keeps a changed exported type in `core` in the desktop typecheck hash, so turbo never replays an old green. Do not swap it for `^typecheck` (serial) or drop it (stale cache). `tsconfig.base.json` sets `incremental`: each package keeps a `tsconfig.tsbuildinfo` beside its config, outside git, and the next run checks only what an edit reaches. TypeScript compares contents, not dates, so an error in a dependency, a deleted file or another branch still fails (`scripts/incremental-typecheck.test.mjs`). CI restores these files with the turbo cache of `main`. The desktop script sets its own heap, because the default of Node is too small for it.
   - `typed lint`: `pnpm run lint:ts`, ESLint with type information over `apps/desktop/src`, `packages/*/src` and `website/src`. See [Typed lint](#typed-lint). The `lint scope` step (`node scripts/ci-changes.mjs --lint`) narrows it to the changed TypeScript files on a pull request that touches nothing shared, the way `pnpm gate:quick` does; a type change that flips a rule in an unchanged file is caught by the full lint on `main`.
   - `tauri commands`: `check:tauri-commands`. Every frontend `invoke` name is registered in `generate_handler!`, every registered command is invoked somewhere (the reply `command` handed to `serveHandoff` counts as an invoke), and every command a test double names (`stubStoryInvoke`, the `handlers` of `createInvokeRouter` and `createInvokeMock`, the `storyInvokeHandlers` table) is registered, so a Rust rename cannot leave a stub behind.
@@ -92,7 +91,7 @@ Code rules and the forbidden-patterns checklist live in [AGENTS.md](./AGENTS.md)
   - `knip production`: walks `apps/desktop` from `src/main.tsx` over production code only (the `!` project patterns). Tests, `src/__tests__/`, `testing/` folders and `storyHarness.ts` are left out, so code that only its own tests keep alive fails as unused files, exports and types. The screenshot scenes under `src/app/components/MockScene/` are in the project, so a scene helper that nothing reaches fails too. A seed or constant that only a scene test reads lives in a `testing/` folder beside the scene. An export that only its own file uses fails too: drop the `export`. Exports a test imports (module-state seams like `reset*` and `clear*`, constants and pure helpers a test pins) sit in `ignoreIssues` by file. That list only shrinks: a new entry needs a test that cannot reach the symbol through public behaviour.
   - `test shards cover every file`: `scripts/check-test-shards.mjs` replays vitest's sharding and fails unless the eight desktop shards list every unit test file exactly once. Our sequencer shares the files out by their past time ([docs/testing.md](./docs/testing.md)), so the check guards an empty shard and a file that is dropped or repeated.
   - `build`: `vite build` of the desktop app. The type check already ran in `typecheck`; `tauri build` runs `pnpm build:bundle` (`vite build` only), because the tagged commit already passed `typecheck`.
-  - `lockfile changed` and `audit`: `scripts/audit-gate.mjs` runs `pnpm audit --prod` only on a pull request that changes `pnpm-lock.yaml`, because that pull request introduced the risk. An advisory prints an `::error::` and fails the step. A registry error or the 2 minute timeout prints a `::notice::` (nothing was checked) and passes. An unrelated pull request is never stopped by an old advisory: the nightly `audit` job of `perf.yml` runs the same script with `--nightly`, over all five lock files, and opens or updates one issue labeled `security` on an advisory or on a list it could not check ([docs/dependencies.md](./docs/dependencies.md#enforcement)).
+  - `lockfile changed` and `audit`: `scripts/audit-gate.mjs` runs `pnpm audit --prod` only on a pull request that changes `pnpm-lock.yaml`, because that pull request introduced the risk. An advisory prints an `::error::` and fails the step. A registry error or the 2 minute timeout prints a `::notice::` (nothing was checked) and passes. An unrelated pull request is never stopped by an old advisory: the nightly `audit` job of `perf.yml` runs the same script with `--nightly`, over every lock file (`NIGHTLY_TARGETS`), and opens or updates one issue labeled `security` on an advisory or on a list it could not check ([docs/dependencies.md](./docs/dependencies.md#enforcement)).
 - `commits`: `commitlint` on the pull request commits (`origin/<base>..head`) and on the header the squash will write, the title plus ` (#N)` (`scripts/pr-header.mjs`), with the same `commitlint.config.cjs` the `commit-msg` hook uses. It reports on every event; its steps run only on pull requests not opened by Dependabot, whose `chore(deps)` titles carry no allowed scope.
 - `test-desktop`: one job per entry of `desktop_shards`, `vitest run --project unit --shard=i/n`, 20 minutes each, `fail-fast: false`. A full run is eight shards of the whole suite; a related run shards the list `node scripts/ci-changes.mjs --desktop-tests` prints. Skipped when `changes` says `tests=false`.
 - `test-time-zones`: the scene-backed desktop tests (the files `scripts/scene-backed-tests.mjs` lists: every test that imports a mock scene, a seed or `sceneClock`; on a related run, only the selected ones from `--zone-tests`) run on a pull request in `Pacific/Kiritimati` (+14) and `Pacific/Pago_Pago` (-11), where the local day is never the same, so a test that mixes a UTC day with a local day fails. On `main` and in the merge queue they also run in two POSIX zones that `scripts/test-time-zone.mjs` computes so the local time is 23:xx and 00:xx right now (`before-midnight`, `after-midnight`), which catch a test that only passes away from midnight. Skipped when `changes` says `tests=false` or `zones=false`; `gate` needs it.
@@ -105,7 +104,7 @@ Outside `ci.yml`, `scenes.yml` runs the scene measures on pull requests that tou
 
 ### Required contexts
 
-Branch protection is a repository setting the repo cannot read, so this table is the written contract and `scripts/ci-gate.test.mjs` fails when a workflow with a `pull_request` or `pull_request_target` trigger is missing from it, or a row names a file or job that does not exist. `required` rows are the contexts the owner keeps in branch protection next to `gate`. A merge needs all of them, not `gate` alone.
+Branch protection is a repository setting the repo cannot read, so this table is the written contract and `scripts/ci-gate.test.mjs` fails when a workflow with a `pull_request` or `pull_request_target` trigger is missing from it, or a row names a file or job that does not exist. `required` rows are the contexts the maintainer keeps in branch protection next to `gate`. A merge needs all of them, not `gate` alone.
 
 | Context                           | Workflow                 | Kind     | Why                                                                                         |
 | --------------------------------- | ------------------------ | -------- | ------------------------------------------------------------------------------------------- |
@@ -124,7 +123,7 @@ Branch protection is a repository setting the repo cannot read, so this table is
 
 ## CI parity
 
-`scripts/gate.sh` runs the CI steps on your machine. `pnpm gate` is the full gate and prints `gate ok` or `gate failed at <step>: <log>`, with the logs under `.gate-logs/`. `pnpm gate:quick` is the two-minute version for the changed files: run it before each commit, and run the full gate before you push. `GATE_BASE` (default `origin/main`, `origin/ak/release-next` on a release branch) sets the base, `GATE_WORKERS` (default 2) the vitest workers, and `CARGO_TARGET_DIR` from the environment is honored; without it, every Cargo step builds in the Tauri target folder of the main checkout (`shared_target_dir`), so a worktree never builds a second target. `scripts/gate.test.mjs` fails when a command of the `checks`, `commits` or `rust` jobs is missing from the full gate.
+`scripts/gate.sh` runs the CI steps on your machine. `pnpm gate` is the full gate and prints `gate ok` or `gate failed at <step>: <log>`, with the logs under `.gate-logs/`. `pnpm gate:quick` is the two-minute version for the changed files: run it before each commit, and run the full gate before you push. `GATE_BASE` (default `origin/main`) sets the base: give it the release branch, `origin/ak/rel-X.Y.Z`, for a unit cut from one, `GATE_WORKERS` (default 2) the vitest workers, and `CARGO_TARGET_DIR` from the environment is honored; without it, every Cargo step builds in the Tauri target folder of the main checkout (`shared_target_dir`), so a worktree never builds a second target. `scripts/gate.test.mjs` fails when a command of the `checks`, `commits` or `rust` jobs is missing from the full gate.
 
 | Local step (`scripts/gate.sh`)                                         | CI job and step                                                |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -150,7 +149,7 @@ Never use `vitest related` in the quick gate: it transforms the import graph of 
 
 ## Typed lint
 
-`eslint.config.mjs` at the root is a flat config, type-aware (`projectService`), over `apps/desktop/src`, `packages/*/src` and `website/src`. `pnpm run lint:ts` runs it. It checks nine rules in one pass; formatting stays with prettier and the forbidden patterns with `check:rules`:
+`eslint.config.mjs` at the root is a flat config, type-aware (`projectService`), over `apps/desktop/src`, `packages/*/src` and `website/src`. `pnpm run lint:ts` runs it. It checks these rules in one pass; formatting stays with prettier and the forbidden patterns with `check:rules`:
 
 - `@typescript-eslint/strict-boolean-expressions` with no bare string, number, nullable object, nullable string, nullable number or nullable boolean as a condition.
 - `eqeqeq` with `null: 'ignore'`: `x == null` stays legal, every other loose comparison fails.
@@ -158,7 +157,7 @@ Never use `vitest related` in the quick gate: it transforms the import graph of 
 - `@typescript-eslint/naming-convention`: a boolean variable, parameter or prop starts with `is`, `has`, `can`, `should`, `was` or `will`.
 - `@typescript-eslint/switch-exhaustiveness-check`.
 - `@typescript-eslint/consistent-type-assertions` with `assertionStyle: 'never'`: `as const` is the only assertion.
-- `react-hooks/exhaustive-deps`.
+- `react-hooks/exhaustive-deps` and `react-hooks/rules-of-hooks`.
 - `regexp/no-super-linear-backtracking`.
 - `no-restricted-imports` in `apps/desktop/src`, tests aside: what a permission ask means is read through `askReader()` (`shared/platform/askReader.ts`), which knows the system, never through the bare functions of `@goodboy/core/permissions`.
 
@@ -170,7 +169,7 @@ The syntax-tree counters (`if-without-braces`, `param-shape`, `boolean-name`, `u
 
 ## Naming conventions
 
-Owned by [AGENTS.md](./AGENTS.md) → Naming.
+Owned by [AGENTS.md](./AGENTS.md#where-new-code-goes).
 
 ## Workspace conventions
 
@@ -178,6 +177,5 @@ Each workspace MUST have:
 
 - `package.json` with `"name": "@goodboy/<workspace>"`.
 - `tsconfig.json` extending the root `tsconfig.base.json`.
-- `CONVENTIONS.md` with the rules for its stack.
-- `README.md` with its purpose and its public API.
+- `CONVENTIONS.md` with its purpose, its public API and the rules for its stack.
 - `src/index.ts` as the only public entry point (re-exports only), for `packages/*`, except `@goodboy/core`: it has no root entry and one subpath per domain (`@goodboy/core/providers`, `@goodboy/core/auto`, and so on), each in its `package.json` `exports`. Three other subpaths are allowed: `@goodboy/db/test-helpers` (test databases), `@goodboy/types/testing` (typed builders for test data, imported by tests only) and `@goodboy/db/migrations` (the migration runner and the registry of every migration; only the desktop boot path, `shared/lib/dbBoot.ts`, and tests import it, so the root barrel stays cheap to load). `apps/desktop` is an app, not a library, and has no `src/index.ts`.

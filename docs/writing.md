@@ -1,8 +1,8 @@
 # Writing
 
-> **Read this when** you write words a person reads outside the app: docs,
-> the README, `FEATURES.md`, guides and other website pages, the changelog
-> and release notes, commit messages and PR bodies. **Not for** the
+> **Read this when** you write or move a doc page, or write words a person reads
+> outside the app: the README, `FEATURES.md`, guides and other website pages, the
+> changelog and release notes, commit messages and PR bodies. **Not for** the
 > words inside the product (labels, help text, errors, the Lead's messages),
 > which [tone-of-voice.md](tone-of-voice.md) owns.
 
@@ -104,15 +104,51 @@ period on a title, one form for a settings path and a key).
   paragraphs 120 or fewer and a picture description 25 or fewer. The body
   holds no code identifier and no source path: those go in the
   `## Under the hood` section at the end of the page. It never says
-  "Experimental" and never names a platform the app does not ship for (macOS
-  and Linux). It names no screen the app retired. `scripts/check-doc-budget.mjs`
+  "Experimental" and names no screen the app retired. The README, the site and the
+  changelog name macOS and Linux. `scripts/check-doc-budget.mjs`
   counts the breaches per page and a count only falls. The README,
   `docs/first-session.md` and the `docs/walkthroughs/` pages sit under the same
   count. A walkthrough has numbered steps, Harborline data, one line on why it
   works and 150 to 200 words.
 - **The first sentence of a feature item** says what it does for the reader,
   in 25 words or fewer, because the site and `FEATURES.md` copy it
-  ([recipes/feature-doc.md](recipes/feature-doc.md)).
+  ([recipes/feature-doc.md](recipes/feature-doc.md)). `FEATURES.md` holds no
+  picture and never promises "everything".
+
+## Pages an agent reads
+
+An agent pays for every line it opens, and it follows a stale line even when it
+sees that the code disagrees. So a page is true first, then short, then easy to
+choose.
+
+- **The first lines decide.** Under the title comes
+  `> **Read this when** <the task>. **Not for** <the near miss>`, with a link to
+  the page for the near miss. Write the task in the words of who has it.
+- **One owner per fact.** Every other page links to it. If you look for the page
+  that owns a fact and find two, join them.
+- **Keep what the code cannot tell you**: concepts, rules that always hold, who
+  decides what, limits, and reasons that are not obvious. A reason learned the
+  hard way is never cut.
+- **Name a list that lives in code, don't copy it.** Write the constant or the
+  file that holds it. A count or a list of names stays only where a test checks
+  it, or in a step of a runbook that needs it.
+- **Tell today.** No history, no plan, no unit code. A change that makes a
+  sentence false deletes it, it doesn't add another one after it. If a sentence
+  would stop being true after a reasonable refactor, it describes one way to
+  build it, not a rule.
+- **One fact per line.** A search returns whole lines, so a paragraph of ten facts
+  comes back whole. A table cell is a few words: longer text goes in a list.
+- **A heading holds the words somebody would search.**
+- **25,000 characters at most**, because one shell answer holds 30,000. Split a
+  page when it holds two subjects, not to pass a number. It then becomes the door
+  of a folder with its name: `mounts.md` links every page of `mounts/` and says
+  when to open it. Paths stay, so old links land.
+- **Every page is linked** from the door of its folder, or from
+  [README.md](README.md). Root pages use capital letters, pages under `docs/` use
+  kebab case.
+
+`pnpm check:doc-refs` checks the header, the size, the links with their headings,
+the doors, and that the paths, names and scripts in a page exist.
 
 ## Commits and pull requests
 
@@ -152,7 +188,7 @@ read.
 
 | Bad                                                                                                     | Good                                                                                                |
 | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| One goal in, a reviewed branch out.                                                                     | When an agent stops, a new one takes over without you explaining anything again                     |
+| Your agents, unleashed.                                                                                 | When an agent stops, a new one takes over without you explaining anything again                     |
 | Merged, one at a time                                                                                   | Nothing merges until you click Merge                                                                |
 | A failing check gets fixed                                                                              | If a check fails, an agent reads the log and pushes the fix                                         |
 | You stop babysitting terminals and start reviewing diffs.                                               | Run your coding agents side by side and let Goodboy pick the right model and effort for every step. |

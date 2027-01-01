@@ -1,7 +1,8 @@
 # Recipe: a host adapter (GitHub, GitLab, Bitbucket)
 
-> **Read this when** a pull request or merge request fact comes from a host.
-> **Not for** the row table ([hosts.md](../hosts.md) owns it).
+> **Read this when** you read a new fact from GitHub, GitLab or Bitbucket, or add a
+> network call to a host. **Not for** how the hosts differ
+> ([hosts.md](../hosts.md)).
 
 ## Steps
 

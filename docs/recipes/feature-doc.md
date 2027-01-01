@@ -1,11 +1,12 @@
 # Recipe: a feature doc entry
 
-> **Read this when** a change adds, removes or renames a main feature item.
+> **Read this when** a change adds, removes or renames a feature in the guides
+> (`docs/features/`), `FEATURES.md` or the features page of the site.
 > **Not for** the style of the page ([writing.md](../writing.md)).
 
 ## Steps
 
-1. Find the area in the ownership table of [README.md](../README.md) by the glob your change touches. Its doc is `docs/features/<area>.md`.
+1. Find the area in [owners.md](../owners.md) by the glob your change touches. Its doc is `docs/features/<area>.md`.
 2. Change the `###` item there. Its first sentence says what the feature does for the reader, in 25 words or fewer. A new item needs its `###` heading, one bullet under the same title in `FEATURES.md` with its `<a id>` anchor, and its item in `features.data.json`.
 3. When the item appears on the site, change `website/src/pages/features/features.data.json` too. Then run `node scripts/split-features.mjs --write`: it writes the bullet in `FEATURES.md` and the text of a main card on the site from that first sentence.
 4. Every claim is true on the code you ship. The code path that proves it goes in the `## Under the hood` section at the end of the page, as a bullet that names the item; the body of the page names no identifier and no source path. The PR body cites the same paths. Run `pnpm run check:doc-refs`.

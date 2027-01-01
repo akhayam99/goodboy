@@ -5,8 +5,7 @@
 > ([changelog.md](changelog.md)) or its number ([versioning.md](versioning.md)).
 
 This file explains what a Goodboy release is made of and why the pieces behave
-the way they do. The maintainer runs the release, and the steps in order are in
-the private `goodboy-atlas` repository.
+the way they do. The maintainer cuts the releases.
 
 There are three targets, all attached to the same draft release:
 
@@ -159,7 +158,7 @@ keys. So a change to `release.yml`, to a script it runs or to the version of the
 Tauri CLI is proved by a release candidate, a `vX-rc.1` tag, before the next real
 one.
 
-The macOS `build` job and the Linux build step both set `GOODBOY_BUILD_SHA` to the release commit. The
+The macOS, Linux and Windows builds all set `GOODBOY_BUILD_SHA` to the release commit. The
 `app_platform` command bakes its first 12 characters into the binary, and bug
 reports show them as the build. A local build has no value and reports `dev`.
 
