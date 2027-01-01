@@ -46,7 +46,7 @@ export const BootstrapMoveBanner = ({ sessionId }: Props) => {
         tone="warning"
         placement="inline"
         role="alert"
-        className="bg-transparent p-0"
+        className="bg-transparent px-0"
         title={failure}
         actions={
           <Button
@@ -68,7 +68,7 @@ export const BootstrapMoveBanner = ({ sessionId }: Props) => {
       tone="info"
       placement="inline"
       role="status"
-      className="bg-transparent p-0"
+      className="bg-transparent px-0"
       title="Moving your work to a new branch"
       body="The folder stays as it is until the copy is checked."
     />
