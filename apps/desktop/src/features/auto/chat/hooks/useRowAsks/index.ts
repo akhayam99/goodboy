@@ -13,6 +13,7 @@ type Params = {
 type RowAsks = Readonly<{
   asks: AgentAsks;
   isAsking: boolean;
+  isHeld: boolean;
 }>;
 
 const NO_AGENTS: ReadonlyArray<AgentId> = [];
@@ -26,5 +27,6 @@ export const useRowAsks = ({ sessionId, agentId, isAskOwner }: Params): RowAsks 
     ),
   );
   const asks = useAgentAsks({ sessionId, agentIds });
-  return { asks, isAsking: asks.permissions.length + asks.questions.length > 0 };
+  const isHeld = asks.permissions.length > 0;
+  return { asks, isAsking: isHeld || asks.questions.length > 0, isHeld };
 };

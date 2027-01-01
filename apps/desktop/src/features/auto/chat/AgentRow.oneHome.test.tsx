@@ -69,11 +69,13 @@ afterEach(cleanup);
 type ShowParams = {
   readonly onOpen?: (agentId: AgentId) => void;
   readonly delegation?: AutoDelegation;
+  readonly isAskOwner?: boolean;
 };
 
 const show = ({
   onOpen = vi.fn(),
   delegation = aDelegation({ key: 'impl', role: 'implementer', state: 'running' }),
+  isAskOwner = false,
 }: ShowParams = {}) => {
   render(
     <ToastProvider>
@@ -94,6 +96,7 @@ const show = ({
           waitText="Waiting"
           estimateKey={null}
           artifacts={[]}
+          isAskOwner={isAskOwner}
           onOpen={onOpen}
           onOpenArtifact={vi.fn()}
         />
@@ -142,6 +145,46 @@ describe('the row of an agent that changed files in a folder', () => {
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(onOpen).not.toHaveBeenCalled();
     expect(screen.queryByText(/pushed/i)).toBeNull();
+  });
+});
+
+describe('the row of an agent that ended with a request open', () => {
+  it('says that it waits for you, not that the Lead is on it', () => {
+    const runId = brandId<ProviderRunId>({ value: 'run-impl' });
+    act(() => {
+      useAppStore.setState({
+        agentTurnState: { [CHILD]: { kind: 'blocked', runId, blockedAt: STARTED } },
+        transcripts: {
+          [CHILD]: [
+            {
+              kind: 'permission_request',
+              runId,
+              toolUseId: 'tool-check',
+              toolName: 'Bash',
+              input: { command: 'node scripts/check-entries.mjs' },
+              at: STARTED,
+            },
+          ],
+        },
+      });
+    });
+
+    show({
+      isAskOwner: true,
+      delegation: {
+        ...aDelegation({
+          key: 'impl',
+          role: 'implementer',
+          state: 'settled',
+          outcome: 'failed',
+        }),
+        reason: 'no_closing_envelope',
+      },
+    });
+
+    screen.getByText('Waits for your answer');
+    expect(screen.queryByText(/The Lead is on it/)).toBeNull();
+    expect(screen.queryByText(/without saying whether/)).toBeNull();
   });
 });
 
