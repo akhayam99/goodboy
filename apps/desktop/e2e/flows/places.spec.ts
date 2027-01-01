@@ -62,7 +62,7 @@ test('open a place beside a terminal and keep the keys out of the shell', async 
 
 test('keep the browser as wide as its panel when the place changes', async ({ page }) => {
   await openScene({ page, scene: 'hero-desk' });
-  const browser = page.getByRole('region', { name: 'Browser' });
+  const browser = page.getByRole('region', { name: 'Browser' }).last();
   await expect(browser).toBeVisible();
 
   for (const name of ['Mail', 'Chat']) {

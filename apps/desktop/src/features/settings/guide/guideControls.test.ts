@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { uiNames } from '../../../__tests__/helpers/uiNames';
 import { GUIDE_CHAPTERS } from './guideChapters';
-import { GUIDE_CONTROLS } from './guideControls.rows';
+import { GUIDE_CONTROLS } from '../../../__tests__/helpers/guideControls';
 
 const PLAIN_WORDS: ReadonlySet<string> = new Set(
   [
