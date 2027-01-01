@@ -103,7 +103,20 @@ pub(super) fn is_cloud_only(metadata: &fs::Metadata) -> bool {
     metadata.st_flags() & SF_DATALESS != 0
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+pub(super) fn is_cloud_only(metadata: &fs::Metadata) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    metadata.is_file() && is_recalled_on_read(metadata.file_attributes())
+}
+
+#[cfg(any(windows, test))]
+fn is_recalled_on_read(attributes: u32) -> bool {
+    const FILE_ATTRIBUTE_RECALL_ON_OPEN: u32 = 0x0004_0000;
+    const FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS: u32 = 0x0040_0000;
+    attributes & (FILE_ATTRIBUTE_RECALL_ON_OPEN | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS) != 0
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
 pub(super) fn is_cloud_only(_metadata: &fs::Metadata) -> bool {
     false
 }
@@ -157,6 +170,36 @@ mod tests {
             walked,
             vec!["b.md", "z.md", "a/one.md", "a/deep/two.md", "b/one.md"]
         );
+    }
+
+    #[test]
+    fn a_file_onedrive_keeps_online_is_known_by_its_attributes() {
+        let online = 0x0050_1620;
+        let on_open = 0x0004_0020;
+        let on_this_device = 0x0000_0420;
+        let always_kept_here = 0x0008_0420;
+        let plain = 0x0000_0020;
+
+        assert!(is_recalled_on_read(online));
+        assert!(is_recalled_on_read(on_open));
+        for attributes in [on_this_device, always_kept_here, plain] {
+            assert!(!is_recalled_on_read(attributes), "{attributes:#x}");
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_file_on_this_disk_is_not_taken_for_one_that_is_online() {
+        use windows_sys::Win32::Storage::FileSystem::{
+            FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS, FILE_ATTRIBUTE_RECALL_ON_OPEN,
+        };
+        let file = std::env::temp_dir().join(format!("goodboy-cloud-{}", crate::util::uuid_v4()));
+        fs::write(&file, "ledger").unwrap();
+
+        assert!(!is_cloud_only(&fs::symlink_metadata(&file).unwrap()));
+        assert!(is_recalled_on_read(FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS));
+        assert!(is_recalled_on_read(FILE_ATTRIBUTE_RECALL_ON_OPEN));
+        fs::remove_file(file).unwrap();
     }
 
     #[test]
