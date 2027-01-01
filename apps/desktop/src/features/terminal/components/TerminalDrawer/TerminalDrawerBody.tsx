@@ -200,8 +200,11 @@ export const TerminalDrawerBody = ({
         onClose={onClose}
         scroll="self"
       >
-        <div onKeyDown={handleKeyDown} className="flex h-full min-h-0 flex-1 flex-col gap-2 pb-2">
-          <div data-terminal-body="" className="relative flex min-h-0 flex-1 flex-col px-2">
+        <div onKeyDown={handleKeyDown} className="flex h-full min-h-0 flex-1 flex-col">
+          <div
+            data-terminal-body=""
+            className="relative flex min-h-0 flex-1 flex-col bg-background px-default py-tight"
+          >
             <TerminalPane
               key={selected.id}
               tab={selected}
@@ -221,7 +224,10 @@ export const TerminalDrawerBody = ({
               }
             />
           </div>
-          <div data-terminal-foot="" className="flex min-w-0 shrink-0 items-center gap-tight px-2">
+          <div
+            data-terminal-foot=""
+            className="flex min-w-0 shrink-0 items-center gap-tight p-tight"
+          >
             <div className="flex min-w-0 flex-1 items-center">
               <TerminalScopePicker
                 worktree={worktree}
