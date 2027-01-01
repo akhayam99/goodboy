@@ -467,7 +467,7 @@ export const RULES = [
     id: 'entity-keyed-setting',
     ledger: 'own',
     matches: (line) => ENTITY_KEYED_SETTING.test(line),
-    hint: 'a value that belongs to one workspace, project or session goes in workspace_values or project_values (or a column), never in a settings key built with its id (docs/file-system.md#shared-code)',
+    hint: 'a value that belongs to one workspace, project or session goes in workspace_values or project_values (or a column), never in a settings key built with its id (docs/file-system/shared-helpers.md#where-a-preference-lives)',
   }),
   RAW_COLOR_RULE,
   MOTION_BYPASS_RULE,
