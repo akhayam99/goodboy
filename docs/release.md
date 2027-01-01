@@ -22,6 +22,17 @@ There are three targets, all attached to the same draft release:
 - Pushing a tag `v*` triggers `.github/workflows/release.yml`. macOS takes two
   jobs on two runners, so the only dependency that runs next to a signing key
   is the Tauri CLI.
+- The `proof` job comes first and every other job waits for it.
+  `scripts/tree-proof.mjs --release` asks GitHub which checks passed on the exact
+  tree of the tag. The list is `scripts/lib/releaseProofs.mjs`: a job and the step
+  of it that must have run, so a job that skipped its work proves nothing. A run
+  counts when it ran on the tagged commit, or on the head of its pull request and
+  that head has the same tree and holds the commit `main` was at before the merge.
+  The same tree means the same workflow files. A check that still runs is waited
+  for, up to 50 minutes. When one is missing or red the job fails, names it and
+  prints the `gh workflow run <file> --ref main` that makes it good; then run the
+  failed jobs of the release again. The scene measures count when every scene was
+  measured: their findings are advisory ([testing.md](testing.md)).
 - The `build` job has no secret and a read-only token. It compiles the two
   helpers and the universal app, unsigned, and packs `Goodboy.app` in a tar,
   because a workflow artifact loses file modes. The tar is the artifact

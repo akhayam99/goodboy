@@ -87,3 +87,60 @@ describe('the Windows tests', () => {
     }
   });
 });
+
+const jobBlocksOf = ({ text }) =>
+  text
+    .slice(text.indexOf('\njobs:\n') + '\njobs:\n'.length)
+    .split(/^(?= {2}[a-z][a-z0-9-]*:\s*$)/m)
+    .filter((block) => block.trim() !== '')
+    .map((block) => ({ id: block.match(/^ {2}([a-z][a-z0-9-]*):/)?.[1], block }));
+
+const pullRequestWorkflows = sources.filter(({ text }) => /^ {2}pull_request:/m.test(text));
+
+describe('a workflow that runs the code of a pull request', () => {
+  it('writes only from a job that runs on main or at night', () => {
+    const open = pullRequestWorkflows.flatMap(({ path, text }) =>
+      jobBlocksOf({ text })
+        .filter(({ block }) => /^ +[a-z-]+: write$/m.test(block))
+        .filter(({ block }) => !/^ {4}if: .*github\.event_name == '(?:schedule|push)'/m.test(block))
+        .map(({ id }) => `${path}: ${id}`),
+    );
+    assert.deepEqual(open, []);
+    assert.ok(pullRequestWorkflows.length > 0);
+  });
+
+  it('starts from read-only rights', () => {
+    const loose = pullRequestWorkflows
+      .filter(({ text }) => !/^permissions:\n {2}contents: read\n(?! )/m.test(text))
+      .map(({ path }) => path);
+    assert.deepEqual(loose, []);
+  });
+});
+
+describe('a release', () => {
+  const { text } = sources.find(({ path }) => path.endsWith('/release.yml'));
+  const jobs = jobBlocksOf({ text });
+  const needsOf = ({ block }) =>
+    (block.match(/^ {4}needs: \[?([^\]\n]*)\]?$/m)?.[1] ?? '')
+      .split(',')
+      .map((id) => id.trim())
+      .filter((id) => id !== '');
+
+  const waitsForProof = ({ id }) => {
+    const job = jobs.find((candidate) => candidate.id === id);
+    return needsOf(job).some((need) => need === 'proof' || waitsForProof({ id: need }));
+  };
+
+  it('builds nothing before every check is proved green on its tree', () => {
+    const early = jobs.filter(({ id }) => id !== 'proof' && !waitsForProof({ id }));
+    assert.deepEqual(
+      early.map(({ id }) => id),
+      [],
+    );
+  });
+
+  it('proves it with a token that reads and writes nothing', () => {
+    const { block } = jobs.find(({ id }) => id === 'proof');
+    assert.doesNotMatch(block, /: write|secrets\.|continue-on-error/);
+  });
+});

@@ -13,8 +13,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  proof:
+    name: every check passed on this tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: refuse a tree that lacks a check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/tree-proof.mjs --release
+
   build:
     name: build unsigned universal app
+    needs: proof
     runs-on: macos-15
     timeout-minutes: 90
     permissions:
@@ -324,6 +345,7 @@ jobs:
 
   linux:
     name: build linux bundles
+    needs: proof
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -472,6 +494,7 @@ jobs:
 
   windows:
     name: build the windows installer
+    needs: proof
     runs-on: windows-latest
     timeout-minutes: 80
     continue-on-error: true

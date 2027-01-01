@@ -85,7 +85,10 @@ export const isNarrowChange = ({ eventName, paths }) => {
   return live.length <= MAX_RELATED_PATHS && live.every((path) => isRelatedPath({ path }));
 };
 
-export const testScopeOf = ({ eventName, paths }) => {
+export const testScopeOf = ({ eventName, paths, isTreeTested = false }) => {
+  if (eventName === 'push' && isTreeTested) {
+    return 'none';
+  }
   if (!shouldRunTests({ eventName, paths })) {
     return 'none';
   }
@@ -285,7 +288,8 @@ const runCli = () => {
     writeOutputs({ lines: [`lint=${lint}`, 'files<<LINT_FILES_END', ...files, 'LINT_FILES_END'] });
     return;
   }
-  const scope = testScopeOf({ eventName, paths });
+  const isTreeTested = process.env.IS_TREE_TESTED === 'true';
+  const scope = testScopeOf({ eventName, paths, isTreeTested });
   if (process.argv.includes('--desktop-tests')) {
     if (scope !== 'related') {
       console.error(`ci-changes: --desktop-tests needs a related scope, this change is ${scope}`);

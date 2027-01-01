@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
   merge_group:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,7 +18,11 @@ jobs:
   changes:
     name: changes
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     outputs:
       tests: ${{ steps.decide.outputs.tests }}
       scope: ${{ steps.decide.outputs.scope }}
@@ -30,8 +35,17 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
+      - name: look for a pull request that tested this tree
+        id: proof
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/tree-proof.mjs
+
       - name: decide
         id: decide
+        env:
+          IS_TREE_TESTED: ${{ steps.proof.outputs.proven == 'true' }}
         run: node scripts/ci-changes.mjs
 
   checks:
@@ -205,7 +219,7 @@ jobs:
         run: node scripts/pr-header.mjs "$PR_TITLE" "$PR_NUMBER" | pnpm exec commitlint
 
   test-desktop:
-    name: desktop tests ${{ matrix.shard }}
+    name: desktop tests ${{ matrix.shard }}${{ needs.changes.outputs.scope == 'related' && ' (related)' || '' }}
     needs: changes
     if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest

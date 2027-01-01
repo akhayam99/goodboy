@@ -12,6 +12,7 @@ on:
       - 'packages/db/src/migrations/**'
       - 'packages/core/src/auto/roles.ts'
       - 'packages/core/src/slug/*.fixture.json'
+  workflow_dispatch:
 
 permissions:
   contents: read

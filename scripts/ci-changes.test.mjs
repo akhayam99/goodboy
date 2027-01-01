@@ -102,6 +102,14 @@ describe('testScopeOf', () => {
     assert.equal(scopeForPullRequest({ paths: [] }), 'full');
   });
 
+  it('runs nothing on a push whose tree a pull request already tested, and only there', () => {
+    const tested = { paths: [], isTreeTested: true };
+    assert.equal(testScopeOf({ eventName: 'push', ...tested }), 'none');
+    for (const eventName of ['merge_group', 'workflow_dispatch', 'pull_request']) {
+      assert.equal(testScopeOf({ eventName, ...tested }), 'full', eventName);
+    }
+  });
+
   it('runs nothing when every path is inert', () => {
     assert.equal(scopeForPullRequest({ paths: ['docs/testing.md'] }), 'none');
   });
