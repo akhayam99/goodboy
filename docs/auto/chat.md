@@ -13,7 +13,7 @@ The screens read the registry through the `auto-view` slice (`loadAutoTrees`).
 `useAutoTrees` polls while a session has a live Auto agent or an unfinished
 tree, through one shared poll per session (`startSharedPoll` in
 `features/auto/useAutoTrees/sharedPoll.ts`): every 2 seconds, every 10 while the
-window is hidden. Nothing pushes tree changes to a window yet.
+window is hidden. The poll is the only way a window learns of a change.
 
 ## The Overview row
 
@@ -32,7 +32,7 @@ tree rests, and a tree resting after its agents settled (phase `done`) reads
 **Done**.
 
 **Mark done** (`agent.done`, `markLeadDone`, undoable) moves a resting tree to
-`finished` (m231) through `moveRestingAutoTree`: one write that needs a resting
+`finished` through `moveRestingAutoTree`: one write that needs a resting
 phase, no stop, no running turn and no open delegation, else "The Lead is working
 again. Mark it finished once it rests." A finished tree is left out of recovery;
 a message reopens it to **Deciding**.
@@ -400,8 +400,8 @@ A plan page at that level shows the badge "No approval needed" and no **Approve*
   tail insertion or a group of agents claims it (`claimsReply`), and the line of the plan says it.
 - A discarded or superseded plan never asks; used and no approval are not asks.
 - A planner delegated after a waiting plan replaces it (`planLineOf`). An open revise, even
-  one that waits for its next step, puts the plan on hold (`dockPlanOf`); the owner who
-  still wants plan 1 approves it from the plan view (`AutoPlanToolbar`). A planner still at
+  one that waits for its next step, puts the plan on hold (`dockPlanOf`); if you
+  still want plan 1, approve it from the plan view (`AutoPlanToolbar`). A planner still at
   `awaiting_confirm` does not replace it.
 - A plan card in the chat that was delivered before a newer version says
   "Replaced by v3. Open it" and opens the latest version, whose Approve works.

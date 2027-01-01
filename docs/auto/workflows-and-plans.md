@@ -132,7 +132,7 @@ intent: an approval, a question or a change. Only an explicit change action sets
 
 On "approve", "go" or "run it yourself" in any language the Lead sends the
 `approve` block ([blocks.md](blocks.md#approve)). The app checks the cited message
-and records the approval as the owner's with the line "Approved v3 from your
+and records the approval as yours with the line "Approved v3 from your
 message". It writes what the button writes, so the writers start as after a
 press. There is no undo once a writer took the plan.
 
@@ -144,11 +144,11 @@ plan needs its current revision approved while Approve the plan reads Ask
 The admission snapshot carries the level for every handoff.
 
 A writer the gate refuses never starts, and the Lead is woken at once with the
-refusal (`artifact_unapproved`, [blocks.md](blocks.md#refusals)). It tells the
-owner when it had said the writer started, and with the owner's word in chat it
+refusal (`artifact_unapproved`, [blocks.md](blocks.md#refusals)). It tells
+you when it had said the writer started, and with your word in chat it
 approves and starts the writer in the next turn. While a helper runs, the
-Lead hears the same refusal once after the owner's last message; the same refusal
-again waits for the next step. A new message from the owner resets that.
+Lead hears the same refusal once after your last message; the same refusal
+again waits for the next step. A new message from you resets that.
 
 ### The Lead's own plan
 

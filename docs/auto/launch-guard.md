@@ -135,13 +135,3 @@ pull request path runs the same check (`hostChangeRefusalOf`).
 A refused change stays in the worktree. A later attempt's own diff no longer
 shows it, so that attempt can land, but the publish still sees it and holds until
 an allowance covers it.
-
-## Tests
-
-- `launchGuard.test.ts` (one case per manager) and `launchGuard.sqlite.test.ts`
-  (Allow, the stored guard, a later row change, Do it without, a protected path).
-- `turn/fake_cli_tests.rs`: rules, settings and network at Ask, byte-equal at
-  Allow.
-- `changeGate.test.ts`, `launchGuard/readHostChanges.test.ts`,
-  `launchGuard/changeGate.sqlite.test.ts` and the Rust
-  `a_range_diff_from_the_merge_base_leaves_out_what_the_base_changed_since`.

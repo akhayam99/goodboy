@@ -84,7 +84,7 @@ completed by a turn that left no captured artifact.
   amber in the activity rows and the trail (`isAgentMissingArtifact`, row
   reason `noArtifact`).
 
-## Under the hood
+## Tests and scenes
 
 - `store.send-after-result.test.ts` pins the stop and the wait.
 - `store.sqlite-turn.test.ts` holds the closed run row paths on a real

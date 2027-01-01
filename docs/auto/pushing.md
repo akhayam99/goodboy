@@ -225,13 +225,13 @@ sent by the page). A plain push is never touched.
 - When origin does not answer or names no default, every force push is refused,
   a known base branch included, with "run `git remote set-head origin --auto`
   once". A plain push still works.
-- The bridge verb no longer sends a bare `--force-with-lease`. It needs a remote
+- The bridge verb never sends a bare `--force-with-lease`. It needs a remote
   tracking ref (the branch was pushed before), reads origin with `ls-remote`,
   refuses when origin differs from that ref, and sends
   `--force-with-lease=refs/heads/<branch>:<sha>` with that sha
   (`expected_origin_sha`).
 - Scope: Goodboy's own paths. A shell that runs the real `git push --force`
-  is not stopped by this floor; there is no `git` shim yet.
+  is not stopped by this floor; there is no `git` shim.
 
 ### executePublish
 

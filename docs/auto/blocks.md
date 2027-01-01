@@ -39,7 +39,7 @@ markers; the delegation lines show what it did.
 | `stop`                      | `delegation`, `reason`                                          | Stops a working child                                                                                    |
 | `close`                     | `target`, `as`, `reason`                                        | Tidies the Lead's own work                                                                               |
 | `finish`                    | `summary`                                                       | Says the work is done                                                                                    |
-| `approve`                   | `artifact`, `revision`, `message`                               | Approves the waiting plan on the owner's word ([approve](#approve))                                      |
+| `approve`                   | `artifact`, `revision`, `message`                               | Approves the waiting plan on the user's word ([approve](#approve))                                       |
 | `edit`                      | `mount`, `message`, `edits` (`file`, `old`, `new`)              | Fixes a small text itself: the app writes it and commits it ([edit](#edit))                              |
 | `plan`                      | see [plan](#plan)                                               | Writes the Lead's plan, or changes it                                                                    |
 | `follow`, `hold`, `deviate` | see [workflows-and-plans.md](workflows-and-plans.md#the-blocks) | Only on a run that follows a workflow                                                                    |
@@ -207,23 +207,23 @@ Refused while an agent is open or a result waits, with the reason.
 
 ### approve
 
-The owner tells the Lead in its chat to approve the plan or run it, in any
+The user tells the Lead in its chat to approve the plan or run it, in any
 words. The Lead ends its turn with `approve`, citing the plan, the version that
 waits and the id of that message. The delivery prints every message id.
 
 The app accepts the call only when the message is an `operator` row of this
-chat, written after that version was ready, the latest one the owner wrote, and
+chat, written after that version was ready, the latest one the user wrote, and
 already delivered to the Lead, in this turn or an earlier one
 (`approvalOnWordOf`). A result, a question, a file, a system row or another
 agent is never a message. Anything else is an `approval_refused` refusal and
 nothing is approved. The refusal says which of those failed
-(`approvalRefusalTextOf`). A message from the owner that lands between that
-check and the write does not block the approval; the owner sees the line.
+(`approvalRefusalTextOf`). A message from the user that lands between that
+check and the write does not block the approval; the user sees the line.
 
-An accepted call is the owner's approval. It writes what the Approve button
+An accepted call is the user's approval. It writes what the Approve button
 writes, ends an open revise, adds the line "Approved v3 from your message" to the
 chat and wakes the Lead, so the agents that write start as after a press. The
-prompt says never to ask the owner to press a button they asked the Lead to
+prompt says never to ask the user to press a button they asked the Lead to
 press, and never to revise a plan only to republish it.
 
 ### edit

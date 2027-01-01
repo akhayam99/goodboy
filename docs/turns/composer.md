@@ -160,7 +160,7 @@ field.
   only when the message leaves.
 - The agent queue keeps its stored data url format (`StoredAttachment`).
 
-## Under the hood
+## Tests and scenes
 
 - `composer-ratchet.test.ts` lists every file that renders a text area and its
   kind. A new agent field must be a `PromptField` of its kind.

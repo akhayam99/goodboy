@@ -49,7 +49,7 @@ holds has neither row. Who started the agent is in its story in the graph.
    the title of the work it repeats.
 2. Without one, the first sentence of `request.task`, heading lines skipped, cut
    at a word end near 60 characters (`taskTitleOf`).
-3. An old row with neither gets the role noun, numbered by start order when a
+3. A row with neither gets the role noun, numbered by start order when a
    role has two or more (**Reviewer 1**, **Reviewer 2**; adopted agents left
    out of the numbers).
 
@@ -186,8 +186,7 @@ there is no side panel for the record.
 Given (`AutoChildGiven`) lists the launch snapshot as given to the agent, never
 as read by it: one line per image and artifact (with its version). A note or
 the run guidance stored in a snapshot is dropped when the snapshot is read
-(`launchSnapshotOf`), so an agent started before this still shows only what it
-was given.
+(`launchSnapshotOf`).
 
 - `startAttempt` writes `auto_attempts.launch_snapshot` once, in the
   transaction that inserts the attempt. A snapshot that cannot be written fails
@@ -283,7 +282,7 @@ agent runs: the newest delegation must still be the one read, and the agent is
 set running on the turn's run id. An adoption or detach from another window lands
 first and refuses the turn, or comes after and is refused as a running turn. A
 startup failure gives the claim back (`revertAgentStart`). A `turn_admissions`
-row (m242) lives until the spawn ([turns/recovery.md](../turns/recovery.md#turn-admission)).
+row lives until the spawn ([turns/recovery.md](../turns/recovery.md#turn-admission)).
 
 The turn runs only on the routed model (`isOnChildRoute` compares the catalog
 key, so `claude-sonnet-5-5-xhigh` is on route `sonnet-5.5`) and on a connected

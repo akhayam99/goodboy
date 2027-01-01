@@ -48,12 +48,22 @@ still read.
 Both lineage caps count from the root of the chain down every branch
 (`lineageOf`).
 
-| Cap                    | Value                                      | Counts                                                                                                                                   | Over it                                                                                                                                                    |
-| ---------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `returnsPerDelegation` | 2                                          | Returns in the `retryOf` lineage (`returnCountOf`)                                                                                       | The third return closes the child; a `retryOf` in its lineage is refused `return_limit`, and Auto is told to hand the task to another role or ask the user |
-| light chain not ok     | 2                                          | Not ok returns of a light writer's `retryOf` lineage (`isSecondNotOk`)                                                                   | The second not ok closes it; a `retryOf` from the Lead is refused `second_not_ok` and the Lead asks you                                                    |
-| `rebriefsPerTask`      | 3                                          | Replaced agents and continues with a `task`, in the `retryOf` and `replaces` lineage, with the block's other children (`rebriefCountOf`) | The fourth is refused `task_rebrief_limit`, and Auto is told to ask with a propose block                                                                   |
-| `returnsPerTreeWindow` | 6 in 30 minutes (`AUTO_RETURNS_WINDOW_MS`) | Returns and repeats of undecided returns, folded ones not                                                                                | The sixth row carries `isOverWindow`, and `deliverNext` blocks with `AUTO_BLOCK_TEXT.limit_returns`                                                        |
+- **`returnsPerDelegation`** (2) counts the returns in the `retryOf` lineage
+  (`returnCountOf`). The third return closes the child. A `retryOf` in its lineage
+  is refused `return_limit`, and Auto is told to hand the task to another role or
+  ask the user.
+- **A light writer not ok twice** counts the not ok returns of its `retryOf`
+  lineage (`isSecondNotOk`). The second one closes it. A `retryOf` from the Lead
+  is refused `second_not_ok`, and the Lead asks you.
+- **`rebriefsPerTask`** (3) counts replaced agents and continues with a `task`, in
+  the `retryOf` and `replaces` lineage, with the other children of the block
+  (`rebriefCountOf`). The fourth is refused `task_rebrief_limit`, and Auto is told
+  to ask with a propose block.
+- **`returnsPerTreeWindow`** (6 in 30 minutes, `AUTO_RETURNS_WINDOW_MS`) counts
+  returns and repeats of undecided returns, not folded ones. The sixth row carries
+  `isOverWindow`, and `deliverNext` blocks with `AUTO_BLOCK_TEXT.limit_returns`.
+
+How they apply:
 
 - A `retryOf` or `replaces` may name only an undecided return, the latest agent
   of the task (`targetRefusalOf`, else `retry_unavailable`).

@@ -34,7 +34,7 @@ saw an image and did nothing leave it as it was.
 - Planned is derived, never stored: `readAttachmentLedger` finds the images the
   approved plan names (`attachmentsCitedIn`). A plan that is not approved, or that
   was dropped, names none.
-- Resolved is stored in `auto_attachment_resolved` (m261), one row per tree and
+- Resolved is stored in `auto_attachment_resolved`, one row per tree and
   image, with who resolved it (`agent` or `user`). No row means open. Rows go with
   the tree.
 - The report: a writer (implementer, CI fixer, docs, scribe) ends with
@@ -53,11 +53,3 @@ saw an image and did nothing leave it as it was.
   with **Mark image done** and **Reopen image** (`LeadImageList`,
   `setAttachmentResolved`). With no image at all the row is hidden. The Lead
   cannot mark an image done.
-
-## Tests
-
-`attachmentStates.test.ts` holds the selection and the report parsing;
-`attachments.sqlite.test.ts` runs each transition (explicit pass, open only, a plan
-step, resolved on addressed plus success, unchanged after a failed or stopped run,
-a reading role, `not_relevant`, silence, reopen, reload);
-`LeadImageList/index.test.tsx` and `AutoChildBrief/index.test.tsx` hold the screen.

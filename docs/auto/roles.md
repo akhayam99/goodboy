@@ -148,7 +148,7 @@ blocked or timed out does not move the cut.
 
 ## Scribe
 
-A Scribe is a `text` job (m232 widens the role CHECK of `auto_delegations`). It
+A Scribe is a `text` job. It
 writes `<<pr-title>>` and `<<pr-body>>`, and marked host actions:
 `<<pr-comment>>text<</pr-comment>>`,
 `<<thread-reply id="PRRT_...">>text<</thread-reply>>` and
@@ -251,8 +251,7 @@ name the folder is on now. A detached head or a failed read keeps the stored nam
 
 A branch name is checked (`isHostBranchName`) in the marker, in the host call and
 in the `gh` allowlist (`api-pull-base`, `api-branch-delete`), so a hostile name
-never reaches the host. m263 widens the role CHECK of `auto_delegations` with
-`git` and the kind CHECK of `auto_grants` with `branch_delete`.
+never reaches the host.
 
 ## What each job may do
 

@@ -104,7 +104,7 @@ visible. It re-reads on `work-changed` (`{ sessionId, mountId }`, at most one a
 second per session, to every window) and polls every 5 seconds for the quiet
 time. `agent-turn` stays while it has readers.
 
-## Under the hood
+## Tests and scenes
 
 - `adapters.test.ts` holds a test for each adapter rule.
 - Scenes `c01-tail-*` show every state.

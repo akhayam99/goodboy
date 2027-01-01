@@ -105,25 +105,10 @@ the workspace value `auto.level` (key registered in
 workspace, then 3; an invalid value falls through, and `parseAutoLevel` reads
 the old words step, plan and run as 1, 3 and 3. A write names its session or
 workspace, compares and swaps, retries one lost race and reports a failure
-without touching window state. `changeAutoLevel` queues picks per workspace, so
+without touching window state. A workspace moved from the older settings keeps one
+note in `auto.levelNotice`, drawn in the level menu until you hide it
+(`LevelUpgradeNotice`, `useLevelNotice`). `changeAutoLevel` queues picks per workspace, so
 the last pick wins.
-
-### The upgrade to levels
-
-m254 (`packages/db/src/migrations/m254-initiative-levels.ts`) moves every stored
-stop, tool mode and permission row to the highest level that grants nothing the
-old setting did not. Today's default becomes 3, Edits allowed 2, Every step, Ask
-first and Read only 1. The old Never becomes 3, because no old setting allowed a
-force push. Workflow rules and every run copy move step to 1, plan and run to 3.
-It reads the retired `agents.autoPlanApproval` setting only to compute the old
-grants.
-
-m254 writes one note per workspace in `auto.levelNotice`: the new level, the
-rows that now ask, and whether the workspace used to run on its own. The note
-shows inside the level menu (`LevelUpgradeNotice`, `useLevelNotice`) until you
-hide it; **Use level 4** sets the workspace default to 4 and hides it.
-`levelUpgrade.sqlite.test.ts` proves, over random mixes of old settings, that no
-stored setting gains a grant.
 
 ### The level chip
 
@@ -140,7 +125,7 @@ pull request by itself (`pullRequestLineOf`, `shared/hooks/usePullRequestFromSet
 - Start shows the chip in its settings (`startSettingItemsOf`); a picked level
   is written by `startRoutedRun` before the Lead starts. When the Lead fails to
   start, `restoreStartLevel` puts back the session's own level, or none, so
-  the workspace default applies again (`startRoutedRun.level.sqlite.test.ts`).
+  the workspace default applies again.
   A failed restore is logged and never replaces the start error the person sees.
 - The workspace default is the **Runs with a Lead** row of Rules › **Initiative**,
   shared with workflows (`changeStopsLevel`, [workflows.md](../workflows.md)).
@@ -150,9 +135,9 @@ pull request by itself (`pullRequestLineOf`, `shared/hooks/usePullRequestFromSet
 
 ## Permission rows
 
-A level presets ten rows (`packages/core/src/auto/permissions.ts`, values in
-`LEAD_PERMISSION_VALUES`). The level presets nine of them; the pull request row
-is not a preset (below). Only that row can be stored.
+A Lead has ten rows (`packages/core/src/auto/permissions.ts`, values in
+`LEAD_PERMISSION_VALUES`). The level presets nine of them. The pull request row
+comes from a choice of the workspace. No row is stored on a Lead.
 
 | Row                           | Values                                 |
 | ----------------------------- | -------------------------------------- |
@@ -181,10 +166,7 @@ chat ask for a pull request in words (`readIsPullRequestAsked`, the same words
 as `canReachPullRequest`), then allow when the run's level is at or above the
 workspace threshold (`reach.pullRequest`, a JSON level 1 to 5 or `"never"`,
 default 3, `readPullRequestFrom`), otherwise ask. A failed read of the setting
-asks. No stored row decides it: m257 turns a stored pull request **ask**, on
-the workspace or on any of its Leads, into the threshold **Never**, so the
-Settings row shows it and can change it, and drops the old row
-(`m257-pull-request-threshold.test.ts`, `leadPermissions.sqlite.test.ts`). The publish path (`scribePublicationOf`, `openOrHoldPullRequest`), the
+asks. The publish path (`scribePublicationOf`, `openOrHoldPullRequest`), the
 asks and the level menu all read this one function; no second computation.
 `readLeadPermissions.ts` reads a tree, session or workspace target.
 
@@ -344,8 +326,7 @@ ask is ever marked allowed or granted. For 1, 2 and the graphql line the Lead ge
 line that says the command was not run, why, and to continue the agent. For 3 the
 fact line carries the exact command and says it was denied (a `noted` row,
 `joinKey` `ask-denied:<id>`), so a force push is carded or handed over, never
-lost. A real grant of a covered command or an outside read comes later. The level
-does not change this check.
+lost. The level does not change this check.
 
 No ask waits for a yes that can't work. When a child's turn ends, `refuseHopelessAsks`
 closes at once every ask that `hopelessAskFactOf`
@@ -373,7 +354,7 @@ The app's own `query` tool can't be forbidden from a card, because every agent r
 
 ### A remote branch delete
 
-A Git agent that writes `<<branch-delete>>` raises a `branch_delete` grant (m263) bound to its attempt, with the branch as
+A Git agent that writes `<<branch-delete>>` raises a `branch_delete` grant bound to its attempt, with the branch as
 its subject. The delete is not done until the user allows it: `answerBranchDelete` first claims the grant through `answerGrant`,
 which checks that the tree is live, owned and not stopping and that the grant is still current, and only then performs
 it through `performHostAction` with `isConfirmed`, which reads the default branch and the open pull requests again
@@ -409,25 +390,3 @@ desk, so another Lead's push never shows here.
   after a declined plain push.
 
 The scenes are `work-lead-push` and `work-lead-dependency`.
-
-## Tests
-
-- `permissions.test.ts`, `pullRequestReach.test.ts`: each level, the presets only
-  open upward, the threshold per level.
-- `leadPermissions.sqlite.test.ts`: the rows of each level, pull request reach.
-- `levelUpgrade.sqlite.test.ts`, `m254-initiative-levels.test.ts`: the upgrade
-  grants nothing new.
-- `LevelSetting/index.test.tsx`: ⌘⇧P, the upgrade note, a failed write.
-- `PullRequestFromRow/index.test.tsx`, `pullRequestFrom.sqlite.test.ts`: the open
-  choice saves at once, a failed save and Retry, ask or open per level and goal.
-- `MergeReachSection/index.test.tsx`, `mergeReach.sqlite.test.ts`: the merging choice
-  saves at once, a failed save and Retry, the host auto-merge per choice.
-- `publishGates.sqlite.test.ts`: force push on the run's own branch per level.
-- `admission/admissionRows.sqlite.test.ts`,
-  `level/admissionLevels.sqlite.test.ts`,
-  `level/confirmationLifecycle.sqlite.test.ts`: admission per row, the level
-  with no rows, confirmations.
-- `asks.sqlite.test.ts`, `auto-grants.test.ts`: double answers, other windows,
-  superseded attempts, the crash before launch.
-- `prompt.level.test.ts`, `store.auto-level-prompt.test.ts`: the level text and
-  what a turn sends.

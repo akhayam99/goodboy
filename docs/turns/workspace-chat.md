@@ -128,7 +128,7 @@ Gemini, Copilot, opencode, OpenRouter and Moonshot are refused with
 added (provider `acp`) is refused too: the agent runs its own tools and asks
 for a permission only when it chooses to, so no flag Goodboy can check holds
 it to read-only. The picker names each added agent with that reason
-(`ACP_CHAT_REFUSAL`), and `chat.rs` refuses `acp` with `not_read_only`. The column `chats.provider` has no list since m253,
+(`ACP_CHAT_REFUSAL`), and `chat.rs` refuses `acp` with `not_read_only`. The column `chats.provider` has no list of providers,
 so a row written with another provider id is kept and reads as a generic agent
 (`providerIdOf`); `CHAT_PROVIDER_IDS` in `@goodboy/types` is the list of
 providers a chat may run on, and lists `anthropic`, `codex` and `cursor`.
@@ -187,7 +187,8 @@ session sees it. There is no reload backlog: a reply still streaming when the
 window closes is marked stopped at the next load, and a load whose pass fails
 leaves it to the next one.
 
-A reply is done only when the stream reports no failure and the CLI exits with 0. Anything else keeps the partial text and marks the reply failed, with the
+A reply is done only when the stream reports no failure and the CLI exits with 0.
+Anything else keeps the partial text and marks the reply failed, with the
 error under it.
 
 ## What it carries
@@ -291,7 +292,7 @@ It starts with the projects the answer named files in, or none; the first pick i
 `additionalProjectIds`. The Session field (`SessionField.tsx`) lists Active,
 then Recent sessions.
 
-## Under the hood
+## Tests and scenes
 
 - The Rust tests in `chat.rs` pin the read-only argument shapes.
 - `ChatThread.redraw.test.tsx` (50 images) proves a streaming answer redraws
