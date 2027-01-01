@@ -150,6 +150,7 @@ fn a_bare_yes_in_a_box_that_speaks_of_a_removal_asks_and_its_cancel_does_not() {
             says: says.into(),
             ..Surround::default()
         },
+        reading: Some(Reading::default()),
         ..button(name)
     };
     let warning = "Are you sure? This will delete the request for good.";
@@ -338,6 +339,7 @@ fn enter_beside_a_blind_yes_asks_like_the_yes() {
     name.surround.buttons = vec!["OK".into()];
     assert!(asks(&name, Verb::Enter));
 
+    name.reading = Some(Reading::default());
     name.surround.is_in_dialog = true;
     name.surround.says = "Rename the order".into();
     assert!(!asks(&name, Verb::Enter));
@@ -536,4 +538,99 @@ fn a_button_with_no_name_runs_where_no_dialog_asks_for_a_yes() {
     for says in ["", "Harborline", "Rename the order"] {
         assert!(!asks(&in_a_dialog("", says), Verb::Click), "{says}");
     }
+}
+
+fn in_a_dialog_with_signs(name: &str, says: &str, money: &str, access: &str) -> Control {
+    let mut control = in_a_dialog(name, says);
+    control.reading = Some(Reading {
+        says: says.into(),
+        dialog_money: money.into(),
+        dialog_access: access.into(),
+        ..Reading::default()
+    });
+    control
+}
+
+fn covered(control: &Control) -> Covered {
+    under_cover(CoverParams {
+        control,
+        verb: Verb::Click,
+        lang: "en",
+        address: "https://acme.test/orders",
+    })
+}
+
+#[test]
+fn a_yes_to_a_dialog_about_money_or_access_asks_and_says_why() {
+    for name in [
+        "Yes",
+        "OK",
+        "Confirm",
+        "Accept",
+        "Agree and continue",
+        "Conferma",
+        "",
+    ] {
+        let charge = "Your card will be charged 240 EUR.";
+        let paid = in_a_dialog_with_signs(name, charge, charge, "");
+        assert_eq!(
+            covered(&paid).because,
+            Some(AskCause::Money(charge.into())),
+            "{name}"
+        );
+        assert!(covered(&paid).is_ask, "{name}");
+
+        let grant = "Northwind wants access to your account";
+        let given = in_a_dialog_with_signs(name, grant, "", grant);
+        assert_eq!(
+            covered(&given).because,
+            Some(AskCause::Access(grant.into())),
+            "{name}"
+        );
+        assert!(covered(&given).is_ask, "{name}");
+    }
+    let charge = "Your card will be charged 240 EUR.";
+    for name in ["Cancel", "Close", "Open filters"] {
+        let control = in_a_dialog_with_signs(name, charge, charge, "");
+        assert!(!covered(&control).is_ask, "{name}");
+    }
+}
+
+#[test]
+fn an_ok_on_a_plain_dialog_stays_free_on_a_page_about_money() {
+    let mut control = in_a_dialog("OK", "Import finished");
+    control.reading = Some(Reading {
+        says: "Total 240 EUR".into(),
+        money: "Total 240 EUR".into(),
+        access: "Your account".into(),
+        ..Reading::default()
+    });
+    assert_eq!(covered(&control), Covered::default());
+}
+
+#[test]
+fn a_yes_in_a_dialog_asks_when_nothing_was_read() {
+    let mut control = in_a_dialog("OK", "Import finished");
+    control.reading = None;
+    assert_eq!(covered(&control).because, Some(AskCause::Unread));
+}
+
+#[test]
+fn enter_beside_a_yes_asks_when_the_dialog_speaks_of_money() {
+    let mut name = field("Note", false);
+    name.form = form("https://acme.test/requests/42");
+    name.surround = Surround {
+        is_in_dialog: true,
+        says: "Your card will be charged 240 EUR.".into(),
+        buttons: vec!["Confirm".into()],
+        ..Surround::default()
+    };
+    name.reading = Some(Reading::default());
+    assert!(!asks(&name, Verb::Enter));
+    name.reading = Some(Reading {
+        dialog_money: "240 EUR".into(),
+        ..Reading::default()
+    });
+    assert!(asks(&name, Verb::Enter));
+    assert!(!asks(&name, Verb::Click));
 }

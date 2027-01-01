@@ -1,4 +1,5 @@
 use super::press_words::{ends_with, has_phrase, is_whole, starts_with, Phrases};
+use super::result_words::words_to_watch;
 use super::words::tokens;
 
 const PAYS: Phrases = &[
@@ -555,6 +556,7 @@ pub(super) fn closed_words_json() -> String {
         .iter()
         .flat_map(|table| table.iter())
         .map(|phrase| phrase.join(" "))
+        .chain(words_to_watch())
         .collect();
     serde_json::to_string(&phrases).unwrap_or_else(|_| "[]".to_string())
 }

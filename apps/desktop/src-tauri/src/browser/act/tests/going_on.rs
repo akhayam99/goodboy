@@ -1,5 +1,6 @@
 use super::*;
 use crate::browser::act::cover::{under_cover, CoverParams, Covered};
+use crate::browser::act::cover_words::closed_words_json;
 use crate::browser::act::facts::FormFacts;
 
 const PAGE: &str = "https://acme.test/orders/new";
@@ -326,4 +327,113 @@ fn going_on_in_a_dialog_still_needs_a_dialog_that_says_something() {
     assert!(asks(&inside("")));
     assert!(!asks(&inside("Leave this page?")));
     assert!(!asks(&inside("Step 2 of 5 Import the list")));
+}
+
+fn pages(side: &str, kind: &str) -> Vec<String> {
+    let all: serde_json::Value =
+        serde_json::from_str(include_str!("gate_pages.json")).expect("pages");
+    serde_json::from_value(all[side][kind].clone()).expect("a list")
+}
+
+fn total() -> Reading {
+    Reading {
+        money: "Total 240 EUR".into(),
+        has_amount: true,
+        ..page("Total 240 EUR")
+    }
+}
+
+#[test]
+fn a_page_that_tells_what_will_happen_to_others_asks() {
+    let heavy = pages("heavy", "words");
+    assert!(heavy.len() > 100);
+    for says in heavy {
+        assert!(asks(&button("Continue", page(&says))), "{says}");
+        let mut confirm = button("Confirm", page(&says));
+        confirm.surround.is_in_dialog = true;
+        confirm.surround.says = says.clone();
+        assert!(asks(&confirm), "{says}");
+    }
+}
+
+#[test]
+fn an_ordinary_page_asks_for_no_button_that_goes_on() {
+    let ordinary = pages("ordinary", "runs");
+    assert!(ordinary.len() > 150);
+    for says in ordinary {
+        for name in ["Continue", "Next", "Submit", "Finish", "Done"] {
+            assert!(!asks(&button(name, page(&says))), "{name}: {says}");
+        }
+    }
+}
+
+#[test]
+fn a_heavy_page_the_lists_do_not_know_is_written_down() {
+    for says in pages("heavy", "missed") {
+        assert!(!asks(&button("Continue", page(&says))), "{says}");
+    }
+}
+
+#[test]
+fn a_name_that_commits_asks_beside_an_amount() {
+    for name in pages("names", "heavy") {
+        let control = button(&name, total());
+        assert!(asks(&control), "{name}");
+        assert!(covered(&control).is_page_read, "{name}");
+    }
+    for name in pages("names", "ordinary") {
+        assert!(!asks(&button(&name, total())), "{name}");
+    }
+    let only_a_word = Reading {
+        money: "Your invoice".into(),
+        ..page("Your invoice")
+    };
+    for name in ["Confirm booking", "Submit request", "Save and continue"] {
+        assert!(!asks(&button(name, only_a_word.clone())), "{name}");
+    }
+}
+
+#[test]
+fn a_name_that_holds_an_amount_asks_and_a_choice_or_a_row_does_not() {
+    let named = Reading {
+        has_amount_in_name: true,
+        ..page("Pick one")
+    };
+    let control = button("Go, 40 EUR", named.clone());
+    assert!(asks(&control));
+    let mut choice = button("Express, 40 EUR", named.clone());
+    choice.tag = "input".into();
+    choice.kind = "radio".into();
+    assert!(!asks(&choice));
+    let mut row = button("Invoice 42 of Northwind, due on Monday, 240 EUR", named);
+    row.tag = "div".into();
+    assert!(!asks(&row));
+}
+
+#[test]
+fn submit_asks_beside_a_frame_of_another_site_in_its_form() {
+    let framed = Reading {
+        has_other_site: true,
+        ..page("Title")
+    };
+    for name in ["Submit", "Finish", "Confirm booking"] {
+        let control = button(name, framed.clone());
+        assert_eq!(covered(&control).because, Some(AskCause::Unread), "{name}");
+        assert!(asks(&control), "{name}");
+    }
+    assert!(!asks(&button("Save changes", framed)));
+}
+
+#[test]
+fn the_page_is_watched_for_every_word_that_tells_a_result() {
+    let watched = closed_words_json();
+    for word in [
+        "delete",
+        "deleted",
+        "anyone with the link",
+        "invitation",
+        "geloscht",
+    ] {
+        assert!(watched.contains(&format!("\"{word}\"")), "{word}");
+    }
 }

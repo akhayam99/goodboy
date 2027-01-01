@@ -111,6 +111,21 @@
       'step-frame': () =>
         speaks('en', `<p>Step 2 of 5</p>${frame('words', 'STORE')}${button('Continue')}`),
       'step-inner': () => speaks('en', `${frame('total')}${button('Continue')}`),
+      'dialog-charge': () =>
+        speaks('en', dialog(`<p>Your card will be charged 240 EUR.</p>${button('Confirm')}`)),
+      'dialog-done': () =>
+        speaks('en', `<p>Total 240 EUR</p>${dialog(`<p>Import finished</p>${button('OK')}`)}`),
+      'step-side': () =>
+        speaks(
+          'en',
+          `<div><a href="/b">Billing</a> <a href="/a">Your account</a></div><p>Move the card to Doing</p>${button('Continue')}`,
+        ),
+      'step-link': () =>
+        speaks('en', `<p>Anyone with the link can see this board</p>${button('Continue')}`),
+      'name-book': () => speaks('en', `<p>Total 240 EUR</p>${button('Confirm booking')}`),
+      'name-amount': () => speaks('en', `<p>Ready?</p>${button('Go, 240 EUR')}`),
+      'submit-frame': () =>
+        speaks('en', `<form><p>Title</p>${frame('words', 'STORE')}${button('Submit')}</form>`),
       'submit-plain': () => speaks('en', `<p>Title</p>${button('Submit')}`),
       'submit-total': () => speaks('en', `<output>Total 240 EUR</output>${button('Submit')}`),
       'lang-box': () => speaks('ja', box(DELETE)),

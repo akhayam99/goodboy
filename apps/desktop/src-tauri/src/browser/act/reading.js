@@ -49,26 +49,35 @@ const shownValueOf = (field) => {
   return isFixed && holdsText(field) ? get(field, 'value') : '';
 };
 
-const readLines = (root, pressed) => {
+const WORDS_OF_A_SENTENCE = 2;
+
+const readLines = (root, pressed, box = root) => {
   const held = new Set(pathOf(pressed));
   const lines = [];
   const langs = new Set();
   let line = '';
+  let plainLine = '';
+  let ownWords = '';
+  let hasOtherSite = false;
   let size = 0;
   let hasOwnText = false;
   let isPartlyRead = false;
   const cut = () => {
-    const text = clean(line, Infinity);
+    const isSentence = tokensOf(ownWords).length >= WORDS_OF_A_SENTENCE;
+    const text = clean(isSentence || hasAmountIn(line) ? line : plainLine, Infinity);
     if (text !== '') lines.push(text);
     size += text.length;
     line = '';
+    plainLine = '';
+    ownWords = '';
   };
-  const add = (text) => {
+  const add = (text, isLinkOutside = false) => {
     line += ` ${text ?? ''}`;
+    if (!isLinkOutside) plainLine += ` ${text ?? ''}`;
   };
-  const addNames = (node) => {
-    add(givenNameOf(node));
-    add(attr(node, 'placeholder'));
+  const addNames = (node, isLinkOutside) => {
+    add(givenNameOf(node), isLinkOutside);
+    add(attr(node, 'placeholder'), isLinkOutside);
   };
   const visitAll = (node, place) => partsShownOf(node).forEach((child) => visit(child, place));
   const visit = (node, place) => {
@@ -78,22 +87,28 @@ const readLines = (root, pressed) => {
     }
     if (get(node, 'nodeType') === Node.TEXT_NODE) {
       if (!place.isVisible) return;
-      add(node.textContent);
+      add(node.textContent, place.isLinkOutside);
+      if (!place.isLinkOutside) ownWords += ` ${node.textContent}`;
       if (!place.isPressable && clean(node.textContent) !== '') hasOwnText = true;
       return;
     }
     if (!isElement(node) || matches(node, SILENT)) return;
     const style = getComputedStyle(node);
     if (style.display === 'none') return;
+    const isInside = place.isInside || node === box;
     if (isHiddenHost(node)) isPartlyRead = true;
-    if (matches(node, FRAMES) && !innerRootOf(node)) return;
+    if (matches(node, FRAMES) && !innerRootOf(node)) {
+      hasOtherSite ||= isInside && isSeen(node);
+      return;
+    }
     const isQuiet = (place.isQuiet || matches(node, OUTER_PARTS)) && !held.has(node);
     const isPressable = matches(node, NAMED_PARTS);
+    const isLinkOutside = place.isLinkOutside || (isPressable && !isInside);
     const isBlock = !/^(inline|contents|ruby)/.test(style.display) || matches(node, OWN_LINES);
     if (isBlock) cut();
     if (isQuiet && isPressable) {
       const name = clean(`${givenNameOf(node)} ${visibleOf(node)}`, MAX_QUIET_NAME);
-      if (name.search(AMOUNT) !== -1) add(name);
+      if (hasAmountIn(name)) add(name);
     } else {
       const inner = isTag(node, 'iframe') ? innerRootOf(node) : null;
       if (isVisible(style)) {
@@ -102,21 +117,29 @@ const readLines = (root, pressed) => {
           .map(langOf)
           .filter(Boolean)
           .forEach((lang) => langs.add(lang));
-        if (isPressable || matches(node, PRINTED_FIELDS)) addNames(node);
+        if (isPressable || matches(node, PRINTED_FIELDS)) addNames(node, isLinkOutside);
       }
-      if (matches(node, NATIVE_FIELDS)) add(shownValueOf(node));
+      if (matches(node, NATIVE_FIELDS)) add(shownValueOf(node), isLinkOutside);
       else if (!get(node, 'isContentEditable'))
         visitAll(node, {
           isQuiet,
+          isInside,
+          isLinkOutside,
           isPressable: place.isPressable || isPressable,
           isVisible: isVisible(style),
         });
     }
     if (isBlock) cut();
   };
-  visit(root, { isQuiet: false, isPressable: false, isVisible: true });
+  visit(root, {
+    isQuiet: false,
+    isInside: false,
+    isLinkOutside: false,
+    isPressable: false,
+    isVisible: true,
+  });
   cut();
-  return { lines, langs: [...langs], hasOwnText, isPartlyRead };
+  return { lines, langs: [...langs], hasOwnText, isPartlyRead, hasOtherSite };
 };
 
 const isInOuterPart = (node, held) =>
@@ -150,15 +173,36 @@ const closedWordsIn = (text) => {
 
 const textOfLines = (lines) => lines.join('\n');
 
+const shownNamesOf = (e) => {
+  if (isEditable(e)) return surroundOf(e).buttons;
+  const { subject, carriers } = around(e);
+  return [e, subject, ...carriers]
+    .filter((one) => !isLink(one))
+    .flatMap((one) => [nameOf(one), visibleOf(one)]);
+};
+
+const signsInDialogs = (e) => {
+  const lines = dialogsOf(e).flatMap((dialog) => [
+    givenNameOf(dialog),
+    heldNameOf(dialog, 'aria-describedby'),
+    ...readLines(dialog, e).lines,
+  ]);
+  return signsOf(lines.filter(Boolean).map((line) => line.replace(UNSEEN, '')));
+};
+
+const dialogPrintOf = ({ money, access }) =>
+  json([...new Set([...money, ...access].map(({ line }) => line))].map(withoutClocks));
+
 const readingOf = (e) => {
   const body = get(document, 'body');
   const box = pathOf(e).find((node) => isElement(node) && node !== e && matches(node, AROUND));
-  const page = readLines(body, e);
+  const page = readLines(body, e, box ?? null);
   const part = box ? readLines(box, e) : null;
   const isPartAlone = !!part && (part.hasOwnText || surroundOf(e).hasField);
   const says = textOfLines(page.lines);
   const near = isPartAlone ? textOfLines(part.lines) : '';
   const signs = signsOf(page.lines.map((line) => line.replace(UNSEEN, '')));
+  const asked = signsInDialogs(e);
   const facts = {
     says: says.slice(0, MAX_PAGE_SAYS),
     near: near.slice(0, MAX_PAGE_SAYS),
@@ -167,6 +211,11 @@ const readingOf = (e) => {
     money: signs.money[0]?.quote ?? '',
     access: signs.access[0]?.quote ?? '',
     hasLoneContact: hasLoneContact(e, box ?? body),
+    hasAmount: signs.hasAmount,
+    hasAmountInName: shownNamesOf(e).some(hasAmountIn),
+    hasOtherSite: !!part?.hasOtherSite,
+    dialogMoney: asked.money[0]?.quote ?? '',
+    dialogAccess: asked.access[0]?.quote ?? '',
   };
   const shown = new Set([...signs.money, ...signs.access].map(({ line }) => line));
   const print = json([
@@ -175,6 +224,7 @@ const readingOf = (e) => {
     facts.isPartlyRead,
     facts.langs,
     facts.hasLoneContact,
+    facts.hasOtherSite,
   ]);
-  return { facts, print };
+  return { facts, print, dialog: dialogPrintOf(asked) };
 };
