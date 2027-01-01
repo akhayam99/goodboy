@@ -33,6 +33,7 @@ type Props = {
   readonly workspaceId: WorkspaceId;
   readonly isTrackWithGit?: boolean;
   readonly isFolderOptions?: boolean;
+  readonly isAddProject?: boolean;
   readonly focusedProjectId?: ProjectId | null;
 };
 
@@ -40,6 +41,7 @@ export const WorkspaceProjectsSection = ({
   workspaceId,
   isTrackWithGit = false,
   isFolderOptions = false,
+  isAddProject = false,
   focusedProjectId = null,
 }: Props) => {
   const hasProjects = useAppStore((state) =>
@@ -118,6 +120,7 @@ export const WorkspaceProjectsSection = ({
       <ProjectLinkList
         workspaceId={workspaceId}
         emptyHint="No projects yet"
+        isInitiallyAdding={isAddProject}
         heading={() => <h2 className="text-heading text-foreground">Projects</h2>}
         focusedProjectId={focusedProjectId}
         statusLine={<RepoStatusLine status={repoStatus} />}

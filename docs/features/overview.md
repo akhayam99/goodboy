@@ -131,7 +131,7 @@ Drag a row to the right, and it opens in the dock where the pointer lands. A pul
 
 #### Mount a project
 
-**Mount a project** sits at the head of Branches. It lists the folders an agent asked for, then the workspace, then **Choose a folder…**, which adds a folder to the workspace and mounts it in one step. Agents of the session read and write a mounted folder, and Undo takes back what the mount added. A project that works in its folder isn't listed, because every session already works there. In a workspace with no repository, **Add project** stands in its place.
+**Mount a project** sits at the head of Branches. It lists the folders an agent asked for, then the workspace, then **Choose a folder…**, which adds a folder to the workspace and mounts it in one step. Agents of the session read and write a mounted folder, and Undo takes back what the mount added. A project that works in its folder isn't listed, because every session already works there. In a workspace with no repository there is no Branches: **Add project**, at the head of Folder, opens the form that adds one.
 
 #### Merged branches
 

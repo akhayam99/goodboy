@@ -30,6 +30,8 @@ export const FOLDER_OPTIONS_SECTION_ID = 'folder-options';
 
 export const DETAILS_SECTION_ID = 'details';
 
+export const ADD_PROJECT_SECTION_ID = 'add-project';
+
 const PLAN_PAGE_ADDRESS = {
   projects: PROJECTS,
   profile: rulesAt({ section: 'about-you' }),
@@ -65,6 +67,7 @@ export const WORKSPACE_ADDRESS_OF_SECTION: ReadonlyMap<string, WorkspaceAddress>
   [LEGACY_DEV_PROJECT_SECTION_ID, { tab: 'projects', section: LEGACY_DEV_PROJECT_SECTION_ID }],
   [FOLDER_OPTIONS_SECTION_ID, { tab: 'projects', section: FOLDER_OPTIONS_SECTION_ID }],
   [DETAILS_SECTION_ID, { tab: 'projects', section: DETAILS_SECTION_ID }],
+  [ADD_PROJECT_SECTION_ID, { tab: 'projects', section: ADD_PROJECT_SECTION_ID }],
 ]);
 
 type SectionParams = {
@@ -86,3 +89,6 @@ export const isDetailsSection = ({ section }: SectionParams): boolean =>
 
 export const isFolderOptionsSection = ({ section }: SectionParams): boolean =>
   section === FOLDER_OPTIONS_SECTION_ID;
+
+export const isAddProjectSection = ({ section }: SectionParams): boolean =>
+  section === ADD_PROJECT_SECTION_ID;

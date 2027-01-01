@@ -304,8 +304,12 @@ describe('NewWorkspaceForm', () => {
   });
 
   it('promises no branch for a repository that nothing online knows, and says nothing until that is read', async () => {
-    const answer = Promise.withResolvers<FolderGitProbe>();
-    probe.mockReturnValue(answer.promise);
+    let answer: (found: FolderGitProbe) => void = () => undefined;
+    probe.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
     await renderFirstRun();
     await chooseFolder({ path: ACME_WEB });
 
@@ -313,7 +317,7 @@ describe('NewWorkspaceForm', () => {
     expect(screen.queryByText(FOLDER_FACE_COPY.branchTrust)).toBeNull();
     expect(screen.queryByText(FOLDER_FACE_COPY.inPlaceTrust)).toBeNull();
 
-    answer.resolve(trackedAt({ path: ACME_WEB, isOnline: false }));
+    answer(trackedAt({ path: ACME_WEB, isOnline: false }));
 
     await screen.findByText(FOLDER_FACE_COPY.inPlaceTrust);
     expect(screen.queryByText(FOLDER_FACE_COPY.branchTrust)).toBeNull();

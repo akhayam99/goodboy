@@ -289,6 +289,19 @@ describe('the Workspace page', () => {
     expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull();
   });
 
+  it('opens Projects on the form that adds one from the session, and Cancel leaves the projects', async () => {
+    const { openAddProject } =
+      await import('../../../features/session/components/SessionOverviewPane/ProjectMountRows/openAddProject');
+    openAddProject();
+    render(<Harness />);
+
+    await screen.findByRole('form', { name: 'Add a folder' }, WAIT);
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('form', { name: 'Add a folder' })).toBeNull();
+    expect(tabOf({ name: 'Projects' }).getAttribute('aria-selected')).toBe('true');
+  });
+
   it('shows the Models body on the Models tab', async () => {
     open({ tab: 'models' });
     render(<Harness />);

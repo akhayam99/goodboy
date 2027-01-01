@@ -19,6 +19,7 @@ type ProjectParams = {
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly emptyHint?: string;
+  readonly isInitiallyAdding?: boolean;
   readonly editorExtra?: (params: { readonly project: Project }) => ReactNode;
   readonly rowBadge?: (params: { readonly project: Project }) => ReactNode;
   readonly editorScripts?: (params: { readonly project: Project }) => ReactNode;
@@ -34,6 +35,7 @@ type Props = {
 export const ProjectLinkList = ({
   workspaceId,
   emptyHint,
+  isInitiallyAdding = false,
   editorExtra,
   rowBadge,
   editorScripts,
@@ -47,7 +49,7 @@ export const ProjectLinkList = ({
 }: Props) => {
   const linking = useProjectLinking({ workspaceId });
   const [query, setQuery] = useState('');
-  const [isAdding, setIsAdding] = useState(false);
+  const [isAdding, setIsAdding] = useState(isInitiallyAdding);
   const trimmedQuery = query.trim().toLowerCase();
   const shown =
     trimmedQuery === ''

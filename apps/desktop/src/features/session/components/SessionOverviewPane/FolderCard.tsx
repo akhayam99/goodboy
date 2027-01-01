@@ -6,6 +6,7 @@ import type { PointerHold } from '../../../../shared/hooks/usePointerHold';
 import { homeFolder } from '../../../../shared/lib/homeFolder';
 import { useAppStore } from '../../../../store';
 import { inPlaceFoldersOf } from '../../../../store/slices/project-mounts/inPlaceFoldersOf';
+import { isFolderOnlySession } from '../../../../store/slices/project-mounts/isFolderOnlySession';
 import { FolderCardRow } from './FolderCardRow';
 import { MountProjectAction } from './ProjectMountRows/MountProjectAction';
 
@@ -22,9 +23,7 @@ export const FolderCard = ({ sessionId, hold }: Props) => {
   const [home, setHome] = useState<string | null>(null);
   const hasFolders = folders.length > 0;
   const folderWorkspaceId = folders[0]?.workspaceId ?? null;
-  const hasBranch = useAppStore((state) =>
-    (state.sessionProjectMounts[sessionId] ?? []).some((mount) => mount.branch !== ''),
-  );
+  const isFolderOnly = useAppStore((state) => isFolderOnlySession({ state, sessionId }));
 
   useEffect(() => {
     if (!hasFolders) {
@@ -55,9 +54,9 @@ export const FolderCard = ({ sessionId, hold }: Props) => {
     >
       <div className="flex h-7 min-w-0 items-center justify-between gap-tight">
         <SectionLabel label={HEADING} headingLevel={2} />
-        {hasBranch || folderWorkspaceId === null ? null : (
+        {isFolderOnly && folderWorkspaceId !== null ? (
           <MountProjectAction sessionId={sessionId} workspaceId={folderWorkspaceId} />
-        )}
+        ) : null}
       </div>
       {folders.map((folder) => (
         <FolderCardRow key={folder.id} sessionId={sessionId} folder={folder} home={home} />

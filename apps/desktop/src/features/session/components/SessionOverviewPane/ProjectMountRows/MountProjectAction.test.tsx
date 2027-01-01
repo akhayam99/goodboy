@@ -56,13 +56,13 @@ describe('MountProjectAction', () => {
   });
   afterEach(cleanup);
 
-  it('opens the projects of the workspace when it has only folders', () => {
+  it('opens the form that adds a project when the workspace has only folders', () => {
     store.projects = [{ ...project({ id: 'notes', name: 'acme-notes' }), kind: 'folder' }];
     render(<MountProjectAction sessionId={SESSION_ID} workspaceId={WORKSPACE_ID} />);
 
     expect(screen.queryByRole('button', { name: 'Mount a project' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Add project' }));
-    expect(openWorkspacePage).toHaveBeenCalledWith({ section: 'projects' });
+    expect(openWorkspacePage).toHaveBeenCalledWith({ section: 'add-project' });
   });
 
   it('says every project is already in and still offers to connect a new one', async () => {
