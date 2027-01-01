@@ -195,7 +195,7 @@ fn attachment_of(relative: &Path) -> Option<String> {
 fn original_of_a_copy<'a>(roots: &'a Roots, path: &Path) -> Option<(&'a Folder, PathBuf)> {
     let folder = path.parent()?;
     let relative = Path::new(ATTACH_SUBDIR).join(path.file_name()?);
-    let is_attached = roots.attached.contains(relative.to_str()?);
+    let is_attached = roots.attached.contains(&slashed(&relative)?);
     if !folder.ends_with(ATTACH_SUBDIR) || !is_attached {
         return None;
     }
