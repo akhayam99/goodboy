@@ -2,8 +2,7 @@
 
 > **Read this when** you change how a wireframe shows in its isolated frame,
 > how an artifact opens outside the app, or what its file on disk carries.
-> **Not for** where the mirror lives ([data-layout.md](data-layout.md)). The
-> other pages are listed in [architecture.md](../architecture.md).
+> **Not for** where the mirror lives ([data-layout.md](data-layout.md)).
 
 ## Frames
 

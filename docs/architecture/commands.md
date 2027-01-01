@@ -3,8 +3,7 @@
 > **Read this when** you add or change a Tauri command and must choose between
 > a plain `fn` and an `async fn`. **Not for** how a command is wired end to end
 > ([recipes/tauri-command.md](../recipes/tauri-command.md)) or Rust style
-> ([rust.md](../rust.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> ([rust.md](../rust.md)).
 
 A Tauri command declared as a plain `fn` runs on the main thread, the one that
 draws the window and handles input. While it works, nothing else in the app

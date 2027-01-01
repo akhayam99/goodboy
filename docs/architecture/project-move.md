@@ -3,8 +3,7 @@
 > **Read this when** you change how the app finds or relocates a project whose
 > folder moved on disk, or add a table that stores an absolute path. **Not
 > for** the missing and unavailable states themselves
-> ([mounts.md](../mounts.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> ([mounts.md](../mounts.md)).
 
 ## What a move breaks
 

@@ -6,14 +6,14 @@ import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 
 const RUST_SRC = fileURLToPath(new URL('../../../../apps/desktop/src-tauri/src', import.meta.url));
 const QUERIES_SRC = fileURLToPath(new URL('../queries', import.meta.url));
-const ARCHITECTURE_DOC = fileURLToPath(
-  new URL('../../../../docs/architecture.md', import.meta.url),
+const OWNERS_DOC = fileURLToPath(
+  new URL('../../../../docs/architecture/table-owners.md', import.meta.url),
 );
 
 const SEARCH_SHADOW_TABLES = /^(?:search_index|meeting_search)_(config|content|data|docsize|idx)$/;
 const RUST_TEST_FILE = /(?:^|\/)(?:tests|fixtures|[a-z_]+_tests)\.rs$/;
 const RUST_TEST_MODULE = /#\[cfg\(test\)\]\s*mod\s/;
-const MAP_ROW = /^\|\s*`([a-z_][a-z0-9_]*)`\s*\|\s*(ts|rust)\s*\|/;
+const MAP_ROW = /^- `([a-z_][a-z0-9_]*)` \((ts|rust)\)/;
 
 const SQL_WRITE =
   /\b(?:INSERT(?:\s+OR\s+[A-Z]+)?\s+INTO|REPLACE\s+INTO|UPDATE|DELETE\s+FROM)\s+([a-z_][a-z0-9_]*)/g;
@@ -178,7 +178,7 @@ export const rustWrites = (source: string): ReadonlyArray<string> => [
 
 const readOwners = (): ReadonlyMap<string, Owner> => {
   const owners = new Map<string, Owner>();
-  for (const line of readFileSync(ARCHITECTURE_DOC, 'utf8').split('\n')) {
+  for (const line of readFileSync(OWNERS_DOC, 'utf8').split('\n')) {
     const row = MAP_ROW.exec(line);
     if (row?.[1] !== undefined && row[2] !== undefined) {
       owners.set(row[1], row[2] as Owner);
@@ -221,7 +221,7 @@ export const countQueryWrites = (owners: ReadonlyMap<string, Owner>): WriteCount
   return counts;
 };
 
-describe('the writer map in docs/architecture.md', () => {
+describe('the writer map in docs/architecture/table-owners.md', () => {
   it('names every table the migrations create, and nothing else', async () => {
     const db = await makeMigratedTestDatabase();
     const rows = await db.select<{ name: string }>(

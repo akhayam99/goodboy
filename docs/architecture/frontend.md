@@ -2,8 +2,7 @@
 
 > **Read this when** you change how a page that is not on screen is kept, how a
 > render error is caught, or how code is highlighted. **Not for** where frontend
-> code goes ([file-system.md](../file-system.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> code goes ([file-system.md](../file-system.md)).
 
 ## Hidden pages
 

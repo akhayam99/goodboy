@@ -2,8 +2,7 @@
 
 > **Read this when** you write a log line, print an error, or change where the
 > app log lives and how it rotates. **Not for** render crashes
-> ([frontend.md](frontend.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> ([frontend.md](frontend.md)).
 
 Every build starts the log plugin first in `setup` (`src-tauri/src/logging.rs`),
 before anything else that can warn. It writes one local file, `goodboy.log`, in

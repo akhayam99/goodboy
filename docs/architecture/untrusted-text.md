@@ -3,8 +3,7 @@
 > **Read this when** text a stranger wrote (a model reply, an issue, a ticket,
 > a check log, a page in a browser tab) reaches a prompt, a renderer, a lookup
 > table or a network fetch. **Not for** how to report a vulnerability
-> ([SECURITY.md](../../SECURITY.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> ([SECURITY.md](../../SECURITY.md)).
 
 ## In a prompt
 

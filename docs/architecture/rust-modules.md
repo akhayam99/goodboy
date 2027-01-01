@@ -2,8 +2,7 @@
 
 > **Read this when** you add a file to the worktree, history or config export
 > module, or name a folder a tool can rebuild. **Not for** how a git process
-> starts ([git.md](git.md)) or Rust style ([rust.md](../rust.md)). The other
-> pages are listed in [architecture.md](../architecture.md).
+> starts ([git.md](git.md)) or the rules for Rust code ([rust.md](../rust.md)).
 
 ## One shape for every module
 

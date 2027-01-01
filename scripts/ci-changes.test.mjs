@@ -254,7 +254,7 @@ const GRAPH = fakeGraph({
     'apps/desktop/src/features/palette/rank.ts': 'export const rank = 1;',
     'apps/desktop/src/features/palette/rank.test.ts': "import { rank } from './rank';",
     'packages/db/src/migrations/map.test.ts':
-      "import { readFileSync } from 'node:fs';\nconst DOC = join(ROOT, 'docs', 'architecture.md');",
+      "import { readFileSync } from 'node:fs';\nconst DOC = join(ROOT, 'docs', 'architecture', 'table-owners.md');",
   },
   edges: [
     ['apps/desktop/src/features/palette/rank.ts', 'apps/desktop/src/features/palette/rank.test.ts'],
@@ -322,7 +322,9 @@ describe('quickPlanOf', () => {
   });
 
   it('runs the tests that read a doc and check:doc-refs', () => {
-    const plan = quickPlanFor({ paths: ['README.md', 'docs/architecture.md', 'FEATURES.md'] });
+    const plan = quickPlanFor({
+      paths: ['README.md', 'docs/architecture/table-owners.md', 'FEATURES.md'],
+    });
     assert.deepEqual(plan, {
       scope: 'related',
       isDocRefsRun: true,
@@ -407,7 +409,7 @@ describe('paths that tests read from website and docs', () => {
     const paths = [...collectPathsReadByTests().keys()];
     assert.ok(paths.includes('website/src/styles/base.css'), paths.join('\n'));
     assert.ok(paths.includes('docs/changelog'), paths.join('\n'));
-    assert.ok(paths.includes('docs/architecture.md'), paths.join('\n'));
+    assert.ok(paths.includes('docs/architecture/table-owners.md'), paths.join('\n'));
   });
 
   it('reads a path given to new URL next to import.meta.url', () => {
@@ -444,6 +446,9 @@ describe('paths that tests read from website and docs', () => {
       true,
     );
     assert.equal(shouldRunTestsForPullRequest({ paths: ['docs/changelog'] }), true);
-    assert.equal(shouldRunTestsForPullRequest({ paths: ['docs/architecture.md'] }), true);
+    assert.equal(
+      shouldRunTestsForPullRequest({ paths: ['docs/architecture/table-owners.md'] }),
+      true,
+    );
   });
 });

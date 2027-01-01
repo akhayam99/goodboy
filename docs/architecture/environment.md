@@ -2,8 +2,7 @@
 
 > **Read this when** you start a process from Rust and must choose which
 > environment it gets, or a push fails on a missing variable. **Not for** how a
-> process is tagged and stopped ([processes.md](processes.md)). The other pages
-> are listed in [architecture.md](../architecture.md).
+> process is tagged and stopped ([processes.md](processes.md)).
 
 An app opened from Finder or the Dock on macOS or Linux gets a bare
 environment, without the variables your terminal has. The Rust shell asks your

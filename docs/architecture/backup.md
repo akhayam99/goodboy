@@ -3,8 +3,7 @@
 > **Read this when** you change what **Settings › Updates and backup** writes to
 > a bundle or how an import is matched and applied. **Not for** the Rust files
 > of the module ([rust-modules.md](rust-modules.md)) or Delete all data
-> ([migrations.md](migrations.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> ([migrations.md](migrations.md)).
 
 The page reads and writes a JSON bundle, schema version 3
 (`apps/desktop/src-tauri/src/config_export/`, mirrored in
@@ -19,8 +18,8 @@ preferences. Folder paths and orchestrator-written workflows are off by
 default; every other group is on.
 
 Never included, in any bundle: API keys and tokens, sign-ins, sessions and
-transcripts, meetings with their recordings, transcripts, notes and reports
-(m248), artifacts, worktree folders, usage history, notifications.
+transcripts, meetings with their recordings, transcripts, notes and reports,
+artifacts, worktree folders, usage history, notifications.
 
 - A workspace's JSON-shaped overrides (provider bindings, task models, role
   models, provider pool) carry as nested JSON values, not string-encoded text.
