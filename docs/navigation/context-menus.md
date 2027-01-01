@@ -1,6 +1,6 @@
 # Context menus and the action registry
 
-> **Read this when** you add a verb, a menu, a visible action control, a selection bar or a confirm, or a row that answers right click. **Not for** the palette's ranking ([palette.md](palette.md)) or the menu bar ([shell.md](shell.md#menu-bar)).
+> **Read this when** you add a verb, a menu, a visible action control, a selection bar or a confirm, or a row that answers right click. **Not for** the palette's ranking ([palette.md](palette.md)) or the menu bar ([shell/menu-bar.md](shell/menu-bar.md)).
 
 Every object's actions are written once, in the action registry
 (`features/actions/`). A kind (`kinds/session.ts`, `kinds/agent.ts`,
@@ -62,32 +62,24 @@ read the same list, so a verb never lives on one surface only.
 
 ## What each object offers
 
-| Object           | Rows, in order. After the bar: under the line                                                                                                                   |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A session        | Open beside (while another session is open), Rename, Pin or Unpin; bar; Stop its agents (while one runs), Archive                                               |
-| An empty session | The same, with Delete at the end. Empty: no agent, no branch, no artifact                                                                                       |
-| An archived one  | Restore; bar; Delete                                                                                                                                            |
-| Several sessions | Archive N, Restore N, Delete N                                                                                                                                  |
-| An agent         | Continue (stopped or failed; Connect Claude when signed out), Reopen, Change model, Rename, Mark done; bar; Stop, Delete agent. On a Lead: Stop run, Delete run |
-| A branch         | Open PR, Open in editor, Open in Terminal, Copy branch name, Copy path; bar; Close branch, or the delete of folder and branch once merged                       |
-| A project folder | Open folder, Track with git (no commit yet), Publish (not online), Work on branches (with commits). On the Folder card                                          |
-| A closed branch  | Reopen (it restores a deleted branch first), Copy branch name, Copy path; bar; Remove from session                                                              |
-| An artifact      | Run plan, Run again, Write again or Draw again, Edit, Open in browser (a wireframe, or its own page), Copy, Save as…; bar; Delete                               |
-| A deleted one    | Restore; bar; Delete permanently                                                                                                                                |
-| A task in Tasks  | Start from it, or Open session, Star, Open in Linear (on a code host: Open on GitHub), Copy link, Copy its key                                                  |
-| A chat           | Rename, Pin or Unpin, Mark as read or unread; bar; Archive. Archived: Restore; bar; Delete                                                                      |
-| A port           | Open in browser, Open session, Pin, or Edit description and Unpin, Hide, Copy URL; bar; Stop                                                                    |
-| An event         | Join call, Start transcribing, Copy link; bar; Stop transcript. Over: the menu of its meeting. Nothing to do: no menu                                           |
-| A meeting        | Copy meeting, Merge into another meeting; bar; Delete transcript                                                                                                |
-| A workflow       | Start a run, Duplicate, Undo changes (its page); bar; Delete (yours)                                                                                            |
-| A terminal tab   | Restart (once ended) or Send last output, Rename, Split right, Split down, Copy path; bar; Close tab                                                            |
-| A commit         | Reword, Combine (two), Copy SHA; bar; Drop commit. Move up, Move down and Copy subject are in ⌘K                                                                |
-| The Fido chat    | New topic (only while a topic is open), Clear conversation (confirmed, only with a workspace), then the panel entries without Widen                             |
+The rows of a kind, in order, are its verbs in `features/actions/kinds/`;
+`stateMatrix.test.ts` and `kinds/*.matrix.test.ts` pin them per state. What the code
+does not explain:
 
+- **A session** offers Delete only once it is archived, or when it is empty: no agent, no
+  branch, no artifact (`isEmptySessionOf`).
+- **A deleted artifact** offers Restore and Delete permanently, so a slip is never final.
+- **A project folder** offers only what its git state allows: Track with git before the
+  first commit, Publish while it is not online, Work on branches once it has commits.
+- **A closed branch** reopens with Reopen, which restores a deleted branch first.
+- **A record of a tool** opens in that tool under its name (`Open in Linear`).
+- **An event that is over** has the menu of its meeting; one with nothing to do has no
+  menu.
+- **A commit** keeps Move up, Move down and Copy subject in ⌘K, past the six rows.
 - The session's asks setting is the default of a run started without its own and of
   agents outside a workflow; the Runs header has no switch.
-- **Archive N** asks once with the same `archiveConfirmOf` ("Archive 3 sessions?",
-  summing `runningAgentCountOf`, saying running agents keep running). Cancel
+- **Archive N** asks once with the same `archiveConfirmOf` (summing
+  `runningAgentCountOf`), only while agents run: archive stops them first. Cancel
   archives nothing. A partial failure archives the rest with Undo and names the
   sessions it could not archive above the bar, with Retry for those only. Archive
   instead on the Delete N confirm archives at once.
@@ -113,12 +105,12 @@ The handlers live in the kind (`startRebaseTarget`,
 ### Linked tasks
 
 A linked task is one row of the list behind `+N` and `+` on the Overview
-(`LinkedTaskRow`): a click opens it, a drag moves it, and Unlink shows on hover and on
-focus. Open in Linear (its tracker), Unlink, Move to and Remove from this branch sit in
-its right click menu (⇧F10), with no kebab. `Link a task to this branch`
-(`mount.putTaskOnBranch`) is in Search or run, past the six rows of the branch menu; Link a task is the single
-entry for linking. Moving is one verb, `Move to`, in the row's menu, the focused issue's
-`Linked to` row and the palette.
+(`LinkedTaskRow`): a click opens it, a drag moves it, and Unlink shows on hover and
+on focus. Open in Linear (its tracker), Unlink, Move to and Remove from this branch
+sit in its right click menu (⇧F10), with no `⋯`. `Link a task to this branch`
+(`mount.putTaskOnBranch`) is in Search or run, past the six rows of the branch menu;
+Link a task is the single entry for linking. Moving is one verb, `Move to`, in the
+row's menu, the focused issue's `Linked to` row and the palette.
 
 ### The session menu
 
@@ -130,14 +122,15 @@ Delete. A session with nothing in it (`isEmptySessionOf`) shows Delete too. On a
 session Delete stays in ⌘K, dimmed, with the reason "Archive it first", and ⌘⇧⌫ says the
 same in a toast that has Archive.
 
-Everything else carries `placement: 'palette'`: Open, Comments, Changes, Open in
-Terminal, Open in editor, Start…, Link work, Set limit…, Mark as read and unread, Refresh
-session, Ask about this session, Write title and goal, the copies and the stage moves.
-The run setting also sits in the Set limit form: the box follows the live setting until
-you tick it, a save whose limit landed but whose run setting failed says so, and Save
-again sends only the run setting.
-The card is `select-none`, like every row with `ROW_HOVER` or `ROW_INTERACTIVE`
-(`SelectableRow`, `InteractiveRow`, `ListGridRow`).
+An archived session is read only until Restore: the composer, new agents, workflows and
+mounts stay disabled with `ARCHIVED_SESSION_REASON`, and notices and Next are not drawn.
+Nothing restores on its own, so a shelved session never spends.
+
+Everything else carries `placement: 'palette'`. The run setting also sits in the Set
+limit form: the box follows the live setting until you tick it, a save whose limit
+landed but whose run setting failed says so, and Save again sends only the run
+setting. The card is `select-none`, like every row with `ROW_HOVER` or
+`ROW_INTERACTIVE` (`SelectableRow`, `InteractiveRow`, `ListGridRow`).
 
 ## Visible controls and action runs
 
@@ -299,10 +292,11 @@ GitHub`, read by the menu row, the bar verb, the button and the palette. The hos
   Restore a backup, and a pull request review draft. A storage worktree's Remove
   keeps its detailed confirm in its own menu. Remove from session asks only when a kept
   folder goes too, because Undo does not bring that folder back.
-- **A reversible verb runs at once with Undo**: Archive, Delete on an artifact,
-  Mark done, Unlink, Stop tracking, deleting a saved command, Remove from this branch, deleting a diff note
-  (Undo posts it again), removing a commit on Commits. Reversible removals never ask
-  ([model.md](model.md#undo-operations)).
+- **A reversible verb runs at once with Undo**: Archive, Delete on an artifact, Mark
+  done, Unlink, Stop tracking, deleting a saved command, Remove from this branch,
+  deleting a diff note (Undo posts it again), removing a commit on Commits.
+  Reversible removals never ask
+  ([undo-and-toasts.md](undo-and-toasts.md#undo-operations)).
 
 ## Where the webview menu stays
 

@@ -115,8 +115,11 @@ it keeps only Settings ([shell/sidebar.md](shell/sidebar.md#the-sidebar-foot)).
    (`FinishedRow`), which opens them in place; the one you have open is never folded. This is
    the one scroll region of the sidebar (`SidebarSection` with `scroll="fill"`, on
    `ScrollFade`): the foot stays in view. Only the rows in view and a few beside them
-   are drawn (`useRowWindow`, 34px a row), so hundreds of sessions cost the rows you
-   see, and the row you focus stays drawn with the ones around it. The arrow keys move
+   are drawn (`useRowWindow`, 34px a row), so hundreds of sessions cost the
+   rows you see (`app/shellBudgets.test.tsx`), and the row you focus stays drawn with the
+   ones around it. The open session is brought into view once. The mark of a row is
+   `columnMarkOf`: yellow when the session needs you, unless a reason is broken, blue while
+   it runs. The arrow keys move
    across the places, both sections and the foot. Archived sessions stay on the Board.
 5. **The foot**: Accounts, Settings (⌘,), Update while one waits, and the profile row.
 

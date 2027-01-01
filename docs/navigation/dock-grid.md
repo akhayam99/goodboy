@@ -169,6 +169,10 @@ none: its tabs are the head's.
   that panel (`DockDragSource.onStartPanel`).
   - `DockGridCell.tabs` carries the keys, the active key and the member cells;
     `dockMergedCellOf` folds them into the one pane the solver places.
+  - When the dock has no room, one cell at a time folds into its nearest neighbor
+    (`foldStatesOf`), least recently focused first, a tool with activity last
+    (`dockFoldOrderOf`, `dockBusyKindsOf`). It is a view, never written
+    ([traps/ui.md](../traps/ui.md)).
   - `cellTabsOf` is the one function for the tab count, the strip, the activity
     dots and the shown tab (`data-dock-tab-count`).
   - The shown tab is the focused one, then the last picked, then the cell's

@@ -24,10 +24,7 @@ what a screen reads. `locationKey` prints the text form for tests and logs:
 | `s/{session}/agents/agent/{agent}`       | an agent                                                    |
 | `s/{session}/branch/comments/t/{thread}` | a thread, with a fix run transcript in the drawer when open |
 
-A window an older build saved with an agent tab, an Explore folder, the Explore or
-Scripts lens, a selection or revealed rows still loads: `withoutRemovedPages` folds
-those parts (see Stored places), and an unknown lens opens the Overview, never a
-blank page.
+A window an older build saved still loads ([Stored places](#stored-places)).
 
 **An open item is named by the address.** A thread (the Branch target's
 `threadId`) is an item: the address names it while its panel is open, read by
@@ -36,8 +33,7 @@ tool pressed over it) clears the address too, and a reload reopens the same item
 item is not depth: back from it leaves the page. A question is not an item: it is
 answered where it shows, and its Overview tile is one more place to answer. Going to
 a question is a move to its own run or agent page with no drawer and no address of
-its own (`openQuestion`); a stored window that still holds a question target opens on the
-Overview (`withoutRemovedPages`).
+its own (`openQuestion`).
 
 ## One door
 
@@ -201,33 +197,24 @@ One fold, `withoutRemovedPages`, maps every place an older build saved to its ne
 home. `PLACE_ROWS` (`placeRows.ts`) names the `focus.returnRows` keys that carry what
 a place needs without a new stored kind.
 
-| Stored                                                           | Opens as                                                                   |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Overview, Runs, Artifacts                                        | the same place                                                             |
-| The old Questions page                                           | the Overview, where Needs you holds the open questions                     |
-| Changes page                                                     | the Branch page Changes tab, on its branch                                 |
-| Context panel, any section, or the Goal, Decisions, Summary lens | the Context tab, `context.section` = that section (`history` for versions) |
-| The old Ask drawer                                               | the same page with no drawer (`DROPPED_DRAWERS`); ⌘L opens the Ask pane    |
-| An address of the old Agents drawer or Agents page               | Runs, which opens the list of runs                                         |
-| Runs with no run open                                            | the list of runs, else the Start a run field                               |
-| An address of the old Scripts drawer                             | the page it sat on with no drawer (`DROPPED_DRAWERS`); a script run stays  |
-| An address of the old Explore drawer or page                     | the Changes tab, `changes.mode` = `all`                                    |
-| A file opened from the old Explore tree                          | the Changes tab on that file, `changes.mode` = `all`                       |
-| A file opened from a link, a reading panel                       | unchanged                                                                  |
-| The old Log panel                                                | the session Overview, with its last three rows and Open activity           |
-| An unknown lens                                                  | the session Overview                                                       |
+The function is the list. The rules behind it:
 
-Every studio is a place with an address: Calendar and a Meeting are
-stored like Settings, Inbox and the rest (`storedStudioOf`), so a reload and Back
-return to them. One door opens one: `navigate({ studio })` pushes an entry, and
-`mode: 'replace'` swaps the studio already open, which is what a column door does.
-A drawer opened over a studio adds no entry, so Back never lands on a drawer. A previous release does not know these two kinds
-(`opensInPreviousRelease` says so), which makes storing them a one-way door for
-0.51.0. The Voice page was the same kind of door for 0.60.0. It no longer exists and a saved one opens the Fido chat wide. A saved Your list page opens the Calendar.
+- A page that is gone opens the page that took its work: an old Agents page opens Runs,
+  an old Explore page the Changes tab with `changes.mode` = `all`, an old Context section
+  the Context tab at that section.
+- A panel that is gone is dropped and its page stays (`DROPPED_DRAWERS`).
+- An unknown lens or studio opens the Overview or the Board, never a blank page.
+- A new fold is added only when a page that shipped goes away.
 
-The previous release must open every place this build saves: it folds a stored
-Context tab to its Context panel, opens a stored Changes tab as that branch's diff
-on its pull request page, and a saved Connections page as its Settings page.
+Every studio is a place with an address: a reload and Back return to it
+(`storedStudioOf`). One door opens one: `navigate({ studio })` pushes an entry, and
+`mode: 'replace'` swaps the studio already open, which is what a door does. A drawer
+opened over a studio adds no entry, so Back never lands on a drawer. A studio kind
+the previous release does not know makes storing it a one-way door
+([versioning.md](../versioning.md)).
+
+The previous release must open every place this build saves (`opensInPreviousRelease`): a
+saved Accounts page is still written as the Settings page that release opens.
 
 ## A window comes back where it was
 
