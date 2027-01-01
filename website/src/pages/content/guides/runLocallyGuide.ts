@@ -109,7 +109,7 @@ export const RUN_LOCALLY_GUIDE = {
       id: 'in-goodboy',
       heading: 'How Goodboy runs agents locally',
       paragraphs: [
-        'Goodboy is a desktop app that runs the coding agents already on your computer. Each session gets its own worktree, and the app has no servers of ours: your keys and your history stay on your machine. With a hosted model, the code an agent reads goes to that provider. With a local model, it stays home.',
+        'Goodboy is a desktop app that runs the coding agents already on your computer. Each branch of a repository that is online gets its own worktree, and the app has no servers of ours: your keys and your history stay on your machine. With a hosted model, the code an agent reads goes to that provider. With a local model, it stays home.',
       ],
       items: [
         {
