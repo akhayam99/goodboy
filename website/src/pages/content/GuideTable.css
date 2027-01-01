@@ -4,11 +4,11 @@
 
 .guideTable thead th,
 .guideTable tbody td {
-  min-width: 180px;
+  min-width: 132px;
 }
 
 .guideTable tbody th {
-  min-width: 140px;
+  min-width: 112px;
 }
 
 @media (max-width: 600px) {
