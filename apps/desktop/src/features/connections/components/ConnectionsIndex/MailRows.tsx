@@ -3,6 +3,7 @@ import type { MailAccountId, WorkspaceId } from '@goodboy/types';
 import { ICON_SIZE } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { useAppStore } from '../../../../store';
+import { MailAccounts } from '../../../mail/connect/MailAccounts';
 import { MailAccountRow } from '../../../mail/connect/MailAccountRow';
 import { connectedStateOf } from '../../model/connectedStateOf';
 import { AccountListRow } from './AccountListRow';
@@ -21,8 +22,15 @@ export const MailRows = ({ workspaceId }: Props) => {
     void useAppStore.getState().loadMailAccounts();
   }, []);
 
-  if (accounts === null || accounts.length === 0) {
+  if (accounts === null) {
     return null;
+  }
+  if (accounts.length === 0) {
+    return (
+      <AccountsSection id="mail" label="Mail" rows={null}>
+        <MailAccounts workspaceId={workspaceId} />
+      </AccountsSection>
+    );
   }
   return (
     <AccountsSection

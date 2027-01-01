@@ -9,8 +9,8 @@ Integrations and its former names in ⌘K.
 
 ## The index
 
-- One page, no tabs: Agents, Code and tasks (for the open workspace), Calendars,
-  and Mail only while a mailbox is connected (`ConnectionsIndex`,
+- One page, no tabs: Agents, Code and tasks (for the open workspace), Calendars
+  and Mail (`ConnectionsIndex`,
   `AccountsSection`). One scroll memory per workspace (`useScrollMemory`).
 - The head is the title. It adds a line only when no agent is ready
   (`connectionsSubtitle`).
@@ -39,8 +39,8 @@ Integrations and its former names in ⌘K.
   (`CalendarAccounts`, built from the calendar connect parts). A row opens its
   calendars under it. The Calendar page still asks right there when none is
   connected ([calendar.md](../features/calendar.md#your-day-and-your-week)).
-- A mailbox row opens its settings under it (`MailRows`). There is no way to add
-  one from here.
+- A mailbox row opens its settings under it (`MailRows`). With none
+  connected the section offers to connect one (`MailAccounts`).
 
 ## Key checks
 
@@ -104,7 +104,7 @@ Old links keep working:
   (`mapRecoveryAction`);
 - a restored window on a provider or tool page lands on its Accounts page
   (`withoutRemovedPages`);
-- a remembered Settings page lands on This Mac, Look and alerts, or on This
+- a remembered Settings page lands on This Mac, Look, or on This
   workspace, Models for the old Models page (`resolveSettingsFocus`).
 
 The saved window layout is the one place the old scopes stay: it stores an

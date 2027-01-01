@@ -288,12 +288,14 @@ describe('ConnectionsIndex', () => {
     within(agents).getByRole('button', { name: 'Update' });
   });
 
-  it('keeps a mailbox in the list only while one is connected', async () => {
+  it('offers to connect a mailbox while none is', async () => {
     seed({ hasKey: true });
-    useAppStore.setState({ loadMailAccounts: async () => undefined });
+    useAppStore.setState({ mailAccounts: [], loadMailAccounts: async () => undefined });
     renderAccounts({ workspace: WORKSPACE });
-    await screen.findByRole('region', { name: 'Calendars' });
-    expect(screen.queryByRole('region', { name: 'Mail' })).toBeNull();
+
+    const mail = await screen.findByRole('region', { name: 'Mail' });
+    within(mail).getByText('See what needs you in your mail.');
+    expect(within(mail).getAllByRole('button').length).toBeGreaterThan(0);
   });
 
   it('leaves a tool bound only to a project under Also connects to, as its page does', async () => {
