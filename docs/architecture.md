@@ -89,8 +89,8 @@ People, calls and voice:
 
 - [calendar-sources.md](architecture/calendar-sources.md): where calendar
   events come from.
-- [meeting-recorder.md](architecture/meeting-recorder.md): a recording, its
-  transcript, the permissions of a signed build.
+- [meeting-recorder.md](architecture/meeting-recorder.md): a recording and
+  its transcript, call presence, speakers, the permissions of a signed build.
 - [voice-commands.md](architecture/voice-commands.md): what Fido can do, and
   how a spoken plan runs.
 - [team-rows.md](architecture/team-rows.md): who waits for the person in Slack.
