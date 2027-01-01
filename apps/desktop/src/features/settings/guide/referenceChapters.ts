@@ -79,7 +79,7 @@ export const REFERENCE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Search or run',
-        desc: `${shortcutGlyphs('palette.open')} opens on what you look at: in a session, Next steps first. A few letters find any session, agent, page, script or action, and any text can go to Ask in chat.`,
+        desc: `${shortcutGlyphs('palette.open')} opens on what you look at: in a session, Next steps first. A few letters find any session, message, agent, page, script or action, and any text can go to Ask in chat.`,
       },
 
       {

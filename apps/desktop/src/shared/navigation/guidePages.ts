@@ -30,6 +30,7 @@ export const GUIDE_PAGES = {
   settingsBackup: { chapterId: 'settings', name: NAMES.backupAndReset },
   settingsModels: { chapterId: 'workspace-page', name: NAMES.models },
   settingsRuns: { chapterId: 'answer', name: NAMES.everyRun },
+  settingsInstructions: { chapterId: 'workspace-page', name: 'Instructions' },
   settingsLimits: { chapterId: 'answer', name: NAMES.spendCaps },
   settingsProjects: { chapterId: 'folders', name: NAMES.projects },
 } as const satisfies Record<string, GuidePageEntry>;

@@ -64,4 +64,19 @@ describe('searchHelp', () => {
 
     expect(new Set(hits.map((hit) => hit.key)).size).toBe(hits.length);
   });
+
+  it.each([
+    { query: 'permission', term: 'Forbid something' },
+    { query: 'forbid', term: 'Forbid something' },
+    { query: 'git push', term: 'Forbid something' },
+    { query: 'secret', term: 'Secrets and trust' },
+    { query: 'trusted', term: 'Secrets and trust' },
+    { query: 'about you', term: 'About you' },
+  ])('finds $term in the Guide for "$query"', ({ query, term }) => {
+    const terms = searchHelp({ chapters: GUIDE_CHAPTERS, releases: [], query }).flatMap((hit) =>
+      hit.kind === 'guide' ? [hit.hit.term] : [],
+    );
+
+    expect(terms).toContain(term);
+  });
 });

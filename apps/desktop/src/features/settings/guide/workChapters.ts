@@ -97,7 +97,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Sessions',
-        desc: `The sidebar lists them under Pinned and Sessions, newest activity first. ${shortcutGlyphs('sessions.toggle')} shows or hides the sidebar.`,
+        desc: `The sidebar lists them under Pinned and Sessions, newest activity first. Pin, in the menu of a session, keeps it on top. ${shortcutGlyphs('sessions.toggle')} shows or hides the sidebar.`,
       },
 
       {
@@ -210,7 +210,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
 
       {
         term: 'Comments on a plan',
-        desc: 'Point at a part or a few words to comment. Comments stay drafts until Send to planner, and read Addressed once a new version takes them in.',
+        desc: 'Point at a part or a few words to comment. Comments stay drafts until Send to planner, and read Addressed once a new version takes them in. Restoring an old version adds a new one, so nothing is lost.',
       },
       {
         term: 'Reports',
@@ -240,11 +240,11 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rows',
-        desc: 'Resting on a row shows Stop and the ⋯ menu; a right click opens the same menu: Open in browser, Pin, Hide and Copy URL.',
+        desc: 'Resting on a row shows Stop and the ⋯ menu; a right click opens the same menu: Open in browser, Pin, Hide and Copy URL. Show hidden ports brings the hidden ones back.',
       },
       {
         term: 'Stop',
-        desc: "Asks first and names who loses the port. A process that doesn't exit offers Force stop; a refused stop keeps the row with its reason.",
+        desc: "Asks first and names who loses the port. A process that doesn't exit offers Force stop; a refused stop keeps the row with its reason. Stop leftover processes ends what an earlier run left.",
       },
     ],
     links: [

@@ -138,6 +138,7 @@ export const GUIDE_CONTROLS: Readonly<
       'New session': 'app/hooks/useNewSessionState/index.ts',
     },
     Sessions: {
+      Pin: 'features/actions/kinds/session.ts',
       Pinned: 'features/workspace/components/PinnedSessions/index.tsx',
     },
     'Session actions': {
@@ -268,6 +269,7 @@ export const GUIDE_CONTROLS: Readonly<
       'Outside Goodboy': 'features/monitoring/components/MonitoringStudio/OutsideGroup.tsx',
     },
     Rows: {
+      'Show hidden ports': 'features/monitoring/components/MonitoringStudio/HiddenFooter.tsx',
       Stop: 'features/actions/kinds/port.ts',
       Pin: 'features/actions/kinds/port.ts',
       Hide: 'features/actions/kinds/port.ts',
@@ -303,6 +305,12 @@ export const GUIDE_CONTROLS: Readonly<
       Branches: 'features/workspace/rulesSection.ts',
       'Review replies': 'features/workspace/rulesSection.ts',
     },
+    'Secrets and trust': {
+      Initiative: 'features/workspace/rulesSection.ts',
+      'Secrets in saved scripts': 'features/settings/secretsRow.ts',
+      'Flag again': 'features/settings/components/SettingsStudio/SecurityFindingsSection.tsx',
+      'Trusted repositories': 'features/settings/components/SettingsStudio/RepoTrustSection.tsx',
+    },
   },
   answer: {
     'First check and stop': {
@@ -317,6 +325,14 @@ export const GUIDE_CONTROLS: Readonly<
       Continue: 'features/actions/kinds/agentContinueAction.ts',
       'Not delivered': 'features/chat/components/ChatInput/queuedRowsOf.ts',
       Retry: 'features/chat/queuedMessages/queuedActionLabels.ts',
+    },
+    'Forbid something': {
+      Initiative: 'features/workspace/rulesSection.ts',
+      'Permission rules': 'features/permissions/permissionRulesLabel.ts',
+      'Add rule': 'features/permissions/components/PermissionsSettings/index.tsx',
+      Never: 'features/permissions/components/PermissionsSettings/AddRuleForm.tsx',
+      'This workspace': 'features/permissions/components/PermissionsSettings/AddRuleForm.tsx',
+      'All workspaces': 'features/permissions/components/PermissionsSettings/AddRuleForm.tsx',
     },
     'Approve a plan': {
       Approve: 'features/actions/kinds/writeReview.ts',
@@ -335,16 +351,11 @@ export const GUIDE_CONTROLS: Readonly<
     'Old branches': {
       Worktrees: 'features/storage/components/StoragePage/WorktreeSection.tsx',
       'Recently deleted': 'features/storage/components/BranchesPage/RecentlyDeletedBranches.tsx',
-      'Ask first': 'features/integrations/slack/SlackSettings/SlackAgentPolicy/index.tsx',
-      'Delete on this': 'shared/utils/afterMergeCopy.ts',
-      'Delete here and on origin': 'shared/utils/afterMergeCopy.ts',
     },
     'Export and import': {
-      'Never included': 'features/backup/components/BackupPage/NeverIncluded.tsx',
-    },
-    'Backup before a data update': {
       'Restore backup': 'app/components/BootSplash/NewerDatabaseScreen.tsx',
       Quit: 'app/components/BootSplash/NewerDatabaseScreen.tsx',
+      'Never included': 'features/backup/components/BackupPage/NeverIncluded.tsx',
     },
   },
 };

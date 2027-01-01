@@ -83,14 +83,14 @@ shortcut browser.nextTab: Next browser tab
 shortcut browser.pin: Pin or unpin browser tab
 shortcut browser.closeTab: Close browser tab
 guide calendar: With none connected, the page asks right there: Use this Mac's calendars or Add a link.
+guide workspace-page: At the end of Initiative, Secrets in saved scripts lists a key or token left in a script; Flag again brings back one you dismissed. Trusted repositories may load the agent settings they ship, in every workspace on this Mac.
 guide voice: Say or type what you want done, then confirm or undo. The sound never leaves your Mac and is never saved.
 guide voice: Start listening
 guide voice: Click the microphone or tap Ctrl+Shift+Alt+Space to talk. Every phrase heard goes as text to your chosen AI provider. Esc stops it. Hold Ctrl+Shift+Alt+Space for one phrase.
 guide voice: Ask how something works. For your meetings or Slack, turn on its switch in Accounts.
 guide providers: Stored in your keychain.
 guide settings: How Goodboy behaves on this Mac and in this workspace.
-guide settings: On this Mac lists what is yours. The list under it is for the open workspace only, and its rows open on Workspace.
-guide settings: Under Worktrees, the branches safe to delete; Recently deleted restores one. Rules, Branches on Workspace says what goes after a merge: Ask first, Delete on this Mac or Delete here and on origin. A branch with later commits stays.
+guide settings: On this Mac lists what is yours. The list under it opens the rules of the open workspace.
 guide help: In the Goodboy menu of the macOS menu bar, or on Settings, Updates and backup.
 guide shell: The workspace name, New session, then Home, Board, Tasks, Chat, Mail, Team, Calendar and Workspace; your sessions; Accounts and Settings. An amber number on Board counts sessions that need you; a dot on the tools means a pinned port is down.
 guide shell: Terminal, Browser, Monitoring, Ask and Fido, at the bottom right. They open beside the page, folding into tabs when they don't fit. Each panel can move to the bottom, maximize or close.
@@ -99,7 +99,8 @@ guide monitoring: The ports in use, who opened them down to the session, run and
 guide monitoring: Pinned holds ports you add with Pin a port, with your description. Your sessions follow, each with what it runs, then Outside Goodboy; a port shows in one only.
 guide monitoring: A pinned port down
 guide monitoring: When a pinned port stops listening, Monitoring at the bottom right names the port when you rest on it.
-guide monitoring: Asks first and names who loses the port. A process that doesn't exit offers Force stop; a refused stop keeps the row with its reason.
+guide monitoring: Resting on a row shows Stop and the ⋯ menu; a right click opens the same menu: Open in browser, Pin, Hide and Copy URL. Show hidden ports brings the hidden ones back.
+guide monitoring: Asks first and names who loses the port. A process that doesn't exit offers Force stop; a refused stop keeps the row with its reason. Stop leftover processes ends what an earlier run left.
 guide monitoring: Open Monitoring
 guide keyboard: Menu bar and reload
 guide keyboard: The macOS menu bar carries every key. Ctrl+R reloads where you are: the Browser tab when it has the keyboard, else the session. Reload Goodboy in the View menu reloads the whole app.

@@ -99,6 +99,10 @@ export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'Approve, on the plan, lets the work begin. Edit changes it first.',
       },
       {
+        term: 'Forbid something',
+        desc: 'In Initiative, under Permission rules, Add rule forbids a command such as git push: pick Never, then This workspace or All workspaces. Only Claude agents keep to these rules.',
+      },
+      {
         term: 'Open questions',
         desc: 'Each question is a tile in Needs you: pick an answer by its number and press Enter, or write your own. Let an agent decide hands it to an agent.',
       },

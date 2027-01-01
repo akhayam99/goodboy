@@ -57,7 +57,7 @@ describe('the word budget', () => {
     expect(crowded.map((chapter) => chapter.id)).toEqual([]);
   });
 
-  it('keeps the whole Guide to 3,700 words', () => {
+  it('keeps the whole Guide to 3,800 words', () => {
     const total = GUIDE_CHAPTERS.reduce(
       (sum, chapter) =>
         sum +
@@ -66,7 +66,7 @@ describe('the word budget', () => {
       0,
     );
     expect(total).toBeGreaterThan(2000);
-    expect(total).toBeLessThanOrEqual(3700);
+    expect(total).toBeLessThanOrEqual(3800);
   });
 });
 

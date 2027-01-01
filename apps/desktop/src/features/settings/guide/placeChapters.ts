@@ -224,15 +224,19 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Models by weight',
-        desc: 'Heavy, Standard and Light list your models. Move one between them, or turn one off. The Lead asks for a weight and the app picks the model.',
+        desc: 'Heavy, Standard and Light list your models. Move one, or turn it off. The Lead asks for a weight and the app picks.',
       },
       {
         term: 'When one runs out',
-        desc: 'When a provider runs out, the turn can move to the next provider the order allows, and the chat says where it went.',
+        desc: 'The turn can move to the next provider in the order, and the chat says where it went.',
       },
       {
         term: NAMES.rules,
-        desc: 'Initiative, Limits, Instructions, Branches and Review replies, each for this workspace only.',
+        desc: 'Initiative says how far agents go and holds the permission rules. Limits stops the spending. Instructions is one text every agent here follows. Branches and Review replies come after.',
+      },
+      {
+        term: 'Secrets and trust',
+        desc: `At the end of Initiative, Secrets in saved scripts lists a key or token left in a script; Flag again brings back one you dismissed. Trusted repositories may load the agent settings they ship, in every workspace on this ${computerWord()}.`,
       },
     ],
     links: [
@@ -386,24 +390,25 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Yours or the workspace',
-        desc: `On this ${computerWord()} lists what is yours. The list under it is for the open workspace only, and its rows open on Workspace.`,
+        desc: `On this ${computerWord()} lists what is yours. The list under it opens the rules of the open workspace.`,
       },
       {
+        term: NAMES.aboutYou,
+        desc: 'Your name, your job and how agents answer you. Click your name in the sidebar. What agents know is kept for each workspace, and a new workspace starts with the same answers.',
+      },
+
+      {
         term: NAMES.storageAndSearch,
-        desc: 'The folders your sessions left, with their size and whether each is safe to remove. Folders with changes or running agents stay.',
+        desc: 'The folders your sessions left, with their size and whether each is safe to remove. Folders with changes or running agents stay. The picker in the head changes the workspace.',
       },
       {
         term: 'Old branches',
-        desc: `Under Worktrees, the branches safe to delete; Recently deleted restores one. Rules, Branches on Workspace says what goes after a merge: Ask first, Delete on this ${computerWord()} or Delete here and on origin. A branch with later commits stays.`,
+        desc: `Under Worktrees, the branches safe to delete; Recently deleted restores one. Rules, Branches on Workspace says what goes after a merge.`,
       },
 
       {
         term: 'Export and import',
-        desc: `${NAMES.backupAndReset} saves one file, and Never included lists what stays behind, keys first. Import shows what it changes before writing and never deletes.`,
-      },
-      {
-        term: 'Backup before a data update',
-        desc: 'Before an update changes your data, the last two full copies are kept. An older version on newer data offers Restore backup or Quit.',
+        desc: `${NAMES.backupAndReset} saves one file, and Never included lists what stays behind, keys first. Import shows what it changes before writing and never deletes. An older version on newer data offers Restore backup or Quit.`,
       },
     ],
     links: [

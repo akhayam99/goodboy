@@ -102,7 +102,7 @@ This Mac did not keep the change.
 This Mac has no voice for the answers.
 This Mac keeps one browser store for every workspace. Clear the site from the browser menu.
 This Mac only
-On this Mac lists what is yours. The list under it is for the open workspace only, and its rows open on Workspace.
+On this Mac lists what is yours. The list under it opens the rules of the open workspace.
 This action is already running on your Mac.
 This agent isn't on your Mac.
 This chat isn't on your Mac.

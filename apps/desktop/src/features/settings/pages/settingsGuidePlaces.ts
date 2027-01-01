@@ -16,7 +16,7 @@ export const APP_SECTION_GUIDE_PLACES = {
 export const RULES_SECTION_GUIDE_PLACES = {
   initiative: 'settingsRuns',
   limits: 'settingsLimits',
-  instructions: 'settingsRuns',
+  instructions: 'settingsInstructions',
   branches: 'settingsBranches',
   'review-replies': 'settingsReplies',
 } as const satisfies Record<RulesSection, GuidePageId>;
