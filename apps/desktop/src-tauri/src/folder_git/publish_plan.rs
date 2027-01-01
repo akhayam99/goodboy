@@ -11,10 +11,10 @@ use super::history::{
 use super::plan::keep_real_keys_out;
 use super::publish_entries::{publish_entries, read_status, FolderFiles, PlannedEntry, Unmerged};
 use super::{
-    author_of, blocking, candidate_paths, canonical_folder, has_goodboy_sessions, is_left_by_undo,
-    publish_commit, state_of, FirstCommit, FirstCommitPlan, FolderGitError, PlanStart,
-    DEFAULT_BRANCH,
+    author_of, blocking, candidate_paths, canonical_folder, has_goodboy_sessions, publish_commit,
+    state_of, FirstCommit, FirstCommitPlan, FolderGitError, PlanStart, DEFAULT_BRANCH,
 };
+use crate::file_versions::is_left_by_undo;
 use crate::proc::git::Git;
 use crate::publish::other_branch_line;
 use crate::repo::{has_commit, RepoState};

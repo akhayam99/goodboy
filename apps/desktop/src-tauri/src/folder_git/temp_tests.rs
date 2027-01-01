@@ -8,11 +8,13 @@ use super::{first_commit_plan_blocking, make_first_commit_blocking, FirstCommitA
 
 const LEFT: &str = ".gb-0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d.tmp";
 const LEFT_BELOW: &str = "src/.gb-1a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d.tmp";
+const SET_ASIDE: &str = "src/.gb-2a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d.1000.was.boats.md";
 const MINE: &str = "src/.gb-notes.tmp";
 
 fn leave(root: &Path) {
     write(root, LEFT, "half a copy");
     write(root, LEFT_BELOW, "half a copy");
+    write(root, SET_ASIDE, "old boats");
     write(root, MINE, "mine");
 }
 
@@ -42,6 +44,7 @@ fn assert_only_mine_went(root: &Path) {
     let files = committed(root);
     assert!(!files.contains(LEFT), "{files}");
     assert!(!files.contains(LEFT_BELOW), "{files}");
+    assert!(!files.contains(SET_ASIDE), "{files}");
     assert!(files.contains(MINE), "{files}");
     assert!(root.join(LEFT).exists() && root.join(LEFT_BELOW).exists());
 }

@@ -14,6 +14,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+use crate::file_versions::is_left_by_undo;
 use crate::proc::git::Git;
 use crate::repo::{has_commit, repo_state, RepoState};
 
@@ -249,10 +250,6 @@ fn split_paths(raw: &str) -> Vec<String> {
         .filter(|path| !path.is_empty())
         .map(str::to_string)
         .collect()
-}
-
-fn is_left_by_undo(path: &str) -> bool {
-    crate::file_versions::is_temp_name(path.rsplit('/').next().unwrap_or(path))
 }
 
 fn take_undo_copies_out_of_the_index(root: &Path) -> Result<(), FolderGitError> {
