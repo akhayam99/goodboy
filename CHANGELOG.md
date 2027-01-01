@@ -19,45 +19,45 @@ This release keeps long chats smooth, starts a run from each workflow, and repai
 ### New
 
 #### Start a run from a workflow
-<!-- gb area=workflows screen=workflows -->
+<!-- gb area=workflows screen=workflows pr=3033 -->
 
 Each workflow in the list has **Start a run**, and so does its page. It opens a new session with the workflow chosen, and you write the goal. When it can't start, the button on the page tells you why.
 
 ### Improved
 
 #### Long chats while an agent writes
-<!-- gb area=sessions -->
+<!-- gb area=sessions pr=3033 -->
 
 A chat with hundreds of messages stays smooth while a reply arrives.
 
 #### Small windows and open panels
-<!-- gb area=app -->
+<!-- gb area=app pr=3033 -->
 
 In a small window the list of Settings pages opens over the page, and Settings and your name stay in the sidebar when you have pinned sessions. Fields, run progress and branch titles keep their room beside an open panel, and Mail and Calendar stay readable when they are narrow.
 
 #### Work in the background
-<!-- gb area=sessions -->
+<!-- gb area=sessions pr=3033 -->
 
 Goodboy runs fewer git commands while a page shows your branches.
 
 ### Fixed
 
-- Fixed the terminal taking your keys when you opened another page. <!-- gb area=app -->
-- Fixed **Retry** on a failed agent in Next adding an idle agent. The same agent now goes on with its task. <!-- gb area=agents -->
-- Fixed a ready plan leaving Next while another agent waits for your answer. <!-- gb area=agents -->
-- Fixed the Changed files card missing when a reply ended while the folder was still being read. <!-- gb area=sessions -->
-- Fixed merged branches no longer being offered for deletion after a restart. <!-- gb area=sessions -->
-- Fixed a session that kept saying "checking GitLab" or "checking Bitbucket" after the host had refused to answer. <!-- gb area=review -->
-- Fixed the merge request of a project that uses its own GitLab account. <!-- gb area=review -->
-- Fixed the message after you add a missing right by signing in to GitHub. It now tells you to push again. <!-- gb area=integrations -->
-- Fixed a broken piece of Gemini's output showing as a reply. <!-- gb area=providers -->
-- Fixed a web page with one very long line full of totals holding the browser up. <!-- gb area=agents -->
-- Fixed a new browser tab missing from the strip until it had an address. <!-- gb area=app -->
-- Fixed a panel staying narrow after it moved to another page. <!-- gb area=app -->
-- Fixed the page going empty when you closed a session beside an open tool. <!-- gb area=sessions -->
-- Fixed a question showing twice when an agent answered it. <!-- gb area=agents -->
-- Fixed an agent that doesn't start offering to install it first. **Check again** now comes first. <!-- gb area=providers -->
-- Fixed lines of the Guide that named buttons and pages by an old name. <!-- gb area=app -->
+- Fixed the terminal taking your keys when you opened another page. <!-- gb area=app pr=3033 -->
+- Fixed **Retry** on a failed agent in Next adding an idle agent. The same agent now goes on with its task. <!-- gb area=agents pr=3033 -->
+- Fixed a ready plan leaving Next while another agent waits for your answer. <!-- gb area=agents pr=3033 -->
+- Fixed the Changed files card missing when a reply ended while the folder was still being read. <!-- gb area=sessions pr=3033 -->
+- Fixed merged branches no longer being offered for deletion after a restart. <!-- gb area=sessions pr=3033 -->
+- Fixed a session that kept saying "checking GitLab" or "checking Bitbucket" after the host had refused to answer. <!-- gb area=review pr=3033 -->
+- Fixed the merge request of a project that uses its own GitLab account. <!-- gb area=review pr=3033 -->
+- Fixed the message after you add a missing right by signing in to GitHub. It now tells you to push again. <!-- gb area=integrations pr=3033 -->
+- Fixed a broken piece of Gemini's output showing as a reply. <!-- gb area=providers pr=3033 -->
+- Fixed a web page with one very long line full of totals holding the browser up. <!-- gb area=agents pr=3033 -->
+- Fixed a new browser tab missing from the strip until it had an address. <!-- gb area=app pr=3033 -->
+- Fixed a panel staying narrow after it moved to another page. <!-- gb area=app pr=3033 -->
+- Fixed the page going empty when you closed a session beside an open tool. <!-- gb area=sessions pr=3033 -->
+- Fixed a question showing twice when an agent answered it. <!-- gb area=agents pr=3033 -->
+- Fixed an agent that doesn't start offering to install it first. **Check again** now comes first. <!-- gb area=providers pr=3033 -->
+- Fixed lines of the Guide that named buttons and pages by an old name. <!-- gb area=app pr=3033 -->
 
 ## Goodboy v0.77.0
 
