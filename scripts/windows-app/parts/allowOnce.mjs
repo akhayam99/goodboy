@@ -1,11 +1,11 @@
 import { askInChat } from '../askInChat.mjs';
 import { check } from '../check.mjs';
-import { controlsOn } from '../controlsOn.mjs';
+import { pressAllow } from '../pressAllow.mjs';
+import { showRequest } from '../showRequest.mjs';
 import { waitFor } from '../waitFor.mjs';
 
 const TURN_MS = 60_000;
 const ALLOWED = 'All 48 entries balance.';
-const WAITING_LINE = 'A permission is needed';
 const YES = '"permissionDecision":"allow"';
 
 export const allowOnce = async ({ stage }) => {
@@ -14,10 +14,8 @@ export const allowOnce = async ({ stage }) => {
   await askInChat({ hands, text: 'Run the checks' });
   await hands.find({ role: 'button', name: /^Allow and continue/, timeoutMs: TURN_MS });
   await pictures.ofBoth({ page, name: '07-permission' });
-  if ((await controlsOn({ page })).some(({ name }) => name === WAITING_LINE)) {
-    await hands.press({ name: new RegExp(`^${WAITING_LINE}$`) });
-  }
-  await hands.press({ name: /^Allow and continue/ });
+  await showRequest({ hands, page });
+  const presses = await pressAllow({ hands, page });
   await hands.sees({ text: ALLOWED, timeoutMs: TURN_MS });
   await pictures.ofBoth({ page, name: '08-allowed' });
   const { hook, answers } = await waitFor({
@@ -36,5 +34,5 @@ export const allowOnce = async ({ stage }) => {
     isTrue: second.status === 0 && second.stdout === '',
     problem: `the yes was used twice: ${said}`,
   });
-  return 'the ask is on screen, the hook says allow once and nothing the second time';
+  return `the ask is on screen, ${presses} press of Allow, the hook says allow once and nothing the second time`;
 };
