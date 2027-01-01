@@ -201,8 +201,11 @@ What a guide must be:
 
 ## Downloads
 
-- **Where.** Downloads live in the hero, under the tour beat on models and in
-  the install block; the nav carries none.
+- **Where.** Downloads live in the hero, under the tour beat on models, in the
+  install block and in the nav.
+- **In the nav.** `NavDownload` shows with a mouse or a trackpad only, never on
+  touch. On the home page it waits until the hero buttons are out of sight, on
+  every other page it is always there. Below 860 px it sits in the menu sheet.
 - **The link.** Every `[data-download]` link is a direct file download from
   `https://github.com/akhayam99/goodboy/releases/download/v<version>/<asset>`,
   never the releases page. `src/lib/downloads.ts` builds the four asset URLs

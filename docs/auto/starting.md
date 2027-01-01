@@ -81,8 +81,13 @@ start (`AUTO_TICK_MS`) and drives the trees of the sessions that window has load
 because a turn runs from the store of its window. The lease of a tree keeps two
 windows off it: `settleAutoTurn` and `finishAttempt` take it first (`canSettleEnding`)
 and write nothing when another window has it, because that window follows the run.
-A tree of a workspace no window shows is left as it is. It is recovered when its
+A tree of a workspace no window shows is not driven. It is recovered when its
 workspace opens, by a tick of its own.
+
+The main window still does three things for every tree, also in a workspace no
+window shows: it checks the merges that wait (`createMergeCheck`), it sweeps the
+pushes that went stale (`createPushSweep`), and it closes the Lead of a deleted
+task (`isSessionGone`).
 
 The Lead is always on: there is no gate and no setting. `autoUnavailableReason` only says
 when no provider is connected.
