@@ -1,13 +1,14 @@
 use std::path::Path;
 use std::time::Duration;
 
-use super::{is_secret_name, FolderGitError};
+use super::plan::is_secret_to_commit;
+use super::FolderGitError;
 use crate::proc::git::Git;
 
 const HISTORY_TIMEOUT: Duration = Duration::from_secs(300);
 
 pub(crate) fn is_secret_path(path: &str) -> bool {
-    is_secret_name(path.rsplit('/').next().unwrap_or(path))
+    is_secret_to_commit(path.rsplit('/').next().unwrap_or(path))
 }
 
 pub(crate) fn secrets_in_history(root: &Path, tip: &str) -> Result<Vec<String>, FolderGitError> {

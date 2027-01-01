@@ -28,7 +28,7 @@ const planOf = (entries: ReadonlyArray<FirstCommitEntry>): FirstCommitPlan => ({
 });
 
 const SECRET = entryOf({
-  key: '.env*',
+  key: '.env',
   kind: 'secret',
   sample: ['.env'],
   isLeftOut: true,
@@ -54,7 +54,7 @@ describe('publishFilesOf', () => {
     expect(files.count).toBe(23);
     expect(files.line).toBe('23 files go online. 2 left out: .env, node_modules');
     expect(files.entries.map(({ key }) => key)).toEqual([
-      '.env*',
+      '.env',
       'node_modules/',
       'src/',
       'README.md',
@@ -78,7 +78,7 @@ describe('publishFilesOf', () => {
 
     const files = publishFilesOf({
       plan: planOf([changed, SECRET]),
-      included: ['.env*'],
+      included: ['.env'],
       leftOut: ['app.ts'],
     });
 

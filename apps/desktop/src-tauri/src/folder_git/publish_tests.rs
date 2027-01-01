@@ -134,6 +134,127 @@ fn a_left_out_file_is_named_only_in_exclude() {
 }
 
 #[test]
+fn an_example_env_file_goes_online_and_never_stops_a_publish() {
+    let root = harborline("publish-example");
+    write(&root, ".env.example", "TOKEN=");
+    write(&root, "app/.env.local.example", "TOKEN=");
+    save(&root, "examples");
+    write(&root, ".env.sample", "TOKEN=");
+    write(&root, ".env", "TOKEN=northwind");
+
+    let seen = plan(&root);
+    commit_all_blocking(&args(&root, &[], &[])).unwrap();
+
+    assert!(seen.secrets_in_history.is_empty());
+    assert!(!row(&seen, ".env.sample").is_left_out);
+    assert!(row(&seen, ".env").is_left_out);
+    assert_eq!(
+        committed(&root),
+        [
+            ".env.example",
+            ".env.sample",
+            ".gitignore",
+            "README.md",
+            "app/.env.local.example",
+            "src/index.ts",
+        ]
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_real_env_file_in_an_old_commit_still_stops_a_publish() {
+    for name in [".env", ".env.local", ".env.production"] {
+        let root = harborline("publish-real-env");
+        write(&root, name, "TOKEN=northwind");
+        save(&root, "oops");
+
+        let refused = commit_all_blocking(&args(&root, &[], &[])).unwrap_err();
+
+        assert_eq!(plan(&root).secrets_in_history, [name]);
+        assert!(matches!(refused, FolderGitError::SecretInHistory(_)));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}
+
+#[test]
+fn an_example_env_file_can_be_left_out_next_to_a_real_one() {
+    let root = harborline("publish-example-out");
+    write(&root, ".env", "TOKEN=northwind");
+    write(&root, ".env.example", "TOKEN=");
+    write(&root, "app/.env.example", "TOKEN=");
+
+    commit_all_blocking(&args(&root, &[], &[".env.example"])).unwrap();
+
+    assert_eq!(
+        committed(&root),
+        [
+            ".gitignore",
+            "README.md",
+            "app/.env.example",
+            "src/index.ts"
+        ]
+    );
+    assert_eq!(git_out(&root, &["status", "--porcelain"]), "");
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_file_the_person_ignores_never_goes_online_because_of_our_own_lines() {
+    let root = harborline("publish-own-rules");
+    write(&root, "src/credentials/form.ts", "export {};");
+    write(
+        &root,
+        ".gitignore",
+        "/app/.env.example\n.env.sample\n/src/credentials/\n",
+    );
+    save(&root, "own rules");
+    write(&root, "src/credentials/dana.json", "{}");
+    write(&root, "app/.env.example", "TOKEN=northwind");
+    write(&root, ".env.sample", "TOKEN=northwind");
+    write(&root, ".env.example", "TOKEN=");
+    write(&root, ".env", "TOKEN=northwind");
+    write(&root, "credentials", "northwind");
+
+    commit_all_blocking(&args(&root, &[], &[])).unwrap();
+
+    assert_eq!(
+        committed(&root),
+        [
+            ".env.example",
+            ".gitignore",
+            "README.md",
+            "src/credentials/form.ts",
+            "src/index.ts"
+        ]
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_new_folder_named_like_a_secret_goes_online_as_the_list_says() {
+    let root = harborline("publish-secret-folder");
+    write(&root, "src/credentials/form.ts", "export {};");
+    write(&root, "credentials", "northwind");
+
+    let seen = plan(&root);
+    let made = commit_all_blocking(&args(&root, &[], &[])).unwrap();
+
+    assert_eq!(row(&seen, "src/").files, 2);
+    assert_eq!(made.files, 4);
+    assert_eq!(
+        committed(&root),
+        [
+            ".gitignore",
+            "README.md",
+            "src/credentials/form.ts",
+            "src/index.ts"
+        ]
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn a_secret_in_an_old_commit_stops_before_anything() {
     let root = harborline("publish-old-secret");
     write(&root, "config/.ENV", "TOKEN=northwind");
@@ -204,7 +325,7 @@ fn a_secret_added_to_git_and_never_committed_is_left_out() {
 fn a_secret_can_never_be_ticked_and_a_dependency_folder_can() {
     let root = acme_web("publish-tick");
 
-    let refused = commit_all_blocking(&args(&root, &[".env*"], &[])).unwrap_err();
+    let refused = commit_all_blocking(&args(&root, &[".env"], &[])).unwrap_err();
     commit_all_blocking(&args(&root, &["node_modules/"], &[])).unwrap();
 
     assert!(matches!(refused, FolderGitError::UnknownEntry(_)));

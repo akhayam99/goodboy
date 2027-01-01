@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::plan::{bucket_of, entry_order, Bucket, EntryKind, PlanEntry, RootFiles, ROOT_SAMPLE};
+use super::plan::{bucket_of, entry_order, Bucket, EntryKind, PlanEntry, RootFiles};
 
 const IGNORE_FILE: &str = ".gitignore";
 
@@ -120,25 +120,10 @@ pub(super) fn publish_entries(
         if is_removed {
             continue;
         }
-        row.planned.entry.files = row.planned.entry.files.saturating_add(1);
-        if row.planned.entry.sample.len() < ROOT_SAMPLE {
-            let sample = path.trim_end_matches('/').to_string();
-            row.planned.entry.sample.push(sample);
-        }
+        row.planned.entry.add_path(path);
         row.planned.paths.push(path.clone());
     }
     let mut planned: Vec<PlannedEntry> = rows.into_values().map(Row::closed).collect();
     planned.sort_by(|left, right| entry_order(&left.entry, &right.entry));
     planned
-}
-
-pub(super) fn exact_ignore_line(path: &str) -> String {
-    let mut line = String::from("/");
-    for letter in path.chars() {
-        if matches!(letter, '\\' | '*' | '?' | '[' | ' ') {
-            line.push('\\');
-        }
-        line.push(letter);
-    }
-    line
 }

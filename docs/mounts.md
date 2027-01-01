@@ -50,7 +50,11 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
 - A chosen folder holds a `.goodboy-worktrees` file. Without it the folder counts
   as away, since a disk that is not connected can leave an empty folder behind.
   While it is away nothing is created there or anywhere else, its worktrees read
-  `place-away` and keep their rows, and nothing is removed or forgotten.
+  `place-away` and keep their rows, and nothing is removed or forgotten by itself.
+- A folder that holds files but not that one asks to be chosen again. Worktrees
+  made there are locked in git with a reason, so a prune by hand keeps them, and
+  our own removal unlocks them. While the folder is away, only **Forget worktree**
+  in Storage makes git forget one.
 - On Windows, and on any system once a folder was chosen, a worktree goes by a rename, then a delete, since a folder a program
   still uses can't be renamed. While the rename waits, the checks run again
   before each new try, so a file written meanwhile keeps the folder
@@ -188,7 +192,7 @@ folders the task needs, and it is the one rule for this: `createSession` runs it
 
 A new worktree is a clean checkout, so it lacks what git ignores: the `.env`, the local config, the installed dependencies. Each repository folder has a **Worktree setup** section in Settings, Workspace, Projects (`NewWorktreesField`) with two settings rows per project, never columns, like the first lap phase:
 
-- **Carry into every new branch** (`worktree.carry` in `project_values`, a JSON list). The page lists the git-ignored files and folders at the repository (`worktree_carry_candidates`), none ticked. A secret (`is_secret_name`: `.env*`, `*.pem`, `*.key`, `id_rsa` and the like) reads **secret: only when ticked**; dependency and build folders are left out, and a large tree cannot be ticked.
+- **Carry into every new branch** (`worktree.carry` in `project_values`, a JSON list). The page lists the git-ignored files and folders at the repository (`worktree_carry_candidates`), none ticked. A secret (`is_secret_name`: `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa` and the like) reads **secret: only when ticked**; dependency and build folders are left out, and a large tree cannot be ticked.
 - **Setup after creation** (`worktree.setup` in `project_values`), prefilled from a lockfile next to its manifest (`worktree_setup_proposal`: `pnpm install`, `yarn install`, `npm install`, `bun install`, `composer install`) with **proposed from pnpm-lock.yaml** until you save. A saved empty value means no setup, an unsaved one means the proposal.
 
 When a session cuts a worktree for a project (`createProjectMount`, `forkMount`; reattaching a removed one carries nothing), `prepareNewWorktree` runs `worktree_carry_into` with exactly the ticked paths and never for a reused worktree. The command only works on a registered worktree of that repository that is not the main checkout, and each path obeys these rules (`worktree/carry.rs`): git must ignore it; a file or folder already there is never overwritten or merged into; a link is never followed, in the main checkout or among the folders of the target; a path that is absolute, climbs with `..` or enters `.git` or `.goodboy` is refused; a file over 5 MiB, a dependency folder, and a folder holding a dependency folder, more than 500 files or more than 10 MiB are never byte copied and are left to the setup step; inside a ticked folder, files with a secret name stay behind unless their own path is ticked. Each path comes back `copied` or `skipped` with its reason, and a failure never fails the mount.
@@ -268,8 +272,11 @@ A plain folder gets git only when you ask, or when git shows up by itself.
   scratch git dir outside the folder, so the folder's own `.gitignore` and
   git's global excludes count, and groups it into what goes in, dependency and
   build folders left out by default (they can be ticked back in), and files
-  that look like secrets (`.env*`, `*.pem`, `*.key`, `id_rsa` and the like),
-  which are always left out and never offered. Goodboy's own `.goodboy` and
+  that look like secrets (`.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa` and the like),
+  which are always left out and never offered. An env file that is an example by its
+  name (`.env.example`, `.env.local.example`, and the same with `.sample`, `.template`
+  or `.dist`) goes in like any other file (`is_secret_to_commit`), and it does not stop
+  a publish. An agent still asks before it reads one. Goodboy's own `.goodboy` and
   old `sessions/` folders stay out too.
 - `Make the first commit` (`folder_git_make_first_commit`) runs `git init` on
   `main` (an empty repository keeps its branch), writes the left out paths to

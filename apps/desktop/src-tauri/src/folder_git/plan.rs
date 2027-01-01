@@ -25,8 +25,10 @@ const SECRET_NAMES: &[&str] = &[
 const SECRET_EXTENSIONS: &[&str] = &["pem", "key", "p12", "pfx", "jks", "keystore"];
 
 const ENV_PREFIX: &str = ".env";
+const ENV_PATTERNS: &[&str] = &["", "rc", ".*", "-*", "_*", "rc.*", "rc-*", "rc_*"];
+const EXAMPLE_ENDINGS: &[&str] = &[".example", ".sample", ".template", ".dist"];
 
-pub(super) const ROOT_SAMPLE: usize = 3;
+const ROOT_SAMPLE: usize = 3;
 
 pub(crate) const ROOT_KEY: &str = ".";
 
@@ -63,6 +65,8 @@ pub struct PlanEntry {
     pub can_toggle: bool,
     pub is_changed: bool,
     pub ignore: Vec<String>,
+    #[serde(skip)]
+    pub secret_like_paths: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -89,6 +93,19 @@ impl PlanEntry {
             can_toggle: bucket.kind.can_toggle(),
             is_changed: false,
             ignore: Vec::new(),
+            secret_like_paths: Vec::new(),
+        }
+    }
+
+    pub(super) fn add_path(&mut self, path: &str) {
+        self.files = self.files.saturating_add(1);
+        if self.sample.len() < ROOT_SAMPLE {
+            self.sample.push(path.trim_end_matches('/').to_string());
+        }
+        for found in secret_like_paths(path) {
+            if !self.secret_like_paths.contains(&found) {
+                self.secret_like_paths.push(found);
+            }
         }
     }
 
@@ -101,8 +118,14 @@ impl PlanEntry {
     }
 }
 
+fn is_env_reading(name: &str) -> bool {
+    name.strip_prefix(ENV_PREFIX)
+        .map(|rest| rest.strip_prefix("rc").unwrap_or(rest))
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with(['.', '-', '_']))
+}
+
 fn is_secret_reading(name: &str) -> bool {
-    if name.starts_with(ENV_PREFIX) || SECRET_NAMES.contains(&name) {
+    if is_env_reading(name) || SECRET_NAMES.contains(&name) {
         return true;
     }
     name.rsplit_once('.')
@@ -113,11 +136,35 @@ pub(crate) fn is_secret_name(name: &str) -> bool {
     is_secret_reading(&as_the_disk_reads(name))
 }
 
+fn is_example_name(name: &str) -> bool {
+    let reading = as_the_disk_reads(name);
+    is_env_reading(&reading)
+        && EXAMPLE_ENDINGS
+            .iter()
+            .any(|ending| reading.ends_with(ending))
+}
+
+pub(super) fn is_secret_to_commit(name: &str) -> bool {
+    is_secret_name(name) && !is_example_name(name)
+}
+
+fn env_patterns(name: &str) -> Vec<String> {
+    let written: String = name.chars().take(ENV_PREFIX.len()).collect();
+    let own = match written == ENV_PREFIX {
+        true => Vec::new(),
+        false => vec![name.to_string(), format!("{written}.*")],
+    };
+    ENV_PATTERNS
+        .iter()
+        .map(|rest| format!("{ENV_PREFIX}{rest}"))
+        .chain(own)
+        .collect()
+}
+
 fn secret_patterns(name: &str) -> Vec<String> {
     let reading = as_the_disk_reads(name);
-    if reading.starts_with(ENV_PREFIX) {
-        let written: String = name.chars().take(ENV_PREFIX.len()).collect();
-        return as_written_too(format!("{ENV_PREFIX}*"), format!("{written}*"));
+    if is_env_reading(&reading) {
+        return env_patterns(name);
     }
     if SECRET_NAMES.contains(&reading.as_str()) {
         return as_written_too(reading, name.to_string());
@@ -162,7 +209,7 @@ pub(super) fn bucket_of(path: &str, has_goodboy_sessions: bool, root_files: Root
             ignore: vec!["/sessions/".to_string()],
         };
     }
-    if is_secret_name(last) {
+    if is_secret_to_commit(last) {
         let patterns = secret_patterns(last);
         return Bucket {
             kind: EntryKind::Secret,
@@ -212,6 +259,45 @@ pub(super) fn bucket_of(path: &str, has_goodboy_sessions: bool, root_files: Root
     }
 }
 
+fn secret_like_paths(path: &str) -> Vec<String> {
+    let folders = path
+        .char_indices()
+        .filter(|(_, letter)| *letter == '/')
+        .filter(|(end, _)| is_secret_name(last_name(&path[..*end])))
+        .map(|(end, _)| path[..=end].to_string());
+    let example = is_example_name(last_name(path)).then(|| path.to_string());
+    folders.chain(example).collect()
+}
+
+fn last_name(path: &str) -> &str {
+    let path = path.trim_end_matches('/');
+    path.rsplit('/').next().unwrap_or(path)
+}
+
+pub(super) fn exact_ignore_line(path: &str) -> String {
+    let mut line = String::from("/");
+    for letter in path.chars() {
+        if matches!(letter, '\\' | '*' | '?' | '[' | ' ') {
+            line.push('\\');
+        }
+        line.push(letter);
+    }
+    line
+}
+
+pub(super) fn paths_hidden_by<'a>(entry: &'a PlanEntry, lines: &[String]) -> Vec<&'a str> {
+    entry
+        .secret_like_paths
+        .iter()
+        .map(String::as_str)
+        .filter(|path| {
+            secret_patterns(last_name(path))
+                .iter()
+                .any(|pattern| lines.contains(pattern))
+        })
+        .collect()
+}
+
 pub(crate) fn nested_repositories(entries: &[PlanEntry]) -> Vec<String> {
     entries
         .iter()
@@ -236,10 +322,7 @@ pub(crate) fn plan_entries(paths: &[String], has_goodboy_sessions: bool) -> Vec<
             .entry((bucket.kind, bucket.key.clone()))
             .or_insert_with(|| PlanEntry::of(&bucket));
         entry.add_ignore(bucket.ignore);
-        entry.files = entry.files.saturating_add(1);
-        if entry.sample.len() < ROOT_SAMPLE {
-            entry.sample.push(path.trim_end_matches('/').to_string());
-        }
+        entry.add_path(path);
     }
     let mut entries: Vec<PlanEntry> = grouped.into_values().collect();
     entries.sort_by(entry_order);

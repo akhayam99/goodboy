@@ -99,7 +99,7 @@ fn the_plan_groups_what_goes_in_and_what_stays_out() {
             (EntryKind::Dependencies, "node_modules/", 1, true),
             (EntryKind::Output, "dist/", 1, true),
             (EntryKind::Secret, "*.pem", 2, false),
-            (EntryKind::Secret, ".env*", 2, false),
+            (EntryKind::Secret, ".env", 2, false),
             (EntryKind::System, ".DS_Store", 1, false),
         ]
     );
@@ -163,7 +163,14 @@ fn the_first_commit_keeps_every_secret_out_and_writes_the_ignore_file() {
     assert_eq!(made.branch, "main");
     assert_eq!(git_out(&root, &["symbolic-ref", "--short", "HEAD"]), "main");
     let ignore = std::fs::read_to_string(root.join(".gitignore")).unwrap();
-    for line in ["node_modules/", "/dist/", ".env*", "*.pem", ".DS_Store"] {
+    for line in [
+        "node_modules/",
+        "/dist/",
+        ".env",
+        ".env.*",
+        "*.pem",
+        ".DS_Store",
+    ] {
         assert!(ignore.lines().any(|found| found == line), "missing {line}");
     }
     assert!(git_out(&root, &["remote"]).is_empty());
@@ -200,7 +207,7 @@ fn an_ignore_file_that_is_not_utf_8_keeps_its_bytes_in_the_first_commit() {
 fn a_secret_can_never_be_asked_into_the_first_commit() {
     let root = acme_web("ask-secret");
 
-    let refused = make_first_commit_blocking(&args(&root, &[".env*"])).unwrap_err();
+    let refused = make_first_commit_blocking(&args(&root, &[".env"])).unwrap_err();
 
     assert!(matches!(refused, FolderGitError::UnknownEntry(_)));
     assert!(!root.join(".git").exists());
@@ -495,7 +502,7 @@ fn a_secret_in_capital_letters_stays_out_on_a_disk_that_tells_case_apart_too() {
         shown,
         [
             ("*.pem", 2),
-            (".env*", 2),
+            (".env", 2),
             ("*.pfx", 1),
             ("credentials.json", 1),
             ("id_rsa", 1),
@@ -504,6 +511,106 @@ fn a_secret_in_capital_letters_stays_out_on_a_disk_that_tells_case_apart_too() {
     assert_eq!(committed(&root), [".gitignore", "README.md"]);
     for name in secrets {
         assert!(super::is_ignored(&root, name).unwrap(), "{name}");
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_folder_named_like_a_secret_goes_in_as_the_preview_says() {
+    let root = temp_root("secret-folders");
+    let inside = [
+        "src/Credentials/form.ts",
+        "src/credentials/deep/id_rsa/[draft] *.ts",
+        "docs/old.key/notes.md",
+        "deploy/.env.d/readme.md",
+    ];
+    let secrets = [
+        "credentials",
+        "src/Credentials/credentials",
+        "tls.key",
+        "docs/old.key/tls.key",
+        ".env",
+        "deploy/.env.d/.env.local",
+        "id_rsa",
+    ];
+    for name in inside.iter().chain(&secrets) {
+        write(&root, name, "northwind");
+    }
+
+    let plan = first_commit_plan_blocking(&root.to_string_lossy()).unwrap();
+    let shown: u32 = plan
+        .entries
+        .iter()
+        .filter(|entry| !entry.is_left_out)
+        .map(|entry| entry.files)
+        .sum();
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    let files = committed(&root);
+    assert_eq!(shown, 4);
+    assert_eq!(files.len(), 5, "{files:?}");
+    for name in secrets {
+        assert!(super::is_ignored(&root, name).unwrap(), "{name}");
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_name_that_only_begins_like_an_env_file_goes_in() {
+    let root = temp_root("envoy");
+    for name in [
+        ".envoy.yaml",
+        ".environment.md",
+        ".env",
+        ".envrc",
+        ".envrc.local",
+        ".env-old",
+        ".env_ci",
+    ] {
+        write(&root, name, "northwind");
+    }
+
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    assert_eq!(
+        committed(&root),
+        [".environment.md", ".envoy.yaml", ".gitignore"]
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn an_env_file_that_is_an_example_by_its_name_goes_in_and_the_real_ones_stay_out() {
+    let root = temp_root("env-example");
+    let examples = [
+        ".env.dist",
+        ".env.example",
+        ".env.local.example",
+        "app/.env.sample",
+        "app/.env.template",
+    ];
+    let secrets = [
+        ".env",
+        ".env.local",
+        ".env.production",
+        ".env.example.local",
+        "app/.env",
+    ];
+    for name in examples.iter().chain(&secrets) {
+        write(&root, name, "TOKEN=northwind");
+    }
+
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    let mut expected: Vec<&str> = examples.to_vec();
+    expected.push(".gitignore");
+    expected.sort_unstable();
+    assert_eq!(committed(&root), expected);
+    for name in examples.iter().chain(&secrets) {
+        assert!(
+            super::is_secret_name(name.rsplit('/').next().unwrap()),
+            "{name} is still kept from an agent"
+        );
     }
     std::fs::remove_dir_all(root).unwrap();
 }

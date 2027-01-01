@@ -39,6 +39,6 @@ export const FIRST_COMMIT_PLAN: FirstCommitPlan = {
     }),
     entry({ key: 'node_modules/', kind: 'dependencies', files: 1204 }),
     entry({ key: 'dist/', kind: 'output', files: 38 }),
-    entry({ key: '.env*', kind: 'secret', files: 1, sample: ['.env'] }),
+    entry({ key: '.env', kind: 'secret', files: 1, sample: ['.env'] }),
   ],
 };

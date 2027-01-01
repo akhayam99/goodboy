@@ -357,7 +357,25 @@ fn goodboy_line_of(root: &Path) -> Option<String> {
     (!crate::goodboy_ignore::probe_ignored(root, &home)).then(|| GOODBOY_IGNORE.to_string())
 }
 
-fn ignore_lines(entries: &[PlanEntry], include: &[String], root: &Path) -> Vec<String> {
+fn lines_that_keep<'a>(
+    root: &Path,
+    going: impl Iterator<Item = &'a PlanEntry>,
+    lines: &[String],
+) -> Result<Vec<String>, FolderGitError> {
+    let mut kept = Vec::new();
+    for path in going.flat_map(|entry| plan::paths_hidden_by(entry, lines)) {
+        if !is_ignored(root, path)? {
+            kept.push(format!("!{}", plan::exact_ignore_line(path)));
+        }
+    }
+    Ok(kept)
+}
+
+fn ignore_lines(
+    entries: &[PlanEntry],
+    include: &[String],
+    root: &Path,
+) -> Result<Vec<String>, FolderGitError> {
     let mut lines: Vec<String> = goodboy_line_of(root).into_iter().collect();
     for entry in entries {
         let is_kept_out = entry.is_left_out && !include.contains(&entry.key);
@@ -370,7 +388,11 @@ fn ignore_lines(entries: &[PlanEntry], include: &[String], root: &Path) -> Vec<S
             }
         }
     }
-    lines
+    let going = entries
+        .iter()
+        .filter(|entry| !entry.is_left_out || include.contains(&entry.key));
+    lines.extend(lines_that_keep(root, going, &lines)?);
+    Ok(lines)
 }
 
 fn write_ignore(file: &Path, lines: &[String]) -> Result<(), FolderGitError> {
@@ -466,7 +488,7 @@ fn scaffold(
     }
     write_ignore(
         &root.join(".gitignore"),
-        &ignore_lines(&plan.entries, include, root),
+        &ignore_lines(&plan.entries, include, root)?,
     )?;
     verify_left_out(root, &plan.entries, include)?;
     run(root, &["add", "--all", "--", "."])?;

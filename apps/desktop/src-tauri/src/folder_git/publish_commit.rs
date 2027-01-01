@@ -2,16 +2,16 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::history::is_secret_path;
-use super::plan::EntryKind;
-use super::publish_entries::{exact_ignore_line, PlannedEntry};
+use super::plan::{exact_ignore_line, EntryKind};
+use super::publish_entries::PlannedEntry;
 use super::publish_plan::{
     names_of, path_set, read_publish, refuse_known_secrets, CommitAllArgs, CommitAllAuthor,
     PublishRead,
 };
 use super::undo::Undo;
 use super::{
-    author_of, commit, goodboy_line_of, run, write_ignore, CommitAuthor, FirstCommit,
-    FolderGitError, PlanStart,
+    author_of, commit, goodboy_line_of, lines_that_keep, run, write_ignore, CommitAuthor,
+    FirstCommit, FolderGitError, PlanStart,
 };
 use crate::proc::git::Git;
 
@@ -19,6 +19,7 @@ const IGNORE_FILE: &str = ".gitignore";
 
 struct Choice<'a> {
     kept_out: Vec<&'a PlannedEntry>,
+    going: Vec<&'a PlannedEntry>,
 }
 
 fn choice_of<'a>(
@@ -40,9 +41,8 @@ fn choice_of<'a>(
         true => !(row.entry.can_toggle && args.include.contains(&row.entry.key)),
         false => row.entry.can_toggle && args.leave_out.contains(&row.entry.key),
     };
-    Ok(Choice {
-        kept_out: rows.iter().filter(is_kept_out).collect(),
-    })
+    let (kept_out, going) = rows.iter().partition(is_kept_out);
+    Ok(Choice { kept_out, going })
 }
 
 fn is_named_only_here(row: &PlannedEntry) -> bool {
@@ -71,6 +71,8 @@ fn write_ignores(
             }
         }
     }
+    let going = choice.going.iter().map(|row| &row.entry);
+    shared.extend(lines_that_keep(root, going, &shared)?);
     write_ignore(&root.join(IGNORE_FILE), &shared)?;
     write_ignore(exclude, &private)
 }

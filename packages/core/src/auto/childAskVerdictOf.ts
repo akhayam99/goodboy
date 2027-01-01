@@ -117,7 +117,7 @@ type NameParams = {
 };
 
 const isSecretName = ({ name }: NameParams): boolean =>
-  SECRET_SEGMENTS.has(name) || name.startsWith('.env');
+  SECRET_SEGMENTS.has(name) || /^\.env(?:rc)?(?:$|[._-])/.test(name);
 
 const hasSecretEnding = ({ name }: NameParams): boolean =>
   SECRET_ENDINGS.some((ending) => name.endsWith(ending));
