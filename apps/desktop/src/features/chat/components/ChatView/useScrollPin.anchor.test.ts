@@ -106,6 +106,47 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('useScrollPin when a row arrives above the last one', () => {
+  it('is back at the end before anything else runs', async () => {
+    const box = { scrollHeight: 1000, scrollTop: 500, clientHeight: 500 };
+    const { answer } = openDom({ box, answerTop: 900, answerHeight: 100 });
+    expect(box.scrollTop).toBe(500);
+
+    box.scrollHeight = 1040;
+    answer.before(document.createElement('div'));
+    await act(async () => {});
+
+    expect(box.scrollTop).toBe(540);
+  });
+
+  it('is back at the end when a line above wraps', async () => {
+    const box = { scrollHeight: 1000, scrollTop: 500, clientHeight: 500 };
+    const { answer } = openDom({ box, answerTop: 900, answerHeight: 100 });
+    const line = document.createTextNode('The plan');
+    answer.before(line);
+    await act(async () => {});
+
+    box.scrollHeight = 1024;
+    line.data = 'The plan is ready. Approve it and I start.';
+    await act(async () => {});
+
+    expect(box.scrollTop).toBe(524);
+  });
+
+  it('leaves a reader who scrolled up where they are', async () => {
+    const box = { scrollHeight: 1000, scrollTop: 500, clientHeight: 500 };
+    const { answer, result } = openDom({ box, answerTop: 900, answerHeight: 100 });
+    act(() => result.current.userInput.onRelease());
+    box.scrollTop = 200;
+
+    box.scrollHeight = 1040;
+    answer.before(document.createElement('div'));
+    await act(async () => {});
+
+    expect(box.scrollTop).toBe(200);
+  });
+});
+
 describe('useScrollPin answer anchor', () => {
   it('follows the bottom while the answer top is below the top of the view', () => {
     const box = { scrollHeight: 1000, scrollTop: 0, clientHeight: 500 };

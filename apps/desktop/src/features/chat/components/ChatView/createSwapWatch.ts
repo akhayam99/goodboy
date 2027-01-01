@@ -1,5 +1,6 @@
 type Params = {
   readonly content: Element;
+  readonly onChange: () => void;
 };
 
 export type SwapWatch = Readonly<{
@@ -7,14 +8,17 @@ export type SwapWatch = Readonly<{
   dispose: () => void;
 }>;
 
-export const createSwapWatch = ({ content }: Params): SwapWatch => {
+export const createSwapWatch = ({ content, onChange }: Params): SwapWatch => {
   let frame: number | null = null;
-  const observer = new MutationObserver(() => {
-    frame ??= requestAnimationFrame(() => {
-      frame = null;
-    });
+  const observer = new MutationObserver((changes) => {
+    if (changes.some(({ type }) => type === 'childList')) {
+      frame ??= requestAnimationFrame(() => {
+        frame = null;
+      });
+    }
+    onChange();
   });
-  observer.observe(content, { childList: true, subtree: true });
+  observer.observe(content, { childList: true, characterData: true, subtree: true });
   return {
     hasSwapped: () => frame !== null,
     dispose: () => {

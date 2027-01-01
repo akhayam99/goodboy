@@ -317,7 +317,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     measureBehind();
   }, [anchorKey, agentId, writePinned, lastTurnOf, fitTail, applyFollow, measureBehind]);
 
-  const onContentResize = useCallback(() => {
+  const followContent = useCallback(() => {
     fitTail();
     applyFollow();
     measureBehind();
@@ -332,15 +332,15 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     if (content === null || content === observedRef.current) {
       return;
     }
-    const observer = observerRef.current ?? new ResizeObserver(onContentResize);
+    const observer = observerRef.current ?? new ResizeObserver(followContent);
     observer.disconnect();
     observer.observe(content);
     observer.observe(el);
     observerRef.current = observer;
     observedRef.current = content;
     swapWatchRef.current?.dispose();
-    swapWatchRef.current = createSwapWatch({ content });
-  }, [onContentResize]);
+    swapWatchRef.current = createSwapWatch({ content, onChange: followContent });
+  }, [followContent]);
 
   useEffect(
     () => () => {
