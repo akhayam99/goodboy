@@ -143,7 +143,7 @@ place it stands in and the file it leads to.
   plain text in the folders of `FOLDERS_OF_ADDED_AGENTS`. In the person's own
   repositories Goodboy doesn't ask about those folders, except `.grok`: what such
   an agent loads there is between the person and that agent, and the note of the
-  turn says that Goodboy can't hold it back
+  turn says that the agent can load it anyway
 - **The answer is where the question is.** Rules lists each project and, under the
   name of its folder, each folder of an open session whose content has no yes. A
   yes or a no covers the content that was shown, and the part of it that git

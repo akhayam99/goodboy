@@ -35,7 +35,7 @@ describe('repoTrustNoteOf', () => {
       "The agent config in gb-7k2q9x didn't load: a skill that can run commands by itself (relay). Trust it in Workspace, Rules, to load it.",
     );
     expect(repoTrustNoteOf({ folder: 'gb-7k2q9x', inspection, isAddedAgent: true })).toBe(
-      "The agent config in gb-7k2q9x isn't trusted: a skill that can run commands by itself (relay). Goodboy can't hold it back from an agent you added. Look at it in Workspace, Rules.",
+      "The agent config in gb-7k2q9x isn't trusted: a skill that can run commands by itself (relay). An agent you added can load it anyway. Look at it in Workspace, Rules.",
     );
     expect(
       repoTrustNoteOf({ folder: 'gb-7k2q9x', inspection: { ...inspection, state: 'fork' } }),

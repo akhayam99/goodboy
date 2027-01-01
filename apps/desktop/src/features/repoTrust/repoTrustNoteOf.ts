@@ -24,7 +24,7 @@ export const repoTrustNoteOf = ({
   const state = inspection?.state;
   if (state === 'ask' || state === 'declined') {
     return isAddedAgent
-      ? `The agent config in ${folder} isn't trusted${foundIn({ inspection })}. Goodboy can't hold it back from an agent you added. Look at it in Workspace, Rules.`
+      ? `The agent config in ${folder} isn't trusted${foundIn({ inspection })}. An agent you added can load it anyway. Look at it in Workspace, Rules.`
       : `The agent config in ${folder} didn't load${foundIn({ inspection })}. Trust it in Workspace, Rules, to load it.`;
   }
   if (state === 'fork') {

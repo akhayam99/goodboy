@@ -52,10 +52,11 @@ const trustRowsOf = ({ settled }: SettledParams): ReadonlyArray<RepoTrustRowData
         : [...kept, row];
     }, []);
 
-const placesOf = async ({ projects }: Params): Promise<ReadonlyArray<Place>> => {
+const trustPlacesOf = async ({ projects }: Params): Promise<ReadonlyArray<Place>> => {
   const open = await listOpenFolders();
+  const projectOf = new Map(projects.map((project) => [project.id, project]));
   const folders = open.flatMap(({ projectId, worktreePath, branch }) => {
-    const project = projects.find((one) => one.id === projectId);
+    const project = projectId === null ? undefined : projectOf.get(projectId);
     return project === undefined || project.rootPath === worktreePath
       ? []
       : [{ project, path: worktreePath, branch }];
@@ -72,7 +73,7 @@ export const useRepoTrustRows = ({ projects }: Params): Result => {
 
   const reload = useCallback(async () => {
     const claimed = latest.claim({ key: READ_KEY });
-    const settled: SettledParams['settled'] = await placesOf({ projects }).then(
+    const settled: SettledParams['settled'] = await trustPlacesOf({ projects }).then(
       (places) =>
         Promise.allSettled(
           places.map(async (place): Promise<RepoTrustRowData> => ({

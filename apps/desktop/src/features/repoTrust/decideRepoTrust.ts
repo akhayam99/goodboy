@@ -23,7 +23,7 @@ export const decideRepoTrust = async ({ path, inspection, isTrusted }: Params): 
   if (digest === null) {
     return;
   }
-  const ofANewFolder = await digestOfANewFolder({ path, inspection }).catch(() => null);
+  const ofANewFolder = await digestOfANewFolder({ path, inspection });
   const digests = [
     ...(ofANewFolder === null || ofANewFolder === digest ? [] : [ofANewFolder]),
     digest,
