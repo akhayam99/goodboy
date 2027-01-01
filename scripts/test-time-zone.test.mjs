@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { offsetHoursFor, posixZoneFor, timeZoneFor } from './test-time-zone.mjs';
+import { DESKTOP_SHARDS } from './ci-changes.mjs';
+import { offsetHoursFor, posixZoneFor, timeZoneFor, zoneOfShard } from './test-time-zone.mjs';
 
 const localHourIn = ({ zone, at }) => {
   const original = process.env.TZ;
@@ -59,12 +60,33 @@ describe('timeZoneFor', () => {
   });
 });
 
+describe('zoneOfShard', () => {
+  const zonesOf = ({ count }) =>
+    Array.from({ length: count }, (_, index) => zoneOfShard({ shard: `${index + 1}/${count}` }));
+
+  it('runs one shard in UTC and one west of it, the rest a day ahead', () => {
+    const zones = zonesOf({ count: DESKTOP_SHARDS });
+    assert.deepEqual(zones.slice(-2), ['UTC', 'Pacific/Pago_Pago']);
+    assert.deepEqual([...new Set(zones.slice(0, -2))], ['Pacific/Kiritimati']);
+    assert.deepEqual(new Set(zonesOf({ count: 3 })).size, 3);
+  });
+
+  it('stays ahead of UTC when a change needs one or two shards', () => {
+    for (const count of [1, 2]) {
+      assert.deepEqual([...new Set(zonesOf({ count }))], ['Pacific/Kiritimati']);
+    }
+  });
+});
+
 describe('the time zones of the workflows', () => {
   const workflowOf = ({ file }) =>
     readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), 'utf8');
 
-  it('runs the shards a day ahead of UTC, on a pull request too', () => {
-    assert.match(workflowOf({ file: 'ci.yml' }), /^ {10}TZ: Pacific\/Kiritimati$/m);
+  it('gives every shard its zone, on a pull request too', () => {
+    assert.match(
+      workflowOf({ file: 'ci.yml' }),
+      /^ {10}TZ="\$\(node scripts\/test-time-zone\.mjs --shard "\$SHARD"\)"$/m,
+    );
   });
 
   it('runs the far west and both sides of midnight on main, when queued to merge and at night', () => {

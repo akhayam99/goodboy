@@ -257,10 +257,12 @@ jobs:
 
       - name: test
         env:
-          TZ: Pacific/Kiritimati
           SCOPE: ${{ needs.changes.outputs.scope }}
           SHARD: ${{ matrix.shard }}
         run: |
+          TZ="$(node scripts/test-time-zone.mjs --shard "$SHARD")"
+          export TZ
+          echo "time zone $TZ"
           if [ "$SCOPE" = "full" ]; then
             pnpm --filter @goodboy/desktop exec vitest run --project unit --no-passWithNoTests --shard="$SHARD"
             exit 0

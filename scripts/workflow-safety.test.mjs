@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
@@ -205,4 +206,45 @@ describe('a release', () => {
     const { block } = jobs.find(({ id }) => id === 'proof');
     assert.doesNotMatch(block, /: write|secrets\.|continue-on-error/);
   });
+});
+
+describe('the key of a cached helper', () => {
+  const HELPERS = 'apps/desktop/src-tauri/helpers';
+  const NOT_BUILT = ['.gitignore', 'DEPENDENCIES.md', 'examples/', 'tests/'];
+  const SHARED = [`${HELPERS}/build-release.sh`, 'rust-toolchain.toml'];
+
+  const keysOf = ({ crate }) =>
+    sources.flatMap(({ path, text }) =>
+      [...text.matchAll(/goodboy-([a-z]+)-[^\n]*?hashFiles\(([^)]*)\)/g)]
+        .filter(([, name]) => name === crate)
+        .map(([, , files]) => ({
+          path,
+          patterns: [...files.matchAll(/'([^']+)'/g)].map(([, pattern]) => pattern),
+        })),
+    );
+
+  const isCovered = ({ file, patterns }) =>
+    patterns.some((pattern) =>
+      pattern.endsWith('**') ? file.startsWith(pattern.slice(0, -2)) : file === pattern,
+    );
+
+  for (const crate of ['transcribe', 'speak']) {
+    it(`moves with every file that ${crate} is built from, wherever it is written`, () => {
+      const folder = `${HELPERS}/${crate}/`;
+      const built = execFileSync('git', ['ls-files', folder], { cwd: root, encoding: 'utf8' })
+        .split('\n')
+        .filter((file) => file !== '')
+        .filter((file) => !NOT_BUILT.some((start) => file.slice(folder.length).startsWith(start)));
+      assert.ok(built.some((file) => file.startsWith(`${folder}src/`)));
+      const keys = keysOf({ crate });
+      assert.ok(keys.length >= 2, `${crate} has its key in the action and in the lookup`);
+      for (const { path, patterns } of keys) {
+        assert.deepEqual(
+          [...built, ...SHARED].filter((file) => !isCovered({ file, patterns })),
+          [],
+          path,
+        );
+      }
+    });
+  }
 });
