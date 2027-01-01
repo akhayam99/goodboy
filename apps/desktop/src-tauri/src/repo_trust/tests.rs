@@ -185,6 +185,7 @@ fn an_edit_of_a_trusted_skill_asks_again_and_one_of_a_plain_skill_does_not() {
 fn git_in(dir: &Path, args: &[&str]) {
     let status = std::process::Command::new("git")
         .current_dir(dir)
+        .args(["-c", "core.autocrlf=false"])
         .args(args)
         .status()
         .unwrap();
@@ -832,17 +833,22 @@ fn a_yes_to_the_main_folder_covers_the_same_content_in_a_worktree_and_no_other()
 #[test]
 fn a_yes_to_the_main_folder_never_covers_servers_only_a_new_folder_would_start() {
     let skill = ".claude/skills/relay/SKILL.md";
-    for servers in [".goodboy/.mcp.json", ".goodboy/worktrees/.mcp.json"] {
+    for levels_up in [0, 1] {
         let main = repo(&[(skill, SKILL_WITH_HOOKS), (".mcp.json", "{}")]);
+        let top = crate::util::native_path::canonicalize(&main).unwrap();
+        let parent = crate::worktree::WorktreeHome::of(&top).parent;
+        let folder = parent.ancestors().nth(levels_up).unwrap();
+        if levels_up > 0 && !folder.starts_with(&top) {
+            continue;
+        }
         git_in(&main, &["init", "-q", "-b", "main"]);
         git_in(&main, &["add", "."]);
         assert!(inspect_a_new_folder(&main).digest.is_some());
 
-        let hidden = main.join(servers);
-        fs::create_dir_all(hidden.parent().unwrap()).unwrap();
-        fs::write(&hidden, "{}").unwrap();
+        fs::create_dir_all(folder).unwrap();
+        fs::write(folder.join(".mcp.json"), "{}").unwrap();
         assert_eq!(inspect(&main).files, [skill, ".mcp.json"]);
-        assert_eq!(inspect_a_new_folder(&main).digest, None, "{servers}");
+        assert_eq!(inspect_a_new_folder(&main).digest, None, "{levels_up}");
     }
 }
 
