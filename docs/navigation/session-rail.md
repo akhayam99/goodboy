@@ -530,7 +530,7 @@ sessions), and **Reset** while anything is off its default.
   chevron sits outside `BackButton`, `DrawerFrame` and the history arrows (with a
   named allowlist).
 - `one-back-button-per-head.test.tsx` walks the titled pages, and
-  `scenes.registry.test.tsx` holds the same on every scene (`pageHeadFaults`): one back
+  the scene sweep holds the same on every scene (`pageHeadFaults`): one back
   button per head, no other button left of the title, a title of one line.
 - `backWords.app.test.tsx` walks six real paths and reads the word and the page at each
   step back.

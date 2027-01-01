@@ -7,10 +7,8 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastProvider } from '../../../shared/components/Toast';
-import { pageHeadFaults } from '../../../test/pageHeadFaults';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../../store/storyHarness';
 import { MockScene } from './index';
 import { MOCK_SCENES } from './registry';
@@ -23,20 +21,12 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 beforeEach(async () => {
   await resetStoryStore();
-  const logError = console.error;
-  vi.spyOn(console, 'error').mockImplementation((...args: ReadonlyArray<unknown>) => {
-    if (args.map(String).join(' ').includes('fetch failed: Authorization')) {
-      return;
-    }
-    logError(...args);
-  });
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
 });
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   window.history.replaceState(null, '', '/');
-  vi.restoreAllMocks();
 });
 
 describe('scene registry', () => {
@@ -71,23 +61,4 @@ describe('scene registry', () => {
     );
     expect(screen.queryByText('Workspaces')).toBeNull();
   });
-
-  it.each(Object.entries(MOCK_SCENES))(
-    'renders %s without crashing, with one back button per page',
-    async (id, Scene) => {
-      render(
-        <ToastProvider>
-          <Scene />
-        </ToastProvider>,
-      );
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(10_000);
-      });
-      expect(document.body.textContent?.trim() ?? '').not.toBe('');
-      if (id !== 'crash-report') {
-        expect(document.body.textContent).not.toContain('Something went wrong');
-      }
-      expect(pageHeadFaults({ root: document })).toEqual([]);
-    },
-  );
 });

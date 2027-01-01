@@ -6,7 +6,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DESKTOP = join(ROOT, 'apps', 'desktop');
 const SOURCE = join(DESKTOP, 'src');
 const TEST_FILE = /\.test\.tsx?$/;
-const SCENE_BACKED = /MockScene\/|Seed['"]|sceneClock/;
+const SCENE_BACKED = /MockScene\/|Seed['"]|sceneClock|sweepScenes/;
 
 const walk = ({ directory }) =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {

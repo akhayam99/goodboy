@@ -347,12 +347,21 @@ reach: they have no scene.
 
 ### Scene registry
 
-The registry smoke test renders every scene through the story store harness and
-checks the committed sorted scene list. Regenerate that list with
+`scenes.registry.test.tsx` checks the committed sorted scene list. Regenerate that list with
 `GOODBOY_UPDATE_BASELINE=1` when adding or removing scenes. Duplicate ids fail at
 module load with both file names; unknown ids render an alert instead of silently
-opening the workspace. The accessibility suite remains the owner of violation
-baselines.
+opening the workspace.
+
+The scene sweep (`MockScene/testing/sweepScenes.tsx`, run by
+`scenes.sweep.first.test.tsx` and `scenes.sweep.second.test.tsx`, half the scenes each) mounts every scene once
+through the story store harness and holds the rules that every scene must keep: it
+renders without a crash, one back button per page, at most one filled button per row
+and header, and every object row opens our menu. A new rule about every scene goes in
+there, never in a test that mounts them all again: 1,500 mounts take minutes. A test
+of one scene does not check that the scene is registered: the list does. It runs axe
+only when the scene waits for answers, because the accessibility suite mounts every
+scene with a backend that never answers. The accessibility suite remains the owner of
+violation baselines.
 
 ### Scene measures
 
