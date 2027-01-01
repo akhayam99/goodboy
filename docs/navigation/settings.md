@@ -104,6 +104,9 @@ form) open the Projects tab, `models` and every model task id open the Models ta
 `security-findings` to Permissions, `branches` and `after-merge` to Branches,
 `review-replies` to Replies and commits). An unknown id opens Projects.
 
+Inside Settings, `appSectionOf` opens the old `updates` id on **Updates and backup**
+and `advanced` on **Editor, terminal, git**; an unknown id opens the first page.
+
 - `SettingsStudio` keeps a legacy `scope: 'workspace'` focus as a redirect only: it
   replaces the history entry with the Workspace page (`openWorkspacePage`) and
   remembers nothing. So do the old app links `branches` and `security-findings`.

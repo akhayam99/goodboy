@@ -102,7 +102,9 @@ it keeps only Settings ([shell/sidebar.md](shell/sidebar.md#the-sidebar-foot)).
    place declares its `group` and its `meaning` there, and `ShellLeft/columnDoors.ts`
    reads both. The `setup` group (Accounts) sits at the foot.
 3. **Pinned** (`PinnedSessions`): the pinned sessions of the workspace, each a
-   `PinnedRow` with a readable title and its status mark at the right end. Right
+   `PinnedRow` with a readable title and its status mark at the right end: a warning dot
+   when the session needs you, unless a reason is an error, and an info dot while it runs
+   (`switcherDotOf`). Right
    click, Shift+F10 and the menu key on a row open the `session` menu
    (`useObjectMenuTrigger`); the row has no three dots. Rename from there opens the
    session and edits in its head. The section is absent while nothing is pinned, and
