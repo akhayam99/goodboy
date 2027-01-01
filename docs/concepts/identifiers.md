@@ -14,7 +14,7 @@ Session stages, in `SessionStage`: `attention` (**needs you**), `running`,
 A fix run raises `attention` too:
 
 - a comment that **Needs you** gives the reason `fix-needs-you` (it opens the
-  Review tab)
+  Comments tab)
 - a comment that **Couldn't fix** (not one you stopped, not a failed push) gives
   `fix-couldnt-fix`
 - a push that failed gives `push-failed`, in red, and sends its own

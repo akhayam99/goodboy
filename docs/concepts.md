@@ -49,7 +49,8 @@ A few rules are always true:
 
 - A single repository is a workspace with one project
 - A session belongs to the workspace, never to a project
-- Every session starts with one agent, and always has at least one
+- A session started with **Start** has a Lead from the first turn. One opened with
+  **Start blank** has no agent until you start a run
 - Goodboy creates or rewrites git history of its own only when you ask: tracking
   a folder with git, publishing it, amend, squash, a fix run. Creating or
   mounting a project leaves history as it is

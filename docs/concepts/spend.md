@@ -7,10 +7,9 @@
 
 ## Providers and routing
 
-Goodboy works with eight providers: **Claude**, **Cursor**, **Codex**,
-**Gemini**, **Copilot**, **OpenCode**, **OpenRouter** and **Moonshot**. You set
-their order and budgets and turn each on or off per session, and Goodboy decides
-where each piece of work goes.
+The providers are the ids of `packages/types/src/provider-registry.ts`, a service
+you add yourself and an agent that speaks ACP included. You set their order and
+budgets, and Goodboy decides where each piece of work goes.
 
 - A provider past its budget limit hands work to the next one. It warns at 80% of
   the limit you pick.

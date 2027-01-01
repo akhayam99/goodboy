@@ -232,9 +232,7 @@ A pull request waiting on you in Tasks shows **Review pull request** in place of
 
 #### Tools beside the page
 
-A thin column of icons sits at the right of every screen, under the caption **Tools**. It holds **Terminal** (⌃\` or ⌘⌥T) and **Browser**. They open beside whatever you are doing and stay open as you move between pages. Each session keeps its own tools, and they come back when you return to it. With a dock open, the column sits on the dock's left edge. See [Terminal](keyboard.md#terminal) and [Browser](keyboard.md#browser).
-
-Hover a tool to read its name and key.
+The tools sit at the bottom right of every screen: **Terminal**, **Browser**, **Monitoring**, **Ask** and **Fido**. They open beside whatever you are doing and stay open as you move between pages. Hover a tool to read its name and key. See [Tools beside the page](workspace.md#tools-beside-the-page).
 
 #### Other views of a session
 
@@ -250,19 +248,9 @@ The other views of a session open from its head and from the keyboard:
 
 **Context** opens on Goal. Its cards share one menu for editing, versions and who reads them.
 
-#### Agents
-
-**Agents** lists every agent of the session as a tree, the same set as the Runs tab. Each run sits with its agents under it, a Lead first, and an agent you started yourself shows as one row with its state word.
-
-- The tree follows the run you have open, or shows only what is live when nothing is open. **All runs** opens the list of runs.
-- Click an agent, or press Enter on it, to read it in the page beside the tree. The tree stays open with that agent selected.
-- **j** and **k** with focus on a row open the next and the previous agent.
-- A session with nothing live says "Nothing live right now".
-- On a narrow window the panel lies over the page, and Esc closes it.
-
 #### Runs
 
-All the work of a session lives in one rail entry, **Runs**: the runs a Lead leads, older preset and orchestrated runs, and the agents you started. One row per request, newest first.
+All the work of a session lives in one tab, **Runs**: the runs a Lead leads, older preset and orchestrated runs, and the agents you started. One row per request, newest first.
 
 - Each row says who leads it: "Lead", "Lead · plan Fix flaky tests" when the Lead follows a preset, and "Agent · Scout" for an agent you started before. An older row keeps its own line, "Workflow · Preset Fix a layout", and an orchestrated one adds a gray "older run".
 - The page says what it holds in one gray line under its title, whether it is empty or full.

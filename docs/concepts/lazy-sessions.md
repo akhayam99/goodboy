@@ -25,14 +25,15 @@ A repo project joins the session when Goodboy **materializes** it as a **mount**
 a git worktree under the repository's own `.goodboy/worktrees/`. It happens only
 when the work needs it:
 
-1. A workflow step that writes files materializes every project named in the run
-   goal, the step prompt and the plan it follows, before it starts. This is how
-   a planner says which projects the work touches.
-2. You press the **+ project** chip in the session's scope bar.
-3. An agent asks through the [query bridge](../query-bridge.md).
-4. In a workspace with exactly one project, the first turn materializes it.
+1. At the start, for the folders the task needs when none is pinned
+   (`mountTaskFolders`, [../mounts.md](../mounts.md#who-picks-the-folders)). A
+   blank session mounts none.
+2. When you press **Mount a project** under Branches on the Overview.
+3. When an agent asks, through the [query bridge](../query-bridge.md) or with a
+   line in its reply. The Lead does the same for an agent that has to write.
 
-Each needs a reason, saved in the session's activity; a blank reason is refused
+Two more per session are free, and the next waits for your yes
+(`materializationGate`). Each needs a reason, saved in the session's activity; a blank reason is refused
 before anything happens. An agent asks like this (the verb lives in
 `apps/desktop/src-tauri/src/query_bridge/project.rs`):
 

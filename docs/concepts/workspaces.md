@@ -153,8 +153,7 @@ Documents copy free of git words.
   (`savedVersionsBytes`, summed in Rust).
 - Home names a one folder workspace by its face (`workspaceFaceLabel`), and the
   folder's row in Projects settings switches it ([../navigation.md](../navigation.md)).
-- A session that edits it in place names the folder and what agents do there on
-  the rail's **Folder** card, shows a folder card under Branches on the Overview
+- A session that edits it in place shows a **Folder** section on the Overview
   (`SessionOverviewPane/FolderCard.tsx`, changes from `turnChanges`), and ends
   each writing turn in a card with Open in Changes and Undo changes from this
   reply (`features/chat/components/TurnChangesCard/`).

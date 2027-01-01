@@ -34,9 +34,7 @@ everything that streams in between.
 
 ## Ask
 
-**Ask** answers a question about the whole session. ⌘L, **Ask about this
-session** in Search or run, or **Ask** in the right rail opens its pane, and the
-foot of the Overview keeps a field that opens it.
+**Ask** answers a question about the whole session. ⌘L opens it beside the page.
 
 - It is not an agent: never on the board, in the agent count or in an agent's
   chat, and it never changes the work.

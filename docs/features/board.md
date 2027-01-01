@@ -64,7 +64,7 @@ See what waits on you at the top of the **Running** lane. A session that needs y
 
 Each card reads like a lane card: the title, the repository, then how long it waited and why, such as "Waiting 5h. Which currency rounds first?". The reason is the question itself, or the words of the state, such as "An agent failed". It wraps to four lines at most. A session with two open questions is one card that says "2 questions". Hover it, or focus it with the keyboard, for its branches.
 
-The lane count holds every card. The number on **Board** in the places rail counts the sessions that need you.
+The lane count holds every card. The number on **Board** in the sidebar counts the sessions that need you.
 
 A card resolves nothing on the Board. Click it and its session opens on its Overview, whatever waits and whichever agent runs. The question, the plan or the run that waits is one click away there.
 

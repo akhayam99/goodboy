@@ -168,11 +168,11 @@ Pair Goodboy for iPhone with this Mac and follow your sessions from the phone ov
 
 - **Pair an iPhone** in Search or run shows a QR code to scan with the phone.
 - The **iPhone** page in Settings lists your paired phones and what each may do. A phone paired before merging got its own switch has it off, and its row says so until you read it. It joins the Settings pages once a phone is paired.
-- A phone icon sits before the bell in the top bar and shows whether the phone is Live or Offline.
+- The **Now** pill in the top bar shows whether the phone is Live or Offline.
 
 ### Settings
 
-Settings opens from the foot of the places rail or with **⌘,**, on the page you used last. It is a page like the others: the places rail stays visible.
+Settings opens from the foot of the sidebar or with **⌘,**, on the page you used last. It is a page like the others, so the sidebar stays visible.
 
 #### Pages
 
@@ -194,7 +194,7 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 
 #### Look and alerts
 
-- **Look** holds the theme, **Glass** and **More contrast**. Search or run has the theme too: type Theme for **Theme: dark**, **Theme: light** and **Theme: system**.
+- **Look** holds the theme, **Glass** and **More contrast**. The top bar has a button for the theme and one for the glass. Search or run has the theme too: type Theme for **Theme: dark**, **Theme: light** and **Theme: system**.
 - **More contrast** gives stronger borders, hover marks and quiet text. It turns on by itself when your system asks for more contrast, and on request with the switch, which is remembered on this Mac.
 - **Glass** lets your desktop show through the left column, the bars and the menus. The page you read stays solid. Search or run has it too: **Turn on glass** and **Turn off glass**. The choice is remembered on this Mac.
 - **When an agent needs you** holds **Banner** and **Number on the Dock icon**. The banner asks once and the number starts on. Both are remembered on this Mac.

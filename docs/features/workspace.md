@@ -54,9 +54,9 @@ What each turn changed stays in the session's [file versions](overview.md#change
 
 ### Workspace with several folders
 
-Keep your repos together as one workspace, and let one session work across several of them. The **Projects** card of a session lists each repo it touches, with its branch and the size of its changes. A folder gets a branch only when an agent needs to edit it.
+Keep your repos together as one workspace, and let one session work across several of them. **Branches**, on the Overview of a session, lists each repo it touches, with its branch and the size of its changes. A folder gets a branch only when an agent needs to edit it.
 
-The **+** on the card adds another workspace folder, or connects a new repo or folder to the workspace from the same list.
+**Mount a project** adds another folder of the workspace. **Choose a folder**, in the same list, connects a new one.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-several-projects-dark.webp">
@@ -141,16 +141,16 @@ Open any session from one list. **Sessions**, at the top left of the bar, or **�
 
 ### Tools beside the page
 
-Open Terminal, Browser, Ports or Ask from the right rail and the tool opens in the dock beside the page, the same on every screen. The page narrows to make room, and a Terminal or Browser that would cover the page opens under it instead. The dock is yours for the whole window: changing session or cell moves nothing, and a restart brings every open tool back where it was. Each tool's head names what it looks at, the session or the workspace.
+Open Terminal, Browser, Monitoring, Ask or Fido at the bottom right, and the tool opens in the dock beside the page, the same on every screen. The page narrows to make room, and a Terminal or Browser that would cover the page opens under it instead. The dock is yours for the whole window: changing session or cell moves nothing, and a restart brings every open tool back where it was. Each tool's head names what it looks at, the session or the workspace.
 
 Close the last tool and the page is whole again. The tools stay open as you move between the Board and your sessions, and a session remembers how you laid them out.
 
 #### In the dock
 
-- Terminal, Browser, Ports and Ask fill it in up to four columns of two, and every one of them drags, as wide as the page's minimum allows.
+- The tools fill it in up to four columns of two, and every one of them drags, as wide as the page's minimum allows.
 - The agent or a pull request opens beside them. Drag a branch row from the Overview into the dock to open it where the pointer lands.
 - A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor. A tool with something going on stays in view. A toast says what folded, with **Undo**. A wider window brings the columns back.
-- Drag a tool from the right rail into the dock or under the page, and back. The moves in ⌘K do the same. Every panel head menu has **Move to the bottom** or **Move to the right**, and **Maximize** with **Restore**.
+- Drag a tool from the bottom right into the dock or under the page, and back. The moves in ⌘K do the same. Every panel head menu has **Move to the bottom** or **Move to the right**, and **Maximize** with **Restore**.
 - Drag a tool by its head to place it anywhere in the dock. Thin lines show only the places that change the layout, and one outline shows where the tool lands. The panels already there slide aside to make room, and slide back if you let go elsewhere or press Esc.
 - A panel has five places. Its four edge bands stack or split the tool beside it, and the center turns the tool into a tab. A line in the tab strip shows where the tab lands. The edges of the dock place the tool at the far left or right.
 - No label sits on a place. A chip at the pointer says the result, such as where the tool lands or what it joins.
@@ -163,7 +163,7 @@ Close the last tool and the page is whole again. The tools stay open as you move
 
 #### Terminal in the dock
 
-⌃` opens the terminal like the rail does, beside the page.
+⌃` opens the terminal beside the page.
 
 The terminal has one tab per worktree of the session, named after its project. A shell that ends with an error keeps its output and offers Restart.
 
@@ -197,7 +197,7 @@ Every 5 minutes Goodboy fetches origin for each repo. It compares the local base
 - The list that opens holds only the projects behind, starred first. Each has **Pull**, and **Pull all** is on top for two or more.
 - A project that is pulled says **Up to date**, then leaves the list. You can close the list while a pull runs. If one fails after that, the count turns amber and the bell tells you.
 - **Open projects** at the bottom goes to **Projects**, and so does a click on **Workspace**.
-- Its row reads **3 behind**, with **Pull**, on **Projects** and on the **Projects** card of the Overview.
+- Its row reads **3 behind**, with **Pull**, on **Projects** and on the **Projects** card of **Workspace › Overview**.
 - A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so its row opens the terminal there for you to merge or rebase.
 - When origin can't be reached, its row has **Retry**, and there is no toast.
 
@@ -260,7 +260,7 @@ With Read only here, a run changes nothing at any level, and Start says so in on
 
 See what runs on this Mac, grouped by session, and stop what you don't need.
 
-**Monitoring** on the right rail opens a panel beside your page. Its dot and number count what the panel lists for this session, and nothing shows when it lists nothing there. It warns when a pinned port is down, a process stayed hot or a port is in use in two worktrees.
+**Monitoring**, at the bottom right, opens a panel beside your page. Its dot and number count what the panel lists for this session, and nothing shows when it lists nothing there. It warns when a pinned port is down, a process stayed hot or a port is in use in two worktrees.
 
 #### Groups and rows
 
@@ -280,7 +280,7 @@ A refused stop leaves the row and reports why. After a stop the pane says "Stopp
 
 #### Attention
 
-One line on top names the worst case. It is a process over 80% of a core for three minutes, one over 2 GB of memory, or one that looks stuck. It can also be a pinned port that fell or a port also in use in another worktree. **Show** filters the list to it and **Stop it** stops it. The rail count and the Now chip say the same in one line. Nothing pops up and nothing plays a sound.
+One line on top names the worst case. It is a process over 80% of a core for three minutes, one over 2 GB of memory, or one that looks stuck. It can also be a pinned port that fell or a port also in use in another worktree. **Show** filters the list to it and **Stop it** stops it. The count on **Monitoring** and the **Now** pill say the same in one line. Nothing pops up and nothing plays a sound.
 
 With nothing running the page says **Nothing is running**. It works on macOS and Linux.
 
