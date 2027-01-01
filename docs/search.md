@@ -56,7 +56,7 @@ skips the delete trigger still leaves one doc.
 A trigger body reads only its own row and the `search_*` tables. It never
 reads another source table: a trigger that names a table breaks the
 `ALTER TABLE ... RENAME` of that table's next rebuild (see
-[traps.md](traps.md#traps-in-the-toolchain)). So a doc stores only what its
+[toolchain.md](traps/toolchain.md)). So a doc stores only what its
 own row knows. The workspace of a message, the provider of an agent and the
 archived state of a session are joined at query time, which also keeps them
 current when they change.

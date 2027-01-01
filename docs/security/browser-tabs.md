@@ -96,10 +96,9 @@ Every tab runs one script at document start, joined from the modules in
 - **What it keeps**, in its own closure: 500 console lines, 300 requests and 100
   errors. A message is cut at 2,000 characters with its `file:line`, an error at
   4,000 characters of stack, and a text or JSON body at 64 kB.
-- **What it drops at capture**: the headers `authorization`,
-  `proxy-authorization`, `cookie`, `set-cookie`, `set-cookie2`, `x-api-key`,
-  `x-auth-token`, `x-csrf-token` and `x-xsrf-token`. Rust drops them again
-  (`console::SENSITIVE_HEADERS`). Request headers and bodies stay in the app.
+- **What it drops at capture**: every header that can hold a
+  key or a session, such as `authorization` and `cookie`. Rust drops them again.
+  The list is `console::SENSITIVE_HEADERS`. Request headers and bodies stay in the app.
 - **What it can't do**: it assigns nothing on `window` but the wrapped `fetch`,
   `WebSocket` and `EventSource`, opens a socket or a stream only when the page
   asks, with the page's own arguments, posts no message and calls no command.

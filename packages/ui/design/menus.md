@@ -88,7 +88,7 @@ choice rows stay inline.
 places it at the pointer, and an overflow trigger places it in an
 `AnchoredPopover`. The desktop feeds both from the action registry, so the two
 never differ
-([docs/navigation/shell.md](../../../docs/navigation/shell.md#context-menus)).
+([docs/navigation/context-menus.md](../../../docs/navigation/context-menus.md)).
 
 What goes in a menu:
 

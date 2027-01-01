@@ -177,7 +177,8 @@ always names the branch.
 
 - run a ready plan, unless the planner that wrote it waits for an answer
   (`plannerQuestionsOf`). Accepting it raises the Follow toast every start uses
-  (`planRunToast`, `docs/navigation/model.md` Follow toasts).
+  (`planRunToast`,
+  [undo-and-toasts.md](../navigation/undo-and-toasts.md#follow-toasts)).
 
 A failed workflow step has no suggestion: its Activity row carries **Retry
 step**.

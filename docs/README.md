@@ -47,11 +47,10 @@ the code is right: fix the page in the same commit.
 ## What a person sees
 
 - [DESIGN.md](../DESIGN.md): is this screen right: intent, one frame for every page, actions
-- [navigation.md](navigation.md): which page, rail, panel or back button exists and where it sits
+- [navigation.md](navigation.md): which page, tool, panel, shortcut or back button exists and where it sits
 - [packages/ui/DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md): the values: color, type, space, motion, and the page of each family
 - [styling.md](styling.md): the classes: spacing, scroll, layers, the frame map
 - [iconography.md](iconography.md): which glyph a concept has
-- [keyboard.md](keyboard.md): who owns a key
 - [model-picker.md](model-picker.md): how a person picks a model
 - [tone-of-voice.md](tone-of-voice.md): the words inside the app
 - [privacy/meetings-copy.md](privacy/meetings-copy.md): the words around a call that is transcribed

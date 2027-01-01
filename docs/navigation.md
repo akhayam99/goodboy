@@ -136,8 +136,10 @@ never from its own state.
 
 - [session-rail.md](navigation/session-rail.md): the page tabs, the head, the back button,
   Esc, moving between sessions, several on one screen, the Board model.
-- [lens-surfaces.md](navigation/lens-surfaces.md): the Overview, Activity, Runs,
-  Artifacts, an issue, an agent, files.
+- [overview.md](navigation/overview.md): where a session stands, Needs you, Now, Next,
+  Branches, how a question is answered.
+- [lens-surfaces.md](navigation/lens-surfaces.md): Artifacts, an issue, an agent page,
+  files.
 - [linked-tasks-and-rebase-all.md](navigation/linked-tasks-and-rebase-all.md): linked
   tasks, dragging a task onto a branch, Rebase all, mounting a project.
 
@@ -154,7 +156,11 @@ never from its own state.
 - [diff-notes.md](navigation/diff-notes.md): notes, threads and review in the diff, the
   identifier popover.
 - [branch-comments.md](navigation/branch-comments.md): the Comments list, the open
-  comment, fix runs, counts.
+  comment, its words, counts.
+- [comment-runs.md](navigation/comment-runs.md): which comments ask for a run, what a
+  comment shows while a run works on it.
+- [unread-threads.md](navigation/unread-threads.md): the dots on Comments, the count of
+  unread threads, your login on a host.
 - [branch-commits.md](navigation/branch-commits.md): the Commits graph, live edits,
   backups, Rebase on main.
 - [branch-work.md](navigation/branch-work.md): the Checks and Runs tabs.

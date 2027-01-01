@@ -1,37 +1,29 @@
 {
   "long-sentence": {
-    "docs/features/agents.md": 4,
-    "docs/features/board.md": 4,
     "docs/features/context.md": 1,
     "docs/features/inbox.md": 1,
     "docs/features/providers.md": 1,
     "docs/features/review.md": 1,
     "docs/features/storage.md": 1,
-    "docs/features/switching.md": 3,
-    "docs/features/workflows.md": 1,
-    "docs/features/workspace.md": 3
-  },
-  "long-paragraph": {
-    "docs/features/board.md": 1
+    "docs/features/switching.md": 3
   },
   "long-alt": {
     "docs/features/agents.md": 4,
     "docs/features/artifacts.md": 5,
     "docs/features/board.md": 2,
     "docs/features/branch-history.md": 6,
-    "docs/features/context.md": 3,
+    "docs/features/context.md": 1,
     "docs/features/inbox.md": 6,
-    "docs/features/keyboard.md": 2,
-    "docs/features/overview.md": 2,
-    "docs/features/providers.md": 6,
-    "docs/features/review.md": 6,
+    "docs/features/keyboard.md": 1,
+    "docs/features/providers.md": 5,
+    "docs/features/review.md": 3,
     "docs/features/search.md": 4,
-    "docs/features/security.md": 5,
-    "docs/features/setup.md": 8,
+    "docs/features/security.md": 1,
+    "docs/features/setup.md": 3,
     "docs/features/storage.md": 1,
     "docs/features/support.md": 1,
     "docs/features/switching.md": 2,
-    "docs/features/workflows.md": 6,
-    "docs/features/workspace.md": 6
+    "docs/features/workflows.md": 2,
+    "docs/features/workspace.md": 5
   }
 }

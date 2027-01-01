@@ -236,7 +236,7 @@ settings table, then calls `restart_prepare`, which records the live turns in
 window settles them as failed. Only then does it relaunch; a failed relaunch
 calls `restart_abort`. The next launch resumes those agents and reopens every window
 ([recovery.md](turns/recovery.md),
-[navigation/model.md](navigation/model.md#addresses-and-history)).
+[navigation/addresses.md](navigation/addresses.md)).
 
 On Windows the app ends inside the install, so the order is another
 (`installAndEnd`): download while the agents work, `restart_prepare`, then the

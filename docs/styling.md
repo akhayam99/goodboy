@@ -245,7 +245,7 @@ overlay card starts that far outside the sheet and is clipped by it.
 as siblings, a 12px `w-3` handle gutter, the overlay container's
 `rounded-l-frame` and `border-l`, the overlay track's min width and the push
 panel variable).
-[navigation/home-and-drawer.md](navigation/home-and-drawer.md#the-right-drawer)
+[navigation/right-drawer.md](navigation/right-drawer.md)
 owns what goes in it.
 
 **The dock solver.** `dockLayoutOf` (`packages/ui/src/dockLayout.ts`) lays out

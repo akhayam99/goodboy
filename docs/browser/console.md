@@ -62,14 +62,10 @@ so a busy network cannot push the one error out:
 - A row shows method, status and path, no query or fragment, and the host only
   for another origin.
 
-The headers `authorization`, `proxy-authorization`, `cookie`, `set-cookie`,
-`set-cookie2`, `x-api-key`, `x-auth-token`, `x-csrf-token` and `x-xsrf-token`
-are dropped at capture and again in Rust (`console::SENSITIVE_HEADERS`).
+Which headers are dropped, and what the script can't do on the page, is in
+[browser-tabs.md](../security/browser-tabs.md#the-script-in-every-tab).
 
-The script assigns nothing on `window` but the wrapped `fetch`, `WebSocket` and
-`EventSource`, opens a socket or stream only when the page asks, with its own
-arguments, posts no message and reaches no command. The `fetch` wrapper passes
-the same value or reason on, so an unhandled rejection still reaches the
+The `fetch` wrapper passes the same value or reason on, so an unhandled rejection still reaches the
 page's `unhandledrejection` listeners once and a handled one raises none. The
 page does get a new promise object, which a page that compares or subclasses
 it can see.

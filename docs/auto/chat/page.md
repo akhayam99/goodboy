@@ -62,6 +62,12 @@ the model never go. Until the runs are read the state is a skeleton
   ([lead-page.md](../lead-page.md#the-lead-page)). Every state word comes from one
   map (`autoTreeWordOf` for Auto, `delegationCardOf` for a child).
 
+## What the chat and the Overview add
+
+An Auto agent's chat gets its delegation lines and its tail through the
+`insertions` prop of `ChatView` (`useAutoChat`). The Overview hides the children
+of a tree and draws its state from `autoFactsByAgentId`.
+
 ## The state word
 
 The Lead page and an agent page draw no settings line. Their page head holds the

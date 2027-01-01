@@ -176,7 +176,7 @@ under it, three rows and the rest behind a button.
 ### Decisions
 
 The Decisions part reads the decisions ledger
-([turns.md](../turns.md#the-decisions-ledger)) as one list, newest first, the order the
+([context-updates.md](../turns/context-updates.md#the-decisions-ledger)) as one list, newest first, the order the
 prompt sends.
 
 - A row shows two lines of text and who settled it (`Implementer, 1h ago`). `New` or

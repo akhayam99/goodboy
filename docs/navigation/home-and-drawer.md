@@ -125,7 +125,7 @@ with that folder picked, in setup the next step.
 
 New session says where the work happens, **Works in** and the path, when every
 folder it could use works in place. The folder goes online later, from **Publish** in
-the folder's row or card ([lens-surfaces.md](lens-surfaces.md#the-overview)).
+the folder's row or card ([overview.md](overview.md)).
 
 ## Creating a session
 
@@ -136,7 +136,7 @@ The new session form always lands on Overview.
   not an issue picker; the section hides when none is connected.
 - It picks no project: the session is born on the workspace with only a container
   directory, and projects materialize when work reaches them
-  ([concepts.md](../concepts.md) → Lazy sessions).
+  ([lazy-sessions.md](../concepts/lazy-sessions.md)).
 - Every start from a task says **Start from** and the identifier (`startFromLabel`):
   **Start from HBL-412** in Tasks and the draft, **Start from #318** in the one-step
   panel, **Start work from chat** in Chat. **Review pull request** is the exception,

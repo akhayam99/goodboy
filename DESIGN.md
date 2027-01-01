@@ -76,7 +76,7 @@ exceptions are in [density.md](packages/ui/design/density.md).
 
 A screen that breaks one of these rules reads as a different product. The values
 are in [layout.md](packages/ui/design/layout.md), the navigation model in
-[docs/navigation/model.md](./docs/navigation/model.md).
+[navigation.md](./docs/navigation.md).
 
 - **Air on top.** Every page head starts 24px below its page, so the title sits
   on one line from page to page. A condensed head, a drawer and a side rail stay

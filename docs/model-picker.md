@@ -36,7 +36,7 @@ The row above the provider icons is one component with two meanings.
   under a Models page label and the run page and builder orchestrator pills read
   that answer from `useResolution`, so they name the same model. When a pin is
   skipped, the row's muted line says why through `explainResolution`
-  ([providers.md](providers.md#defaults-internals)). Auto names a model line, so a
+  ([routing.md](providers/routing.md)). Auto names a model line, so a
   new catalog entry takes over on its own: Scout and the Haiku background tasks run
   on Haiku 5.5, and a Claude CLI below 2.1.293 keeps them on Haiku 4.5. The
   background rows are named for the agent they drive: **History rewriter**
@@ -100,7 +100,7 @@ escape), the orchestrator model menu (`orchestratorModelPool`), routing availabi
 task fallback, and the Ask and Chat defaults. An explicit choice bypasses it:
 a step or agent lock, and a hand pick for one agent.
 A hand pick also runs on a provider that is Off
-([providers.md](providers.md#defaults-and-weights), Order).
+([models-settings.md](providers/models-settings.md), Order).
 When no allowed model is left for a role, `resolveRoleRouting` sets
 `noAllowedModel` and the spawn refuses inline instead of running a hidden model. The
 current value always shows in the picker, marked `Hidden in the picker`. The settings
@@ -147,7 +147,7 @@ axis. That is why Opus 5 renders no Variant row.
 
 No shipped model has variants. Codex Sol, Terra and Luna are separate catalog
 keys, because one key covering three prices let a routing slot spawn the wrong
-one ([providers.md](providers.md#models-and-effort)). The axis stays in the shape
+one ([models-and-effort.md](providers/models-and-effort.md)). The axis stays in the shape
 for a provider that ships a real variant list. A variant list is a tuning choice
 inside one billable model, never a set of models that bill differently.
 

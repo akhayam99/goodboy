@@ -7,7 +7,7 @@
 > ([page-menu.md](page-menu.md)) or placing the native view
 > ([placement.md](placement.md)).
 
-Browser at the foot of the right rail opens the pane in the one side slot, as a
+**Browser** in the footer bar opens the pane in the one side slot, as a
 tool drawer in the tool tier (`DRAWER_KINDS.browser`, `toggleBrowserDock`), and
 the session rail folds to icons. Search or Run and Go › Show or Hide Browser
 toggle it too.

@@ -109,7 +109,7 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
 - A stage gutter drag moves the cells and the gutter by style, with no render of a session per
   move (`writeStageGutterLive`); the saved weights land at release.
 - A handle drag hides the Browser view under its cover and places it at release
-  ([browser.md](../browser.md#the-pane)), and a Terminal sends only its newest size,
+  ([pane.md](../browser/pane.md)), and a Terminal sends only its newest size,
   one at a time ([keyboard.md](../features/keyboard.md)).
 
 ### Focus

@@ -70,7 +70,7 @@ The margin is the shell gutter, `SHELL_GUTTER_PX` (12px), the same for every
 popover, menu, context menu, update card and report sheet; no surface keeps a
 margin of its own. Tooltips and side cards keep 8px. `placeFloating.test.ts`
 holds the cases: the rail foot, the bell, a flipped menu, a list taller than the
-window, a right rail tooltip and the pointer menu. `barPopoverGutter.test.ts`
+window, a tooltip at the right edge and the pointer menu. `barPopoverGutter.test.ts`
 opens every bar popover and both rail foot cards in a 1024 by 700 window and
 checks each stays 12px inside every edge, the bell and Now on their end edge,
 the history lists on their start edge.

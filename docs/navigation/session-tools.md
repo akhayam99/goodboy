@@ -1,6 +1,6 @@
 # The tools in the footer bar and the Run menu
 
-> **Read this when** you change a tool of the footer bar (`RAIL_TOOLS`: Terminal, Browser, Monitoring, Ask, Fido), its state, count or dot, or the Run menu of the terminal. **Not for** the terminal itself, see [terminal.md](terminal.md), the layout of open tools, see [dock-grid.md](dock-grid.md), or the Browser pane, see [browser.md](../browser.md#the-pane).
+> **Read this when** you change a tool of the footer bar (`RAIL_TOOLS`: Terminal, Browser, Monitoring, Ask, Fido), its state, count or dot, or the Run menu of the terminal. **Not for** the terminal itself, see [terminal.md](terminal.md), the layout of open tools, see [dock-grid.md](dock-grid.md), or the Browser pane, see [pane.md](../browser/pane.md).
 
 ## The tools in the footer bar
 
