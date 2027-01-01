@@ -10,7 +10,7 @@ use serde::Serialize;
 use thiserror::Error;
 
 use crate::util::native_path::relative_text;
-use crate::util::open_guard::ExecutableRefused;
+use crate::util::open_guard::{refuse_executable, ExecutableRefused};
 use crate::util::scoped_path::{resolve_within, ScopedPathError};
 
 const TEXT_MAX_BYTES: usize = 256 * 1024;
@@ -291,8 +291,12 @@ fn open_folder(path: &Path, reveal: bool, editor: Option<String>) -> Result<(), 
     Ok(())
 }
 
+fn is_shown_in_its_folder(path: &Path, is_asked: bool, is_windows: bool) -> bool {
+    is_asked || (is_windows && refuse_executable(path).is_err())
+}
+
 fn spawn_and_reap(path: &Path, reveal: bool) -> Result<(), ExploreError> {
-    if reveal {
+    if is_shown_in_its_folder(path, reveal, cfg!(windows)) {
         crate::proc::open::reveal(path)?;
         return Ok(());
     }
@@ -331,12 +335,26 @@ fn explore_open_blocking(
 #[cfg(test)]
 mod tests {
     use std::fs;
+    use std::path::Path;
 
+    #[cfg(unix)]
+    use super::explore_open_blocking;
     use super::{
-        explore_list_blocking, explore_open_blocking, explore_read_blocking, ExploreContent,
+        explore_list_blocking, explore_read_blocking, is_shown_in_its_folder, ExploreContent,
         ExploreError, SNIFF_BYTES, TEXT_MAX_BYTES,
     };
 
+    #[test]
+    fn windows_shows_a_program_in_its_folder_where_others_refuse_it() {
+        let program = Path::new("/work/ledger-core/setup.exe");
+        let document = Path::new("/work/ledger-core/Report.pdf");
+        assert!(is_shown_in_its_folder(program, false, true));
+        assert!(!is_shown_in_its_folder(program, false, false));
+        assert!(!is_shown_in_its_folder(document, false, true));
+        assert!(is_shown_in_its_folder(document, true, false));
+    }
+
+    #[cfg(unix)]
     #[test]
     fn open_refuses_executable_files() {
         let root = test_root("exec-open");

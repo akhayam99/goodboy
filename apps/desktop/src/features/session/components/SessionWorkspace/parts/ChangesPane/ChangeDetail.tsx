@@ -2,8 +2,11 @@ import type { ReactNode } from 'react';
 import { Button, Checkbox, ICON_SIZE } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../../../shared/components/conceptIcons';
+import { useInstalledEditor } from '../../../../../../shared/hooks/useInstalledEditor';
 import { usePendingAction } from '../../../../../../shared/hooks/usePendingAction';
+import { defaultOpenActionOf } from '../../../../../explore/defaultOpenActionOf';
 import { exploreOpen } from '../../../../../explore/explore';
+import { openIconOf } from '../../../../../explore/openIconOf';
 import type { ChangeFile, ChangeTurn } from '../../../../../file-versions/changeTurnsOf';
 import { ChangeBody } from './ChangeBody';
 import { CHANGE_VERB } from './changeVerb';
@@ -37,6 +40,11 @@ export const ChangeDetail = ({
 }: Props) => {
   const view = useChangeSides({ sessionId, file });
   const pending = usePendingAction({ sessionId });
+  const name = file.relativePath;
+  const isEditorWanted = defaultOpenActionOf({ name, editor: null }).isShownInFolder;
+  const editor = useInstalledEditor({ isWanted: isEditorWanted });
+  const openAction = defaultOpenActionOf({ name, editor });
+  const OpenIcon = openIconOf({ action: openAction });
   const openKey = `open:${file.key}`;
   const isRestored = file.restoreRunId !== null;
   const isOnDisk = isRestored ? file.change !== 'added' : file.change !== 'deleted';
@@ -76,7 +84,12 @@ export const ChangeDetail = ({
       key: openKey,
       failureTitle: `Couldn't open ${file.label}`,
       task: () =>
-        exploreOpen({ sessionDir: file.folderPath, relPath: file.relativePath, reveal: false }),
+        exploreOpen({
+          sessionDir: file.folderPath,
+          relPath: file.relativePath,
+          reveal: openAction.isShownInFolder,
+          editor: openAction.editor?.binary ?? null,
+        }),
     });
   };
 
@@ -102,8 +115,8 @@ export const ChangeDetail = ({
             isBusy={pending.pendingKeys.has(openKey)}
             onClick={onOpen}
           >
-            <CONCEPT_ICONS.openExternal size={ICON_SIZE.row} aria-hidden />
-            Open
+            <OpenIcon size={ICON_SIZE.row} aria-hidden />
+            {openAction.label}
           </Button>
         ) : null}
         {undo === null ? (

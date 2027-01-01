@@ -1,9 +1,9 @@
-import type { DetectedEditor } from '../../shared/lib/editor';
+import type { DetectedEditor } from './editor';
 
 type Params = {
   readonly configured: string;
   readonly detected: ReadonlyArray<DetectedEditor>;
 };
 
-export const resolveExploreEditor = ({ configured, detected }: Params): DetectedEditor | null =>
+export const installedEditorOf = ({ configured, detected }: Params): DetectedEditor | null =>
   detected.find((editor) => editor.binary === configured) ?? detected[0] ?? null;

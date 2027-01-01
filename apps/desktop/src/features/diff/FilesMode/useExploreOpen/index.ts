@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import type { SessionId } from '@goodboy/types';
-import { resolveEditorBinary } from '../../../../shared/lib/editorSettings';
 import { useAppStore } from '../../../../store';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
 import type { AppStore } from '../../../../store/store';
@@ -12,7 +11,7 @@ import { exploreOpen, type ExploreEntry } from '../../../explore/explore';
 import { fileKindOf } from '../../../explore/fileKindOf';
 import { openActionOf, type ExploreOpenAction } from '../../../explore/openAction';
 import { openFailureOf, type ExploreOpenFailure } from '../../../explore/openFailure';
-import { resolveExploreEditor } from '../../../explore/resolveExploreEditor';
+import { useInstalledEditor } from '../../../../shared/hooks/useInstalledEditor';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -55,25 +54,15 @@ export const useExploreOpen = ({ sessionId, sessionDir }: Params): ExploreOpen =
     const mount = browsedMountOf({ state, sessionId, sessionDir });
     return mount !== null && mount.branch.trim() !== '';
   });
-  const configured = useAppStore((state) => resolveEditorBinary({ settings: state.settings }));
-  const detected = useAppStore((state) => state.detectedEditors);
-  const loadDetectedEditors = useAppStore((state) => state.loadDetectedEditors);
-  const editor = useMemo(
-    () => resolveExploreEditor({ configured, detected }),
-    [configured, detected],
-  );
-
-  useEffect(() => {
-    if (detected.length === 0) {
-      void loadDetectedEditors();
-    }
-  }, [detected.length, loadDetectedEditors]);
+  const editor = useInstalledEditor({ isWanted: true });
 
   const actionOf = useCallback(
     ({ entry }: EntryParams): ExploreOpenAction =>
       openActionOf({
         projectKind,
         hasGit,
+        name: entry.name,
+        isDir: entry.isDir,
         fileKind: entry.isDir ? 'text' : fileKindOf({ name: entry.name }),
         editor,
       }),
@@ -95,12 +84,17 @@ export const useExploreOpen = ({ sessionId, sessionDir }: Params): ExploreOpen =
         await exploreOpen({
           sessionDir,
           relPath: entry.relPath,
-          reveal: isReveal,
+          reveal: isReveal || action.isShownInFolder,
           editor: isReveal ? null : (action.editor?.binary ?? null),
         });
         return null;
       } catch (error) {
-        return openFailureOf({ name: entry.name, action, isReveal, error });
+        return openFailureOf({
+          name: entry.name,
+          action,
+          isReveal: isReveal || action.isShownInFolder,
+          error,
+        });
       }
     },
     [actionOf, sessionDir],

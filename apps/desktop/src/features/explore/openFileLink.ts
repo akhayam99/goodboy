@@ -4,7 +4,7 @@ import { resolveEditorBinary } from '../../shared/lib/editorSettings';
 import { useAppStore } from '../../store';
 import { exploreOpen } from './explore';
 import { fileLinkRelPath } from './fileLinkRelPath';
-import { resolveExploreEditor } from './resolveExploreEditor';
+import { installedEditorOf } from '../../shared/lib/installedEditorOf';
 
 type Params = {
   readonly sessionId: SessionId | null;
@@ -36,7 +36,7 @@ export const openFileLink = async ({ sessionId, root, baseDir, link }: Params): 
     await useAppStore.getState().loadDetectedEditors();
   }
   const state = useAppStore.getState();
-  const editor = resolveExploreEditor({
+  const editor = installedEditorOf({
     configured: resolveEditorBinary({ settings: state.settings }),
     detected: state.detectedEditors,
   });

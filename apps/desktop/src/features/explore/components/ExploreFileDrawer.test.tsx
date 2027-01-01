@@ -29,14 +29,15 @@ const ENTRY = {
 
 type DrawerParams = {
   readonly line?: number;
+  readonly name?: string;
 };
 
-const drawer = ({ line }: DrawerParams) => (
+const drawer = ({ line, name = ENTRY.name }: DrawerParams) => (
   <ToastProvider>
     <ExploreFileDrawer
       sessionId={SESSION}
       sessionDir={DIR}
-      entry={ENTRY}
+      entry={{ ...ENTRY, name, relPath: name }}
       line={line}
       renderChanges={() => null}
       onClose={() => undefined}
@@ -102,5 +103,31 @@ describe('ExploreFileDrawer line target', () => {
     rerender(drawer({}));
 
     expect(screen.getByRole('heading', { name: 'Read me' })).toBeDefined();
+  });
+});
+
+describe('ExploreFileDrawer on Windows', () => {
+  beforeEach(() => {
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('shows a program in its folder from its one button and never opens it', async () => {
+    render(drawer({ name: 'setup.exe' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Show in folder' }));
+
+    await vi.waitFor(() =>
+      expect(h.invoke).toHaveBeenCalledWith(
+        'explore_open',
+        expect.objectContaining({ relPath: 'setup.exe', reveal: true, editor: null }),
+      ),
+    );
+    expect(screen.queryByRole('button', { name: 'Open' })).toBeNull();
   });
 });
