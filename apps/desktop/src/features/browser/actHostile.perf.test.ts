@@ -3,6 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { runActScript as run } from '../../__tests__/helpers/runActScript';
 
 const SIZE = 200_000;
+const SAMPLES = 5;
+const MOST_FOR_TWICE_THE_TEXT = 3;
 
 const FILES = JSON.stringify([{ name: 'shot.png', type: 'image/png', size: 4, modified: 1_000 }]);
 
@@ -59,5 +61,34 @@ it.each(['1', '\u20ac', '1 EUR ', '$1', '.', 'total ', 'order by ', 'a,', '9 s '
 
     expect(control?.reading).not.toBeNull();
     expect(performance.now() - startedAt).toBeLessThan(1_500);
+  },
+);
+
+type ReadingParams = {
+  readonly unit: string;
+  readonly size: number;
+};
+
+const readingTimeOf = async ({ unit, size }: ReadingParams): Promise<number> => {
+  document.body.innerHTML = `<div>${unit.repeat(Math.ceil(size / unit.length))}</div><button>Continue</button>`;
+  const { controls = [] } = await run({ op: 'controls' });
+  const ref = String(controls.find(({ name }) => name === 'Continue')?.ref ?? '');
+  const startedAt = performance.now();
+  const { control } = await run({ op: 'facts', ref, isPageRead: true });
+  expect(control?.reading).not.toBeNull();
+  return performance.now() - startedAt;
+};
+
+it.each(['total ', 'total 1 ', 'order by ', '1 EUR ', 'plan '])(
+  'takes about twice as long for twice the text of a page full of %s',
+  async (unit) => {
+    const once: Array<number> = [];
+    const twice: Array<number> = [];
+    for (let sample = 0; sample < SAMPLES; sample += 1) {
+      once.push(await readingTimeOf({ unit, size: SIZE }));
+      twice.push(await readingTimeOf({ unit, size: SIZE * 2 }));
+    }
+
+    expect(Math.min(...twice) / Math.min(...once)).toBeLessThan(MOST_FOR_TWICE_THE_TEXT);
   },
 );
