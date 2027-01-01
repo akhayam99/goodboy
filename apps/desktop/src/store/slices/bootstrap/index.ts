@@ -1,24 +1,32 @@
+import { onDemandActions } from '../../onDemandActions';
+import type { SliceDeps } from '../../slice-types';
 import { hydrateBootstrapPhases } from './hydrateBootstrapPhases';
-import { moveToBootstrap, resumeBootstrapMove } from './moveToBootstrap';
 import { probeProjectRemote } from './probeProjectRemote';
 import { publishProject } from './publishProject';
 import { setBootstrapPhase } from './setBootstrapPhase';
 import { bootstrapInitialState } from './state';
 import type { BootstrapSlice } from './types';
-import type { SliceDeps } from '../../slice-types';
 
-export const createBootstrapSlice = ({ set, get }: SliceDeps): BootstrapSlice => ({
-  ...bootstrapInitialState,
-  hydrateBootstrapPhases: hydrateBootstrapPhases(set, get),
-  setBootstrapPhase: setBootstrapPhase(set, get),
-  probeProjectRemote: probeProjectRemote(set, get),
-  publishProject: publishProject({ set, get }),
-  moveToBootstrap: moveToBootstrap(set, get),
-  resumeBootstrapMove: resumeBootstrapMove(set, get),
-  dismissBootstrapReport: ({ projectId }) =>
-    set((state) => {
-      const { [projectId]: _removed, ...rest } = state.bootstrapMoveReport;
-      return { bootstrapMoveReport: rest };
-    }),
-});
+export const createBootstrapSlice = ({ set, get }: SliceDeps): BootstrapSlice => {
+  const moves = onDemandActions({
+    get,
+    title: "Couldn't move your work to a new branch",
+    load: async () =>
+      (await import('./bootstrapMoveActions')).createBootstrapMoveActions({ set, get }),
+  });
+  return {
+    ...bootstrapInitialState,
+    hydrateBootstrapPhases: hydrateBootstrapPhases(set, get),
+    setBootstrapPhase: setBootstrapPhase(set, get),
+    probeProjectRemote: probeProjectRemote(set, get),
+    publishProject: publishProject({ set, get }),
+    moveToBootstrap: moves((actions) => actions.moveToBootstrap),
+    resumeBootstrapMove: moves((actions) => actions.resumeBootstrapMove),
+    dismissBootstrapReport: ({ projectId }) =>
+      set((state) => {
+        const { [projectId]: _removed, ...rest } = state.bootstrapMoveReport;
+        return { bootstrapMoveReport: rest };
+      }),
+  };
+};
 export { bootstrapInitialState } from './state';

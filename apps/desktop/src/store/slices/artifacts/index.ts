@@ -1,26 +1,24 @@
+import type { SessionId } from '@goodboy/types';
 import { deleteArtifact } from './deleteArtifact';
 import { deleteArtifactPermanently } from './deleteArtifactPermanently';
+import { isStalledArtifactRun } from './isStalledArtifactRun';
 import { loadSessionArtifacts } from './loadSessionArtifacts';
 import { markArtifactOpened } from './markArtifactOpened';
 import { regenerateSessionReport, stopSessionReport } from './regenerateSessionReport';
 import { restoreArtifact } from './restoreArtifact';
 import { restoreArtifactRevision } from './restoreArtifactRevision';
 import { importWireframe, replaceWireframeSpec } from './importWireframe';
-import { requestWireframeChange, settleWireframeDraft } from './requestWireframeChange';
+import { settleWireframeDraft } from './settleWireframeDraft';
 import { setArtifactStatus } from './setArtifactStatus';
 import { updateArtifactSource } from './updateArtifactSource';
-import {
-  expireArtifactScouts,
-  joinArtifactScouts,
-  recoverArtifactScouts,
-  startReportScouts,
-  startWireframeScouts,
-  stopArtifactGeneration,
-} from './artifactScoutRun';
 import { onDemandActions } from '../../onDemandActions';
 import type { SliceDeps } from '../../slice-types';
 
 export { artifactsInitialState } from './state';
+
+type RecoverParams = {
+  readonly sessionId: SessionId;
+};
 
 export const createArtifactsSlice = ({ set, get }: SliceDeps) => {
   const later = onDemandActions({
@@ -29,6 +27,19 @@ export const createArtifactsSlice = ({ set, get }: SliceDeps) => {
     load: async () =>
       (await import('./artifactAgentActions')).createArtifactAgentActions({ set, get }),
   });
+  const changes = onDemandActions({
+    get,
+    title: "Couldn't change the wireframe",
+    load: async () =>
+      (await import('./wireframeChangeActions')).createWireframeChangeActions({ set, get }),
+  });
+  const scouts = onDemandActions({
+    get,
+    title: "Couldn't run the scouts of this artifact",
+    load: async () =>
+      (await import('./artifactScoutActions')).createArtifactScoutActions({ set, get }),
+  });
+  const recoverScouts = scouts((actions) => actions.recoverArtifactScouts);
   return {
     loadSessionArtifacts: loadSessionArtifacts(set, get),
     updateArtifactSource: updateArtifactSource(set),
@@ -40,17 +51,22 @@ export const createArtifactsSlice = ({ set, get }: SliceDeps) => {
     restoreArtifactRevision: restoreArtifactRevision(set),
     importWireframe: importWireframe(set, get),
     replaceWireframeSpec: replaceWireframeSpec(set),
-    requestWireframeChange: requestWireframeChange(set, get),
-    settleWireframeDraft: settleWireframeDraft(set),
+    requestWireframeChange: changes((actions) => actions.requestWireframeChange),
+    settleWireframeDraft: settleWireframeDraft({ set }),
     regenerateSessionReport: regenerateSessionReport({ set, get }),
     stopSessionReport: stopSessionReport({ set, get }),
     spawnReportAgent: later((actions) => actions.spawnReportAgent),
     spawnWireframeAgent: later((actions) => actions.spawnWireframeAgent),
-    startWireframeScouts: startWireframeScouts(set, get),
-    startReportScouts: startReportScouts(set, get),
-    joinArtifactScouts: joinArtifactScouts(set, get),
-    expireArtifactScouts: expireArtifactScouts(set, get),
-    recoverArtifactScouts: recoverArtifactScouts(set, get),
-    stopArtifactGeneration: stopArtifactGeneration(set, get),
+    startWireframeScouts: scouts((actions) => actions.startWireframeScouts),
+    startReportScouts: scouts((actions) => actions.startReportScouts),
+    joinArtifactScouts: scouts((actions) => actions.joinArtifactScouts),
+    expireArtifactScouts: scouts((actions) => actions.expireArtifactScouts),
+    recoverArtifactScouts: async ({ sessionId }: RecoverParams): Promise<void> => {
+      const agents = get().sessionPhaseRuns?.[sessionId] ?? [];
+      if (agents.some((agent) => isStalledArtifactRun({ agent }))) {
+        await recoverScouts({ sessionId });
+      }
+    },
+    stopArtifactGeneration: scouts((actions) => actions.stopArtifactGeneration),
   };
 };
