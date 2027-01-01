@@ -6,11 +6,13 @@ import {
   type FocusEvent,
   type RefObject,
 } from 'react';
+import { appScrollTo } from '@goodboy/ui';
 
 type Params = {
   readonly count: number;
   readonly pitchPx: number;
   readonly overscan: number;
+  readonly currentRowId: string | null;
   readonly indexOfRow: (rowId: string) => number | null;
 };
 
@@ -32,7 +34,15 @@ export type RowWindow = {
 
 const ROW_ID_ATTRIBUTE = 'data-shell-rail-item';
 
-export const useRowWindow = ({ count, pitchPx, overscan, indexOfRow }: Params): RowWindow => {
+const FADE_PX = 8;
+
+export const useRowWindow = ({
+  count,
+  pitchPx,
+  overscan,
+  currentRowId,
+  indexOfRow,
+}: Params): RowWindow => {
   const viewportRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ firstRow: 0, rowsInView: 0 });
   const [focusedRow, setFocusedRow] = useState<number | null>(null);
@@ -77,6 +87,32 @@ export const useRowWindow = ({ count, pitchPx, overscan, indexOfRow }: Params): 
   }, []);
 
   const isMeasured = view.rowsInView > 0;
+  const currentRow = currentRowId === null ? null : indexOfRow(currentRowId);
+  const placedRowIdRef = useRef<string | null>(null);
+
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    if (currentRow === null) {
+      placedRowIdRef.current = null;
+      return;
+    }
+    if (viewport === null || !isMeasured || placedRowIdRef.current === currentRowId) {
+      return;
+    }
+    placedRowIdRef.current = currentRowId;
+    const rowTop = currentRow * pitchPx;
+    const viewTop = viewport.scrollTop + (viewport.scrollTop > 0 ? FADE_PX : 0);
+    const viewBottom = viewport.scrollTop + viewport.clientHeight - FADE_PX;
+    if (rowTop >= viewTop && rowTop + pitchPx <= viewBottom) {
+      return;
+    }
+    appScrollTo({
+      viewport,
+      top: Math.max(0, rowTop - (viewport.clientHeight - pitchPx) / 2),
+    });
+    measure();
+  }, [currentRowId, currentRow, isMeasured, pitchPx, measure]);
+
   const visibleStart = Math.max(0, view.firstRow - overscan);
   const visibleEnd = Math.min(count, view.firstRow + view.rowsInView + overscan);
   const focusStart = focusedRow === null ? visibleStart : Math.max(0, focusedRow - overscan);

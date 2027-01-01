@@ -36,7 +36,7 @@ export const SidebarSection = ({
   const rootRef = useCurrentRowInView();
   return (
     <div
-      ref={scroll === 'none' ? undefined : rootRef}
+      ref={scroll === 'none' || viewportRef !== undefined ? undefined : rootRef}
       role="group"
       aria-label={label}
       data-sidebar-section={label}
