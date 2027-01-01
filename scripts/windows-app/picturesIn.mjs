@@ -22,14 +22,13 @@ export const picturesIn = ({ folder }) => {
     });
     writeFileSync(join(folder, `${name}.png`), Buffer.from(data, 'base64'));
   };
-  const ofWords = async ({ page, name }) => {
+  const wordsOn = async ({ page }) => {
     const text = await page.read({ expression: 'document.body.innerText' });
     const controls = (await controlsOn({ page })).filter((control) => control.name !== '');
-    writeFileSync(
-      join(folder, `${name}.txt`),
-      `${text}\n\n${controls.map((control) => lineOf(control)).join('\n')}\n`,
-    );
+    return `${text}\n\n${controls.map((control) => lineOf(control)).join('\n')}\n`;
   };
+  const ofWords = async ({ page, name }) =>
+    writeFileSync(join(folder, `${name}.txt`), await wordsOn({ page }));
   const ofScreen = ({ name }) =>
     factsOf({ script: SCREEN, env: { PICTURE: join(folder, `${name}-screen.png`) } });
   const ofBoth = async ({ page, name }) => {
@@ -37,5 +36,5 @@ export const picturesIn = ({ folder }) => {
     await ofWords({ page, name });
     ofScreen({ name });
   };
-  return { ofScreen, ofBoth };
+  return { ofScreen, ofBoth, wordsOn };
 };
