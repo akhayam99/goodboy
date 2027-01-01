@@ -1,33 +1,35 @@
 import type { DetectedEditor } from '../../shared/lib/editor';
+import { DEFAULT_APP_ACTION } from './defaultAppAction';
+import { defaultOpenActionOf } from './defaultOpenActionOf';
+import { editorOpenActionOf } from './editorOpenActionOf';
 import type { ExploreFileKind } from './fileKindOf';
 
 type Params = {
   readonly projectKind: 'repo' | 'folder';
   readonly hasGit: boolean;
+  readonly name: string;
+  readonly isDir: boolean;
   readonly fileKind: ExploreFileKind;
   readonly editor: DetectedEditor | null;
 };
 
 export type ExploreOpenAction = {
-  readonly label: 'Open in editor' | 'Open';
+  readonly label: string;
   readonly tooltip: string;
   readonly editor: DetectedEditor | null;
-};
-
-const DEFAULT_APP_ACTION: ExploreOpenAction = {
-  label: 'Open',
-  tooltip: 'Open with the default app',
-  editor: null,
+  readonly isShownInFolder: boolean;
 };
 
 export const openActionOf = ({
   projectKind,
   hasGit,
+  name,
+  isDir,
   fileKind,
   editor,
 }: Params): ExploreOpenAction => {
-  if (projectKind !== 'repo' || !hasGit || fileKind !== 'text' || editor === null) {
-    return DEFAULT_APP_ACTION;
+  if (projectKind === 'repo' && hasGit && fileKind === 'text' && editor !== null) {
+    return editorOpenActionOf({ editor });
   }
-  return { label: 'Open in editor', tooltip: `Open in ${editor.label}`, editor };
+  return isDir ? DEFAULT_APP_ACTION : defaultOpenActionOf({ name, editor });
 };

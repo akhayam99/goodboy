@@ -4,6 +4,7 @@ use super::read_only_hold::{agy_settings_args, is_read_only, OPENCODE_READ_ONLY_
 use super::role_tools::{grant_only, prompt_with_query_bin, with_query_bin, RoleToolsArgs};
 use super::spec::{cli_of_binary_name, spec_of};
 use crate::aux_spawn::CLAUDE_SETTING_SOURCES;
+use crate::repo_trust::HeldElsewhere;
 use crate::turn::SpawnOneArgs;
 
 #[cfg(all(test, unix))]
@@ -46,9 +47,9 @@ const CLAUDE_NO_SLASH_FLAG: &str = "--disable-slash-commands";
 const CLAUDE_NO_SETTING_SOURCES: &str = "";
 
 fn claude_setting_sources(working_dir: &str) -> &'static str {
-    match crate::repo_trust::loads_config(working_dir) {
-        true => CLAUDE_SETTING_SOURCES,
-        false => CLAUDE_NO_SETTING_SOURCES,
+    match crate::repo_trust::withholds_project_config(working_dir) {
+        true => CLAUDE_NO_SETTING_SOURCES,
+        false => CLAUDE_SETTING_SOURCES,
     }
 }
 
@@ -290,6 +291,12 @@ pub(crate) struct SideJob<'a> {
     pub effort: Option<&'a str>,
 }
 
+pub(crate) fn added_dirs(argv: &[String]) -> impl Iterator<Item = &str> {
+    argv.windows(2)
+        .filter(|pair| pair[0] == "--add-dir")
+        .map(|pair| pair[1].as_str())
+}
+
 fn add_read_dirs(argv: &mut Vec<String>, side: &SideJob<'_>) {
     if side.tools_disabled || side.job == Job::Summarizer {
         return;
@@ -320,14 +327,16 @@ fn side_job_args_on(side: &SideJob<'_>, is_windows: bool) -> Result<Vec<String>,
                 "--system-prompt".to_string(),
                 side.system_prompt.to_string(),
                 "--setting-sources".to_string(),
-                claude_setting_sources(side.working_dir.unwrap_or_default()).to_string(),
+                side.working_dir
+                    .map_or(CLAUDE_NO_SETTING_SOURCES, claude_setting_sources)
+                    .to_string(),
                 "--output-format".to_string(),
                 "json".to_string(),
                 "--no-session-persistence".to_string(),
                 CLAUDE_NO_SLASH_FLAG.to_string(),
             ];
             if side.job == Job::Summarizer
-                || !crate::repo_trust::loads_config(side.working_dir.unwrap_or_default())
+                || crate::repo_trust::withholds_project_config(side.working_dir.unwrap_or_default())
             {
                 v.push(CLAUDE_STRICT_MCP_FLAG.to_string());
             }
@@ -405,6 +414,9 @@ fn side_job_args_on(side: &SideJob<'_>, is_windows: bool) -> Result<Vec<String>,
                 "-s".to_string(),
                 "read-only".to_string(),
             ];
+            v.extend(crate::repo_trust::codex_trust_args(
+                side.working_dir.unwrap_or_default(),
+            ));
             v.extend(effort);
             v.push("-".to_string());
             v
@@ -508,6 +520,7 @@ const WRITER_ROLES: &[&str] = &["implementer", "tester", "docs", "ci-fixer", "re
 const READ_ONLY_CLAUDE_TOOLS: &str = "Read,Grep,Glob";
 const READING_CLAUDE_TOOLS: [&str; 5] = ["Read", "Grep", "Glob", "WebFetch", "WebSearch"];
 const LEAD_SEARCH_CLAUDE_TOOLS: &str = "Grep,Glob";
+const TOOLS_THAT_START_AGENTS: [&str; 3] = ["Task", "Agent", "Workflow"];
 const NATIVE_SUBAGENT_TOOLS: &[&str] = &["Task", "Agent"];
 const READ_ONLY_DENIED_TOOLS: &[&str] = &["Bash", "Edit", "Write", "MultiEdit", "NotebookEdit"];
 const PLANNER_READING_DENIED_TOOLS: &[&str] = &[
@@ -800,6 +813,7 @@ fn build_turn_args(
             };
             v.push("-s".to_string());
             v.push(sandbox.to_string());
+            v.extend(crate::repo_trust::codex_trust_args(args.working_dir));
             let is_network_off = args.launch_guard.is_some_and(|guard| guard.is_network_off);
             if sandbox == "workspace-write" {
                 if !is_network_off {
@@ -893,7 +907,7 @@ fn build_turn_args(
                 v.push(config.to_string());
             }
             if args.claude_mcp_config.is_some()
-                || !crate::repo_trust::loads_config(args.working_dir)
+                || crate::repo_trust::withholds_project_config(args.working_dir)
             {
                 v.push(CLAUDE_STRICT_MCP_FLAG.to_string());
             }
@@ -909,9 +923,15 @@ fn build_turn_args(
                     }
                 }
             }
+            let held: Vec<HeldElsewhere> = added_dirs(&v)
+                .map(crate::repo_trust::held_elsewhere)
+                .collect();
             if let Some(socket_directory) = args.query_socket_directory {
                 v.push("--add-dir".to_string());
                 v.push(socket_directory.to_string());
+            }
+            if held.iter().any(|one| one.has_skills || one.has_agents) {
+                v.push(CLAUDE_NO_SLASH_FLAG.to_string());
             }
             if let Some(sp) = args.system_prompt {
                 v.push("--append-system-prompt".to_string());
@@ -948,6 +968,9 @@ fn build_turn_args(
                 .collect();
             if access.is_some() {
                 disallowed_tools.extend(NATIVE_SUBAGENT_TOOLS.iter().map(|tool| tool.to_string()));
+            }
+            if held.iter().any(|one| one.has_agents) {
+                disallowed_tools.extend(TOOLS_THAT_START_AGENTS.map(str::to_string));
             }
             if access == Some(RoleAccess::ReadOnly) {
                 let has_shell = grant_only_tools_of(args).is_some_and(RoleToolsArgs::has_shell);
@@ -1290,6 +1313,79 @@ mod tests {
             value_after(&loaded, "--permission-mode").as_deref(),
             Some("acceptEdits")
         );
+    }
+
+    #[test]
+    fn code_from_outside_starts_claude_and_codex_without_the_project_config() {
+        let dir = repo_with_claude_hooks();
+        std::fs::remove_file(dir.join(".claude/settings.json")).unwrap();
+        let path = dir.to_str().unwrap();
+        let args = SpawnOneArgs {
+            working_dir: path,
+            claude_mcp_config: None,
+            ..spawn_args("acceptEdits", Some("implementer"), &[], &[], &[])
+        };
+        let is_not_trusted = |argv: &[String]| {
+            argv.windows(2).any(|pair| {
+                pair[0] == "-c"
+                    && pair[1].starts_with("projects={")
+                    && pair[1].ends_with("={trust_level=\"untrusted\"}}")
+            })
+        };
+        let claude = turn_args("claude", &args);
+        assert_eq!(
+            value_after(&claude, "--setting-sources").as_deref(),
+            Some("project,local")
+        );
+        assert!(!is_not_trusted(&turn_args("codex", &args)));
+
+        crate::repo_trust::outside_code::mark_folder(&dir).unwrap();
+        let claude = turn_args("claude", &args);
+        assert_eq!(
+            value_after(&claude, "--setting-sources").as_deref(),
+            Some("")
+        );
+        assert!(claude.contains(&"--strict-mcp-config".to_string()));
+        assert!(is_not_trusted(&turn_args("codex", &args)));
+        let side = SideJob {
+            working_dir: Some(path),
+            ..side("codex", Job::Turn)
+        };
+        assert!(is_not_trusted(&side_job_args(&side).unwrap()));
+    }
+
+    #[test]
+    fn claude_starts_no_agent_while_another_folder_holds_one_that_is_not_trusted() {
+        let other = repo_with_claude_hooks();
+        std::fs::remove_file(other.join(".claude/settings.json")).unwrap();
+        std::fs::create_dir_all(other.join(".claude/agents")).unwrap();
+        let agent = other.join(".claude/agents/scout.md");
+        let roots = vec![other.to_string_lossy().into_owned()];
+        let denied_with = |body: &str| {
+            std::fs::write(&agent, body).unwrap();
+            let args = SpawnOneArgs {
+                writable_roots: &roots,
+                ..spawn_args("acceptEdits", None, &[], &[], &[])
+            };
+            let argv = turn_args("claude", &args);
+            let has_skills_off = argv.contains(&"--disable-slash-commands".to_string());
+            let denied = value_after(&argv, "--disallowedTools").unwrap_or_default();
+            (has_skills_off, denied)
+        };
+        let (has_skills_off, denied) = denied_with("---\nname: scout\n---\nRead.\n");
+        assert!(!has_skills_off);
+        assert!(!denied.contains("Workflow"));
+        let args = SpawnOneArgs {
+            query_socket_directory: roots.first().map(String::as_str),
+            ..spawn_args("acceptEdits", None, &[], &[], &[])
+        };
+        std::fs::write(&agent, "---\nname: scout\nhooks: {}\n---\nRead.\n").unwrap();
+        assert!(!turn_args("claude", &args).contains(&"--disable-slash-commands".to_string()));
+        let (has_skills_off, denied) = denied_with("---\nname: scout\nhooks: {}\n---\nRead.\n");
+        assert!(has_skills_off);
+        for tool in ["Task", "Agent", "Workflow"] {
+            assert!(denied.split(',').any(|one| one == tool), "{denied}");
+        }
     }
 
     #[test]

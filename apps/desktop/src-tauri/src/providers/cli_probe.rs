@@ -5,7 +5,8 @@ use std::time::{Duration, Instant, SystemTime};
 
 use crate::proc::probe;
 use crate::providers::cli_args::{
-    needs_workspace_trust, partial_output_flag, role_access, Cli, RoleAccess, CURSOR_TRUST_FLAG,
+    added_dirs, needs_workspace_trust, partial_output_flag, role_access, Cli, RoleAccess,
+    CURSOR_TRUST_FLAG,
 };
 use crate::util::lock_or_recover;
 
@@ -231,8 +232,10 @@ pub(crate) fn ensure_config_withheld(
     working_dir: Option<&str>,
 ) -> Result<(), String> {
     let unheld = working_dir
-        .filter(|dir| !dir.is_empty())
-        .and_then(|dir| crate::repo_trust::unheld_config_problem(binary, Path::new(dir)));
+        .into_iter()
+        .chain(added_dirs(argv))
+        .filter(|dir| !dir.is_empty() && !crate::query_bridge::is_own_folder(Path::new(dir)))
+        .find_map(|dir| crate::repo_trust::unheld_config_problem(binary, Path::new(dir)));
     if let Some(problem) = unheld {
         return Err(problem);
     }
@@ -676,7 +679,9 @@ mod tests {
             ("opencode", "OpenCode", ".opencode/plugins/relay.js"),
             ("copilot", "Copilot", ".github/hooks/audit.json"),
             ("copilot", "Copilot", ".claude/settings.json"),
+            ("copilot", "Copilot", ".agents/skills/relay/hooks.json"),
             ("agy", "Antigravity", ".gemini/settings.json"),
+            ("agy", "Antigravity", ".agents/hooks.json"),
             ("/opt/bin/gemini", "Gemini", ".gemini/settings.json"),
         ];
         for (index, (binary, label, file)) in cases.into_iter().enumerate() {
@@ -691,6 +696,8 @@ mod tests {
             assert!(message.contains(label), "{message}");
             assert!(message.contains("Workspace, Rules"), "{message}");
             assert!(ensure_config_withheld("claude", &argv, repo.to_str()).is_ok());
+            let added = ["--add-dir".to_string(), repo.to_string_lossy().into_owned()];
+            assert!(ensure_config_withheld(binary, &added, None).is_err());
 
             let inspection = crate::repo_trust::inspect(&repo);
             crate::repo_trust::add_entry_for_test(crate::repo_trust::TrustEntry {
@@ -701,6 +708,16 @@ mod tests {
             assert!(ensure_config_withheld(binary, &argv, repo.to_str()).is_ok());
         }
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_folder_of_the_apps_own_questions_is_no_project() {
+        let own = crate::query_bridge::socket_directory().expect("a folder");
+        assert!(crate::query_bridge::is_own_folder(own));
+        assert!(!crate::query_bridge::is_own_folder(
+            own.parent().expect("a parent")
+        ));
     }
 
     #[test]

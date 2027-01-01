@@ -139,7 +139,12 @@ The window never names a binary, a command or an app.
   and the rest of its list, any case) or the execute bit, before
   `explore_open`, `artifact_mirror_open` or `artifact_mirror_path` hands it on
   (`executable_refused`). Reveal stays allowed. `reveal_in_file_manager` takes
-  an absolute path only.
+  an absolute path only. On Windows a file's ending alone decides which program
+  starts, so the rule is the other way around: only a folder and the endings in
+  `util/known_documents.json` open with their app. The page reads the same list
+  (`defaultOpenActionOf`): any other text file opens in the chosen editor, and the
+  rest, or a text file with no editor installed, is shown in its folder.
+  `explore_open` shows it too when the page asks to open it.
 
 ### Discovered scripts
 

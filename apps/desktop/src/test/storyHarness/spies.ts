@@ -7,6 +7,7 @@ import type {
 import type { WorktreeWriterLease } from '../../features/worktree/worktree';
 import { attachmentSpies } from './attachmentSpies';
 import { EMPTY_CHANGED_FILES } from './emptyChangedFiles';
+import { NOTHING_TO_TRUST } from './nothingToTrust';
 import { warmVoiceHandlersOf } from './warmVoiceHandlersOf';
 import { createInvokeMock, createInvokeRouter, type InvokeHandlers } from '../invokeMock';
 import { sessionLinesSpy } from './sessionLinesSpy';
@@ -173,7 +174,7 @@ const storyInvokeHandlers = {
   boot_breadcrumb: null,
   voice_window_release: null,
   voice_listen_wait: null,
-  repo_trust_inspect: { repoKey: '', state: 'none', files: [], digest: null, isOutside: false },
+  repo_trust_inspect: NOTHING_TO_TRUST,
   repo_trust_apply: null,
   process_launch_stamp: 0,
   log_provider_standing: null,

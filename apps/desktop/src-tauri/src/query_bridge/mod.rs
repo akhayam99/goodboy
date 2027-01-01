@@ -95,6 +95,10 @@ pub(crate) fn socket_directory() -> Option<&'static Path> {
     None
 }
 
+pub(crate) fn is_own_folder(folder: &Path) -> bool {
+    socket_directory() == Some(folder)
+}
+
 fn abandoned_sockets<'a>(
     file_names: impl Iterator<Item = &'a str>,
     is_alive: &dyn Fn(u32) -> bool,

@@ -61,7 +61,17 @@ type FolderParams = {
 
 const folderIs = ({ isOutside }: FolderParams) =>
   stubStoryInvoke({
-    repo_trust_inspect: { repoKey: REPO, state: 'none', files: [], digest: null, isOutside },
+    repo_trust_inspect: {
+      repoKey: REPO,
+      state: 'none',
+      files: [],
+      digest: null,
+      digestBeforeSkills: null,
+      isOutside,
+      isTextHeld: false,
+      hasHeldSkills: false,
+      hasHeldAgents: false,
+    },
   });
 
 type AnswersParams = {

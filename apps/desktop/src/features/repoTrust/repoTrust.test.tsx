@@ -11,7 +11,14 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { brandId, type ProjectId, type WorkspaceId } from '@goodboy/types';
+import type { MountPathOwnership } from '@goodboy/db';
+import {
+  brandId,
+  type MountId,
+  type ProjectId,
+  type SessionId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { aWorkspace } from '@goodboy/types/testing';
 import {
   buildStoryProject,
@@ -23,13 +30,14 @@ import {
   type StoryStore,
 } from '../../store/storyHarness';
 import type { ReportErrorParams } from '../../store/slices/notifications/reportError';
-import type { RepoInspection } from './types';
+import type { RepoInspection, TrustEntry } from './types';
 import { RepoTrustSection } from '../settings/components/SettingsStudio/RepoTrustSection';
 import { useRepoTrustRows } from '../settings/hooks/useRepoTrustRows';
 import { decideRepoTrust } from './decideRepoTrust';
 import { repoTrustNoteOf } from './repoTrustNoteOf';
 import { readSetupTrust } from './readSetupTrust';
 import { seedRepoTrust } from './seedRepoTrust';
+import { seedSkillTrust } from './seedSkillTrust';
 import { seedSetupTrust } from './seedSetupTrust';
 import { trustSetup } from './trustSetup';
 
@@ -54,6 +62,9 @@ const cas = vi.hoisted(() => ({
   deleteSetting: vi.fn(async (_db: unknown, _key: string) => undefined),
   replaceSettingIfUnchanged: vi.fn(async (_db: unknown, _params: SwapParams) => false),
   insertSettingIfAbsent: vi.fn(async (_params: InsertParams) => false),
+  listMountPathOwnership: vi.fn(
+    async (_db: unknown): Promise<ReadonlyArray<MountPathOwnership>> => [],
+  ),
 }));
 const deleteSetting = cas.deleteSetting;
 vi.mock('@goodboy/db', async () =>
@@ -78,12 +89,29 @@ const NOTIFY = buildStoryProject({
   kind: 'repo',
 });
 
+const aMountPath = (overrides: Partial<MountPathOwnership>): MountPathOwnership => ({
+  mountId: brandId<MountId>({ value: 'mount-ledger-core' }),
+  sessionId: brandId<SessionId>({ value: 'session-ledger-core' }),
+  workspaceId: WORKSPACE,
+  projectId: LEDGER.id,
+  worktreePath: '/mock/worktrees/ledger-core',
+  branch: 'fix-rounding',
+  revision: 1,
+  isSessionDeleted: false,
+  isSessionArchived: false,
+  ...overrides,
+});
+
 const ask = (repoKey: string): RepoInspection => ({
   repoKey,
   state: 'ask',
   files: ['.claude/settings.json'],
   digest: `digest-${repoKey}`,
+  digestBeforeSkills: `digest-${repoKey}`,
   isOutside: false,
+  isTextHeld: false,
+  hasHeldSkills: false,
+  hasHeldAgents: false,
 });
 
 let useAppStore: StoryStore;
@@ -124,6 +152,7 @@ beforeEach(async () => {
   });
   cas.replaceSettingIfUnchanged.mockReset();
   cas.replaceSettingIfUnchanged.mockImplementation(swapSetting);
+  cas.listMountPathOwnership.mockResolvedValue([]);
   cas.insertSettingIfAbsent.mockReset();
   cas.insertSettingIfAbsent.mockImplementation(insertSetting);
   storySpies.listWorkspaces.mockResolvedValue([aWorkspace({ id: WORKSPACE })]);
@@ -135,7 +164,11 @@ beforeEach(async () => {
         state: 'none',
         files: [],
         digest: null,
+        digestBeforeSkills: null,
         isOutside: false,
+        isTextHeld: false,
+        hasHeldSkills: false,
+        hasHeldAgents: false,
       },
     repo_trust_apply: async () => {
       applied.push(storedEntries());
@@ -237,10 +270,18 @@ describe('the setup of a new folder', () => {
     inspections.set(LEDGER_PATH, ask('ledger-core'));
     expect(await readSetupTrust({ path: LEDGER_PATH })).toBe('waits');
 
-    await decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: true });
+    await decideRepoTrust({
+      path: '/mock/ledger-core',
+      inspection: ask('ledger-core'),
+      isTrusted: true,
+    });
     expect(await readSetupTrust({ path: LEDGER_PATH })).toBe('trusted');
 
-    await decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: false });
+    await decideRepoTrust({
+      path: '/mock/ledger-core',
+      inspection: ask('ledger-core'),
+      isTrusted: false,
+    });
     expect(await readSetupTrust({ path: LEDGER_PATH })).toBe('waits');
 
     await trustSetup({ path: LEDGER_PATH });
@@ -248,7 +289,11 @@ describe('the setup of a new folder', () => {
   });
 
   it('is never allowed for code from outside, nor remembered from it', async () => {
-    await decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: true });
+    await decideRepoTrust({
+      path: '/mock/ledger-core',
+      inspection: ask('ledger-core'),
+      isTrusted: true,
+    });
     inspections.set(LEDGER_PATH, { ...ask('ledger-core'), isOutside: true });
 
     await trustSetup({ path: LEDGER_PATH });
@@ -258,10 +303,200 @@ describe('the setup of a new folder', () => {
   });
 });
 
+describe('skills that count since this version', () => {
+  const LEDGER_PATH = '/mock/ledger-core';
+  const NOTIFY_PATH = '/mock/notify-relay';
+  const COPY_PATH = '/mock/worktrees/ledger-core-fix';
+  const withSkill = (repoKey: string): RepoInspection => ({
+    ...ask(repoKey),
+    files: ['.claude/skills/relay/SKILL.md'],
+    digest: `skill-${repoKey}`,
+  });
+  const store = (...entries: ReadonlyArray<TrustEntry>) => {
+    settings.set(ENTRIES_KEY, JSON.stringify(entries));
+  };
+
+  beforeEach(() => {
+    cas.listMountPathOwnership.mockResolvedValue([]);
+  });
+
+  it('carries the answer the person gave, a yes and a no, and asks about nothing twice', async () => {
+    store(
+      { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: true },
+      { repoKey: 'notify-relay', digest: 'digest-notify-relay', isTrusted: false },
+      { repoKey: 'notify-relay', digest: 'setup', isTrusted: true },
+    );
+    inspections.set(LEDGER_PATH, withSkill('ledger-core'));
+    inspections.set(NOTIFY_PATH, withSkill('notify-relay'));
+
+    await seedSkillTrust();
+
+    expect(storedEntries()).toEqual([
+      { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: true },
+      { repoKey: 'ledger-core', digest: 'skill-ledger-core', isTrusted: true },
+      { repoKey: 'notify-relay', digest: 'digest-notify-relay', isTrusted: false },
+      { repoKey: 'notify-relay', digest: 'skill-notify-relay', isTrusted: false },
+      { repoKey: 'notify-relay', digest: 'setup', isTrusted: true },
+    ]);
+    expect(await readSetupTrust({ path: NOTIFY_PATH })).toBe('trusted');
+  });
+
+  it('trusts the skills of a repository that had only a yes to its setup', async () => {
+    store({ repoKey: 'ledger-core', digest: 'setup', isTrusted: true });
+    inspections.set(LEDGER_PATH, { ...withSkill('ledger-core'), digestBeforeSkills: null });
+
+    await seedSkillTrust();
+
+    expect(storedEntries()).toContainEqual({
+      repoKey: 'ledger-core',
+      digest: 'skill-ledger-core',
+      isTrusted: true,
+    });
+  });
+
+  it('carries the answer to the folders of open sessions too', async () => {
+    store({ repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: true });
+    inspections.set(COPY_PATH, { ...withSkill('ledger-core'), digest: 'skill-of-the-copy' });
+    cas.listMountPathOwnership.mockResolvedValue([
+      aMountPath({ worktreePath: COPY_PATH }),
+      aMountPath({ worktreePath: '/mock/worktrees/gone', isSessionDeleted: true }),
+    ]);
+
+    await seedSkillTrust();
+
+    expect(storedEntries()).toContainEqual({
+      repoKey: 'ledger-core',
+      digest: 'skill-of-the-copy',
+      isTrusted: true,
+    });
+  });
+
+  it('never answers for a repository nobody answered for, nor for code from outside', async () => {
+    store({ repoKey: 'notify-relay', digest: 'digest-notify-relay', isTrusted: true });
+    inspections.set(LEDGER_PATH, withSkill('ledger-core'));
+    inspections.set(NOTIFY_PATH, { ...withSkill('notify-relay'), state: 'fork', isOutside: true });
+
+    await seedSkillTrust();
+
+    expect(storedEntries()).toEqual([
+      { repoKey: 'notify-relay', digest: 'digest-notify-relay', isTrusted: true },
+    ]);
+  });
+
+  it('carries the answer to a folder cut later, which holds only what git tracks', async () => {
+    store({ repoKey: 'ledger-core', digest: 'digest-of-a-new-folder', isTrusted: true });
+    const fresh = {
+      ...withSkill('ledger-core'),
+      digest: 'skill-of-a-new-folder',
+      digestBeforeSkills: 'digest-of-a-new-folder',
+    };
+    stubStoryInvoke({
+      repo_trust_inspect: async ({ isNewFolder }: { isNewFolder: boolean }) =>
+        isNewFolder ? fresh : withSkill('ledger-core'),
+    });
+
+    await seedSkillTrust();
+
+    expect(storedEntries()).toEqual([
+      { repoKey: 'ledger-core', digest: 'digest-of-a-new-folder', isTrusted: true },
+      { repoKey: 'ledger-core', digest: 'skill-of-a-new-folder', isTrusted: true },
+    ]);
+  });
+
+  it('stays open while an inspection failed, so the next launch carries the rest', async () => {
+    store({ repoKey: 'notify-relay', digest: 'digest-notify-relay', isTrusted: true });
+    stubStoryInvoke({
+      repo_trust_inspect: async () => {
+        throw new Error('git is busy');
+      },
+    });
+    await seedSkillTrust();
+    expect(settings.has('repo_trust.skills_seeded')).toBe(false);
+
+    stubStoryInvoke({ repo_trust_inspect: async () => withSkill('notify-relay') });
+    await seedSkillTrust();
+    expect(storedEntries()).toHaveLength(2);
+    expect(settings.get('repo_trust.skills_seeded')).toBe('1');
+  });
+
+  it('runs once, so a skill that arrives later always asks', async () => {
+    store({ repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: true });
+    await seedSkillTrust();
+    inspections.set(LEDGER_PATH, withSkill('ledger-core'));
+
+    await seedSkillTrust();
+
+    expect(storedEntries()).toHaveLength(1);
+  });
+});
+
 describe('a trust decision', () => {
+  const PATH = '/mock/ledger-core';
+  const foldersAre = ({ main, fresh }: { main: RepoInspection; fresh: RepoInspection }) => {
+    stubStoryInvoke({
+      repo_trust_inspect: async ({ isNewFolder }: { isNewFolder: boolean }) =>
+        isNewFolder ? fresh : main,
+      repo_trust_apply: async () => undefined,
+    });
+  };
+
+  it('also answers for the folder git would cut from what was shown', async () => {
+    const main = ask('ledger-core');
+    foldersAre({ main, fresh: { ...main, digest: 'digest-of-a-new-folder' } });
+
+    await decideRepoTrust({ path: PATH, inspection: main, isTrusted: true });
+
+    expect(storedEntries()).toEqual([
+      { repoKey: 'ledger-core', digest: 'digest-of-a-new-folder', isTrusted: true },
+      { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: true },
+    ]);
+  });
+
+  it('looks at the shown folder last, so a change in between covers nothing new', async () => {
+    const main = ask('ledger-core');
+    const isChanged = { current: false };
+    stubStoryInvoke({
+      repo_trust_inspect: async ({ isNewFolder }: { isNewFolder: boolean }) => {
+        if (isNewFolder) {
+          await Promise.resolve();
+          isChanged.current = true;
+          return { ...main, digest: 'digest-of-a-new-folder' };
+        }
+        return isChanged.current ? { ...main, digest: 'changed' } : main;
+      },
+      repo_trust_apply: async () => undefined,
+    });
+
+    await decideRepoTrust({ path: PATH, inspection: main, isTrusted: true });
+
+    expect(storedEntries()).toEqual([
+      { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: true },
+    ]);
+  });
+
+  it('covers only what was shown when the folder changed since', async () => {
+    const shown = ask('ledger-core');
+    const main = { ...shown, digest: 'changed' };
+    foldersAre({ main, fresh: { ...main, digest: 'changed-too' } });
+
+    await decideRepoTrust({ path: PATH, inspection: shown, isTrusted: true });
+
+    expect(storedEntries()).toEqual([
+      { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: true },
+    ]);
+  });
+
   it('replaces the record of the same content and pushes the list to the shell', async () => {
-    await decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: false });
-    await decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: true });
+    await decideRepoTrust({
+      path: '/mock/ledger-core',
+      inspection: ask('ledger-core'),
+      isTrusted: false,
+    });
+    await decideRepoTrust({
+      path: '/mock/ledger-core',
+      inspection: ask('ledger-core'),
+      isTrusted: true,
+    });
 
     const stored = JSON.parse(settings.get('repo_trust.entries') ?? '[]');
     expect(stored).toEqual([
@@ -271,7 +506,11 @@ describe('a trust decision', () => {
   });
 
   it('never restores trust another window revoked while this one was saving', async () => {
-    await decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: true });
+    await decideRepoTrust({
+      path: '/mock/ledger-core',
+      inspection: ask('ledger-core'),
+      isTrusted: true,
+    });
     cas.replaceSettingIfUnchanged.mockImplementationOnce(async (db, params) => {
       settings.set(
         ENTRIES_KEY,
@@ -282,7 +521,11 @@ describe('a trust decision', () => {
       return swapSetting(db, params);
     });
 
-    await decideRepoTrust({ inspection: ask('notify-relay'), isTrusted: true });
+    await decideRepoTrust({
+      path: '/mock/notify-relay',
+      inspection: ask('notify-relay'),
+      isTrusted: true,
+    });
 
     const expected = [
       { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: false },
@@ -293,11 +536,19 @@ describe('a trust decision', () => {
   });
 
   it('gives up without overwriting when another window wins twice', async () => {
-    await decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: false });
+    await decideRepoTrust({
+      path: '/mock/ledger-core',
+      inspection: ask('ledger-core'),
+      isTrusted: false,
+    });
     cas.replaceSettingIfUnchanged.mockResolvedValue(false);
 
     await expect(
-      decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: true }),
+      decideRepoTrust({
+        path: '/mock/ledger-core',
+        inspection: ask('ledger-core'),
+        isTrusted: true,
+      }),
     ).rejects.toThrow('Another window changed the trusted repositories');
     expect(storedEntries()).toEqual([
       { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: false },
@@ -309,7 +560,11 @@ describe('a trust decision', () => {
     cas.insertSettingIfAbsent.mockRejectedValueOnce(new Error('disk full'));
 
     await expect(
-      decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: true }),
+      decideRepoTrust({
+        path: '/mock/ledger-core',
+        inspection: ask('ledger-core'),
+        isTrusted: true,
+      }),
     ).rejects.toThrow('disk full');
     expect(applied).toHaveLength(0);
   });
@@ -396,7 +651,11 @@ describe('Trusted repositories', () => {
           state: 'none',
           files: [],
           digest: null,
+          digestBeforeSkills: null,
           isOutside: false,
+          isTextHeld: false,
+          hasHeldSkills: false,
+          hasHeldAgents: false,
         },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
@@ -433,6 +692,44 @@ describe('Trusted repositories', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }));
     expect(screen.queryByText('Your projects keep their agent config.')).toBeNull();
     expect(deleteSetting).toHaveBeenCalledWith(expect.anything(), 'repo_trust.notice');
+  });
+});
+
+describe('the folders of open sessions', () => {
+  const COPY_PATH = '/mock/worktrees/gb-7k2q9x';
+
+  it('are listed by name with their own answer, when their content has none', async () => {
+    inspections.set('/mock/ledger-core', { ...ask('ledger-core'), state: 'trusted' });
+    const copy = {
+      ...ask('ledger-core'),
+      digest: 'digest-of-the-copy',
+      files: ['.claude/skills/relay/SKILL.md'],
+    };
+    inspections.set(COPY_PATH, copy);
+    cas.listMountPathOwnership.mockResolvedValue([aMountPath({ worktreePath: COPY_PATH })]);
+    useAppStore.setState({ projects: [LEDGER] });
+    render(<RepoTrustSection workspaceId={WORKSPACE} />);
+
+    expect(await screen.findByText('ledger-core, gb-7k2q9x')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Look and trust' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Trust gb-7k2q9x' }));
+
+    await waitFor(() =>
+      expect(storedEntries()).toEqual([
+        { repoKey: 'ledger-core', digest: 'digest-of-the-copy', isTrusted: true },
+      ]),
+    );
+  });
+
+  it('are left out when the project asks about the same content', async () => {
+    inspections.set('/mock/ledger-core', ask('ledger-core'));
+    inspections.set(COPY_PATH, ask('ledger-core'));
+    cas.listMountPathOwnership.mockResolvedValue([aMountPath({ worktreePath: COPY_PATH })]);
+    const projects = [LEDGER];
+    const { result } = renderHook(() => useRepoTrustRows({ projects }));
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.rows.map((row) => row.path)).toEqual(['/mock/ledger-core']);
   });
 });
 
@@ -502,9 +799,15 @@ describe('the trust rows of a workspace', () => {
 
 describe('the note a turn shows', () => {
   it('speaks only when the repository config was held back', () => {
-    expect(repoTrustNoteOf({ inspection: ask('ledger-core') })).toContain("didn't load");
-    expect(repoTrustNoteOf({ inspection: { ...ask('x'), state: 'fork' } })).toContain('outside');
-    expect(repoTrustNoteOf({ inspection: { ...ask('x'), state: 'trusted' } })).toBeNull();
-    expect(repoTrustNoteOf({ inspection: null })).toBeNull();
+    expect(repoTrustNoteOf({ folder: 'x', inspection: ask('ledger-core') })).toContain(
+      "didn't load",
+    );
+    expect(repoTrustNoteOf({ folder: 'x', inspection: { ...ask('x'), state: 'fork' } })).toContain(
+      'outside',
+    );
+    expect(
+      repoTrustNoteOf({ folder: 'x', inspection: { ...ask('x'), state: 'trusted' } }),
+    ).toBeNull();
+    expect(repoTrustNoteOf({ folder: 'x', inspection: null })).toBeNull();
   });
 });
