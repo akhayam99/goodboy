@@ -1,26 +1,17 @@
+import type { ReactNode } from 'react';
 import { Notice, ScrollFade } from '@goodboy/ui';
 import type { HistorySecret } from '../../../../shared/lib/folderPublish/publishPlan';
 import { heldKeyOf } from '../heldKeyOf';
 
 type Props = {
   readonly secrets: ReadonlyArray<HistorySecret>;
+  readonly title: string;
+  readonly body: string;
+  readonly actions?: ReactNode;
 };
 
-const WAY_ON =
-  'To publish without the earlier commits, copy your files to a new folder and add it as a project.';
-
-export const KeysNotice = ({ secrets }: Props) => (
-  <Notice
-    tone="danger"
-    placement="inline"
-    role="alert"
-    title={
-      secrets.length === 1
-        ? '1 file in earlier commits holds a key'
-        : `${secrets.length} files in earlier commits hold keys`
-    }
-    body={`${secrets.length === 1 ? 'It' : 'They'} can't go online. ${WAY_ON}`}
-  >
+export const KeysNotice = ({ secrets, title, body, actions }: Props) => (
+  <Notice tone="danger" placement="inline" role="alert" title={title} body={body} actions={actions}>
     <ScrollFade fadeFrom="muted" viewportClassName="max-h-64">
       <ul aria-label="Files that hold a key" className="flex flex-col gap-1 text-meta">
         {secrets.map((secret) => (

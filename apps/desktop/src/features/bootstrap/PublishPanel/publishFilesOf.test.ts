@@ -61,6 +61,15 @@ describe('publishFilesOf', () => {
     ]);
   });
 
+  it('names a secret before anything else that stays', () => {
+    const output = entryOf({ key: 'dist/', kind: 'output', files: 38, isLeftOut: true });
+
+    expect(
+      publishFilesOf({ plan: planOf([SOURCE, MODULES, output, SECRET]), included: [], leftOut: [] })
+        .line,
+    ).toBe('22 files go online. 3 left out: .env, node_modules and 1 more');
+  });
+
   it('counts a long list of left out names without naming each', () => {
     const many = ['one.txt', 'two.txt', 'three.txt', 'four.txt'].map((key) => entryOf({ key }));
 

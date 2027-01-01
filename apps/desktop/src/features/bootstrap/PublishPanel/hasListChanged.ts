@@ -1,7 +1,7 @@
 import type { PublishPlan } from '../../../shared/lib/folderPublish/publishPlan';
 
 export type AgreedList = {
-  readonly listId: string;
+  readonly listId: string | null;
   readonly commit: string | null;
 };
 

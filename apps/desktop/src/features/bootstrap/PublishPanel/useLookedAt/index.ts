@@ -18,7 +18,7 @@ type KeepParams = {
 export type LookedAtModel = {
   readonly secrets: ReadonlyArray<HistorySecret>;
   readonly lookedAt: ReadonlyArray<LookedAt>;
-  readonly isDone: boolean;
+  readonly unseenCount: number;
   readonly isTicked: (params: SecretParams) => boolean;
   readonly toggle: (params: SecretParams) => void;
   readonly keep: (params: KeepParams) => void;
@@ -35,7 +35,7 @@ export const useLookedAt = ({ secrets }: Params): LookedAtModel => {
       path,
       blobs: versions.map(({ blob }) => blob),
     })),
-    isDone: ticked.length === secrets.length,
+    unseenCount: secrets.length - ticked.length,
     isTicked,
     toggle: ({ secret }) => {
       const { path, versions } = secret;

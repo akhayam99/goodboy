@@ -1,35 +1,65 @@
 import type { PublishFailure } from '../../../store/slices/bootstrap/publishProject/publishTypes';
+import { REPOSITORY_CREATED } from './repositoryCreated';
 
 type Params = {
   readonly failure: PublishFailure;
   readonly name: string;
+  readonly hasCreated: boolean;
+};
+
+type ReasonParams = {
+  readonly message: string;
+};
+
+type Reason = {
+  readonly reason: string;
+  readonly detail: string | null;
 };
 
 export type PublishFailureCopy = {
   readonly title: string;
+  readonly body: string;
   readonly detail: string | null;
   readonly canRetry: boolean;
 };
 
-export const publishFailureCopyOf = ({ failure, name }: Params): PublishFailureCopy => {
-  const { step, message: detail } = failure;
+const REASON_MAX_CHARS = 200;
+
+const reasonOf = ({ message }: ReasonParams): Reason => {
+  const reason = message.trim();
+  return reason.includes('\n') || reason.length > REASON_MAX_CHARS
+    ? { reason: '', detail: reason }
+    : { reason, detail: null };
+};
+
+export const publishFailureCopyOf = ({ failure, name, hasCreated }: Params): PublishFailureCopy => {
+  const { step, message } = failure;
+  const { reason, detail } = reasonOf({ message });
+  const body = [hasCreated ? REPOSITORY_CREATED : '', reason]
+    .filter((part) => part !== '')
+    .join(' ');
   switch (step) {
     case 'read':
     case 'commit':
-      return { title: detail, detail: null, canRetry: true };
+      return { title: message, body: '', detail: null, canRetry: true };
     case 'create':
-      return { title: 'Creating the repository failed', detail, canRetry: true };
+      return { title: 'Creating the repository failed', body: reason, detail, canRetry: true };
     case 'link':
-      return { title: 'Linking the repository failed', detail, canRetry: true };
+      return { title: 'Linking the repository failed', body, detail, canRetry: true };
     case 'check':
       return failure.remoteUrl === null
-        ? { title: detail, detail: null, canRetry: false }
-        : { title: 'Checking the repository failed', detail, canRetry: true };
+        ? { title: message, body: '', detail: null, canRetry: false }
+        : { title: 'Checking the repository failed', body, detail, canRetry: true };
     case 'push':
-      return { title: 'Publishing main failed', detail, canRetry: true };
+      return { title: 'Publishing main failed', body, detail, canRetry: true };
     case 'head':
     case 'finish':
-      return { title: `${name} is online. Press Retry to finish.`, detail, canRetry: true };
+      return {
+        title: `${name} is online. Press Retry to finish.`,
+        body: reason,
+        detail,
+        canRetry: true,
+      };
     default: {
       const unreachable: never = step;
       return unreachable;

@@ -300,6 +300,9 @@ const GIT_LATER_STATES: ReadonlyArray<GitLaterState> = [
   'missing',
   'publish',
   'publish-secret',
+  'publish-looks',
+  'publish-key',
+  'publish-key-waits',
   'publish-failed',
 ];
 

@@ -211,6 +211,8 @@ describe('PublishPanel', () => {
     publish();
 
     await screen.findByText('Publishing main failed');
+    screen.getByText('The repository was created, so its address is filled in. Permission denied');
+    expect(screen.queryByRole('button', { name: 'Details' })).toBeNull();
     expect(screen.getByLabelText('Repository address')).toHaveProperty('value', REPO_URL);
     expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
 
@@ -345,6 +347,65 @@ describe('PublishPanel', () => {
 
     await waitFor(() => expect(asked).toHaveLength(2));
     expect(asked[1]?.from).toBe('finish');
+  });
+
+  it('says that nothing went online when the answer changed and the list is the same', async () => {
+    answers = [
+      { kind: 'changed', plan: PLAN, wasCommitted: false, remoteUrl: null },
+      { kind: 'published', remoteUrl: REPO_URL },
+    ];
+    renderPanel();
+    await pickPrivate();
+    publish();
+
+    await screen.findByText(
+      'The files changed since you looked. Check the list, then press Publish.',
+    );
+    publish();
+
+    await waitFor(() => expect(asked).toHaveLength(2));
+    await screen.findByText('harborline is published.');
+  });
+
+  it('keeps a long answer of git behind Details and says that the repository is there', async () => {
+    const message = 'remote: Permission denied\nfatal: the push was refused';
+    answers = [{ kind: 'failed', step: 'push', message, remoteUrl: REPO_URL }];
+    renderPanel();
+    await pickPrivate();
+    publish();
+
+    await screen.findByText('The repository was created, so its address is filled in.');
+    screen.getByRole('button', { name: 'Details' });
+  });
+
+  it('says in one line what is missing before it can publish, and nothing once it can', async () => {
+    plan = {
+      ...PLAN,
+      author: { ...PLAN.author, isFallback: true },
+      historySecrets: [secretOf({ path: '.npmrc' }), secretOf({ path: 'app/.npmrc' })],
+    };
+    renderPanel();
+    await screen.findByText(FILES_LINE);
+
+    screen.getByText('Pick who can see the repository.');
+    fireEvent.change(screen.getByLabelText('Repository name'), { target: { value: '' } });
+    screen.getByText('Name the repository.');
+    fireEvent.change(screen.getByLabelText('Repository name'), { target: { value: 'harborline' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Use an existing repository' }));
+    screen.getByText('Type the address of the repository.');
+    fireEvent.change(screen.getByLabelText('Repository address'), { target: { value: ADDRESS } });
+    screen.getByText('2 files to look at.');
+    tick({ path: '.npmrc' });
+    screen.getByText('1 file to look at.');
+    tick({ path: 'app/.npmrc' });
+    screen.getByText('Type your name and email.');
+    fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Mara Quint' } });
+    fireEvent.change(screen.getByLabelText('Your email'), {
+      target: { value: 'mara@example.com' },
+    });
+
+    screen.getByRole('button', { name: 'Publish' });
+    expect(document.querySelector('[data-slot="form-actions"] p')).toBeNull();
   });
 
   it('offers no Retry for a repository that has files, and publishes to another one', async () => {
@@ -582,23 +643,49 @@ describe('PublishPanel with secret names in earlier commits', () => {
     expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
   });
 
-  it('a real key has no tick and comes first', async () => {
+  it('a real key in an earlier commit is the only thing to read, with nothing to tick', async () => {
     const held = versionOf({ blob: 'b1', held: 'private_key' });
     plan = {
       ...PLAN,
       historySecrets: [
-        secretOf({ path: '.npmrc' }),
-        secretOf({ path: 'deploy/id_rsa', versions: [versionOf({ blob: 'b2' }), held] }),
+        ...Array.from({ length: 12 }, (_, index) => secretOf({ path: `app${index + 1}/.npmrc` })),
+        secretOf({
+          path: 'deploy/id_rsa',
+          versions: [versionOf({ blob: 'b2', commit: null }), held],
+        }),
       ],
     };
     renderPanel();
     await pickPrivate();
-    tick({ path: '.npmrc' });
 
     screen.getByText('1 file in earlier commits holds a key');
     screen.getByText('Holds a private key');
-    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(screen.queryByText(/may hold a secret/)).toBeNull();
+    expect(screen.queryByText(/to look at/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Check again' })).toBeNull();
+  });
+
+  it('a key that is in no commit asks to take it out, and the file can be looked at after', async () => {
+    const clean = versionOf({ blob: 'b1' });
+    const held = versionOf({ blob: 'b2', commit: null, date: null, title: null, held: 'token' });
+    plan = { ...PLAN, historySecrets: [secretOf({ path: '.npmrc', versions: [held, clean] })] };
+    renderPanel();
+    await pickPrivate();
+
+    screen.getByText('1 file holds a key');
+    screen.getByText("It can't go online. Take the key out of the file, then check again.");
+    expect(screen.queryByText(/new folder/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+    plan = { ...PLAN, historySecrets: [secretOf({ path: '.npmrc', versions: [clean] })] };
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+
+    await screen.findByText('1 file in earlier commits may hold a secret');
+    expect(screen.queryByText('1 file holds a key')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+    tick({ path: '.npmrc' });
+    screen.getByRole('button', { name: 'Publish' });
   });
 
   it('shows a failed push after the ticks, keeps them, and drops the one that changed', async () => {

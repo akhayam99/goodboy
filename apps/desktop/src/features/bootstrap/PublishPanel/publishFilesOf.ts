@@ -29,7 +29,10 @@ type LeftOutParams = {
 };
 
 const leftOutLineOf = ({ entries }: LeftOutParams): string => {
-  const names = entries.flatMap((entry) => leftOutNamesOf({ entry }));
+  const names = [
+    ...entries.filter(({ kind }) => kind === 'secret'),
+    ...entries.filter(({ kind }) => kind !== 'secret'),
+  ].flatMap((entry) => leftOutNamesOf({ entry }));
   const total = entries.reduce(
     (sum, entry) => sum + (entry.kind === 'secret' ? entry.files : 1),
     0,
