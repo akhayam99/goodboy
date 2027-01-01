@@ -1,9 +1,10 @@
 # Next steps
 
 > **Read this when** you add a suggestion kind, change how a move is ranked,
-> dismissed or undone, or change where a suggestion shows. **Not for** the rows
-> of the Activity feed ([activity.md](activity.md)) or the words of a label
-> ([vocabulary.md](vocabulary.md)).
+> dismissed or undone, which reads it waits for, or where a suggestion shows.
+> **Not for** the rows of the Activity feed, see [activity.md](activity.md), how
+> the Overview draws it, see [../navigation/overview.md](../navigation/overview.md),
+> or the words of a label, see [vocabulary.md](vocabulary.md).
 
 One engine, `deriveNextSteps` (`features/suggestions/`), decides everything the
 app suggests doing next. Nothing else derives a suggestion, and every surface
@@ -41,33 +42,26 @@ that was never read has no move at all: see Waiting for the read.
 
 ### Waiting for the read
 
-A move that depends on remote facts waits for the read; a skeleton holds its
-place; a failed first read shows one line with **Retry** under Branches for all
-the branches it missed, never guessed moves, and a failed
-later read leaves the cards as they were. `useMountReads`
-gives each repo mount one of three states from `mountReadOf`: reading, read or
-failed. A mount is read when its git push state and its pull request read
-(GitHub, GitLab or Bitbucket) both landed, or, for a GitHub mount only, when GitHub is not connected, or
-when it has no remote, which is a definitive answer and never a failure. It is
-failed when a read errored or did not finish within six seconds, counted per mount, and only when that mount
-was never read: a pull request read that landed once stays the last known state while a newer read runs or
-fails, and its moves keep their age through **Checked 12m ago** and **Recheck**. An answer that lands after the
-six seconds clears the failure by itself. While a
-mount is reading or failed, `deriveNextSteps` drops every move built from its
-pull request, push, merged or checks facts (push, open PR, fix checks, rerun
-check, run failing test, next script, rebase, cleanup, unmount, retry, review).
-Moves that need no mount fact (questions, command approval, sign-in, resume)
-show at once. Next draws a `SkeletonRow` while any mount reads, and
-Branches draws one line with **Retry** for every failed mount (`FailedReads`). It re-runs the
-pull request read and the git status of each and stays, busy, until they answer. The branch
-board draws the same skeleton or a "Couldn't read the branch" line where it
-would have drawn a state word, and never a "No pull request" guessed from a
-read that has not landed.
+A move that depends on remote facts waits for the read. A skeleton holds its place, a
+failed first read shows one line with **Retry** under Branches, never guessed moves,
+and a failed later read leaves the cards as they were.
 
-The menu of a mount is looser than Next. Its Push, Rebase, Open changes and Edit
-commits stay drawn when only the pull request read failed or ran past the six
-seconds, since git alone decides them; Create PR and Delete branch stay hidden until
-the host answers. See [Context menus](../navigation/context-menus.md).
+- `useMountReads` gives each repo mount one of three states from `mountReadOf`:
+  reading, read or failed. It is read when its push state and its pull request read
+  both landed, or when GitHub is not connected (a GitHub mount only), or when it has no
+  remote, which is an answer and never a failure.
+- It is failed when a read errored or took more than six seconds, and only when that
+  mount was never read. An answer that lands later clears the failure by itself. A read
+  that landed once stays the last known state.
+- While a mount is reading or failed, `deriveNextSteps` drops every move built from its
+  pull request, push, merged or checks facts. Moves that need no mount fact (questions,
+  command approval, sign-in, resume) show at once.
+- The board draws the same skeleton or a "Couldn't read the branch" line, never a "No
+  pull request" guessed from a read that has not landed.
+- The menu of a mount is looser: Push, Rebase, Open changes and Edit commits stay when
+  only the pull request read failed, since git alone decides them. Create PR and Delete
+  branch wait for the host
+  ([context-menus.md](../navigation/context-menus.md)).
 
 The Not now and demotion outcomes are not a slow fact. They are read with the
 entry of the session (`sessionNextStepOutcomes`, `sessionDismissedNextSteps`),
@@ -142,11 +136,12 @@ A dismissal that carries an outside decision (`onDismiss`: a project proposal,
 
 ### Per-branch gating
 
-The pull request cards (fix checks, open PR, push) wait per branch: `isMountBusyOf` hides a card only while an agent with that
-`Agent.mountId` runs. An agent without a mount gates them only when the session
-has exactly one mount; with two or more it gates none, because nothing proves
-where it writes. The rebase title names the folder, or the branch when mounts
-share a folder (`mountLabelOf`); the open-pr title always names the branch.
+The pull request cards (fix checks, open PR, push) wait per branch: `isMountBusyOf`
+hides a card only while an agent with that `Agent.mountId` runs. An agent without a
+mount gates them only when the session has exactly one mount; with two or more it
+gates none, because nothing proves where it writes. The rebase title names the
+folder, or the branch when mounts share a folder (`mountLabelOf`); the open-pr title
+always names the branch.
 
 ### One place for each offer
 
@@ -165,7 +160,7 @@ share a folder (`mountLabelOf`); the open-pr title always names the branch.
 
 ## The kinds
 
-Twenty-two kinds ship, in `SUGGESTION_KINDS` (`features/suggestions/types.ts`).
+`SUGGESTION_KINDS` (`features/suggestions/types.ts`) lists them.
 
 ### You and the agents
 
@@ -215,7 +210,8 @@ diverged from origin` with **Push over origin** when origin moved on its own,
   that let Goodboy pick the merge method (`merge-series`,
   `seriesMergeSuggestionOf`)
 - review the changes once a standalone implementer finishes clean
-- move a tracker item to Done ([integrations.md](integrations.md#the-tracker-follows-the-merge))
+- move a tracker item to Done
+  ([integrations.md](integrations.md#the-tracker-follows-the-merge))
 
 ### Folders and upkeep
 
@@ -249,27 +245,18 @@ diverged from origin` with **Push over origin** when origin moved on its own,
   failed text or a failed create keeps the card, shows the reason on its failure
   line and relabels the button **Retry**, which asks Scribe again
   (`scribeRequestOf`).
-- Every action that takes time has a **Stop**. **Push** shows it while the push
-  runs (`pushActions`). **Open pull request** shows it while the push and the
-  `gh pr create` run (`openPrActions`, status `creating`). Both hold one key
-  (`push:<mount>` or the Scribe key) from `beginCancellable`; Stop sends its id to
-  `proc_cancel`, which kills the process group of the running `git_push` or
-  `gh_run` ([architecture/git.md](../architecture/git.md) → Stopping a push or a
-  create). A stopped push leaves the branch as it was on the remote or fully
-  pushed, and a stopped create returns the card to **Open pull request** with the
-  text kept. A stopped push fetches the branch once, so a push the server already
-  took reads as pushed; a stopped create reads the pull request again, so one that
-  was created before the kill lands shows as opened. If either read fails, a
-  warning says so. The card still returns to **Open pull request** and never to
-  **Retry**, so a stop never costs a new Scribe run. After the first click the **Stop** reads busy until the
-  stop settles. A Stop that lands before the process started is sent again until it
-  is heard, and one that lands after the process ended does nothing. **Stop**
-  shows only where this window holds something to stop, so it is absent while
-  the card edits an existing pull request and in a window that does not run the
-  create. A stop before the remote has the branch raises no warning. A stop starts
-  no other action, and it is not a failure, so no failure line shows. A failed stop
-  says "Couldn't stop" and why. On Windows the Stop cannot end the process: the
-  push or the create finishes as usual.
+- **Push** and **Open pull request** have a **Stop** while they run. Both hold one key
+  from `beginCancellable`, and Stop sends its id to `proc_cancel`
+  ([architecture/git.md](../architecture/git.md) → Stopping a push or a create).
+  - A stop is not a failure and starts nothing else: no failure line, no **Retry**, and
+    the text of the pull request is kept, so it never costs a new Scribe run.
+  - After a stop the real state is read again, so a push the server already took reads
+    as pushed and a pull request created before the kill shows as opened. If that read
+    fails, a warning says so.
+  - A Stop that lands before the process started is sent again until it is heard. It
+    shows only where this window holds something to stop.
+- A branch that merged or closed asks for nothing: Review the changes, Fix review comments
+  and the agent retries leave with it, on any host (`settledMountIds`).
 - Merging is not a Next step. It happens on the pull request page, when the
   user chooses, and no kind merges by itself. Once the pull request is merged,
   **Remove the worktree** and **Archive this session** stay optional

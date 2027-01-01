@@ -1,9 +1,11 @@
 # Artifacts
 
 > **Read this when** you change how a plan, a report or a wireframe is saved,
-> shown, commented on, split into parts or versioned. **Not for** the on-disk
-> layout ([../architecture.md](../architecture.md#on-disk-data-layout)) or how a
-> run consumes a plan ([../workflows.md](../workflows.md)).
+> shown, commented on, split into parts that run in waves, or versioned, or the
+> markers an agent writes it with. **Not for** the folder on disk, see
+> [../architecture.md](../architecture.md#on-disk-data-layout), or how the Lead
+> follows a plan, see
+> [../auto/workflows-and-plans.md](../auto/workflows-and-plans.md).
 
 When an agent writes a **plan**, a **report** or a **wireframe**, Goodboy saves
 it in the session as an artifact with its own page, so it does not stay buried
@@ -145,10 +147,10 @@ You change a wireframe from **Screens**, not from a chat:
    again** resends it.
 
 The version pill opens every version with **View**, **Compare** and **Restore**.
-Viewing an older one says so above the stage. Restore writes the old version back as `Restored vN`, with its own title, text
-and metadata, and only on top of the version you were viewing: if a newer one
-arrived meanwhile, nothing is written and the message says "A newer version
-arrived. Review it before restoring."
+Viewing an older one says so above the stage. Restore writes the old version back as
+`Restored vN`, with its own title, text and metadata, and only on top of the version
+you were viewing: if a newer one arrived meanwhile, nothing is written and the
+message says "A newer version arrived. Review it before restoring."
 
 **Compare** puts two versions side by side, with the diff computed from the specs
 by node id, never from the HTML. The rail marks each screen Added, Changed,

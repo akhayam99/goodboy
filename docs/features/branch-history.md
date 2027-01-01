@@ -12,8 +12,6 @@ Clean up a branch by hand in the **Commits** section. Each edit updates the loca
 
 Each commit takes one line, grouped by Today, Yesterday or date. Goodboy hides your author label when it matches the repository's configured git name.
 
-Hover the mark of a planned row (squash into, fixup into, reworded) to open a fact card. The card shows the commits it takes in or the new message. A step that may conflict in two or more files lists them.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-rewrite-dark.webp">
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-rewrite-light.webp" alt="The Commits page of the branch hl/fix-duplicate-credit in payments-api: a Push 3 commits button, five commits on the graph with You are here, Not pushed marks and the On origin mark, Based on main at Release 2.14, and a collapsed Previous versions row with a count of 1">
@@ -98,7 +96,7 @@ If someone pushed after you applied, Goodboy lists their new commits and offers 
 
 ### Rebase on main
 
-**Rebase** on the worktree status line (`6 behind main`) moves the branch onto the latest main with git alone. It needs no agent and no tokens.
+**Rebase…** moves the branch onto the latest main with git alone. It needs no agent and no tokens.
 
 #### Start a rebase
 
@@ -107,10 +105,10 @@ If someone pushed after you applied, Goodboy lists their new commits and offers 
 - A branch with no commit of its own that is behind moves forward the same way.
 - A base branch that exists only on origin is fetched first. If it is gone from both places, the card says so and you pick another base in the Rebase picker. If origin could not be reached, the card shows that fetch failure instead.
 - If your uncommitted files are in the way, Goodboy asks once to set them aside. It brings them back after the move.
-- While the rebase runs, every place says the same word, step and seconds (**Replaying 3 of 7 · 8s**). That means the header verb, the rail row, the Next card and a line above the title on every tab.
+- While the rebase runs, every place says the same word, step and seconds (**Replaying 3 of 7 · 8s**). That means the header verb, the rail row, the Next card and a line under the tabs.
 - A push, a merge or a rebase you start from a `⋯` menu or a right click does not vanish with the menu. The row shows the word (**Pushing… 4s**), the `⋯` button pulses, and the menu row reads busy until the work ends. A failure shows where you pressed.
 - A second press does nothing. The status line reads it too (`Rebasing · 3 of 7 · 1 conflict`), with **Abort**.
-- Once it settles, a card above the Branch title says what happened and what you can do.
+- Once it settles, a card under the tabs says what happened and what you can do.
 - Every card has **Dismiss** on its title row. Dismiss hides that card in this window, a reload included. It keeps the backup.
 
 While Push, Rebase, Merge or another Branch header action runs, its button shows the pending word (**Pushing…**) and ignores more clicks. When it finishes, a line under the header says what happened (**Pushed 1 commit to origin.**). It stays until you dismiss it or start the next action.
@@ -133,7 +131,7 @@ There, **Fix with an agent** and **Open in Terminal** read origin again first an
 
 #### When a rebase stops
 
-Nothing starts by itself. The Branch page shows one card above the title, on every tab. The rail row says **Rebase stopped** and, while a rebase runs, its word.
+Nothing starts by itself. The Branch page shows one card under the tabs, on every tab. The rail row says **Rebase stopped** and, while a rebase runs, its word.
 
 On a conflict or a commit hook, the panel does three things:
 
@@ -196,14 +194,14 @@ A branch that conflicts goes to one Lead run. The Lead resolves the conflicts on
 
 - While it runs, the line reads **Rebasing 2 of 9** with **Abort**. Once the Lead has the rest, it reads **The Lead has the rest**.
 - **Abort** stops the branches that haven't started and leaves the finished ones rebased. A failure on one branch never undoes the others.
-- Each branch shows its own state on its row in the tree:
+- Each branch shows its own state on its row:
 
-| Chip                    | Means                                                         |
+| Word                    | Means                                                         |
 | ----------------------- | ------------------------------------------------------------- |
 | **Rebasing**            | the replay step is in its tooltip                             |
 | **Queued**              | waiting for its turn                                          |
-| no chip                 | the branch is rebased                                         |
-| **Conflict**            | the branch waits for the Lead                                 |
+| **Rebased**             | done, until the row shows its new state                       |
+| **Rebase stopped**      | the branch waits for the Lead                                 |
 | **Lead resolving**      | the Lead works on it, with the file in its tooltip            |
 | **Rebased by the Lead** | shown until every branch the Lead took is clean, then nothing |
 | **Failed**              | the cause is in its tooltip                                   |
@@ -215,7 +213,7 @@ The **Rebase N branches** step in Next opens the same flow as an inline picker.
 
 #### When a stop settles
 
-A **Conflict** or **Failed** from a rebase is a record of where the branch stood when the rebase stopped. It isn't the branch's state forever.
+A **Rebase stopped** or **Failed** is a record of where the branch stood when the rebase stopped. It isn't the branch's state forever.
 
 An agent or the terminal can finish the rebase outside this flow, for example a fixer, a Lead started elsewhere, or `git rebase --continue`. The stop then settles as soon as git shows all of these:
 
@@ -223,7 +221,7 @@ An agent or the terminal can finish the rebase outside this flow, for example a 
 - a branch no longer behind its base
 - when the stop recorded a head, a branch head that moved past it
 
-Then the row chip, the line under the Branch header, the inline conflict prompt and the **Couldn't rebase** step in Next all go, in every window. A rebase still in progress keeps **Conflict**. So does one the agent aborted back to the old head.
+Then the row chip, the line under the Branch header, the inline conflict prompt and the **Couldn't rebase** step in Next all go, in every window. A rebase still in progress keeps **Rebase stopped**. So does one the agent aborted back to the old head.
 
 The other stops settle the same way when their cause is gone:
 
@@ -235,7 +233,7 @@ The backup stays, so **Undo** is still in the commits history.
 
 ### After a pull request merges
 
-Choose what happens to a merged branch: **Ask first**, **Delete on this Mac** or **Also on origin**, per workspace or project. You have 14 days to restore a deleted branch. Goodboy leaves alone a branch with later commits, uncommitted changes, or one it didn't create.
+Choose what happens to a merged branch: **Ask first**, **Delete on this Mac** or **Delete here and on origin**, per workspace or project. You have 14 days to restore a deleted branch. Goodboy leaves alone a branch with later commits, uncommitted changes, or one it didn't create.
 
 A merged branch is done. It shows no behind count, no warning dot, no rebase offer and no rebase conflict, and says "Merged, work complete".
 
@@ -248,27 +246,11 @@ A merged branch is done. It shows no behind count, no warning dot, no rebase off
 
 ## Under the hood
 
-This part is for contributors and agents who change the feature.
+Edits and backups are in [The Commits tab](../navigation/branch-commits.md). Pushes and a stopped rebase are in [Pushing from the Branch page](../navigation/branch-push.md). Rebase all is in [Linked tasks and Rebase all](../navigation/linked-tasks-and-rebase-all.md). What holds for all of them:
 
-- Compact rows and local day groups: `HistoryCommitRow` and `historyDaysOf`. `HistoryCommitMetadata` hides the configured author read by `history_graph` for the named worktree. `useRowPositions` measures only keyed graph rows, so day headers add space without adding nodes.
-- Fact cards on a planned row: `historyMarkCardOf` and `conflictCardOf`.
-- Push with lease: `pushBranch({ mode: 'lease' })` is the one verb. A push that used the lease also finishes the waiting rebase or rewrite, with the edited replies, the `Pushed` event and the pull request description, in `apps/desktop/src/store/slices/history/settleHistoryPush.ts`.
-- Rebase progress: `features/history/rebaseJob.ts` reports `progress`. The banner is `apps/desktop/src/features/history/JobBanner/index.tsx` and the live notice is `apps/desktop/src/features/history/components/CommitsHistory/HistoryLiveNotice/index.tsx`, which keep the hint of a failed start.
-- One running rebase: `useMountGitWork` (`store/hooks/useMountGitWork`, built on `rebaseJobOf` and `mountGitWorkOf`) reads `historyRuns[mountId]` and gives the word, the step, the seconds and `canStop`. The header verb (`useBranchControls.rebaseWork`), the branch row (`branchRunWordOf`), the Next card (`useSuggestionActions`) and `JobBanner` all read it, and `isRebaseRunningOf` feeds the `isBusy` of `diff.rebase` and `mount.rebase`. The run stamps `startedAt` in `rebaseBranch`. `RebaseOntoRow` runs **Rebase on another branch…** (`diff.rebaseOnto`) through the same `rebaseBranch`.
-- Any other action started from a menu, a right click, the palette or a shortcut claims the run of its object in `claimedRunOf`. The key comes from `actionRunKeyOf` and is shared by the mount and its diff. `usePendingRun` reads one entry of `actionRuns`. The `⋯` trigger, the menu rows (`toMenuEntries`) and the branch row (`branchRunWordOf`) draw it after 150 ms (`usePendingMark`).
-- Stopped rebase panel: `apps/desktop/src/features/history/components/RebaseStopPanel.tsx`, with `apps/desktop/src/features/history/components/RebaseConflictPrompt.tsx` and the count from `rebaseConflictOf`.
-- Resolve in terminal: `apps/desktop/src/store/slices/history/resolveRebaseMyself.ts` starts the rebase, and `worktree_start_rebase` refuses a worktree no longer on the expected branch.
-- File states in the panel: `apps/desktop/src/features/history/components/RebaseStopFiles.tsx` names each state to a screen reader. `is_stage_only` in `worktree_rebase_conflicts` and `apps/desktop/src/features/history/rebaseFileStatesOf.ts` find a conflict without markers. `worktree_continue_rebase` stages the resolved files and continues.
-- Push over origin: `pushOverOriginAction` calls `pushBranch({ mode: 'lease' })` with the origin sha and the commits only online that `onlyOnline.ts` holds for the mount. Without a sha it reads origin (`checkBranchOrigin`) and asks again.
+- One running rebase: `useMountGitWork` reads the run of a mount and gives the word, the step, the seconds and whether it can stop. The header, the branch row, the Next card and the card of the rebase all read it.
+- Any other action started from a menu, a right click or a key claims the run of its object in `claimedRunOf`, and the row shows its word.
+- Verbs of a stopped rebase: `rebaseStopVerbs` is the one set that the card and the Next row run.
 - Lease push in Rust: `git_push_with_lease` refuses an expected sha that is missing or not hex. A failing hook keeps its last 20 lines, masked, before the git message.
-- Push after a rebase: `diff.push` is the branch page's one push action. `bringOriginInAndPush` adds the commits someone pushed to yours, then pushes with the lease of what it brought in.
-- Verbs of a stopped rebase: `rebaseStopVerbs({ get, sessionId, mountId })` in `apps/desktop/src/store/slices/history/rebaseStopVerbs.ts` is the one set the banner, the panel and the Next row run. `useJobBannerActions` keeps the error per branch.
-- Push failures: `isPrePushFailure` in `apps/desktop/src/shared/lib/` is the test the Local checks cell uses too.
-- What a push would lose: `commits_lost_by_a_replace` in `history/remote.rs` takes the commits that are only online and drops the ones you wrote that a backup of this branch still holds. The rest counts, and a commit of somebody else always does. `useOnlyOnline` reads it for the header.
-- Origin moved before a push that replaces: `pushMount` marks the failure `isOriginMoved`. `PushFailureActions` runs `checkBranchOrigin`, which drops a late answer, and `forcePushCheckedBranch`, which leases the checked sha. `branchPushPlan` reads origin again for the agent and the terminal. All three live in `apps/desktop/src/store/slices/history/pushFix/`.
-- Rebase started elsewhere: `apps/desktop/src/features/history/JobBanner/GitRebaseRow.tsx` draws the row.
-- Open stop: `hasOpenRebaseStopOf` in `apps/desktop/src/features/branch/hasOpenRebaseStopOf.ts` is the one test for a Goodboy stop in the phase `stopped` or a rebase in progress. `apps/desktop/src/features/history/historyRecovery.ts` and `apps/desktop/src/features/history/rebaseStopOf.ts` bring a stop back after a restart, a reload or in a second window.
-- Rebase all: `apps/desktop/src/features/history/RebaseAllCard/index.tsx` draws the card.
-- Settled stops: `apps/desktop/src/features/history/isRebaseStopRelevant.ts` is the one judge per stop reason, and `apps/desktop/src/store/slices/rebaseAll/settleStaleRebases.ts` clears a stop once a newer git read shows its cause gone. `useRebaseStop` and `useRebaseStatuses` run it on every status read, upstream distance and dirty count included.
-- One card per branch: `setHistoryRun` settles every older stop event of the mount when a rebase run reaches applied or pushed. `dismissRebaseCard` drops the run and settles its stop events. Settled stops live per window in sessionStorage (`apps/desktop/src/store/slices/rebaseAll/settledStopsMemory.ts`).
-- The card sits in the Branch page header column above `BranchHeader`, not in the `PaneShell` lead (`apps/desktop/src/features/branch/components/BranchPage/index.tsx`).
+- What a push would lose: `commits_lost_by_a_replace` takes the commits that are only online and drops the ones you wrote that a backup of this branch still holds. The rest counts, and a commit of somebody else always does.
+- Settled stops: `isRebaseStopRelevant` is the one judge per reason, and `settleStaleRebases` clears a stop once a newer git read shows its cause gone. `setHistoryRun` settles every older stop of the mount when a rebase reaches applied or pushed. Settled stops live per window in sessionStorage.

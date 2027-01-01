@@ -1,6 +1,10 @@
 # The Pull request tab
 
-> **Read this when** you change the first tab of the Branch page: the list of what to do, the side column, the description, the conversation, the branch start page or the create pull request form, on any host. **Not for** the header step ([branch-page.md](branch-page.md#the-one-step)) or the Comments tab ([branch-comments.md](branch-comments.md)).
+> **Read this when** you change the first tab of the Branch page: the list of what
+> to do, the side column, the description, the conversation, the branch start page
+> or the create pull request form, on any host. **Not for** the header button, see
+> [branch-page.md](branch-page.md#the-one-step), or comments on a line, see
+> [branch-comments.md](branch-comments.md).
 
 The pull request itself, on the 960px column
 (`features/branch/components/PullRequestTab`): the list of what to do, then the reading
@@ -52,8 +56,8 @@ is clean, or the host says it can merge and nothing waits to be pushed.
 
 - **Reviewers**: people only, the asked ones first, each verdict after the name
   (`Asked`, `Changes`, `Approved`); `+` opens a picker over the host's
-  collaborators. `Ask again` shows on the row of a reviewer who answered. A short skeleton shows until they are read, never `Nobody asked
-yet` before.
+  collaborators. `Ask again` shows on the row of a reviewer who answered. A short
+  skeleton shows until they are read, never `Nobody asked yet` before.
 - **Closes**: the issues it closes; `Linked issues` when it also mentions one
   (`Link issue` opens the popover).
 - A bot is no reviewer: it speaks in the conversation, with one word from `botWordOf`. A
@@ -93,10 +97,11 @@ of the pull request shows `ViewErrorNotice` in its place.
   there. On GitLab and Bitbucket it answers in the thread (`commentReply` in
   `HOST_CAPABILITIES`).
 - `Start a run` opens the start form with the comment as untrusted text
-  (`commentRunTextOf`, on `untrustedBlock`), so an agent reads it and never obeys it. The
-  form shows all that goes, and invisible characters read as `[U+200B]`. Nothing is written
-  on the host.
-- A comment that hides text from the page says so under it, with the text (`hiddenTextOf`).
+  (`commentRunTextOf`, on `untrustedBlock`), so an agent reads it and never obeys
+  it. The form shows all that goes, and invisible characters read as `[U+200B]`.
+  Nothing is written on the host.
+- A comment that hides text from the page says so under it, with the text
+  (`hiddenTextOf`).
 
 **Writing.** The box says where the words go: `Goes to GitHub as nadia-p`. ⌘Enter sends,
 Escape leaves the box and keeps the text. A closed pull request, or a host that does not
@@ -116,6 +121,10 @@ them. One row of `thread_reads` per pull request keeps the time (`conversationRe
 so there is no migration. A first visit marks nothing. They never enter Needs you.
 
 A request with no branch in the session keeps the read only `PullRequestActivity`.
+
+**Before the read.** `pullRequestReadOf` folds the read of the host with the one of your
+login. Until both are there, `Create pull request` and `Write review` are an empty box,
+and a failed read draws neither, so no button shows up and then goes away.
 
 ## Without a pull request
 
@@ -177,13 +186,14 @@ an existing object is disabled with its reason (`Bitbucket has no draft pull
 requests`, `Turned off in payments-api`, `Set by the project`); a concept the host
 lacks is left out.
 
-- **GitLab** uses the same page with its own calls and words (`merge request`, `MR
-!42`, `Open on GitLab`). `gitlabPullRequestPort` goes through Tauri commands that
-  hold the stored token. `Mark ready` and `Convert to draft` change the title's
+- **GitLab** uses the same page with its own calls and words (`merge request`,
+  `MR !42`, `Open on GitLab`). `gitlabPullRequestPort` goes through Tauri commands
+  that hold the stored token. `Mark ready` and `Convert to draft` change the title's
   `Draft:` prefix, Merge lists the project's allowed ways, and a token without the
-  `api` scope reads `This merge request needs more GitLab access` with `Give it access`, which
-  opens [the connect frame](connect-frame.md) in place. A branch with no merge request gets the same form with `Create merge
-request`, the same Scribe job and no reviewers.
+  `api` scope reads `This merge request needs more GitLab access` with
+  `Give it access`, which opens [the connect frame](connect-frame.md) in place. A
+  branch with no merge request gets the same form with `Create merge request`, the
+  same Scribe job and no reviewers.
 - **Bitbucket** uses its own adapter (`bitbucketPullRequestPort`, built by
   `bitbucketPortOf` from the mount's request): merge offers three strategies, `Close`
   declines, and the draft and reopen controls are left out.

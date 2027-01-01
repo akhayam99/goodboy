@@ -1,8 +1,9 @@
 # The Workflows studio
 
-> **Read this when** you change how workflows and saved steps are listed,
-> imported, restored, edited or titled, or when a preset run starts. **Not
-> for** the Every run tab ([rules.md](rules.md)) or the pages of a run.
+> **Read this when** you change the Workflows tab of the Workspace page: how
+> workflows and saved steps are listed, imported, restored, drafted or edited, or
+> how a run gets its title. **Not for** the defaults of every run, see
+> [rules.md](rules.md), or the tables behind it, see [code-map.md](code-map.md).
 
 The Workflows studio keeps the workflows of a workspace. It is the **Workflows**
 tab of the Workspace page (`WorkflowsTab`). The list sits above a **Saved steps**
@@ -41,7 +42,7 @@ order** and **Models**. A saved workflow autosaves.
   **First, check**. With steps already there it reads **Redraft steps**,
   starts at once, and offers an undo once the new steps land.
 - **New workflow** and **Duplicate workflow** open the page for a workflow
-  that does not exist yet. It starts from **Every run**, asks for a name first
+  that does not exist yet. It starts from the workspace rules, asks for a name first
   and writes once, on **Create workflow**; nothing autosaves before that. A
   draft stays while you switch sessions and goes once you create or discard
   it. **Duplicate workflow** fills the page from the source under the name
@@ -92,7 +93,9 @@ plus an object in the language of the goal, inside one tag:
   reads as the model talking, or a text about the title, role, task or routing
   is discarded. Only the leading phrase of a talk reply is matched, so "Fix
   title generation crash" stays.
-- A title the detector reads in another language than the request is discarded too. With a **Language** set, the title prompt asks for that language and the check compares the title with it, never with the request.
+- A title the detector reads in another language than the request is discarded too.
+  With a **Language** set, the title prompt asks for that language and the check
+  compares the title with it, never with the request.
 - A discarded title falls back to `heuristicAgentTitle` in `@goodboy/db`: the
   first clause of the goal, at most ten words and 60 characters, cut on a word.
 - One parser serves run, agent and session titles (`parseGeneratedTitle`, then
@@ -116,13 +119,12 @@ then it waits for **Start run**. A run saved to start **After** another run
 starts by itself once that run completes, and **Start run** starts it by hand.
 Nothing in the desktop creates a new chained run.
 
-The level of initiative comes from the workspace rules, level 1 until you
-change them (`levelGateOf`):
+The level of initiative comes from the workspace rules, `DEFAULT_AUTO_LEVEL` until
+you change it. `levelGateOf` decides what each level asks:
 
-- **1**: the run waits for your go after each step.
-- **2** and **3**: the run goes on its own but holds once the plan is
-  written, until you approve it.
-- **4** and **5**: each next step starts by itself.
+- **1** asks before every agent, **2** only before an agent that writes.
+- **3** starts writers by itself once you approved the plan.
+- **4** and **5** ask for no plan approval.
 
 No level merges, releases or deploys. Search finds older names such as
 **Stops** through `FORMER_NAMES`. The choice is stored as the run's autorun flag
