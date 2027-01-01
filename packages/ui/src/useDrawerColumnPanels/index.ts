@@ -16,6 +16,7 @@ type Params = {
   readonly isParked: boolean;
   readonly isDetailOpen: boolean;
   readonly isDetailParked: boolean;
+  readonly isHandedOver: boolean;
 };
 
 type DrawerColumnPanels = {
@@ -44,11 +45,12 @@ export const useDrawerColumnPanels = ({
   isParked,
   isDetailOpen,
   isDetailParked,
+  isHandedOver,
 }: Params): DrawerColumnPanels => {
   const mode: DrawerMode = isOpen || isDetailOpen ? layout.mode : 'closed';
   const isOverlay = mode === 'overlay';
   const isDetailOver = layout.isDetailOver && !isOverlay;
-  const dockPanel = useDrawerPanel({ isOpen, layoutMode: layout.mode, isParked });
+  const dockPanel = useDrawerPanel({ isOpen, layoutMode: layout.mode, isParked, isHandedOver });
   const detailPanel = useDrawerPanel({
     isOpen: isDetailOpen,
     layoutMode: isDetailOver ? 'overlay' : layout.mode,

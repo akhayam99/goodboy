@@ -10,6 +10,7 @@ type Params = {
   readonly isOpen: boolean;
   readonly layoutMode: Exclude<DrawerMode, 'closed'>;
   readonly isParked: boolean;
+  readonly isHandedOver?: boolean;
 };
 
 export type DrawerPanel = {
@@ -21,7 +22,12 @@ export type DrawerPanel = {
   readonly mountSnapshot: (node: HTMLDivElement | null) => void;
 };
 
-export const useDrawerPanel = ({ isOpen, layoutMode, isParked }: Params): DrawerPanel => {
+export const useDrawerPanel = ({
+  isOpen,
+  layoutMode,
+  isParked,
+  isHandedOver = false,
+}: Params): DrawerPanel => {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const exit = useDrawerExit({ isOpen, layoutMode, cardRef, contentRef });
@@ -35,7 +41,16 @@ export const useDrawerPanel = ({ isOpen, layoutMode, isParked }: Params): Drawer
     [exit.snapshot],
   );
 
+  const isHeldRef = useRef(false);
   useEffect(() => {
+    isHeldRef.current = isHandedOver || (isHeldRef.current && isOpen);
+  }, [isHandedOver, isOpen]);
+
+  useEffect(() => {
+    if (isOverlayOpen && isHeldRef.current) {
+      isHeldRef.current = false;
+      return;
+    }
     const card = cardRef.current;
     if (!isOverlayOpen || isParked || card === null || card.contains(document.activeElement)) {
       return;

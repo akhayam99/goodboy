@@ -43,3 +43,19 @@ test('a delete asks first and Escape changes nothing', async ({ page }) => {
   await expect(confirm).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Speed up the payout export' })).toBeVisible();
 });
+
+test('open a place beside a terminal and keep the keys out of the shell', async ({ page }) => {
+  await openScene({ page, scene: 'hero-desk' });
+  const shell = page.getByRole('textbox', { name: 'Terminal input' });
+  const browser = page.getByRole('region', { name: 'Browser' });
+  await expect(shell).toBeAttached();
+
+  for (const name of ['Team', 'Workspace', 'Mail', 'Settings']) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    await expect(shell).toBeAttached();
+    await expect(shell).not.toBeFocused();
+    await expect(browser.locator(':focus')).toHaveCount(0);
+  }
+  await page.getByRole('button', { name: 'New terminal' }).click();
+});

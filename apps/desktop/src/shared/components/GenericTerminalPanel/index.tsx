@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Terminal } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
 import { RotateCcw } from '@goodboy/ui/icons';
-import { IconButton } from '@goodboy/ui';
+import { IconButton, useIsDockRebuilt } from '@goodboy/ui';
 import { useFindClaim } from '../../hooks/useFindClaim';
 import { getAppliedTheme } from '../../lib/theme';
 import { terminalFindOptions } from './terminalFindDecorations';
@@ -67,6 +67,8 @@ export const GenericTerminalPanel = ({
 }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<TerminalInstance | null>(null);
+  const isDockRebuilt = useIsDockRebuilt();
+  const isFocusHeldRef = useRef(isDockRebuilt && isActive);
   const [findStep, setFindStep] = useState<number | null>(null);
   const [hasSelection, setHasSelection] = useState(false);
   const isActiveRef = useRef(isActive);
@@ -148,7 +150,9 @@ export const GenericTerminalPanel = ({
     if (isActive) {
       const id = requestAnimationFrame(() => {
         instanceRef.current?.fit();
-        if (!readOnly) {
+        const isHeld = isFocusHeldRef.current;
+        isFocusHeldRef.current = false;
+        if (!readOnly && !isHeld) {
           instanceRef.current?.term.focus();
         }
       });

@@ -271,10 +271,12 @@ aria-label={title}>`), so no drawer repeats its name, and a `DrawerFrame` has no
 - **Focus on open.** The composer when the dock holds a text field (Ask, a writable
   transcript), else the panel itself (`DrawerFrame` section, `tabIndex` -1, no
   ring), never `Close`, whose tooltip would cover the top bar. Whatever the body
-  focused first is left alone.
+  focused first is left alone. A dock that is built again with its panels, because
+  the place changed, takes no focus (`useIsDockHandedOver`): only opening a tool does.
 - **Focus on close** returns to the opener. When a shortcut opened the drawer from
   the page body (`⌘L`, `F`), it returns to the last real control that had focus
   (`lastFocusedElement` in `packages/ui`, updated on `focusin`, never the body).
+  A dock panel leaves the focus alone when it is already on another control.
 - **Esc in two steps.** In a focused, non-empty text field the first Esc only blurs
   and keeps the draft; the next Esc (or the first otherwise) closes. A page click
   never closes a drawer. There is one Esc listener, the stack.

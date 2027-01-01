@@ -22,6 +22,8 @@ import { useDockMoves } from '../useDockMoves';
 import { useDrawerPreview } from '../useDrawerPreview';
 import { useDockPanelHost } from '../useDockPanelHost';
 import { useDrawerColumnPanels } from '../useDrawerColumnPanels';
+import { useIsDockHandedOver } from '../useIsDockHandedOver';
+import { DockRebuiltContext } from '../dockRebuiltContext';
 import { useEdgeHost } from '../useEdgeHost';
 import { drawerAsideClassOf } from '../drawerAsideClassOf';
 import { useDockLayoutMotion } from '../layoutMotion/useDockLayoutMotion';
@@ -60,6 +62,7 @@ export const DrawerColumn = ({
   const placement = isYielded ? 'overlay' : basePlacement;
   const host = useDockPanelHost({ baseGrid, isYielded, isMaximized });
   const column = useDrawerColumnWidth();
+  const isHandedOver = useIsDockHandedOver({ dockGrid: baseGrid });
   const edge = useEdgeHost();
   const { asideRef, setAside } = useAsideRef({ drawerRef });
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -104,6 +107,7 @@ export const DrawerColumn = ({
     isParked,
     isDetailOpen,
     isDetailParked,
+    isHandedOver,
   });
   useDockLayoutMotion({ spec: dockGrid, panels, rootRef: column.ref });
   const hasRail = railWidth > 0;
@@ -214,14 +218,16 @@ export const DrawerColumn = ({
               <DrawerDockBox
                 panel={panels.dockPanel}
                 node={
-                  <DrawerDockNode
-                    dockGrid={dockGrid}
-                    frame={dock}
-                    drawer={drawer}
-                    isFloating={panels.isFloating}
-                    moves={moves}
-                    parked={parked}
-                  />
+                  <DockRebuiltContext.Provider value={isHandedOver}>
+                    <DrawerDockNode
+                      dockGrid={dockGrid}
+                      frame={dock}
+                      drawer={drawer}
+                      isFloating={panels.isFloating}
+                      moves={moves}
+                      parked={parked}
+                    />
+                  </DockRebuiltContext.Provider>
                 }
                 panelKey={dockGrid === null ? drawerKey : dock.gridKey}
                 isOpen={isOpen}
@@ -237,14 +243,16 @@ export const DrawerColumn = ({
               />
             </div>
           </aside>
-          <DrawerColumnFoot
-            dockGrid={dockGrid}
-            drawer={drawer}
-            moves={moves}
-            rootRef={column.ref}
-            parkedBottom={parkedBottom}
-            coveringBottom={coveringBottom}
-          />
+          <DockRebuiltContext.Provider value={isHandedOver}>
+            <DrawerColumnFoot
+              dockGrid={dockGrid}
+              drawer={drawer}
+              moves={moves}
+              rootRef={column.ref}
+              parkedBottom={parkedBottom}
+              coveringBottom={coveringBottom}
+            />
+          </DockRebuiltContext.Provider>
         </div>
       </DrawerContentContext.Provider>
     </DockPanelHostContext.Provider>
