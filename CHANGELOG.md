@@ -14,7 +14,7 @@ onto its own paragraph.
 
 ## Goodboy v0.78.0
 
-This release keeps long chats smooth, starts a run from each workflow, and repairs many small things.
+This release asks before a repository's own agent files can act, keeps long chats smooth, and repairs many small things.
 
 ### New
 
@@ -24,6 +24,13 @@ This release keeps long chats smooth, starts a run from each workflow, and repai
 Each workflow in the list has **Start a run**, and so does its page. It opens a new session with the workflow chosen, and you write the goal. When it can't start, the button on the page tells you why.
 
 ### Improved
+
+#### What a repository brings for your agents
+<!-- gb area=agents pr=3033 -->
+
+A repository can hold files for your agents, such as skills, hooks and plugins. Goodboy now asks before it loads any of them that isn't known to be harmless, and tells you what it found. Skills and rules that only explain never ask.
+
+An answer you already gave stays, and Goodboy asks again only when those files change. In a session on code from outside the repository, Claude, Codex and OpenCode don't load the instructions, settings, hooks and tool servers it brings.
 
 #### Long chats while an agent writes
 <!-- gb area=sessions pr=3033 -->
@@ -45,6 +52,7 @@ Goodboy runs fewer git commands while a page shows your branches.
 - Fixed the terminal taking your keys when you opened another page. <!-- gb area=app pr=3033 -->
 - Fixed **Retry** on a failed agent in Next adding an idle agent. The same agent now goes on with its task. <!-- gb area=agents pr=3033 -->
 - Fixed a ready plan leaving Next while another agent waits for your answer. <!-- gb area=agents pr=3033 -->
+- Fixed a plan that waits for your approval sliding under your pointer on a slow computer. <!-- gb area=sessions pr=3033 -->
 - Fixed the Changed files card missing when a reply ended while the folder was still being read. <!-- gb area=sessions pr=3033 -->
 - Fixed merged branches no longer being offered for deletion after a restart. <!-- gb area=sessions pr=3033 -->
 - Fixed a session that kept saying "checking GitLab" or "checking Bitbucket" after the host had refused to answer. <!-- gb area=review pr=3033 -->

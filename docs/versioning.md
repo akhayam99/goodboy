@@ -104,6 +104,10 @@ there, so it goes on, but the Lead of 0.76.0 refuses an agent that was waiting t
 in the browser can hold a new reason, such as `uploadFailed`, and 0.76.0 shows that word as it is. The saved record of an undo can say where a
 link led (`before_link`), and 0.76.0 ignores it.
 
+0.78.0 is a minor because of a new setting key, `repo_trust.skills_seeded`. The first launch sets it once the
+answers you gave about the agent files of your repositories are carried over to the new rule. It has no
+migration. 0.77.0 ignores the key, reads the same answers and asks about fewer files, as it did before.
+
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
 quit. See [architecture.md](architecture.md) → Database migrations.

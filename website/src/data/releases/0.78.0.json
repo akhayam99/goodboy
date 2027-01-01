@@ -1,7 +1,7 @@
 {
   "version": "0.78.0",
   "date": "2027-01-01",
-  "summary": "This release keeps long chats smooth, starts a run from each workflow, and repairs many small things.",
+  "summary": "This release asks before a repository's own agent files can act, keeps long chats smooth, and repairs many small things.",
   "new": [
     {
       "title": "Start a run from a workflow",
