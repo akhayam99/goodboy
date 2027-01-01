@@ -111,12 +111,6 @@ and they come back lazily through the show path. Cookies stay in the store. If
 a view will not close, it is put back, the open fails with `profile-stuck`, and
 the views that did close stay closed.
 
-### Not registered
-
-`browser_profile_isolation` lives in `browser/commands.rs` but stays out of
-`generate_handler!` and `window-commands.json`: no page calls it. Register it
-together with the pane's shared profile warning.
-
 ### Clearing browser data
 
 `browser_data_clear` is the one door, the **Clear data of** and **Clear every

@@ -71,9 +71,13 @@ A reviewer report is stored `needs_approval` too and never approved, so a reader
 
 Never hold money for a child at admission or cap it in dollars: a hold refuses children and pauses the tree on unspent money, and a ceiling for an unknown cost bills for nothing. A child's money is its telemetry while it runs (`autoLiveUsdSql`), then its reconciled cost. `autoReservedUsdSql` skips `owner_kind = 'attempt'`, so old rows with an amount hold nothing.
 
-### No count or clock stops a tree
+### A limit that stops a tree says its name and offers a way on
 
-Never add a fixed count of agents, runs, turns, delegate calls or refusals, or a clock, as a hard stop or a refusal of a hand over. The spend cap and the no progress streak guard it, and an invisible limit ends a useful tree with no way forward. `delegations_used`, `attempts_used` and `turns_used` are information only; `grants`, `refusals_used`, `turn_delegate_calls` and `last_refusal_key` are dead columns kept for old rows.
+Never add a fixed count of agents, runs, turns, delegate calls or refusals, or a clock, as a hard stop or a refusal of a hand over. An invisible limit ends a useful tree with no way forward.
+
+The caps in `AUTO_TREE_LIMITS` are not such a limit, so never remove them: `returnsPerTreeWindow` is the only stop of a loop of returns when the run has no spend cap. Each one names itself where it bites (a refusal code the Lead reads, a block text the person reads) and leaves a next step: another role, a question to the person, Retry. A new cap does both, and joins [stops.md](../auto/stops.md#caps-on-returns).
+
+`delegations_used`, `attempts_used` and `turns_used` are information only. `grants`, `refusals_used`, `turn_delegate_calls` and `last_refusal_key` are dead columns kept for old rows.
 
 ### Four running children is a start rule
 
@@ -118,7 +122,7 @@ Never decide a stop from `turn_list_live` alone: the statement keeps `NOT turn_i
 
 ### A publishing bridge act is declared `Access::Publish`
 
-Push, open or merge a request, approve and decline are `Access::Publish` in their `VerbSpec` in `query_bridge/protocol.rs`, or an Auto child can call them. There is no second list; `query_bridge/auto_child.rs` names the 14 publishing verbs, so a new one fails until added there on purpose.
+Push, open or merge a request, approve and decline are `Access::Publish` in their `VerbSpec` in `query_bridge/protocol.rs`, or an Auto child can call them. There is no second list; `query_bridge/auto_child.rs` names every publishing verb (`PUBLISH_VERBS`), so a new one fails until added there on purpose.
 
 The refusal keys on the socket peer's pid and parent chain, never the run id in the request. Only `spawn_one` records turn pids (`spawn_turn`, with the turn's workspace and session): a spawn path that passes the bridge env without it makes every verb `caller_unknown`, and one that records a child as `HandStarted` opens the bridge to it. A `--workspace` or `--session` other than the turn's own is refused `scope_mismatch`.
 

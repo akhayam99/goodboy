@@ -9,9 +9,9 @@
 
 ### The bridge socket wire
 
-- Server to client opcodes are 0x01 to 0x0E (0x0E is the handshake refusal); client reads are 0x80 to 0x82. Neither group may resolve to an action.
-- Writes (0x83 to 0x86, 0x8C and 0x8D, the decide set 0x90 to 0x9D, and 0x9E to 0xA1 for the checked merge, the train, start and stop train) decode through `MobileAction::from_opcode`, a closed set in `bridge/commands.rs`. `commandExecutor.ts` switches on the action strings: change both together.
-- A read-only action (`QueryProviders`) answers `OP_QUERY_RESULT` with a `data` field; every write answers an ACK. A command the frontend does not acknowledge in time is reported to the phone as failed.
+- Server to client opcodes are the low ones (`OP_*` in `bridge/server.rs`, and `OP_REFUSED`, the handshake refusal); the three client reads are `OP_PONG`, `OP_SUBSCRIBE` and `OP_RESNAPSHOT`. Neither group may resolve to an action.
+- Every other opcode from the phone decodes through `MobileAction::from_opcode`, a closed set in `bridge/commands.rs`. `commandExecutor.ts` switches on the action strings: change both together.
+- A read only action (`queryProviders`, `queryTranscript` and the like) answers `OP_QUERY_RESULT` with a `data` field; every write answers an ACK. A command the frontend does not acknowledge in time is reported to the phone as failed.
 - The phone may send a correlation id, else the bridge mints one. It is the only phone-controlled field read there.
 
 ### The Noise XK handshake order

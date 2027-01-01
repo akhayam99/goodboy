@@ -93,7 +93,7 @@ A write refused because another run owns the session (`writeOwnedSessionState`) 
 
 ### The dock number is a lower bound and can differ with a second window
 
-`attentionCountOf` is the one count of the open workspace. The dock adds the Rust mirror for the other workspaces, which sees 5 of the 17 reasons (`parity.json` lists the other 12 under `memoryOnly`). A second window changes the in-memory source, so its dock number can differ until it reloads. The phone has no bell or notice projection. Adding a reason to `ATTENTION_REASON_META` without listing it as mirrored or memory only fails `attentionParity.test.ts`.
+`attentionCountOf` is the one count of the open workspace. The dock adds the Rust mirror for the other workspaces, which sees only the `reasons` of `parity.json` and not the ones it lists under `memoryOnly`. A second window changes the in-memory source, so its dock number can differ until it reloads. The phone has no bell or notice projection. Adding a reason to `ATTENTION_REASON_META` without listing it as mirrored or memory only fails `attentionParity.test.ts`.
 
 ## Session overview cards
 
@@ -105,7 +105,7 @@ It is `CentralColumn`. An old `overview.layout` row is never read, so a stored C
 
 A session of 171 agents and 15,937 turn events froze the Overview. Opening reads summaries, never every turn event: `listAgentRunIdsForSession` returns one row per agent run, and its test bounds the rows. The Log mounts after the frame (`useDeferredValue` in `LogPane`) and draws `LOG_PAGE_ROWS` at a time.
 
-`CentralColumn.bigSession.test.tsx` guards the 100 ms long-task target with work bounds, since wall clocks vary with load: no log rows in the first frame, one page after settling, at most six React commits and 30 IPC calls on open. `sessionSpineOf` builds the spine once per change; never rebuild it per run. Measure in the test and the `u47-big-session-*` scenes before adding first-render work.
+`CentralColumn.bigSession.test.tsx` guards the 100 ms long-task target with work bounds, since wall clocks vary with load: no log rows in the first frame, one page after settling, a cap on React commits and IPC calls on open. `sessionSpineOf` builds the spine once per change; never rebuild it per run. Measure in the test before adding first-render work.
 
 ### Two shared pieces keep their old defaults
 
@@ -151,15 +151,19 @@ Each is a list written by hand beside an exhaustive type. A new type member forc
 
 ### The bell sweep names its proof per family
 
-`settleStaleNotifications` marks a row read only by a proof written for its family: the three helper notices, a `continue-agent` row whose agent completed after it, a `retry-action` row older than the process launch stamp, a session archived or deleted, a newer unread duplicate of one key, and one first pass for errors and warnings older than `FIRST_PASS_BEFORE_MS` and than the launch. Never add a rule by session ("a later agent completed") or by a settled branch: a push, a branch clean-up, a sign-in, a budget and any unknown family stay unread, because a clean-up fails after the merge by definition. The first pass has no stored flag, so it runs on every load and reads again a row older than its cutoff that you marked unread; remove `FIRST_PASS_BEFORE_MS` once the release that ships it is two minors old. A standing rule does the same for a dead retry and an archived session: Mark as unread holds until the next load. The bell number counts SQL buckets (`notificationBadgeOf`), which count rows, so it equals the groups only because a key keeps one unread row.
+`settleStaleNotifications` marks a row read only by a proof written for its family: the three helper notices, a `continue-agent` row whose agent completed after it, a `retry-action` row older than the process launch stamp, a session archived or deleted, a newer unread duplicate of one key, and one first pass for errors and warnings older than `FIRST_PASS_BEFORE_MS` and than the launch. Never add a rule by session ("a later agent completed") or by a settled branch: a push, a branch clean-up, a sign-in, a budget and any unknown family stay unread, because a clean-up fails after the merge by definition. The first pass has no stored flag, so it runs on every load and reads again a row older than its cutoff that you marked unread. The cutoff is a fixed date, so no newer row meets it. A standing rule does the same for a dead retry and an archived session: Mark as unread holds until the next load. The bell number counts SQL buckets (`notificationBadgeOf`), which count rows, so it equals the groups only because a key keeps one unread row.
 
 ### The `auto` role stays out of every list a person sees
 
-`auto` is in `AgentRole` and every exhaustive map, and out of `SELECTABLE_AGENT_ROLES` (all its `ROLE_REGISTRY` flags are `false`), `DEFAULT_GROUPS`, `GUIDANCE_ROLES` and the Context drawer chips (`ALL_ROLES` in `roleVisibility.ts`). Never add it to complete a list: Auto has its own gate ([auto.md](auto.md#auto-has-no-gate)).
+`auto` is in `AgentRole` and every exhaustive map, and out of `SELECTABLE_AGENT_ROLES` (all its `ROLE_REGISTRY` flags are `false`), `DEFAULT_GROUPS`, `GUIDANCE_ROLES` and the Context drawer chips (`ALL_ROLES` in `roleVisibility.ts`). Never add it to complete a list: nobody picks the Lead from a menu ([auto.md](auto.md#auto-has-no-gate)).
 
-### The Auto writer roles are written three times
+### The Lead's jobs are written three times
 
-`AUTO_DELEGATION_ROLES` (`packages/core/src/auto/roles.ts`) and `READ_ONLY_ROLES` and `WRITER_ROLES` in `providers/cli_args.rs` name the same ten roles. `the_writer_roles_match_the_auto_writer_roles_of_core` reads `AUTO_WRITER_ROLES` from the TypeScript and fails when the writer lists differ; the read only list has no test and also holds `auto`. A role missing from both Rust lists runs read only. The `auto_delegations` role CHECK (m232) is the third copy, so a new role needs a table rebuild: change all three. A role outside the TypeScript list is rejected by `parseAutoDelegationRole`, never passed to `normalizeAgentRole`, which would make it the Generalist.
+- `AUTO_DELEGATION_ROLES` (`packages/core/src/auto/roles.ts`): the jobs of `AUTO_JOBS` and `rewriter`.
+- `READ_ONLY_ROLES` and `WRITER_ROLES` in `providers/cli_args.rs`: the same roles, and `auto` as read only. `the_writer_roles_match_the_write_jobs_of_core` reads `JOBS` from the TypeScript and fails when a list differs. A role missing from both runs read only.
+- The role CHECK of `auto_delegations`. The one in force is the last migration that rebuilt the table (m263, which added `git`), so a new role needs another rebuild. Start from that one: an older copy drops a role and its rows.
+
+Change all three. A role outside the TypeScript list is rejected by `parseAutoDelegationRole`, never passed to `normalizeAgentRole`, which would make it the Generalist.
 
 ### A session of another workspace sits in the list but never shows in it
 

@@ -13,7 +13,7 @@
 
 ### A shipped migration's SQL is pinned by hash
 
-m230's sql is pinned by hash in `registry.test.ts`. Before the release ships, a change needs the new hash pasted there; after, it is immutable.
+Every migration is pinned by hash in `SHIPPED_MIGRATION_SQL_SHA256` (`registry.test.ts`), a new one in the change that adds it. Until its release ships, a change needs the new hash pasted there; after, it is immutable.
 
 ### `DROP TABLE` keeps the views that read the table
 
@@ -29,7 +29,7 @@ The search index (m211) is fed by triggers on fourteen source tables, listed in 
 
 ### An `auto_*` rebuild turns foreign keys off
 
-m232 rebuilds `auto_delegations` inside `PRAGMA foreign_keys = OFF`, or the drop cascades into `auto_attempts`. Every later `auto_*` rebuild does the same, and its test counts the child rows before and after.
+A rebuild of `auto_delegations` runs inside `PRAGMA foreign_keys = OFF` (m263 is the one to copy), or the drop cascades into `auto_attempts`. Every `auto_*` rebuild does the same, and its test counts the child rows before and after.
 
 ### The webview SQL authorizer sees what SQLite runs inside a statement
 
