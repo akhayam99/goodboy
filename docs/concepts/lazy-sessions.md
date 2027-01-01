@@ -1,8 +1,8 @@
 # Lazy sessions and mounts
 
-> **Read this when** you change when a session gets a folder, a worktree or a
-> branch, or what a mount, Unmount, Cleanup and Storage do. **Not for** the
-> worktree layout and the mount lifecycle ([../mounts.md](../mounts.md)) or what
+> **Read this when** you want the rule for when a session gets a folder, a
+> worktree or a branch, or what Mount, Unmount, Cleanup and Storage mean. **Not
+> for** the code of those acts, one page each ([mounts.md](../mounts.md)), or what
 > a workspace and a folder are ([workspaces.md](workspaces.md)).
 
 ## Where a turn writes

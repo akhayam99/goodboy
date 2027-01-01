@@ -1,10 +1,11 @@
 # Routing: which model runs
 
-> **Read this when** you change how the provider, model and effort are picked:
-> the resolver, the Auto ladder, the candidates and weights, the provider policy or
-> the saved role and task models.
-> **Not for** the Settings rows ([models-settings.md](models-settings.md)) or
-> which models exist ([models-and-effort.md](models-and-effort.md)).
+> **Read this when** you change how Auto picks the provider, model and effort: the
+> resolver, the Auto ladder, the candidates and weights, the provider policy or
+> the saved role and task models. **Not for** which pick wins for one turn
+> ([turns/routing-and-prompt.md](../turns/routing-and-prompt.md)), the Settings
+> rows ([models-settings.md](models-settings.md)) or which models exist
+> ([models-and-effort.md](models-and-effort.md)).
 
 ## How Auto picks
 

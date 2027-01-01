@@ -1,8 +1,9 @@
 # When a mount reads its request and its status again
 
-> **Read this when** the request, the push count or the status of a branch on
-> screen is old, or you add a git action that changes one. **Not for** the sweep
-> and the watch over all sessions, see [freshness.md](../hosts/freshness.md).
+> **Read this when** one branch still shows its old request, push count or status
+> after a push, a merge, a switch or an agent's turn, or you add a git action that
+> changes one. **Not for** the timed reads over all sessions, or a host that does
+> not answer, see [freshness.md](../hosts/freshness.md).
 
 - **A row reads its request from `mountGithub`, and every git action refreshes
   it.** `refreshSessionPr` fills the entry per mount

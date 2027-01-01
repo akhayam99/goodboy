@@ -1,10 +1,11 @@
 # Settings, profile and editor
 
-> **Read this when** you add a setting, change which level a value comes from,
-> how a setting saves, what the workspace profile holds and who reads it, or
-> where an Open verb opens. **Not for** permission rules
-> ([permissions.md](permissions.md)) or the Settings page names
-> ([vocabulary.md](vocabulary.md)).
+> **Read this when** you change which level a setting's value comes from, how a
+> setting saves, what the workspace profile holds and who reads it, or where an
+> Open verb opens. **Not for** adding a setting
+> ([add-a-setting.md](../recipes/add-a-setting.md)), the pages and rows of
+> Settings ([navigation/settings.md](../navigation/settings.md)) or permission
+> rules ([permissions.md](permissions.md)).
 
 ## Four levels
 

@@ -1,6 +1,6 @@
 # The shell
 
-> **Read this when** you change the frame of the window: its regions, what each may hold, the layout a window starts with, the release notice. **Not for** the content of a page or of the dock, see [surfaces.md](surfaces.md).
+> **Read this when** you look for the page of a region of the window, or change what a region may hold, the layout a window starts with, or the release notice. **Not for** how a page fills the main slot, the rows of the sidebar or header actions, see [surfaces.md](surfaces.md).
 
 ## Regions
 

@@ -1,8 +1,10 @@
 # How requests stay fresh
 
-> **Read this when** a pull request on screen is old, a host stops answering, or
-> you change the sweep, the 20 second watch, the threads or the error kinds.
-> **Not for** creating or merging a request, see [requests.md](requests.md).
+> **Read this when** you change the timed reads of a host (the five minute sweep,
+> the 20 second watch), the review threads, the error kinds, or what shows when a
+> host stops answering. **Not for** one branch that stays old after an action in
+> the app, see [refresh.md](../mounts/refresh.md), or creating and merging a
+> request, see [requests.md](requests.md).
 
 ## The sweep
 

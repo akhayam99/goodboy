@@ -1,9 +1,12 @@
 # Doors and the click rule
 
-> **Read this when** you change what opens a tab, where a link, a file or a
-> folder opens (`openTarget`), Send to agent, the Figma read, a tab lent to a
-> Scout, or what an agent may click and type and when it asks. **Not for** the
-> keymap and ⌘K ([keys.md](keys.md)).
+> **Read this when** you change what opens a tab, where a link, a file or a folder
+> opens (`openTarget`), Send to agent, the Figma read, how a tab is lent and taken
+> back, or the card and lines a person sees when an agent clicks or types. **Not
+> for** the list of what an agent is refused in a tab
+> ([browser-acts.md](../security/browser-acts.md)), when a Lead starts a Scout in
+> one ([browser-work.md](../auto/browser-work.md)) or the keymap and ⌘K
+> ([keys.md](keys.md)).
 
 ## Doors
 

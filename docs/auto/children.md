@@ -1,11 +1,11 @@
 # Lead children on screen
 
-> **Read this when** you change how an agent the Lead started shows: its line
-> in the Lead chat, its name, why it stopped, its result card, its own page, or
-> a message typed to it. **Not for** the Lead's own page and dock
-> ([chat.md](chat.md)), the tree model
-> ([lead-page.md](lead-page.md)) or what a result holds
-> ([results.md](results.md)).
+> **Read this when** you change one agent the Lead started: its name and number,
+> why it counts as stuck, its result card, its own page, or a message typed to it.
+> **Not for** how the rows of agents draw and fold in the Lead chat
+> ([chat/agents.md](chat/agents.md)), the Lead's own page and dock
+> ([chat.md](chat.md)), the tree model ([lead-page.md](lead-page.md)) or what a
+> result holds ([results.md](results.md)).
 
 ## Delegation lines
 

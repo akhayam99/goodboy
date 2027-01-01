@@ -1,6 +1,6 @@
 # Surfaces
 
-> **Read this when** you change the app layout: the slots, the sidebar, a parked drawer, the header actions of a page, or what a surface shows while it loads. **Not for** the drawer's geometry and slot store ([right-drawer.md](right-drawer.md)), the dock grid ([dock-grid.md](dock-grid.md)) or the top bar ([shell/top-bar.md](shell/top-bar.md)).
+> **Read this when** you change what sits inside the frame: how a page fills the main slot, the places and sessions of the sidebar, a parked drawer, the header actions of a page, or what a surface shows while it loads. **Not for** which regions the window has ([shell.md](shell.md)), the drawer's geometry and slot store ([right-drawer.md](right-drawer.md)), the dock grid ([dock-grid.md](dock-grid.md)) or the top bar ([shell/top-bar.md](shell/top-bar.md)).
 
 ## Shell layout
 

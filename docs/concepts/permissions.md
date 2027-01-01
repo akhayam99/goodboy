@@ -1,10 +1,11 @@
 # Permission rules
 
-> **Read this when** you change how a tool call is allowed, denied or asked
-> for, how an answer reaches the agent, or how a rule matches. **Not for** the
-> permission modes each provider honors
-> ([permission-modes.md](../providers/permission-modes.md)) or where rules
-> sit among other settings ([settings.md](settings.md)).
+> **Read this when** you change how a tool call of any agent is allowed, denied or
+> asked for, how an answer reaches the agent, or how a rule matches. **Not for**
+> how a Lead waits for an ask of its agents
+> ([tool-asks.md](../auto/permissions/tool-asks.md)), the permission modes each
+> provider honors ([permission-modes.md](../providers/permission-modes.md)) or
+> where rules sit among other settings ([settings.md](settings.md)).
 
 A **permission rule** matches a tool and says **allow**, **deny** or **ask**. It
 matches the whole tool or, for Bash, a command prefix ("pnpm test"), so

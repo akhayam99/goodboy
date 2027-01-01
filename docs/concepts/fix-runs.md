@@ -3,10 +3,11 @@
 > **Read this when** you change how a fix of a review comment or a note starts,
 > which model it uses, how it retries, how `Apply` lands it and `Undo` takes it
 > back, how fixes and replies are published, or how a reply reads. **Not for**
-> what a comment is and its word, see
-> [branch-comments.md](../navigation/branch-comments.md), the panels of a push, see
-> [branch-push.md](../navigation/branch-push.md), or the fix of a failing check, see
-> [next-steps.md](next-steps.md#failing-checks).
+> what looks like a bug there and is not, see
+> [traps/resolve.md](../traps/resolve.md), what a comment is and its word, see
+> [branch-comments.md](../navigation/branch-comments.md), the panels of a push,
+> see [branch-push.md](../navigation/branch-push.md), or the fix of a failing
+> check, see [next-steps.md](next-steps.md#failing-checks).
 
 A **fix attempt** is one agent working on one or more comments (a
 `resolve_attempts` row). It ends with a local commit and never pushes. After a

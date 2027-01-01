@@ -1,9 +1,10 @@
 # Workspace chat turns
 
-> **Read this when** you change how a workspace chat asks a provider a
-> question without a session: the read-only CLI shape, its images, channel,
-> storage, default model, activity marks or Start work from chat. **Not for**
-> the session Ask that reuses this pipeline ([session-ask.md](session-ask.md)).
+> **Read this when** you change how Chat asks a provider: the read-only CLI shape,
+> the images it sends, its channel, storage, default model, activity marks or
+> Start work from chat. **Not for** the queue of Chat, the text kept in its box
+> and the files added there ([architecture/agents.md](../architecture/agents.md)),
+> or the session Ask that reuses this pipeline ([session-ask.md](session-ask.md)).
 
 A workspace chat asks the provider a question without a session, an agent or a
 worktree. `apps/desktop/src/store/slices/chats/` drives it,

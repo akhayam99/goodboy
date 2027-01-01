@@ -1,9 +1,11 @@
 # Providers, spend and Impact
 
-> **Read this when** you change where work goes between providers, how spend is
-> counted against a limit, or what Impact keeps after a session goes away. **Not
-> for** signing in to a provider ([../providers.md](../providers.md)) or how the
-> model picker works ([../model-picker.md](../model-picker.md)).
+> **Read this when** you change what counts as spend, which function owns an
+> amount, or what Impact keeps after a session goes away. **Not for** the limit of
+> a Lead run ([limits.md](../auto/limits.md)) or of a workflow run
+> ([rules.md](../workflows/rules.md#limits)), the budget and room of a provider
+> ([usage-limits.md](../providers/usage-limits.md)) or who gets the work
+> ([routing.md](../providers/routing.md)).
 
 ## Providers and routing
 

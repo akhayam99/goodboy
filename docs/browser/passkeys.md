@@ -1,8 +1,10 @@
 # Passkeys in a tab
 
-> **Read this when** you change how a tab makes or uses a passkey, a passkey
-> bar, how often a site may ask, or `passkeys.json`. **Not for** the list and
-> its Remove button ([page-menu.md](page-menu.md#show-site-data)).
+> **Read this when** you change the steps of a passkey request in a tab: who
+> answers it, its bars and words, how often a site may ask, or `passkeys.json`.
+> **Not for** what must stay true of the key and of who can ask
+> ([security/passkeys.md](../security/passkeys.md)), or the list and its Remove
+> button ([page-menu.md](page-menu.md#show-site-data)).
 
 WebKit refuses every passkey request of an app without Apple's managed browser
 entitlement (`com.apple.developer.web-browser.public-key-credential`), which
