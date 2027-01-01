@@ -30,31 +30,27 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: read rust toolchain
-        id: toolchain
-        run: |
-          set -euo pipefail
-          channel=$(sed -n 's/^channel *= *"\(.*\)"$/\1/p' rust-toolchain.toml)
-          test -n "$channel"
-          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+      - name: cargo key
+        id: cargo
+        uses: ./.github/actions/cargo-key
 
       - name: setup rust
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
         with:
-          toolchain: ${{ steps.toolchain.outputs.channel }}
+          toolchain: ${{ steps.cargo.outputs.channel }}
           components: clippy
           targets: aarch64-apple-darwin
 
-      - name: cargo cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: restore the cargo cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: cargo-macos-pr-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'rust-toolchain.toml') }}
+          key: cargo-debug-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-${{ steps.cargo.outputs.hash }}
           restore-keys: |
-            cargo-macos-pr-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-
+            cargo-debug-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-
 
       - name: put the homebrew git first on the login shell path
         run: |

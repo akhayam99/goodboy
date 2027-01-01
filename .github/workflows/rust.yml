@@ -21,6 +21,9 @@ concurrency:
   group: rust-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  CARGO_PROFILE_DEV_DEBUG: 0
+
 jobs:
   check:
     name: fmt + clippy + test
@@ -83,6 +86,7 @@ jobs:
         run: cargo fmt --check
 
       - name: tauri linux setup
+        id: setup
         if: steps.changes.outputs.rust == 'true'
         uses: ./.github/actions/tauri-linux-setup
         with:
@@ -103,6 +107,20 @@ jobs:
         if: steps.changes.outputs.rust == 'true'
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked
+
+      - name: drop the app crate from the cache
+        if: github.ref == 'refs/heads/main' && steps.setup.outputs.cache-hit != 'true'
+        run: cargo clean --locked -p goodboy-desktop --manifest-path apps/desktop/src-tauri/Cargo.toml
+
+      - name: save the cargo cache
+        if: github.ref == 'refs/heads/main' && steps.setup.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: ${{ steps.setup.outputs.key }}
 
   helper:
     name: speech helper fmt + clippy + test

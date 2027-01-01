@@ -44,7 +44,6 @@ changes rarely, like `.github/workflows/linux-build.yml`.
   app.
 - The launch step does not ask for a permission and does not capture audio.
 
-
 ## The rc dry run
 
 `release.yml` runs on any tag `v*`. It reads the notes from `CHANGELOG.md`

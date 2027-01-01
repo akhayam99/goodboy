@@ -15,6 +15,7 @@ const SKIPPED_STEPS = {
   'detect rust changes': 'the gate decides with git diff against the base',
   'pull request title': 'the title and the number exist only on the pull request',
   'toolchain pin': 'compares workflow files, not a code check',
+  'drop the app crate from the cache': 'only before main saves the cargo cache',
   'stub frontend dist': 'ensure_frontend_dist in scripts/gate.sh',
 };
 

@@ -69,13 +69,9 @@ jobs:
       - name: add macos targets
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
 
-      - name: read rust toolchain
-        id: toolchain
-        run: |
-          set -euo pipefail
-          channel=$(sed -n 's/^channel *= *"\(.*\)"$/\1/p' rust-toolchain.toml)
-          test -n "$channel"
-          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+      - name: cargo key
+        id: cargo
+        uses: ./.github/actions/cargo-key
 
       - name: restore cargo cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -84,9 +80,9 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'rust-toolchain.toml') }}
+          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-${{ steps.cargo.outputs.hash }}
           restore-keys: |
-            cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-
+            cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-
 
       - name: install
         run: pnpm install --frozen-lockfile
@@ -376,13 +372,9 @@ jobs:
           toolchain: 1.98.1
           components: rustfmt, clippy
 
-      - name: read rust toolchain
-        id: toolchain
-        run: |
-          set -euo pipefail
-          channel=$(sed -n 's/^channel *= *"\(.*\)"$/\1/p' rust-toolchain.toml)
-          test -n "$channel"
-          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+      - name: cargo key
+        id: cargo
+        uses: ./.github/actions/cargo-key
 
       - name: restore cargo cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -391,9 +383,9 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'rust-toolchain.toml') }}
+          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-${{ steps.cargo.outputs.hash }}
           restore-keys: |
-            cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-
+            cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-
 
       - name: install
         run: pnpm install --frozen-lockfile

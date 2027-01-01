@@ -117,6 +117,40 @@ describe('a workflow that runs the code of a pull request', () => {
   });
 });
 
+describe('a cache', () => {
+  const stepsOf = ({ text }) => text.split(/^ {4,6}- /m).slice(1);
+  const isWriter = ({ step }) => /^\s*uses: actions\/cache(?:\/save)?@/m.test(step);
+
+  it('is written by main only, so a pull request can never fill one that main reads', () => {
+    const open = sources
+      .filter(({ text }) => /^ {2}(?:pull_request|workflow_dispatch):|^runs:/m.test(text))
+      .flatMap(({ path, text }) =>
+        stepsOf({ text })
+          .filter((step) => isWriter({ step }))
+          .filter((step) => !/^\s*if: .*github\.ref == 'refs\/heads\/main'/m.test(step))
+          .map((step) => `${path}: ${step.split('\n')[0]}`),
+      );
+    assert.deepEqual(open, []);
+  });
+
+  it('is only read by a release, never written from a tag', () => {
+    const { text } = sources.find(({ path }) => path.endsWith('/release.yml'));
+    assert.deepEqual(
+      stepsOf({ text }).filter((step) => isWriter({ step })),
+      [],
+    );
+  });
+
+  it('of cargo is named by one action, so a reader asks for what main saved', () => {
+    const own = sources
+      .filter(({ text }) => /cargo-(?:release|debug|check)-/.test(text))
+      .filter(({ text }) => !text.includes('uses: ./.github/actions/cargo-key'))
+      .map(({ path }) => path);
+    assert.deepEqual(own, []);
+    assert.ok(sources.every(({ text }) => !text.includes("hashFiles('apps/desktop/src-tauri")));
+  });
+});
+
 describe('a release', () => {
   const { text } = sources.find(({ path }) => path.endsWith('/release.yml'));
   const jobs = jobBlocksOf({ text });

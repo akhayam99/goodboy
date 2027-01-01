@@ -120,19 +120,30 @@ There are three targets, all attached to the same draft release:
 
 ## Cargo cache
 
-A tag can restore caches saved on `main` but not caches saved by another tag,
-so a cache saved on a tag is never read again. The release jobs therefore only
-restore (`actions/cache/restore`), and `.github/workflows/release-cache.yml`
-saves them on `main`. It builds what the release builds, without bundling or
-signing: the universal macOS build and the Linux x86_64 build. The key is
-`cargo-release-<os>-<arch>-<toolchain>-<hash of Cargo.lock and
-rust-toolchain.toml>` in all three files, and a change to it in one file must
-be made in the others. It runs when `Cargo.lock` or `rust-toolchain.toml`
-changes on `main`, and every Monday so the caches do not age out after seven
-idle days. On an exact hit it skips the build. The workflow reads the toolchain
-from `rust-toolchain.toml`, so it needs no pin of its own. The version bump of a
-release changes `Cargo.lock` too, so each release also warms once; that run is
-what lets the next tag find an exact key.
+Only `main` writes a cargo cache. A job that runs the code of a pull request, or a
+tag, restores one (`actions/cache/restore`) and never saves: a pull request saves
+under its own ref, where nobody else can read it, and the 10 GB of the repository
+fill up until the caches of `main` are thrown out. That is how the macOS release
+build started cold in 32 of 40 releases. `scripts/workflow-safety.test.mjs` fails
+when a pull request or a tag writes one.
+
+| Cache                           | Saved by                                | Read by                          |
+| ------------------------------- | --------------------------------------- | -------------------------------- |
+| `cargo-release-macOS-ARM64-...` | `release-cache.yml`, universal build    | the `build` job of `release.yml` |
+| `cargo-release-Linux-X64-...`   | `release-cache.yml`, Linux build        | `release.yml`, `linux-build.yml` |
+| `cargo-debug-macOS-ARM64-...`   | `release-cache.yml`, build, lint, tests | `macos-pr.yml`                   |
+| `cargo-check-Linux-X64-...`     | `rust.yml` on `main`                    | `rust.yml`, `app-smoke.yml`      |
+
+Every key ends with `<toolchain>-<hash>`, and `.github/actions/cargo-key` is the one
+place that makes the hash: `Cargo.lock` without the version of `goodboy-desktop`,
+and `rust-toolchain.toml`. Our own version moves with each release and changes
+nothing in the cache. The app crate is dropped before a cache is saved.
+
+`release-cache.yml` runs when `Cargo.lock` or `rust-toolchain.toml` changes on
+`main`, and every Monday so the caches do not age out after seven idle days. A
+small Linux job looks first, so no Mac is asked for when the cache is there. The
+debug builds carry no debug information (`CARGO_PROFILE_DEV_DEBUG: 0`) in every
+workflow that shares a cache, or the dependencies would be built twice.
 
 The git tag decides the release name. The version built into the app comes
 from `tauri.conf.json`. So the two must match.

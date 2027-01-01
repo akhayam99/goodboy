@@ -7,6 +7,8 @@ on:
       - 'apps/desktop/src-tauri/Cargo.lock'
       - 'rust-toolchain.toml'
       - '.github/workflows/release-cache.yml'
+      - '.github/actions/cargo-key/**'
+      - 'scripts/cargo-key.mjs'
   schedule:
     - cron: '0 5 * * 1'
 
@@ -18,8 +20,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  lookup:
+    name: look for the caches
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      macos: ${{ steps.macos.outputs.cache-hit }}
+      macos_debug: ${{ steps.macos-debug.outputs.cache-hit }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: cargo key
+        id: cargo
+        uses: ./.github/actions/cargo-key
+
+      - name: look for the mac release cache
+        id: macos
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          lookup-only: true
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: cargo-release-macOS-ARM64-${{ steps.cargo.outputs.channel }}-${{ steps.cargo.outputs.hash }}
+
+      - name: look for the mac debug cache
+        id: macos-debug
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          lookup-only: true
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: cargo-debug-macOS-ARM64-${{ steps.cargo.outputs.channel }}-${{ steps.cargo.outputs.hash }}
+
   macos:
     name: warm macos universal
+    needs: lookup
+    if: ${{ needs.lookup.outputs.macos != 'true' }}
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -28,13 +71,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: read rust toolchain
-        id: toolchain
-        run: |
-          set -euo pipefail
-          channel=$(sed -n 's/^channel *= *"\(.*\)"$/\1/p' rust-toolchain.toml)
-          test -n "$channel"
-          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+      - name: cargo key
+        id: cargo
+        uses: ./.github/actions/cargo-key
 
       - name: cargo cache
         id: cache
@@ -44,9 +83,9 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'rust-toolchain.toml') }}
+          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-${{ steps.cargo.outputs.hash }}
           restore-keys: |
-            cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-
+            cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-
 
       - name: setup pnpm
         if: steps.cache.outputs.cache-hit != 'true'
@@ -63,7 +102,7 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
         with:
-          toolchain: ${{ steps.toolchain.outputs.channel }}
+          toolchain: ${{ steps.cargo.outputs.channel }}
 
       - name: add macos targets
         if: steps.cache.outputs.cache-hit != 'true'
@@ -89,6 +128,58 @@ jobs:
             cargo clean --locked --release --target "$target" -p goodboy-desktop --manifest-path apps/desktop/src-tauri/Cargo.toml
           done
 
+  macos-debug:
+    name: warm macos debug
+    needs: lookup
+    if: ${{ needs.lookup.outputs.macos_debug != 'true' }}
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: cargo key
+        id: cargo
+        uses: ./.github/actions/cargo-key
+
+      - name: cargo cache
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: cargo-debug-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-${{ steps.cargo.outputs.hash }}
+          restore-keys: |
+            cargo-debug-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-
+
+      - name: setup rust
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: ${{ steps.cargo.outputs.channel }}
+          components: clippy
+          targets: aarch64-apple-darwin
+
+      - name: build dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: apps/desktop/src-tauri
+        run: |
+          mkdir -p ../dist
+          echo '<!doctype html>' > ../dist/index.html
+          cargo build --locked --target aarch64-apple-darwin
+          cargo clippy --locked --all-targets --target aarch64-apple-darwin
+          cargo test --locked --target aarch64-apple-darwin --no-run
+
+      - name: drop the app crate from the cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: cargo clean --locked --target aarch64-apple-darwin -p goodboy-desktop --manifest-path apps/desktop/src-tauri/Cargo.toml
+
   linux:
     name: warm linux bundles
     runs-on: ubuntu-latest
@@ -99,13 +190,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: read rust toolchain
-        id: toolchain
-        run: |
-          set -euo pipefail
-          channel=$(sed -n 's/^channel *= *"\(.*\)"$/\1/p' rust-toolchain.toml)
-          test -n "$channel"
-          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+      - name: cargo key
+        id: cargo
+        uses: ./.github/actions/cargo-key
 
       - name: cargo cache
         id: cache
@@ -115,9 +202,9 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'rust-toolchain.toml') }}
+          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-${{ steps.cargo.outputs.hash }}
           restore-keys: |
-            cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-
+            cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-
 
       - name: install tauri system deps
         if: steps.cache.outputs.cache-hit != 'true'
@@ -140,7 +227,7 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
         with:
-          toolchain: ${{ steps.toolchain.outputs.channel }}
+          toolchain: ${{ steps.cargo.outputs.channel }}
 
       - name: install
         if: steps.cache.outputs.cache-hit != 'true'
