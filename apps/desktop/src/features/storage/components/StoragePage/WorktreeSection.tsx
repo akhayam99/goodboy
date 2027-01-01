@@ -24,7 +24,6 @@ import { StorageOutcomeNotice } from './StorageOutcomeNotice';
 import { StorageSuggestAfterRow } from './StorageSuggestAfterRow';
 import { WorktreeColumns } from './WorktreeColumns';
 import { WorktreeGroup } from './WorktreeGroup';
-import { WorktreePlaceRow } from './WorktreePlaceRow';
 import { WorktreeRemoveButton } from './WorktreeRemoveButton';
 import type { ToggleFolderParams } from './types';
 
@@ -216,7 +215,6 @@ export const WorktreeSection = ({ scope }: Props) => {
           </div>
         )}
         <ScanRepositoryRow />
-        <WorktreePlaceRow />
         <StorageSuggestAfterRow />
       </Band>
       {filter === 'review' ? (

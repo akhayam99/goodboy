@@ -157,7 +157,7 @@ Tell agents once who you are and how you like to work, in four short fields. **S
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-about-you-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-about-you-light.webp" alt="About you in the Rules tab: your name, your job, what you work on, the topics to explain more about, and See who reads what">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-about-you-light.webp" alt="About you: your name, your job, what you work on, the topics to explain more about, and See who reads what">
 </picture>
 
 <sub>Screenshot from Goodboy 0.68.0</sub>
@@ -178,9 +178,9 @@ Settings opens from the foot of the sidebar or with **⌘,**, on the page you us
 
 Its pages sit in their own list at its left, which folds. Each page is one thing you came to change.
 
-- The one group, with no heading, holds Look and alerts, Voice and meetings, Editor, terminal, git, Keyboard shortcuts, Storage, and Updates and backup.
-- Settings is only for This Mac. Projects, About you, **Models**, Permissions, Branches and Review replies live on the Workspace page. An old link or a search opens them there.
-- The run defaults live on the **Rules** tab, in **Initiative**, and so does the most an agent may do. The Lead model and the weights live in **Models**.
+- **On this Mac** holds About you, Look, Alerts, Editor, terminal, git, Fido and meetings, Keyboard shortcuts, Storage, and Updates and backup.
+- The second list has the name of the open workspace: **Models**, Initiative, Limits, Instructions, Branches and Review replies. They are for that workspace only, and a click opens them on the Workspace page.
+- The run defaults live on the **Rules** tab, in **Initiative** and **Limits**, and so does the most an agent may do. The Lead model and the weights live in **Models**.
 - The **iPhone** page joins the list once a phone is paired. Until then Search or run finds it.
 - The **Now** pill in the top bar lists your iPhone under **This Mac**. Its row says Live, Offline or a pairing problem, and a click opens the iPhone page. A switch on that page hides the row.
 
@@ -192,7 +192,7 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 - Searching Providers or Integrations finds **Go to Accounts**. Runs, Run defaults or Start as finds **Rules › Initiative**.
 - Every page and every setting is in Search or run, tagged Setting. A dot marks a page that needs you.
 
-#### Look and alerts
+#### Look and Alerts
 
 - **Look** holds the theme, **Glass** and **More contrast**. The top bar has a button for the theme and one for the glass. Search or run has the theme too: type Theme for **Theme: dark**, **Theme: light** and **Theme: system**.
 - **More contrast** gives stronger borders, hover marks and quiet text. It turns on by itself when your system asks for more contrast, and on request with the switch, which is remembered on this Mac.
@@ -200,7 +200,7 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 - **When an agent needs you** holds **Banner** and **Number on the Dock icon**. The banner asks once and the number starts on. Both are remembered on this Mac.
 - **When the app opens** holds **Go back to the last workspace**.
 
-#### Voice and meetings
+#### Fido and meetings
 
 How you talk to Fido, and what happens when a call starts: the offer to transcribe, the language of your calls and the transcripts on this Mac.
 

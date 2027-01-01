@@ -71,7 +71,7 @@ export const SavedModelsNotice = ({ workspaceId }: Props) => {
       tone="info"
       placement="inline"
       role="status"
-      title={`${pluralize(pinCount, 'pin')} from the old page ${pinCount === 1 ? 'is' : 'are'} no longer used.`}
+      title={`${pluralize(pinCount, 'model')} you fixed earlier ${pinCount === 1 ? 'is' : 'are'} no longer used.`}
       actions={
         <Button
           variant="ghost"

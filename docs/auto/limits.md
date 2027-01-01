@@ -11,7 +11,7 @@
 A workspace that never saved run rules starts every run on
 `DEFAULT_RUN_LIMIT_USD` (5 USD) with a pause. Saving rules with no amount is the
 explicit **No limit** (`runDefaultLimitOf`, `useWorkflowRules`). The workspace
-default is the Limit of Rules › **Initiative**, and a start never stores a
+default is the row in Rules › **Limits**, and a start never stores a
 limit: an amount typed on the form is for that run only.
 
 - The **Limit** chip of **Start a run** (`useAutoTreeLimit`) starts on the

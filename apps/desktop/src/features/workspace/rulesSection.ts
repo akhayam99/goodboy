@@ -2,24 +2,19 @@ import { NAMES } from '../../shared/utils/names';
 
 export const RULES_SECTIONS = [
   {
-    id: 'about-you',
-    label: 'About you',
-    question: 'What agents know about you. A new workspace starts with the same answers.',
+    id: 'initiative',
+    label: NAMES.initiative,
+    question: 'How far agents go before they ask you, and what they may never touch.',
+  },
+  {
+    id: 'limits',
+    label: NAMES.spendCaps,
+    question: 'Where agents stop spending.',
   },
   {
     id: 'instructions',
     label: 'Instructions',
     question: 'What every agent here should always do.',
-  },
-  {
-    id: 'initiative',
-    label: NAMES.initiative,
-    question: 'How far agents go before they ask you.',
-  },
-  {
-    id: 'permissions',
-    label: NAMES.permissions,
-    question: 'What agents may use, ask about or never touch.',
   },
   {
     id: 'branches',
@@ -39,9 +34,10 @@ export type RulesSection = RulesSectionEntry['id'];
 
 export const FORMER_RULES_SECTIONS: Readonly<Record<string, RulesSection>> = {
   guidance: 'instructions',
-  spending: 'initiative',
-  trust: 'permissions',
-  'security-findings': 'permissions',
+  spending: 'limits',
+  permissions: 'initiative',
+  trust: 'initiative',
+  'security-findings': 'initiative',
   'replies-and-commits': 'review-replies',
 };
 

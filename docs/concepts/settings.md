@@ -91,7 +91,7 @@ save.
 
 ## Workspace profile
 
-Each workspace can have one profile, under "About you" on the workspace page.
+Each workspace can have one profile, under "About you" in Settings.
 Onboarding does not ask for it; "Tell agents about you" in the setup checklist
 opens it. Its fields:
 

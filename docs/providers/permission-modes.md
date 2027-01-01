@@ -340,7 +340,7 @@ public hooks and permissions pages of the CLI. No real turn has exercised it.
 
 ## Where the user sees it
 
-- **Workspace › Rules › Permissions** shows the table in words, one column per
+- **Workspace › Rules › Initiative** shows the table in words, one column per
   provider, with the workspace and global rules. Each rule names who follows and
   who ignores it, and a deny rule ignored by a provider running agents in the
   workspace raises a warning. Remove deletes the rule (`permission_rule_delete`)

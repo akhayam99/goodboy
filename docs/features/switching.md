@@ -104,7 +104,7 @@ You can leave agents working and look away. While no Goodboy window is in front,
 
 A system banner also appears when a session starts to wait on a question, a permission, a plan approval, a browser tab, an agent error, a failed push or failing checks. You get one banner per session and reason, titled with the session, and a click opens that session. Three or more within 30 seconds become one banner for the workspace.
 
-The first time something waits while you're away, a toast asks once whether to turn banners on. **Settings › This Mac › Look and alerts** holds two switches, **Banner** and **Number on the Dock icon**. Both are local to this Mac, and nothing is sent anywhere.
+The first time something waits while you're away, a toast asks once whether to turn banners on. **Settings › Alerts** holds two switches, **Banner** and **Number on the Dock icon**. Both are local to this Mac, and nothing is sent anywhere.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/switch-notifications-dark.webp">

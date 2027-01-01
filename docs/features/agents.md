@@ -544,7 +544,7 @@ Let three helpers work on your history, your branches and your pull request text
 
 ### One language per session
 
-Get agents and summaries in the language of your goal. To fix the language instead, pick a **Language** in **Workspace › Rules › About you**, and **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries, Ask and the line that opens the Overview. It never translates your own words, your code or your commit messages.
+Get agents and summaries in the language of your goal. To fix the language instead, pick a **Language** in **Settings › About you**, and **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries, Ask and the line that opens the Overview. It never translates your own words, your code or your commit messages.
 
 ## Under the hood
 

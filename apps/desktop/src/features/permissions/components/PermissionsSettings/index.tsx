@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { Band, Button, EmptyLine, ErrorStrip, SkeletonRows } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { NAMES } from '../../../../shared/utils/names';
 import { useToast } from '../../../../shared/components/Toast';
 import { undoable } from '../../../../shared/utils/undoable';
 import { usePermissionRules } from '../../hooks/usePermissionRules';
@@ -80,8 +81,8 @@ export const PermissionsSettings = ({ workspaceId, trust, secrets }: Props) => {
       <SettingAnchor rowKey="permission-rules">
         <Band
           inset="content"
-          label="Rules"
-          ariaLabel="Rules"
+          label={NAMES.permissionRules}
+          ariaLabel={NAMES.permissionRules}
           headingLevel={2}
           action={
             isAdding ? undefined : (

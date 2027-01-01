@@ -8,11 +8,13 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  type StoryStore,
 } from '../../../../store/storyHarness';
 import { SettingsRail } from './SettingsRail';
 import { settingsDirectory, type SettingsStatus } from './settingsDirectory';
@@ -31,8 +33,12 @@ type MountParams = {
   readonly isIphonePaired?: boolean;
 };
 
+const HARBORLINE = aWorkspace({ name: 'Harborline' });
+
+let useAppStore: StoryStore;
+
 beforeAll(async () => {
-  await importStore();
+  useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -49,7 +55,7 @@ const mount = ({ pageKey = 'app:general', isIphonePaired = false }: MountParams 
 };
 
 describe('SettingsRail', () => {
-  it('lists only the This Mac pages, with no heading and no workspace group', () => {
+  it('lists only the pages of this Mac while no workspace is open', () => {
     mount();
 
     expect(screen.queryAllByRole('heading', { level: 2 })).toEqual([]);
@@ -79,9 +85,11 @@ describe('SettingsRail', () => {
         .getAllByRole('button')
         .map((button) => button.textContent),
     ).toEqual([
-      'Look and alerts',
-      'Voice and meetings',
+      'About you',
+      'Look',
+      'Alerts',
       'Editor, terminal, git',
+      'Fido and meetings',
       'Keyboard shortcuts',
       'Storage',
       'Updates and backup',
@@ -104,14 +112,30 @@ describe('SettingsRail', () => {
     );
   });
 
-  it.each(['Projects', 'Models', 'Lead and workflows', 'Permissions', 'Branches', 'About you'])(
-    'has no %s row, because the workspace pages live on the Workspace page',
-    (label) => {
-      mount();
+  it('tells the pages of this Mac from those of the open workspace, which open on Workspace', () => {
+    useAppStore.setState({ workspaces: [HARBORLINE], currentWorkspaceId: HARBORLINE.id });
+    mount();
 
-      expect(screen.queryByRole('button', { name: new RegExp(`^${label}`) })).toBeNull();
-    },
-  );
+    screen.getByText('On this Mac');
+    screen.getByText('For Harborline');
+    const rows = within(screen.getByRole('list', { name: 'Harborline settings' }));
+    expect(rows.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Models',
+      'Initiative',
+      'Limits',
+      'Instructions',
+      'Branches',
+      'Review replies',
+    ]);
+
+    fireEvent.click(rows.getByRole('button', { name: 'Limits' }));
+
+    expect(useAppStore.getState().appStudio).toEqual({
+      kind: 'workspace',
+      tab: 'rules',
+      section: 'limits',
+    });
+  });
 
   it('has no Providers or Integrations folder left', () => {
     mount();

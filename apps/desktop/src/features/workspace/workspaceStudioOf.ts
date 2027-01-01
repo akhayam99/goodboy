@@ -1,5 +1,6 @@
 import type { StudioPlace } from '../../store/slices/navigation/studio';
 import type { SettingsFlow } from '../settings/settingsFocus';
+import { isAboutYouSection } from './isAboutYouSection';
 import { workspaceAddressOf } from './workspaceAddressOf';
 
 type Params = {
@@ -8,10 +9,25 @@ type Params = {
   readonly flow?: SettingsFlow | null;
 };
 
-type WorkspaceStudio = Extract<StudioPlace, { readonly kind: 'workspace' }>;
+type WorkspaceStudio = Extract<StudioPlace, { readonly kind: 'workspace' | 'settings' }>;
 
-export const workspaceStudioOf = ({ section, row, flow }: Params = {}): WorkspaceStudio => {
+export const workspaceStudioOf = ({
+  section,
+  row: askedRow,
+  flow,
+}: Params = {}): WorkspaceStudio => {
+  if (isAboutYouSection({ section })) {
+    return {
+      kind: 'settings',
+      focus: {
+        scope: 'app',
+        section: 'about-you',
+        ...(askedRow != null && { row: askedRow }),
+      },
+    };
+  }
   const address = workspaceAddressOf({ section });
+  const row = askedRow ?? address.row;
   return {
     kind: 'workspace',
     tab: address.tab,

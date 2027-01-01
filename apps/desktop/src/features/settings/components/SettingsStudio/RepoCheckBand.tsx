@@ -9,6 +9,7 @@ import {
 import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 import { useAppSettingSave } from '../../hooks/useAppSettingSave';
 import { SWITCH_SETTING, type SwitchValue } from '../../switchSetting';
+import { WorktreePlaceRow } from '../../../storage/components/StoragePage/WorktreePlaceRow';
 import { SettingRow } from './SettingRow';
 
 type MinutesParams = {
@@ -66,6 +67,7 @@ export const RepoCheckBand = () => {
             onChange={(isOn) => void save.save({ value: isOn })}
           />
         </SettingRow>
+        <WorktreePlaceRow />
       </div>
     </Band>
   );

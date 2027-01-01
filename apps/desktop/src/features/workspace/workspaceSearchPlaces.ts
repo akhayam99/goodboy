@@ -9,7 +9,6 @@ export type WorkspaceSearchPlace = {
 };
 
 const OLD_WORDS_OF_RULES_SECTION: Readonly<Record<RulesSection, ReadonlyArray<string>>> = {
-  'about-you': ['Profile'],
   instructions: [NAMES.guidance, ...formerNamesOf(NAMES.guidance)],
   initiative: [
     NAMES.everyRun,
@@ -18,9 +17,12 @@ const OLD_WORDS_OF_RULES_SECTION: Readonly<Record<RulesSection, ReadonlyArray<st
     NAMES.rules,
     'Run defaults',
     'Start as',
-    NAMES.spend,
+    NAMES.permissions,
+    ...formerNamesOf(NAMES.permissions),
+    'Trust',
+    'security-findings',
   ],
-  permissions: ['Trust', 'Security findings', 'security-findings'],
+  limits: [NAMES.spend, ...formerNamesOf(NAMES.spend)],
   branches: ['After merge'],
   'review-replies': [],
 };

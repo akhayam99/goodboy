@@ -5,6 +5,7 @@ import { SETTING_ROWS } from '../settings/settingRows';
 import { PLAN_PAGES } from '../settings/workspaceSettings/planPages';
 import { RULES_SECTIONS } from './rulesSection';
 import { WORKSPACE_ADDRESS_OF_SECTION, workspaceAddressOf } from './workspaceAddressOf';
+import { workspaceStudioOf } from './workspaceStudioOf';
 import { WORKSPACE_TABS } from './workspaceTab';
 
 const RULES_SECTION_IDS: ReadonlyArray<string> = RULES_SECTIONS.map(({ id }) => id);
@@ -94,7 +95,7 @@ describe('workspaceAddressOf', () => {
 
   it.each([
     { key: 'default-permission-mode', section: 'initiative' },
-    { key: 'spend-limit', section: 'initiative' },
+    { key: 'spend-limit', section: 'limits' },
     { key: 'commit-style', section: 'branches' },
   ])('sends the $key row to the $section section of the Rules tab', ({ key, section }) => {
     const row = SETTING_ROWS.find((entry) => entry.key === key);
@@ -115,20 +116,38 @@ describe('workspaceAddressOf', () => {
     { section: 'track-with-git', tab: 'projects', place: 'track-with-git' },
     { section: 'folder-options', tab: 'projects', place: 'folder-options' },
     { section: 'models', tab: 'models', place: null },
-    { section: 'profile', tab: 'rules', place: 'about-you' },
     { section: 'general', tab: 'rules', place: 'initiative' },
-    { section: 'permissions', tab: 'rules', place: 'permissions' },
-    { section: 'security-findings', tab: 'rules', place: 'permissions' },
-    { section: 'trust', tab: 'rules', place: 'permissions' },
-    { section: 'spending', tab: 'rules', place: 'initiative' },
+    { section: 'permissions', tab: 'rules', place: 'initiative' },
+    { section: 'security-findings', tab: 'rules', place: 'initiative' },
+    { section: 'trust', tab: 'rules', place: 'initiative' },
+    { section: 'spending', tab: 'rules', place: 'limits' },
     { section: 'guidance', tab: 'rules', place: 'instructions' },
     { section: 'replies-and-commits', tab: 'rules', place: 'review-replies' },
     { section: 'branches', tab: 'rules', place: 'branches' },
     { section: 'after-merge', tab: 'rules', place: 'branches' },
     { section: 'review-replies', tab: 'rules', place: 'review-replies' },
   ])('sends $section to the $tab tab at $place', ({ section, tab, place }) => {
-    expect(workspaceAddressOf({ section })).toEqual({ tab, section: place });
+    expect(workspaceAddressOf({ section })).toMatchObject({ tab, section: place });
   });
+
+  it.each([
+    { section: 'permissions', row: 'permission-rules' },
+    { section: 'trust', row: 'trusted-repositories' },
+    { section: 'branches', row: undefined },
+  ])('lights the row an old $section link asked for', ({ section, row }) => {
+    expect(workspaceStudioOf({ section })).toMatchObject({ kind: 'workspace', tab: 'rules' });
+    expect(workspaceAddressOf({ section }).row).toBe(row);
+  });
+
+  it.each(['about-you', 'profile'])(
+    'opens %s in Settings, with the row it asked for',
+    (section) => {
+      expect(workspaceStudioOf({ section, row: 'your-job' })).toEqual({
+        kind: 'settings',
+        focus: { scope: 'app', section: 'about-you', row: 'your-job' },
+      });
+    },
+  );
 
   it('falls back to Projects for no section and for one it does not know', () => {
     expect(workspaceAddressOf({ section: null })).toEqual({ tab: 'projects', section: null });

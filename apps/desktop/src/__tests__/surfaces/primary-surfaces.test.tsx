@@ -417,7 +417,7 @@ describe('primary surfaces mount on real store selectors', () => {
       ),
     });
 
-    expect(screen.getAllByText('Look and alerts').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Look').length).toBeGreaterThan(0);
     expectNoRenderLoop();
   });
 

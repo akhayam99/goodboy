@@ -24,7 +24,7 @@
 The door, ⌘, and Search or run land on the page opened last, in memory only
 (`lastSettingsFocus`, slice `settings-last-page`).
 
-- The first open after launch lands on Look and alerts (id `general`); a
+- The first open after launch lands on Look (id `general`); a
   remembered page that no longer exists (a workspace page, a removed provider, the
   old Runs page) falls back to it (`resolveSettingsFocus`).
 - A link that names a page (a scope, a section, a provider, a tool) opens it.
@@ -36,9 +36,14 @@ The door, ⌘, and Search or run land on the page opened last, in memory only
 
 ### The rail is the only index
 
-One group from `settingsDirectory`: This Mac. Nothing but settings pages sits in it,
-it draws no heading, and its list is named This Mac settings. The workspace pages
-are not here: they live on the Workspace page (see `docs/features/workspace.md`).
+Two groups, each under its own heading, so what is yours and what belongs to a
+workspace never mix:
+
+- **On this Mac**, from `settingsDirectory`. Its list is named This Mac settings.
+- **For Harborline** (the open workspace), from `WORKSPACE_SETTINGS_PAGES`
+  (`features/workspace/`): Models, then the sections of Rules in their order. A row
+  has an arrow and opens the Workspace page; Back returns here. With no workspace
+  open the group is not drawn.
 
 - Every row is one 28px line (`SettingsNavRow`): a group row carries its icon, a
   page row is nested one step, and no row has a second line, a
@@ -76,15 +81,19 @@ the reading width.
 These pages sit under their heading whatever scope is active, so switching scope
 never moves a row under the pointer (`appSections.ts`).
 
-| Page                  | Id         | Holds                                                                        |
-| --------------------- | ---------- | ---------------------------------------------------------------------------- |
-| Look and alerts       | `general`  | Look, When an agent needs you, When the app opens                            |
-| Voice and meetings    | `voice`    | Talking to Fido with **Words you use**, Meetings                             |
-| Editor, terminal, git | `devtools` | Open with, Git, Terminal in Goodboy; `advanced` is its alias                 |
-| Keyboard shortcuts    |            | the shortcut groups                                                          |
-| Storage               | `storage`  | Storage, ending with the Search band                                         |
-| Updates and backup    | `backup`   | the Updates band, the update dot, Backup, Start over; `updates` is its alias |
+| Page                  | Id          | Holds                                                                                      |
+| --------------------- | ----------- | ------------------------------------------------------------------------------------------ |
+| About you             | `about-you` | Your name; for the open workspace, What agents know about you, How agents answer you       |
+| Look                  | `general`   | Theme, glass, contrast, When the app opens                                                 |
+| Alerts                | `alerts`    | When an agent needs you                                                                    |
+| Editor, terminal, git | `devtools`  | Open with, Git with Folder for new worktrees, Terminal in Goodboy; `advanced` is its alias |
+| Fido and meetings     | `voice`     | Talking to Fido with **Words you use**, Meetings                                           |
+| Keyboard shortcuts    | `shortcuts` | the shortcut groups                                                                        |
+| Storage               | `storage`   | Storage, ending with the Search band                                                       |
+| Updates and backup    | `backup`    | the Updates band, the update dot, Backup, Start over; `updates` is its alias               |
 
+- A band that is saved for one workspace says so in its heading, "for Harborline"
+  (`WorkspaceMark`, also on Accounts).
 - The old `updates` id opens Updates and backup at its Updates band; a remembered
   `updates` page reopens it plain.
 - Old names stay search aliases (General, Advanced, Git, Search index), and every
@@ -94,7 +103,7 @@ never moves a row under the pointer (`appSections.ts`).
 
 ### Workspace pages moved
 
-Projects, About you, Models, Lead and workflows, Permissions, Branches, Replies and
+Projects, Models, Lead and workflows, Permissions, Branches, Replies and
 commits are no longer Settings pages. Every old way in lands on the Workspace page
 through one mapper, `workspaceAddressOf` (`features/workspace/`): Projects,
 `track-with-git`, `dev-project`, `folder-options` and `details` (with the details

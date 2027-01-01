@@ -1,9 +1,11 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useAppStore } from '../../../../store';
 import {
   rulesSectionEntryOf,
   type RulesSection,
 } from '../../../../features/workspace/rulesSection';
+import { isAboutYouSection } from '../../../../features/workspace/isAboutYouSection';
+import { openWorkspacePage } from '../../../../features/workspace/openWorkspacePage';
 import type { WorkspaceTabProps } from '../tabProps';
 import { RulesRail } from './RulesRail';
 import { RulesSectionBody } from './RulesSectionBody';
@@ -16,6 +18,12 @@ export const RulesTab = ({ workspaceId, section }: WorkspaceTabProps) => {
       amendStudio({ studio: { kind: 'workspace', tab: 'rules', section: next } }),
     [amendStudio],
   );
+  const isMoved = isAboutYouSection({ section });
+  useEffect(() => {
+    if (isMoved) {
+      openWorkspacePage({ section: 'about-you', isReplace: true });
+    }
+  }, [isMoved]);
   return (
     <div className="flex min-w-0 items-start gap-section">
       <div className="sticky top-0 w-56 shrink-0 self-start">

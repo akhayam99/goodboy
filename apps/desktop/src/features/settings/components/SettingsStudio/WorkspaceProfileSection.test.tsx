@@ -47,10 +47,10 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('WorkspaceProfileSection', () => {
-  it('shows the stored fields under About you', () => {
+  it('shows the stored fields under what agents know', () => {
     render(<WorkspaceProfileSection workspaceId={WORKSPACE_ID} />);
 
-    screen.getByRole('region', { name: 'About you' });
+    screen.getByRole('region', { name: 'What agents know about you' });
     expect(screen.getByRole('button', { name: 'Remove Tech Lead' })).toBeDefined();
     expect((screen.getByLabelText('What you work on') as HTMLTextAreaElement).value).toBe(
       'Leads the payments platform team.',

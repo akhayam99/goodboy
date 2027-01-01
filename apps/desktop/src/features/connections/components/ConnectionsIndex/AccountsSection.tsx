@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react';
 import { SectionHeader } from '@goodboy/ui';
+import { WorkspaceMark } from '../../../../shared/components/WorkspaceMark';
 
 type Props = {
   readonly id: 'agents' | 'tools' | 'calendars' | 'mail' | 'assistant';
   readonly label: string;
-  readonly place?: string;
+  readonly workspaceName?: string;
   readonly action?: ReactNode;
   readonly rows: ReactNode;
   readonly children?: ReactNode;
 };
 
-export const AccountsSection = ({ id, label, place, action, rows, children }: Props) => (
+export const AccountsSection = ({ id, label, workspaceName, action, rows, children }: Props) => (
   <section
     aria-label={label}
     data-connections-group={id}
@@ -19,11 +20,7 @@ export const AccountsSection = ({ id, label, place, action, rows, children }: Pr
     <SectionHeader
       label={label}
       headingLevel={2}
-      meta={
-        place === undefined ? undefined : (
-          <span className="text-meta text-faint-foreground">{place}</span>
-        )
-      }
+      meta={workspaceName === undefined ? undefined : <WorkspaceMark name={workspaceName} />}
       action={action}
     />
     {rows === null ? null : (

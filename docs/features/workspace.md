@@ -288,16 +288,15 @@ Open **Workspace** in **Places**, after Calendar, to see the workspace you are i
 - **Rules** holds what agents know, may do and follow, in a list on the left.
 - **Models** says who works with what, the order of the providers and the weight of each model.
 
-**Rules** has six sections, and each opens with what it is for.
+**Rules** has five sections, and each opens with what it is for.
 
-- **About you** is what agents know about you, and how long and in which language they answer.
+- **Initiative** is the one place for how far agents go: how much they ask, pull requests and merging, your permission rules, the repositories you trust, recent decisions and secrets found in saved scripts.
+- **Limits** holds the limit of a run, and opens the two others: the month of an agent account and one session.
 - **Instructions** is one text: what every agent here should always do. If another window changes it while you write, nothing is replaced: press **Keep mine** or **Use the other text**.
-- **Initiative** holds how much agents ask, pull requests, merging and the limit of a run.
-- **Permissions** holds your rules, the repositories you trust, recent decisions and secrets found in saved scripts.
 - **Branches** holds the names, what is left after a merge, and how a fix lands.
 - **Review replies** holds the tone, the signature and the wording.
 
-Open security findings show as a count on **Rules**, and folders Goodboy can't find as a count on **Projects**. Settings has no workspace pages. An old link or a search, such as Run defaults, Every run or Security findings, opens the section of this page that holds it. Lead and workflows, or Saved steps, opens the **Workflows** tab.
+Open security findings show as a count on **Rules**, and folders Goodboy can't find as a count on **Projects**. Settings lists these pages under the name of the workspace, and a click opens them here. **About you** is in Settings. An old link or a search, such as Run defaults, Every run or Security findings, opens the section of this page that holds it. Lead and workflows, or Saved steps, opens the **Workflows** tab.
 
 The page opens on **Overview**. The tab you pick stays in the address, so Back and Forward return to it. **Search or run** finds the page as **Go to Workspace**, and also by **Workspace settings** and **Projects**. The Go menu lists **Workspace** after Calendar. It has no number key.
 

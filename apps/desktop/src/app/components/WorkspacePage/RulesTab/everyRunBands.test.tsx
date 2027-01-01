@@ -213,7 +213,7 @@ describe('Every run', () => {
 
     expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
       'How much agents ask',
-      NAMES.spend,
+      NAMES.spendCaps,
       NAMES.howAgentsAnswer,
       'Instructions',
     ]);

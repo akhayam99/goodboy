@@ -34,16 +34,16 @@ for (const size of [SMALL, SMALLEST]) {
   test(`reach every page of Settings in a window of ${size.width} px`, async ({ page }) => {
     await page.setViewportSize(size);
     await openScene({ page, scene: 'settings-app' });
-    const title = page.getByRole('heading', { name: 'Look and alerts', level: 1 });
+    const title = page.getByRole('heading', { name: 'Look', level: 1 });
     await expect(title).toBeVisible();
     const showPages = page.getByRole('button', { name: /^Show settings pages/ });
     if (await showPages.isVisible()) {
       await showPages.click();
     }
     const pages = page.getByRole('navigation', { name: 'Settings pages' });
-    await pages.getByRole('button', { name: 'Look and alerts' }).click({ timeout: 3_000 });
-    await pages.getByRole('button', { name: 'Voice and meetings' }).click({ timeout: 3_000 });
-    await expect(page.getByRole('heading', { name: 'Voice and meetings', level: 1 })).toBeVisible();
+    await pages.getByRole('button', { name: 'Look' }).click({ timeout: 3_000 });
+    await pages.getByRole('button', { name: 'Fido and meetings' }).click({ timeout: 3_000 });
+    await expect(page.getByRole('heading', { name: 'Fido and meetings', level: 1 })).toBeVisible();
   });
 
   test(`keep Settings in reach with pinned sessions in a window of ${size.width} px`, async ({

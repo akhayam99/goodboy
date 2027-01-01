@@ -50,9 +50,11 @@ describe('settings rail rows', () => {
 
   it('lists the This Mac pages by what you came to change, with nothing about the workspace', () => {
     expect(pagesOf(QUIET_STATUS).map((page) => page.label)).toEqual([
-      'Look and alerts',
-      'Voice and meetings',
+      'About you',
+      'Look',
+      'Alerts',
       'Editor, terminal, git',
+      'Fido and meetings',
       'Keyboard shortcuts',
       'Storage',
       'Updates and backup',
@@ -65,7 +67,7 @@ describe('settings rail rows', () => {
     const aliasesOf = (key: string) =>
       pagesOf(QUIET_STATUS).find((page) => page.key === key)?.searchAliases;
 
-    expect(aliasesOf('app:general')).toEqual(['General']);
+    expect(aliasesOf('app:general')).toEqual(['General', 'Look and alerts']);
     expect(aliasesOf('app:devtools')).toEqual(['Advanced', 'Git']);
     expect(aliasesOf('app:storage')).toEqual(['Search index', 'Storage and search']);
   });
@@ -88,6 +90,9 @@ describe('settings rail rows', () => {
   it.each([
     { section: undefined, page: 'general' },
     { section: 'general', page: 'general' },
+    { section: 'about-you', page: 'about-you' },
+    { section: 'profile', page: 'about-you' },
+    { section: 'alerts', page: 'alerts' },
     { section: 'updates', page: 'backup' },
     { section: 'shortcuts', page: 'shortcuts' },
     { section: 'devtools', page: 'devtools' },

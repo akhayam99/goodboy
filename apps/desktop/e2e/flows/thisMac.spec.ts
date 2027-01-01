@@ -22,11 +22,11 @@ test('go through every page of this Mac', async ({ page }) => {
   const pages = page.getByRole('list', { name: 'This Mac settings' });
 
   for (const name of [
-    'Voice and meetings',
+    'Fido and meetings',
     'Editor, terminal, git',
     'Keyboard shortcuts',
     'Updates and backup',
-    'Look and alerts',
+    'Look',
   ]) {
     await pages.getByRole('button', { name }).click();
     await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();

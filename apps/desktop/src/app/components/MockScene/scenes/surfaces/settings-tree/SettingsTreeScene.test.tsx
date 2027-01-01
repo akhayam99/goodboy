@@ -41,12 +41,12 @@ const mount = async ({ id }: MountParams): Promise<HTMLElement> => {
 const title = (): string | null => screen.getByRole('heading', { level: 1 }).textContent;
 
 describe('the Settings tree scenes', () => {
-  it('u26s-settings-general draws the one This Mac group and Look and alerts', async () => {
+  it('u26s-settings-general draws the one This Mac group and Look', async () => {
     const rail = await mount({ id: 'u26s-settings-general' });
 
     expect(within(rail).queryAllByRole('heading', { level: 2 })).toEqual([]);
     expect(within(rail).getAllByRole('list')).toHaveLength(1);
-    expect(title()).toBe('Look and alerts');
+    expect(title()).toBe('Look');
     screen.getByRole('heading', { level: 2, name: 'Look' });
     expect(screen.queryByRole('heading', { level: 2, name: 'Updates' })).toBeNull();
   });

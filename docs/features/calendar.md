@@ -57,7 +57,7 @@ When a call starts within 30 minutes, the drawer lists the sessions that need yo
 
 Five minutes before a meeting, Goodboy shows a toast in front or a small window over other apps.
 
-**Offer to transcribe when a call starts**, in Settings under **Voice and meetings**, is on by default. When it's off, a system banner reminds you instead, and Goodboy stops noticing calls.
+**Offer to transcribe when a call starts**, in Settings under **Fido and meetings**, is on by default. When it's off, a system banner reminds you instead, and Goodboy stops noticing calls.
 
 #### Reminders
 

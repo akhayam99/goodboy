@@ -3,7 +3,9 @@ import type { AppSection } from './appSections';
 import type { RulesSection } from '../../workspace/rulesSection';
 
 export const APP_SECTION_GUIDE_PLACES = {
+  'about-you': 'settingsAbout',
   general: 'settingsLook',
+  alerts: 'settingsAlerts',
   devtools: 'settingsEditor',
   shortcuts: 'settingsKeyboard',
   storage: 'settingsStorage',
@@ -13,10 +15,9 @@ export const APP_SECTION_GUIDE_PLACES = {
 } as const satisfies Record<AppSection, GuidePageId>;
 
 export const RULES_SECTION_GUIDE_PLACES = {
-  'about-you': 'settingsAbout',
-  instructions: 'settingsRuns',
   initiative: 'settingsRuns',
-  permissions: 'settingsPermissions',
+  limits: 'settingsLimits',
+  instructions: 'settingsRuns',
   branches: 'settingsBranches',
   'review-replies': 'settingsReplies',
 } as const satisfies Record<RulesSection, GuidePageId>;

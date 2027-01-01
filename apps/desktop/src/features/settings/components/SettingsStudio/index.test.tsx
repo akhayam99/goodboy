@@ -185,17 +185,16 @@ describe('SettingsStudio', () => {
     { section: 'summarizer', tab: 'models', placed: null },
     { section: 'projects', tab: 'projects', placed: null },
     { section: 'track-with-git', tab: 'projects', placed: 'track-with-git' },
-    { section: 'profile', tab: 'rules', placed: 'about-you' },
     { section: 'general', tab: 'rules', placed: 'initiative' },
     { section: 'workflows', tab: 'workflows', placed: null },
-    { section: 'permissions', tab: 'rules', placed: 'permissions' },
-    { section: 'security-findings', tab: 'rules', placed: 'permissions' },
+    { section: 'permissions', tab: 'rules', placed: 'initiative', row: 'permission-rules' },
+    { section: 'security-findings', tab: 'rules', placed: 'initiative', row: 'permission-rules' },
     { section: 'branches', tab: 'rules', placed: 'branches' },
     { section: 'after-merge', tab: 'rules', placed: 'branches' },
     { section: 'review-replies', tab: 'rules', placed: 'review-replies' },
   ])(
     'hands the old workspace link $section to the Workspace page, $tab tab, and remembers nothing',
-    ({ section, tab, placed }) => {
+    ({ section, tab, placed, row }) => {
       render(
         <SettingsStudio
           onScopeChange={vi.fn()}
@@ -205,13 +204,33 @@ describe('SettingsStudio', () => {
       );
 
       expect(state.navigate).toHaveBeenCalledWith({
-        studio: { kind: 'workspace', tab, section: placed },
+        studio: {
+          kind: 'workspace',
+          tab,
+          section: placed,
+          ...(row !== undefined && { row }),
+        },
         mode: 'replace',
       });
       expect(state.rememberSettingsFocus).not.toHaveBeenCalled();
-      expect(screen.queryByRole('heading', { level: 1, name: 'Look and alerts' })).toBeNull();
+      expect(screen.queryByRole('heading', { level: 1, name: 'Look' })).toBeNull();
     },
   );
+
+  it('opens an old workspace link to the profile on About you, in Settings', () => {
+    render(
+      <SettingsStudio
+        onScopeChange={vi.fn()}
+        focus={{ scope: 'workspace', section: 'profile' }}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(state.navigate).toHaveBeenCalledWith({
+      studio: { kind: 'settings', focus: { scope: 'app', section: 'about-you' } },
+      mode: 'replace',
+    });
+  });
 
   it('carries a searched row to the Workspace page so it can scroll to it', () => {
     render(
@@ -237,11 +256,11 @@ describe('SettingsStudio', () => {
     expect(within(rail).queryByText('Open a workspace to see its settings.')).toBeNull();
   });
 
-  it('opens Look and alerts when the remembered page was the old Runs page', () => {
+  it('opens Look when the remembered page was the old Runs page', () => {
     state.lastSettingsFocus = { scope: 'workspace', section: 'general' };
     render(<SettingsStudio onScopeChange={vi.fn()} focus={{ scope: 'home' }} onClose={vi.fn()} />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Look and alerts' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Look' })).toBeDefined();
     expect(state.navigate).not.toHaveBeenCalled();
   });
 
@@ -273,21 +292,23 @@ describe('SettingsStudio', () => {
       APP_SECTIONS.filter((section) => section.id !== 'iphone').map((section) => section.label),
     );
     expect(APP_SECTIONS.map((section) => section.id)).toEqual([
+      'about-you',
       'general',
-      'voice',
+      'alerts',
       'devtools',
+      'voice',
       'shortcuts',
       'storage',
       'backup',
       'iphone',
     ]);
-    expect(
-      within(items).getByRole('button', { name: 'Look and alerts' }).getAttribute('aria-current'),
-    ).toBe('true');
-    expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
+    expect(within(items).getByRole('button', { name: 'Look' }).getAttribute('aria-current')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('heading', { name: 'Look' })).toBeDefined();
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-    ).toEqual(expect.arrayContaining(['Look', 'When an agent needs you', 'When the app opens']));
+    ).toEqual(['When the app opens']);
     expect(screen.queryByText('Open with')).toBeNull();
     expect(screen.queryByRole('heading', { level: 2, name: 'Search' })).toBeNull();
   });
@@ -387,7 +408,7 @@ describe('SettingsStudio', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Storage' }));
 
     expect(onScopeChange.mock.calls).toEqual([[{ scope: 'app', section: 'storage' }]]);
-    expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Look' })).toBeDefined();
   });
 
   it('opens the shortcuts item with the whole list visible', () => {
@@ -423,7 +444,7 @@ describe('SettingsStudio', () => {
   it('marks only talking to Goodboy as experimental', () => {
     renderApp({ section: 'voice' });
 
-    screen.getByRole('heading', { name: 'Voice and meetings' });
+    screen.getByRole('heading', { name: 'Fido and meetings' });
     screen.getByText('Experimental');
     cleanup();
 
@@ -435,7 +456,7 @@ describe('SettingsStudio', () => {
   it('falls back to General for an unknown section', () => {
     renderApp({ section: 'integrations' });
 
-    expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Look' })).toBeDefined();
   });
 
   it('leaves GitHub to Integrations settings', () => {
@@ -477,7 +498,7 @@ describe('SettingsStudio', () => {
 
     const rail = screen.getByRole('navigation', { name: 'Settings pages' });
     expect(within(rail).queryByRole('button', { name: 'Help' })).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Look' })).toBeDefined();
   });
 
   const renderHome = (onScopeChange = vi.fn()) =>
@@ -489,7 +510,7 @@ describe('SettingsStudio', () => {
     const onScopeChange = vi.fn();
     renderHome(onScopeChange);
 
-    expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Look' })).toBeDefined();
     expect(screen.getByRole('navigation', { name: 'Settings pages' })).toBeDefined();
     expect(onScopeChange).toHaveBeenCalledWith({ scope: 'app', section: 'general' });
   });
@@ -512,7 +533,7 @@ describe('SettingsStudio', () => {
     try {
       renderHome();
 
-      expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
+      expect(screen.getByRole('heading', { name: 'Look' })).toBeDefined();
     } finally {
       state.lastSettingsFocus = null;
     }
@@ -524,7 +545,7 @@ describe('SettingsStudio', () => {
       const onScopeChange = vi.fn();
       renderHome(onScopeChange);
 
-      expect(screen.getByRole('heading', { level: 1, name: 'Look and alerts' })).toBeDefined();
+      expect(screen.getByRole('heading', { level: 1, name: 'Look' })).toBeDefined();
       expect(onScopeChange).toHaveBeenCalledWith({ scope: 'app', section: 'general' });
     } finally {
       state.lastSettingsFocus = null;
@@ -591,8 +612,8 @@ describe('SettingsStudio, the page it draws', () => {
     const rail = screen.getByRole('complementary', { name: 'Settings pages' });
     within(rail).getByRole('button', { name: 'Hide settings pages' });
     expect(screen.queryByRole('searchbox')).toBeNull();
-    within(rail).getByRole('button', { name: 'Look and alerts' });
-    screen.getByRole('heading', { name: 'Look and alerts' });
+    within(rail).getByRole('button', { name: 'Look' });
+    screen.getByRole('heading', { name: 'Look' });
     expect(screen.getAllByRole('navigation', { name: 'Settings pages' })).toHaveLength(1);
   });
 
@@ -602,7 +623,7 @@ describe('SettingsStudio, the page it draws', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hide settings pages' }));
     expect(screen.queryByRole('complementary', { name: 'Settings pages' })).toBeNull();
     expect(localStorage.getItem('goodboy:studio-rail-folded:settings:v1')).toBe('1');
-    screen.getByRole('heading', { name: 'Look and alerts' });
+    screen.getByRole('heading', { name: 'Look' });
     expect(screen.queryByRole('button', { name: 'Search settings' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /^Show settings pages/ }));
