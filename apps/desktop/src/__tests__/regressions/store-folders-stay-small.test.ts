@@ -59,7 +59,7 @@ describe('a store folder stays small', () => {
     expect(
       grown,
       `group the files of one concern in a folder inside the slice, with index.ts the only ` +
-        `registration point (docs/file-system.md, Store slices). The allowlist only ` +
+        `registration point (docs/file-system.md#store-slices). The allowlist only ` +
         `shrinks:\n${grown.join('\n')}`,
     ).toEqual([]);
   });

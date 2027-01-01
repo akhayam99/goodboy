@@ -131,7 +131,7 @@ describe('an existence check on a getBy query only ever shrinks', () => {
     });
     expect(
       grown,
-      `The query throws when the node is missing, so an existence check on it checks nothing. docs/testing.md, Content and rules, says what to write. A cleanup that removes them regenerates the baseline with GOODBOY_UPDATE_BASELINE=1.\n${grown.join('\n')}`,
+      `The query throws when the node is missing, so an existence check on it checks nothing. docs/testing.md#content-and-rules says what to write. A cleanup that removes them regenerates the baseline with GOODBOY_UPDATE_BASELINE=1.\n${grown.join('\n')}`,
     ).toEqual([]);
   });
 });

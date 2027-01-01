@@ -156,7 +156,7 @@ describe('casts in tests only ever shrink', () => {
     );
     if (grown.length > 0) {
       throw new Error(
-        `Casts in tests grew. docs/testing.md, Test data, says how to build the value. A ` +
+        `Casts in tests grew. docs/testing.md#test-data-comes-from-the-builders says how to build the value. A ` +
           `cleanup that removes casts regenerates the baseline with ` +
           `GOODBOY_UPDATE_BASELINE=1.\n\n${grown.join('\n')}`,
       );

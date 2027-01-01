@@ -54,7 +54,7 @@ describe('a flex column that fills its parent is min-h-0 flex-1, never h-full be
     const grown = grownEntries({ current, baseline });
     expect(
       grown,
-      `A flex column that fills its parent is "flex min-h-0 flex-1 flex-col". "h-full" beside a shrink-0 sibling overflows by the sibling's height and the sheet clips the composer. See docs/styling.md, Layout: fixed-height shell.\n${grown.join('\n')}`,
+      `A flex column that fills its parent is "flex min-h-0 flex-1 flex-col". "h-full" beside a shrink-0 sibling overflows by the sibling's height and the sheet clips the composer. See docs/styling.md#layout-fixed-height-shell-scroll-on-content.\n${grown.join('\n')}`,
     ).toEqual([]);
   });
 });

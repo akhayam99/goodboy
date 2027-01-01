@@ -170,7 +170,7 @@ describe('folder and naming conventions only ever shrink', () => {
     expectLedgerOnlyFalls({
       file: FLAT_PAIRS_BASELINE,
       measure: flatComponentPairs,
-      hint: 'A component with a test is a folder: Name/index.tsx and Name/index.test.tsx (docs/file-system.md, The folder rule).',
+      hint: 'A component with a test is a folder: Name/index.tsx and Name/index.test.tsx (docs/file-system.md#the-folder-rule).',
     });
   });
 
@@ -178,7 +178,7 @@ describe('folder and naming conventions only ever shrink', () => {
     expectLedgerOnlyFalls({
       file: INDEX_ONLY_BASELINE,
       measure: indexOnlyFolders,
-      hint: 'A folder that holds only index.tsx is a flat Name.tsx (docs/file-system.md, Components).',
+      hint: 'A folder that holds only index.tsx is a flat Name.tsx (docs/file-system.md#components).',
     });
   });
 
@@ -186,7 +186,7 @@ describe('folder and naming conventions only ever shrink', () => {
     expectLedgerOnlyFalls({
       file: KEBAB_BASELINE,
       measure: kebabModules,
-      hint: 'A new module is camelCase and named after its main export (docs/file-system.md, Naming).',
+      hint: 'A new module is camelCase and named after its main export (AGENTS.md#naming).',
     });
   });
 
@@ -194,7 +194,7 @@ describe('folder and naming conventions only ever shrink', () => {
     expectLedgerOnlyFalls({
       file: HOOK_FOLDERS_BASELINE,
       measure: hookFoldersOutsideHooks,
-      hint: 'A use* folder lives in the feature hooks/ folder, or inside the component folder it belongs to (docs/file-system.md, Hooks).',
+      hint: 'A use* folder lives in the feature hooks/ folder, or inside the component folder it belongs to (docs/file-system.md#hooks).',
     });
   });
 });

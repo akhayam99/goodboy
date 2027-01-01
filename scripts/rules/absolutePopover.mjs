@@ -11,5 +11,5 @@ export const ABSOLUTE_POPOVER_RULE = {
     file.path === BADGE_CORNER_OWNER
       ? 0
       : file.lines.filter((line) => ABSOLUTE.test(line) && OUTSIDE_OR_POPOVER.test(line)).length,
-  hint: 'a surface that floats outside its box goes through the portal: AnchoredLayer or AnchoredPopover (docs/styling.md, Popovers)',
+  hint: 'a surface that floats outside its box goes through the portal: AnchoredLayer or AnchoredPopover (packages/ui/design/controls.md#popovers)',
 };

@@ -76,7 +76,7 @@ describe('shared code does not import a feature', () => {
       .map((key) => `${key}: ${actual[key] ?? 0} now, ${baseline[key] ?? 0} in the baseline`);
     expect(
       drifted,
-      'shared/ is the layer under features/. Move the imported part down to shared/, or move the shared module into the one feature that owns it (docs/file-system.md, Boundaries between layers). The baseline only falls.',
+      'shared/ is the layer under features/. Move the imported part down to shared/, or move the shared module into the one feature that owns it (docs/file-system.md#boundaries-between-layers). The baseline only falls.',
     ).toEqual([]);
   });
 });

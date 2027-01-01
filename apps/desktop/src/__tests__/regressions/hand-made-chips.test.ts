@@ -93,7 +93,7 @@ describe('hand-made status pills only ever shrink', () => {
     });
     if (grown.length > 0) {
       throw new Error(
-        `Hand-made pills grew. Use Chip from @goodboy/ui (DESIGN-SYSTEM.md, Chips). A cleanup ` +
+        `Hand-made pills grew. Use Chip from @goodboy/ui (packages/ui/DESIGN-SYSTEM.md#alignment-and-truncation). A cleanup ` +
           `that removes pills regenerates the baseline with GOODBOY_UPDATE_BASELINE=1.\n\n` +
           `${grown.join('\n')}`,
       );

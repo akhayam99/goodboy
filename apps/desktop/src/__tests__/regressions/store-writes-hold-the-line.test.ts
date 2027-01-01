@@ -38,25 +38,25 @@ const RULES: ReadonlyArray<Rule> = [
     name: 'a write names its session, project or agent',
     file: 'ambient-target-session.baseline.json',
     count: countSessionAmbientReads,
-    hint: 'Take the session, the project or the agent from the request, not from currentSessionId, selectedAgentId or activeProjectId (docs/typescript/state-writes.md, rule 1).',
+    hint: 'Take the session, the project or the agent from the request, not from currentSessionId, selectedAgentId or activeProjectId (docs/typescript/state-writes.md#1-a-write-names-its-target).',
   },
   {
     name: 'a slice applies state after the async step, not before',
     file: 'set-before-await.baseline.json',
     count: ({ path, text }) => (hasSetBeforeAwait({ path, text }) ? 1 : 0),
-    hint: 'Apply state only after the async step succeeded; commitAfterConfirm does it for you (docs/typescript/state-writes.md, rule 2).',
+    hint: 'Apply state only after the async step succeeded; commitAfterConfirm does it for you (docs/typescript/state-writes.md#2-commit-after-confirm).',
   },
   {
     name: 'a store action takes a required mount',
     file: 'optional-mount-param.baseline.json',
     count: countOptionalMountParams,
-    hint: 'A write verb takes the mount it acts on as a required mountId, never an optional one that falls back to the active mount (docs/typescript/state-writes.md, rule 1).',
+    hint: 'A write verb takes the mount it acts on as a required mountId, never an optional one that falls back to the active mount (docs/typescript/state-writes.md#1-a-write-names-its-target).',
   },
   {
     name: 'a failure is reported, not returned away by an empty catch',
     file: 'catch-return.baseline.json',
     count: countCatchReturns,
-    hint: 'Report the failure through reportError or commitAfterConfirm instead of catch and return (docs/typescript/state-writes.md, rule 2).',
+    hint: 'Report the failure through reportError or commitAfterConfirm instead of catch and return (docs/typescript/state-writes.md#2-commit-after-confirm).',
   },
 ];
 

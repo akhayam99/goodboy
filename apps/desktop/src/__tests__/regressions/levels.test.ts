@@ -97,7 +97,7 @@ describe('levels on ListGrid surfaces', () => {
       .flatMap(({ path, text }) => offLevelRolesIn({ text }).map((role) => `${path}: ${role}`));
     expect(
       offenders,
-      `A ListGrid surface reads in the five levels (DESIGN-SYSTEM.md, Five levels): title, heading, prose, ui, meta. text-display, text-body and text-read are off the ladder.\n${offenders.join('\n')}`,
+      `A ListGrid surface reads in the five levels (packages/ui/DESIGN-SYSTEM.md#five-levels): title, heading, prose, ui, meta. text-display, text-body and text-read are off the ladder.\n${offenders.join('\n')}`,
     ).toEqual([]);
   });
 });

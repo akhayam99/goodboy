@@ -88,7 +88,7 @@ describe('a page folder keeps its text on the column edge', () => {
     ).toEqual([]);
     expect(
       grown,
-      `The page body sets the text edge (px-inset, packages/ui/DESIGN-SYSTEM.md, Column edges): a page file adds no side padding of its own, and a control takes its side padding from its size, not px-3:\n${grown.join('\n')}`,
+      `The page body sets the text edge (px-inset, packages/ui/DESIGN-SYSTEM.md#column-edges): a page file adds no side padding of its own, and a control takes its side padding from its size, not px-3:\n${grown.join('\n')}`,
     ).toEqual([]);
   });
 });

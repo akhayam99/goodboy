@@ -34,7 +34,7 @@ describe('a box that takes dictation and sends', () => {
 
     expect(
       alone,
-      'send through useLastWords and pass lastWords to the field (docs/features/voice.md, Dictate into a field)',
+      'send through useLastWords and pass lastWords to the field (docs/features/voice.md#dictate-into-a-field)',
     ).toEqual([]);
   });
 

@@ -224,7 +224,7 @@ describe('the keys of the store state', () => {
     expect(
       duplicates,
       `a state key belongs to one slice, so the later spread never hides the earlier one ` +
-        `(docs/file-system.md, Store slices):\n${duplicates.join('\n')}`,
+        `(docs/file-system.md#store-slices):\n${duplicates.join('\n')}`,
     ).toEqual([]);
   });
 

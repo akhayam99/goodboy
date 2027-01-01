@@ -33,5 +33,5 @@ export const MOTION_BYPASS_RULE = {
     file.path.startsWith(MOCK_SCENE_PATH)
       ? 0
       : file.lines.reduce((total, line) => total + countIn(line), 0),
-  hint: 'motion lives in a design system primitive: build the surface from AnchoredPopover, Reveal, HeightMotion, PaneSwap, Drawer, Button or IconButton instead of writing transition, duration, ease or an animate keyframe class (packages/ui/DESIGN-SYSTEM.md, Motion lives in the primitive)',
+  hint: 'motion lives in a design system primitive: build the surface from AnchoredPopover, Reveal, HeightMotion, PaneSwap, Drawer, Button or IconButton instead of writing transition, duration, ease or an animate keyframe class (packages/ui/DESIGN-SYSTEM.md#motion-registry)',
 };

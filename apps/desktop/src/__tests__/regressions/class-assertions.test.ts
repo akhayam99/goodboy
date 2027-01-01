@@ -88,7 +88,7 @@ describe('class assertions in desktop tests only ever shrink', () => {
       throw new Error(
         `A desktop test asserts a CSS class. A class pins how a node looks, so the test breaks on a ` +
           `restyle that changes no behavior. The class contract lives in packages/ui. ` +
-          `docs/testing.md, Rules for every change, says what to assert. A cleanup that removes ` +
+          `docs/testing.md#rules-for-every-change says what to assert. A cleanup that removes ` +
           `them regenerates the baseline with GOODBOY_UPDATE_BASELINE=1.\n\n${grown.join('\n')}`,
       );
     }

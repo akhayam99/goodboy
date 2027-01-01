@@ -138,7 +138,7 @@ describe('every ui export has a consumer or goes away with its test', () => {
       throw new Error(
         `A packages/ui export has no consumer in apps/desktop or packages/ui. Use it where a hand ` +
           `copy exists, or delete the export with its component, its test and its doc line ` +
-          `(AGENTS.md, Docs move with the code). The baseline only falls.\n\n` +
+          `(AGENTS.md#docs-move-with-the-code). The baseline only falls.\n\n` +
           `${grown.map((name) => `  - ${name}`).join('\n')}`,
       );
     }

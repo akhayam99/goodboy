@@ -103,7 +103,7 @@ describe('processes are started and killed through src-tauri/src/proc', () => {
     const grown = grownEntries({ current, baseline });
     expect(
       grown,
-      `Start and stop processes through src-tauri/src/proc (docs/architecture.md, Processes Goodboy starts). A cleanup that lowers a count regenerates the baseline with GOODBOY_UPDATE_BASELINE=1.\n${grown.join('\n')}`,
+      `Start and stop processes through src-tauri/src/proc (docs/architecture.md#processes-goodboy-starts). A cleanup that lowers a count regenerates the baseline with GOODBOY_UPDATE_BASELINE=1.\n${grown.join('\n')}`,
     ).toEqual([]);
   });
 

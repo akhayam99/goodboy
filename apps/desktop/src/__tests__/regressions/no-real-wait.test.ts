@@ -49,7 +49,7 @@ describe('a test waits on a condition or a fake clock, never on real time', () =
     const grown = grownEntries({ current, baseline });
     expect(
       grown,
-      `Use fake timers or wait on the condition (waitFor, findBy). docs/testing.md, Content and rules, has the rule.\n${grown.join('\n')}`,
+      `Use fake timers or wait on the condition (waitFor, findBy). docs/testing.md#content-and-rules has the rule.\n${grown.join('\n')}`,
     ).toEqual([]);
   });
 });
