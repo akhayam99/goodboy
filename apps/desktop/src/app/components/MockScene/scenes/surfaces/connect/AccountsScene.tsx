@@ -86,7 +86,7 @@ const seedOf = {
 
 const MAILBOX: MailAccount = {
   id: brandId<MailAccountId>({ value: 'scene-mailbox' }),
-  address: 'robin.hale@gmail.com',
+  address: 'robin.hale@harborline.dev',
   host: 'imap.gmail.com',
   port: 993,
   source: 'imap',

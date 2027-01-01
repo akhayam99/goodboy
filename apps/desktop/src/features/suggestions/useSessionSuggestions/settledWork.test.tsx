@@ -256,7 +256,7 @@ const pushAndLeaveIdle = ({ ahead }: IdleParams) => {
         },
       ],
     },
-    refreshTurnFiles: async () => undefined,
+    refreshTurnFiles: async () => true,
   });
 };
 

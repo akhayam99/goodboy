@@ -2,8 +2,9 @@ import { useState } from 'react';
 import type { CalendarSource } from '@goodboy/types';
 import { Button, ICON_SIZE } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { useAppStore } from '../../../../store';
-import { MacAccessLostNotice } from '../../../calendar/components/CalendarPage/MacAccessLostNotice';
+import { MacAccessLostNotice } from '../../../calendar/connect/MacAccessLostNotice';
 import { ConnectedCalendarSource } from '../../../calendar/connect/ConnectedCalendarSource';
 import { sourceNameOf } from '../../../calendar/connect/sourceNameOf';
 import { rereadCalendarDay } from '../../../calendar/rereadCalendarDay';
@@ -16,8 +17,11 @@ type Props = {
 
 const READ_ONLY = 'Read, never changed';
 
+const RETRY_KEY = 'calendar-read';
+
 export const CalendarRow = ({ source }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
+  const { pendingKeys, run } = usePendingAction();
   const failure = useAppStore(
     (state) =>
       state.calendarDay?.failedSources.find((entry) => entry.sourceId === source.id) ?? null,
@@ -33,7 +37,19 @@ export const CalendarRow = ({ source }: Props) => {
       state={calendarStateOf({ failure })}
       action={
         failure === null || isAccessOff ? null : (
-          <Button size="sm" variant="secondary" onClick={() => void rereadCalendarDay()}>
+          <Button
+            size="sm"
+            variant="secondary"
+            isBusy={pendingKeys.has(RETRY_KEY)}
+            busyLabel="Reading"
+            onClick={() =>
+              void run({
+                key: RETRY_KEY,
+                failureTitle: "Couldn't read the calendar",
+                task: rereadCalendarDay,
+              })
+            }
+          >
             Retry
           </Button>
         )

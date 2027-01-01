@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { CalendarAccessState } from '@goodboy/types';
 import { Button, Notice, formatError } from '@goodboy/ui';
-import { AccessRefusedNotice } from '../../connect/AccessRefusedNotice';
-import { calendarCommands } from '../../connect/calendarCommands';
+import { AccessRefusedNotice } from './AccessRefusedNotice';
+import { calendarCommands } from './calendarCommands';
 
 type Props = {
   readonly onReconnected: () => Promise<void>;

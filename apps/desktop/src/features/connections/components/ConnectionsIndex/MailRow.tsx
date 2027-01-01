@@ -4,7 +4,7 @@ import { Button, ICON_SIZE } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { useAppStore } from '../../../../store';
 import { mailAccountFailureOf } from '../../../../store/slices/mail/mailAccountFailureOf';
-import { mailProblemOf } from '../../../mail/components/MailPage/mailProblemOf';
+import { mailProblemOf } from '../../../mail/mailProblemOf';
 import { MailAccountRow } from '../../../mail/connect/MailAccountRow';
 import { mailConnectDraftOf } from '../../../mail/connect/mailConnectDraftOf';
 import { MailReconnect } from '../../../mail/connect/MailReconnect';

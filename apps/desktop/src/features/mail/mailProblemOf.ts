@@ -1,7 +1,7 @@
 import type { MailAccountFailure, MailAccountSource, MailFailureKind } from '@goodboy/types';
-import { withFullStopOf } from '../../../auto/chat/withFullStopOf';
-import { MAIL_MAC_COPY } from '../../connect/mailMacCopy';
-import { isMailTriedSoon } from '../../isMailTriedSoon';
+import { withFullStopOf } from '../auto/chat/withFullStopOf';
+import { MAIL_MAC_COPY } from './connect/mailMacCopy';
+import { isMailTriedSoon } from './isMailTriedSoon';
 import { MAIL_NEXT_TRY } from './mailNextTry';
 
 type Params = {
