@@ -363,7 +363,7 @@ Say or type what you want done, check the steps, confirm and undo.
 - **Dictate into a field**: Put the cursor in a text field and hold fn.
 - **Ask a question**: Ask Fido about your work and it answers in one short line.
 - **Confirm and undo**: Each step is a row with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
-- **Fido in the dock**: Fido is the last tool in the dock rail.
+- **Fido in the dock**: Fido is the last of the tools at the foot of the window.
 
 [More on voice control](docs/features/voice.md)
 

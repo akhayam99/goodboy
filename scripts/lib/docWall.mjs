@@ -8,8 +8,6 @@ export const WORTH_A_LOOK = 14_000;
 export const PAGES_OVER_THE_WALL = [
   'CONVENTIONS.md',
   'DESIGN.md',
-  'docs/architecture/meeting-recorder.md',
-  'docs/architecture/voice-commands.md',
   'docs/auto/blocks.md',
   'docs/browser/doors.md',
   'docs/browser/host.md',

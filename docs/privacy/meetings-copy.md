@@ -6,16 +6,15 @@
 > [docs/features/](../features/)) or the promises about data (see
 > [SECURITY.md](../../SECURITY.md) → Meetings you transcribe).
 
-This page lists the final strings. The code owns them in
-`apps/desktop/src/features/meetings/copy/`, one file per string or small
-group, and `meetingsCopy.test.ts` checks them against the rules below. A unit
-that shows one of these strings imports it. It never retypes it. A change to a
-string changes its file and this page in the same commit.
+The code owns the strings, in `apps/desktop/src/features/meetings/copy/`, and
+`meetingsCopy.test.ts` compares them with this page. A change to a string changes
+both in the same commit. No string names a remote photo lookup, because a hash of
+a guest's email must not leave the computer.
 
 ## Rules for every label
 
 - A label is a verb and an object. `Start transcribing`, `Delete transcript`,
-  `Create report`.
+  `Write report`.
 - No "I", "me" or "my" in an option or on the call chip, and no "AI". Name the
   provider or say "coding agent".
 - `Show` and `Hide`, never `See`. `Cancel`, never `Not now`. `Stop transcript`
@@ -115,9 +114,10 @@ and `Cancel`.
 
 | String                                                                                                                                           | Where                                   |
 | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| Create report, Regenerate, Creating report, Regenerating, Stop, Undo, Retry report, Show what is sent, Hide what is sent (`PREPARE_REPORT_COPY`) | Meeting page head, Report tab           |
+| Create report, Regenerate, Creating report, Regenerating, Stop, Undo, Retry report, Show what is sent, Hide what is sent (`PREPARE_REPORT_COPY`) | Event card, and under an answer of Fido |
+| Write report, Writing report, Write again, Copy report, Stop, Undo, Retry report (`REPORT_COPY`)                                                 | Report tab                              |
 | Sends 6,420 words to Claude. A copy may remain in your provider's own history. (`prepareReportDisclosureOf`)                                     | Report tab, always visible              |
-| That agent isn't connected. Connect it or pick another. (`REPORT_COPY.noAgentLine`)                                                              | Under the page head, when a click fails |
+| That agent isn't connected. Connect it or pick another. (`REPORT_COPY.noAgentLine`)                                                              | Under the card, when a click fails      |
 
 ## Session, model and Contacts
 
@@ -125,9 +125,3 @@ and `Cancel`.
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | Only this line goes to the session. The line stays after you delete the meeting. (`SESSION_BRIEF_LINE`)                                                                                                   | Before a session starts from an action item |
 | Whisper large-v3-turbo is 574 MB, downloaded once from a Goodboy release on GitHub. The request carries nothing from your calls or notes. Nothing is captured while it downloads. (`modelDownloadLineOf`) | Model download state                        |
-
-## Not in the deck
-
-Gravatar and any remote photo lookup. A hash of a guest's email sent to a
-third party breaks the no outbound user data rule in
-[AGENTS.md](../../AGENTS.md), so no string exists for it.
