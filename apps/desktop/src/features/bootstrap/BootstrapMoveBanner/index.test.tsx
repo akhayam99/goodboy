@@ -9,7 +9,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Project } from '@goodboy/types';
 import { aProject, aSession, TEST_NOW } from '@goodboy/types/testing';
 import {
@@ -70,7 +70,7 @@ describe('BootstrapMoveBanner', () => {
     const { rerender } = render(<BootstrapMoveBanner sessionId={session.id} />);
     rerender(<BootstrapMoveBanner sessionId={session.id} />);
 
-    screen.getByText('Moving your work into bootstrap');
+    screen.getByText('Moving your work to a new branch');
     expect(resume.mock.calls).toEqual([[{ projectId: project.id }]]);
   });
 
@@ -87,18 +87,25 @@ describe('BootstrapMoveBanner', () => {
     render(<BootstrapMoveBanner sessionId={session.id} />);
 
     expect((await screen.findByRole('alert')).textContent).toContain('The copy did not match.');
-    expect(screen.queryByText('Moving your work into bootstrap')).toBeNull();
+    expect(screen.queryByText('Moving your work to a new branch')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('shows why the move could not even be undone', async () => {
-    seed({
-      resume: async () => {
-        throw new Error('database is locked');
-      },
-    });
+  it('shows why the move could not even be undone, and tries again on Retry', async () => {
+    const resume = vi
+      .fn<Resume>(() => new Promise(() => undefined))
+      .mockRejectedValueOnce(new Error('database is locked'));
+    seed({ resume });
     render(<BootstrapMoveBanner sessionId={session.id} />);
 
     expect((await screen.findByRole('alert')).textContent).toContain('database is locked');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await screen.findByText('Moving your work to a new branch');
+    await waitFor(() => expect(resume).toHaveBeenCalledTimes(2));
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('renders nothing for a session that owns no move', () => {

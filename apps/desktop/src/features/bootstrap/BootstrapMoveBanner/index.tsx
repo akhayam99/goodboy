@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Notice, formatError } from '@goodboy/ui';
+import { useCallback, useEffect, useState } from 'react';
+import { Button, Notice, formatError } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { selectMovingProject } from '../../../store/slices/bootstrap/selectMovingProject';
@@ -18,11 +18,12 @@ export const BootstrapMoveBanner = ({ sessionId }: Props) => {
   const navigate = useAppStore((state) => state.navigate);
   const [failure, setFailure] = useState<string | null>(null);
 
-  useEffect(() => {
+  const resume = useCallback(() => {
     if (projectId === null || resumed.has(projectId)) {
       return;
     }
     resumed.add(projectId);
+    setFailure(null);
     void resumeBootstrapMove({ projectId })
       .then((result) => {
         if (result.kind === 'moved') {
@@ -37,14 +38,25 @@ export const BootstrapMoveBanner = ({ sessionId }: Props) => {
       .finally(() => resumed.delete(projectId));
   }, [projectId, resumeBootstrapMove, navigate]);
 
+  useEffect(() => resume(), [resume]);
+
   if (failure !== null) {
     return (
       <Notice
         tone="warning"
         placement="inline"
         role="alert"
-        className="bg-transparent"
+        className="bg-transparent p-0"
         title={failure}
+        actions={
+          <Button
+            size="sm"
+            variant={projectId === null ? 'ghost' : 'secondary'}
+            onClick={projectId === null ? () => setFailure(null) : resume}
+          >
+            {projectId === null ? 'Dismiss' : 'Retry'}
+          </Button>
+        }
       />
     );
   }
@@ -56,8 +68,8 @@ export const BootstrapMoveBanner = ({ sessionId }: Props) => {
       tone="info"
       placement="inline"
       role="status"
-      className="bg-transparent"
-      title="Moving your work into bootstrap"
+      className="bg-transparent p-0"
+      title="Moving your work to a new branch"
       body="The folder stays as it is until the copy is checked."
     />
   );
