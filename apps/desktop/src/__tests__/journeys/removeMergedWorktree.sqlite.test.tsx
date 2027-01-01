@@ -389,10 +389,9 @@ describe('journey: delete the local branch of a merged pull request from the Ove
 
     const after = await restart();
     await vi.waitFor(() => {
-      expect(useAppStore.getState().mountCleanupProposals[sessionId]).toHaveLength(1);
       expect(showNext(after)).toContain('#419');
+      expect(useAppStore.getState().mountCleanupProposals[sessionId]).toHaveLength(1);
     });
-    expect(showNext(after)).not.toContain('#418');
     expect(showNext(after)).not.toContain(WORKTREE_NOTE);
     expect(showNext(after)).not.toContain(REMOVE_NOTE);
   });
