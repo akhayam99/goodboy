@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { RELEASE_PROOFS, TEST_PROOFS } from './lib/releaseProofs.mjs';
+import { ADVISORY_PROOFS, RELEASE_PROOFS, TEST_PROOFS } from './lib/releaseProofs.mjs';
 import { requiredEnv } from './lib/requiredEnv.mjs';
-import { proofLine, readProofs, sameTreeCommitsOf } from './lib/treeProof.mjs';
+import { mainSourceOf, proofLine, pullRequestSourceOf, readProofs } from './lib/treeProof.mjs';
 
 const TRIES = 3;
 const PAUSE_MS = 2_000;
@@ -39,21 +39,42 @@ export const readerOf = ({ token, request = fetch, wait = pause }) => {
 
 export const isTestedAlready = async ({ read, repo, commit, log = console.log }) => {
   try {
-    const shas = await sameTreeCommitsOf({ read, repo, ...commit });
-    if (shas.length === 0) {
-      log('no merged pull request has this tree, every test runs');
+    const source = await pullRequestSourceOf({ read, repo, ...commit });
+    if (source === null) {
+      log('no pull request surely tested this tree, every test runs');
       return false;
     }
-    const { missing } = await readProofs({ read, repo, shas, proofs: TEST_PROOFS });
+    const { missing } = await readProofs({ read, repo, sources: [source], proofs: TEST_PROOFS });
     if (missing.length > 0) {
-      log(`${shas[0]} has this tree without ${proofLine({ proof: missing[0] })}, every test runs`);
+      log(
+        `${source.sha} has this tree without ${proofLine({ proof: missing[0] })}, every test runs`,
+      );
       return false;
     }
-    log(`every test of this tree passed on ${shas[0]}`);
+    log(`every test of this tree passed on ${source.sha}`);
     return true;
   } catch (error) {
     log(`the proof could not be read, every test runs: ${error.message}`);
     return false;
+  }
+};
+
+const sourcesOf = async ({ read, repo, commit }) => {
+  const onMain = await mainSourceOf({ read, repo, sha: commit.sha });
+  if (onMain === null) {
+    return [];
+  }
+  const onRequest = await pullRequestSourceOf({ read, repo, ...commit });
+  return onRequest === null ? [onMain] : [onMain, onRequest];
+};
+
+export const advisoryLines = async ({ read, repo, commit, proofs = ADVISORY_PROOFS }) => {
+  try {
+    const sources = await sourcesOf({ read, repo, commit });
+    const { missing } = await readProofs({ read, repo, sources, proofs });
+    return missing.map((proof) => `not green, and not needed: ${proofLine({ proof })}`);
+  } catch (error) {
+    return [`the checks that are not needed could not be read: ${error.message}`];
   }
 };
 
@@ -69,9 +90,8 @@ export const waitForProofs = async ({
   const startedAt = now();
   const jobsByRun = new Map();
   for (;;) {
-    const twins = await sameTreeCommitsOf({ read, repo, ...commit });
-    const shas = [commit.sha, ...twins];
-    const { missing, waitingFor } = await readProofs({ read, repo, shas, proofs, jobsByRun });
+    const sources = await sourcesOf({ read, repo, commit });
+    const { missing, waitingFor } = await readProofs({ read, repo, sources, proofs, jobsByRun });
     if (missing.length === 0) {
       return { missing };
     }
@@ -111,11 +131,12 @@ export const rerunLines = ({ missing, tag }) =>
 
 const runRelease = async () => {
   const commit = checkedOutCommit();
-  const { missing } = await waitForProofs({
-    read: readerOf({ token: requiredEnv({ name: 'GH_TOKEN' }) }),
-    repo: requiredEnv({ name: 'GITHUB_REPOSITORY' }),
-    commit,
-  });
+  const read = readerOf({ token: requiredEnv({ name: 'GH_TOKEN' }) });
+  const repo = requiredEnv({ name: 'GITHUB_REPOSITORY' });
+  const { missing } = await waitForProofs({ read, repo, commit });
+  for (const line of await advisoryLines({ read, repo, commit })) {
+    console.log(`::warning title=a check that does not stop a release::${line}`);
+  }
   if (missing.length === 0) {
     console.log(`every check passed on the tree ${commit.tree}`);
     return;

@@ -3,9 +3,15 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { RELEASE_PROOFS, TEST_PROOFS } from './lib/releaseProofs.mjs';
+import { ADVISORY_PROOFS, RELEASE_PROOFS, TEST_PROOFS } from './lib/releaseProofs.mjs';
 import { proofLine, workflowFileOf } from './lib/treeProof.mjs';
-import { isTestedAlready, readerOf, rerunLines, waitForProofs } from './tree-proof.mjs';
+import {
+  advisoryLines,
+  isTestedAlready,
+  readerOf,
+  rerunLines,
+  waitForProofs,
+} from './tree-proof.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = 'acme/ledger-core';
@@ -16,10 +22,14 @@ const PROOFS = [
 ];
 const quiet = () => undefined;
 
+const MAIN_MOVED_AT = '2026-12-31T05:00:00Z';
+const RUN_AT = '2026-12-31T06:00:00Z';
+
 const pullOf = (extra = {}) => ({
+  number: 318,
   merge_commit_sha: 'merge',
   merged_at: '2026-12-31T07:19:47Z',
-  base: { repo: { full_name: REPO } },
+  base: { ref: 'main', repo: { full_name: REPO } },
   head: { sha: 'head', repo: { full_name: REPO } },
   ...extra,
 });
@@ -31,6 +41,7 @@ const runOf = ({ id, sha = 'head', file, ...extra }) => ({
   path: `.github/workflows/${file}`,
   event: 'pull_request',
   status: 'completed',
+  created_at: RUN_AT,
   head_repository: { full_name: REPO },
   ...extra,
 });
@@ -49,15 +60,32 @@ const greenRunsOf = ({ proofs, sha }) => {
   }));
 };
 
-const githubOf = ({ pulls = [pullOf()], tree = 'tree-1', behind = 0, runs = [] }) => {
+const githubOf = ({
+  pulls = [pullOf()],
+  pullsOfHead = pulls,
+  events = [{ event: 'merged' }],
+  tree = 'tree-1',
+  behind = 0,
+  aheadOfMain = 0,
+  runs = [],
+}) => {
   const asked = [];
   const read = async ({ path }) => {
     asked.push(path);
+    if (path.includes('/commits/head/pulls?')) {
+      return pullsOfHead;
+    }
     if (path.includes('/pulls?')) {
       return pulls;
     }
+    if (path.includes('/issues/318/events?')) {
+      return events;
+    }
     if (path.includes('/git/commits/')) {
-      return { tree: { sha: tree } };
+      return { tree: { sha: tree }, committer: { date: MAIN_MOVED_AT } };
+    }
+    if (path.includes('/compare/main...')) {
+      return { ahead_by: aheadOfMain };
     }
     if (path.includes('/compare/')) {
       return { behind_by: behind };
@@ -97,6 +125,38 @@ describe('a tree that a pull request already tested', () => {
     assert.equal(await isTested({ runs, pulls: [pullOf({ head: fork })] }), false);
   });
 
+  it('is unknown when the base of the pull request was changed, or is not main', async () => {
+    const runs = allGreen();
+    for (const event of [
+      'base_ref_changed',
+      'base_ref_force_pushed',
+      'automatic_base_change_succeeded',
+    ]) {
+      assert.equal(
+        await isTested({ runs, events: [{ event: 'merged' }, { event }] }),
+        false,
+        event,
+      );
+    }
+    const other = { ref: 'ak/rel-0.78.0', repo: { full_name: REPO } };
+    assert.equal(await isTested({ runs, pulls: [pullOf({ base: other })] }), false);
+  });
+
+  it('is unknown when its head belongs to another pull request too', async () => {
+    const runs = allGreen();
+    const open = pullOf({ number: 319, merged_at: null, merge_commit_sha: null });
+    assert.equal(await isTested({ runs, pullsOfHead: [pullOf(), open] }), false);
+    assert.equal(await isTested({ runs, pullsOfHead: [open] }), false);
+  });
+
+  it('is unknown when main moved after the run', async () => {
+    const before = allGreen().map((entry) => ({
+      ...entry,
+      run: { ...entry.run, created_at: '2026-12-31T04:59:59Z' },
+    }));
+    assert.equal(await isTested({ runs: before }), false);
+  });
+
   it('is unknown when one test is red, missing or never ran', async () => {
     const changeFirst = (change) => {
       const [first, ...rest] = allGreen();
@@ -122,6 +182,7 @@ describe('a tree that a pull request already tested', () => {
       { path: '.github/workflows/copy.yml' },
       { path: 'dynamic/ci.yml' },
       { event: 'pull_request_target' },
+      { event: 'push' },
     ]) {
       assert.equal(await isTested({ runs: withRun(extra) }), false);
     }
@@ -173,6 +234,48 @@ describe('the proofs of a release', () => {
     assert.equal(lines.length, PROOFS.length);
   });
 
+  it('never come from a tag on a commit that is not on main', async () => {
+    const own = greenRunsOf({ proofs: PROOFS, sha: 'merge' });
+    const tested = own.map((entry) => ({ ...entry, run: { ...entry.run, event: 'push' } }));
+    const onMain = await waitWith({ github: githubOf({ runs: tested, pulls: [] }) });
+    assert.deepEqual(onMain.lines, []);
+    const offMain = await waitWith({
+      github: githubOf({ runs: tested, pulls: [], aheadOfMain: 2 }),
+    });
+    assert.equal(offMain.lines.length, PROOFS.length);
+  });
+
+  it('never come from a pull request run on the tagged commit: it tested a merge', async () => {
+    const runs = greenRunsOf({ proofs: PROOFS, sha: 'merge' });
+    const { lines } = await waitWith({ github: githubOf({ runs, pulls: [] }) });
+    assert.equal(lines.length, PROOFS.length);
+  });
+
+  it('come from a run by hand on the tag', async () => {
+    const runs = greenRunsOf({ proofs: PROOFS, sha: 'merge' }).map((entry) => ({
+      ...entry,
+      run: { ...entry.run, event: 'workflow_dispatch' },
+    }));
+    const { lines } = await waitWith({ github: githubOf({ runs, pulls: [] }) });
+    assert.deepEqual(lines, []);
+  });
+
+  it('say which checks are not green without stopping for them', async () => {
+    const readAdvisory = ({ github }) =>
+      advisoryLines({ read: github.read, repo: REPO, commit: COMMIT });
+    const red = await readAdvisory({ github: githubOf({}) });
+    assert.equal(red.length, ADVISORY_PROOFS.length);
+    assert.match(red[0], /^not green, and not needed: windows\.yml/);
+    const green = githubOf({ runs: greenRunsOf({ proofs: ADVISORY_PROOFS }) });
+    assert.deepEqual(await readAdvisory({ github: green }), []);
+    const broken = {
+      read: async () => {
+        throw new Error('GitHub answered 502');
+      },
+    };
+    assert.equal((await readAdvisory({ github: broken })).length, 1);
+  });
+
   it('are waited for while their run goes on', async () => {
     const [ci, rust] = greenRunsOf({ proofs: PROOFS });
     const clock = clockOf();
@@ -222,17 +325,38 @@ describe('the list of proofs', () => {
     return new RegExp(`^${escaped}$`);
   };
 
+  const ALL_PROOFS = [...RELEASE_PROOFS, ...ADVISORY_PROOFS];
+
+  const jobOf = ({ proof }) =>
+    jobBlocksOf({ text: textOf(proof) }).find((candidate) =>
+      namePatternOf({ block: candidate }).test(proof.job),
+    );
+
   it('names a job and a step that the workflow has', () => {
-    for (const proof of RELEASE_PROOFS) {
-      const block = jobBlocksOf({ text: textOf(proof) }).find((candidate) =>
-        namePatternOf({ block: candidate }).test(proof.job),
-      );
+    for (const proof of ALL_PROOFS) {
+      const block = jobOf({ proof });
       assert.ok(block, `${proof.workflow} has no job ${proof.job}`);
       assert.ok(block.includes(`- name: ${proof.step}\n`), `no step ${proofLine({ proof })}`);
     }
   });
 
-  it('can be made good by hand on main', () => {
+  it('has no job and no step that may fail and still look green', () => {
+    for (const proof of ALL_PROOFS) {
+      const block = jobOf({ proof });
+      const steps = block.split(/^(?= {6}- )/m);
+      const step = steps.find((candidate) => candidate.includes(`- name: ${proof.step}\n`));
+      for (const part of [steps[0], step]) {
+        assert.doesNotMatch(part, /continue-on-error:/, proofLine({ proof }));
+      }
+    }
+  });
+
+  it('stops no release for Windows, which joins when it can', () => {
+    assert.ok(RELEASE_PROOFS.every(({ workflow }) => workflow !== 'windows.yml'));
+    assert.ok(ADVISORY_PROOFS.every(({ workflow }) => workflow === 'windows.yml'));
+  });
+
+  it('can be made good by hand on the tag', () => {
     for (const workflow of new Set(RELEASE_PROOFS.map((proof) => proof.workflow))) {
       assert.match(textOf({ workflow }), /^ {2}workflow_dispatch:/m, workflow);
     }
@@ -247,7 +371,7 @@ describe('the list of proofs', () => {
       'release.yml',
       'vercel.yml',
     ]);
-    const proven = new Set(RELEASE_PROOFS.map(({ workflow }) => workflow));
+    const proven = new Set(ALL_PROOFS.map(({ workflow }) => workflow));
     const files = readdirSync(join(ROOT, '.github', 'workflows')).filter((file) =>
       file.endsWith('.yml'),
     );

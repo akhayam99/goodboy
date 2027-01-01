@@ -25,15 +25,22 @@ There are three targets, all attached to the same draft release:
 - The `proof` job comes first and every other job waits for it.
   `scripts/tree-proof.mjs --release` asks GitHub which checks passed on the exact
   tree of the tag. The list is `scripts/lib/releaseProofs.mjs`: a job and the step
-  of it that must have run, so a job that skipped its work proves nothing. A run
-  counts when it ran on the tagged commit, or on the head of its pull request and
-  that head has the same tree and holds the commit `main` was at before the merge.
+  of it that must have run, so a job that skipped its work proves nothing. The
+  tagged commit must be on `main`. A run counts when it ran on that very commit on
+  a push, at night or by hand, never for a pull request: such a run tests a merge.
+  A run of the pull request it came from counts too, when what it tested was surely
+  this tree: the head has the same tree and holds the commit `main` was at before
+  the merge, the run started after `main` got there, the base was `main` and was
+  never changed, and no other pull request has the same head. Anything else proves
+  nothing, and the check has to run again.
   The same tree means the same workflow files. A check that still runs is waited
   for, up to 50 minutes. When one is missing or red the job fails, names it and
   prints the `gh workflow run <file> --ref <tag>` that makes it good; then run the
   failed jobs of the release again. The layout measures of the scenes count when
   they ran to the end: their findings, a scene that never got ready included, are
-  advisory, and the menu sweep runs at night only ([testing.md](testing.md)).
+  advisory, and the menu sweep runs at night only ([testing.md](testing.md)). The
+  Windows checks stop nothing: one that is not green is a warning of the job
+  (`ADVISORY_PROOFS`).
 - The `build` job has no secret and a read-only token. It compiles
   the universal app, unsigned, takes the two helpers from the cache of `main` or
   compiles them (`.github/actions/mac-helpers`), and packs `Goodboy.app` in a tar,

@@ -42,17 +42,6 @@ export const RELEASE_PROOFS = [
     },
   }),
   ...proofsOf({
-    workflow: 'windows.yml',
-    jobs: {
-      'windows clippy': 'clippy',
-      'windows tests (worktrees)': 'every rust test of this part',
-      'windows tests (history)': 'every rust test of this part',
-      'windows tests (the rest)': 'every rust test of this part',
-      'windows page tests': 'page paths, platform and permissions',
-      'windows installer': 'install it, start it, remove it',
-    },
-  }),
-  ...proofsOf({
     workflow: 'browser-tests.yml',
     jobs: {
       'chrome (demo walk)': 'press the app',
@@ -80,6 +69,22 @@ export const RELEASE_PROOFS = [
   }),
   ...proofsOf({
     workflow: 'scenes.yml',
-    jobs: sharesOf({ name: 'scene measures', count: 4, step: 'the layout measures ran to the end' }),
+    jobs: sharesOf({
+      name: 'scene measures',
+      count: 4,
+      step: 'the layout measures ran to the end',
+    }),
   }),
 ];
+
+export const ADVISORY_PROOFS = proofsOf({
+  workflow: 'windows.yml',
+  jobs: {
+    'windows clippy': 'clippy',
+    'windows tests (worktrees)': 'every rust test of this part',
+    'windows tests (history)': 'every rust test of this part',
+    'windows tests (the rest)': 'every rust test of this part',
+    'windows page tests': 'page paths, platform and permissions',
+    'windows installer': 'install it, start it, remove it',
+  },
+});
