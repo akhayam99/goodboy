@@ -100,6 +100,8 @@ export const AGENTS_MD_GUIDE = {
       links: [
         { label: 'Shared context', href: SITE.doc('context') },
         { label: 'Context handoff between coding agents', href: SITE.guides.handoff },
+        { label: 'Why coding agents forget', href: SITE.guides.forget },
+        { label: 'Where each kind of context goes', href: SITE.guides.context },
       ],
     },
   ],

@@ -27,6 +27,8 @@ export const AGENTIC_IDE_GUIDE = {
           label: 'Compare an ADE, an IDE and a terminal agent',
           href: `${SITE.ade}#ade-compare`,
         },
+        { label: 'Agentic coding glossary', href: SITE.guides.glossary },
+        { label: 'Open source options', href: SITE.guides.openSource },
       ],
     },
     {

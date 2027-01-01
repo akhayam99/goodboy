@@ -15,6 +15,15 @@ import { PARALLEL_AGENTS_GUIDE } from './parallelAgentsGuide';
 import { REVIEW_AGENT_PR_GUIDE } from './reviewAgentPrGuide';
 import { REVIEW_COMMENTS_GUIDE } from './reviewCommentsGuide';
 import { RUN_LOCALLY_GUIDE } from './runLocallyGuide';
+import { GUI_GUIDE } from './guiGuide';
+import { CLAUDE_GUI_GUIDE } from './claudeGuiGuide';
+import { CODEX_GUI_GUIDE } from './codexGuiGuide';
+import { LINUX_GUIDE } from './linuxGuide';
+import { OPEN_SOURCE_GUIDE } from './openSourceGuide';
+import { KANBAN_GUIDE } from './kanbanGuide';
+import { CONTEXT_GUIDE } from './contextGuide';
+import { LIMITS_GUIDE } from './limitsGuide';
+import { CLAUDE_LIMIT_GUIDE } from './claudeLimitGuide';
 import { WORKTREES_GUIDE } from './worktreesGuide';
 
 export const GUIDES: readonly Guide[] = [
@@ -34,5 +43,14 @@ export const GUIDES: readonly Guide[] = [
   AGENTIC_IDE_GUIDE,
   RUN_LOCALLY_GUIDE,
   ORCHESTRATOR_GUIDE,
+  GUI_GUIDE,
+  CLAUDE_GUI_GUIDE,
+  CODEX_GUI_GUIDE,
+  LINUX_GUIDE,
+  OPEN_SOURCE_GUIDE,
+  KANBAN_GUIDE,
+  CONTEXT_GUIDE,
+  LIMITS_GUIDE,
+  CLAUDE_LIMIT_GUIDE,
   GLOSSARY_GUIDE,
 ];

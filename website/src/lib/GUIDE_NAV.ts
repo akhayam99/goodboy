@@ -18,4 +18,13 @@ export const GUIDE_NAV = {
   agenticIde: 'IDE vs ADE',
   local: 'Run agents locally',
   orchestrator: 'Agent orchestrator',
+  gui: 'GUI for CLI agents',
+  claudeGui: 'Claude Code GUI',
+  codexGui: 'Codex GUI',
+  linux: 'Agents on Linux',
+  openSource: 'Open source ADE',
+  kanban: 'Kanban for agents',
+  context: 'Context engineering',
+  limits: 'Usage limits',
+  claudeLimit: 'Claude Code limit reached',
 } as const satisfies Record<keyof typeof SITE.guides, string>;

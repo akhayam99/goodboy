@@ -29,6 +29,7 @@ export const AGENTS_TOGETHER_GUIDE = {
         'A common split uses three roles. One agent plans the steps, another writes the code, and a third reviews the result.',
         "A reviewer that didn't write the code catches more, so give the review to a different agent or model than the build. Choose by results, not by habit, and check what actually ran.",
       ],
+      links: [{ label: 'Multi-agent coding workflow', href: SITE.guides.workflow }],
     },
     {
       id: 'how-to',
