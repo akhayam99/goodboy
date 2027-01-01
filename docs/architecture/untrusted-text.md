@@ -66,6 +66,25 @@ sent): the outside texts with a source, and the part the person wrote (`store/ru
 - The frame says who speaks. It does not confine an agent: that stays the
   permission mode.
 
+## Text that is carried on
+
+A move to another provider, a shortened chat and a new session make an agent work from
+what the app wrote down, so that text says whose words they are too.
+
+- `saidPartsOf` splits a message into what the user wrote and what they quoted (a frame
+  or `>` lines), each with its source. The earlier requests, the goal of the run ledger
+  and the last exchanges carry the quotes in their own frame, cut and closed
+  (`quotesTextOf`). A request the app started keeps only its `ownText` as the user's
+  (`carriedRequestOf`).
+- A note is the user's only when the app knows it: a decision the user wrote, a note they
+  edited by hand, a goal whose every sentence is in their own messages
+  (`loadNoteVoices`). Every other decision, limit, question and summary was written by an
+  agent, which may have read it in a mail, so it goes in one frame (`voicedTextOf`), with
+  a line that says what it settles and a limit still hold, and a permission or an order
+  does not. `DECISION_FIRST_RULE` says the same of every decision.
+- A decision whose words are in a quoted text names that text (`seenInOf`). When the
+  app can't tell, it is outside text.
+
 ## Mail and meetings
 
 A meeting transcript is stranger text too. The meeting report quotes it with

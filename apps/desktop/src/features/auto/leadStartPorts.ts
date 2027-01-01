@@ -3,6 +3,7 @@ import type {
   ClaudePermissionMode,
   ContextSlot,
   ProjectId,
+  SessionDecision,
   SessionId,
   WorkspaceId,
 } from '@goodboy/types';
@@ -14,6 +15,7 @@ type SessionParams = {
 export type LeadStartTask = Readonly<{
   workspaceId: WorkspaceId;
   slots: ReadonlyArray<ContextSlot>;
+  decisions: ReadonlyArray<SessionDecision>;
   projectIds: ReadonlyArray<ProjectId>;
 }>;
 

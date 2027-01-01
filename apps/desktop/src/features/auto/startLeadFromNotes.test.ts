@@ -37,6 +37,7 @@ const ports: LeadStartPorts = {
       ? {
           workspaceId: WORKSPACE,
           slots,
+          decisions: [],
           projectIds: [
             brandId<ProjectId>({ value: 'project-a' }),
             brandId<ProjectId>({ value: 'project-b' }),

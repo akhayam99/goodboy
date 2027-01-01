@@ -1,5 +1,6 @@
-import type { ContextSlot } from '@goodboy/types';
+import type { ContextSlot, SessionDecision } from '@goodboy/types';
 import { framedSlotsOf } from '../../../../store/runtime/outsideText/framedSlotsOf';
+import { noteVoicesOf } from '../../../../store/runtime/outsideText/noteVoicesOf';
 import { sharedContextOf } from '../../../../store/slices/turn/sharedContext/sharedContextOf';
 import { shownTokensOf } from '../../../../shared/utils/shownTokensOf';
 import type { ContextReader } from './contextReadersOf';
@@ -14,17 +15,23 @@ export type ContextRead = {
 type Params = {
   readonly reader: ContextReader;
   readonly slots: ReadonlyArray<ContextSlot>;
+  readonly decisions?: ReadonlyArray<SessionDecision>;
 };
 
 type KeyParams = {
   readonly key: ContextPartKey;
 };
 
-export const contextReadOf = ({ reader, slots }: Params): ContextRead => {
+export const contextReadOf = ({ reader, slots, decisions = [] }: Params): ContextRead => {
   const { text, parts } = sharedContextOf({
     slots: framedSlotsOf({ slots }),
     slotFilter: reader.slots,
     isLead: reader.isLead,
+    voices: noteVoicesOf({
+      slots,
+      decisions,
+      ownGoal: slots.find((slot) => slot.key === 'goal')?.value ?? '',
+    }),
   });
   const leftOutOf = ({ key }: KeyParams): ReadonlyArray<string> =>
     parts

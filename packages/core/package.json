@@ -173,6 +173,14 @@
       "types": "./src/requestLinesOf.ts",
       "default": "./src/requestLinesOf.ts"
     },
+    "./notedFrame": {
+      "types": "./src/notedFrame.ts",
+      "default": "./src/notedFrame.ts"
+    },
+    "./saidPartsOf": {
+      "types": "./src/saidPartsOf.ts",
+      "default": "./src/saidPartsOf.ts"
+    },
     "./untrustedBlock": {
       "types": "./src/untrustedBlock.ts",
       "default": "./src/untrustedBlock.ts"

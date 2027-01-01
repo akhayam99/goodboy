@@ -1,4 +1,4 @@
-import { oneLine } from './auto/oneLine';
+import { saidLineOf } from './saidLineOf';
 
 type Params = {
   readonly requests: ReadonlyArray<string>;
@@ -26,7 +26,12 @@ export const requestLinesOf = ({
   for (const text of [...kept].reverse()) {
     const isNewest = lines.length === 0;
     const isRoomy = used < total * OLDER_SHARE;
-    const line = oneLine({ text, max: isNewest || isRoomy ? newestChars : olderChars });
+    const isLong = isNewest || isRoomy;
+    const line = saidLineOf({
+      text,
+      max: isLong ? newestChars : olderChars,
+      quoteMax: isLong ? newestChars : 0,
+    });
     if (!isNewest && used + line.length > total) {
       break;
     }

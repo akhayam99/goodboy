@@ -657,3 +657,4 @@ export {
   type GuideRecord,
   type GuideStep,
 } from './guideSpec';
+export { carriedRequestOf } from './carriedRequestOf';

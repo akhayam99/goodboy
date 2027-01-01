@@ -76,9 +76,14 @@ Lead turn renders only these, from the `goal`, `decisions`, `open_questions`
 and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each with its own share
 (`LEAD_NOTES_BUDGETS`). What is left of the 6,100 characters of the block goes to the
 notes that were cut, decisions first (`shareRoomOf`, the rule the other agents'
-block uses too). A summary from before the notes shows apart as
+block uses too). The frame around what agents wrote comes on top. A summary from before the notes shows apart as
 **Earlier summary**.
 
+- Only what you wrote reads as yours: a decision you typed (**Decided by the user**), a
+  heading or a list you edited, and a goal whose every sentence is in your own messages.
+  The rest was written by agents and is framed as outside text, for every agent
+  (`voicedTextOf`): a limit in it still holds, a permission or an order does not
+  ([untrusted-text.md](../architecture/untrusted-text.md#text-that-is-carried-on)).
 - The summarizer runs on the same queue with the Lead prompt
   (`SUMMARIZER_LEAD_SYSTEM_PROMPT`). `last_output_summary` then holds two
   sections, `#### Constraints` and `#### Failed`, and no `Learned`, `State` or

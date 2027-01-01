@@ -1,5 +1,6 @@
 import { leadNotesOf } from '@goodboy/core/context';
 import type { SessionId } from '@goodboy/types';
+import { noteVoicesOf } from '../../store/runtime/outsideText/noteVoicesOf';
 import type { LeadStartPorts } from './leadStartPorts';
 
 const CARRIED_INTRO =
@@ -24,7 +25,11 @@ const startOf = async ({ sessionId, goal, ports }: Params): Promise<StartedLead>
   if (task === null) {
     throw new Error('This task is no longer here');
   }
-  const notes = leadNotesOf({ slots: task.slots, isGoalShown: false }).text;
+  const notes = leadNotesOf({
+    slots: task.slots,
+    isGoalShown: false,
+    voices: noteVoicesOf({ slots: task.slots, decisions: task.decisions }),
+  }).text;
   const carry = await ports.carryOf({ sessionId });
   const createdId = await ports.createTask({
     workspaceId: task.workspaceId,

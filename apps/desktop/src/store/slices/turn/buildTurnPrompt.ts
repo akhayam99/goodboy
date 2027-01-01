@@ -33,6 +33,7 @@ import { attachmentAbsolutePathOf } from '../attachments/attachmentAbsolutePathO
 import { buildGoalAttachmentsBlock } from './turnHelpers';
 import { hintImagesForStep } from './hintImages/hintImagesForStep';
 import { resolveTurnAudience } from './turnAudience';
+import { loadNoteVoices } from '../../runtime/outsideText/loadNoteVoices';
 import { framedSlotsOf } from '../../runtime/outsideText/framedSlotsOf';
 import { briefSlotsOf } from './sharedContext/briefSlotsOf';
 import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
@@ -167,9 +168,16 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   const isFigmaStillLinked =
     get().sessionSlots[sessionId]?.find((slot) => slot.key === FIGMA_FRAME_SLOT_KEY)?.value ===
     figmaFrameUrl;
+  const voices = await loadNoteVoices({
+    get,
+    sessionId,
+    agentId: activeAgentId,
+    slots: get().sessionSlots[sessionId] ?? [],
+  });
   const contextPreamble = joinDeliveryParts({
     parts: contextPreambleParts({
       sharedSlots,
+      voices,
       contextItems: audience.items,
       isLead: confinedRole === AUTO_CONFINED_ROLE,
       figmaFrameUrl: isFigmaStillLinked ? figmaFrameUrl : null,

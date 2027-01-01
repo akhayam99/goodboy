@@ -534,13 +534,16 @@ already holds carries an empty `resumedText`.
   cut at `AUTO_LEAD_EXCHANGE_CHARS`, `<<auto>>` blocks left out
   (`leadExchangesBlockOf`). The messages of the delivery itself are not
   repeated there.
+- What the user quoted in a message (a mail, a comment, a linked task, a `>` line) is
+  carried as outside text with its source, apart from their own words, in the goal, the
+  asks and the exchanges (`saidPartsOf`,
+  [untrusted-text.md](../architecture/untrusted-text.md#text-that-is-carried-on)).
 - The asks of the user stay outside that window. `earlierUserAsksOf` lists every
   earlier operator message of the tree except the first, which is the GOAL of the
   run ledger, one line each cut at `AUTO_USER_ASK_CHARS`. The list stays near
   `AUTO_USER_ASKS_CHARS`: the newest are kept at that length, older ones at
   `AUTO_OLD_ASK_CHARS`, and a line counts the ones left out (`requestLinesOf`)
-  (`userAsksBlockOf`, the `asks` part), and never trims the list while the tree
-  lives. An answer to an ask, a system note and a row from `permission` are not
+  (`userAsksBlockOf`, the `asks` part). An answer to an ask, a system note and a row from `permission` are not
   asks.
 - A pull request the app already knows for a mount (`readKnownPullRequest`: the
   GitHub state, else a live row of `mount_pr_links`) adds one line,
@@ -594,8 +597,9 @@ already holds carries an empty `resumedText`.
   message of the user, left out while it is in this delivery), PLAN (each step
   done, running, blocked, not finished, dropped or not started, by the rule of
   the page: `runLedgerStepStateOf`), DONE (one line per settled
-  agent with id, job, title, its outcome line and artifact ids), DECIDED (the
-  active decisions of the conversation), OPEN (a paused agent's question) and
+  agent with id, job, title, its outcome line and artifact ids), DECIDED BY THE USER
+  (the active decisions the user wrote), NOTED BY AGENTS (the other active decisions,
+  framed as outside text with the source when a quoted text holds the same words), OPEN (a paused agent's question) and
   REFUSED (the last `AUTO_RUN_LEDGER_REFUSED_MAX` refusals that are not
   acknowledged). It is at most `AUTO_RUN_LEDGER_CHARS` characters: older DONE
   lines keep a short outcome, then drop; OPEN and REFUSED are never cut. Only

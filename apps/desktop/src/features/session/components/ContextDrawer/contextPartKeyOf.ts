@@ -10,6 +10,7 @@ const PART_OF: ReadonlyMap<string, ContextPartKey> = new Map(
     failed: 'where',
     earlier: 'where',
     decisions: 'decisions',
+    ruled: 'decisions',
     decided: 'decisions',
     files_touched: 'files',
     open_questions: 'questions',

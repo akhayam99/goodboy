@@ -1,4 +1,4 @@
-import { PREAMBLE_SLOT_TOTAL_BUDGET, type SlotKey } from '@goodboy/core/context';
+import { PREAMBLE_SLOT_TOTAL_BUDGET, type NoteVoices, type SlotKey } from '@goodboy/core/context';
 import type { LeadDeliveryPart } from '@goodboy/core/auto';
 import { cutAtWord } from '@goodboy/core/cutAtWord';
 import { requestLinesOf } from '@goodboy/core/requestLinesOf';
@@ -20,6 +20,7 @@ const CONTEXT_MARKER_HINT =
 type PreamblePartsParams = Readonly<{
   sharedSlots: ReadonlyArray<ContextSlot>;
   slotFilter?: ReadonlyArray<SlotKey>;
+  voices?: NoteVoices;
   contextItems?: ReadonlyArray<SessionContextItem>;
   isLead?: boolean;
   figmaFrameUrl?: string | null;
@@ -29,12 +30,18 @@ type PreamblePartsParams = Readonly<{
 export const contextPreambleParts = ({
   sharedSlots,
   slotFilter,
+  voices,
   contextItems = [],
   isLead = false,
   figmaFrameUrl = null,
   figmaAccess = { kind: 'tools' },
 }: PreamblePartsParams): ReadonlyArray<LeadDeliveryPart> => {
-  const shared = sharedContextOf({ slots: sharedSlots, slotFilter, isLead });
+  const shared = sharedContextOf({
+    slots: sharedSlots,
+    slotFilter,
+    isLead,
+    ...(voices !== undefined && { voices }),
+  });
   const roleNotes =
     contextItems.length > 0
       ? [

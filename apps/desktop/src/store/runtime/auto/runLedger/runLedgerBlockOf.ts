@@ -1,5 +1,6 @@
 import { browserAskQuestion } from '../browser/browserAskQuestion';
 import {
+  carriedRequestOf,
   isAutoNoteCode,
   isRefusalPayload,
   isUserPayload,
@@ -19,6 +20,8 @@ import {
   type Database,
 } from '@goodboy/db';
 import { isStepOwedOf } from '../../../../features/auto/isStepOwedOf';
+import { decidedVoicesOf } from '../../outsideText/decidedVoicesOf';
+import { quotedTextsIn } from '../../outsideText/quotedTextsIn';
 import { readLeadPlan } from '../plan/readLeadPlan';
 import { runLedgerStepStateOf } from './runLedgerStepStateOf';
 
@@ -60,6 +63,13 @@ const doneEntryOf = async ({ db, delegation }: DoneParams): Promise<RunLedgerDon
   };
 };
 
+type DecisionLine = {
+  readonly number: number;
+  readonly text: string;
+};
+
+const decisionLineOf = ({ number, text }: DecisionLine): string => `D${number} ${text}`;
+
 export const runLedgerBlockOf = async ({
   db,
   tree,
@@ -79,7 +89,7 @@ export const runLedgerBlockOf = async ({
     goalRow !== undefined &&
     isUserPayload(goalRow.payload) &&
     !currentRowIds.includes(String(goalRow.id))
-      ? (goalRow.payload.userText ?? goalRow.payload.text)
+      ? carriedRequestOf({ payload: goalRow.payload })
       : '';
   const record = await readLeadPlan({ db, tree });
   const steps: ReadonlyArray<RunLedgerStep> =
@@ -99,9 +109,14 @@ export const runLedgerBlockOf = async ({
         ];
   const settled = own.filter((delegation) => delegation.state === 'settled');
   const done = await Promise.all(settled.map((delegation) => doneEntryOf({ db, delegation })));
-  const decided = (await listSessionDecisions({ db, sessionId: tree.sessionId }))
-    .filter((decision) => decision.status === 'active')
-    .map((decision) => `D${decision.number} ${decision.text}`);
+  const { own: ruled, noted } = decidedVoicesOf({
+    decisions: await listSessionDecisions({ db, sessionId: tree.sessionId }),
+    texts: quotedTextsIn({
+      texts: outbox.flatMap((row) =>
+        isUserPayload(row.payload) ? [carriedRequestOf({ payload: row.payload })] : [],
+      ),
+    }),
+  });
   const paused = own.filter((delegation) => delegation.state === 'paused');
   const open = (
     await Promise.all(
@@ -138,7 +153,8 @@ export const runLedgerBlockOf = async ({
     goal,
     steps,
     done,
-    decided,
+    decided: ruled.map(decisionLineOf),
+    noted: noted.map(decisionLineOf),
     open,
     refused: refused,
   });

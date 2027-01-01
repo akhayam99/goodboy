@@ -35,7 +35,7 @@ export const keysSentTo = ({ events, provider, model }: Params): ReadonlySet<str
     ),
   );
   const sent: string[] = [];
-  let company = target;
+  let company = '';
   let hasMoved = false;
   let said = '';
   const closeReply = (): void => {

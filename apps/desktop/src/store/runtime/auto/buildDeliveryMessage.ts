@@ -3,6 +3,7 @@ import {
   AUTO_TURN_CEILING_USD,
   attachmentsOutlineOf,
   buildArtifactBodiesBlock,
+  carriedRequestOf,
   buildArtifactLedgerBlock,
   buildDeliveryParts,
   buildMountsLine,
@@ -266,7 +267,7 @@ const leadExchangesOf = async ({
     isUserPayload(row.payload)
       ? [
           {
-            user: row.payload.text,
+            user: carriedRequestOf({ payload: row.payload, text: row.payload.text }),
             reply: row.acceptedRunId === null ? null : (replies.get(row.acceptedRunId) ?? null),
           },
         ]
@@ -294,7 +295,7 @@ const earlierUserAsksOf = async ({
     if (origin !== undefined && origin !== 'operator') {
       return [];
     }
-    return [row.payload.userText ?? row.payload.text];
+    return [carriedRequestOf({ payload: row.payload })];
   });
   return asks.slice(1);
 };
