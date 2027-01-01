@@ -16,6 +16,9 @@ concurrency:
   group: macos-pr-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  CARGO_PROFILE_DEV_DEBUG: 0
+
 jobs:
   check:
     name: build + clippy + test (aarch64)
@@ -91,38 +94,14 @@ jobs:
             cargo test --locked --all-features -- --test-threads=2
           done
 
-      - name: keep the unsigned binary
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: goodboy-unsigned-aarch64
-          path: apps/desktop/src-tauri/target/aarch64-apple-darwin/debug/goodboy-desktop
-          if-no-files-found: error
-          retention-days: 3
-
-  launch:
-    name: launch on the oldest hosted macos
-    needs: check
-    runs-on: macos-15
-    timeout-minutes: 10
-    steps:
-      - name: fetch the unsigned binary
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: goodboy-unsigned-aarch64
-          path: ${{ runner.temp }}/binary
-
-      - name: report the system
-        run: sw_vers
-
       - name: launch and wait for the first boot breadcrumb
         env:
-          BINARY_DIRECTORY: ${{ runner.temp }}/binary
+          BINARY: apps/desktop/src-tauri/target/aarch64-apple-darwin/debug/goodboy-desktop
         run: |
           set -euo pipefail
-          chmod +x "$BINARY_DIRECTORY/goodboy-desktop"
           probe_home=$(mktemp -d)
           breadcrumbs="$probe_home/.goodboy/boot-breadcrumbs.log"
-          HOME="$probe_home" "$BINARY_DIRECTORY/goodboy-desktop" > "$RUNNER_TEMP/launch.log" 2>&1 &
+          HOME="$probe_home" "$BINARY" > "$RUNNER_TEMP/launch.log" 2>&1 &
           pid=$!
           started=0
           for _ in $(seq 1 30); do

@@ -38,8 +38,7 @@ export const RELEASE_PROOFS = [
   ...proofsOf({
     workflow: 'macos-pr.yml',
     jobs: {
-      'build + clippy + test (aarch64)': 'goodboy mail, fmt + clippy + test',
-      'launch on the oldest hosted macos': 'launch and wait for the first boot breadcrumb',
+      'build + clippy + test (aarch64)': 'launch and wait for the first boot breadcrumb',
     },
   }),
   ...proofsOf({
