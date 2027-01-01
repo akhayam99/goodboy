@@ -95,7 +95,11 @@ const run = async ({ installers, pictures }) => {
     pictures: picturesIn({ folder: resolve(pictures) }),
     windowsBefore: windowsNow(),
     agent: await stageAgent({ root }),
-    project: stageProject(),
+    project: stageProject({
+      place: 'Progetti città',
+      name: 'ledger-core',
+      origin: join(root, 'origin', 'ledger-core.git'),
+    }),
     installed: null,
     app: null,
   };
