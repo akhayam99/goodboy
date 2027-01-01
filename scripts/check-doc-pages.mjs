@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deadHeadingLines, deadMessageLines } from './lib/docHeadings.mjs';
+import { missingHeaderLines } from './lib/docHeader.mjs';
 import { listFiles, readPages } from './lib/docPages.mjs';
 
 const ROOT_DIRECTORY =
@@ -27,6 +28,7 @@ export const pageProblems = ({ root }) => {
     lines: [
       ...deadHeadingLines({ pages }),
       ...deadMessageLines({ pages, sources: readSources({ root }) }),
+      ...missingHeaderLines({ pages }),
     ],
   };
 };
