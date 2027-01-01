@@ -44,6 +44,10 @@ picked.
 
 ## One owner per number
 
+An estimate of time or cost follows the rule in
+[DESIGN.md](../../DESIGN.md): measured machine time only, at least five samples,
+with its basis in the tooltip.
+
 Every spend number on screen comes from `spendFigures`
 (`features/budget/spendFigures.ts`), and each names its window: Impact its range
 (7 days, 30 days or all time), the provider page this local calendar month (with

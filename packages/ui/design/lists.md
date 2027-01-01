@@ -188,7 +188,7 @@ end corner of the box it sits in (`COUNT_BADGE_CORNER`), a box the size of the
 glyph and never of the button, and the number lives in the control's name and
 tooltip ("Board, 3 need you"). A count on a tab, a group or a facet stays the
 muted `tabular-nums` number, which stays when its tab is picked; groups and
-facets hide 0, never 1 ([layout.md](../design/layout.md) → Tabs and counts). The
+facets hide 0, never 1 ([selection.md](selection.md#tabs-and-counts)). The
 mark is for attention only: the bar, a corner, a filter, "N similar". A count of
 things that are fine (terminals running, tabs open) is no badge at all: Terminal
 and Browser keep it in the tooltip (`session-tools-quiet`), and its signal dot

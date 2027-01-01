@@ -218,7 +218,7 @@ agent`. That agent fixes the files and never commits.
   takes away a file the branch added. Undo in the toast brings the text back. A renamed
   file and one commit on screen have no Restore.
 - While an agent writes in the folder none of them runs, and the page names who writes
-  ([git.md](../architecture/git.md#what-a-person-writes-in-their-folder)).
+  ([person-writes.md](../architecture/git/person-writes.md)).
 - A merged or closed branch is read only: no Commit, no Restore, no Undo.
 
 ### Diff keys

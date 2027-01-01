@@ -54,8 +54,7 @@ after ready. Prune-only hygiene goes to `runEachOnIdle` after ready.
 
 `firstWorkspacePaint` opens when a workspace has painted, and also at the first
 idle slot after ready when no workspace is opening
-([architecture/boot.md](../architecture/boot.md) → After the first workspace
-paint). So a background task can hold the connection when you pick a workspace
+([boot.md](../architecture/boot.md#after-the-first-workspace-paint-one-at-a-time)). So a background task can hold the connection when you pick a workspace
 from the launcher: keep each task in short batches, as hygiene does, so the open
 waits at most one batch. A path that ends a load without a paint (a refused
 switch, the launcher) opens the gate too, or the tasks never run.

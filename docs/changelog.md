@@ -4,7 +4,7 @@
 > request changes something a user sees and you need to know which pages,
 > figures and Guide lines move with it. **Not for** how words read everywhere else
 > ([writing.md](writing.md)) or how the pictures are shot
-> ([mock-screenshots.md](mock-screenshots.md#pictures-for-the-changelog)).
+> ([changelog-pictures.md](mock-screenshots/changelog-pictures.md)).
 
 The maintainer writes the section of a release when the release is cut. A pull
 request brings its own docs, site text, figures and Guide lines, and leaves the
@@ -64,7 +64,7 @@ theme=<light|dark> pr=<numbers> -->` (`area` required, the rest optional, no spa
   `docs/changelog/<version>/<name>-{before,after}-{dark,light}.webp`, captured
   with `scripts/changelog-shots.mjs <scene> <name> <before|after>` from a
   mock scene: the full 1360×850 window, or the scene's `[data-shot]` element
-  when it has one ([mock-screenshots.md](mock-screenshots.md#pictures-for-the-changelog)).
+  when it has one ([changelog-pictures.md](mock-screenshots/changelog-pictures.md)).
   Run it once per checkout with `pnpm dev` up in `apps/desktop`, then move
   the files from the `next` staging folder to `docs/changelog/<version>/`. A
   brand-new screen only ever gets an `after` pair. A release that already

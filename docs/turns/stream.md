@@ -195,8 +195,7 @@ turns a tool call plus its context into one of six states, the alphabet of
 `cluster-operations.ts` absorbs both permission events into the cluster of the
 tool call they gate. `OperationsCluster` derives one aggregate state (approval
 beats running beats stopped beats failed beats done). Its header rail appears
-only for `approval` (`DESIGN.md` → "A row that needs you or went wrong carries
-a tone rail").
+only for `approval` ([DESIGN.md](../../DESIGN.md): a neutral row carries no tone).
 
 ## Context measurement
 

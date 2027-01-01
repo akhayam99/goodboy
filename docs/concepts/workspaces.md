@@ -78,7 +78,7 @@ is picked up instead of refused.
 "Online" is `hasRemoteBranch` of the probe, never the address alone. After that
 only a person moves a folder from one side to the other, in its Git line:
 
-- **Publish** ([../architecture/git.md](../architecture/git.md#publish)) ends
+- **Publish** ([publish.md](../architecture/git/publish.md)) ends
   with the folder on branches.
 - **Work on branches** (`workOnBranches`) needs every file committed and, once
   online, every commit pushed; otherwise it says what is missing.
@@ -181,4 +181,4 @@ Moving a folder on disk loses nothing either. The rows stay but point at the old
 path, so the project reads `Folder missing` until you press **Choose folder** on
 its card or in its row. Several moved repositories are located at once from
 their parent. Nothing is ever created again at the old path. See
-[../architecture.md](../architecture.md#moving-a-projects-folder).
+[../project-move.md](../architecture/project-move.md).

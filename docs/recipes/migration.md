@@ -28,7 +28,7 @@ A pull request that adds a file `mNNN-*.ts` gets the `db-migration` label from t
 
 ## Docs that move
 
-[table-writers.md](../architecture/table-writers.md) when a table gets a new writer, [versioning.md](../versioning.md#the-one-way-doors-so-far) for the line of the release, and [traps/database.md](../traps/database.md) for a trap.
+[table-owners.md](../architecture/table-owners.md) for a new table (one list line with its writer) or a new writer, [versioning.md](../versioning.md#the-one-way-doors-so-far) for the line of the release, and [traps/database.md](../traps/database.md) for a trap.
 
 ## Failure-mode rows that apply
 

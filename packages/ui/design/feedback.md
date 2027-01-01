@@ -74,7 +74,7 @@ known provider failure into a sentence and keeps the raw text as the detail.
   written as a sentence. Nothing capitalizes it for you.
 - **A start offers Follow.** An action that starts work somewhere else shows one
   toast with a `Follow` action
-  ([docs/navigation.md](../../../docs/navigation/model.md#follow-toasts)).
+  ([model.md](../../../docs/navigation/model.md#follow-toasts)).
 - **No echo toasts.** A control that already shows its new value (switch,
   select, a field saved on blur) saves silently.
 

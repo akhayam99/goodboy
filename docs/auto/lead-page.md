@@ -17,7 +17,7 @@
 
 A Lead is one row of the tab like any other run: dot, title, state word, age and a
 verb. It carries no spend there. See
-[branch-work.md](../navigation/branch-work.md#work).
+[branch-work.md](../navigation/branch-work.md#runs).
 
 ## The Lead page
 

@@ -103,8 +103,8 @@ A few rules are always true:
   wireframes and versions
 - [shared-context.md](concepts/shared-context.md): the session record, lenses,
   turns and Ask
-- [review-comments.md](concepts/review-comments.md): notes, review
-  conversations, comment words, git state and comment verbs
+- [branch-comments.md](navigation/branch-comments.md): notes, review
+  threads, the words of a comment, its git state and its verbs
 - [fix-runs.md](concepts/fix-runs.md): how a fix run starts, retries and pushes,
   and how a reply reads
 - [settings.md](concepts/settings.md): setting levels and saves, the workspace
@@ -150,7 +150,7 @@ copy of the meanings and the state maps against it.
 | Idle             | Nothing happening. Write to continue.                         |
 | Not started      | Ended and never ran.                                          |
 | Skipped          | Nothing ran for this step.                                    |
-| Closed           | You closed a failed agent out.                                |
+| Closed           | You marked it done, so it no longer waits on you.             |
 
 Needs you counts three units, and each tooltip names its own: sessions ("2
 sessions need you") on the Board door, the dock badge and Search or run;

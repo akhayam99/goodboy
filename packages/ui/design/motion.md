@@ -204,8 +204,7 @@ so no `transition-colors` surface animates on its own and a state change in the
 same click, such as the selected tab, does not fade through the new palette.
 Never add a per-element color transition for the theme, and never wrap the swap
 in `document.startViewTransition` or fade a cover over it: the switch stays the
-instant swap ([docs/traps.md](../../../docs/traps.md) → Theme switch is an
-instant swap). The few things that paint with JS colors (the xterm terminal, the
+instant swap ([traps/ui.md](../../../docs/traps/ui.md#theme-switch-is-an-instant-swap)). The few things that paint with JS colors (the xterm terminal, the
 changelog image) listen through `subscribeAppliedTheme` or `useAppliedTheme` and
 update only themselves.
 

@@ -122,6 +122,6 @@ in a session open are settings of this Mac. A removed browser falls back to the
 system browser, with a note in Settings.
 
 One function, `openTarget`, decides where each target opens
-([../browser.md](../browser.md#the-click-rule)). The Open verbs of the action
+([../doors.md](../browser/doors.md#the-click-rule)). The Open verbs of the action
 registry (`features/actions/kinds/`) go through it, and a failed open shows on
 the run line with Retry.

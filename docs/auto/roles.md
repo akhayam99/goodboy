@@ -95,7 +95,7 @@ Nothing about a crossing can fail a child.
 
 A `write` job brief carries `AUTO_DEPENDENCIES_RULE`: the app already installed
 the mount from its lockfile
-([mounts.md](../mounts.md#a-new-worktree-starts-usable)), and when a check still
+([new-worktree.md](../mounts/new-worktree.md#what-a-new-worktree-lacks)), and when a check still
 reports missing dependencies the job installs from the lockfile with the
 project's package manager in its own mount, even if its task or guidance says
 not to install, and writes one note line saying so. It never links or copies

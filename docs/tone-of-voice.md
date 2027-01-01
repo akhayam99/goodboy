@@ -99,7 +99,7 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   "Couldn't load wireframe", "Active", "Used", "Passed", "Failed", "Stopped".
   `sentence-case-copy.test.ts` checks the named copy maps.
   `jargon-copy.test.ts` keeps internal words off the screen, against the table
-  in [concepts.md](concepts.md) → Vocabulary rules.
+  in [vocabulary.md](concepts/vocabulary.md#internal-words-stay-in-code).
 - **Help text stays short.** A `description`, `hint`, `help`, `meta` or `body`
   holds 13 words or fewer and one fact. It never says where it sits ("shows up
   here", "appears here", "is listed here", "above", "below") and never speaks in
@@ -170,7 +170,7 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   "Write it", "Like your replies", "Run in terminal", "Warn only".
 - **One verb per intention.** Delete, Remove, Archive, Disconnect, Stop,
   Dismiss, Clear and Retry each mean one thing, and the table is in
-  [concepts.md](concepts.md) → Vocabulary rules. A failed action offers
+  [vocabulary.md](concepts/vocabulary.md#one-verb-per-intention). A failed action offers
   "Retry", never "Try again". Advice inside a sentence may still say "try
   again". The scanner follows conditional labels and counts single words in
   state and copy properties. Option labels also reject "myself".

@@ -135,7 +135,7 @@ a second status check.
 
 Suggestions are not scheduled work, so they never draw a dash and never sit in
 the activity feed. They live in the **Needs you** and **Next** cards of the
-Overview, outside the log, as `docs/concepts.md` (Next steps) describes.
+Overview, outside the log, as [next-steps.md](../../../docs/concepts/next-steps.md) describes.
 
 A second rule covers what Activity shows: **a finished launch is one row and
 one count row, opened one level**. Nothing inside a finished launch is a row

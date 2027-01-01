@@ -13,7 +13,7 @@
   [../query-bridge.md](../query-bridge.md).
 - **The child is its own process, not a clean one.** It inherits the app's
   environment with the resolved PATH on top
-  ([../architecture.md](../architecture.md#subprocess-environment)), minus the
+  ([../environment.md](../architecture/environment.md)), minus the
   variables a parent Claude session would leak. It runs in its own process
   group, so cancelling a turn stops everything it started.
 - **Write scope is explicit.** The writable mounts and their git common
@@ -28,7 +28,7 @@
 - **One envelope per line.** Each stdout line is a `turn_event`, capped per
   line, then one end envelope with the exit code and stderr. When the end of
   the turn stopped processes the CLI left running, a `reaped` envelope comes
-  first ([../architecture.md](../architecture.md) → Processes Goodboy starts)
+  first ([processes.md](../architecture/processes.md))
   and becomes a `processes_stopped` event.
 
 ## Confined roles

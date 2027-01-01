@@ -198,8 +198,7 @@ store by itself, so:
    window reloads through `followArtifactAnnouncements`.
 
 Every loader of `sessionPlans` and `sessionArtifacts` claims a read from
-`sessionReads` ([typescript/state-writes.md](../typescript/state-writes.md) →
-Latest only), so a late session load cannot bring a used plan back and a late
+`sessionReads` ([state-writes.md](../typescript/state-writes.md#3-latest-only)), so a late session load cannot bring a used plan back and a late
 refresh cannot undo a saved edit. Without this the Next box keeps offering
 **Start implementer** on a used plan.
 

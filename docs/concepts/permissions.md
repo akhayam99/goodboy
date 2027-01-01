@@ -3,7 +3,7 @@
 > **Read this when** you change how a tool call is allowed, denied or asked
 > for, how an answer reaches the agent, or how a rule matches. **Not for** the
 > permission modes each provider honors
-> ([../providers.md](../providers.md#permission-modes-per-cli)) or where rules
+> ([../permission-modes.md](../providers/permission-modes.md)) or where rules
 > sit among other settings ([settings.md](settings.md)).
 
 A **permission rule** matches a tool and says **allow**, **deny** or **ask**. It
@@ -73,7 +73,7 @@ workspace, project or session, and the most specific rule that fits wins.
   unless it would split the CLI's list.
 - On an agent that Auto started, the grant travels with the continue into the
   retried child's start (`permissionOnceAllows`). The Lead waits for the answer
-  ([permissions.md](../auto/permissions.md#a-tool-ask-of-a-child)), and an answer
+  ([tool-asks.md](../auto/permissions/tool-asks.md#the-ask-and-its-card)), and an answer
   to an open ask is never refused for too many returns. The decision is written
   once the turn is accepted, so a refused turn leaves the card open. A card of a
   run that was stopped, or of an agent a later attempt took over, is closed by the

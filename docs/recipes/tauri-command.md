@@ -1,7 +1,7 @@
 # Recipe: a Tauri command
 
 > **Read this when** the frontend needs something only Rust can do. **Not for**
-> a table write that `packages/db` can do ([architecture.md](../architecture.md) → Who writes each table).
+> a table write that `packages/db` can do ([table-owners.md](../architecture/table-owners.md)).
 
 ## Steps
 

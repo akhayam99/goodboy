@@ -188,7 +188,7 @@ test file, unless its line above says otherwise.
 The three spacing rules (`gap-off-scale`, `padding-off-scale`,
 `raw-layout-spacing`) count every occurrence, not every line, in `apps/desktop/src`
 and `packages/ui/src`. They skip the mock scenes, tests and the website. The
-names they ask for are in [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#spacing-scale).
+names they ask for are in [spacing.md](../packages/ui/design/spacing.md#spacing-scale).
 `scripts/spacing-codemod.mjs` does the mechanical part of a migration.
 
 `hook-folder` allows the sibling case of [file-system.md](file-system.md):

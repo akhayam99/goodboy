@@ -114,7 +114,7 @@ the notes of people no workspace is connected as.
   reads. Scribe still reads the goal, like every agent.
 - **A task**: `threadTaskSourceOf` builds the source over `threadQuoteOf`, for
   the sheet all trackers share. How a task is written once is in
-  [hosts.md](../hosts.md#create-a-task-on-a-host). `noteTeamTask` keeps the key
+  [create-task.md](../hosts/create-task.md). `noteTeamTask` keeps the key
   in `teamTasks`, in memory only.
 
 ## Connect

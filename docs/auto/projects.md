@@ -93,7 +93,7 @@ writer is refused `mount_ambiguous`.
 
 Before `mount_missing`, `pickChildMount` mounts the area a child names (`area`, or
 `mount` as alias), for a reader as for a writer, once per session through
-`mountTaskFolders` ([mounts.md](../mounts.md#who-picks-the-folders)), unless Add a
+`mountTaskFolders` ([new-worktree.md](../mounts/new-worktree.md#who-picks-the-folders)), unless Add a
 project is Ask: the user decides there. The pick then runs again. With no area named and Add a project not Ask, a writer picks folders as a
 single agent does: the only repo, a linked task's repo, or repos its task names
 exactly. Past the session's allowance a mount proposal waits for the user. An area

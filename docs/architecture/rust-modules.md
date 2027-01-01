@@ -39,7 +39,7 @@ keeping the restore refs. lib.rs, `turn.rs` and the worktree module use its
 re-exports.
 
 - **`dirty`** holds the uncommitted work a run sets aside, in the shared stash
-  ([traps.md](../traps.md#history-stashes-are-shared-across-worktrees)).
+  ([git.md](../traps/git.md#history-stashes-are-shared-across-worktrees)).
 - **`live`** is the edit that runs in the worktree under its writer lease
   (`history_live_edit`).
 - **`reason`** holds the codes Rust returns when it cannot read the worktree

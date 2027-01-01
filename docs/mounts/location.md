@@ -65,7 +65,7 @@
   the folder itself: its turns get a write destination of kind `root` with no
   branch, one session writes in a folder at a time under the write set lease,
   and the guard keeps every write inside it
-  ([turns.md](../turns.md#where-a-turn-writes)). `ensureProjectMounted` answers
+  ([write-destination.md](../turns/write-destination.md)). `ensureProjectMounted` answers
   `in-place` for a folder project and `createProjectMount` refuses one, so no
   path cuts a `sessions/` folder. A Lead sends its agents there as a place
   ([auto/projects.md](../auto/projects.md#a-project-that-works-in-its-folder)).

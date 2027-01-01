@@ -94,7 +94,7 @@ Traps:
   (`core/auto/delegateSpec.ts`), resolves mount, model and kickoff per child
   (`resolveDelegateChild.ts`), and admits the batch in one transaction. Its
   snapshot reads the persisted session level and global approval switch for
-  each handoff ([auto.md](../auto.md#how-auto-decides)). A writer must name its
+  each handoff ([blocks.md](../auto/blocks.md)). A writer must name its
   mount; a reader without one gets the primary mount, captured at admission.
 
 Nothing runs for a person until they start an Auto agent, because no tree

@@ -65,7 +65,7 @@ makes a word: a closed or merged pull request never reads Draft.
 - `ArtifactKind` and `ArtifactStatus`, and the plan and artifact markers:
   [artifacts.md](artifacts.md#markers)
 - A review conversation is a `resolve_threads` row, a fix attempt a
-  `resolve_attempts` row ([review-comments.md](review-comments.md))
+  `resolve_attempts` row ([branch-comments.md](../navigation/branch-comments.md))
 
 ## Where things live
 

@@ -105,7 +105,7 @@ There are three targets, all attached to the same draft release:
   from Vercel; no other commit on `main` does, so a broken demo ships with the
   release. Whoever cuts the release checks the demo against the new version
   before that commit with `pnpm e2e`. The rule and the project
-  settings are in [mock-screenshots.md](mock-screenshots.md#published-demo).
+  settings are in [demo-site.md](mock-screenshots/demo-site.md#published-demo).
 
 ## Cargo cache
 
@@ -235,7 +235,7 @@ settings table, then calls `restart_prepare`, which records the live turns in
 `restart.interrupted_runs` and stops them without sending their end, so no
 window settles them as failed. Only then does it relaunch; a failed relaunch
 calls `restart_abort`. The next launch resumes those agents and reopens every window
-([turns.md](turns.md#surviving-a-reload-or-a-restart),
+([recovery.md](turns/recovery.md),
 [navigation/model.md](navigation/model.md#addresses-and-history)).
 
 On Windows the app ends inside the install, so the order is another

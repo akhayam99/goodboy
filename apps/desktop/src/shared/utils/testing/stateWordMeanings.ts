@@ -27,5 +27,5 @@ export const STATE_WORD_MEANINGS: ReadonlyArray<StateWordMeaning> = [
   { word: NAMES.idle, meaning: 'Nothing happening. Write to continue.' },
   { word: NAMES.notStarted, meaning: 'Ended and never ran.' },
   { word: NAMES.skipped, meaning: 'Nothing ran for this step.' },
-  { word: NAMES.closed, meaning: 'You closed a failed agent out.' },
+  { word: NAMES.closed, meaning: 'You marked it done, so it no longer waits on you.' },
 ];

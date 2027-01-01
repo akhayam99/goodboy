@@ -151,7 +151,7 @@ Bring custom workflows over from your other workspaces with **Import** on the **
 
 ## Under the hood
 
-The tables, the built-in steps and the run defaults are in [Workflows](../workflows.md), and how the Lead follows a preset is in [Auto](../auto.md#following-a-workflow).
+The tables, the built-in steps and the run defaults are in [Workflows](../workflows.md), and how the Lead follows a preset is in [Auto](../auto/workflows-and-plans.md#following-a-workflow).
 
 - Older runs: `exportOlderRuns` writes the notes after the migrations at boot, and ends each launch with `dropExportedOlderRuns`. One transaction per session writes the notes and the done marker in `settings`, so a failed one leaves the session as it was.
   - It exports only rows created before a cutoff it stored once. A session whose step holds a live turn waits for a later launch, and one with no agent to own the note stays untouched.

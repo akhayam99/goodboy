@@ -45,8 +45,7 @@ only, credentials inside URLs hidden, cut at 200 characters.
 - **A step that ended silently.** `step_end_log::log_step_end` writes
   `[turns] step ended without a result agent <id>: <reason>` when a workflow
   step still runs after its turn settled with nothing to continue it
-  ([workflows.md](../workflows.md) → When a step stops without its done
-  marker). It holds the agent id and a fixed reason, nothing from the
+  ([stream.md](../turns/stream.md)). It holds the agent id and a fixed reason, nothing from the
   conversation. Control characters become spaces, and each field is cut at 200
   characters.
 

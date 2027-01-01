@@ -52,7 +52,7 @@ with `Answer`.
 - **Next** holds the moves that do not wait for you (`overviewMovesOf`). Its first
   rows are the notices of a worktree (`OverviewNotices`): a failed action with Retry, a
   stopped rebase, commits of somebody else, a branch that moved
-  ([mounts.md](../mounts.md#worktree-rows-and-the-overview-notices)). A dismissed
+  ([screens.md](../mounts/screens.md#worktree-rows-and-the-overview-notices)). A dismissed
   notice comes back when its mismatch is a new one.
 - **Activity** holds the newest rows (`TRAIL_ROWS`), each a sentence and its age.
   Work that runs or waits is left to the sections above.

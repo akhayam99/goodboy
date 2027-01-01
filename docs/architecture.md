@@ -58,6 +58,8 @@ Processes:
   replay, the record of a script run.
 - [monitor.md](architecture/monitor.md): the disk, memory and port readings,
   and stopping a process from there.
+- [monitor-panel.md](architecture/monitor-panel.md): what the Monitoring panel
+  lists, and how it knows which branch a process belongs to.
 
 Git and files:
 
@@ -85,17 +87,31 @@ Data:
 - [backup.md](architecture/backup.md): what a backup holds, and what an import
   changes.
 
+Work on screen:
+
+- [session-start.md](architecture/session-start.md): the start form, what Start
+  sends, the limit, level, model or workflow a run begins with.
+- [agents.md](architecture/agents.md): the workspace chat and its queue, where
+  typed text is kept, files and images in a message, a message on a waiting plan.
+- [board.md](architecture/board.md): the lanes of the Board, a card, the first
+  paint, the merge train, Home, and what counts as needs you.
+- [workspace-page.md](architecture/workspace-page.md): a tab, a card or a rule of
+  the Workspace page, or the list of projects behind it.
+
 People, calls and voice:
 
 - [calendar-sources.md](architecture/calendar-sources.md): where calendar
   events come from.
 - [meeting-recorder.md](architecture/meeting-recorder.md): a recording and
-  its transcript, call presence, speakers, the permissions of a signed build.
+  its transcript, call presence, what ends one, the speech engine, speakers, the
+  call probe.
 - [voice-commands.md](architecture/voice-commands.md): what Fido can do, and
   how a spoken plan runs.
 - [team-rows.md](architecture/team-rows.md): who waits for the person in Slack.
 - [team-reader.md](architecture/team-reader.md): how Slack is read, and how
   fast.
+- [team-threads.md](architecture/team-threads.md): what Team does with a thread:
+  questions, the look for a bug, drafts, tasks.
 
 Text from outside:
 

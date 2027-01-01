@@ -15,7 +15,7 @@ TypeScript types, plus the smallest runtime a union needs. **No logic and no con
 - Readonly by default: `readonly` arrays and `Readonly<T>` for shapes that never change.
 - Prefer an explicit `T | null` over `T | undefined` for fields that can mean "empty".
 - A string becomes a branded ID once, at the boundary, through `brandId`, which refuses an empty one.
-- The turn event contract (`TurnEvent`, `ProviderUsage`) lives here so that the parsers of `@goodboy/core` and `apps/desktop` share it without depending on each other. What each variant means is in [docs/turns.md](../../docs/turns.md#turn-events).
+- The turn event contract (`TurnEvent`, `ProviderUsage`) lives here so that the parsers of `@goodboy/core` and `apps/desktop` share it without depending on each other. What each variant means is in [stream.md](../../docs/turns/stream.md#turn-events).
 - Branded IDs (`<Entity>Id`) and discriminated unions follow [docs/typescript/data.md](../../docs/typescript/data.md). Union variants use lowercase strings in the tag field.
 
 ## Test data builders

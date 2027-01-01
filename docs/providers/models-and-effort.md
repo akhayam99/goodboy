@@ -210,7 +210,9 @@ A row with a higher rate above a prompt size has an `aboveLevel` (`ModelPrice` i
 - The update runs through `provider_lifecycle_run` (action `update`) in the same
   PTY as install and login, then refreshes detection. `provider-cli-updated` logs
   the new version; `provider-cli-outdated` is logged when a requirement is first
-  learned, with an action that opens the provider and starts the update
+  learned, with an action that opens the provider and starts the update. In Accounts the row of
+  that provider has an **Update** button that runs the same update
+  (`updateProviderCli`)
 
 ## Models an account cannot use
 

@@ -40,7 +40,8 @@ the code is right: fix the page in the same commit.
 - [browser.md](browser.md): pages inside a window, and the tab lent to an agent
 - [companion.md](companion.md): pairing a phone and what it may ask
 - [search.md](search.md): what search finds and how the index stays current
-- [architecture.md](architecture.md): boot, processes, environment, git reads, migrations, files on disk
+- [architecture.md](architecture.md): boot, processes, git reads, tables, files on disk, and the code behind the Board, a start, the Workspace page, calls, Fido and Team
+- [security.md](security.md): the code that keeps each promise of SECURITY.md: requests, window commands, what a web page can reach, bug reports
 - [event-bus.md](event-bus.md): the events between parts of a window and between windows
 
 ## What a person sees
@@ -72,8 +73,7 @@ the code is right: fix the page in the same commit.
 
 Each package has its own rules: [desktop](../apps/desktop/CONVENTIONS.md),
 [core](../packages/core/CONVENTIONS.md), [db](../packages/db/CONVENTIONS.md),
-[types](../packages/types/CONVENTIONS.md), [ui](../packages/ui/CONVENTIONS.md) with its
-[README](../packages/ui/README.md), and the [site](../website/README.md).
+[types](../packages/types/CONVENTIONS.md), [ui](../packages/ui/CONVENTIONS.md), and the [site](../website/README.md).
 
 ## Decisions that still bind
 

@@ -49,7 +49,8 @@ no folder of its own shows only the branches its agents used.
    uses its mount. A delegation counts for the project and branch its target names.
 
 A read only agent counts. Rows that never named a mount stay under **No branch**:
-nothing guesses a branch from the only mount.
+nothing guesses a branch from the only mount. On the Overview, `placedAgentsOf` puts an
+agent of a Lead that recorded no branch on the mount of its tree.
 
 A detached mount, a removed worktree or a branch the mount left moves the branch to
 `SessionRun.goneBranches`, so the run keeps its group. `SessionRun.branches` carries the

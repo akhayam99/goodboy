@@ -133,7 +133,7 @@ beside it and an optional body behind a chevron, indented to the text unless
 
 The desktop composes them in `features/decisions` (`DecisionAsk`,
 `DecisionLine`), with the key rules of the box
-([docs/auto/chat.md](../../../docs/auto/chat.md#decisions)).
+([decisions.md](../../../docs/auto/chat/decisions.md#decisions)).
 
 ## Setting chip
 

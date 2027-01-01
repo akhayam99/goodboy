@@ -97,7 +97,7 @@ the chain replays from m001. Meetings, recordings, transcripts, notes and
 reports live in that file, so they go with it. The size shown under
 Updates and backup is the size of the file, so it counts them. It never drops tables one by one: that leaves
 views like `live_agents` behind, and the replay's first `ALTER TABLE ... RENAME`
-fails on them ([traps](../traps.md#traps-in-the-toolchain)).
+fails on them ([traps](../traps/toolchain.md)).
 
 A file an older build wiped that way is healed at launch. `db::open` finishes
 the wipe only when a view reads a missing table and one of `schema_version`,

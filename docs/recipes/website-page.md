@@ -6,15 +6,15 @@
 ## Steps
 
 1. The website is a standalone package: install and build from `website/` ([website/README.md](../../website/README.md)).
-2. Add the page under `website/src/pages/<name>/`, with its own `main.tsx`, and draw it from the shared pieces in `website/src/components/`. The tree map is at the top of [website/README.md](../../website/README.md).
+2. Add the page under `website/src/pages/<name>/`, with its own `main.tsx`, and draw it from the shared pieces in `website/src/components/`. The rules of a page are in [website/docs/pages.md](../../website/docs/pages.md).
 3. Copy is human first and short; no license terms, no internals ([writing.md](../writing.md)).
 4. Images use the brand pipeline ([brand.md](../brand.md)); a mock screenshot never carries a real name.
-5. Do not add telemetry. [SECURITY.md](../../SECURITY.md) names the only exceptions.
+5. Do not add telemetry. [SECURITY.md](../../SECURITY.md) names the only exceptions, and [consent-and-events.md](../../website/docs/consent-and-events.md) the events that exist.
 6. A feature page changes `website/src/pages/features/features.data.json` together with `FEATURES.md`.
 
 ## Test
 
-A build from `website/` and a test beside the page when it holds logic. The build ends with `pnpm check:seo`, which fails on a page without a unique title and description, a canonical or a sitemap line, or on a broken internal link; a renamed URL needs a redirect in `website/vercel.json` ([website/README.md](../../website/README.md) → Search and sharing).
+A build from `website/` and a test beside the page when it holds logic. The build ends with `pnpm check:seo`, which fails on a page without a unique title and description, a canonical or a sitemap line, or on a broken internal link; a renamed URL needs a redirect in `website/vercel.json` ([website/docs/search.md](../../website/docs/search.md)).
 
 ## Docs that move
 

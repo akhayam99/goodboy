@@ -169,7 +169,7 @@ Start a session from your goal: write it, or pick an issue from Tasks.
 
 - On start, Goodboy mounts the folders the goal needs. They are the workspace's only repo, the repo of a linked GitHub or GitLab issue, and the repos the goal names by their exact name.
 - Later an agent mounts the folder it must edit by itself.
-- Both share one allowance: the active folder, a folder linked by the issue and up to two more per session. More wait for your approval. See [mounts.md](../mounts.md#who-picks-the-folders).
+- Both share one allowance: the active folder, a folder linked by the issue and up to two more per session. More wait for your approval. See [new-worktree.md](../mounts/new-worktree.md#who-picks-the-folders).
 - A Lead that has to write and finds no folder picks one the same way, inside the same allowance. It asks where it should work only when the task names no folder of the workspace or the allowance is spent.
 
 Open **Projects** to pin folders yourself, and clear it to give the choice back. A pin always wins: with a folder pinned, nothing else is mounted on start. The button reads **Auto picks**, the folder you pinned, or how many you pinned.

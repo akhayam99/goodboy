@@ -145,8 +145,8 @@ and the right click draw the same list. What each object lists is in
 
 - A verb that does not belong takes `placement: 'palette'` on its definition, a
   value or a function of the state. The `⋯` of a page may leave out (`omit`) a verb
-  the page draws as a button: `artifactHeaderOmitOf`, `agentHeaderOmitOf`, and the
-  port row with its Stop.
+  the page draws as a button: `artifactHeaderOmitOf`, `agentHeaderOmitOf` (the page
+  of an agent holds Stop and Change model), and the port row with its Stop.
 - `overflowCutOf` (`features/actions/overflowCutOf.ts`) names the rows the comment drawer
   drops only when a state would draw a seventh (`drawerMenuOmitOf`: Copy link, then Agent
   transcript).

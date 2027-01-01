@@ -3,7 +3,7 @@
 > **Read this when** you change how a plan, a report or a wireframe is saved,
 > shown, commented on, split into parts that run in waves, or versioned, or the
 > markers an agent writes it with. **Not for** the folder on disk, see
-> [../architecture.md](../architecture.md#on-disk-data-layout), or how the Lead
+> [../data-layout.md](../architecture/data-layout.md), or how the Lead
 > follows a plan, see
 > [../auto/workflows-and-plans.md](../auto/workflows-and-plans.md).
 
@@ -112,7 +112,7 @@ the real page in its device frame with Fit or 100% zoom, and a **Notes** panel
 with the screen note and the numbered notes of its nodes.
 
 The pages are the saved copy's own, shown in an isolated frame
-([../architecture.md](../architecture.md#frames)); links inside them work, and
+([../artifact-frames.md](../architecture/artifact-frames.md)); links inside them work, and
 **Open in browser** opens the screen in view, or the index from the Flow.
 
 **Save a copy to…** (under `⋯`, beside **Copy spec**) writes a folder you pick:

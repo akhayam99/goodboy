@@ -2,7 +2,7 @@
 
 > **Read this when** you change how a browser tab makes, keeps or uses a
 > passkey, and need what must stay true. **Not for** the steps of a request, its
-> pace and its bars ([host.md](../browser/host.md#passkeys)).
+> pace and its bars ([passkeys.md](../browser/passkeys.md)).
 
 On macOS Goodboy is the authenticator: a browser tab can make and use passkeys,
 and they work on this Mac only. Nothing is synced.
@@ -46,7 +46,7 @@ A page must not find out which passkeys this Mac holds without a touch. So a
 match and a miss look the same from the page: a request nothing can answer is
 held for a short random wait, every request that waits shows a bar of one
 height, the bar goes with the answer, and the pace after a cancelled prompt is
-the same for both. [host.md](../browser/host.md#passkeys) has each rule and its
+the same for both. [passkeys.md](../browser/passkeys.md) has each rule and its
 times.
 
 ## The doors

@@ -136,6 +136,6 @@ end the wait early, and an agent run (turn, chat, planner, summary) skips it.
 or `monitor_stop` answered `stopped`. Force stop never waits: its action asks
 the row to open a strip, and the strip sends `monitor_stop` with `force`.
 
-`monitoringAttentionOf` reads the alerts from the store for the rail and the
+`monitoringAttentionOf` reads the alerts from the store for the tools in the footer bar and the
 Now chip, so it never reports a stuck process, which needs the idle counts the
 pane keeps. `useMonitoringAlerts` adds it for the pane. Neither shows a toast.

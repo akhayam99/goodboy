@@ -2,7 +2,7 @@
 
 > **Read this when** you want to know what a workflow is, what a step carries, or
 > which page to open to change one. **Not for** how the Lead follows a workflow, see
-> [auto.md](auto.md#following-a-workflow).
+> [workflows-and-plans.md](auto/workflows-and-plans.md#following-a-workflow).
 
 A workflow is a reusable list of steps, such as scout, plan, implement and
 test, with a few lines that say when to use it and when to stop. What a person sees is in

@@ -7,7 +7,7 @@ A provider is one row of two tables that a test keeps equal, plus the catalog, t
 
 ## Steps
 
-1. Read the rule first: every version and sign-in check runs through `proc/probe.rs`, which puts the CLI in its own process group and kills and reaps it on the deadline ([providers.md](../providers.md) → How the checks read the answer). A check that starts a CLI any other way is wrong.
+1. Read the rule first: every version and sign-in check runs through `proc/probe.rs`, which puts the CLI in its own process group and kills and reaps it on the deadline ([sign-in-checks.md](../providers/sign-in-checks.md#how-the-checks-read-the-answer)). A check that starts a CLI any other way is wrong.
 2. Add the id to `ProviderId` and `PROVIDER_IDS` in `packages/types/src/provider-registry.ts`, and its kind to `PROVIDER_KIND` in `packages/core/src/providers/provider-catalog.ts`. The compiler then lists every `Record<ProviderId, ...>` that needs a row.
 3. Add the Rust row: `PROVIDER_SPECS` in `apps/desktop/src-tauri/src/providers/spec.rs` (id, CLI family, binary, chat shape, sign-in check). A new CLI family also adds a `Cli` variant in `providers/cli_args.rs` with its argv, its read-only policy and its stdin rule, and a case in `providers/cli_probe.rs` for the flags it must list. A provider that rides an existing binary reuses that binary and CLI.
 4. Add the sign-in check in `providers.rs` (`check_<name>_auth`, parsed from the CLI's own words, exit code and output together), and the `refresh_<name>_status` command with its entry in `lib.rs` and `window-commands.json`.

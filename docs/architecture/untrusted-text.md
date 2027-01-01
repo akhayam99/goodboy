@@ -260,5 +260,5 @@ keeps console lines, requests and errors in separate rings in the page. Rust
 parses every read as untrusted: each entry on its own, every field capped, the
 sensitive headers dropped again (`console::SENSITIVE_HEADERS`). Picked elements
 are page data too (`pick::pick_answer_of` caps every field), and the note about
-them is typed in the app ([browser.md](../browser.md) → Console and Pick an
-element).
+them is typed in the app ([console.md](../browser/console.md),
+[pick.md](../browser/pick.md)).

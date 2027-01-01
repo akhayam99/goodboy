@@ -4,6 +4,12 @@
 
 The shared React component library. **Presentational only**: components here only draw what they are given. No business logic, no Tauri APIs, no data fetching, no global state.
 
+## What is where
+
+- **Primitives**: `src/index.ts` is the list. Props types are exported there only when they are meant to be part of the API.
+- **Tokens**: `apps/desktop/src/styles.css`, under `@theme`. The app owns the file and the components use its semantic names.
+- **`AppShell`** is the app skeleton, and the one exception to "presentational only": it owns the window grid and its slots, and keeps the width of the sidebar. [docs/navigation.md](../../docs/navigation.md) decides what fills each slot.
+
 ## What does NOT belong here
 
 - Business logic → `@goodboy/core`.

@@ -168,4 +168,4 @@ a named data store in its own app data, outside `~/.goodboy`. On Linux it is the
 folder `~/.goodboy/browser/profiles/<name>`. On macOS 13 and older every
 workspace shares one store. Goodboy reads none of it and sends none of it
 anywhere. Which profile runs, and when it can be cleared, is in
-[lifecycle.md](../browser/lifecycle.md#profiles).
+[profiles.md](../browser/profiles.md).
