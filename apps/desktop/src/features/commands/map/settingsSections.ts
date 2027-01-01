@@ -16,7 +16,7 @@ const APP_CHOICE_OF: Readonly<Record<string, string>> = {
 };
 
 export const SETTINGS_SECTIONS: ReadonlyArray<SettingsSectionChoice> = [
-  ...PLAN_PAGES.map((id) => ({
+  ...PLAN_PAGES.filter((id) => id !== 'profile').map((id) => ({
     choice: id,
     scope: 'workspace' as const,
     section: id,
@@ -28,6 +28,7 @@ export const SETTINGS_SECTIONS: ReadonlyArray<SettingsSectionChoice> = [
     section: 'workflows',
     label: NAMES.workflows,
   },
+  { choice: 'limits', scope: 'workspace' as const, section: 'limits', label: NAMES.spendCaps },
   { choice: 'models', scope: 'workspace' as const, section: 'models', label: NAMES.models },
   ...APP_SECTIONS.map(({ id, label }) => ({
     choice: APP_CHOICE_OF[id] ?? id,
