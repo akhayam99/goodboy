@@ -115,6 +115,13 @@ fn remove_empty_parents(root: &Path, file: &Path) {
     }
 }
 
+fn is_behind_link(root: &Path, relative: &str) -> bool {
+    Path::new(relative).ancestors().skip(1).any(|folder| {
+        std::fs::symlink_metadata(root.join(folder))
+            .is_ok_and(|found| !folder.as_os_str().is_empty() && found.file_type().is_symlink())
+    })
+}
+
 pub(crate) fn verified_worktree(
     root: &Path,
     worktree: &Path,
@@ -148,7 +155,7 @@ pub(crate) fn clear_root(
     let mut kept: Vec<String> = Vec::new();
     for change in &changes {
         let content = current.get(&change.path).cloned().unwrap_or(None);
-        if matches_snapshot(&modes, change, &content) {
+        if !is_behind_link(root, &change.path) && matches_snapshot(&modes, change, &content) {
             clear.push(change);
             continue;
         }
