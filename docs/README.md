@@ -15,8 +15,10 @@ private `goodboy-atlas` repository. Ask the owner if you need access.
 
 - [first-session.md](./first-session.md): from install to a merged pull request,
   in five steps
-- [walkthroughs](./walkthroughs/): three short paths, fix a failing check,
-  comment on a plan and review a pull request with comments in place
+- [walkthroughs](./walkthroughs/): three short paths,
+  [fix a failing check](walkthroughs/fix-a-failing-check.md),
+  [comment on a plan](walkthroughs/comment-on-a-plan.md) and
+  [review a pull request with comments in place](walkthroughs/review-with-comments.md)
 - [concepts.md](./concepts.md): what a task, a session or an integration is
   in the app
 - [workflows.md](./workflows.md): how steps, providers and models work
@@ -335,6 +337,8 @@ only when your task reaches the case it covers.
   change a string a person reads while a call is transcribed, or after it.
 - [recipes/drawer-studio-page.md](recipes/drawer-studio-page.md): when you add
   a page, a studio or a right drawer.
+- [recipes/feature-doc.md](recipes/feature-doc.md): when you add, remove or
+  rename a main feature item.
 - [rust.md](rust.md): when you write or review Rust under `src-tauri`, like
   command errors, the one clock, or the shape of a wire struct.
 - [keyboard.md](keyboard.md): when you add a contextual shortcut, or change

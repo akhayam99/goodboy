@@ -117,4 +117,9 @@ describe('verifyEventNames', () => {
     const suffixed = 'const name = `goodboy:link-issue:${sessionId}`;';
     assert.deepEqual(verify({ window: suffixed }), []);
   });
+
+  it('reads the name of an event whose id has a quoted fallback', () => {
+    const text = "const name = `goodboy:start-run:${sessionId ?? 'new'}`;";
+    assert.deepEqual([...windowEventNames({ sources: sources({ text }) })], ['goodboy:start-run']);
+  });
 });

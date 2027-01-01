@@ -50,6 +50,7 @@ find the same text.
 | [help.md](navigation/help.md)                       | the Help page, the Guide and What's new                                      |
 | [setup-and-crash.md](navigation/setup-and-crash.md) | the bug sheet, crash and freeze records, first-run setup, boot               |
 | [connections.md](navigation/connections.md)         | the Connections page, its tiles, key checks, links into it                   |
+| [connect-frame.md](navigation/connect-frame.md)     | the three steps that connect a tool or an agent, a key, a right, a token     |
 
 ### Session
 

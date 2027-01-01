@@ -59,6 +59,24 @@ test('a file name that no tracked file carries fails and names doc and line', ()
   assert.match(result.stderr, /docs\/owner\.md:2 file Gone\.test\.tsx/);
 });
 
+test('a test file in a folder that does not hold it fails, and the folder it has passes', () => {
+  const root = makeFixture({ doc: 'See `live/a.test.ts`.\nSee `gone/a.test.ts`.\n' });
+  writeFileSync(join(root, 'apps/desktop/src/features/live/a.test.ts'), 'export const b = 1;\n');
+  execFileSync('git', ['add', '.'], { cwd: root });
+  const result = runOn({ root });
+  assert.match(result.stderr, /docs\/owner\.md:2 file gone\/a\.test\.ts/);
+  assert.doesNotMatch(result.stderr, /docs\/owner\.md:1 /);
+});
+
+test('a pnpm script that no package has fails and names doc and line', () => {
+  const root = makeFixture({ doc: 'Run `pnpm check:live`.\n```\npnpm check:gone\n```\n' });
+  writeFileSync(join(root, 'package.json'), '{ "scripts": { "check:live": "true" } }\n');
+  execFileSync('git', ['add', '.'], { cwd: root });
+  const result = runOn({ root });
+  assert.match(result.stderr, /docs\/owner\.md:3 script pnpm check:gone/);
+  assert.doesNotMatch(result.stderr, /docs\/owner\.md:1 /);
+});
+
 test('a file name carried by a tracked file passes', () => {
   const root = makeFixture({ doc: 'See `a.ts` for it.\n' });
   const result = runOn({ root });
