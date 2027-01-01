@@ -10,6 +10,7 @@ use std::sync::Mutex;
 mod acts_by_itself;
 mod config_files;
 mod file_stamp;
+mod folders_above;
 mod folders_below;
 mod git_config;
 mod git_program;

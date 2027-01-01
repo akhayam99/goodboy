@@ -16,6 +16,18 @@ pub(super) const PROVIDER_FOLDERS: [&str; 13] = [
     ".grok",
     ".opencode",
 ];
+pub(super) const FOLDERS_OF_ADDED_AGENTS: [&str; 10] = [
+    ".cline",
+    ".clinerules",
+    ".devin",
+    ".factory",
+    ".goose",
+    ".junie",
+    ".kimi",
+    ".kiro",
+    ".qwen",
+    ".vibe",
+];
 pub(super) const FOLDERS_READ_BELOW: [&str; 3] =
     [".claude/skills", ".claude/commands", ".claude/agents"];
 
@@ -84,10 +96,9 @@ fn is_folder_of_all_skills(place: &str) -> bool {
     inert::area_of(place) == Area::Skills && place.split('/').count() == 2
 }
 
-fn holds_a_plugin(place: &str, entries: &[Entry]) -> bool {
-    let is_first = is_folder_of_all_skills(place);
+fn holds_a_plugin(entries: &[Entry], has_to_be_marked: bool) -> bool {
     entries.iter().any(|entry| {
-        entry.name.starts_with('.') && (!is_first || entry.name.ends_with(PLUGIN_MARK))
+        entry.name.starts_with('.') && (!has_to_be_marked || entry.name.ends_with(PLUGIN_MARK))
     })
 }
 
@@ -168,9 +179,10 @@ impl ProviderWalk {
         }
         self.left -= entries.len();
         let is_skills = inert::area_of(place) == Area::Skills;
-        let is_plugin = is_skills && !rule.is_data && holds_a_plugin(place, &entries);
         let is_first = is_folder_of_all_skills(place);
-        let has_skill = is_skills && entries.iter().any(|one| inert::is_skill_file(&one.name));
+        let is_plugin = is_skills && holds_a_plugin(&entries, is_first || rule.is_data);
+        let has_skill =
+            is_skills && !is_first && entries.iter().any(|one| inert::is_skill_file(&one.name));
         let whole = rule.whole.or_else(|| is_plugin.then_some(place));
         self.above.push(real);
         for entry in entries {

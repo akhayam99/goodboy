@@ -234,7 +234,7 @@ pub(crate) fn ensure_config_withheld(
     let unheld = working_dir
         .into_iter()
         .chain(added_dirs(argv))
-        .filter(|dir| !dir.is_empty())
+        .filter(|dir| !dir.is_empty() && !crate::query_bridge::is_own_folder(Path::new(dir)))
         .find_map(|dir| crate::repo_trust::unheld_config_problem(binary, Path::new(dir)));
     if let Some(problem) = unheld {
         return Err(problem);
@@ -708,6 +708,16 @@ mod tests {
             assert!(ensure_config_withheld(binary, &argv, repo.to_str()).is_ok());
         }
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_folder_of_the_apps_own_questions_is_no_project() {
+        let own = crate::query_bridge::socket_directory().expect("a folder");
+        assert!(crate::query_bridge::is_own_folder(own));
+        assert!(!crate::query_bridge::is_own_folder(
+            own.parent().expect("a parent")
+        ));
     }
 
     #[test]

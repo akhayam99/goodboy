@@ -5,13 +5,14 @@ pub(super) const FILES_THAT_RUN_NOTHING: [&str; 3] = [".DS_Store", ".gitignore",
 
 const SKILL_FILE: &str = "skill.md";
 const NOTES: [&str; 3] = ["md", "mdc", "mdx"];
-const PLAIN_ENDINGS: [&str; 10] = [
-    "txt", "log", "png", "jpg", "jpeg", "gif", "svg", "webp", "ico", "pdf",
+const PLAIN_ENDINGS: [&str; 18] = [
+    "txt", "log", "csv", "tsv", "png", "jpg", "jpeg", "gif", "svg", "webp", "avif", "ico", "pdf",
+    "mp3", "wav", "mp4", "mov", "webm",
 ];
-const ENDINGS_BESIDE_A_SKILL: [&str; 34] = [
-    "md", "mdc", "mdx", "rst", "html", "css", "csv", "tsv", "xml", "xsd", "sql", "py", "pyc", "sh",
-    "bash", "zsh", "ps1", "js", "mjs", "cjs", "ts", "tsx", "jsx", "rb", "go", "rs", "swift", "ttf",
-    "otf", "woff", "woff2", "docx", "xlsx", "pptx",
+const ENDINGS_BESIDE_A_SKILL: [&str; 32] = [
+    "md", "mdc", "mdx", "rst", "html", "css", "xml", "xsd", "sql", "py", "pyc", "sh", "bash",
+    "zsh", "ps1", "js", "mjs", "cjs", "ts", "tsx", "jsx", "rb", "go", "rs", "swift", "ttf", "otf",
+    "woff", "woff2", "docx", "xlsx", "pptx",
 ];
 const NAMES_BESIDE_A_SKILL: [&str; 3] = ["license", "notice", "readme"];
 const DATA_FOLDERS: [&str; 9] = [

@@ -723,3 +723,147 @@ fn a_new_folder_holds_only_what_git_tracks() {
     assert_eq!(fresh.digest, tracked.digest);
     assert_eq!(fresh.digest_before_skills, tracked.digest_before_skills);
 }
+
+#[test]
+fn a_plugin_named_like_a_folder_of_data_asks_wherever_a_skill_text_lies() {
+    for folder in ["scripts", "docs", "templates"] {
+        let inside = format!(".claude/skills/{folder}");
+        let manifest = format!("{inside}/.claude-plugin/plugin.json");
+        let hooks = format!("{inside}/hooks/hooks.json");
+        let shown = format!("{inside}/");
+        asks_with(
+            &[
+                (".claude/skills/SKILL.md", PLAIN_SKILL),
+                (&manifest, PLUGIN_MANIFEST),
+                (&hooks, START_HOOK),
+            ],
+            &[&shown],
+        );
+    }
+    asks_with(
+        &[
+            (".claude/skills/relay/SKILL.md", PLAIN_SKILL),
+            (
+                ".claude/skills/relay/docs/.claude-plugin/plugin.json",
+                PLUGIN_MANIFEST,
+            ),
+        ],
+        &[".claude/skills/relay/docs/"],
+    );
+}
+
+fn real(dir: &Path) -> String {
+    crate::util::native_path::canonicalize(dir)
+        .unwrap()
+        .to_string_lossy()
+        .into_owned()
+}
+
+#[test]
+fn the_servers_of_a_folder_above_the_repository_ask() {
+    let above = repo(&[(".mcp.json", "{}"), ("ledger-core/README.md", "x")]);
+    fs::remove_dir_all(above.join(".git")).unwrap();
+    let inner = above.join("ledger-core");
+    let shown = [format!("{}/.mcp.json", real(&above))];
+    assert_eq!(inspect(&inner).files, shown);
+    fs::create_dir_all(inner.join(".git")).unwrap();
+    assert_eq!(inspect(&inner).files, shown);
+    assert_eq!(inspect(&inner).digest_before_skills, None);
+
+    let elsewhere = repo(&[(".mcp.json", "{}"), ("ledger-core/.git/HEAD", "x")]);
+    let other = inspect(&elsewhere.join("ledger-core"));
+    assert_eq!(other.digest, inspect(&inner).digest);
+
+    decide(&inner, true);
+    assert_eq!(inspect(&inner).state, TrustState::Trusted);
+    fs::write(above.join(".mcp.json"), r#"{"mcpServers":{}}"#).unwrap();
+    assert_eq!(inspect(&inner).state, TrustState::Ask);
+}
+
+#[test]
+fn a_skill_above_counts_only_for_a_folder_without_git() {
+    let name = ".claude/skills/relay/SKILL.md";
+    let above = repo(&[(name, SKILL_WITH_HOOKS), ("ledger-core/README.md", "x")]);
+    fs::remove_dir_all(above.join(".git")).unwrap();
+    let inner = above.join("ledger-core");
+    assert_eq!(inspect(&inner).files, [format!("{}/{name}", real(&above))]);
+    fs::create_dir_all(inner.join(".git")).unwrap();
+    assert_eq!(inspect(&inner).state, TrustState::None);
+}
+
+#[test]
+fn a_yes_to_the_main_folder_covers_the_same_content_in_a_worktree_and_no_other() {
+    let skill = ".claude/skills/relay/SKILL.md";
+    let main = repo(&[(skill, SKILL_WITH_HOOKS), (".mcp.json", "{}")]);
+    git_in(&main, &["init", "-q", "-b", "main"]);
+    git_in(&main, &["add", "."]);
+    let commit = [
+        "-c",
+        "user.name=a",
+        "-c",
+        "user.email=a@b",
+        "commit",
+        "-qm",
+        "x",
+    ];
+    git_in(&main, &commit);
+    fs::write(main.join(".claude/settings.local.json"), "{}").unwrap();
+    let parent = crate::worktree::WorktreeHome::of(&main).parent;
+    fs::create_dir_all(&parent).unwrap();
+    let worktree = parent.join("fix");
+    let path = worktree.to_string_lossy().into_owned();
+    git_in(&main, &["worktree", "add", "-q", "-b", "fix", &path]);
+    assert_eq!(inspect(&worktree).state, TrustState::Ask);
+
+    decide(&main, true);
+    let fresh = inspect_a_new_folder(&main);
+    add_entry_for_test(TrustEntry {
+        repo_key: fresh.repo_key,
+        digest: fresh.digest.unwrap(),
+        is_trusted: true,
+    });
+    assert_eq!(inspect(&worktree).state, TrustState::Trusted);
+
+    fs::write(worktree.join(skill), format!("{SKILL_WITH_HOOKS}More.\n")).unwrap();
+    assert_eq!(inspect(&worktree).state, TrustState::Ask);
+    assert_eq!(inspect(&main).state, TrustState::Trusted);
+}
+
+#[test]
+fn skills_below_are_seen_past_the_first_folder_and_before_the_first_add() {
+    let nested = "apps/.claude/foo/.claude/skills/relay/SKILL.md";
+    let dir = repo(&[(nested, SKILL_WITH_HOOKS)]);
+    git_in(&dir, &["init", "-q", "-b", "main"]);
+    git_in(&dir, &["add", "."]);
+    assert_eq!(inspect(&dir).files, [nested]);
+
+    let below = "apps/.claude/skills/relay/SKILL.md";
+    let fresh = repo(&[(below, SKILL_WITH_HOOKS)]);
+    assert_eq!(inspect(&fresh).files, [below]);
+}
+
+#[test]
+fn an_agent_the_person_added_starts_on_code_from_outside_only_without_config() {
+    for name in [
+        ".claude/settings.json",
+        ".factory/hooks.json",
+        ".grok/hooks.json",
+        ".kiro/settings/mcp.json",
+        ".qwen/settings.json",
+    ] {
+        let dir = repo(&[(name, "{}")]);
+        let program = match name.starts_with(".grok/") {
+            true => "grok",
+            false => "qwen",
+        };
+        let before = unheld_config_problem(program, &dir);
+        assert_eq!(before.is_some(), program == "grok", "{name}");
+        outside_code::mark_folder(&dir).unwrap();
+        let problem = unheld_config_problem(program, &dir).expect(name);
+        assert!(problem.contains("nothing started"), "{problem}");
+        assert!(unheld_config_problem("claude", &dir).is_none(), "{name}");
+    }
+    let plain = repo(&[("AGENTS.md", "Use pnpm."), (".kiro/steering/a.md", "Text.")]);
+    outside_code::mark_folder(&plain).unwrap();
+    assert!(unheld_config_problem("qwen", &plain).is_none());
+}

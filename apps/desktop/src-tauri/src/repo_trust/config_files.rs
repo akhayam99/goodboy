@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 
 use super::file_stamp::FileStamp;
+use super::folders_above::{folders_above, folders_above_a_new_one, is_home, SERVERS_FILE};
 use super::folders_below::folders_below;
 use super::git_config::program_configs;
 use super::inert::{area_of, Area, FILES_THAT_RUN_NOTHING};
@@ -43,6 +44,8 @@ const CODE_FOLDERS: [&str; 4] = [
     ".opencode/tools",
 ];
 
+const ABOVE: &str = "above/";
+
 const HOOK_FOLDER: &str = ".github/hooks";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -56,6 +59,7 @@ enum Source {
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Counted {
     name: String,
+    hashed_name: String,
     path: PathBuf,
     source: Source,
     is_newly_counted: bool,
@@ -63,6 +67,10 @@ struct Counted {
 }
 
 impl Counted {
+    fn is_above(&self) -> bool {
+        Path::new(&self.name).is_absolute()
+    }
+
     fn was_counted_before_skills(&self) -> bool {
         !self.is_newly_counted
             && !COUNTED_SINCE_SKILLS
@@ -113,10 +121,15 @@ fn entries_of(folder: &Path) -> Vec<(String, PathBuf)> {
 }
 
 fn tracked_of(dir: &Path, counted: &[Counted]) -> Option<HashSet<String>> {
-    let names = counted
+    super::git_dir_of(dir)?;
+    let names: Vec<&String> = counted
         .iter()
-        .filter(|one| !matches!(one.source, Source::GitPrograms(_)))
-        .map(|one| &one.name);
+        .filter(|one| !one.is_above() && !matches!(one.source, Source::GitPrograms(_)))
+        .map(|one| &one.name)
+        .collect();
+    if names.is_empty() {
+        return Some(HashSet::new());
+    }
     let output = Git::new()
         .arg("-C")
         .arg(dir)
@@ -142,6 +155,7 @@ impl ConfigFiles {
         };
         self.counted.push(Counted {
             name: name.to_string(),
+            hashed_name: name.to_string(),
             path: path.to_path_buf(),
             source: Source::File(stamp),
             is_newly_counted: false,
@@ -165,6 +179,7 @@ impl ConfigFiles {
         }
         self.counted.push(Counted {
             name: name.to_string(),
+            hashed_name: name.to_string(),
             path: folder.to_path_buf(),
             source: Source::LinkOutside(real),
             is_newly_counted: false,
@@ -223,6 +238,10 @@ impl ConfigFiles {
 
     fn add_found(&mut self, prefix: &str, found: Found) {
         let name = format!("{prefix}{}", found.place);
+        let hashed_name = match Path::new(prefix).is_absolute() {
+            true => format!("{ABOVE}{}", found.place),
+            false => name.clone(),
+        };
         let source = match found.reason {
             Reason::LinkOutside(target) => Source::LinkOutside(target),
             Reason::TooMuch => Source::Unseen("too much to read"),
@@ -237,6 +256,7 @@ impl ConfigFiles {
         }
         self.counted.push(Counted {
             name,
+            hashed_name,
             area: area_of(&found.place),
             path: found.path,
             source,
@@ -264,6 +284,36 @@ impl ConfigFiles {
         }
     }
 
+    fn add_servers_of(&mut self, folders: &[PathBuf]) {
+        for folder in folders {
+            let path = folder.join(SERVERS_FILE);
+            if path.exists() {
+                self.add_found(
+                    &format!("{}/", folder.to_string_lossy()),
+                    Found {
+                        place: SERVERS_FILE.to_string(),
+                        path,
+                        reason: Reason::File,
+                        shown: SERVERS_FILE.to_string(),
+                    },
+                );
+            }
+        }
+    }
+
+    fn add_above(&mut self, dir: &Path, top: &Path) {
+        let folders = folders_above(top);
+        self.add_servers_of(&folders);
+        if super::git_dir_of(dir).is_some() {
+            return;
+        }
+        for folder in folders {
+            let mut walk = ProviderWalk::new(&folder);
+            let place = [(format!("{}/", folder.to_string_lossy()), folder)];
+            self.add_folders(&place, &PROVIDER_FOLDERS, &mut walk);
+        }
+    }
+
     fn add_git_programs(&mut self, dir: &Path) {
         for config in program_configs(dir) {
             let programs = config
@@ -273,6 +323,7 @@ impl ConfigFiles {
                 .collect();
             self.shown.push(config.name.clone());
             self.counted.push(Counted {
+                hashed_name: config.name.clone(),
                 name: config.name,
                 path: config.path,
                 source: Source::GitPrograms(programs),
@@ -302,17 +353,26 @@ impl ConfigFiles {
             files.add_hooks(&format!("{prefix}{HOOK_FOLDER}"), &folder.join(HOOK_FOLDER));
         }
         let mut walk = ProviderWalk::new(root);
-        files.add_folders(&folders, &PROVIDER_FOLDERS, &mut walk);
+        let own: Vec<(String, PathBuf)> = folders
+            .iter()
+            .filter(|(_, folder)| !is_home(folder))
+            .cloned()
+            .collect();
+        files.add_folders(&own, &PROVIDER_FOLDERS, &mut walk);
         let below: Vec<(String, PathBuf)> = folders_below(dir)
             .into_iter()
             .map(|name| (format!("{name}/"), dir.join(name)))
             .collect();
         files.add_folders(&below, &FOLDERS_READ_BELOW, &mut walk);
+        files.add_above(dir, root);
+        files.sort();
         files
-            .counted
+    }
+
+    fn sort(&mut self) {
+        self.counted
             .sort_by(|left, right| left.name.cmp(&right.name));
-        files.shown.sort();
-        files
+        self.shown.sort();
     }
 
     pub(super) fn shown(&self) -> Vec<String> {
@@ -320,9 +380,6 @@ impl ConfigFiles {
     }
 
     pub(super) fn in_a_new_folder(mut self, dir: &Path) -> Self {
-        if self.counted.is_empty() {
-            return self;
-        }
         let Some(tracked) = tracked_of(dir, &self.counted) else {
             return self;
         };
@@ -332,6 +389,10 @@ impl ConfigFiles {
                 || tracked.contains(&counted.name)
                 || tracked.iter().any(|name| name.starts_with(&inside))
         });
+        let folders = repository_folders(dir);
+        let top = folders.last().map_or(dir, |(_, folder)| folder);
+        self.add_servers_of(&folders_above_a_new_one(top));
+        self.sort();
         self
     }
 
@@ -383,7 +444,7 @@ impl ConfigFiles {
                 Source::GitPrograms(programs) => programs.clone().into_bytes(),
                 Source::Unseen(reason) => reason.as_bytes().to_vec(),
             };
-            hasher.update(file.name.as_bytes());
+            hasher.update(file.hashed_name.as_bytes());
             hasher.update([0]);
             hasher.update(content.len().to_le_bytes());
             hasher.update(&content);

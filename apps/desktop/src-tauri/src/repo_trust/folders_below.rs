@@ -23,12 +23,12 @@ type Below = HashMap<PathBuf, (FileStamp, Vec<String>)>;
 
 static BELOW: LazyLock<Mutex<Below>> = LazyLock::new(|| Mutex::new(HashMap::new()));
 
-fn folder_that_holds(file: &str) -> Option<String> {
+fn folders_that_hold(file: &str) -> Vec<String> {
     let parts: Vec<&str> = file.split('/').collect();
-    let at = parts
-        .iter()
-        .position(|part| part.eq_ignore_ascii_case(CLAUDE_FOLDER))?;
-    (at > 0).then(|| parts[..at].join("/"))
+    (1..parts.len())
+        .filter(|at| parts[*at].eq_ignore_ascii_case(CLAUDE_FOLDER))
+        .map(|at| parts[..at].join("/"))
+        .collect()
 }
 
 fn read_index(dir: &Path) -> Option<Vec<String>> {
@@ -43,7 +43,7 @@ fn read_index(dir: &Path) -> Option<Vec<String>> {
     let folders: BTreeSet<String> = output
         .stdout_lossy()
         .split('\0')
-        .filter_map(folder_that_holds)
+        .flat_map(folders_that_hold)
         .collect();
     Some(folders.into_iter().collect())
 }
@@ -84,7 +84,7 @@ pub(super) fn folders_below(dir: &Path) -> Vec<String> {
         return walk(dir);
     };
     let Some(stamp) = FileStamp::of(&git_dir.join("index")) else {
-        return Vec::new();
+        return walk(dir);
     };
     let known = lock_or_recover(&BELOW)
         .get(dir)

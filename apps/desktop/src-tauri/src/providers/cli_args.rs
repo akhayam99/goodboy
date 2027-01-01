@@ -923,13 +923,13 @@ fn build_turn_args(
                     }
                 }
             }
+            let held: Vec<HeldElsewhere> = added_dirs(&v)
+                .map(crate::repo_trust::held_elsewhere)
+                .collect();
             if let Some(socket_directory) = args.query_socket_directory {
                 v.push("--add-dir".to_string());
                 v.push(socket_directory.to_string());
             }
-            let held: Vec<HeldElsewhere> = added_dirs(&v)
-                .map(crate::repo_trust::held_elsewhere)
-                .collect();
             if held.iter().any(|one| one.has_skills || one.has_agents) {
                 v.push(CLAUDE_NO_SLASH_FLAG.to_string());
             }
@@ -1375,6 +1375,12 @@ mod tests {
         let (has_skills_off, denied) = denied_with("---\nname: scout\n---\nRead.\n");
         assert!(!has_skills_off);
         assert!(!denied.contains("Workflow"));
+        let args = SpawnOneArgs {
+            query_socket_directory: roots.first().map(String::as_str),
+            ..spawn_args("acceptEdits", None, &[], &[], &[])
+        };
+        std::fs::write(&agent, "---\nname: scout\nhooks: {}\n---\nRead.\n").unwrap();
+        assert!(!turn_args("claude", &args).contains(&"--disable-slash-commands".to_string()));
         let (has_skills_off, denied) = denied_with("---\nname: scout\nhooks: {}\n---\nRead.\n");
         assert!(has_skills_off);
         for tool in ["Task", "Agent", "Workflow"] {

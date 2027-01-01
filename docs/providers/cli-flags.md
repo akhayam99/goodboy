@@ -56,6 +56,10 @@ folder above it up to the top of the repository:
 - of `.github`, only what an agent reads: `agents`, `copilot`, `extensions`,
   `hooks` and `skills`. Workflows and templates are not agent config
 - below the working folder, `skills`, `commands` and `agents` of each `.claude`
+- above the repository, `.mcp.json` of every folder, because Claude starts the
+  servers it finds there. Above a folder without git, all of the above. The
+  person's home folder and what it holds is their own and is left out
+  (`repo_trust/folders_above.rs`)
 
 Besides the folders, `CONFIG_FILES` names `.mcp.json`, `opencode.json`,
 `opencode.jsonc` and, in `.github`, `mcp.json` and `lsp.json`, and the local git
@@ -134,6 +138,19 @@ place it stands in and the file it leads to.
   included
 - **Claude side jobs** always get `--disable-slash-commands`, and the summarizer
   gets `--strict-mcp-config` on a trusted repository too
+- **Agents the person added.** No switch is known for them. With code from outside
+  they don't start when the branch holds anything that counts, or anything but
+  plain text in the folders of `FOLDERS_OF_ADDED_AGENTS`. In the person's own
+  repositories Goodboy doesn't ask about those folders, except `.grok`: what such
+  an agent loads there is between the person and that agent, and the note of the
+  turn says that Goodboy can't hold it back
+- **The answer is where the question is.** Rules lists each project and, under the
+  name of its folder, each folder of an open session whose content has no yes. A
+  yes or a no covers the content that was shown, and the part of it that git
+  would put in a new worktree (`decideRepoTrust`). Any other content asks
+- **The app's own folders are no project.** The folder of the query bridge, which
+  Claude and Copilot get with `--add-dir`, is never judged, so a home folder kept
+  in git changes nothing
 - **It never changes the level.** Trust only decides whether the config loads.
   The permission mode, the allow rules and the confinement of a role are the same
   either way
@@ -149,8 +166,8 @@ place it stands in and the file it leads to.
   CLI started there gets the same through `GIT_CONFIG_COUNT`
 - **The user sees it** in Workspace, Rules, Permissions, Trusted repositories, and as
   a note at the start of a turn whose config was held back, or whose skills are
-  off because of another folder (`readTurnTrustNotes`). They name what was found
-  in plain words (`repoTrustFoundOf`), such as a skill by its name
+  off because of another folder (`readTurnTrustNotes`). They name the folder and what
+  was found in plain words (`repoTrustFoundOf`), such as a skill by its name
 
 ### Skills, commands and agents
 
@@ -163,11 +180,13 @@ for one of OpenCode. `hooks`, `mcpServers`, `permissionMode`, `memory` and
 `allowed-tools` are in no list. A doubt counts.
 
 A folder of a skill that holds a hidden entry, such as `.claude-plugin` or
-`.mcp.json`, is a plugin. Then every file of it counts, its scripts included.
+`.mcp.json`, is a plugin. Then every file of it counts, its scripts included. A
+text right in the `skills` folder makes no skill of that folder, so a folder
+beside it is judged as a skill of its own, whatever its name.
 
 For the folders below, the list comes from the git index and is read again when
 the index changes, so a skill there that git doesn't track is not seen. A folder
-without git is walked instead, five levels and 1,000 folders deep at most
+without git, or without an index yet, is walked instead, five levels and 1,000 folders deep at most
 (`repo_trust/folders_below.rs`). The scripts a skill calls don't enter the
 digest.
 
