@@ -253,7 +253,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     label: 'Folder for new worktrees',
     help: 'Worktrees you already have stay where they are.',
     page: DEVTOOLS,
-    band: 'Git',
+    band: 'Worktrees',
   }),
   row({
     key: 'suggest-cleanup',
@@ -465,7 +465,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     help: 'The run pauses there, and you can raise it.',
     page: rulesPage({ section: 'limits' }),
     band: null,
-    formerNames: [NAMES.spendCap, NAMES.spendEachRun],
+    formerNames: [NAMES.spend, NAMES.spendCap, NAMES.spendEachRun],
   }),
   row({
     key: 'trusted-repositories',

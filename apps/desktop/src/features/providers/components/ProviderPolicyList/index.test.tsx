@@ -208,7 +208,7 @@ describe('ProviderPolicyList', () => {
   it('resets to every connected provider On with null', async () => {
     renderList();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Back to the connected order' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset the order' }));
 
     await waitFor(() => expect(writtenPatches().at(-1)?.providerPool).toBeNull());
     expect(screen.getAllByRole('tab', { name: 'On', selected: true })).toHaveLength(3);

@@ -51,14 +51,16 @@ const Harness = () => {
     return null;
   }
   return (
-    <WorkspacePage
-      workspace={workspace}
-      tab={studio.tab}
-      section={studio.section ?? null}
-      row={studio.row ?? null}
-      flow={studio.flow ?? null}
-      onClose={() => undefined}
-    />
+    <ToastProvider>
+      <WorkspacePage
+        workspace={workspace}
+        tab={studio.tab}
+        section={studio.section ?? null}
+        row={studio.row ?? null}
+        flow={studio.flow ?? null}
+        onClose={() => undefined}
+      />
+    </ToastProvider>
   );
 };
 
@@ -80,7 +82,13 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  stubStoryInvoke({ budget_rule_list: () => [], budget_alerts_list: () => [] });
+  stubStoryInvoke({
+    permission_rule_list: () => [],
+    permission_audit_list: () => [],
+    folder_git_probe: () => null,
+    budget_rule_list: () => [],
+    budget_alerts_list: () => [],
+  });
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace });
   useAppStore.setState({ workspaces: [workspace], currentWorkspaceId: WORKSPACE_ID });
@@ -150,11 +158,7 @@ describe('the Workspace page', () => {
       },
     });
     open({ tab: 'projects' });
-    render(
-      <ToastProvider>
-        <Harness />
-      </ToastProvider>,
-    );
+    render(<Harness />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Pull main in payments-api' }, WAIT));
     screen.getByText('3 behind');
@@ -214,11 +218,7 @@ describe('the Workspace page', () => {
       },
     });
     open({ tab: 'overview' });
-    render(
-      <ToastProvider>
-        <Harness />
-      </ToastProvider>,
-    );
+    render(<Harness />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Pull main in payments-api' }, WAIT));
 

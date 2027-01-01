@@ -152,6 +152,7 @@ afterEach(cleanup);
 describe('ConnectionsIndex', () => {
   it('shows every account on one page, in fixed groups, with no tabs', async () => {
     seed({ hasKey: true });
+    useAppStore.setState({ mailAccounts: [], loadMailAccounts: async () => undefined });
     renderAccounts({ workspace: WORKSPACE });
 
     await screen.findByRole('heading', { name: 'Accounts' });
@@ -161,7 +162,7 @@ describe('ConnectionsIndex', () => {
       [...document.querySelectorAll('[data-connections-group]')].map((group) =>
         group.getAttribute('aria-label'),
       ),
-    ).toEqual(['Agents', 'Code and tasks', 'Calendars', 'Fido']);
+    ).toEqual(['Agents', 'Code and tasks', 'Calendars', 'Mail', 'Fido']);
     const agents = screen.getByRole('region', { name: 'Agents' });
     within(agents).getByRole('button', { name: 'Claude, Works' });
     within(agents).getByText('mara.quint@harborline.dev');

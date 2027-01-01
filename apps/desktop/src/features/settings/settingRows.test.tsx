@@ -334,7 +334,7 @@ describe('setting rows that live on the Rules tab', () => {
     const level = SETTING_ROWS.find((row) => row.key === 'stops-for-ok');
     expect(level?.formerNames).toContain('Asks you');
     const limit = SETTING_ROWS.find((row) => row.key === 'spend-limit');
-    expect(limit?.band).toBe('Spend');
+    expect(limit?.formerNames).toContain('Spend');
     expect(rulesSectionOf(SETTING_ROWS.find((row) => row.key === 'pull-request-from')!)).toBe(
       'initiative',
     );

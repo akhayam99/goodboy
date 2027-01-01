@@ -81,16 +81,16 @@ the reading width.
 These pages sit under their heading whatever scope is active, so switching scope
 never moves a row under the pointer (`appSections.ts`).
 
-| Page                  | Id          | Holds                                                                                      |
-| --------------------- | ----------- | ------------------------------------------------------------------------------------------ |
-| About you             | `about-you` | Your name; for the open workspace, What agents know about you, How agents answer you       |
-| Look                  | `general`   | Theme, glass, contrast, When the app opens                                                 |
-| Alerts                | `alerts`    | When an agent needs you                                                                    |
-| Editor, terminal, git | `devtools`  | Open with, Git with Folder for new worktrees, Terminal in Goodboy; `advanced` is its alias |
-| Fido and meetings     | `voice`     | Talking to Fido with **Words you use**, Meetings                                           |
-| Keyboard shortcuts    | `shortcuts` | the shortcut groups                                                                        |
-| Storage               | `storage`   | Storage, ending with the Search band                                                       |
-| Updates and backup    | `backup`    | the Updates band, the update dot, Backup, Start over; `updates` is its alias               |
+| Page                  | Id          | Holds                                                                                |
+| --------------------- | ----------- | ------------------------------------------------------------------------------------ |
+| About you             | `about-you` | Your name; for the open workspace, What agents know about you, How agents answer you |
+| Look                  | `general`   | Theme, glass, contrast, When the app opens                                           |
+| Alerts                | `alerts`    | When an agent needs you                                                              |
+| Editor, terminal, git | `devtools`  | Open with, Git, Worktrees, Terminal in Goodboy; `advanced` is its alias              |
+| Fido and meetings     | `voice`     | Talking to Fido with **Words you use**, Meetings                                     |
+| Keyboard shortcuts    | `shortcuts` | the shortcut groups                                                                  |
+| Storage               | `storage`   | Storage, ending with the Search band                                                 |
+| Updates and backup    | `backup`    | the Updates band, the update dot, Backup, Start over; `updates` is its alias         |
 
 - A band that is saved for one workspace says so in its heading, "for Harborline"
   (`WorkspaceMark`, also on Accounts).

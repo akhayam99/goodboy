@@ -356,13 +356,13 @@ describe('SettingsStudio', () => {
   });
 
   it.each([
-    { section: 'security-findings', tab: 'rules', placed: 'permissions' },
-    { section: 'branches', tab: 'rules', placed: 'branches' },
-  ])('moves the old $section link to the Workspace page', ({ section, tab, placed }) => {
+    { section: 'security-findings', place: { section: 'initiative', row: 'permission-rules' } },
+    { section: 'branches', place: { section: 'branches' } },
+  ])('moves the old $section link to the Workspace page', ({ section, place }) => {
     renderApp({ section });
 
     expect(state.navigate).toHaveBeenCalledWith({
-      studio: { kind: 'workspace', tab, section: placed },
+      studio: { kind: 'workspace', tab: 'rules', ...place },
       mode: 'replace',
     });
   });

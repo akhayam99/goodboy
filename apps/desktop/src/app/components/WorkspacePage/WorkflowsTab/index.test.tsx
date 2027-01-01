@@ -114,7 +114,13 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  stubStoryInvoke({ budget_rule_list: () => [], budget_alerts_list: () => [] });
+  stubStoryInvoke({
+    permission_rule_list: () => [],
+    permission_audit_list: () => [],
+    folder_git_probe: () => null,
+    budget_rule_list: () => [],
+    budget_alerts_list: () => [],
+  });
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace });
   useAppStore.setState({
