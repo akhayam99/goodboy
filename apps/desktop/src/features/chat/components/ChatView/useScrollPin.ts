@@ -5,6 +5,7 @@ import { ownSends } from '../../../../store/slices/agentQueue/ownSends';
 import { anchorTopOf } from './anchorTopOf';
 import { cardUnder } from './cardUnder';
 import { createSwapWatch, type SwapWatch } from './createSwapWatch';
+import { isSentBeforeAsk } from './isSentBeforeAsk';
 import { isLaterAnchor } from './isLaterAnchor';
 import { overflowKeysOf } from './overflowKeysOf';
 
@@ -123,6 +124,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   const pinnedRef = useRef(true);
   const isBehindRef = useRef(false);
   const openedAtRef = useRef(Date.now());
+  const askOpenedAtRef = useRef<number | null>(null);
   const isAnchoredRef = useRef(false);
   const isTurnAnchorRef = useRef(false);
   const isSpacerOnRef = useRef(false);
@@ -302,6 +304,12 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     }
     seenAnchorRef.current = anchorKey;
     if (agentId === null || !ownSends.claim({ agentId })) {
+      measureBehind();
+      return;
+    }
+    const isCardHeld = pinnedRef.current || isAnchoredRef.current;
+    if (isCardHeld && isSentBeforeAsk({ anchorKey, askOpenedAtMs: askOpenedAtRef.current })) {
+      applyFollow();
       measureBehind();
       return;
     }
@@ -577,6 +585,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
 
   const holdForAsk = useCallback(
     ({ isAskOpen }: AskParams) => {
+      askOpenedAtRef.current = isAskOpen ? Date.now() : null;
       frozenSpacerRef.current = null;
       fitTail();
       const isAtEnd = pinnedRef.current || isTurnAnchorRef.current;

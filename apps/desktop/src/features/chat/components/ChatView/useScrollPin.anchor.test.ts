@@ -102,6 +102,7 @@ beforeEach(() => {
 
 afterEach(() => {
   document.body.replaceChildren();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -645,6 +646,31 @@ describe('useScrollPin send anchor', () => {
     act(() => result.current.holdForAsk({ isAskOpen: false }));
 
     expect(tailPx({ tail })).toBe(500 - ANCHOR_TOP - 240);
+  });
+
+  it('leaves an open card in place when a message sent before it is drawn late', () => {
+    const box = { turnTop: 900, turnHeight: 300, scrollTop: 700, clientHeight: 700 };
+    const { result, rerender } = openTurn({ box });
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-03-04T09:02:03.000Z'));
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    const before = box.scrollTop;
+
+    sendOn({ rerender });
+
+    expect(box.scrollTop).toBe(before);
+    expect(result.current.pinned).toBe(true);
+  });
+
+  it('goes to a message sent while the card was open', () => {
+    const box = { turnTop: 900, turnHeight: 300, scrollTop: 700, clientHeight: 700 };
+    const { result, rerender } = openTurn({ box });
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-03-04T09:01:30.000Z'));
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+
+    sendOn({ rerender });
+
+    expect(box.scrollTop).toBe(900 - ANCHOR_TOP);
+    expect(result.current.pinned).toBe(false);
   });
 
   it('anchors a second send on its own turn', () => {

@@ -54,12 +54,13 @@ The browser also lowers `scrollTop` when a group of agents folds above your own 
 
 ### An open ask keeps its place
 
-A card you can press must not move. A question once slid one line down 0.8 s after it landed, and a press meant for the second answer would have sent the first. Five things keep it still, and `apps/desktop/e2e/demo/still.spec.ts` watches the card for two seconds in both engines, after every change of the page and not only once per frame:
+A card you can press must not move. A question once slid one line down 0.8 s after it landed, and a press meant for the second answer would have sent the first. Six things keep it still, and `apps/desktop/e2e/demo/still.spec.ts` watches the card for two seconds in both engines, after every change of the page and not only once per frame:
 
 - The sentence above it is written out at once (`useRevealedMarkdown` finishes when `DecisionListContext` counts an ask).
 - The line that says what runs keeps its empty place under the card when it goes away (`useKeptPlace`). A new turn remounts that line, so the place is remembered in `DecisionScope`, by name, and not in the line: a slow machine once lost it there and the card slid down 44 px.
 - After your own message the room under the turn stops shrinking and the chat follows its end (`holdForAsk`), so a sentence that arrives late goes up, not the card down. This holds for a chat that keeps your message in place and for one that follows its end. When the next question is shorter, the room grows by what the card lost. The room still gives way when the card grows or the view gets shorter, or the top of the card would leave the view above an empty gap.
 - The follow survives rows that are swapped (above).
+- A message you sent before the card opened no longer pulls the view to itself when it is drawn after the card (`isSentBeforeAsk`). One you send while the card is open still does.
 - The follow runs in the task that changed the rows (`createSwapWatch`), not at the next frame. A `ResizeObserver` alone corrects before paint, but until then a press is measured against a card 40 px lower than the one on screen.
 
 Below that is a net, `createPlaceWatch`: a pointer press counts only if the control was in the same place, within 4 px, for the last 300 ms. If not, it does nothing and the card dims for a moment (`PRESS_AGAIN`). A flush control draws its press area wider than its box, and a press on that edge counts when the control has not moved. The first refusal is remembered for 3 s: a press on the same control counts once 300 ms have passed since it, so a page that never stops moving cannot lock you out, however fast you press. A parent that notes the press uses `onClick`, not `onClickCapture`, or it notes a refused one too. The keyboard is never held back, and neither is a press right after your own scroll. `DecisionAsk` has it, so has `usePressGuard`, and any other card with a consequence goes in `StillPress`.
