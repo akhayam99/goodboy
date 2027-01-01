@@ -5,10 +5,22 @@
 > **Not for** which model Auto picks ([routing.md](routing.md)) or how the picker
 > groups models ([model-picker.md](../model-picker.md)).
 
-This page shows how to ship or retire a model, and where a price, an effort level or a CLI version floor lives. The models, their context window, cost tier and
-effort ladder live in `packages/core/src/providers/capabilities.ts` and each
-provider's `catalog.ts`. Folders are named after the CLI, not the provider id, so
-the anthropic catalog is `providers/claude/catalog.ts`.
+## Where the models live
+
+- **The catalogs are code.** The id, family, context window, cost tier, effort
+  ladder and price of each model are in `packages/core/src/providers/`: each
+  provider's `catalog.ts` and `cost.ts`, and `capabilities.ts`. To know what a
+  model is today, read them, not this page. Folders are named after the CLI, not
+  the provider id, so the anthropic catalog is `providers/claude/catalog.ts`.
+- **Two providers have no built-in list.** The models of a provider the user adds
+  (`custom`) are in `custom_providers` and `custom_provider_models`, and an agent
+  the user runs (`acp`) is in `acp_agents`. The store loads them, and every reader
+  goes through `MODEL_CATALOGS` (`readCustomCatalog`, `readAcpCatalog`) and sees
+  them like any catalog. An agent has no price, so its spend says unknown.
+- **SQLite only stores choices**, per workspace or session. A saved value points
+  at a model and never defines one. When the id is no longer in the list the app
+  uses the built-in default, so taking a model out never breaks a workspace that
+  picked it.
 
 ## Ship or retire a model
 
@@ -40,118 +52,61 @@ the anthropic catalog is `providers/claude/catalog.ts`.
   picks `variants[0]`, so paid models sharing a key would start and bill the
   wrong one. `catalog.test.ts` sends every cli id back through
   `resolveModelForProvider` and checks it lands on its own key
-- That is why Codex Sol, Terra and Luna are three ids (`gpt-5.6-sol`,
-  `gpt-5.6-terra`, `gpt-5.6-luna`), each with its own cost tier and price in
-  `codex/cost.ts`
+- That is why the Codex lines (Sol, Terra, Luna) have an id each, with its own
+  cost tier and price in `codex/cost.ts`
 - Old ids still work through `parseLegacyId.ts`, so an id missing from the
   catalog is not always dead
 - `cursor/agent-model-ids.test.ts` checks the chosen Cursor slugs against
   `cursor/agent-model-ids.ts`
 
-### Claude models
+### What a new model changes, per provider
 
-- Floors and default efforts follow Claude Code's model config page. Opus 5.5,
-  Fable 5.2, Sonnet 5.5 and Haiku 5.5 default to `medium`. Sonnet 5 and Sonnet
-  4.6 default to `high`
-- Opus 5.6 and Sonnet 5.6 carry `minCliVersion: '2.1.354'`, the Claude Code
-  release Anthropic names for them, and the prices of the 5.5 pair. The turn
-  default stays Opus 5.5 because it does not read the installed CLI version;
-  Auto takes the 5.6 pair only on a CLI that can run it
-- Sonnet 4.5 left the catalog when Anthropic retired it on November 30, 2026.
-  `parseLegacyId` moves a saved pick of it, by key or by cli id, to Sonnet 5.5
+- **Claude.** Floors and default efforts follow Claude Code's model config page.
+- **Claude and Codex.** The turn default and the chat default do not read the
+  installed CLI version. So they stay on a model that the older CLIs run, while
+  Auto takes the newest one only on a CLI that can run it.
+- **Codex.** A context window is the one Codex gives, not the larger maximum of
+  the API; with none published it takes the smaller known one. The orchestrator's
+  context check reads them. One install's `codex debug models` need not list
+  every model, so an id it omits is checked on OpenAI's Codex model page.
+- **Gemini.** Antigravity's plans decide who runs what, and Goodboy can't read the
+  Google plan. So the turn default and the lower rungs are a model that every plan
+  runs. On a plan without the models of the Hard and Top rungs, those turns fail
+  until the person hides them in the model list. A `cliId` is the base name; the
+  level goes in `agy --effort`.
+- **Moonshot.** It does not take `reasoning_effort` on the K2.x models, so they
+  have no effort levels.
+- **OpenRouter and opencode.** Efforts, windows and ids come from the models.dev
+  registry that opencode reads, and from `opencode models --verbose`. `none` is
+  not an effort level here.
+- **Cursor.** No slug is added or retired without the CLI naming it. What the
+  vendor calls Older models is `legacy`: still selectable, off by default and out
+  of Auto. A model missing from a vendor page is not proof that its slug stopped
+  running. A model the signed-in CLI lists and the catalog does not know reaches
+  the picker through **Check again** ([Listed models](#listed-models)).
 
-### Codex models
+### A model that leaves
 
-- `gpt-6.1-sol` is the Codex turn default and chat default. It needs CLI
-  0.160.0. The two defaults do not read the installed CLI version, so they stay
-  on it while `gpt-6.2-sol` needs a newer CLI
-- `gpt-6.2-sol` is the newest `mid` model. Its `minCliVersion: '0.171.0'`, shared
-  with `gpt-6.2-astra`, makes Auto keep GPT-6.1 Sol and GPT-6 Astra on an older
-  CLI
-- `gpt-6.3-astra` is the newest `expensive` model. Its `minCliVersion: '0.177.3'`
-  is the first CLI whose changelog names it, so a CLI below that keeps GPT-6.2
-  Astra. Its Codex default effort is `low` like the other Astra models; OpenAI
-  publishes none. OpenRouter lists it too, at 1,050,000 tokens
-- `gpt-6.1-terra` needs 0.159.0. `gpt-6-luna` is the `cheap` newest Luna,
-  `gpt-5.6-sol`, `gpt-5.6-terra` and `gpt-5.5` are `legacy` (hidden until shown).
-  Codex took GPT-5.6 Sol off its picker on December 2, 2026, so a CLI too old
-  for any Sol falls to the older Luna. On OpenRouter `gpt-5.6-sol` stays
-  `expensive`
-- `parseLegacyId` moves a saved GPT-5.4, 5.2 or 5.3 Codex pick to `gpt-6.1-terra`
-  and a saved 5.4 mini or 5.3 Codex Spark pick to `gpt-6-luna`
-- A fallback after a failure skips every model the installed CLI cannot run
-  (`planTurnFallback` reads `cliGate`)
-- Context windows: 500k for the Sol models from 6.1 on, 272k for the others, not
-  the larger maximum. OpenAI publishes no Codex window for GPT-6.1 Terra, so it
-  takes 272k. The orchestrator's context check reads them
-- One install's `codex debug models` need not list every model, so an id it omits
-  is checked on OpenAI's Codex model page
+A model its vendor retired is removed from the catalog. `parseLegacyId` moves a
+saved pick of it, by key or by cli id, to the one that replaces it, and its price
+row stays for recorded spend. Never bring a model back to keep saved picks.
 
-### Gemini models
-
-- Antigravity's plans decide who runs what. Gemini 4 Hydrogen runs on every
-  Google plan, Neon and Carbon need Google AI Pro or Ultra, and 3.1 Pro, 3.7
-  Flash and 3.6 Flash are Enterprise only, so they are `legacy`
-- Helium (`gemini-helium`, since December 18, 2026) runs on every plan, is a
-  `cheap` model of its own line, and bills 1.50/7.50 as an `assumed` price: Google
-  publishes no Helium rate that was read, and the cache rate is left out. Neon and
-  Helium have a 512k window in Antigravity
-- Hydrogen is the turn default and the `cheap` model. Auto takes it up to the
-  Standard rung, Carbon on Hard and Neon on Top
-- Goodboy cannot read the Google plan, and no Antigravity refusal text is
-  recorded for `classifyProviderError`. On a plan without Neon or Carbon, a Hard
-  or Top turn fails until you hide them in the model list; then it runs Hydrogen
-- A `cliId` is the base name; the level goes in `agy --effort`
-- 3.8 Flash leaves Antigravity on November 30, 2026, and the catalog no longer
-  lists it. `parseLegacyId` moves a saved pick of it to Hydrogen, and its price
-  row stays for recorded spend
-
-### Moonshot models
-
-- Kimi K3.1 Pro is the turn default. The K3 and K3.1 models offer Low, High and
-  Max, and default to Max
-- The K2.x models are closed to new Moonshot accounts and retire at the end of
-  December 2026, so they are `legacy`. Moonshot does not take `reasoning_effort`
-  on them, so they have no effort levels
-
-### OpenRouter and opencode models
-
-- Efforts, context windows and ids of the newest OpenRouter and opencode entries
-  come from the models.dev registry that opencode reads
-- A free Zen model that leaves the Zen model page becomes `legacy`, or leaves the
-  catalog when a saved pick can move to Big Pickle through `parseLegacyId`: the
-  three that left in December 2026 (Nemotron 3 Ultra, Ling 3.0 Flash Fin, Muse
-  Spark 1.3) did. Flint 1.1, Muse Ember 1.1 and SubQ Savant 1.4 were added from
-  `opencode models`. Hy4 Flash, Iceman and Nemotron 3.5 Super VL were added from
-  `opencode models --verbose`, which prints each window and variant. `none` is
-  not an effort level here, so Hy4 Flash lists High only and Iceman none
-- Sonnet 4.5 left the OpenRouter list when Anthropic retired it. A saved pick of
-  it moves to Sonnet 5.5
-
-### Cursor models
-
-- No Cursor slug is added or retired without the CLI naming it. The vendor's
-  Older models set (Opus 5, 4.8 and 4.7, Fable 5 and 5.1, Sonnet 5 and 4.6, Kimi
-  K3 and K2.7 Code, GLM 5.2, Muse Spark 1.3) is `legacy`: still selectable, off by
-  default and out of Auto. The GPT-5.6 rows stay as they were, because a model
-  missing from a vendor page is not proof that its slug stopped running
-- A model the signed-in CLI lists and the catalog does not know reaches the
-  picker through **Check again** (see [Listed models](#listed-models))
+A model that still runs but is not worth offering is `legacy`: hidden until the
+person shows it.
 
 ### Cheap model
 
 Only Cursor's `getCheapModel` is set by hand, to `auto` in `cli-defaults.ts`. The
 others take the non-legacy cheap entry with the highest catalog `order`, never the
-first in the array, so a newer cheap model (Haiku 5.5, GPT-6 Luna) wins.
+first in the array, so a newer cheap model wins.
 
 ## Effort
 
 - An unsupported level becomes the nearest lower one the model has, else the
   nearest higher one (`clampEffort`), never a failure
 - Only `xhigh` has its own label: **Very high**
-- A model with no published levels (Haiku 4.5; on opencode Big Pickle, MiMo,
-  Nemotron 3.5 Lightning and Flint) gets no effort flag. opencode Zen lists variants per model, so
-  each entry carries only those
+- A model with no published levels gets no effort flag. opencode Zen lists
+  variants per model, so each entry carries only those
 - Cursor puts the effort inside the slug and never gets a flag. Its reachable
   levels depend on the Thinking and Fast toggles
 - There is no `ultracode` level: `claude --help` lists exactly
@@ -167,30 +122,22 @@ family.
 
 ### Copilot models
 
-Copilot lists `auto` (the default) and ids that GitHub's supported models page
-lists and that a Copilot CLI source names exactly: the CLI reference's supported
-models table, a changelog line, or the model list `copilot help config` prints
-for `model`. Keys are short names (`sonnet-5.5`), so one `WEIGHT_BY_KEY` row
-serves every provider; `cliId` is what the CLI gets. A page model with no
-citable CLI id stays out until a CLI source names it (GPT-6.3 Astra, Fable 5.2,
-Gemini 4 Carbon and Neon, MAI Code 2 and MAI Code 2 Flash). Only models the
-supported models page marks as configurable reasoning (the Claude, GPT and Kimi
-models and Codex 5.3, but not Haiku 4.5) carry efforts, and only low, medium and
-high: the CLI accepts `xhigh` and `max` but publishes no per-model list. Haiku
-4.5, the Gemini models, Grok and `auto` get no effort flag. Every window is 200k,
-the one limit read from a real run. The Sol models are `mid`, at the price of
-Sonnet 5.5. GitHub's plan table leaves them, GPT-6.2 Astra, GPT-6 Astra and Opus
-5.5 out of Copilot Pro, so GPT-6.1 Terra shares the Sol weight and comes first in
-the array: it is the `mid` tier pick. A model GitHub retired is removed: Fable 5, Gemini 3.8 Flash and Gemini 4 Argon
-on December 14, 2026 and Kimi K3 on December 18. `parseLegacyId` moves a saved
-pick of them, by key or by cli id, to Fable 5.1, Gemini 4 Hydrogen and `auto`.
-Haiku 4.5 stays as a `legacy` model because only annual individual plans have it.
-The eleven ids the supported models page lists and no CLI source has named yet
-stay out until `copilot help config` prints them. A
-`minCliVersion` is the changelog release that added the model. A model that
-`copilot help config` prints and the changelog does not date takes the version
-of the CLI that printed it, so Grok 4.7 is gated on 1.0.105 and a Grok 4.6 row
-still waits for a source.
+- **An id needs a source.** Copilot lists `auto` (the default) and ids that
+  GitHub's supported models page lists and that a Copilot CLI source names
+  exactly: the CLI reference, a changelog line, or the model list that `copilot
+help config` prints for `model`. A model of the page with no CLI id stays out
+  until a CLI source names it.
+- **Keys are short names** (`sonnet-5.5`), so one `WEIGHT_BY_KEY` row serves every
+  provider. `cliId` is what the CLI gets.
+- **Efforts** are low, medium and high, and only on the models that the page marks
+  as configurable reasoning. The CLI accepts `xhigh` and `max` but publishes no
+  list per model.
+- **The window is 200k for all**, the one limit read from a real run.
+- **Order in the array matters.** GitHub's plan table leaves the strongest models
+  out of Copilot Pro, so a model that every plan has shares their weight and comes
+  first: it is the `mid` tier pick.
+- **`minCliVersion`** is the changelog release that added the model. A model that
+  the changelog does not date takes the version of the CLI that printed it.
 
 ## Prices
 
@@ -206,9 +153,7 @@ still waits for a source.
   `costCoverage` reports its spend as approximate (Cursor `auto`, billed at the
   rate of the model it routes to)
 - Cursor bills by its own list (`cursor.com/docs/models-and-pricing`), not the
-  vendor's. Every Haiku 5.5 combo on Cursor needs Max Mode, which Cursor keeps
-  only on legacy plans
-- Gemini 4 Carbon carries on Cursor the same post launch rate as on Gemini
+  vendor's
 - Claude's `priceFor` reads a short or dressed id (`sonnet-5.5`, a `[1m]` tail, a
   date tail, an `anthropic/` prefix) as the full `claude-*` key before it falls
   back to the Sonnet 4.6 rate, so an alias never bills at the wrong model's rate.
@@ -236,19 +181,12 @@ second rate: a write kept for one hour bills at 2 times
 A price row can carry `changes`, a list of dated rates (`ModelPriceChange` in
 `provider-registry.ts`). `priceAt` picks the latest change that has started at the
 turn's time, and `computeGeminiCostUsd` takes that time as `at` (now when absent).
-Gemini 3.6, 3.7 and 3.8 Flash bill 0.75/3.75 per Mtok (cached 0.075) until
-December 31, 2026 and 1.50/7.50 (cached 0.15) from January 1, 2027, both in
-`gemini/cost.ts`. No test depends on the date of the day.
-
-Gemini 4 Carbon carries 4/20 (cached 0.20), the rate Google lists from December
-1, 2026, and not the lower launch rate that ended the day before.
+The dated rows are in `gemini/cost.ts`. No test depends on the date of the day.
 
 ### Prices by prompt size
 
 A row with a higher rate above a prompt size has an `aboveLevel` (`ModelPrice` in
-`provider-registry.ts`): Haiku 5.5 above 100,000 prompt tokens, Codex above 272k,
-Gemini 3.1 Pro above 200k, Cursor's Grok 4.7 above 256k. The size is per request
-and counts cached tokens.
+`provider-registry.ts`). The size is per request and counts cached tokens.
 
 - `priceLevels.ts` bills each request in `ProviderUsage.largeRequests` at its own
   level and the rest of the turn at the lower one
@@ -258,9 +196,8 @@ and counts cached tokens.
 
 ## CLI version gate
 
-- `minCliVersion` on a catalog model is the oldest CLI that runs it. The Codex
-  0.162.1 floor of GPT-6 Sol and GPT-6 Luna is the first version whose
-  `codex debug models` was read, so it can only fall
+- `minCliVersion` on a catalog model is the oldest CLI known to run it. A floor
+  read from one install can only fall
 - Write a floor only when a refusal, a release note or the CLI's model list names
   it. A refusal on an older CLI is left to `learnCliRequirement`, which stores the
   required version per provider and model in `provider.cliRequirements`, so the

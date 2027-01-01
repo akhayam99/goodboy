@@ -92,7 +92,7 @@ Per tool:
 - **The connection itself.** Only you can connect, disconnect or check a
   connection. No agent can.
 - **Draft first.** Pull requests and merge requests an agent opens start as
-  drafts unless it asks for ready. Slack works the same way: in Connections >
+  drafts unless it asks for ready. Slack works the same way: in Accounts >
   Slack, set replies and reactions to Allowed, Ask first or Never. Ask first
   queues the message instead of posting it.
 - **A lost answer from Slack.** When Slack doesn't answer an allowed reply,

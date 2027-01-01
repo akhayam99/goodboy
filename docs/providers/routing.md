@@ -8,8 +8,9 @@
 
 ## How Auto picks
 
-When you leave a model on **Auto**, Goodboy picks the provider, model and effort for you. A child of the Lead and a workflow step pick by weight: the Lead or
-the step asks for heavy, standard or light and an effort, and the first model of
+When you leave a model on **Auto**, Goodboy picks the provider, model and effort
+for you. A child of the Lead and a workflow step pick by weight: the Lead or the
+step asks for heavy, standard or light and an effort, and the first model of
 that weight with room runs (the weight bullets of [Candidates](#candidates)). Roles
 and tasks have no model setting of their own. For the chat, the Lead and the
 background jobs Auto picks the model chosen for that job on the default provider,
@@ -255,8 +256,7 @@ On in order, the rest Off, the saved default first) or a list of entries
 every connected provider On, in today's order.
 
 - `parseProviderPolicy`, `override-row.ts` and `settings_overrides.rs` read both
-  shapes. A 0.15.4 build reads entries as `null` and falls back to every provider,
-  and the backup bundle carries either shape at the same schema version
+  shapes, and the backup bundle carries either one at the same schema version
 - One writer, `setProviderPolicy`, patches the policy and the default provider
   together. Writes queue per workspace (`patch_workspace_overrides`) and send only
   changed keys, so two quick edits, even from two windows, keep both. A value of
