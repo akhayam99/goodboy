@@ -306,7 +306,14 @@ const GIT_LATER_STATES: ReadonlyArray<GitLaterState> = [
   'publish-failed',
 ];
 
-const PICK_STATES: ReadonlyArray<PickSceneState> = ['code', 'docs', 'inside', 'big'];
+const PICK_STATES: ReadonlyArray<PickSceneState> = [
+  'code',
+  'docs',
+  'inside',
+  'big',
+  'local',
+  'mixed',
+];
 
 const FOLDERS_STATES: ReadonlyArray<FoldersSceneState> = ['home', 'settings'];
 

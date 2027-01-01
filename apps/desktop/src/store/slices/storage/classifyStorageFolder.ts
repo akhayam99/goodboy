@@ -1,3 +1,4 @@
+import { isUsedByProject } from '../../../features/storage/isUsedByProject';
 import type { StorageBucket, StorageFolder, StorageFolderStatus } from './types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -32,6 +33,9 @@ export const storageFolderStatus = ({
   if (folder.facts === null) {
     return 'checking';
   }
+  if (isUsedByProject({ folder })) {
+    return 'in-use';
+  }
   if (folder.facts.verdict === 'safe' && liveTerminals > 0) {
     return 'terminal-open';
   }
@@ -49,7 +53,10 @@ export const storageFolderBucket = ({ folder, now }: FolderAtParams): StorageBuc
   if (folder.origin === 'in-use') {
     return 'in-use';
   }
-  return isStorageFolderKept({ folder, now }) ? 'kept' : 'review';
+  if (isStorageFolderKept({ folder, now })) {
+    return 'kept';
+  }
+  return isUsedByProject({ folder }) ? 'in-use' : 'review';
 };
 
 export const storageFolderLastChange = ({ folder }: FolderParams): number | null => {

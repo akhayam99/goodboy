@@ -88,4 +88,17 @@ describe('the pick scenes of a plain folder', () => {
     expect(row.getByText('Looks like documents: 640 files, most of them video')).toBeDefined();
     expect(row.getByText('acme-research holds 38 GB, mostly video.')).toBeDefined();
   });
+
+  it('local says that agents work in the folder of a repository that nothing online knows', async () => {
+    await mount({ state: 'local' });
+
+    screen.getByText(/^Agents edit files in place/);
+    expect(screen.queryByText(/on their own branch/)).toBeNull();
+  });
+
+  it('mixed says both for a folder with online and local repositories', async () => {
+    await mount({ state: 'mixed' });
+
+    screen.getByText('Agents use branches in online projects, and edit the others in place.');
+  });
 });
