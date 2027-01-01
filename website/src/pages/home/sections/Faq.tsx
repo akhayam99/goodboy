@@ -19,10 +19,14 @@ export const Faq = () => (
         {HOME_FAQ.items.map((item) => (
           <FaqItem key={item.question} question={item.question}>
             <p>{item.answer}</p>
-            {item.link === undefined ? null : (
-              <a className="refLink" href={item.link.href}>
-                {item.link.label}
-              </a>
+            {item.links === undefined ? null : (
+              <div className="faqLinks">
+                {item.links.map((link) => (
+                  <a key={link.href} className="refLink" href={link.href}>
+                    {link.label}
+                  </a>
+                ))}
+              </div>
             )}
           </FaqItem>
         ))}

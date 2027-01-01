@@ -22,7 +22,10 @@ export const REVIEW_AGENT_PR_GUIDE = {
         "Before you read a line of code, compare the list of changed files with the goal. An agent that was asked to retry a failed refund in payments-api shouldn't touch the invoice formatter. If it did, find out why before you review the rest.",
         'Look at the size next. A diff ten times larger than you expected usually means the agent solved a wider problem than yours, or rewrote code it could have left alone.',
       ],
-      links: [{ label: 'Read the code', href: `${SITE.doc('review')}#read-the-code` }],
+      links: [
+        { label: 'Read the code', href: `${SITE.doc('review')}#read-the-code` },
+        { label: 'Give each agent one goal', href: SITE.guides.parallel },
+      ],
     },
     {
       id: 'plan-and-decisions',

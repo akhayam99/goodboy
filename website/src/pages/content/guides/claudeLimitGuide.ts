@@ -95,6 +95,9 @@ export const CLAUDE_LIMIT_GUIDE = {
       ],
       steps: [
         {
+          text: 'Cancel the automatic wait first. Press Esc at an empty prompt, or Ctrl+C, until the line says it is cancelled. Skip this and Claude starts again at the reset, on the same files as the new agent. In the desktop app, untick Auto-continue when limits reset.',
+        },
+        {
           text: 'Save the work on its branch, finished or not. The next agent reads the diff much better than a description of it.',
           command: 'git add -A && git commit -m "wip: stopped at Claude limit"',
         },

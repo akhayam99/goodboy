@@ -148,7 +148,7 @@ export const CONTEXT_GUIDE = {
       id: 'in-goodboy',
       heading: 'How Goodboy does it',
       paragraphs: [
-        'You can do all of this with files. Goodboy does it for you: the goal, the numbered decisions with their reasons and a running summary stay with the session, and every agent on it starts from them, whichever vendor it comes from. Pick a role on the Context tab to read the page exactly as that agent gets it.',
+        "You can do all of this with files. Goodboy does it for you: the goal, the numbered decisions with their reasons and a running summary stay with the session, whichever vendor each agent comes from. Agents that plan, write or review get the decisions. A scout doesn't, and an agent the Lead starts gets the goal and a brief the Lead wrote for its job. Pick a role on the Context tab to read the page exactly as that agent gets it.",
       ],
       figure: 'context',
       links: [
@@ -160,7 +160,7 @@ export const CONTEXT_GUIDE = {
   ],
   cta: {
     heading: 'Write a decision once',
-    lead: 'Install Goodboy and start a session. The next agent on it reads what you decided.',
+    lead: 'Install Goodboy and start a session. The next one that plans, writes or reviews reads what you decided.',
   },
   related: [SITE.guides.forget, SITE.guides.handoff, SITE.guides.agentsMd, SITE.guides.workflow],
 } as const satisfies Guide;

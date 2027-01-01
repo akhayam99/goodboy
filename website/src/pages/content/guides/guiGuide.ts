@@ -95,7 +95,7 @@ export const GUI_GUIDE = {
           text: 'Find out who pays. With Claude Code, run /usage in the terminal before and after a task in the app. If your plan did not move, look for an API key in the settings: you may be paying per token.',
         },
         {
-          text: 'Ask for something it should not do alone, such as deleting a file outside the repository. You want to see the question in the window, and to see it again when you look away and come back.',
+          text: 'Ask for something it should not do alone, such as creating an empty file in your home folder. You want to see the question in the window, and to see it again when you look away and come back.',
         },
         {
           text: 'Close the app and look for the session from the terminal. If it is listed, your history stays with the CLI and leaving the app costs you nothing.',
