@@ -1,7 +1,9 @@
 # Doors and the click rule
 
-> **Read this when** you change a door, Send to agent or `openTarget`.
-> **Not for** the keymap and ⌘K ([keys.md](keys.md)).
+> **Read this when** you change what opens a tab, where a link, a file or a
+> folder opens (`openTarget`), Send to agent, the Figma read, a tab lent to a
+> Scout, or what an agent may click and type and when it asks. **Not for** the
+> keymap and ⌘K ([keys.md](keys.md)).
 
 ## Doors
 

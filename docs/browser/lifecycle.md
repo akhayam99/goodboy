@@ -1,4 +1,4 @@
-# Tab lifecycle and profiles
+# Tab lifecycle
 
 > **Read this when** you change when a tab sleeps, closes or comes back, the
 > host lock, reload without cache, or what the browser costs in commits and
