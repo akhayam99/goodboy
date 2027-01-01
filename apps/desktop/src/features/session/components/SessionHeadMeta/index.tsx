@@ -10,6 +10,7 @@ type Props = {
   readonly model: string | null;
   readonly provider: ProviderId | null;
   readonly isProviderNamed: boolean;
+  readonly memory?: ReactNode;
   readonly place: string | null;
   readonly steps?: ReactNode;
 };
@@ -19,6 +20,7 @@ export const SessionHeadMeta = ({
   model,
   provider,
   isProviderNamed,
+  memory = null,
   place,
   steps = null,
 }: Props) => (
@@ -37,6 +39,7 @@ export const SessionHeadMeta = ({
         </span>
       </>
     )}
+    {memory}
     {steps}
     {place === null || place === '' ? null : (
       <span

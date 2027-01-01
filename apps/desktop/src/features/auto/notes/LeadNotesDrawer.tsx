@@ -3,6 +3,10 @@ import type { SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { EMPTY_ARRAY, useAppStore } from '../../../store';
 import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
+import { NAMES } from '../../../shared/utils/names';
+import { useAutoTreeViews } from '../useAutoTreeViews';
+import { LeadFactView } from './LeadFactView';
+import { leadFactsOf } from './leadFactsOf';
 import { lockLeadHeading } from './lockLeadHeading';
 import { LeadNoteRowView } from './LeadNoteRowView';
 import { leadAgentsLineOf, leadNoteRowsOf, leadNoteWriteOf } from './leadNotesRowsOf';
@@ -15,10 +19,11 @@ type Props = {
 export const LeadNotesDrawer = ({ sessionId, onClose }: Props) => {
   const slots = useAppStore((state) => state.sessionSlots[sessionId] ?? EMPTY_ARRAY);
   const agents = useAppStore((state) => state.sessionPhaseRuns[sessionId] ?? EMPTY_ARRAY);
+  const views = useAutoTreeViews({ sessionId });
   const rows = leadNoteRowsOf({ slots });
   return (
     <DrawerFrame
-      title="Notes"
+      title={NAMES.notes}
       icon={CONCEPT_ICONS.context}
       iconClassName="text-muted-foreground"
       meta="Your own edit is never overwritten."
@@ -46,6 +51,9 @@ export const LeadNotesDrawer = ({ sessionId, onClose }: Props) => {
               );
             }}
           />
+        ))}
+        {leadFactsOf({ view: views.at(-1) ?? null }).map((fact) => (
+          <LeadFactView key={fact.heading} fact={fact} />
         ))}
         <section data-lead-note="Agents" className="flex min-w-0 flex-col gap-1">
           <h3 className="text-ui text-foreground">Agents</h3>

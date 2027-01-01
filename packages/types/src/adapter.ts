@@ -107,7 +107,7 @@ export type TurnEvent =
       kind: 'decision_note';
       runId: ProviderRunId;
       message: string;
-      memory?: 'shortened';
+      memory?: 'shortened' | 'moved' | 'renewed';
       at: IsoDateTime;
     }
   | {

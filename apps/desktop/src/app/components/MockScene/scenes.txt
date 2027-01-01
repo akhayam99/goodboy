@@ -658,6 +658,8 @@ lead-live-rows
 lead-live-running
 lead-live-thinking
 lead-live-waiting
+lead-memory-moved
+lead-memory-notes
 lead-permission-edit
 lead-permission-long
 lead-permission-marked

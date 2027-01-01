@@ -74,7 +74,7 @@ describe('the text a delivery hands to the Lead turn', () => {
     expect(
       text.split('EARLIER IN THIS CONVERSATION, OLDEST FIRST')[1]?.split('RUN LEDGER')[0],
     ).not.toContain('question one');
-    expect(text).toContain('GOAL: question one');
+    expect(text).toContain('FIRST ASK: question one');
     expect(text).toContain('question two');
     expect(text).toContain('question three');
     expect(text).toContain('question four');

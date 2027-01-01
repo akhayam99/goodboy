@@ -69,6 +69,14 @@ export const AUTO_USER_ASKS_CHARS = 12_000;
 
 export const AUTO_OLD_ASK_CHARS = 80;
 
+export const AUTO_ANSWERS_MAX = 20;
+
+export const AUTO_FILES_MAX = 60;
+
+export const AUTO_REPORTS_CHARS = 12_000;
+
+export const AUTO_REPORT_CHARS = 4_000;
+
 export const AUTO_REVISE_ASK_CHARS = 240;
 
 export const AUTO_BRIEF_VERSION = 2;

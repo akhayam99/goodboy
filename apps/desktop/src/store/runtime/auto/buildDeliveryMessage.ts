@@ -9,6 +9,9 @@ import {
   buildMountsLine,
   openPullRequestLineOf,
   userAsksBlockOf,
+  answersGivenBlockOf,
+  filesChangedBlockOf,
+  reportsBlockOf,
   buildStateDigest,
   isResultsPayload,
   isUserPayload,
@@ -300,6 +303,60 @@ const earlierUserAsksOf = async ({
   return asks.slice(1);
 };
 
+const answersGivenOf = async ({
+  db,
+  tree,
+  rows,
+}: ExchangesParams): Promise<ReadonlyArray<string>> => {
+  const current = new Set(rows.map((row) => String(row.id)));
+  const earlier = await listAutoOutbox({
+    db,
+    treeId: tree.id,
+    states: ['accepted'],
+    kinds: ['user'],
+  });
+  return earlier.flatMap((row): ReadonlyArray<string> =>
+    !current.has(String(row.id)) &&
+    isUserPayload(row.payload) &&
+    (row.payload.origin === 'permission' || row.payload.origin === 'answers')
+      ? [carriedRequestOf({ payload: row.payload, text: row.payload.text })]
+      : [],
+  );
+};
+
+const changedPathsOf = ({
+  delegations,
+}: Pick<DigestParams, 'delegations'>): ReadonlyArray<string> =>
+  delegations.flatMap(
+    (delegation) =>
+      storedResultOf({ value: delegation.result })
+        ?.verified.changedFiles.filter((file) => file.ownership === 'attempt')
+        .map((file) => file.path) ?? [],
+  );
+
+const earlierReportsOf = async ({
+  db,
+  tree,
+  rows,
+}: BodiesParams): Promise<ReadonlyArray<DeliveryArtifactBody>> => {
+  const current = resultArtifactIds({ rows });
+  const ledger = await listAutoArtifactLedger({ db, treeId: tree.id });
+  return ledger
+    .filter(
+      (row) =>
+        row.status === 'active' &&
+        !current.includes(row.artifact.artifactId) &&
+        !isLeadPlanOwner({ ownerDelegationId: row.artifact.ownerDelegationId }),
+    )
+    .map((row) => ({
+      id: row.artifact.artifactId,
+      kind: row.artifact.kind,
+      title: row.title,
+      revision: row.revision,
+      body: row.sourceText,
+    }));
+};
+
 type CurrentChangeParams = {
   readonly payload: unknown;
   readonly entries: ReadonlyArray<AutoLedgerEntry>;
@@ -380,6 +437,9 @@ export const buildDeliveryMessage = async ({
     userActsLine,
     level: (await readSessionReach({ db, sessionId: tree.sessionId })).level,
     asksBlock: userAsksBlockOf({ asks: await earlierUserAsksOf({ db, tree, rows }) }),
+    answersBlock: answersGivenBlockOf({ answers: await answersGivenOf({ db, tree, rows }) }),
+    filesBlock: filesChangedBlockOf({ paths: changedPathsOf({ delegations }) }),
+    reportsBlock: reportsBlockOf({ reports: await earlierReportsOf({ db, tree, rows }) }),
     digestBlock: buildStateDigest({ delegations: digest, nowMs }),
     openDigestBlock: buildStateDigest({ delegations: digest, nowMs, isOpenOnly: true }),
     artifactsBlock: buildArtifactBodiesBlock({ artifacts: bodies }),

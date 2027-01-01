@@ -161,6 +161,8 @@ key never passes.
   of its own, so the fence still opens.
 - A gap in the middle reads `[n older turns left out]`, then lists what the user asked in
   them, one short line each, in an eighth of the room. Older ones are counted.
+- After the turns comes the work done so far: the files edited and the last commands with
+  how each ended, never their output (`workSoFarBlockOf`).
 - It returns `{ text, carried, leftOut, isShortened }`, never an empty block
   with nothing said.
 - The turns come from `fullTranscriptOf`: the transcript in memory when it is

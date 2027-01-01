@@ -79,12 +79,13 @@ export const runLedgerBlockOf = async ({
   const all = delegations ?? (await listAutoDelegations({ db, treeId: tree.id }));
   const own = all;
   const outbox = await listAutoOutbox({ db, treeId: tree.id });
-  const goalRow = outbox.find(
+  const asked = outbox.filter(
     (row) =>
       row.kind === 'user' &&
       isUserPayload(row.payload) &&
       (row.payload.origin === undefined || row.payload.origin === 'operator'),
   );
+  const [goalRow] = asked;
   const goal =
     goalRow !== undefined &&
     isUserPayload(goalRow.payload) &&
@@ -151,6 +152,7 @@ export const runLedgerBlockOf = async ({
   });
   return runLedgerOf({
     goal,
+    isGoalOld: asked.length > 1,
     steps,
     done,
     decided: ruled.map(decisionLineOf),

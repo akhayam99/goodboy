@@ -401,6 +401,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
         isLost: isSessionLost,
         isLead: earlyAgentKind === 'auto',
       }),
+      memory: 'renewed',
       at: now(),
     });
     return await retryTurn({ provider, model: spawnModel, isSessionLost: true });

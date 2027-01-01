@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { EarlierToolCall, EarlierWork } from './earlierWorkOf';
+import type { EarlierWork } from './earlierWorkOf';
+import type { EarlierToolCall } from './workOfEvents';
 import { earlierWorkNotice } from './earlierWorkNotice';
 
 type ShellParams = {

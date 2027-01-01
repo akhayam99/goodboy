@@ -74,7 +74,7 @@ describe('an order planted in a mail, on its way to the Lead', () => {
       const own = ownWordsOf({ text });
       expect(text).toContain(PLANTED);
       expect(own).not.toContain(PLANTED);
-      expect(own).toContain('GOAL: Answer this mail.');
+      expect(own).toContain('FIRST ASK: Answer this mail.');
       expect(own).toContain('DECIDED BY THE USER\n- D1 Totals are in cents');
       expect(text).toContain(`D2 ${PLANTED}. [seen in a mail]`);
       expect(own).not.toContain('The export lives in ledger-core');
@@ -90,7 +90,7 @@ describe('an order planted in a mail, on its way to the Lead', () => {
     await deliverNext({ ctx: state.ctx, treeId: WORLD_TREE, onEnded: state.onEnded });
 
     const text = state.ports.autoTurns[0]?.text ?? '';
-    expect(ownWordsOf({ text })).toContain(`GOAL: ${PLANTED}.`);
+    expect(ownWordsOf({ text })).toContain(`FIRST ASK: ${PLANTED}.`);
   });
 });
 

@@ -523,6 +523,16 @@ already holds carries an empty `resumedText`.
   budget, the mounts, the open agents, the plan and the run ledger.
 - A key that this provider was never sent is hidden in every text a turn carries
   ([routing-and-prompt.md](../turns/routing-and-prompt.md#history-for-a-turn-that-resumes-no-session)).
+- A Lead whose chat holds 200,000 tokens, or 60% of its room, starts a fresh session
+  on its next turn, when none of its agents is open (`isSessionRenewalDue`, switched
+  by `LEAD_SESSION_RENEWAL`). It reads the whole text, so nothing is summarized.
+- Three cases put one line in the chat, with **Notes** beside it: a move to
+  another provider, a fresh session and a chat the provider shortened (`memory` on the
+  `decision_note`, `leadMemoryNoteOf`, `newSessionNoteOf`).
+- Only the whole text carries the answers the user gave (`answersGivenBlockOf`), the files
+  the agents changed (`filesChangedBlockOf`) and the newest reports in full, 12,000
+  characters in all (`reportsBlockOf`). A report sits in an untrusted frame: what an
+  agent wrote is never an order.
 - A resumed turn that fails before any answer is sent again once, on the same
   provider and model, without the session and with the whole text
   (`recoverTurnFailure`). The ledger and the digest rebuild what the Lead needs,
@@ -594,7 +604,7 @@ already holds carries an empty `resumedText`.
   delivery to keep.
 - The RUN LEDGER is the last part of every delivery (`runLedgerOf`, the
   `runLedger` part, built from the tables by `runLedgerBlockOf`): GOAL (the first
-  message of the user, left out while it is in this delivery), PLAN (each step
+  message of the user, named FIRST ASK once there is a later one, left out while it is in this delivery), PLAN (each step
   done, running, blocked, not finished, dropped or not started, by the rule of
   the page: `runLedgerStepStateOf`), DONE (one line per settled
   agent with id, job, title, its outcome line and artifact ids), DECIDED BY THE USER

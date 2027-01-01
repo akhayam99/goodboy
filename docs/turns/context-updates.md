@@ -109,7 +109,8 @@ block uses too). The frame around what agents wrote comes on top. A summary from
 - The dock shows "Notes updated" with **See notes** when a pass changed the
   goal, a decision or the summary. It opens the `lead-notes` drawer
   (`LeadNotesDrawer`): the five headings and the agents line, each heading
-  editable through `leadNoteWriteOf`. The drawer is never saved in the window
+  editable through `leadNoteWriteOf`, then the plan and the files changed, read only
+  (`leadFactsOf`). The drawer is never saved in the window
   layout (`UNSAVED_DRAWER_KINDS`), so a rollback opens the session without it.
 
 ## The decisions ledger

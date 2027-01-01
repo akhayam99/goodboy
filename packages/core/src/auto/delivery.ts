@@ -48,6 +48,9 @@ export type BuildDeliveryParams = Readonly<{
   digestBlock: string;
   asksBlock?: string;
   exchangesBlock?: string;
+  answersBlock?: string;
+  filesBlock?: string;
+  reportsBlock?: string;
   planBlock?: string;
   artifactsBlock: string;
   attachmentsBlock?: string;
@@ -380,6 +383,9 @@ export const buildDeliveryParts = ({
   digestBlock,
   asksBlock = '',
   exchangesBlock = '',
+  answersBlock = '',
+  filesBlock = '',
+  reportsBlock = '',
   planBlock = '',
   artifactsBlock,
   attachmentsBlock = '',
@@ -432,7 +438,10 @@ export const buildDeliveryParts = ({
       text: digestBlock,
       ...(openDigestBlock !== undefined && { resumedText: openDigestBlock }),
     },
+    { name: 'files', text: filesBlock, resumedText: '' },
+    { name: 'reports', text: reportsBlock, resumedText: '' },
     { name: 'asks', text: asksBlock, resumedText: '' },
+    { name: 'answers', text: answersBlock, resumedText: '' },
     { name: 'exchanges', text: exchangesBlock, resumedText: '' },
     newsPart({ name: 'refusals', text: refusalsBlock({ payloads: refusals }) }),
     newsPart({ name: 'results', text: resultsBlock({ payloads: results, childLabels }) }),

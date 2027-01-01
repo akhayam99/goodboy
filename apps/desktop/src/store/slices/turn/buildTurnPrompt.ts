@@ -50,11 +50,14 @@ import type { StartedTurn } from './startTurnRun';
 import { selectBlockedModels } from '../providers/selectBlockedModels';
 import { activePlanOf } from './activePlanOf';
 import { isLeadResumeOf } from './leadResume/isLeadResumeOf';
+import { isSessionRenewalDue } from './leadResume/isSessionRenewalDue';
+import { leadMemoryNoteOf } from './leadResume/leadMemoryNoteOf';
 import { isWholeTextDue } from './leadResume/isWholeTextDue';
 import { leadResumePromptOf } from './leadResume/leadResumePromptOf';
 import { resumeSessionIdOf } from './importedHistory/resumeSessionIdOf';
 import { isHistoryReplayed } from './priorTurns/isHistoryReplayed';
 import { replayedEventsOf } from './priorTurns/replayedEventsOf';
+import { workSoFarBlockOf } from './priorTurns/workSoFarBlockOf';
 
 type Params = Readonly<{
   get: GetFn;
@@ -123,12 +126,31 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   const agentRowEarly =
     (get().sessionPhaseRuns[sessionId] ?? []).find((s) => s.id === activeAgentId) ?? null;
   const earlyAgentKind = turnAgentKind;
-  const isLeadResume = isLeadResumeOf({
+  const isLeadResumable = isLeadResumeOf({
     input: ctx.input,
     agent: agentRowEarly,
     provider,
     kind: earlyAgentKind,
   });
+  const isRenewed =
+    isLeadResumable &&
+    (await isSessionRenewalDue({ get, sessionId, agentId: activeAgentId, provider, model }));
+  const isLeadResume = isLeadResumable && !isRenewed;
+  const memoryNote = leadMemoryNoteOf({
+    input: ctx.input,
+    kind: earlyAgentKind,
+    agent: agentRowEarly,
+    provider,
+    isRenewed,
+  });
+  if (memoryNote !== null) {
+    get().appendTurnEvent(activeAgentId, sessionId, {
+      kind: 'decision_note',
+      runId: ctx.runId,
+      ...memoryNote,
+      at: ctx.now(),
+    });
+  }
   const isNewsEnough = isLeadResume && !(await isWholeTextDue({ get, agentId: activeAgentId }));
   if (isNewsEnough && ctx.input.leadResumeContent !== undefined) {
     resolvedPrompt = leadResumePromptOf({
@@ -278,15 +300,23 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     resumeSessionId,
     isSessionLost,
   });
-  const priorTurns = isReplayed
-    ? buildPriorTurnsBlock({
-        transcripts: replayedEventsOf({
-          provider,
-          events: await fullTranscriptOf({ get, agentId: activeAgentId }),
-        }),
-        maxTokens: PRIOR_TURNS_BUDGET_TOKENS,
+  const replayedEvents = isReplayed
+    ? replayedEventsOf({
+        provider,
+        events: await fullTranscriptOf({ get, agentId: activeAgentId }),
       })
     : null;
+  const priorTurns =
+    replayedEvents === null
+      ? null
+      : buildPriorTurnsBlock({
+          transcripts: replayedEvents,
+          maxTokens: PRIOR_TURNS_BUDGET_TOKENS,
+        });
+  const workSoFar =
+    replayedEvents === null
+      ? ''
+      : workSoFarBlockOf({ events: replayedEvents, workingDir: ctx.workingDir });
 
   const agentRowForVerbosity =
     (get().sessionPhaseRuns[sessionId] ?? []).find((r) => r.id === activeAgentId) ?? null;
@@ -306,7 +336,7 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     clusterBoundary,
     currentPlan: currentPlan === null ? '' : renderCurrentPlan(currentPlan),
     goalAttachments: goalAttachmentsBlock,
-    priorTurns: priorTurns?.text ?? '',
+    priorTurns: [priorTurns?.text ?? '', workSoFar].filter((block) => block !== '').join('\n\n'),
     verbosity: verbosityHint,
   };
   resolvedPrompt = composeHandoffBody(handoffBodyLayers);

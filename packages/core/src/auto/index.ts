@@ -658,3 +658,6 @@ export {
   type GuideStep,
 } from './guideSpec';
 export { carriedRequestOf } from './carriedRequestOf';
+export { answersGivenBlockOf } from './answersGivenBlockOf';
+export { filesChangedBlockOf } from './filesChangedBlockOf';
+export { reportsBlockOf } from './reportsBlockOf';

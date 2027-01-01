@@ -31,6 +31,7 @@ export type RunLedgerRefusal = Readonly<{
 
 export type RunLedgerParams = Readonly<{
   goal: string;
+  isGoalOld?: boolean;
   steps: ReadonlyArray<RunLedgerStep>;
   done: ReadonlyArray<RunLedgerDone>;
   decided: ReadonlyArray<string>;
@@ -118,6 +119,7 @@ const notedBlocksOf = ({ lines }: LinesParams): ReadonlyArray<string> =>
 
 export const runLedgerOf = ({
   goal,
+  isGoalOld = false,
   steps,
   done,
   decided,
@@ -129,7 +131,9 @@ export const runLedgerOf = ({
     RUN_LEDGER_HEADER,
     ...(goal.trim() === ''
       ? []
-      : [`GOAL: ${saidLineOf({ text: goal, max: GOAL_CHARS, quoteMax: GOAL_CHARS })}`]),
+      : [
+          `${isGoalOld ? 'FIRST ASK' : 'GOAL'}: ${saidLineOf({ text: goal, max: GOAL_CHARS, quoteMax: GOAL_CHARS })}`,
+        ]),
     ...ledgerSectionOf({ name: 'PLAN', lines: steps.map((step) => ledgerStepLineOf({ step })) }),
   ];
   const tail = [
