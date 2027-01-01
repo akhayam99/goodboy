@@ -42,17 +42,17 @@ export const FeaturesPage = () => {
                   <a className="refLink" href={SITE.docs}>
                     Full reference
                   </a>
-                  <a className="refLink" href="/">
-                    What Goodboy is
-                  </a>
-                  <a className="refLink" href={SITE.guides.gui}>
-                    Why a window for agents
-                  </a>
                   {LATEST_VERSION === '' ? null : (
                     <a className="refLink" href={SITE.release(LATEST_VERSION)}>
                       New in {LATEST_VERSION}
                     </a>
                   )}
+                  <a className="refLink" href="/">
+                    What Goodboy is
+                  </a>
+                  <a className="refLink" href={SITE.guides.gui}>
+                    Agents in a window
+                  </a>
                 </div>
               </Statement>
             </div>
