@@ -4,7 +4,7 @@ import { posix, resolve } from 'node:path';
 
 const UNREAD_PAGES = new Set(['CHANGELOG.md']);
 const FENCE = /^\s*```/;
-const MARKDOWN_LINK = /\]\(([^)#\s]*)(?:#([^)\s]*))?(?:\s+"[^"]*")?\)/g;
+const MARKDOWN_LINK = /\]\(([^)#\s]*)(?:#([^)\s]*))?(?:\s+(?:"[^"]*"|'[^']*'))?\)/g;
 const HTML_LINK = /\bhref="([^"#]*)(?:#([^"]*))?"/g;
 const EXTERNAL_TARGET = /^[a-z][a-z0-9+.-]*:/;
 

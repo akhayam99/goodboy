@@ -3,7 +3,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isKnownTestPath, isTestPath, pathEndingsOf, unknownScriptsOf } from './lib/docNames.mjs';
-import { listPages, numberedLines } from './lib/docPages.mjs';
+import { linksOf, listFiles, listPages, numberedLines } from './lib/docPages.mjs';
 
 const ROOT_DIRECTORY =
   process.env.DOC_REFS_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -16,7 +16,6 @@ const FILE_NAME = /^(?:[A-Za-z0-9_.@-]+\/)*([A-Za-z0-9_@-][A-Za-z0-9_.@-]*\.(?:t
 const FILE_PLACEHOLDER = /(?:^|[/])(name|foo|Name|useFoo|useName|mNNN-kebab-name)[./]/;
 const IDENTIFIER =
   /^([a-z]+[A-Z][A-Za-z0-9]*|[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*|[A-Z][A-Z0-9]*_[A-Z0-9_]+)$/;
-const EXTERNAL_TARGET = /^[a-z][a-z0-9+.-]*:/;
 const ALLOWLIST_REASON_BY_REF = new Map([
   ['PascalCase', { kind: 'vocabulary', reason: 'naming convention name' }],
   ['SCREAMING_SNAKE_CASE', { kind: 'vocabulary', reason: 'naming convention name' }],
@@ -59,19 +58,16 @@ const isKnownPath = ({ path }) =>
 const isLiveGlob = ({ pattern }) =>
   globSync(pattern, { cwd: ROOT_DIRECTORY }).length > 0 || isGitIgnoredPath({ path: pattern });
 
-const listTrackedFiles = () => git({ args: ['ls-files'] }).split('\n');
-
 const readPackages = ({ files }) =>
   files
     .filter((path) => path === 'package.json' || path.endsWith('/package.json'))
-    .filter((path) => existsSync(resolve(ROOT_DIRECTORY, path)))
     .map((path) => JSON.parse(readFileSync(resolve(ROOT_DIRECTORY, path), 'utf8')));
 
 const keysOf = ({ packages, field }) =>
   new Set(packages.flatMap((manifest) => Object.keys(manifest[field] ?? {})));
 
 const collectKnown = () => {
-  const files = listTrackedFiles();
+  const files = listFiles({ root: ROOT_DIRECTORY, patterns: [] });
   const packages = readPackages({ files });
   return {
     identifiers: collectKnownIdentifiers(),
@@ -93,22 +89,14 @@ const collectKnownIdentifiers = () =>
   );
 
 const isKnownFile = ({ path, fileName, known }) => {
-  const isTracked = isTestPath({ path })
+  const isListed = isTestPath({ path })
     ? isKnownTestPath({ path, endings: known.testEndings })
     : known.fileNames.has(fileName);
-  return isTracked || isKnownPath({ path });
+  return isListed || isKnownPath({ path });
 };
 
-const collectLineMisses = ({ location, doc, line, known }) => {
+const collectLineMisses = ({ location, line, known }) => {
   const misses = [];
-  for (const [, target] of line.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
-    if (EXTERNAL_TARGET.test(target)) {
-      continue;
-    }
-    if (!existsSync(resolve(ROOT_DIRECTORY, dirname(doc), target))) {
-      misses.push({ location, kind: 'link', ref: target });
-    }
-  }
   for (const [, raw] of line.matchAll(/`([^`\s]+)`/g)) {
     const token = raw.replace(/\(\)$/, '');
     const path = token.replace(LINE_SUFFIX, '');
@@ -137,9 +125,16 @@ const collectLineMisses = ({ location, doc, line, known }) => {
   return misses;
 };
 
-const collectDocMisses = ({ doc, known }) =>
-  numberedLines({ text: readFileSync(resolve(ROOT_DIRECTORY, doc), 'utf8') }).flatMap(
-    ({ line, number, isFenced }) => {
+const collectLinkMisses = ({ doc, text }) =>
+  linksOf({ path: doc, text })
+    .filter(({ target }) => !existsSync(resolve(ROOT_DIRECTORY, target)))
+    .map(({ number, target }) => ({ location: `${doc}:${number}`, kind: 'link', ref: target }));
+
+const collectDocMisses = ({ doc, known }) => {
+  const text = readFileSync(resolve(ROOT_DIRECTORY, doc), 'utf8');
+  return [
+    ...collectLinkMisses({ doc, text }),
+    ...numberedLines({ text }).flatMap(({ line, number, isFenced }) => {
       const location = `${doc}:${number}`;
       const scriptMisses = unknownScriptsOf({ line, isFenced, ...known }).map((ref) => ({
         location,
@@ -148,9 +143,10 @@ const collectDocMisses = ({ doc, known }) =>
       }));
       return isFenced
         ? scriptMisses
-        : [...scriptMisses, ...collectLineMisses({ location, doc, line, known })];
-    },
-  );
+        : [...scriptMisses, ...collectLineMisses({ location, line, known })];
+    }),
+  ];
+};
 
 const docs = listPages({ root: ROOT_DIRECTORY });
 const known = collectKnown();

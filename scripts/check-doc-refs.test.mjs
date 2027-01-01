@@ -82,3 +82,33 @@ test('a file name carried by a tracked file passes', () => {
   const result = runOn({ root });
   assert.doesNotMatch(result.stderr, /Docs name what does not exist/);
 });
+
+test('a test file that is not tracked yet passes, and one that git ignores fails', () => {
+  const root = makeFixture({ doc: 'See `Other/index.test.tsx`.\nSee `Skipped/index.test.tsx`.\n' });
+  const features = join(root, 'apps/desktop/src/features');
+  writeFileSync(join(root, '.gitignore'), '/apps/desktop/src/features/Skipped/\n');
+  for (const name of ['Other', 'Skipped']) {
+    mkdirSync(join(features, name), { recursive: true });
+    writeFileSync(join(features, name, 'index.test.tsx'), 'export const b = 1;\n');
+  }
+  const result = runOn({ root });
+  assert.doesNotMatch(result.stderr, /docs\/owner\.md:1 /);
+  assert.match(result.stderr, /docs\/owner\.md:2 file Skipped\/index\.test\.tsx/);
+});
+
+test('a link to a file that does not exist fails, with a title, a heading or neither', () => {
+  const doc = [
+    '[a](gone.md)',
+    '[b](gone.md "title")',
+    "[c](gone.md 'title')",
+    '[d](gone.md#rows "title")',
+    '<a href="gone.md">e</a>',
+    '[f](owner.md "title") [g](../docs/owner.md) [h](https://example.com/gone.md "title")',
+  ].join('\n');
+  const result = runOn({ root: makeFixture({ doc }) });
+  assert.notEqual(result.status, 0);
+  for (const number of [1, 2, 3, 4, 5]) {
+    assert.match(result.stderr, new RegExp(`docs/owner\\.md:${number} link docs/gone\\.md`));
+  }
+  assert.doesNotMatch(result.stderr, /docs\/owner\.md:6 /);
+});
