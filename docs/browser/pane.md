@@ -334,8 +334,9 @@ tooltip naming the project), a separator, then the session's tabs.
 - Tab and Shift Tab reach every tab, and the left and right arrows move
   between them inside the strip. A tab has no reorder by drag.
 - Right click opens the tab menu (Add to message, `browserTabTargetOf`).
-- With no tab shown, the pill ends the row, New tab leaves the head, and the
-  pane shows an empty state.
+- With no tab shown, the pill ends the row, the New tab button leaves the head, and
+  the pane shows an empty state with **New tab**. Once pressed, a **New tab** chip
+  stands in the strip until the address opens, and the empty state has no button.
 - In a merged cell the head holds the tool tabs, and under 360px the head
   folds. In both cases the same tabs, titles, Close and count sit in the
   address row before the pill (`isTabsInRow`), and come back to the head when
