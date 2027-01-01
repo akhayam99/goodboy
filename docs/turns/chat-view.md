@@ -64,6 +64,16 @@ no gap (`li:empty` is hidden). A turn whose rows all draw nothing (an agent
 delivery the page does not show) is hidden too, so it pays no 32px turn gap. A day chip or a New divider opens
 its turn, and the thinking tail joins the last turn.
 
+### A finished row is drawn once
+
+A new word of the reply draws its own row and no other. `TranscriptCard` is
+memoized, so every function and object it receives keeps its identity while
+events arrive: `useRetryRun` reads the newest events from a ref and never lists
+them as a dependency. `rowsByDeliveryOf` looks a delivery up by its outbox id
+instead of scanning the chat for each row, and `isBlankTextItem` reads the text
+of an item once. `rowDraws.test.tsx` counts the rows drawn while ten words
+arrive, and `rowsByDeliveryOf.test.ts` counts the reads of a long chat.
+
 ## Turn footer
 
 A `TurnFooter` (`features/chat/components/TurnFooter/`) renders on its own row

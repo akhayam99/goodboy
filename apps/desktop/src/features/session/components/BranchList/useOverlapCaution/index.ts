@@ -15,7 +15,10 @@ type Params = {
 };
 
 export const useOverlapCaution = ({ mountId, isSettled }: Params): OverlapCaution | null => {
-  const subscribe = useCallback((listener: () => void) => liveMounts.subscribe({ listener }), []);
+  const subscribe = useCallback(
+    (listener: () => void) => liveMounts.subscribe({ listener, mountId }),
+    [mountId],
+  );
   const { mounts } = useSyncExternalStore(subscribe, liveMounts.snapshot);
   const group = useMemo(
     () => (mountId === null ? null : overlapGroupOf({ mounts, mountId })),

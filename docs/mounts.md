@@ -944,6 +944,16 @@ untracked files, at most 2000 paths per mount). A mount with no base lists
 nothing; a git read that fails fails the whole read, and the chip keeps the last
 good answer while a warning offers Retry.
 
+The read runs while a page shows a branch. The first one covers every project,
+and so does one every five minutes. The ones between, every 30 seconds, cover
+only the projects of the branches on screen (`mountIds` of `overlap_read`), and
+`liveMounts` keeps the rows of the others. Four mounts are read side by side,
+with three git processes each when `origin` has the base. The first read of a
+page waits until all its branches are in, and a branch of a project that the last
+read left out is read at once. The poll starts no read while one runs, so a slow
+git never has two from it. Retry in the warning and `liveMounts.refresh` start
+theirs at once, and the older answer is dropped.
+
 The overlap card warns and proposes an order; it never blocks a merge. It exists
 only when the mount shares a file with another mount. It opens from the state
 word of the row, or from the Merge order row of the row menu. One function,

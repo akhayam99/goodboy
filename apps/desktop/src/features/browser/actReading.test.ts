@@ -91,6 +91,8 @@ describe('what a page says of money and access', () => {
     ['a plan in a link of the footer', '<footer><a href="/plans">Plans</a></footer><p>Title</p>'],
     ['a floor plan', '<p>Upload the floor plan of the office</p>'],
     ['in order to', '<p>Pick a colour in order to go on</p>'],
+    ['a total of something', '<p>Total 12 rows</p>'],
+    ['a total with no number', '<p>Rows in total</p>'],
     ['a sort order', '<label>Sort order <input></label><p>Order by date</p>'],
     ['a lesson plan', '<h2>Lesson plan</h2>'],
     ['wheelchair access', '<p>Is there wheelchair access?</p>'],
@@ -113,6 +115,8 @@ describe('what a page says of money and access', () => {
 
   it.each([
     ['a line', '<p>Total 240 EUR</p>', 'Total 240 EUR'],
+    ['a total with no currency', '<p>Total 240</p>', 'Total 240'],
+    ['the last of two totals', '<p>Total rows 12, total 240</p>', 'Total rows 12, total 240'],
     ['an aside', '<aside><p>Total 240 EUR</p></aside>', 'Total 240 EUR'],
     ['a footer', '<footer><p>Total 240 EUR</p></footer>', 'Total 240 EUR'],
     ['a link of the nav', '<nav><a href="/x">Basket $40</a></nav>', 'Basket $40'],

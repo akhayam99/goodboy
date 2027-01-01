@@ -2,6 +2,7 @@ import type { ProviderRunId, SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { fileVersionsFolderFinalize } from '../../../features/file-versions/fileVersions';
 import { persistFolderVersions } from './persistFolderVersions';
+import { readingFolderTurns } from './readingFolderTurns';
 import type { GetFn, SetFn } from './types';
 
 type Params = Readonly<{
@@ -53,7 +54,7 @@ export const finalizeFolderCapture = async ({
       return { folderCaptureFailures: rest };
     });
   }
-  if (get().sessionFolderTurns[sessionId] !== undefined) {
+  if (get().sessionFolderTurns[sessionId] !== undefined || readingFolderTurns.has(sessionId)) {
     await get().loadSessionFolderTurns({ sessionId, isForced: true });
   }
 };
