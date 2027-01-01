@@ -13,7 +13,7 @@
   [../query-bridge.md](../query-bridge.md).
 - **The child is its own process, not a clean one.** It inherits the app's
   environment with the resolved PATH on top
-  ([../environment.md](../architecture/environment.md)), minus the
+  ([environment.md](../architecture/environment.md)), minus the
   variables a parent Claude session would leak. It runs in its own process
   group, so cancelling a turn stops everything it started.
 - **Write scope is explicit.** The writable mounts and their git common

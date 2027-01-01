@@ -181,4 +181,4 @@ Moving a folder on disk loses nothing either. The rows stay but point at the old
 path, so the project reads `Folder missing` until you press **Choose folder** on
 its card or in its row. Several moved repositories are located at once from
 their parent. Nothing is ever created again at the old path. See
-[../project-move.md](../architecture/project-move.md).
+[project-move.md](../architecture/project-move.md).

@@ -26,7 +26,7 @@ A repo project joins the session when Goodboy **materializes** it as a
 happens only when the work needs it:
 
 1. At the start, for the folders the task needs when none is pinned
-   (`mountTaskFolders`, [../new-worktree.md](../mounts/new-worktree.md#who-picks-the-folders)). A
+   (`mountTaskFolders`, [new-worktree.md](../mounts/new-worktree.md#who-picks-the-folders)). A
    blank session mounts none.
 2. When you press **Mount a project** under Branches on the Overview.
 3. When an agent asks, through the [query bridge](../query-bridge.md) or with a

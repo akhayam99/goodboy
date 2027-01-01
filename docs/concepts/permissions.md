@@ -3,7 +3,7 @@
 > **Read this when** you change how a tool call is allowed, denied or asked
 > for, how an answer reaches the agent, or how a rule matches. **Not for** the
 > permission modes each provider honors
-> ([../permission-modes.md](../providers/permission-modes.md)) or where rules
+> ([permission-modes.md](../providers/permission-modes.md)) or where rules
 > sit among other settings ([settings.md](settings.md)).
 
 A **permission rule** matches a tool and says **allow**, **deny** or **ask**. It

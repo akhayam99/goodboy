@@ -44,6 +44,18 @@ the code is right: fix the page in the same commit.
 - [security.md](security.md): the code that keeps each promise of SECURITY.md: requests, window commands, what a web page can reach, bug reports
 - [event-bus.md](event-bus.md): the events between parts of a window and between windows
 
+Straight to a subject that has its own folder:
+
+- [auto/chat.md](auto/chat.md): what the chat of a Lead draws: cards, rows, the plan, the message box
+- [auto/permissions.md](auto/permissions.md): what a level lets a Lead do, and every ask
+- [auto/roles.md](auto/roles.md): what each job of the Lead may run
+- [concepts/permissions.md](concepts/permissions.md): permission rules, and how an ask is answered
+- [architecture/git.md](architecture/git.md): how Rust runs git, a diff, a publish, a folder that is deleted
+- [architecture/board.md](architecture/board.md): the Board, Home, and what counts as needs you
+- [architecture/voice-commands.md](architecture/voice-commands.md): Fido: commands, plans, dictation, reading aloud
+- [architecture/meeting-recorder.md](architecture/meeting-recorder.md): calls, recording, transcript, speakers
+- [navigation/shell.md](navigation/shell.md): the top bar, the sidebar, the menu bar, the call chip
+
 ## What a person sees
 
 - [DESIGN.md](../DESIGN.md): is this screen right: intent, one frame for every page, actions

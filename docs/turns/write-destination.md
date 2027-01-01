@@ -9,7 +9,7 @@
 ## The destination
 
 A turn writes into the first of these that exists
-([../location.md](../mounts/location.md)): the mount it was aimed
+([location.md](../mounts/location.md)): the mount it was aimed
 at, the session's active mount, the plain folders of the workspace in place,
 the scratch folder. The destination is resolved when the turn starts and recorded as the agent's write destination,
 so the place the user sees is the place the turn writes.

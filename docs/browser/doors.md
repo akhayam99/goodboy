@@ -247,7 +247,7 @@ the centre of the page, then the one around it, then the window. Type refuses un
 field. An ask is kept on the lend (`desk.rs`), one per tab. Its plan carries the
 generation of the lend it was read under: under a newer lend it neither opens nor presses. It
 outlives the turn that asked, so a yes that comes later still presses
-([../browser-work.md](../auto/browser-work.md#when-it-starts-by-itself)).
+([browser-work.md](../auto/browser-work.md#when-it-starts-by-itself)).
 A turn that is over opens no new one. `controls` drops what it read when
 the lend, the site or the page changed during the read. While an ask waits,
 `browser/act/held.rs` keeps the control outlined in the page (`hold`) and removes it

@@ -137,4 +137,4 @@ order wins, and a provider is skipped only when its real reading (not an
 estimate) is 80% of a limit or more (`bestCandidate`).
 
 The Models page orders the providers and nothing else
-([../models-settings.md](../providers/models-settings.md)).
+([models-settings.md](../providers/models-settings.md)).
