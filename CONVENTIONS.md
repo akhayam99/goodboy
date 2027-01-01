@@ -31,7 +31,7 @@ documentation. How docs, commits and PR bodies read is in
 ### Branches
 
 - `main` is protected. No direct push. A PR is required.
-- Branch naming: `<user>/<type>-<kebab-description>`, e.g. `ak/feat-integration-bindings`, `ak/chore-release-v0.1.31`. Never the worktree codename.
+- Branch naming: `<user>/<type>-<kebab-description>`, e.g. `ak/feat-integration-bindings`, `ak/fix-scroll-after-reload`. Never the worktree codename.
 - One concern per branch. Split it if it mixes two.
 - One release branch, `ak/rel-X.Y.Z`, for work that ships as one release. A unit branch is cut from it and its PR targets it. Keep the prefix: `windows.yml` and `browser-tests.yml` run their full jobs on a pull request only when its branch starts with `ak/rel-`, so another name skips them and nothing turns red. Never stack a unit on another unit, and never cut a release from an unmerged one. When another release lands on `main` as a squash, merge `main` into the release branch against the real base (`git merge-tree --merge-base`), never rebase and never force push.
 - The release PR is the version and the changelog (with its pictures and the feature snapshot). Docs, site text, figures and the in-app Guide move with each unit PR.
@@ -123,7 +123,7 @@ Branch protection is a repository setting the repo cannot read, so this table is
 
 ## CI parity
 
-`scripts/gate.sh` runs the CI steps on your machine. `pnpm gate` is the full gate and prints `gate ok` or `gate failed at <step>: <log>`, with the logs under `.gate-logs/`. `pnpm gate:quick` is the two-minute version for the changed files: run it before each commit, and run the full gate before you push. `GATE_BASE` (default `origin/main`) sets the base: give it the release branch, `origin/ak/rel-X.Y.Z`, for a unit cut from one, `GATE_WORKERS` (default 2) the vitest workers, and `CARGO_TARGET_DIR` from the environment is honored; without it, every Cargo step builds in the Tauri target folder of the main checkout (`shared_target_dir`), so a worktree never builds a second target. `scripts/gate.test.mjs` fails when a command of the `checks`, `commits` or `rust` jobs is missing from the full gate.
+`scripts/gate.sh` runs the CI steps on your machine. `pnpm gate` is the full gate and prints `gate ok` or `gate failed at <step>: <log>`, with the logs under `.gate-logs/`. `pnpm gate:quick` is the two-minute version for the changed files: run it before each commit. CI runs the steps of the full gate, so run that one only when you want its answer before you push. `GATE_BASE` (default `origin/main`) sets the base: give it the release branch, `origin/ak/rel-X.Y.Z`, for a unit cut from one, `GATE_WORKERS` (default 2) the vitest workers, and `CARGO_TARGET_DIR` from the environment is honored; without it, every Cargo step builds in the Tauri target folder of the main checkout (`shared_target_dir`), so a worktree never builds a second target. `scripts/gate.test.mjs` fails when a command of the `checks`, `commits` or `rust` jobs is missing from the full gate.
 
 | Local step (`scripts/gate.sh`)                                         | CI job and step                                                |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------- |

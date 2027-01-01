@@ -44,7 +44,8 @@ step that failed and its log. CI runs the rest.
 ## Open the pull request
 
 - The title reads `type(scope): what changes`, like
-  `fix(desktop): keep the scroll position after a reload`.
+  `fix(desktop): keep the scroll position after a reload`: lower case, no period, at
+  most 62 characters.
 - The body says what now works, why, and how you tested it. Add a picture when
   something on screen changed.
 - Small is faster to read. Leave the version number and `CHANGELOG.md` alone: the
