@@ -30,9 +30,10 @@ There are three targets, all attached to the same draft release:
   that head has the same tree and holds the commit `main` was at before the merge.
   The same tree means the same workflow files. A check that still runs is waited
   for, up to 50 minutes. When one is missing or red the job fails, names it and
-  prints the `gh workflow run <file> --ref main` that makes it good; then run the
-  failed jobs of the release again. The scene measures count when every scene was
-  measured: their findings are advisory ([testing.md](testing.md)).
+  prints the `gh workflow run <file> --ref <tag>` that makes it good; then run the
+  failed jobs of the release again. The layout measures of the scenes count when
+  they ran to the end: their findings, a scene that never got ready included, are
+  advisory, and the menu sweep runs at night only ([testing.md](testing.md)).
 - The `build` job has no secret and a read-only token. It compiles
   the universal app, unsigned, takes the two helpers from the cache of `main` or
   compiles them (`.github/actions/mac-helpers`), and packs `Goodboy.app` in a tar,

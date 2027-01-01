@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { RELEASE_PROOFS, TEST_PROOFS } from './lib/releaseProofs.mjs';
 import { proofLine, workflowFileOf } from './lib/treeProof.mjs';
-import { isTestedAlready, readerOf, waitForProofs } from './tree-proof.mjs';
+import { isTestedAlready, readerOf, rerunLines, waitForProofs } from './tree-proof.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = 'acme/ledger-core';
@@ -258,10 +258,21 @@ describe('the list of proofs', () => {
   });
 });
 
+describe('rerunLines', () => {
+  it('runs each missing workflow once, on the tag, since main may have moved on', () => {
+    const missing = [...PROOFS, { workflow: 'ci.yml', job: 'checks', step: 'build' }];
+    assert.deepEqual(rerunLines({ missing, tag: 'v0.78.0' }), [
+      'gh workflow run ci.yml --ref v0.78.0',
+      'gh workflow run rust.yml --ref v0.78.0',
+    ]);
+  });
+});
+
 describe('what GitHub calls a workflow', () => {
   it('is its file, with or without a ref, and nothing for a generated one', () => {
     assert.equal(workflowFileOf({ path: '.github/workflows/ci.yml' }), 'ci.yml');
     assert.equal(workflowFileOf({ path: '.github/workflows/ci.yml@main' }), 'ci.yml');
+    assert.equal(workflowFileOf({ path: '.github/workflows/ci.yml@refs/tags/v0.78.0' }), 'ci.yml');
     assert.equal(workflowFileOf({ path: 'dynamic/github-code-scanning/codeql' }), null);
   });
 });

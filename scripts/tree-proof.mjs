@@ -104,6 +104,11 @@ const runTests = async () => {
   }
 };
 
+export const rerunLines = ({ missing, tag }) =>
+  [...new Set(missing.map(({ workflow }) => workflow))].map(
+    (workflow) => `gh workflow run ${workflow} --ref ${tag}`,
+  );
+
 const runRelease = async () => {
   const commit = checkedOutCommit();
   const { missing } = await waitForProofs({
@@ -121,10 +126,9 @@ const runRelease = async () => {
   for (const proof of missing) {
     console.error(`missing ${proofLine({ proof })}`);
   }
-  const workflows = [...new Set(missing.map(({ workflow }) => workflow))];
-  console.error('Run what is missing on main, then run this job again:');
-  for (const workflow of workflows) {
-    console.error(`  gh workflow run ${workflow} --ref main`);
+  console.error('Run what is missing on the tag, then run this job again:');
+  for (const line of rerunLines({ missing, tag: requiredEnv({ name: 'GITHUB_REF_NAME' }) })) {
+    console.error(`  ${line}`);
   }
   process.exitCode = 1;
 };

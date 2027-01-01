@@ -62,7 +62,7 @@ jobs:
           SKIP: ${{ github.event_name == 'push' && 'menus' || 'none' }}
         run: |
           VALIDATE_CHROME="$(command -v google-chrome)" node scripts/validate-scenes.mjs --app http://127.0.0.1:5230 --skip "$SKIP" --part "$PART"
-      - name: every scene was measured
+      - name: the layout measures ran to the end
         if: ${{ !cancelled() }}
         env:
           MEASURED: ${{ steps.measures.outputs.measured }}

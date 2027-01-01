@@ -382,7 +382,7 @@ findings are one `::error`
 annotation per failure (the first ten, then a count), the failing scene ids and
 the run time in the run summary, and a final `::error` when the step failed or
 timed out. A crash that names no scene prints `scene measures: crashed`, and the step
-`every scene was measured` turns the job red: a run that crashed or timed out measured
+`the layout measures ran to the end` turns the job red: a run that crashed or timed out measured
 nothing, and a release does not take it as a proof.
 
 A measure that saw nothing is a failure. `open` throws `scene <id>: did not

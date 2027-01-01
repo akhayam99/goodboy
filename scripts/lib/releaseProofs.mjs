@@ -80,6 +80,6 @@ export const RELEASE_PROOFS = [
   }),
   ...proofsOf({
     workflow: 'scenes.yml',
-    jobs: sharesOf({ name: 'scene measures', count: 4, step: 'every scene was measured' }),
+    jobs: sharesOf({ name: 'scene measures', count: 4, step: 'the layout measures ran to the end' }),
   }),
 ];
