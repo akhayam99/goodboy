@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use super::folder_store::{copy_into_mirror, CopyMethod, FolderPaths, WalkFile};
 use super::FileVersionsError;
-use crate::util::path_spelling::is_spelled_so;
+use crate::util::path_spelling::path_on_disk;
 
 pub(super) const UNREADABLE: &str = "unreadable";
 pub(super) const CLOUD_ONLY: &str = "cloud_only";
@@ -77,7 +77,10 @@ fn walk_order(left: &str, right: &str) -> Ordering {
 
 pub(super) fn is_still_there(root: &Path, relative_path: &str) -> bool {
     match fs::symlink_metadata(root.join(relative_path)) {
-        Ok(found) => found.file_type().is_file() && is_spelled_so(root, relative_path),
+        Ok(found) => {
+            found.file_type().is_file()
+                && path_on_disk(root, relative_path).as_deref() == Some(relative_path)
+        }
         Err(error) => !matches!(error.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory),
     }
 }

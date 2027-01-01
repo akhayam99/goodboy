@@ -1,5 +1,7 @@
 use super::*;
-use crate::util::path_spelling::{does_the_disk_ignore_case, is_spelled_so};
+use crate::util::path_spelling::{
+    does_the_disk_ignore_case, does_the_disk_join_accents, is_spelled_so,
+};
 
 fn rename(fx: &Fixture, from: &str, to: &str) {
     fs::rename(fx.folder.join(from), fx.folder.join(to)).unwrap();
@@ -158,4 +160,95 @@ fn a_project_folder_renamed_by_case_keeps_its_saved_versions() {
     )
     .unwrap();
     assert_eq!(turns.len(), 1);
+}
+
+fn program_saves(fx: &Fixture, old: &str, new: &str, bytes: &[u8]) {
+    fs::remove_file(fx.folder.join(old)).unwrap();
+    fx.write(new, bytes);
+}
+
+#[test]
+fn undo_gives_back_a_file_a_program_saved_with_its_accent_apart() {
+    let fx = Fixture::new("accent-saved");
+    if !does_the_disk_join_accents(&fx.folder) {
+        return;
+    }
+    fx.write("Citt\u{e0}.md", b"before");
+    fx.turn(SESSION, RUN_1, |fx| {
+        program_saves(fx, "Citt\u{e0}.md", "Citta\u{300}.md", b"after");
+    });
+
+    fx.restore(RUN_1, RESTORE_1, None, false).unwrap();
+    assert_eq!(fx.folder_entries(), vec!["Citt\u{e0}.md"]);
+    assert_there(&fx, "Citt\u{e0}.md", b"before");
+
+    fx.restore(RESTORE_1, RESTORE_2, None, false).unwrap();
+    assert_eq!(fx.folder_entries(), vec!["Citta\u{300}.md"]);
+    assert_there(&fx, "Citta\u{300}.md", b"after");
+}
+
+#[test]
+fn undo_takes_a_new_file_with_its_accent_apart_away_and_brings_it_back() {
+    let fx = Fixture::new("accent-new");
+    fx.write("plan.md", b"plan");
+    fx.turn(SESSION, RUN_1, |fx| fx.write("caffe\u{300}.md", b"new"));
+
+    fx.restore(RUN_1, RESTORE_1, None, false).unwrap();
+    assert_eq!(fx.folder_entries(), vec!["plan.md"]);
+
+    fx.restore(RESTORE_1, RESTORE_2, None, false).unwrap();
+    assert_there(&fx, "caffe\u{300}.md", b"new");
+}
+
+#[test]
+fn undo_of_a_rename_by_case_with_its_accent_apart_gives_the_old_name_back() {
+    let fx = Fixture::new("accent-case");
+    if !does_the_disk_join_accents(&fx.folder) {
+        return;
+    }
+    fx.write("citt\u{e0}.md", b"before");
+    fx.turn(SESSION, RUN_1, |fx| {
+        program_saves(fx, "citt\u{e0}.md", "CITTA\u{300}.md", b"after");
+    });
+
+    fx.restore(RUN_1, RESTORE_1, None, false).unwrap();
+    assert_eq!(fx.folder_entries(), vec!["citt\u{e0}.md"]);
+    assert_there(&fx, "citt\u{e0}.md", b"before");
+
+    fx.restore(RESTORE_1, RESTORE_2, None, false).unwrap();
+    assert_eq!(fx.folder_entries(), vec!["CITTA\u{300}.md"]);
+    assert_there(&fx, "CITTA\u{300}.md", b"after");
+}
+
+#[test]
+fn a_file_saved_again_by_hand_with_its_accent_apart_is_kept_before_undo() {
+    let fx = Fixture::new("accent-hand");
+    if !does_the_disk_join_accents(&fx.folder) {
+        return;
+    }
+    fx.write("Citt\u{e0}.md", b"before");
+    fx.turn(SESSION, RUN_1, |fx| fx.write("Citt\u{e0}.md", b"after"));
+    program_saves(&fx, "Citt\u{e0}.md", "Citta\u{300}.md", b"by hand");
+
+    let asked = fx.restore(RUN_1, RESTORE_1, None, false).unwrap();
+    assert_eq!(asked.status, RestoreStatus::ChangedSince);
+    assert_there(&fx, "Citta\u{300}.md", b"by hand");
+
+    fx.restore(RUN_1, RESTORE_1, None, true).unwrap();
+    assert_there(&fx, "Citt\u{e0}.md", b"before");
+    fx.restore(RESTORE_1, RESTORE_2, None, false).unwrap();
+    assert_there(&fx, "Citt\u{e0}.md", b"by hand");
+}
+
+#[test]
+fn a_session_file_saved_with_its_accent_apart_is_changed_and_not_deleted() {
+    let fx = Fixture::new("accent-session");
+    if !does_the_disk_join_accents(&fx.folder) {
+        return;
+    }
+    fx.write("Citta\u{300}.md", b"after");
+
+    let found = crate::file_versions::current_file_hash(&fx.folder, "Citt\u{e0}.md").unwrap();
+
+    assert!(found.is_some());
 }
