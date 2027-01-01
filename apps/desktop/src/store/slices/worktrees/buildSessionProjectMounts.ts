@@ -34,6 +34,7 @@ export const buildSessionProjectMounts = ({
         isAttached: true,
         diskState: 'present',
         revision: row.revision ?? 0,
+        repoSlug: row.repoSlug ?? null,
       },
     ];
   });

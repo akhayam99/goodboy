@@ -1,4 +1,4 @@
-import type { MountId, PullRequestState, SessionId } from '@goodboy/types';
+import type { MountId, SessionId } from '@goodboy/types';
 import { runWithLimit } from '../../../shared/utils/runWithLimit';
 import type { SliceDeps } from '../../slice-types';
 import type { SweepRequestsParams } from './types';
@@ -6,7 +6,12 @@ import { listSessionPrFetches } from '../github/resolveSessionPrFetch';
 import { mountRequestsInFlight } from '../project-mounts/mountRequests';
 import { waitForIdle } from '../search-index/scheduleIdle';
 import { mountFetchFactsOf } from './mountFetchFactsOf';
-import { prefetchGithubBranches, type GithubSweepTarget } from './prefetchGithubBranches';
+import {
+  prefetchGithubBranches,
+  type GithubSweepTarget,
+  type PrefetchedRequest,
+} from './prefetchGithubBranches';
+import { prefetchOptionsOf } from './prefetchOptionsOf';
 import { refreshMountRequests } from './refreshMountRequests';
 import { refreshMountThreads } from './refreshMountThreads';
 import { REVIEW_REFRESH_CONCURRENCY } from './requestRefreshConcurrency';
@@ -17,7 +22,7 @@ const FORCED_OPTIONS = { force: true } as const;
 
 const MIN_GITHUB_TARGETS_TO_BATCH = 2;
 
-type Prefetched = ReadonlyMap<MountId, ReadonlyArray<PullRequestState>>;
+type Prefetched = ReadonlyMap<MountId, PrefetchedRequest>;
 
 type RunParams = { readonly prefetched: Prefetched };
 
@@ -82,7 +87,11 @@ const sweepMatching = ({
           get,
           host: facts.host,
           sessionId: session.id,
-          options: { ...baseOptions, mountId, prefetched: prefetched.get(mountId) },
+          options: {
+            ...baseOptions,
+            mountId,
+            ...prefetchOptionsOf({ request: prefetched.get(mountId) }),
+          },
         });
         if (session.id !== openSessionId) {
           return;

@@ -15,6 +15,7 @@ import type {
 import { isBranchlessSession } from '../../../shared/utils/isBranchlessSession';
 import type { AppState } from '../../types';
 import type { GetFn } from '../../slice-types';
+import { projectRepoSlugOf } from '../worktrees/projectRepoSlugOf';
 import { selectActiveMountId, selectWritableMounts } from './selectors';
 import { sessionById } from '../sessions/sessionIndex';
 
@@ -125,7 +126,7 @@ const fromProjectMount = (mount: SessionProjectMount): MountTarget | null => {
     baseBranch: mount.baseBranch ?? null,
     repoRoot: mount.repoRoot,
     worktreePath: mount.worktreePath,
-    repoSlug: null,
+    repoSlug: mount.repoSlug ?? null,
     revision: mount.revision ?? 0,
   };
 };
@@ -135,13 +136,18 @@ export const sessionMountTargets = ({
   sessionId,
 }: TargetParams): ReadonlyArray<MountTarget> => {
   const views = state.sessionMounts?.[sessionId];
-  if (views !== undefined) {
-    return views.map(fromView);
-  }
-  return selectWritableMounts({ state, sessionId }).flatMap((mount) => {
-    const target = fromProjectMount(mount);
-    return target === null ? [] : [target];
-  });
+  const targets =
+    views === undefined
+      ? selectWritableMounts({ state, sessionId }).flatMap((mount) => {
+          const target = fromProjectMount(mount);
+          return target === null ? [] : [target];
+        })
+      : views.map(fromView);
+  return targets.map((target) =>
+    target.repoSlug === null
+      ? { ...target, repoSlug: projectRepoSlugOf({ state, projectId: target.projectId }) }
+      : target,
+  );
 };
 
 export const mountRequestsInFlight = new Set<Promise<unknown>>();

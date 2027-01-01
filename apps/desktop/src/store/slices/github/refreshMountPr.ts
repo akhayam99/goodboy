@@ -38,6 +38,7 @@ export type RefreshPrOptions = {
   readonly silent?: boolean;
   readonly retries?: number;
   readonly prefetched?: ReadonlyArray<PullRequestState>;
+  readonly prefetchError?: Error;
 };
 
 type Params = {
@@ -144,6 +145,9 @@ export const refreshMountPr = async ({
       }),
       load: async ({ existing, context: ghOptions, isCurrent }) => {
         const wanted = opts?.request ?? null;
+        if (wanted === null && opts?.prefetchError !== undefined) {
+          throw opts.prefetchError;
+        }
         const repository =
           wanted?.repoSlug ??
           mount.repoSlug ??

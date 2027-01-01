@@ -46,6 +46,7 @@ export { searchIssues, type IssueSearchState } from './searchIssues';
 export { listInboxPullRequests } from './inboxPrs';
 
 export { listPrsForBranches } from './branchPullRequests';
+export { isGithubUnreachable } from './isGithubUnreachable';
 export { listOpenPrBranches, type OpenPrBranch } from './openPrBranches';
 
 export { readPullRequestBase, retargetPullRequest, type PullRequestBase } from './pullRequestBase';

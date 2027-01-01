@@ -71,6 +71,7 @@ const toProjectMount = (view: SessionMountView): SessionProjectMount | null => {
     isAttached: true,
     diskState: view.diskState,
     revision: view.revision,
+    repoSlug: view.repoSlug,
   };
 };
 

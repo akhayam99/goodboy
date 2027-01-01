@@ -1,4 +1,4 @@
-import { listPrsForBranches } from '@goodboy/core/github';
+import { isGithubUnreachable, listPrsForBranches } from '@goodboy/core/github';
 import type { MountId, ProjectId, PullRequestState, WorkspaceId } from '@goodboy/types';
 import { tauriGhRunner } from '../../../features/integrations/github/github';
 import { runWithLimit } from '../../../shared/utils/runWithLimit';
@@ -19,6 +19,10 @@ type Params = Readonly<{
   targets: ReadonlyArray<GithubSweepTarget>;
 }>;
 
+export type PrefetchedRequest =
+  | { readonly kind: 'listed'; readonly requests: ReadonlyArray<PullRequestState> }
+  | { readonly kind: 'out'; readonly error: Error };
+
 type RepoGroup = {
   readonly first: GithubSweepTarget;
   readonly members: Array<GithubSweepTarget>;
@@ -26,7 +30,7 @@ type RepoGroup = {
 
 export const prefetchGithubBranches = async ({
   targets,
-}: Params): Promise<ReadonlyMap<MountId, ReadonlyArray<PullRequestState>>> => {
+}: Params): Promise<ReadonlyMap<MountId, PrefetchedRequest>> => {
   const groups = new Map<string, RepoGroup>();
   for (const target of targets) {
     const group = groups.get(target.repoSlug);
@@ -36,7 +40,7 @@ export const prefetchGithubBranches = async ({
     }
     group.members.push(target);
   }
-  const prefetched = new Map<MountId, ReadonlyArray<PullRequestState>>();
+  const prefetched = new Map<MountId, PrefetchedRequest>();
   const tasks = [...groups.entries()]
     .filter(
       ([, group]) =>
@@ -52,6 +56,14 @@ export const prefetchGithubBranches = async ({
           workspaceId: group.first.workspaceId,
           projectId: group.first.projectId,
         },
+      }).catch((error: unknown) => {
+        if (!(error instanceof Error) || !isGithubUnreachable({ error })) {
+          throw error;
+        }
+        for (const member of group.members) {
+          prefetched.set(member.mountId, { kind: 'out', error });
+        }
+        return null;
       });
       if (byBranch === null) {
         return;
@@ -59,7 +71,7 @@ export const prefetchGithubBranches = async ({
       for (const member of group.members) {
         const states = byBranch.get(member.branch);
         if (states !== undefined) {
-          prefetched.set(member.mountId, states);
+          prefetched.set(member.mountId, { kind: 'listed', requests: states });
         }
       }
     });

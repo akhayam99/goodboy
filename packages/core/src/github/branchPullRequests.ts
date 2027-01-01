@@ -2,6 +2,7 @@ import type { PullRequestState } from '@goodboy/types';
 import type { GhRunner, GhRunOptions } from './gh';
 import { GhCliError, GhJsonParseError, runJson } from './gh';
 import { toPullRequestState, type RawPullRequest } from './resolver';
+import { isGithubUnreachable } from './isGithubUnreachable';
 
 const BRANCH_BATCH_SIZE = 20;
 
@@ -168,6 +169,9 @@ const listChunk = async ({
     });
     return byBranch;
   } catch (err) {
+    if (isGithubUnreachable({ error: err })) {
+      throw err;
+    }
     if (err instanceof GhCliError || err instanceof GhJsonParseError) {
       return null;
     }

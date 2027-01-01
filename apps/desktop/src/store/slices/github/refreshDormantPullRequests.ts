@@ -1,4 +1,4 @@
-import { listPrsForBranches, lookupPullRequest } from '@goodboy/core/github';
+import { isGithubUnreachable, listPrsForBranches, lookupPullRequest } from '@goodboy/core/github';
 import {
   insertSessionEvent,
   listDormantOpenPullRequests,
@@ -149,7 +149,10 @@ const settleBatch = async ({ workspaceId, batch }: BatchParams): Promise<number>
     repo: repository,
     branches: members.map((member) => member.link.headBranch),
     opts: { workspaceId, ...(projectId === null ? {} : { projectId }) },
-  }).catch(() => UNLISTED);
+  }).catch((error: unknown) => (isGithubUnreachable({ error }) ? 'out' : UNLISTED));
+  if (listed === 'out') {
+    return 0;
+  }
   const byBranch = listed ?? UNLISTED;
   let settled = 0;
   for (const dormant of members) {
