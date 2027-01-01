@@ -123,6 +123,9 @@ through `onDemandActions` (`store/onDemandActions.ts`).
   branch goes away while the code loads (`readWhileThere`).
 - An action that a stop, a close, a quit or the end of a turn needs stays in the
   first load, and so does one that answers at once instead of with a promise.
+- The code that writes the prompt of a turn (`buildTurnPrompt`) loads on the first
+  turn. When it does not load, `sendTurn` closes the run like any turn that failed
+  before its spawn.
 - An action that reads its target from what is on screen fixes it at the press
   and hands it over: Ask passes the thread, `createPrForSession` the mount,
   `publishPrReview` the repository and the comments.
