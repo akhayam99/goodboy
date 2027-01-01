@@ -147,9 +147,9 @@ A destination whose `home` is not `column` has no row.
   the tools.
 - **One count of sessions that need you.** The Board count reads
   `useWorkspaceAttention` over every session of the workspace, whatever the project
-  filter. The Now chip does not show it; the Sessions control carries a dot. The
-  palette's Needs you rows and the screen reader line read the same sessions
-  (`useNowSessions().needsYou`), longest waiting first.
+  filter. The Now chip does not show it. The palette's Needs you rows and the screen
+  reader line read the same sessions (`useNowSessions().needsYou`), longest waiting
+  first.
 - While Monitoring is closed, `useMonitoringSignalRefresh` rescans only the pinned,
   learned and Goodboy-run ports every 30 seconds (`monitor_snapshot` with a port
   list, merged into the snapshot), only with the window visible and the snapshot

@@ -13,7 +13,7 @@ over it when it cannot.
   sheet (`bg-background`, its 1px `frame-edge` border, `data-container="page"`); the
   drawer container is its sibling (`data-container="drawer"`), each with its own
   size, from the same top to the same bottom.
-- Beside the places rail the shell keeps an 8px right inset (`pr-tight`), so the
+- Beside the sidebar the shell keeps an 8px right inset (`pr-tight`), so the
   page container is a card on all four corners (`rounded-frame`) and never touches
   the window's right edge. The drawer container stands 12px to its right (the resize
   handle in the gap), inside the same inset and rounded on all four corners with a
@@ -201,7 +201,8 @@ is not (`isPairedSlot`), the tool shows in the dock (`selectDockDrawer`) and the
 other in the detail (`selectDetailDrawer`, its session only).
 
 - An open replaces only the panel of its class (`slotAfterOpen`); each X closes only
-  itself (`closeDrawerEntry`); a rail button toggles only its own panel
+  itself (`closeDrawerEntry`); a tool button toggles only its own
+  panel
   (`toggleDrawer`, `toggleTerminalDock`, `toggleBrowserDock`).
 - Escape and ⌘⇧W close the newer of the two.
 - `DrawerHost` renders one slot (`slot="dock"` or `slot="detail"`; with no slot, the
@@ -226,7 +227,7 @@ Explore its open folders.
 
 ### The drawer is part of the entry's focus
 
-- A forward move (places rail, Sessions, Search or run, a child such as an
+- A forward move (the sidebar, Search or run, a child such as an
   agent) arrives with the drawer closed; Back and Forward bring it back; Escape and
   the X close it in place.
 - A tool stays open on a forward move that stays in its session (`keepToolDrawer` in
@@ -300,7 +301,7 @@ are all `FLOATING_SURFACE` from `@goodboy/ui` (rounded-lg, `floating-edge`,
   room left ([styling.md](../styling.md#a-dialog-is-the-last-resort-not-the-default)).
 - **The update card is never clipped**: a `Popover` in the popover layer, 300px and
   never wider than `min(384px, window - 24px)`, a title, one line and its state's
-  verbs ([release.md](../release.md#auto-update)), no bullets. On the places rail it
+  verbs ([release.md](../release.md#auto-update)), no bullets. In the sidebar it
   opens right of the Update mark, 8px from it, bottom aligned and 12px from the
   edge (`isBesideAnchor`, `useFloatingPlace`); elsewhere from its anchor with the
   same 12px. It stays away while its anchor is inert (`useIsAnchorInert`).

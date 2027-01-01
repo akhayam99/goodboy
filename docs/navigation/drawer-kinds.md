@@ -135,22 +135,21 @@ highlight in the rows of the place (`PLACE_ROWS`). `section` (`goal`, `decisions
 
 - It opens on Goal unless the caller names a section (an Activity decision change
   opens Decisions).
-
 - The header's one action, **Copy context**, copies Goal, Decisions, Summary and
   Open questions in that order (`shareableContext`).
 
 ### What is new since you read
 
-The tab carries a quiet dot, never a count, while the decisions ledger holds a
-change you have not read (`sessions.context_seen_at` against the ledger rows in
-`decisionChangesSince`: added, removed and reworded rows, leaving out your own and
-what came and went unseen).
+A decision that changed since you last read is marked on its row (`decisionMarkOf`); the
+tab shows no count. What is new comes from `sessions.context_seen_at` against the ledger rows
+in `decisionChangesSince`: added, removed and reworded rows, leaving out your own and what
+came and went unseen.
 
 - Leaving the tab marks the changes as read (`useReadOnLeave`, `markContextRead`); a
   page drawn again on the same tab does not.
 - A session never looked at sets its baseline on first load, so old rows never read
   as new.
-- The last read is refetched when the drawer opens and on window focus
+- The last read is refetched when the tab opens and on window focus
   (`loadSessionContextSeen`, from `useViewedOnReturn`) and only moves forward, so
   reading in one window clears the other's marks.
 - A failure of the summarizer shows with Retry in the line at the top of the page.

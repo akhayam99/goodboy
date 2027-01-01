@@ -60,10 +60,10 @@ One fixed list of sections, ranked by state, empty ones hidden:
    state order (Answer, Start run, Continue step, Start next step, Retry step, Stop
    run); **Open Runs**. **Start from** each preset (`startRunFromPresetEntries`) opens
    Start a run with that workflow taken.
-4. **Recent**, this session's agents first, then four fixed groups by `kind`
+4. **Recent**, this session's agents first, then three fixed groups by `kind`
    (`EMPTY_SECTION_KINDS` in `commandList.ts`; the helps sit under App).
 
-The state is the one the column row, the board card and the Now chip show
+The state is the one the sidebar row, the board card and the Now chip show
 (`useSessionStageInfo`): archived, needs you, live, ready to ship (an open pull
 request, or a push, pull request, ready or merge step), finished, idle. Each state
 has a recipe of verb ids: unnamed verbs follow in registry order, a Danger verb is
@@ -76,7 +76,6 @@ an agent runs **Message {agent}** and **Interrupt {agent}** join.
 - **App** (`action` and `help`): Resume setup while it is unfinished, the theme
   (`themeEntries`), the glass (`glassEntry`), Check for updates, the fold of the inner
   column, the Guide, What's new, Keyboard shortcuts, Report a bug.
-
 - New workspace answers to Open a folder and Start a new project (`formerNamesOf` in
   `shared/utils/names.ts`).
 - Pair an iPhone (and its former names) and one **Guide: {chapter}** per

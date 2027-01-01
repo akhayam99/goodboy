@@ -30,7 +30,7 @@ with or without a branch, from one list (`pagesOf` in
   ([branch-page.md](branch-page.md)). Never two tab rows.
 - **No fold, no width.** `SessionFrame` keeps its drawer inset only. The tools are in
   the footer bar, the same on every page ([session-tools.md](session-tools.md)).
-- A studio over the session covers the page; the places rail lights that studio.
+- A studio over the session covers the page; the sidebar lights its row.
 
 ### Counts and the current sign
 

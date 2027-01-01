@@ -130,8 +130,7 @@ went away.
   (**Set limit…**), and a `NAMES` value never carries it, so aliases keep
   matching. A progress word ends in one (**Starting…**).
 - `placement: 'palette'` keeps an action in Search or run only
-  (`toMenuEntries`). `isInputFirst` is typed on the action and read by nothing
-  yet.
+  (`toMenuEntries`).
 
 ## Verbs
 

@@ -4,6 +4,8 @@
 
 It is the only window that is not a workspace window.
 
+## The window
+
 - Label `call-chip`, made by Rust (`calendar/alerts_window.rs`) when a view is due
   (`is_chip_due`): always on top, on every Space, no decorations, no taskbar
   entry, never focusable (`is_chip_focusable`), content protected (hidden from
@@ -31,6 +33,9 @@ It is the only window that is not a workspace window.
 - `calendar_chip_resize { width, height }` sizes the window to the card, 96 to
   448 wide and 32 to 480 high (`chip_size`), and `resized_place` keeps the edge
   nearest to the screen side the window sits on, inside the work area.
+
+## When it shows
+
 - A view is due when it is a decision (`ChipDecision` sent with
   `calendar_chip_show`: the offer, the calendar prompts, the model and notice steps,
   a coming automatic end, a call you left, a lost source, a failure or the saved
@@ -56,6 +61,9 @@ It is the only window that is not a workspace window.
   view without its decision, so the chip comes back as the indicator once the header
   goes. `useHeaderPresence` reports no header when `App` unmounts, so the crash
   screen of the root `ErrorBoundary` counts as a route with no header.
+
+## What it reads and what a click does
+
 - `main.tsx` renders only `CallChipWindow` for that label: no store, no database,
   no shell. It reads its `ChipFrame` (`{ view, canClose, isDecisionClosed }`) from
   `calendar_chip_view` and `calendar-chip-view`, and every click goes through
@@ -67,6 +75,9 @@ It is the only window that is not a workspace window.
   deletes text, and a `stop-and-delete` kind is refused. It then sends the action to
   the main window as `calendar-chip-action`, which handles the rest (`join`, `hide`,
   `transcribe`, the model buttons, `open-meeting`, `open-settings`, `close-card`).
+
+## The views
+
 - The main window builds every view and turns it into a pill or a card
   (`chipFaceOf`). A recording view comes from the recorder snapshot alone
   (`transcribeViewOf`), fed by `ChipRecorderFeed`, so a reload rebuilds it. The
