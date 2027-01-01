@@ -191,10 +191,12 @@
       },
     };
     const wanted = asks.get('case');
-    const drawn = new Map(Object.entries(cases)).get(wanted);
-    if (typeof drawn === 'function') main.innerHTML = drawn();
-    const played = new Map(Object.entries(scenes)).get(wanted);
-    if (typeof played === 'function') played();
+    for (const [name, draw] of Object.entries(cases)) {
+      if (name === wanted) main.innerHTML = draw();
+    }
+    for (const [name, play] of Object.entries(scenes)) {
+      if (name === wanted) play();
+    }
     if (at('host')) at('host').attachShadow({ mode: 'open' }).innerHTML = `<p>${WARNING}</p>`;
     main.addEventListener('click', (event) => {
       const pressed = event.target.closest('.act');

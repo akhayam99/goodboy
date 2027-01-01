@@ -111,7 +111,8 @@
         at('keep').onclick = () => (window.saved = at('tax').value);
       },
     };
-    const played = new Map(Object.entries(jobs)).get(job);
-    if (typeof played === 'function') played();
+    for (const [name, play] of Object.entries(jobs)) {
+      if (name === job) play();
+    }
   </script>
 </html>
