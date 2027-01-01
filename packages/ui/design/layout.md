@@ -158,7 +158,7 @@ The agent detail passes
 actions at its right, then one quiet line with the state, the model and the place. No
 Stop and no cost, which live in the message box, and the conversation under it
 starts 8px down (`ChatView` `topInset="tight"`, `mode="conversation"`). A page that must show a banner
-under its title (the first lap) receives it through `PaneBannerContext` and `PaneShell`
+under its title (a bootstrap move in progress) receives it through `PaneBannerContext` and `PaneShell`
 draws it as the first body block on the column, once, so the title never moves. The session overview's goal band under the header holds one
 `Goal` line (an 11px faint label, the goal in muted text on one line with an
 ellipsis) only when the goal says more than the title, or `Add a goal` when

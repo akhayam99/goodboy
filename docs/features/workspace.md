@@ -21,10 +21,6 @@ Start in a plain code folder and add git when you want it. When you pick a folde
 
 Nothing leaves your Mac until **Publish to GitHub**.
 
-A repository with no commit yet holds sessions back, because a session branches from the latest commit. The empty board says so, and its one action, **Make the first commit**, opens the same review in place.
-
-Goodboy notices git you set up outside the app when the window comes back. A code folder offers **Keep editing in place**, and a documents folder asks first.
-
 #### Plain folders
 
 A plain folder is edited in place by one session at a time, and the next one waits its turn. Reading is never blocked.

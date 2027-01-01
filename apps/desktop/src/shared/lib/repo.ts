@@ -220,7 +220,6 @@ export type InitializedRepo = {
 
 export type CreatedFolder = {
   readonly rootPath: string;
-  readonly branch?: string;
 };
 
 type ProjectFolderCreateParams = {

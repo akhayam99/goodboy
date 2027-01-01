@@ -123,10 +123,8 @@ changing their own wire shape.
   asks `ls-remote --symref origin HEAD` with a 15 second timeout, fetches the
   default branch only on a hit and sets `origin/HEAD`. Its four answers
   (`no-remote`, `unreachable`, `reachable-no-main`, `main-present`) fail
-  closed: a timeout or a failed step is `unreachable`. It runs from
-  `useBootstrapWatch` only while a project is in its first lap, on window focus
-  and every 60 seconds (five minutes after three unreachable answers). That
-  pace is `hostPollDelayMs`, the one backoff the host state below reuses.
+  closed: a timeout or a failed step is `unreachable`. No screen asks for it
+  today; it goes with the bootstrap move ([mounts.md](../mounts.md#the-bootstrap-move)).
 - **Stage info is derived once per session.** `cachedStageInfoOf` keeps one
   derivation per session and the reads it made, and every caller (the board,
   the top bar, the sidebar, the rows) shares it. A write re-derives only the

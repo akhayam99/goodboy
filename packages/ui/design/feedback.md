@@ -49,7 +49,7 @@ and the unpriced-turns warning are banners. Guide tips, the partial brief after 
 the branch switch confirmation and merge conflicts are `inline`. So are three
 failures with the raw message behind Details: the wireframe viewer ("Couldn't show
 the pages", with Retry), the Scribe's pull request text ("Couldn't write the
-pull request text", with Retry) and the first-lap publish steps. The publish panel's missing GitHub tool is an
+pull request text", with Retry) and the steps of Publish. The publish panel's missing GitHub tool is an
 `inline` `warning` Notice that holds the install command with `CopyButton` as
 its children and **Check again** as its action. A page that
 cannot load its list is an `inline` `danger` Notice with `role="alert"`

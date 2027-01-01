@@ -10,9 +10,8 @@
 
 A turn writes into the first of these that exists
 ([../mounts.md](../mounts.md#where-a-session-writes)): the mount it was aimed
-at, the session's active mount, the first lap project folder, the plain
-folders of the workspace in place, the scratch folder. The destination is
-resolved when the turn starts and recorded as the agent's write destination,
+at, the session's active mount, the plain folders of the workspace in place,
+the scratch folder. The destination is resolved when the turn starts and recorded as the agent's write destination,
 so the place the user sees is the place the turn writes.
 
 - A queued turn freezes the mount id, path and revision it was queued on. If
