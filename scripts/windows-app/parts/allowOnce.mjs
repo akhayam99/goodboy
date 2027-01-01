@@ -1,9 +1,11 @@
 import { askInChat } from '../askInChat.mjs';
 import { check } from '../check.mjs';
+import { controlsOn } from '../controlsOn.mjs';
 import { waitFor } from '../waitFor.mjs';
 
 const TURN_MS = 60_000;
 const ALLOWED = 'All 48 entries balance.';
+const WAITING_LINE = 'A permission is needed';
 const YES = '"permissionDecision":"allow"';
 
 export const allowOnce = async ({ stage }) => {
@@ -12,6 +14,9 @@ export const allowOnce = async ({ stage }) => {
   await askInChat({ hands, text: 'Run the checks' });
   await hands.find({ role: 'button', name: /^Allow and continue/, timeoutMs: TURN_MS });
   await pictures.ofBoth({ page, name: '07-permission' });
+  if ((await controlsOn({ page })).some(({ name }) => name === WAITING_LINE)) {
+    await hands.press({ name: new RegExp(`^${WAITING_LINE}$`) });
+  }
   await hands.press({ name: /^Allow and continue/ });
   await hands.sees({ text: ALLOWED, timeoutMs: TURN_MS });
   await pictures.ofBoth({ page, name: '08-allowed' });
