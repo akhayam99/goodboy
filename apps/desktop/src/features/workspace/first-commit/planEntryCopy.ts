@@ -43,7 +43,10 @@ const noteOf = ({ entry, isGoing }: Params): string => {
     case 'output':
       return isGoing ? files : `${files}, left out`;
     case 'secret':
-      return 'looks like secrets, always left out';
+      if (!entry.canToggle) {
+        return 'looks like secrets, always left out';
+      }
+      return isGoing ? `${files}, may hold a secret` : 'may hold a secret, left out';
     case 'system':
       return isWindows() ? 'System files, left out' : 'Finder files, left out';
     case 'goodboy':

@@ -11,7 +11,6 @@ import type {
   FastForwardResult,
   GitRepoCheck,
   LinkedRemote,
-  PublishOutcome,
   RemoteProbe,
   WorkspaceGitStatus,
 } from '@goodboy/types';
@@ -75,24 +74,6 @@ export const projectLinkRemote = async ({
   remoteUrl,
 }: ProjectLinkRemoteParams): Promise<LinkedRemote> => {
   return invokeCommand<LinkedRemote>('project_link_remote', { projectPath, remoteUrl });
-};
-
-type ProjectPublishMainParams = {
-  readonly projectPath: string;
-  readonly workspaceId?: string;
-  readonly projectId?: string;
-};
-
-export const projectPublishMain = async ({
-  projectPath,
-  workspaceId,
-  projectId,
-}: ProjectPublishMainParams): Promise<PublishOutcome> => {
-  return invokeCommand<PublishOutcome>('project_publish_main', {
-    projectPath,
-    workspaceId,
-    projectId,
-  });
 };
 
 type CheckoutFastForwardParams = {

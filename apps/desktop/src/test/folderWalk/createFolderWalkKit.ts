@@ -2,7 +2,6 @@ import { join } from 'node:path';
 import { vi } from 'vitest';
 import type {
   AgentId,
-  FirstCommitPlan,
   Project,
   ProjectId,
   ProviderRunId,
@@ -11,7 +10,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { nextWorkspaceId, TEST_NOW } from '@goodboy/types/testing';
-import { folderPublishPlan } from '../../shared/lib/folderGit';
+import { readPublishPlan } from '../../shared/lib/folderPublish/readPublishPlan';
 import {
   connectedAnthropicState,
   openStorySqlite,
@@ -52,14 +51,23 @@ type SendParams = Readonly<{ agent: WalkAgent; text: string; work: Work }>;
 
 type ProjectParams = Readonly<{ projectId: ProjectId }>;
 
+type PublishToParams = ProjectParams &
+  Readonly<{ url: string; leaveOut?: ReadonlyArray<string>; commit?: string }>;
+
+type JustBeforeParams = Readonly<{ command: string; act: () => void }>;
+
 const GENTLE_WAIT = { timeout: 20_000, interval: 20 };
 
 export const createFolderWalkKit = ({ useAppStore, disk, rust }: Params) => {
   const works = new Map<string, Work>();
   const live = new Set<string>();
+  const acts = new Map<string, () => void>();
   const asking = new Set<Promise<unknown>>();
 
   const askRust: RustHalf['ask'] = ({ command, args }) => {
+    const act = acts.get(command);
+    acts.delete(command);
+    act?.();
     const answer = rust.ask({ command, args });
     asking.add(answer);
     void answer.catch(() => undefined).finally(() => asking.delete(answer));
@@ -76,6 +84,7 @@ export const createFolderWalkKit = ({ useAppStore, disk, rust }: Params) => {
 
   const reset = async (): Promise<void> => {
     works.clear();
+    acts.clear();
     live.clear();
     await resetStoryStore();
     await openStorySqlite();
@@ -183,8 +192,31 @@ export const createFolderWalkKit = ({ useAppStore, disk, rust }: Params) => {
     return useAppStore.getState().sessionFolderTurns[sessionId] ?? [];
   };
 
-  const planOf = ({ projectId }: ProjectParams): Promise<FirstCommitPlan> =>
-    folderPublishPlan({ path: projectOf({ projectId }).rootPath });
+  const publishTo = async ({ projectId, url, leaveOut = [], commit }: PublishToParams) =>
+    useAppStore.getState().publishProject({
+      projectId,
+      remote: { kind: 'address', url },
+      plan: await readPublishPlan({ path: projectOf({ projectId }).rootPath }),
+      include: [],
+      leaveOut,
+      lookedAt: [],
+      ...(commit !== undefined && { commit }),
+    });
 
-  return { reset, settle, newProject, startAgent, send, turnsOf, planOf, projectOf, live };
+  const justBefore = ({ command, act }: JustBeforeParams): void => {
+    acts.set(command, act);
+  };
+
+  return {
+    reset,
+    settle,
+    newProject,
+    startAgent,
+    send,
+    turnsOf,
+    publishTo,
+    justBefore,
+    projectOf,
+    live,
+  };
 };

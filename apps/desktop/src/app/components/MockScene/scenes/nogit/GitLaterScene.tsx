@@ -1,11 +1,6 @@
 import { useCallback, useEffect } from 'react';
-import {
-  brandId,
-  type FirstCommitPlan,
-  type FolderGitProbe,
-  type Project,
-  type ProjectId,
-} from '@goodboy/types';
+import { brandId, type FolderGitProbe, type Project, type ProjectId } from '@goodboy/types';
+import type { PublishPlan } from '../../../../../shared/lib/folderPublish/publishPlan';
 import { useAppStore } from '../../../../../store';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { sceneClock } from '../../sceneClock';
@@ -118,10 +113,27 @@ const STEPS: Readonly<Record<GitLaterState, ReadonlyArray<string>>> = {
   'publish-failed': PRESS_PUBLISH,
 };
 
-const SECRET_PLAN: FirstCommitPlan = {
+const SECRET_PLAN: PublishPlan = {
   ...FIRST_COMMIT_PLAN,
   start: 'changes',
-  secretsInHistory: ['.env'],
+  secretsInHistory: ['.npmrc'],
+  listId: 'scene',
+  settledCommit: null,
+  historySecrets: [
+    {
+      path: '.npmrc',
+      versions: [
+        {
+          blob: 'b1',
+          commit: 'a1b2c3d'.padEnd(40, '0'),
+          date: 1773316800,
+          title: 'Add registry',
+          held: null,
+          hint: { kind: 'line', line: 3 },
+        },
+      ],
+    },
+  ],
 };
 
 export const GitLaterScene = ({ theme, state }: Props) => {

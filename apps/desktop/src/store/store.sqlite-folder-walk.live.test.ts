@@ -169,11 +169,9 @@ describe.runIf(BINARY !== '')('the folder walk, on the real store and the real R
       disk.write({ folder: root, files: { 'src/index.ts': 'export {};', 'draft.txt': 'mine' } });
       const bare = disk.openBare({ name: 'ledger-core' });
 
-      const published = await useAppStore.getState().publishProject({
+      const published = await kit.publishTo({
         projectId,
-        remote: { kind: 'address', url: bare.url },
-        plan: await kit.planOf({ projectId }),
-        include: [],
+        url: bare.url,
         leaveOut: ['draft.txt'],
       });
 
@@ -221,28 +219,62 @@ describe.runIf(BINARY !== '')('the folder walk, on the real store and the real R
       const hook = join(bare.path, 'hooks', 'pre-receive');
       writeFileSync(hook, '#!/bin/sh\necho closed for today >&2\nexit 1\n');
       chmodSync(hook, 0o755);
-      const publish = async () =>
-        useAppStore.getState().publishProject({
-          projectId,
-          remote: { kind: 'address', url: bare.url },
-          plan: await kit.planOf({ projectId }),
-          include: [],
-          leaveOut: [],
-        });
 
-      const failed = await publish();
+      const failed = await kit.publishTo({ projectId, url: bare.url });
 
       expect(failed).toMatchObject({ kind: 'failed', step: 'push' });
       expect(disk.git({ cwd: root, args: ['remote'] })).toBe('');
       expect(kit.projectOf({ projectId }).kind).toBe('folder');
 
       rmSync(hook);
-      expect(await publish()).toEqual({ kind: 'published', remoteUrl: bare.url });
+      expect(
+        await kit.publishTo({
+          projectId,
+          url: bare.url,
+          ...(failed.kind === 'failed' && { commit: failed.commit ?? '' }),
+        }),
+      ).toEqual({ kind: 'published', remoteUrl: bare.url });
       expect(disk.git({ cwd: bare.path, args: ['rev-list', '--count', 'main'] })).toBe('1');
       expect(disk.git({ cwd: root, args: ['rev-parse', 'origin/main'] })).toBe(
         disk.git({ cwd: root, args: ['rev-parse', 'main'] }),
       );
       expect(kit.projectOf({ projectId }).kind).toBe('repo');
+    },
+    WALK_MS,
+  );
+
+  it(
+    'a commit of an editor between the commit and the push never goes online, and the new list is shown',
+    async () => {
+      const { projectId, root } = await kit.newProject({ name: 'acme-web' });
+      disk.write({ folder: root, files: { 'README.md': '# acme-web' } });
+      const bare = disk.openBare({ name: 'acme-web' });
+      kit.justBefore({
+        command: 'project_publish_main',
+        act: () => {
+          disk.write({ folder: root, files: { 'salaries.md': 'private' } });
+          disk.git({ cwd: root, args: ['add', 'salaries.md'] });
+          disk.git({ cwd: root, args: ['commit', '--quiet', '-m', 'an editor commits'] });
+        },
+      });
+
+      const stopped = await kit.publishTo({ projectId, url: bare.url });
+
+      expect(stopped).toMatchObject({
+        kind: 'changed',
+        wasCommitted: true,
+        remoteUrl: bare.url,
+        plan: {
+          entries: expect.arrayContaining([expect.objectContaining({ key: 'salaries.md' })]),
+        },
+      });
+      expect(disk.git({ cwd: bare.path, args: ['for-each-ref'] })).toBe('');
+      expect(disk.git({ cwd: root, args: ['remote'] })).toBe('');
+      expect(kit.projectOf({ projectId }).kind).toBe('folder');
+
+      expect(await kit.publishTo({ projectId, url: bare.url })).toMatchObject({
+        kind: 'published',
+      });
     },
     WALK_MS,
   );
@@ -261,16 +293,8 @@ describe.runIf(BINARY !== '')('the folder walk, on the real store and the real R
       disk.git({ cwd: seed, args: ['push', '--quiet', 'origin', 'HEAD:main'] });
       const before = disk.git({ cwd: full.path, args: ['rev-parse', 'main'] });
       const empty = disk.openBare({ name: 'payments-api' });
-      const publishTo = async (url: string) =>
-        useAppStore.getState().publishProject({
-          projectId,
-          remote: { kind: 'address', url },
-          plan: await kit.planOf({ projectId }),
-          include: [],
-          leaveOut: [],
-        });
 
-      expect(await publishTo(full.url)).toMatchObject({
+      expect(await kit.publishTo({ projectId, url: full.url })).toMatchObject({
         kind: 'failed',
         step: 'check',
         message: 'This repository already has files. Pick an empty one.',
@@ -278,7 +302,9 @@ describe.runIf(BINARY !== '')('the folder walk, on the real store and the real R
       expect(disk.git({ cwd: full.path, args: ['rev-parse', 'main'] })).toBe(before);
       expect(disk.git({ cwd: root, args: ['remote'] })).toBe('');
 
-      expect(await publishTo(empty.url)).toMatchObject({ kind: 'published' });
+      expect(await kit.publishTo({ projectId, url: empty.url })).toMatchObject({
+        kind: 'published',
+      });
       expect(kit.projectOf({ projectId }).remoteUrl).toBe('git.acme.test/payments-api');
     },
     WALK_MS,
@@ -384,15 +410,9 @@ describe.runIf(BINARY !== '')('the folder walk, on the real store and the real R
         await rowsOf({ sql: "SELECT key FROM settings WHERE key LIKE 'bootstrap.%'" }),
       ).toEqual([]);
       const bare = disk.openBare({ name: 'acme-portal' });
-      expect(
-        await useAppStore.getState().publishProject({
-          projectId,
-          remote: { kind: 'address', url: bare.url },
-          plan: await kit.planOf({ projectId }),
-          include: [],
-          leaveOut: [],
-        }),
-      ).toMatchObject({ kind: 'published' });
+      expect(await kit.publishTo({ projectId, url: bare.url })).toMatchObject({
+        kind: 'published',
+      });
       expect(disk.git({ cwd: bare.path, args: ['rev-list', '--count', 'main'] })).toBe('2');
     },
     WALK_MS,

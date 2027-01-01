@@ -7,6 +7,7 @@ use tauri::test::{get_ipc_response, mock_builder, mock_context, noop_assets, INV
 use tauri::webview::InvokeRequest;
 use tauri::{State, Url, WebviewUrl, WebviewWindowBuilder};
 
+use crate::folder_git::history::LookedAt;
 use crate::publish::{publish_main, PublishError, PublishOutcome};
 use crate::worktree_writer::{release_write_set, WriteSetEntry, WriterLeases};
 
@@ -37,10 +38,22 @@ async fn worktree_write_set_release(
 }
 
 #[tauri::command]
-async fn project_publish_main(project_path: String) -> Result<PublishOutcome, PublishError> {
-    tauri::async_runtime::spawn_blocking(move || publish_main(&project_path, None, PROBE_TIMEOUT))
-        .await
-        .expect("the push ends")
+async fn project_publish_main(
+    project_path: String,
+    commit: String,
+    looked_at: Option<Vec<LookedAt>>,
+) -> Result<PublishOutcome, PublishError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        publish_main(
+            &project_path,
+            &commit,
+            &looked_at.unwrap_or_default(),
+            None,
+            PROBE_TIMEOUT,
+        )
+    })
+    .await
+    .expect("the push ends")
 }
 
 fn request_of(asked: &Asked) -> InvokeRequest {

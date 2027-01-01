@@ -86,11 +86,7 @@ describe('the git later scenes', () => {
     mount({ state: 'publish-secret' });
 
     const panel = await screen.findByRole('region', { name: 'Publish acme-web' }, WAIT);
-    await within(panel).findByText(
-      '.env is in an earlier commit and would go online.',
-      undefined,
-      WAIT,
-    );
+    await within(panel).findByText('1 file in earlier commits may hold a secret', undefined, WAIT);
     expect(within(panel).queryByRole('button', { name: 'Publish' })).toBeNull();
   });
 
