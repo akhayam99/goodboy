@@ -57,6 +57,7 @@ export const PARALLEL_AGENTS_GUIDE = {
         { label: 'Run multiple Claude Code sessions at once', href: SITE.guides.claudeSessions },
         { label: 'Changes across several repositories', href: SITE.guides.multiRepo },
         { label: 'Multi-agent coding workflow', href: SITE.guides.workflow },
+        { label: 'Tools compared', href: SITE.guides.compareTools },
       ],
     },
     {

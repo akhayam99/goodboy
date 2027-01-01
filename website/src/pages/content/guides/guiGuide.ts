@@ -60,6 +60,7 @@ export const GUI_GUIDE = {
       links: [
         { label: 'Claude Code in a window', href: SITE.guides.claudeGui },
         { label: 'Codex in a window', href: SITE.guides.codexGui },
+        { label: 'Tools compared', href: SITE.guides.compareTools },
       ],
     },
     {
