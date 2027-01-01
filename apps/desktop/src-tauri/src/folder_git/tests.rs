@@ -570,6 +570,45 @@ fn a_file_with_a_star_in_its_name_goes_in_from_a_folder_named_like_a_secret() {
 }
 
 #[test]
+fn a_look_counts_for_the_version_git_add_writes_also_with_windows_line_ends() {
+    let root = super::publish_tests::harborline("look-line-ends");
+    git_out(&root, &["config", "core.autocrlf", "false"]);
+    for name in [".npmrc", "app/.npmrc"] {
+        write(&root, name, "registry=https://example.com\r\n");
+    }
+    super::publish_tests::save(&root, "Add registry");
+    git_out(&root, &["config", "core.autocrlf", "true"]);
+    write(&root, ".npmrc", "registry=https://example.com/dana\r\n");
+    write(&root, "app/.npmrc", "registry=https://example.com/app\r\n");
+    let objects = || git_out(&root, &["count-objects"]);
+    let before = objects();
+
+    let plan = super::publish_plan::publish_plan_blocking(&root.to_string_lossy()).unwrap();
+    let seen: Vec<super::history::LookedAt> = plan
+        .history_secrets
+        .iter()
+        .map(|secret| super::history::LookedAt {
+            path: secret.path.clone(),
+            blobs: secret
+                .versions
+                .iter()
+                .map(|version| version.blob.clone())
+                .collect(),
+        })
+        .collect();
+    let written = objects();
+    let made = super::publish_plan::commit_looked_at(&root.to_string_lossy(), &[], &seen);
+
+    assert_eq!(written, before);
+    assert!(made.is_ok(), "{:?}", made.err());
+    for secret in &plan.history_secrets {
+        let blob = git_out(&root, &["rev-parse", &format!("HEAD:{}", secret.path)]);
+        assert_eq!(secret.versions[0].blob, blob, "{}", secret.path);
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn every_name_that_begins_like_an_env_file_stays_out() {
     let root = temp_root("envoy");
     for name in [

@@ -9,6 +9,7 @@ use super::secret_names::{is_likely_secret_to_commit, is_secret_to_commit};
 use super::FolderGitError;
 use crate::proc::git::Git;
 use crate::util::path_groups::path_groups;
+use crate::worktree::{TempIndex, WorktreeError};
 
 const HISTORY_TIMEOUT: Duration = Duration::from_secs(300);
 const COMMIT_MARK: char = '\u{1}';
@@ -200,20 +201,29 @@ pub(crate) fn secrets_in_history(
         .collect())
 }
 
-fn blob_on_disk(root: &Path, path: &str) -> Result<(String, Vec<u8>), FolderGitError> {
-    let file = root.join(path);
-    let is_link = std::fs::symlink_metadata(&file).is_ok_and(|meta| meta.is_symlink());
-    let bytes = bytes_on_disk(&file).unwrap_or_default();
-    let git = Git::new().cwd(root).arg("hash-object");
-    let hashed = match is_link {
-        true => git.arg("--stdin").input(bytes.clone()),
-        false => git.args(["--", path]),
+fn blobs_git_would_add(
+    root: &Path,
+    paths: &[String],
+) -> Result<BTreeMap<String, String>, WorktreeError> {
+    let index = TempIndex::copy_of_the_real_one(root, "look")?;
+    index.note_from_disk(root, paths)?;
+    let mut found = BTreeMap::new();
+    for group in path_groups(paths) {
+        let args = [
+            &["--literal-pathspecs", "ls-files", "-s", "-z", "--"],
+            &group[..],
+        ]
+        .concat();
+        for row in index.run(root, &args)?.split('\0') {
+            let Some((facts, path)) = row.split_once('\t') else {
+                continue;
+            };
+            if let Some(blob) = facts.split(' ').nth(1) {
+                found.insert(path.to_string(), blob.to_string());
+            }
+        }
     }
-    .stdout()
-    .map_err(|error| FolderGitError::Git {
-        message: error.to_string(),
-    })?;
-    Ok((hashed.trim().to_string(), bytes))
+    Ok(found)
 }
 
 pub(super) fn add_what_waits(
@@ -221,16 +231,29 @@ pub(super) fn add_what_waits(
     secrets: &mut [HistorySecret],
     is_waiting: impl Fn(&str) -> bool,
 ) -> Result<(), FolderGitError> {
-    for secret in secrets.iter_mut().filter(|secret| is_waiting(&secret.path)) {
-        let (blob, bytes) = blob_on_disk(root, &secret.path)?;
-        if secret.versions.iter().any(|version| version.blob == blob) {
+    let waiting: Vec<String> = secrets
+        .iter()
+        .filter(|secret| is_waiting(&secret.path))
+        .map(|secret| secret.path.clone())
+        .collect();
+    if waiting.is_empty() {
+        return Ok(());
+    }
+    let blobs = blobs_git_would_add(root, &waiting).map_err(|error| FolderGitError::Git {
+        message: error.to_string(),
+    })?;
+    for secret in secrets.iter_mut() {
+        let Some(blob) = blobs.get(&secret.path) else {
+            continue;
+        };
+        if secret.versions.iter().any(|version| &version.blob == blob) {
             continue;
         }
-        let read = contents_of(&bytes);
+        let read = contents_of(&bytes_on_disk(&root.join(&secret.path)).unwrap_or_default());
         secret.versions.insert(
             0,
             SecretVersion {
-                blob,
+                blob: blob.clone(),
                 commit: None,
                 date: None,
                 title: None,
