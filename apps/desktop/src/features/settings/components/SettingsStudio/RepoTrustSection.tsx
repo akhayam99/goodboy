@@ -18,7 +18,7 @@ const LABEL = 'Trusted repositories';
 
 const OTHERS = 'Not trusted';
 
-const HINT = `Only these may load the agent settings, hooks and tools they ship. One list for every workspace on this ${computerWord()}.`;
+const HINT = `Only these may load the agent settings, hooks and tools they ship, in every workspace on this ${computerWord()}.`;
 
 export const RepoTrustSection = ({ workspaceId }: Props) => {
   const projects = useAppStore(
