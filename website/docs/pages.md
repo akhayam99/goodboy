@@ -126,7 +126,9 @@ What a guide must be:
   and the other links to it. [Who owns which question](#who-owns-which-question)
   lists the close ones.
 - **Claims about other products.** A claim about another vendor's product links
-  its official page, and a table of such claims says the day it was read.
+  its official page, and a table of such claims says the day it was read. Only
+  `/best-tools-to-run-ai-coding-agents` and `/conductor-alternatives` name other
+  tools, and they say that Goodboy is ours.
 - **Dates and author.** The `updated` date moves only when that guide's content
   changes, never in a sweep. Under the lead every guide and the ADE page show
   the author's name, linked to their LinkedIn profile, the publication date and,

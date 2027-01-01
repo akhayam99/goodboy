@@ -11,7 +11,15 @@ export const GUIDE_GROUPS = [
   {
     id: 'app',
     title: 'Choose an app for your agents',
-    paths: [guides.gui, guides.claudeGui, guides.codexGui, guides.linux, guides.openSource],
+    paths: [
+      guides.compareTools,
+      guides.conductor,
+      guides.gui,
+      guides.claudeGui,
+      guides.codexGui,
+      guides.linux,
+      guides.openSource,
+    ],
   },
   {
     id: 'parallel',

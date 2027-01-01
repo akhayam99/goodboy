@@ -179,7 +179,8 @@ read.
 - The word "AI" in visible copy. A page title may say "AI coding agent" when
   that is what people search for.
 - Em dashes and en dashes.
-- A competitor's name, a real company or person in an example (mock names
+- A competitor's name, except on the two comparison guides of the site, where each claim links its
+  official source and shows the day it was read. A real company or person in an example (mock names
   only: Harborline, Northwind, Acme, Cascadia, ledger-core, notify-relay,
   payments-api).
 - A fact nobody checked.

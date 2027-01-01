@@ -27,4 +27,6 @@ export const GUIDE_NAV = {
   context: 'Context engineering',
   limits: 'Usage limits',
   claudeLimit: 'Claude Code limit reached',
+  compareTools: 'Tools compared',
+  conductor: 'Conductor alternatives',
 } as const satisfies Record<keyof typeof SITE.guides, string>;
