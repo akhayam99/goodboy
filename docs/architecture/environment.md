@@ -2,8 +2,7 @@
 
 > **Read this when** you start a process from Rust and must choose which
 > environment it gets, or a push fails on a missing variable. **Not for** how a
-> process is tagged and stopped ([processes.md](processes.md)). The other pages
-> are listed in [architecture.md](../architecture.md).
+> process is tagged and stopped ([processes.md](processes.md)).
 
 An app opened from Finder or the Dock on macOS or Linux gets a bare
 environment, without the variables your terminal has. The Rust shell asks your
@@ -151,7 +150,7 @@ The shells live in `windows_shell.rs`:
   and `prepare_pty` set it to that `bash.exe`. A missing Git Bash is looked for
   again each time, so a new install counts at once. Why Claude gets no other
   shell is in
-  [permission-modes.md](../providers/permission-modes.md#per-cli).
+  [permission-modes.md](../providers/permission-modes.md#claude).
 
 The lifecycle rows have a Windows column (`win32` in
 `packages/core/src/providers/provider-commands.ts` and in

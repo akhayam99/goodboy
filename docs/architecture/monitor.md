@@ -2,8 +2,7 @@
 
 > **Read this when** you change how the app reads listeners and processes on
 > the machine, stops a process, or files a port into a layer. **Not for** how
-> Goodboy tags and reaps its own spawns ([processes.md](processes.md)). The
-> other pages are listed in [architecture.md](../architecture.md).
+> Goodboy tags and reaps its own spawns ([processes.md](processes.md)).
 
 ## The snapshot
 

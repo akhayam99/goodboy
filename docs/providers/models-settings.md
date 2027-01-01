@@ -90,10 +90,7 @@ read.
 
 ## Saved models notice
 
-`SavedModelsNotice` shows under the header while pins from the old page are
-still saved: the role and task pins of the workspace (the Lead pin is not one)
-and the ones a project once had ([routing.md](routing.md#project-model-settings)).
-The title counts them ("3 pins from the old page are no longer used."). **Show**
-lists the page and each folder; **Discard** deletes the pins of one row behind a
-confirm anchored to its button. Nothing is applied: the pins are no longer read.
-A failed write shows its reason and keeps the pins.
+`SavedModelsNotice` shows under the header while role and task pins that nothing
+reads are still saved, for the workspace and for a project
+([routing.md](routing.md#project-model-settings)). **Show** lists them and
+**Discard** deletes the pins of one row, behind a confirm.

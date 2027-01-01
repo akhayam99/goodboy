@@ -2,9 +2,8 @@
 
 > **Read this when** a Tauri command reads, writes or deletes a file the window
 > names, or accepts a dropped file. **Not for** the diff's file sides
-> ([git.md](git.md)) or the folders the app keeps for itself
-> ([data-layout.md](data-layout.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> ([diff-reads.md](git/diff-reads.md)) or the folders the app keeps for itself
+> ([data-layout.md](data-layout.md)).
 
 ## Paths under a root
 

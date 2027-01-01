@@ -3,23 +3,20 @@
 > **Read this when** you change the Auto tables, the scheduler that writes
 > them, a transaction of the engine or how the runtime meets the app. **Not
 > for** what Auto does for the user: its names, how it decides, what stops a
-> tree, Blocked and Retry, what the screens read ([auto.md](../auto.md)). The
-> other pages are listed in [architecture.md](../architecture.md).
+> tree, Blocked and Retry, what the screens read ([auto.md](../auto.md)).
 
 The screens call the root Auto agent the Lead and its tree a run; the tables,
 the role `auto` and the code keep the engine name ([auto.md](../auto.md#names)).
 The runtime lives in `store/runtime/auto/`.
 
-- Auto has no gate and no setting, and an old `agents.autoExperiment` row is
-  never read.
+- Auto has no gate and no setting.
 - Auto decides through the `<<auto>>` block, not through a bridge verb.
 - Older orchestrated runs stay in `session_workflows` on their own engine until
-  m256 deletes the rows of an exported session; no migration moves a row
-  between the two.
+  they are exported as notes; no migration moves a row between the two.
 
 ## The tables
 
-m230 adds seven tables. `auto_trees` is one row per Auto agent: phase,
+`auto_trees` is one row per Auto agent: phase,
 `phase_rev`, generation, stop state, the budget cap, the lifetime counters and
 the scheduler lease (`scheduler_owner`, `owner_lease_expires_at`).
 `auto_delegations`, `auto_attempts`, `auto_reservations`, `auto_outbox`,
@@ -27,32 +24,25 @@ the scheduler lease (`scheduler_owner`, `owner_lease_expires_at`).
 partial index `idx_agents_auto_roots` on `agents(session_id, ordinal)` serves
 `listAutoAgentsWithoutTree`.
 
-- **m231** rebuilds `auto_trees`: the phase list gains `finished`, set only by
-  the user, and `cap_usd` may be NULL for No cap.
-- **m232** rebuilds `auto_delegations`: its role CHECK also takes `scribe`,
-  `ci-fixer` and `rewriter`.
-- **m243** adds `auto_trees.permissions` (JSON, `{}` follows the workspace
-  default, one writer: `setAutoTreePermissionsIfUnchanged`, compare and swap),
-  `auto_attempts.launch_snapshot` (written once, NULL shows no Given line)
-  and `auto_grants`.
-- **m246** adds `auto_trees.guide`, the workflow a Lead follows:
+- **`auto_trees.phase`**: only the user sets `finished`.
+- **`auto_trees.cap_usd`**: NULL means no cap.
+- **`auto_trees.permissions`**: JSON, `{}` follows the workspace default. One
+  writer, `setAutoTreePermissionsIfUnchanged`, compare and swap.
+- **`auto_attempts.launch_snapshot`**: written once, NULL shows no Given line.
+- **`auto_trees.guide`**: the workflow a Lead follows.
   `ensureRunGuide` fills it once, `changeRunGuide` writes it only over the
   value it read, and a user message lifts a held check
   (`liftRunHoldStatement`), all in `store/runtime/runGuide/`.
 
 Traps:
 
-- **Rebuilds keep child rows.** m231 and m232 turn foreign keys off, copy,
-  drop, rename, rebuild the indexes and run `foreign_key_check`. A plain
+- **A rebuild keeps child rows.** The migration turns foreign keys off, copies,
+  drops, renames, rebuilds the indexes and runs `foreign_key_check`. A plain
   `DROP TABLE auto_trees` would cascade through every child table.
-- **One-way.** An older build refuses these files
-  (`DatabaseFromNewerBuildError`, `packages/db/src/migrations/downgradeGuard.ts`)
-  and offers the snapshot taken before the migration ran
-  (`migrationSnapshotStorage` in `shared/lib/dbBoot.ts`).
 - **Finished trees** are left out by `listAutoTreesToRecover` and
   `idx_auto_trees_live`.
 - **Dead columns.** `refusals_used`, `turn_delegate_calls` and
-  `last_refusal_key` stay from m230; nothing writes or reads them.
+  `last_refusal_key`: nothing writes or reads them.
 
 ## Who may write a tree
 
@@ -79,8 +69,7 @@ Traps:
   two helpers (`autoSubstepStatements`). `core/auto/admission.ts` only names
   the refusal for the caller. No count of agents refuses a batch:
   the cap of four running children is a start rule, and a child starts only
-  through `autoTakeRunSlotStatement` ([auto.md](../auto.md) → What stops an
-  Auto tree). Admission only asks that the limit has money left
+  through `autoTakeRunSlotStatement` ([stops.md](../auto/stops.md#run-slots)). Admission only asks that the limit has money left
   (`autoBudgetLeftSql`).
 - **Money.** `treeSpend` is the one source: settled, live (what running
   children spent, from their telemetry), reserved and remaining. It feeds
@@ -117,8 +106,7 @@ exists before.
    text on the first row, reserves the turn ceiling and makes the tree
    `deciding` on a planned run id.
 2. The turn starts with the first row id as its delivery id; Rust refuses a
-   second run for a `deliveryId` ([turns.md](../turns.md) → Surviving a reload
-   or a restart).
+   second run for a `deliveryId` ([recovery.md](../turns/recovery.md)).
 3. A second transaction accepts the rows.
 
 A refused start gives back the rows, the reservation and the turn count and
@@ -181,7 +169,7 @@ the fences. A new user message reopens a stopped tree.
 ### Deadlines
 
 `enforceDeadlines.ts` never cuts a working child on the clock (the idle rule is
-in [auto.md](../auto.md) → What stops an Auto tree). Its cancel goes with
+in [stops.md](../auto/stops.md#time-never-cuts-a-working-child)). Its cancel goes with
 `by: 'auto'` and settles `timed_out` only after the exit is confirmed. A child
 paused on a question still expires at `deadline_at` and needs no process to
 expire.
@@ -204,8 +192,7 @@ windows from both acting.
 ## Wiring into the app
 
 `startAutoRuntime.ts` is the only place the pieces meet the app; `App.tsx`
-starts it in every window. With the gate off it only registers the screens'
-ports. With the gate on (the shipped value) it builds the real ports
+starts it in every window. It registers the screens' ports, builds the real ports
 (`createRealAutoPorts.ts`), claims each tree it recovers, and drives every live
 tree every fifteen seconds, which renews the lease, until teardown.
 `makeAutoRuntime.ts` builds the same ports and runtime from a database and the
@@ -257,8 +244,7 @@ store getter.
 
 ## How the screens read a tree
 
-Through one slice, `store/slices/auto-view/` ([auto.md](../auto.md) → What the
-screens read): `loadAutoTrees` keeps only the latest answer and writes only on
+Through one slice, `store/slices/auto-view/` ([chat.md](../auto/chat.md)): `loadAutoTrees` keeps only the latest answer and writes only on
 a change (`sameAutoTreeViews`).
 
 - `useAutoBoardWatch`, mounted in every window by

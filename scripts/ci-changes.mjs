@@ -21,7 +21,7 @@ const WEBSITE_PATHS_READ_BY_TESTS = [
 ];
 
 const DOC_PATHS_READ_BY_TESTS = [
-  'docs/architecture.md',
+  'docs/architecture/table-owners.md',
   'docs/concepts.md',
   'docs/features',
   'docs/versioning.md',

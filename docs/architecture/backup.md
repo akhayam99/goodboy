@@ -3,8 +3,7 @@
 > **Read this when** you change what **Settings › Updates and backup** writes to
 > a bundle or how an import is matched and applied. **Not for** the Rust files
 > of the module ([rust-modules.md](rust-modules.md)) or Delete all data
-> ([migrations.md](migrations.md)). The other pages are listed in
-> [architecture.md](../architecture.md).
+> ([migrations.md](migrations.md)).
 
 The page reads and writes a JSON bundle, schema version 3
 (`apps/desktop/src-tauri/src/config_export/`, mirrored in
@@ -19,8 +18,8 @@ preferences. Folder paths and orchestrator-written workflows are off by
 default; every other group is on.
 
 Never included, in any bundle: API keys and tokens, sign-ins, sessions and
-transcripts, meetings with their recordings, transcripts, notes and reports
-(m248), artifacts, worktree folders, usage history, notifications.
+transcripts, meetings with their recordings, transcripts, notes and reports,
+artifacts, worktree folders, usage history, notifications.
 
 - A workspace's JSON-shaped overrides (provider bindings, task models, role
   models, provider pool) carry as nested JSON values, not string-encoded text.
@@ -71,30 +70,42 @@ folder, `settle_rows` per row.
 Each row has a test in `config_export/folders/tests.rs`, `config_export/rows/tests.rs`
 or `config_export/preview/tests.rs`.
 
-| The workspace of the backup                 | What the import does                                                                                            |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| New on this Mac                             | Added with its settings                                                                                         |
-| Already here, **Merge into**                | Takes the settings of the backup, keeps its folders. A value missing or empty in the backup leaves the one here |
-| Already here, **Add as a new workspace**    | A second one is added, the one here stays as it is                                                              |
-| Disconnected, **Reconnect**                 | Connected again with every folder it had, then takes the settings                                               |
-| Disconnected, **Add as a new workspace**    | A new one is added, the old one stays disconnected with its folders                                             |
-| Disconnected, and only the name is the same | Not offered: a new one is added                                                                                 |
-| Connected, and only the name is the same    | Offered, but it starts as a new one                                                                             |
-| Two of the backup match one here            | The one with the same id gets it, else the first                                                                |
+The workspace of the backup is:
 
-| The folder of the backup                      | What the import does                                       |
-| --------------------------------------------- | ---------------------------------------------------------- |
-| New on this Mac                               | Added                                                      |
-| Already in this workspace                     | Stays as it is. Only empty details are filled in           |
-| In this workspace, but its old place is gone  | Points to the one found                                    |
-| In this workspace, and another copy is chosen | Stays where it is                                          |
-| In another workspace                          | Stays there. The page names that workspace                 |
-| In a disconnected workspace                   | Stays there. The page says it is disconnected              |
-| Removed from a workspace that is connected    | Stays out. The page says it was removed from there         |
-| Twice in the backup                           | The first workspace gets it, the second is told who has it |
-| Not found                                     | Skipped and counted as missing                             |
-| Same name, no saved identity                  | Added, and shown as a guess before the import              |
-| Same name, another history                    | Not taken, shown as a different repository                 |
+- **New on this Mac:** Added with its settings.
+- **Already here, Merge into:** Takes the settings of the backup, keeps its
+  folders. A value missing or empty in the backup leaves the one here.
+- **Already here, Add as a new workspace:** A second one is added, the one
+  here stays as it is.
+- **Disconnected, Reconnect:** Connected again with every folder it had,
+  then takes the settings.
+- **Disconnected, Add as a new workspace:** A new one is added, the old one
+  stays disconnected with its folders.
+- **Disconnected, and only the name is the same:** Not offered: a new one is
+  added.
+- **Connected, and only the name is the same:** Offered, but it starts as a new
+  one.
+- **Two of the backup match one here:** The one with the same id gets it, else
+  the first.
+
+The folder of the backup is:
+
+- **New on this Mac:** Added.
+- **Already in this workspace:** Stays as it is. Only empty details are filled
+  in.
+- **In this workspace, but its old place is gone:** Points to the one found.
+- **In this workspace, and another copy is chosen:** Stays where it is.
+- **In another workspace:** Stays there. The page names that workspace.
+- **In a disconnected workspace:** Stays there. The page says it is
+  disconnected.
+- **Removed from a workspace that is connected:** Stays out. The page says it
+  was removed from there.
+- **Twice in the backup:** The first workspace gets it, the second is told who
+  has it.
+- **Not found:** Skipped and counted as missing.
+- **Same name, no saved identity:** Added, and shown as a guess before the
+  import.
+- **Same name, another history:** Not taken, shown as a different repository.
 
 ### What happens to a row whose id is already here
 
@@ -103,23 +114,27 @@ another workspace, workflow or folder, the row of the backup gets a new id and w
 points to it follows. The new id is a hash of the old one and its new owner
 (`derived_id`), so the same import finds its own row again and never adds it twice. So an import never writes in a workspace nobody chose
 (`config_export/untouched_tests.rs`, which fails when `apply.rs` writes a table it has no
-row for). Every write with a conflict, in the order of
+row for).
+
+What the same id here means, and the owner that decides. Every write with a conflict, in the order of
 `apply.rs`:
 
-| Table                     | Same id here means                                                     | Owner that decides  |
-| ------------------------- | ---------------------------------------------------------------------- | ------------------- |
-| `workspaces`              | The workspace you chose is updated                                     | You, in the preview |
-| `workspace_profiles`      | One per workspace, updated                                             | The workspace       |
-| `projects`                | Never overwritten, see the table above                                 | The workspace       |
-| `skills`                  | Updated                                                                | The workspace       |
-| `workflows`               | Updated, and a deleted one comes back whole. `then_suggest_id` follows | The workspace       |
-| `steps`                   | Updated, and a deleted one comes back                                  | The workflow        |
-| `permission_rules`        | Updated. A rule for every workspace replaces only one of its kind      | The workspace       |
-| `budget_rules`            | Updated, they belong to the app                                        | None                |
-| `project_scripts`         | Updated, switched off when the text changed                            | The folder          |
-| `integration_credentials` | Never: a new id each time                                              | None                |
-| `integration_bindings`    | Never: a new id each time. One per workspace, folder and tool          | The workspace       |
-| `settings`                | Updated when the backup has a value                                    | None                |
+- `workspaces`: The workspace you chose is updated (owner: you, in the preview).
+- `workspace_profiles`: One per workspace, updated (owner: the workspace).
+- `projects`: Never overwritten, see the folders above (owner: the workspace).
+- `skills`: Updated (owner: the workspace).
+- `workflows`: Updated, and a deleted one comes back whole. `then_suggest_id`
+  follows (owner: the workspace).
+- `steps`: Updated, and a deleted one comes back (owner: the workflow).
+- `permission_rules`: Updated. A rule for every workspace replaces only one of
+  its kind (owner: the workspace).
+- `budget_rules`: Updated, they belong to the app (no owner).
+- `project_scripts`: Updated, switched off when the text changed (owner: the
+  folder).
+- `integration_credentials`: Never: a new id each time (no owner).
+- `integration_bindings`: Never: a new id each time. One per workspace, folder
+  and tool (owner: the workspace).
+- `settings`: Updated when the backup has a value (no owner).
 
 A row you edited here is replaced by the one in the backup, but never in silence: the
 preview names each skill, workflow, rule and script that is different here
