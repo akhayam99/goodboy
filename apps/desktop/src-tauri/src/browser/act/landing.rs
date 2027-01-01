@@ -149,6 +149,7 @@ fn sight_of(env: &Env<'_>, site: &str) -> Result<Option<Sight>, Refusal> {
         expect: "",
         site,
         is_asked: false,
+        is_page_read: false,
     };
     match run_checked(env, &script) {
         Ok(outcome) => Ok(outcome.landed),

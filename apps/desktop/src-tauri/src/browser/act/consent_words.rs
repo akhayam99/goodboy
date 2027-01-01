@@ -64,6 +64,51 @@ const GOES_ON: Phrases = &[
     &["continuar"],
     &["seguir"],
     &["prosseguir"],
+    &["next"],
+    &["go", "on"],
+    &["avanti"],
+    &["prosegui"],
+    &["successivo"],
+    &["nachste"],
+    &["fortsetzen"],
+    &["suivant"],
+    &["siguiente"],
+    &["proseguir"],
+    &["proximo"],
+    &["proxima"],
+    &["seguinte"],
+    &["avancar"],
+];
+
+const SUBMITS: Phrases = &[
+    &["submit"],
+    &["finish"],
+    &["done"],
+    &["complete"],
+    &["fine"],
+    &["fatto"],
+    &["termina"],
+    &["completa"],
+    &["concludi"],
+    &["einreichen"],
+    &["fertig"],
+    &["fertigstellen"],
+    &["abschliessen"],
+    &["beenden"],
+    &["soumettre"],
+    &["valider"],
+    &["terminer"],
+    &["termine"],
+    &["finaliser"],
+    &["finalizar"],
+    &["terminar"],
+    &["listo"],
+    &["hecho"],
+    &["submeter"],
+    &["concluir"],
+    &["concluido"],
+    &["pronto"],
+    &["feito"],
 ];
 
 const JOINS: Phrases = &[
@@ -755,7 +800,7 @@ struct Sentence {
 }
 
 fn sentences_of(text: &str) -> Vec<Sentence> {
-    text.split_inclusive(['.', '!', '?', ';', '\u{2026}'])
+    text.split_inclusive(['.', '!', '?', ';', '\u{2026}', '\n'])
         .map(|part| Sentence {
             words: tokens(part),
             is_question: part.ends_with('?'),
@@ -773,20 +818,40 @@ fn longest_at(words: &[String], table: Phrases) -> usize {
         .unwrap_or_default()
 }
 
-pub(super) fn is_bare_yes(text: &str) -> bool {
+fn has_only(text: &str, tables: &[Phrases]) -> bool {
     let words = tokens(text);
-    let mut has_yes = false;
+    let mut has_any = false;
     let mut at = 0;
     while at < words.len() {
-        let yes = longest_at(&words[at..], CONSENTS).max(longest_at(&words[at..], GOES_ON));
-        let count = yes.max(longest_at(&words[at..], JOINS));
+        let known = tables
+            .iter()
+            .map(|table| longest_at(&words[at..], table))
+            .max()
+            .unwrap_or_default();
+        let count = known.max(longest_at(&words[at..], JOINS));
         if count == 0 {
             return false;
         }
-        has_yes |= yes > 0;
+        has_any |= known > 0;
         at += count;
     }
-    has_yes
+    has_any
+}
+
+pub(super) fn is_bare_yes(text: &str) -> bool {
+    has_only(text, &[CONSENTS, GOES_ON])
+}
+
+pub(super) fn is_going_on(text: &str) -> bool {
+    has_only(text, &[GOES_ON])
+}
+
+pub(super) fn is_consent(text: &str) -> bool {
+    is_bare_yes(text) && !is_going_on(text)
+}
+
+pub(super) fn is_submit_word(text: &str) -> bool {
+    has_only(text, &[SUBMITS, GOES_ON]) && !is_going_on(text)
 }
 
 fn is_way_out(word: &str) -> bool {
@@ -861,6 +926,10 @@ pub(super) fn explains(text: &str) -> bool {
         return sentences.iter().any(names_an_act);
     }
     sentences.iter().any(|sentence| tells_from(sentence, 0))
+}
+
+pub(super) fn asks_if_sure(text: &str) -> bool {
+    sentences_of(text).iter().any(asks_blindly)
 }
 
 pub(super) fn only_asks(text: &str) -> bool {

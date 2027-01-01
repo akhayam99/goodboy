@@ -37,6 +37,7 @@ pub(crate) struct Script<'a> {
     pub(crate) expect: &'a str,
     pub(crate) site: &'a str,
     pub(crate) is_asked: bool,
+    pub(crate) is_page_read: bool,
 }
 
 pub(crate) trait Page {
@@ -272,6 +273,7 @@ fn read_control(
         },
         site: &lend.origin,
         is_asked: false,
+        is_page_read: lend.is_covered && matches!(request.verb, Verb::Click | Verb::Enter),
     };
     let read: ControlRead = parse(&run_script(env, &script)?).ok_or(Refusal::PageDidNotAnswer)?;
     if origin_of_text(&read.page.url).as_deref() != Some(lend.origin.as_str()) {
@@ -358,6 +360,7 @@ fn judged_of(
             .as_ref()
             .is_some_and(|control| is_saving(sender_of(control, request.verb), request.verb)),
         is_covered: lend.is_covered,
+        is_page_read: judged.is_page_read,
         files: None,
     };
     let file_text = aimed.as_ref().map(Aimed::question_text);
@@ -392,6 +395,7 @@ fn judged_of(
             .map(|control| more_fields(control, request.verb))
             .unwrap_or_default(),
         is_replacing: request.verb == Verb::Type && request.to == Some(IN_PLACE_OF_ALL),
+        because: judged.because.clone(),
     };
     Ok((judged, planned, ask))
 }
@@ -690,6 +694,7 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
         expect: &planned.bound,
         site: &lend.origin,
         is_asked: ask_id.is_some(),
+        is_page_read: planned.is_page_read,
     };
     let note_sign_in = |refusal: &Refusal| {
         if *refusal == Refusal::SignIn {

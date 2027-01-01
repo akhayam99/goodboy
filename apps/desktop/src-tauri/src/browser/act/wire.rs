@@ -21,6 +21,15 @@ pub(crate) struct AskField {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase", tag = "kind", content = "quote")]
+pub(crate) enum AskCause {
+    Money(String),
+    Access(String),
+    Address(String),
+    Unread,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Ask {
     pub(crate) id: String,
@@ -33,6 +42,7 @@ pub(crate) struct Ask {
     pub(crate) fields: Vec<AskField>,
     pub(crate) more_fields: usize,
     pub(crate) is_replacing: bool,
+    pub(crate) because: Option<AskCause>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -143,6 +153,7 @@ mod tests {
                 }],
                 more_fields: 11,
                 is_replacing: false,
+                because: Some(AskCause::Money("Total 240 EUR".into())),
             }),
             is_at_sign_in: false,
             is_away: false,
@@ -165,7 +176,8 @@ mod tests {
                 "ask": {
                     "id": "ask-1", "kind": "click", "label": "Send invoice", "text": null,
                     "askedAt": 2000, "also": "Submit", "to": "/billing", "fields": [{ "label": "Customer", "value": "Acme" }],
-                    "moreFields": 11, "isReplacing": false
+                    "moreFields": 11, "isReplacing": false,
+                    "because": { "kind": "money", "quote": "Total 240 EUR" }
                 },
                 "isAtSignIn": false,
                 "isAway": false,
@@ -195,6 +207,23 @@ mod tests {
                 "askEnd": null,
             }),
         );
+    }
+
+    #[test]
+    fn wire_shape_why_an_ask_is_there() {
+        for (cause, wire) in [
+            (
+                AskCause::Access("Your account".into()),
+                json!({ "kind": "access", "quote": "Your account" }),
+            ),
+            (
+                AskCause::Address("/checkout".into()),
+                json!({ "kind": "address", "quote": "/checkout" }),
+            ),
+            (AskCause::Unread, json!({ "kind": "unread" })),
+        ] {
+            assert_wire_value(&cause, wire);
+        }
     }
 
     #[test]

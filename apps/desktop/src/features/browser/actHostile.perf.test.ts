@@ -46,3 +46,18 @@ it.each(['](', '<img ', '<img src', 'shot.png '])(
     expect(performance.now() - startedAt).toBeLessThan(1_500);
   },
 );
+
+it.each(['1', '\u20ac', '1 EUR ', '$1', '.', 'total ', 'order by ', 'a,', '9 s '])(
+  'reads a page full of %s without holding it up',
+  async (unit) => {
+    document.body.innerHTML = `<div>${unit.repeat(Math.ceil(SIZE / unit.length))}</div><button>Continue</button>`;
+    const { controls = [] } = await run({ op: 'controls' });
+    const ref = String(controls.find(({ name }) => name === 'Continue')?.ref ?? '');
+    const startedAt = performance.now();
+
+    const { control } = await run({ op: 'facts', ref, isPageRead: true });
+
+    expect(control?.reading).not.toBeNull();
+    expect(performance.now() - startedAt).toBeLessThan(1_500);
+  },
+);

@@ -1,5 +1,5 @@
 use super::*;
-use crate::browser::act::facts::{FormFacts, Surround};
+use crate::browser::act::facts::{FormFacts, Reading, Surround};
 
 fn named(tag: &str, name: &str) -> Control {
     Control {
@@ -51,11 +51,13 @@ fn asks_in(control: &Control, verb: Verb, option: Option<&str>, lang: &str) -> b
         picks: option.unwrap_or_default().into(),
         ..control.clone()
     };
-    asks_under_cover(CoverParams {
+    under_cover(CoverParams {
         control: &picking,
         verb,
         lang,
+        address: "https://acme.test/orders",
     })
+    .is_ask
 }
 
 fn asks(control: &Control, verb: Verb) -> bool {
@@ -267,6 +269,10 @@ fn in_a_dialog(name: &str, says: &str) -> Control {
             says: says.into(),
             ..Surround::default()
         },
+        reading: Some(Reading {
+            says: says.into(),
+            ..Reading::default()
+        }),
         ..button(name)
     }
 }

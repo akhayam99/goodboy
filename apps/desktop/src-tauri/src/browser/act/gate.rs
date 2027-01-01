@@ -1,4 +1,4 @@
-use super::cover::{asks_under_cover, CoverParams};
+use super::cover::{under_cover, CoverParams, Covered};
 use super::facts::{Control, PageFacts, Verb};
 use super::files::{message_of, FileRefusal};
 use super::never::{never, Never, NeverParams};
@@ -7,6 +7,7 @@ use super::sign_in::is_sign_in_page;
 use super::text::{
     checked_text, has_mask, is_blank, is_cut, is_masked, TextRefusal, TypedText, IN_PLACE_OF_ALL,
 };
+use super::wire::AskCause;
 use crate::browser::lend::TabLend;
 use crate::browser::registry::TabState;
 use crate::query_bridge::protocol::{BridgeError, ACT_REFUSED, ASK_PENDING, AWAY, TAB_ASLEEP};
@@ -107,6 +108,8 @@ pub(crate) struct Judged {
     pub(crate) is_ask: bool,
     pub(crate) text: Option<String>,
     pub(crate) unasked: usize,
+    pub(crate) because: Option<AskCause>,
+    pub(crate) is_page_read: bool,
 }
 
 pub(super) fn is_in_a_sign_in(control: &Control) -> bool {
@@ -139,6 +142,8 @@ pub(crate) fn judge(
                 is_ask: false,
                 text: None,
                 unasked: 0,
+                because: None,
+                is_page_read: false,
             }),
             _ => Err(Refusal::Gone),
         };
@@ -196,13 +201,14 @@ pub(crate) fn judge(
             || is_masked(&control.whole)
             || is_cut(&control.whole, control.holds, true));
     let own = match is_covered {
-        true => asks_under_cover(CoverParams {
+        true => under_cover(CoverParams {
             control,
             verb,
             lang: &page.lang,
+            address: &page.url,
         }),
-        false => {
-            is_clearing
+        false => Covered {
+            is_ask: is_clearing
                 || needs_ask(AskParams {
                     control,
                     verb,
@@ -213,14 +219,17 @@ pub(crate) fn judge(
                     control,
                     text: written,
                     typed_before,
-                })
-        }
+                }),
+            ..Covered::default()
+        },
     };
-    let is_ask = own || is_losing_more;
+    let is_ask = own.is_ask || is_losing_more;
     Ok(Judged {
         is_ask,
         unasked: unasked_chars(control, written),
         text: typed,
+        because: own.because,
+        is_page_read: own.is_page_read,
     })
 }
 
@@ -476,6 +485,7 @@ mod tests {
                     fields: vec![],
                     more_fields: 0,
                     is_replacing: false,
+                    because: None,
                 },
                 planned: Planned {
                     generation: 1,
@@ -492,6 +502,7 @@ mod tests {
                     step: read_step("st-1".into(), 1),
                     is_save: false,
                     is_covered: false,
+                    is_page_read: false,
                     files: None,
                 },
             })
@@ -628,7 +639,9 @@ mod tests {
             Ok(Judged {
                 is_ask: false,
                 text: None,
-                unasked: 0
+                unasked: 0,
+                because: None,
+                is_page_read: false,
             })
         );
     }

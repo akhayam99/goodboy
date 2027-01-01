@@ -32,6 +32,10 @@ export type BrowserAskField = {
   readonly value: string;
 };
 
+export type BrowserAskCause =
+  | { readonly kind: 'money' | 'access' | 'address'; readonly quote: string }
+  | { readonly kind: 'unread' };
+
 export type BrowserLendAsk = {
   readonly id: string;
   readonly kind: BrowserAskKind;
@@ -43,6 +47,7 @@ export type BrowserLendAsk = {
   readonly fields: ReadonlyArray<BrowserAskField>;
   readonly moreFields: number;
   readonly isReplacing: boolean;
+  readonly because: BrowserAskCause | null;
 };
 
 export type BrowserLendActFacts = {

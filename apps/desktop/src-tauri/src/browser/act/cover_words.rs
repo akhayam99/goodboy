@@ -41,6 +41,9 @@ const PAYS: Phrases = &[
     &["make", "payment"],
     &["make", "a", "payment"],
     &["proceed", "to", "payment"],
+    &["continue", "to", "payment"],
+    &["submit", "payment"],
+    &["submit", "order"],
     &["place", "your", "order"],
     &["confirm", "order"],
     &["upgrade", "now"],
@@ -189,6 +192,34 @@ const MERGES: Phrases = &[
     &["fusionar"],
     &["mesclar"],
     &["unire"],
+];
+
+const HEAVY_PLACES: Phrases = &[
+    &["cart"],
+    &["basket"],
+    &["payment"],
+    &["payments"],
+    &["billing"],
+    &["subscribe"],
+    &["subscription"],
+    &["subscriptions"],
+    &["consent"],
+    &["oauth"],
+    &["oauth2"],
+    &["carrello"],
+    &["cassa"],
+    &["pagamento"],
+    &["abbonamento"],
+    &["warenkorb"],
+    &["kasse"],
+    &["zahlung"],
+    &["panier"],
+    &["caisse"],
+    &["paiement"],
+    &["carrito"],
+    &["pago"],
+    &["carrinho"],
+    &["assinatura"],
 ];
 
 const PLAIN_NOUNS: Phrases = &[
@@ -511,6 +542,21 @@ pub(super) fn is_message_box(text: &str) -> bool {
 pub(super) fn is_heavy_label(text: &str) -> bool {
     let words = words_of(text);
     words.len() <= MAX_SHORT_WORDS && is_on_the_edge(&words)
+}
+
+pub(super) fn is_heavy_place(text: &str) -> bool {
+    let words = words_of(text);
+    words.len() <= MAX_SHORT_WORDS
+        && (starts_with(&words, HEAVY_PLACES) || ends_with(&words, HEAVY_PLACES))
+}
+
+pub(super) fn closed_words_json() -> String {
+    let phrases: Vec<String> = CLOSED_LIST
+        .iter()
+        .flat_map(|table| table.iter())
+        .map(|phrase| phrase.join(" "))
+        .collect();
+    serde_json::to_string(&phrases).unwrap_or_else(|_| "[]".to_string())
 }
 
 pub(super) fn says_removal(text: &str) -> bool {

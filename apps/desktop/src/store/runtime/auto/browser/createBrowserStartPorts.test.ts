@@ -71,6 +71,7 @@ describe('the question of a tab that could not be read', () => {
           fields: [],
           moreFields: 0,
           isReplacing: false,
+          because: null,
         },
       },
     });

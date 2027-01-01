@@ -112,6 +112,7 @@ export const BROWSER_STEPS_SEEDS = {
         ],
         moreFields: 0,
         isReplacing: false,
+        because: null,
       },
     },
     isOver: false,

@@ -5,7 +5,7 @@ use base64::Engine as _;
 use serde_json::json;
 
 use super::acts::{read_again, run_checked, still_ours, Env, Pressing, Request, Script};
-use super::cover::{asks_under_cover, CoverParams};
+use super::cover::{under_cover, CoverParams};
 use super::desk::Planned;
 use super::facts::{ActOutcome, ControlRead, Verb};
 use super::files::{
@@ -85,12 +85,14 @@ fn judged_chooser(env: &Env<'_>, lend: &TabLend, chooser: &str) -> Option<String
         origin: &lend.origin,
         is_passkey_busy: false,
     });
-    let asks = asks_under_cover(CoverParams {
+    let covered = under_cover(CoverParams {
         control,
         verb: Verb::Click,
         lang: &read.page.lang,
+        address: &read.page.url,
     });
-    let may_press = blocked.is_none() && !control.is_submit && !asks && !is_in_a_sign_in(control);
+    let may_press =
+        blocked.is_none() && !control.is_submit && !covered.is_ask && !is_in_a_sign_in(control);
     may_press.then(|| print_in(&read.bound))
 }
 
@@ -153,6 +155,7 @@ pub(super) fn aim(env: &Env<'_>, aiming: Aiming<'_>) -> Result<Option<Aimed>, Re
             expect: &read.bound,
             site: &lend.origin,
             is_asked: false,
+            is_page_read: false,
         },
     )?;
     let is_editor = read
@@ -228,6 +231,7 @@ impl Staged<'_> {
             expect: "",
             site: self.site,
             is_asked: false,
+            is_page_read: false,
         });
     }
 }
@@ -252,6 +256,7 @@ fn stage(env: &Env<'_>, Pieces { picked, key, site }: &Pieces<'_>) -> Result<(),
                     expect: "",
                     site,
                     is_asked: false,
+                    is_page_read: false,
                 },
             )?;
         }
@@ -331,6 +336,7 @@ fn hand_over(env: &Env<'_>, Handing { pressing, site }: &Handing<'_>) -> Result<
             expect: &planned.bound,
             site,
             is_asked: pressing.ask_id.is_some(),
+            is_page_read: false,
         },
     )
     .map(|_| ())
