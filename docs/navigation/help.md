@@ -50,7 +50,7 @@ opens its tab and its chapter or release.
   `resolveGuideChapter.ts`.
 - The chapter "Listens" holds one table of prefixes (`PrefixTable`, read from
   `quick-actions/grammar.ts`). The chapter "Rail, Sessions and session pages"
-  restates this shell in `guideChapters.ts`, and `guideChapters.test.ts` pins
+  restates this shell in `workChapters.ts`, and `guideChapters.test.ts` pins
   its names against `COLUMN_DOORS`, the page registry and `NEW_DRAWER_FORMS`,
   and pins the word budget. The Legend draws its session marks through
   `sessionNodeOf`, so a new mark appears there without a second table. The

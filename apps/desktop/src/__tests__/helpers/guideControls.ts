@@ -58,11 +58,6 @@ export const GUIDE_CONTROLS: Readonly<
       'Add a link': 'features/calendar/connect/CalendarConnectActions.tsx',
     },
   },
-  'workspace-page': {
-    Tabs: {
-      Back: 'app/components/AppTopBar/NavCluster/HistoryArrow.tsx',
-    },
-  },
   voice: {
     'The chat': {
       Undo: 'features/voice/components/AssistantPane/ActionRow.tsx',
@@ -86,14 +81,6 @@ export const GUIDE_CONTROLS: Readonly<
       'Keep steps': 'features/session/startRun/runRouteCopy.ts',
       'May change steps': 'features/session/startRun/runRouteCopy.ts',
     },
-    'First check and stop': {
-      'Switch to': 'features/auto/chat/holdCardOf.ts',
-      'Continue with': 'features/auto/chat/holdCardOf.ts',
-      'Stop the run': 'features/auto/chat/holdCardOf.ts',
-    },
-    'Open questions': {
-      'Needs you': 'features/session/components/SessionOverviewPane/NeedsYouSection.tsx',
-    },
   },
   impact: {
     Spend: {
@@ -104,27 +91,6 @@ export const GUIDE_CONTROLS: Readonly<
     Limit: {
       'Monthly limit': 'features/budget/components/spend/ProviderPanel.tsx',
       'Warn at': 'features/budget/components/spend/CapEditor.tsx',
-    },
-  },
-  settings: {
-    'Copy and restore': {
-      'Copy settings from a workspace': 'features/actions/kinds/workspacePage.ts',
-      'Put every rule back to default': 'features/actions/kinds/workspacePage.ts',
-      Reset: 'features/settings/components/SettingsStudio/SettingRow.tsx',
-    },
-    'This Mac pages': {
-      'Voice and meetings': 'features/settings/pages/appSections.ts',
-      'Editor, terminal, git': 'features/settings/pages/appSections.ts',
-      'Keyboard shortcuts': 'features/settings/pages/appSections.ts',
-      Storage: 'features/settings/pages/appSections.ts',
-      'Updates and backup': 'features/settings/pages/appSections.ts',
-    },
-    'Export and import': {
-      'Never included': 'features/backup/components/BackupPage/NeverIncluded.tsx',
-    },
-    'Backup before a data update': {
-      'Restore backup': 'app/components/BootSplash/NewerDatabaseScreen.tsx',
-      Quit: 'app/components/BootSplash/NewerDatabaseScreen.tsx',
     },
   },
   help: {
@@ -174,9 +140,6 @@ export const GUIDE_CONTROLS: Readonly<
     Sessions: {
       Pinned: 'features/workspace/components/PinnedSessions/index.tsx',
     },
-    'Pin a session': {
-      Pinned: 'features/workspace/components/PinnedSessions/index.tsx',
-    },
     'Session actions': {
       'Remove from session': 'features/actions/kinds/mount.ts',
       New: 'features/actions/NewFormMenuList.tsx',
@@ -188,11 +151,6 @@ export const GUIDE_CONTROLS: Readonly<
     },
   },
   agents: {
-    'Talking to an agent': {
-      Continue: 'features/actions/kinds/agentContinueAction.ts',
-      'Not delivered': 'features/chat/components/ChatInput/queuedRowsOf.ts',
-      Retry: 'features/chat/queuedMessages/queuedActionLabels.ts',
-    },
     'Give to the Lead': {
       Retry: 'features/auto/decisions/leadDecisionNodeOf.tsx',
     },
@@ -218,7 +176,7 @@ export const GUIDE_CONTROLS: Readonly<
     },
     Explanations: {
       'Explain more about': 'shared/components/ProfileForm/index.tsx',
-      'About you': 'features/workspace/rulesSection.ts',
+      'About you': 'features/settings/pages/appSections.ts',
       Explanations: 'shared/components/Learnings/WorkspaceLearnings.tsx',
       Dismiss: 'shared/components/Learnings/LearningRow.tsx',
       Undo: 'features/decisions/components/DecisionLine.tsx',
@@ -296,11 +254,6 @@ export const GUIDE_CONTROLS: Readonly<
     Plans: {
       'Run plan': 'features/plans/planPrimaryOf.ts',
     },
-    'Plan beside the planner': {
-      Approve: 'features/actions/kinds/artifact.ts',
-      'Run plan': 'features/plans/planPrimaryOf.ts',
-      Edit: 'features/artifacts/components/ArtifactDocumentDrawer/PlanDrawerReadingActions.tsx',
-    },
     'Comments on a plan': {
       'Send to planner': 'features/artifacts/components/PlanComments/PlanCommentBar/index.tsx',
       Addressed: 'features/artifacts/components/PlanComments/CommentCard.tsx',
@@ -323,12 +276,18 @@ export const GUIDE_CONTROLS: Readonly<
     Stop: {
       'Force stop': 'features/actions/kinds/port.ts',
     },
-    'Hidden ports': {
-      'Show hidden ports': 'features/monitoring/components/MonitoringStudio/HiddenFooter.tsx',
+  },
+  keyboard: {
+    'Search or run': {
+      Next: 'features/palette/commandList.ts',
+      'Ask in chat': 'features/palette/sources/askEntries.ts',
     },
   },
-  models: {
-    Order: {
+  'workspace-page': {
+    Tabs: {
+      Back: 'app/components/AppTopBar/NavCluster/HistoryArrow.tsx',
+    },
+    'Order of models': {
       On: 'features/providers/policy/policyStateLabel.ts',
       Backup: 'features/providers/policy/policyStateLabel.ts',
       Off: 'features/providers/policy/policyStateLabel.ts',
@@ -337,24 +296,55 @@ export const GUIDE_CONTROLS: Readonly<
       Standard: 'features/providers/components/ProviderStudio/WeightsBand/weightCopy.ts',
       Light: 'features/providers/components/ProviderStudio/WeightsBand/weightCopy.ts',
     },
+    Rules: {
+      Initiative: 'features/workspace/rulesSection.ts',
+      Limits: 'features/workspace/rulesSection.ts',
+      Instructions: 'features/workspace/rulesSection.ts',
+      Branches: 'features/workspace/rulesSection.ts',
+      'Review replies': 'features/workspace/rulesSection.ts',
+    },
   },
-  storage: {
-    Branches: {
+  answer: {
+    'First check and stop': {
+      'Switch to': 'features/auto/chat/holdCardOf.ts',
+      'Continue with': 'features/auto/chat/holdCardOf.ts',
+      'Stop the run': 'features/auto/chat/holdCardOf.ts',
+    },
+    'Open questions': {
+      'Needs you': 'features/session/components/SessionOverviewPane/NeedsYouSection.tsx',
+    },
+    'Talking to an agent': {
+      Continue: 'features/actions/kinds/agentContinueAction.ts',
+      'Not delivered': 'features/chat/components/ChatInput/queuedRowsOf.ts',
+      Retry: 'features/chat/queuedMessages/queuedActionLabels.ts',
+    },
+    'Approve a plan': {
+      Approve: 'features/actions/kinds/writeReview.ts',
+      Edit: 'features/artifacts/components/ArtifactDocumentDrawer/PlanDrawerReadingActions.tsx',
+    },
+    Limit: {
+      Limits: 'features/workspace/rulesSection.ts',
+    },
+  },
+  settings: {
+    'Copy and restore': {
+      'Copy settings from a workspace': 'features/actions/kinds/workspacePage.ts',
+      'Put every rule back to default': 'features/actions/kinds/workspacePage.ts',
+      Reset: 'features/settings/components/SettingsStudio/SettingRow.tsx',
+    },
+    'Old branches': {
       Worktrees: 'features/storage/components/StoragePage/WorktreeSection.tsx',
       'Recently deleted': 'features/storage/components/BranchesPage/RecentlyDeletedBranches.tsx',
-      'Ask first': 'shared/utils/afterMergeCopy.ts',
+      'Ask first': 'features/integrations/slack/SlackSettings/SlackAgentPolicy/index.tsx',
       'Delete on this': 'shared/utils/afterMergeCopy.ts',
       'Delete here and on origin': 'shared/utils/afterMergeCopy.ts',
     },
-    'Secrets in saved scripts': {
-      Permissions: 'features/workspace/rulesSection.ts',
-      'Flag again': 'features/settings/components/SettingsStudio/SecurityFindingsSection.tsx',
+    'Export and import': {
+      'Never included': 'features/backup/components/BackupPage/NeverIncluded.tsx',
     },
-  },
-  keyboard: {
-    'Search or run': {
-      Next: 'features/palette/commandList.ts',
-      'Ask in chat': 'features/palette/sources/askEntries.ts',
+    'Backup before a data update': {
+      'Restore backup': 'app/components/BootSplash/NewerDatabaseScreen.tsx',
+      Quit: 'app/components/BootSplash/NewerDatabaseScreen.tsx',
     },
   },
 };

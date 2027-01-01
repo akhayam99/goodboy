@@ -5,6 +5,11 @@ const FORMER_CHAPTER_IDS: Readonly<Record<string, string>> = {
   history: 'commits',
   tools: 'tasks',
   updates: 'help',
+  models: 'workspace-page',
+  storage: 'settings',
+  listens: 'keyboard',
+  tips: 'overview',
+  start: 'overview',
 };
 
 type Params = {

@@ -57,7 +57,7 @@ describe('the word budget', () => {
     expect(crowded.map((chapter) => chapter.id)).toEqual([]);
   });
 
-  it('keeps the whole Guide to 4,000 words', () => {
+  it('keeps the whole Guide to 3,700 words', () => {
     const total = GUIDE_CHAPTERS.reduce(
       (sum, chapter) =>
         sum +
@@ -66,24 +66,29 @@ describe('the word budget', () => {
       0,
     );
     expect(total).toBeGreaterThan(2000);
-    expect(total).toBeLessThanOrEqual(4000);
+    expect(total).toBeLessThanOrEqual(3700);
   });
 });
 
 describe('the chapter list', () => {
-  it('holds the chapters in five groups, named for the screen they explain', () => {
+  it('holds the chapters in four groups, named for the screen they explain', () => {
     expect(GUIDE_GROUP_ORDER.map((group) => GUIDE_GROUP_LABEL[group])).toEqual([
       'Start here',
       'Pages',
       'Working',
-      'Setup and care',
       'Reference',
     ]);
     const byGroup = GUIDE_GROUP_ORDER.map((group) =>
       GUIDE_CHAPTERS.filter((chapter) => chapter.group === group).map((chapter) => chapter.title),
     );
     expect(byGroup).toEqual([
-      ['What is Goodboy', 'Words'],
+      [
+        'What is Goodboy',
+        'Start a session',
+        'The Lead and its agents',
+        'Approve, answer, stop',
+        'Review and merge',
+      ],
       [
         'Home',
         'Board',
@@ -97,23 +102,19 @@ describe('the chapter list', () => {
         'Workflows',
         'Impact',
         'Accounts',
-        'Settings and backup',
+        'Settings',
         'Help',
       ],
       [
         'Workspaces and projects',
         'Projects in their folder',
-        'New session',
         'Rail, Sessions and session pages',
-        'Agents and roles',
         'Shared context',
-        'Review and the Branch page',
         'Commits',
         'Artifacts',
         'Monitoring',
       ],
-      ['Models', 'Storage and cleanup'],
-      ['Keyboard shortcuts', 'How the app listens', 'Tokens and cost', 'Tips', 'Legend'],
+      ['Words', 'Legend', 'Keyboard shortcuts', 'Tokens and cost'],
     ]);
     expect(GUIDE_CHAPTERS.map((chapter) => chapter.group)).toEqual(
       GUIDE_GROUP_ORDER.flatMap((group) =>
@@ -126,7 +127,6 @@ describe('the chapter list', () => {
   it('puts the chapter on folders without git right after Workspaces and projects', () => {
     const ids = GUIDE_CHAPTERS.map((chapter) => chapter.id);
     expect(ids.indexOf('plain-folders')).toBe(ids.indexOf('folders') + 1);
-    expect(ids.indexOf('kickoff')).toBe(ids.indexOf('plain-folders') + 1);
   });
 });
 
@@ -174,6 +174,18 @@ describe('deep links to a chapter', () => {
     expect(
       ['workspace', 'history', 'tools'].map((id) => resolveGuideChapter({ id }).title),
     ).toEqual(['Workspaces and projects', 'Commits', 'Tasks']);
+  });
+
+  it('sends each chapter that was cut to the one that took its words', () => {
+    const taken = {
+      models: 'workspace-page',
+      storage: 'settings',
+      listens: 'keyboard',
+      tips: 'overview',
+    };
+    Object.entries(taken).forEach(([former, current]) =>
+      expect(resolveGuideChapter({ id: former }).id).toBe(current),
+    );
   });
 
   it('keeps the ids that hover cards, Impact and Storage link to', () => {
@@ -411,8 +423,9 @@ const KNOWN = new Set([...nameValues(), ...Object.keys(CONCEPT_ICONS), ...concep
 const words = GUIDE_CHAPTERS.find((chapter) => chapter.id === 'words');
 
 describe('the Words chapter', () => {
-  it('sits second in Start here, after What is Goodboy', () => {
-    expect(GUIDE_CHAPTERS.slice(0, 2).map((chapter) => chapter.id)).toEqual(['overview', 'words']);
+  it('opens the Reference, before the Legend', () => {
+    const reference = GUIDE_CHAPTERS.filter((chapter) => chapter.group === 'reference');
+    expect(reference.slice(0, 2).map((chapter) => chapter.id)).toEqual(['words', 'legend']);
   });
 
   it('defines project and limit, never folder or budget, each in one sentence', () => {

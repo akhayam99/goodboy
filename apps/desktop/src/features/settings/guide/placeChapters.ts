@@ -1,3 +1,4 @@
+import { workspaceStudioOf } from '../../workspace/workspaceStudioOf';
 import { WORKFLOWS_TAB_PLACE } from '../../workflows/workflowsPlace';
 import { holdKeysOf } from '../../voice/holdKeysOf';
 import type { GuideChapter } from './guideChapters';
@@ -217,11 +218,34 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         term: 'Tabs',
         desc: `${NAMES.overview}, ${NAMES.projects}, ${NAMES.workflows}, ${NAMES.rules} and ${NAMES.models}. The tab stays in the address, so Back returns to it.`,
       },
+      {
+        term: 'Order of models',
+        desc: 'Models lists the providers in order, each On, Backup or Off. Drag a row, or press Alt and an arrow, to move it. The first one with room gets the work.',
+      },
+      {
+        term: 'Models by weight',
+        desc: 'Heavy, Standard and Light list your models. Move one between them, or turn one off. The Lead asks for a weight and the app picks the model.',
+      },
+      {
+        term: 'When one runs out',
+        desc: 'When a provider runs out, the turn can move to the next provider the order allows, and the chat says where it went.',
+      },
+      {
+        term: NAMES.rules,
+        desc: 'Initiative, Limits, Instructions, Branches and Review replies, each for this workspace only.',
+      },
     ],
     links: [
       {
         label: 'Open Workspace',
         target: { kind: 'studio', studio: { kind: 'workspace', tab: null, section: null } },
+      },
+      {
+        label: `Open ${NAMES.models}`,
+        target: {
+          kind: 'studio',
+          studio: workspaceStudioOf({ section: 'models' }),
+        },
       },
     ],
   },
@@ -267,18 +291,6 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         term: 'Start one',
         desc: 'Start a run, on the row or the page of a workflow, opens a new session that follows its steps. Keep steps holds the Lead to their order, and May change steps lets it adapt.',
       },
-      {
-        term: 'Stops and pause',
-        desc: 'Initiative, in Rules on Workspace, sets from 1 to 5 how far a run goes before it asks you.',
-      },
-      {
-        term: 'First check and stop',
-        desc: 'The Lead reports the first check before any agent writes. A failed check offers Switch to, Continue with or Stop the run.',
-      },
-      {
-        term: 'Open questions',
-        desc: 'Each question is a tile in Needs you: pick an answer by its number and press Enter, or write your own. Let an agent decide hands it to an agent.',
-      },
     ],
     links: [
       {
@@ -298,21 +310,10 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     lead: placeMeaning({ id: 'impact' }),
     points: [
       {
-        term: 'Three tabs',
-        desc: 'Overview, Spend and Agents. A tile on Overview jumps to its section.',
-      },
-      {
         term: 'Overview',
-        desc: 'Sessions, merged pull requests, resolved reviews and runs by workflows, then the top sessions.',
+        desc: 'What got done: sessions, merged pull requests and resolved reviews, then how long work waits on you.',
       },
-      {
-        term: 'Shipped, in Overview',
-        desc: 'Open pull requests, review throughput, hot files and the issues your sessions linked.',
-      },
-      {
-        term: 'Flow, in Overview',
-        desc: 'How long agents take and how long work waits on you.',
-      },
+
       {
         term: 'Spend',
         desc: "What each provider, model and session cost, with each provider's Monthly limit.",
@@ -372,24 +373,33 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'settings',
     group: 'places',
     place: 'settings',
-    title: 'Settings and backup',
+    title: 'Settings',
     lead: placeMeaning({ id: 'settings' }),
     points: [
       {
         term: 'Settings rail',
-        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens on the page you used last. Rules and models are in Workspace; providers and integrations are in ${NAMES.accounts}. Search or run finds any setting, and a dot marks a page that needs you.`,
+        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens on the page you used last. Search or run finds any setting, and a dot marks a page that needs you.`,
       },
       {
         term: 'Copy and restore',
         desc: 'The menu of Workspace has Copy settings from a workspace and Put every rule back to default. Both show every change before it applies. Reset puts one field back.',
       },
       {
-        term: `This ${computerWord()} pages`,
-        desc: `${NAMES.lookAndAlerts}, ${isOffered({ thing: 'talking' }) ? 'Voice and meetings' : 'Meetings'}, ${NAMES.editorTerminalGit}, ${NAMES.keyboardShortcuts}, ${NAMES.storageAndSearch} and ${NAMES.backupAndReset}.${isOffered({ thing: 'phone' }) ? ` ${NAMES.iphone} shows once a phone is paired.` : ''}`,
+        term: 'Yours or the workspace',
+        desc: `On this ${computerWord()} lists what is yours. The list under it is for the open workspace only, and its rows open on Workspace.`,
       },
       {
+        term: NAMES.storageAndSearch,
+        desc: 'The folders your sessions left, with their size and whether each is safe to remove. Folders with changes or running agents stay.',
+      },
+      {
+        term: 'Old branches',
+        desc: `Under Worktrees, the branches safe to delete; Recently deleted restores one. Rules, Branches on Workspace says what goes after a merge: Ask first, Delete on this ${computerWord()} or Delete here and on origin. A branch with later commits stays.`,
+      },
+
+      {
         term: 'Export and import',
-        desc: `${NAMES.backupAndReset} exports in groups such as workspaces and workflows, and Never included lists what stays behind, keys first. Import shows what it adds and replaces before writing. It never deletes or takes a folder from another workspace.`,
+        desc: `${NAMES.backupAndReset} saves one file, and Never included lists what stays behind, keys first. Import shows what it changes before writing and never deletes.`,
       },
       {
         term: 'Backup before a data update',
@@ -408,6 +418,13 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
           studio: { kind: 'settings', focus: { scope: 'app', section: 'backup' } },
         },
       },
+      {
+        label: `Open ${NAMES.storageAndSearch}`,
+        target: {
+          kind: 'studio',
+          studio: { kind: 'settings', focus: { scope: 'app', section: 'storage' } },
+        },
+      },
     ],
   },
   {
@@ -419,7 +436,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: NAMES.guide,
-        desc: 'One chapter per page, in the order of the rail.',
+        desc: 'Start here follows one piece of work from goal to merge. Then one chapter for each page.',
       },
       {
         term: 'Update ready',

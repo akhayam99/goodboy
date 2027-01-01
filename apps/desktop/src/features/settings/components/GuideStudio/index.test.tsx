@@ -87,12 +87,8 @@ describe('HelpStudio on the Guide', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Artifacts' })).toBeDefined();
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous chapter, Commits' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Previous chapter, Review and the Branch page' }),
-    );
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Review and the Branch page' }),
-    ).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Previous chapter, Shared context' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Shared context' })).toBeDefined();
   });
 
   it('has no Previous on the first chapter and no Next on the last', () => {
@@ -100,7 +96,7 @@ describe('HelpStudio on the Guide', () => {
 
     const pager = () => screen.getByRole('navigation', { name: 'More chapters' });
     expect(within(pager()).queryByRole('button', { name: /^Previous chapter/ })).toBeNull();
-    fireEvent.click(chapterButton('Legend'));
+    fireEvent.click(chapterButton('Tokens and cost'));
     expect(within(pager()).queryByRole('button', { name: /^Next chapter/ })).toBeNull();
   });
 
@@ -143,14 +139,14 @@ describe('HelpStudio on the Guide', () => {
   it('opens a chapter hit without a flash', () => {
     render(<HelpStudio tab="guide" onClose={vi.fn()} onOpenScreen={vi.fn()} />);
 
-    fireEvent.change(search(), { target: { value: 'storage and cleanup' } });
+    fireEvent.change(search(), { target: { value: 'tokens and cost' } });
     fireEvent.click(
       within(screen.getByRole('list', { name: 'Help results' })).getByRole('button', {
-        name: 'Storage and cleanup, Guide',
+        name: 'Tokens and cost, Guide',
       }),
     );
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Storage and cleanup' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Tokens and cost' })).toBeDefined();
     expect(document.querySelector('[data-flash]')).toBeNull();
   });
 
@@ -198,14 +194,14 @@ describe('HelpStudio on the Guide', () => {
     expect(useAppStore.getState().appStudio).toBeNull();
   });
 
-  it('asks for a new session from the New session chapter', () => {
+  it('asks for a new session from the Start a session chapter', () => {
     const listener = vi.fn();
     window.addEventListener('goodboy:new-session', listener);
     render(<HelpStudio tab="guide" onClose={vi.fn()} onOpenScreen={vi.fn()} />);
 
-    fireEvent.click(chapterButton('New session'));
+    fireEvent.click(chapterButton('Start a session'));
     fireEvent.click(
-      within(page('New session')).getByRole('button', { name: 'Start a new session' }),
+      within(page('Start a session')).getByRole('button', { name: 'Start a new session' }),
     );
 
     expect(listener).toHaveBeenCalledTimes(1);
@@ -219,7 +215,7 @@ describe('HelpStudio on the Guide', () => {
 
     const keyboard = within(page('Keyboard shortcuts'));
     expect(keyboard.getByRole('heading', { level: 2, name: 'Search or run' })).toBeDefined();
-    expect(keyboard.getByText(shortcutGlyphs('palette.open'))).toBeDefined();
+    expect(page('Keyboard shortcuts').textContent).toContain(shortcutGlyphs('palette.open'));
     expect(keyboard.queryByText('New terminal tab')).toBeNull();
   });
 
