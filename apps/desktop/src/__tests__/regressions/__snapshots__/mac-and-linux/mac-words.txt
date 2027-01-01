@@ -4,7 +4,6 @@
 . Nothing leaves this Mac: there is no remote until you publish.
 : it is already gone on this Mac.
 >, since git has no name and email set on this Mac
-A band of the workspace Permissions page. Saving a script checks it for keys and tokens on your Mac; Not a secret dismisses a finding, and Flag again restores it.
 A notice five minutes before a meeting. On by default. With Goodboy in front it is a toast. Over another app it is a small window in the bottom right corner. A meeting with no link only reminds you. On a Mac that can transcribe, it also opens when a call is heard in an app or browser it knows: each app's id and two on or off flags for sound in and out are read, only the call apps and browsers it knows are kept, and the rest is dropped. Nothing is captured until you press Start transcribing. Off, calls aren't noticed.
 Accounts of this Mac
 Accounts on this Mac
@@ -87,7 +86,6 @@ Stored in your keychain.
 System Settings › Keyboard › Press globe key to › Do nothing
 That amount was not offered by your Mac.
 That command wasn't found on this Mac. Nothing was saved.
-The Claude Code, Codex and Cursor folders on this Mac, read only, with how much came from Goodboy sessions.
 The Trash isn't available, so it stayed
 The action failed on your Mac.
 The branch is back on this Mac. Push it to put it back on origin.
@@ -104,7 +102,7 @@ This Mac did not keep the change.
 This Mac has no voice for the answers.
 This Mac keeps one browser store for every workspace. Clear the site from the browser menu.
 This Mac only
-This Mac pages
+On this Mac lists what is yours. The list under it is for the open workspace only, and its rows open on Workspace.
 This action is already running on your Mac.
 This agent isn't on your Mac.
 This chat isn't on your Mac.

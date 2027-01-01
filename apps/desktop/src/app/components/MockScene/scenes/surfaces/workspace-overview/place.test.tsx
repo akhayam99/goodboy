@@ -55,6 +55,9 @@ beforeEach(async () => {
   await openStorySqlite();
   stubStoryInvoke({
     gh_run: () => '',
+    permission_rule_list: () => [],
+    permission_audit_list: () => [],
+    folder_git_probe: () => null,
     integration_credential_has_secret: () => true,
     linear_validate_connection: { id: 'user-mara', name: 'Mara Quint' },
   });
