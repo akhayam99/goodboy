@@ -60,7 +60,7 @@ describe('SettingsRail', () => {
 
   it('draws every page row as one line of text', () => {
     mount();
-    const nav = screen.getByRole('navigation', { name: 'Settings scopes' });
+    const nav = screen.getByRole('navigation', { name: 'Settings pages' });
     const groups = settingsDirectory({ status: STATUS });
     const labels = new Set(groups.flatMap((group) => group.pages.map((page) => page.label)));
 
@@ -124,7 +124,7 @@ describe('SettingsRail', () => {
   it('holds only settings pages, with no row pointing to Connections', () => {
     mount();
 
-    const nav = screen.getByRole('navigation', { name: 'Settings scopes' });
+    const nav = screen.getByRole('navigation', { name: 'Settings pages' });
     expect(within(nav).queryByText(/^Moved to/)).toBeNull();
     expect(within(nav).queryByRole('button', { name: 'Open Connections' })).toBeNull();
     expect(nav.querySelector('[data-settings-moved]')).toBeNull();

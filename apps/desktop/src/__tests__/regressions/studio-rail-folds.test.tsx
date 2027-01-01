@@ -42,7 +42,7 @@ const stubNarrowPage = () => {
 };
 
 const CALLERS = [
-  { scene: 'settings-general-pinned', rail: 'settings scopes' },
+  { scene: 'settings-general-pinned', rail: 'settings pages' },
   { scene: 'chat-room', rail: 'chat list' },
   { scene: 'changelog', rail: 'releases' },
   { scene: 'guide', rail: 'guide chapters' },

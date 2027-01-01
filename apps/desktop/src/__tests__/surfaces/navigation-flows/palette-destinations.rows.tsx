@@ -416,7 +416,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     open: () => openPalette(/^Settings$/),
     lands: both(
       () => settingsPage(),
-      () => visible('navigation', 'Settings scopes'),
+      () => visible('navigation', 'Settings pages'),
     ),
   },
   {

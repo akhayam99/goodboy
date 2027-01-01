@@ -1,0 +1,23 @@
+import { expect } from '@playwright/test';
+import { openScene } from '../support/openScene';
+import { test } from '../support/test';
+
+const SMALL = { width: 1100, height: 760 };
+const SMALLEST = { width: 1024, height: 700 };
+
+for (const size of [SMALL, SMALLEST]) {
+  test(`reach every page of Settings in a window of ${size.width} px`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await openScene({ page, scene: 'settings-app' });
+    const title = page.getByRole('heading', { name: 'Look and alerts', level: 1 });
+    await expect(title).toBeVisible();
+    const showPages = page.getByRole('button', { name: /^Show settings pages/ });
+    if (await showPages.isVisible()) {
+      await showPages.click();
+    }
+    const pages = page.getByRole('navigation', { name: 'Settings pages' });
+    await pages.getByRole('button', { name: 'Look and alerts' }).click({ timeout: 3_000 });
+    await pages.getByRole('button', { name: 'Voice and meetings' }).click({ timeout: 3_000 });
+    await expect(page.getByRole('heading', { name: 'Voice and meetings', level: 1 })).toBeVisible();
+  });
+}
