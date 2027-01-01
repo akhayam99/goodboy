@@ -6,7 +6,7 @@ use super::publish_plan::{publish_plan_blocking, CommitAllArgs, CommitAllAuthor}
 use super::tests::{acme_web, committed, git_out, temp_root, write};
 use super::{FirstCommitPlan, FolderGitError, PlanEntry, PlanStart};
 
-fn harborline(name: &str) -> PathBuf {
+pub(super) fn harborline(name: &str) -> PathBuf {
     let root = temp_root(name);
     git_out(&root, &["init", "-q"]);
     git_out(&root, &["symbolic-ref", "HEAD", "refs/heads/main"]);
@@ -19,27 +19,30 @@ fn harborline(name: &str) -> PathBuf {
     root
 }
 
-fn save(root: &Path, message: &str) {
+pub(super) fn save(root: &Path, message: &str) {
     git_out(root, &["add", "--all", "--force"]);
     git_out(root, &["commit", "-q", "-m", message]);
 }
 
-fn head(root: &Path) -> String {
+pub(super) fn head(root: &Path) -> String {
     git_out(root, &["rev-parse", "HEAD"])
 }
 
-fn plan(root: &Path) -> FirstCommitPlan {
-    publish_plan_blocking(&root.to_string_lossy()).unwrap()
+pub(super) fn plan(root: &Path) -> FirstCommitPlan {
+    publish_plan_blocking(&root.to_string_lossy()).unwrap().list
 }
 
-fn row<'a>(plan: &'a FirstCommitPlan, key: &str) -> &'a PlanEntry {
+pub(super) fn row<'a>(plan: &'a FirstCommitPlan, key: &str) -> &'a PlanEntry {
     plan.entries.iter().find(|entry| entry.key == key).unwrap()
 }
 
-fn args(root: &Path, include: &[&str], leave_out: &[&str]) -> CommitAllArgs {
+pub(super) fn args(root: &Path, include: &[&str], leave_out: &[&str]) -> CommitAllArgs {
     let owned = |keys: &[&str]| keys.iter().map(|key| (*key).to_string()).collect();
     CommitAllArgs {
         path: root.to_string_lossy().into_owned(),
+        list_id: publish_plan_blocking(&root.to_string_lossy())
+            .map(|plan| plan.list_id)
+            .unwrap_or_default(),
         include: owned(include),
         leave_out: owned(leave_out),
         message: "Update harborline".to_string(),

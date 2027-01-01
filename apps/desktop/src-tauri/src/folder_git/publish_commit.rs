@@ -8,10 +8,10 @@ use super::publish_plan::{
     names_of, path_set, read_publish, refuse_known_secrets, CommitAllArgs, CommitAllAuthor,
     PublishRead,
 };
-use super::undo::Undo;
+use super::undo::{parent_of, Undo};
 use super::{
-    author_of, commit, goodboy_line_of, lines_that_keep, run, write_ignore, CommitAuthor,
-    FirstCommit, FolderGitError, PlanStart,
+    author_of, goodboy_line_of, lines_that_keep, run, write_ignore, write_shared_ignore,
+    CommitAuthor, FirstCommit, FolderGitError, PlanStart,
 };
 use crate::proc::git::Git;
 
@@ -46,7 +46,11 @@ fn choice_of<'a>(
 }
 
 fn is_named_only_here(row: &PlannedEntry) -> bool {
-    matches!(row.entry.kind, EntryKind::Included | EntryKind::Repository)
+    matches!(row.entry.kind, EntryKind::Included | EntryKind::Repository) || is_likely_secret(row)
+}
+
+fn is_likely_secret(row: &PlannedEntry) -> bool {
+    row.entry.kind == EntryKind::Secret && row.entry.can_toggle
 }
 
 fn write_ignores(
@@ -73,7 +77,7 @@ fn write_ignores(
     }
     let going = choice.going.iter().map(|row| &row.entry);
     shared.extend(lines_that_keep(root, going, &shared)?);
-    write_ignore(&root.join(IGNORE_FILE), &shared)?;
+    write_shared_ignore(root, &shared)?;
     write_ignore(exclude, &private)
 }
 
@@ -105,35 +109,64 @@ fn is_in(paths: &BTreeSet<String>, path: &str) -> bool {
     paths.contains(path) || paths.contains(&format!("{path}/"))
 }
 
-fn checked_names(
-    raw: &str,
-    kept_out: &BTreeSet<String>,
-) -> Result<BTreeSet<String>, FolderGitError> {
-    let names = path_set(raw);
-    for name in &names {
-        if is_secret_path(name) {
-            return Err(FolderGitError::SecretStaged(name.clone()));
-        }
-        if is_in(kept_out, name) {
-            return Err(FolderGitError::IgnoreNotApplied(name.clone()));
-        }
-    }
-    Ok(names)
+struct Agreed {
+    going: BTreeSet<String>,
+    kept_out: BTreeSet<String>,
 }
 
-fn has_staged_change(root: &Path) -> Result<bool, FolderGitError> {
-    let names = names_of(
-        root,
-        &[
-            "diff",
-            "--cached",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "HEAD",
-        ],
-    )?;
-    Ok(!names.is_empty())
+impl Agreed {
+    fn of(choice: &Choice) -> Self {
+        let paths_in = |rows: &[&PlannedEntry]| {
+            rows.iter()
+                .flat_map(|row| row.paths.iter().cloned())
+                .collect()
+        };
+        Self {
+            going: paths_in(&choice.going),
+            kept_out: paths_in(&choice.kept_out),
+        }
+    }
+
+    fn checked_names(&self, raw: &str) -> Result<BTreeSet<String>, FolderGitError> {
+        let names = path_set(raw);
+        for name in &names {
+            if is_secret_path(name) {
+                return Err(FolderGitError::SecretStaged(name.clone()));
+            }
+            if is_in(&self.kept_out, name) {
+                return Err(FolderGitError::IgnoreNotApplied(name.clone()));
+            }
+        }
+        let has_surprise = names
+            .symmetric_difference(&self.going)
+            .any(|name| name != IGNORE_FILE);
+        match has_surprise {
+            true => Err(FolderGitError::ListChanged),
+            false => Ok(names),
+        }
+    }
+}
+
+fn changes_since(root: &Path, from: &str, to: &[&str]) -> Result<BTreeSet<String>, FolderGitError> {
+    let args: Vec<&str> = ["diff", "--name-only", "-z", "--no-renames"]
+        .into_iter()
+        .chain(to.iter().copied())
+        .chain([from, "--"])
+        .collect();
+    Ok(path_set(&names_of(root, &args)?))
+}
+
+fn refuse_unseen_changes(
+    read: &PublishRead,
+    changes: &BTreeSet<String>,
+) -> Result<(), FolderGitError> {
+    let has_unseen = changes
+        .difference(&read.pending)
+        .any(|name| name != IGNORE_FILE);
+    match has_unseen {
+        true => Err(FolderGitError::ListChanged),
+        false => Ok(()),
+    }
 }
 
 fn signer_of(root: &Path, given: Option<&CommitAllAuthor>) -> Result<CommitAuthor, FolderGitError> {
@@ -159,6 +192,7 @@ fn commit_what_goes(
     read: &PublishRead,
     args: &CommitAllArgs,
     choice: &Choice,
+    made: &mut Option<String>,
 ) -> Result<FirstCommit, FolderGitError> {
     let root = read.root.as_path();
     if read.start == PlanStart::NoGit {
@@ -166,40 +200,70 @@ fn commit_what_goes(
         run(root, &["symbolic-ref", "HEAD", "refs/heads/main"])?;
     }
     let (_, exclude) = super::undo::git_files_of(root)?;
-    let kept_out: BTreeSet<String> = choice
-        .kept_out
-        .iter()
-        .flat_map(|row| row.paths.iter().cloned())
-        .collect();
+    let agreed = Agreed::of(choice);
     write_ignores(root, &exclude, read.start, choice)?;
     if read.start != PlanStart::NoGit {
-        take_out_of_the_index(root, &kept_out)?;
+        take_out_of_the_index(root, &agreed.kept_out)?;
     }
     run(root, &["add", "--all", "--", "."])?;
-    let staged = checked_names(&names_of(root, &["ls-files", "-z", "--cached"])?, &kept_out)?;
+    let staged = agreed.checked_names(&names_of(root, &["ls-files", "-z", "--cached"])?)?;
     if staged.iter().all(|name| name == IGNORE_FILE) && read.start != PlanStart::Changes {
         return Err(FolderGitError::NothingToPublish);
     }
-    if read.start != PlanStart::Changes || has_staged_change(root)? {
-        let signer = signer_of(root, args.author.as_ref())?;
-        commit(root, &signer, &args.message)?;
+    let changes = match read.head.as_deref() {
+        Some(head) => changes_since(root, head, &["--cached"])?,
+        None => staged,
+    };
+    refuse_unseen_changes(read, &changes)?;
+    let commit = match (read.head.as_deref(), changes.is_empty()) {
+        (Some(head), true) => head.to_string(),
+        _ => {
+            let signer = signer_of(root, args.author.as_ref())?;
+            let sha = super::commit(root, &signer, &args.message)?;
+            *made = Some(sha.clone());
+            refuse_another_parent(read, &sha)?;
+            sha
+        }
+    };
+    let committed = agreed.checked_names(&names_of(
+        root,
+        &["ls-tree", "-r", "-z", "--name-only", &commit],
+    )?)?;
+    if let Some(head) = read.head.as_deref() {
+        refuse_unseen_changes(read, &changes_since(root, &commit, &[head])?)?;
     }
-    let committed = checked_names(
-        &names_of(root, &["ls-tree", "-r", "-z", "--name-only", "HEAD"])?,
-        &kept_out,
-    )?;
     Ok(FirstCommit {
         root_path: root.to_string_lossy().into_owned(),
         branch: read.branch.clone(),
-        commit: run(root, &["rev-parse", "HEAD"])?.trim().to_string(),
+        commit,
         files: u32::try_from(committed.len()).unwrap_or(u32::MAX),
     })
+}
+
+fn refuse_another_parent(read: &PublishRead, sha: &str) -> Result<(), FolderGitError> {
+    match parent_of(&read.root, sha) == read.head {
+        true => Ok(()),
+        false => Err(FolderGitError::ListChanged),
+    }
 }
 
 pub(crate) fn commit_all_blocking(args: &CommitAllArgs) -> Result<FirstCommit, FolderGitError> {
     let read = read_publish(&args.path)?;
     refuse_known_secrets(&read)?;
+    if read.list_id() != args.list_id {
+        return Err(FolderGitError::ListChanged);
+    }
+    commit_read(&read, args)
+}
+
+pub(super) fn commit_read(
+    read: &PublishRead,
+    args: &CommitAllArgs,
+) -> Result<FirstCommit, FolderGitError> {
+    refuse_known_secrets(read)?;
     let choice = choice_of(&read.rows, args)?;
     let undo = Undo::capture(&read.root, read.start)?;
-    commit_what_goes(&read, args, &choice).map_err(|cause| undo.apply(&read.root, cause))
+    let mut made = None;
+    commit_what_goes(read, args, &choice, &mut made)
+        .map_err(|cause| undo.apply(&read.root, made.as_deref(), cause))
 }

@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use super::plan::is_secret_to_commit;
+use super::secret_names::is_secret_to_commit;
 use super::FolderGitError;
 use crate::proc::git::Git;
 

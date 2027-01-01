@@ -3,6 +3,7 @@ mod plan;
 mod publish_commit;
 mod publish_entries;
 pub(crate) mod publish_plan;
+mod secret_names;
 mod undo;
 
 use std::path::{Path, PathBuf};
@@ -14,8 +15,8 @@ use thiserror::Error;
 use crate::proc::git::Git;
 use crate::repo::{has_commit, repo_state, RepoState};
 
-pub(crate) use plan::is_secret_name;
 pub use plan::PlanEntry;
+pub(crate) use secret_names::{is_likely_secret_name, is_secret_name};
 use undo::Undo;
 
 const DEFAULT_BRANCH: &str = "main";
@@ -52,6 +53,10 @@ pub enum FolderGitError {
     AuthorMissing,
     #[error("There are no files to publish yet.")]
     NothingToPublish,
+    #[error("The files changed since you looked. Check the list, then press Publish.")]
+    ListChanged,
+    #[error("The .gitignore here is a link, so git does not read it. Put a file in its place, then retry.")]
+    IgnoreIsLink,
     #[error("{message}")]
     RollbackFailed { message: String },
     #[error("git failed: {message}")]
@@ -76,6 +81,8 @@ impl FolderGitError {
             FolderGitError::NotReady(_) => "not_ready",
             FolderGitError::AuthorMissing => "author_missing",
             FolderGitError::NothingToPublish => "nothing_to_publish",
+            FolderGitError::ListChanged => "list_changed",
+            FolderGitError::IgnoreIsLink => "ignore_is_link",
             FolderGitError::RollbackFailed { .. } => "rollback_failed",
             FolderGitError::Git { .. } => "git",
             FolderGitError::Io(_) => "io",
@@ -267,7 +274,9 @@ fn candidate_paths(root: &Path, start: PlanStart) -> Result<Vec<String>, FolderG
             root,
             &["ls-files", "-z", "--others", "--exclude-standard"],
         )?);
-        paths.extend(split_paths(&run(root, &["ls-files", "-z", "--cached"])?));
+        let deleted = split_paths(&run(root, &["ls-files", "-z", "--deleted"])?);
+        let added = split_paths(&run(root, &["ls-files", "-z", "--cached"])?);
+        paths.extend(added.into_iter().filter(|path| !deleted.contains(path)));
         paths.sort();
         paths.dedup();
         return Ok(paths);
@@ -395,6 +404,15 @@ fn ignore_lines(
     Ok(lines)
 }
 
+fn write_shared_ignore(root: &Path, lines: &[String]) -> Result<(), FolderGitError> {
+    let file = root.join(".gitignore");
+    let is_link = std::fs::symlink_metadata(&file).is_ok_and(|meta| meta.is_symlink());
+    if is_link && !lines.is_empty() {
+        return Err(FolderGitError::IgnoreIsLink);
+    }
+    write_ignore(&file, lines)
+}
+
 fn write_ignore(file: &Path, lines: &[String]) -> Result<(), FolderGitError> {
     let entries: Vec<&str> = lines.iter().map(String::as_str).collect();
     crate::ignore_file::append_ignore_entries(file, &entries).map_err(|error| match error {
@@ -452,29 +470,56 @@ fn verify_no_secret_staged(root: &Path) -> Result<u32, FolderGitError> {
     Ok(u32::try_from(staged.len()).unwrap_or(u32::MAX))
 }
 
-fn commit(root: &Path, author: &CommitAuthor, message: &str) -> Result<(), FolderGitError> {
-    let mut identity: Vec<String> = Vec::new();
+fn made_commit(root: &Path, summary: &str) -> Result<String, FolderGitError> {
+    let named = summary
+        .lines()
+        .next()
+        .and_then(|line| line.split_once("] "))
+        .and_then(|(head, _)| head.rsplit(' ').next())
+        .filter(|sha| sha.len() >= 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit()));
+    let Some(named) = named else {
+        return Err(FolderGitError::Git {
+            message: "git did not say which commit it made. Retry.".to_string(),
+        });
+    };
+    let commit = format!("{named}^{{commit}}");
+    Ok(run(root, &["rev-parse", "--verify", "--quiet", &commit])?
+        .trim()
+        .to_string())
+}
+
+fn commit(root: &Path, author: &CommitAuthor, message: &str) -> Result<String, FolderGitError> {
+    let mut identity: Vec<String> = vec!["-c".to_string(), "core.abbrev=40".to_string()];
     if author.is_fallback {
         identity.push("-c".to_string());
         identity.push(format!("user.name={}", author.name));
         identity.push("-c".to_string());
         identity.push(format!("user.email={}", author.email));
     }
-    let tail = ["commit", "--quiet", "-m", message];
-    let plain: Vec<&str> = identity
-        .iter()
-        .map(String::as_str)
-        .chain(tail.iter().copied())
-        .collect();
-    if run(root, &plain).is_ok() {
-        return Ok(());
-    }
-    let unsigned: Vec<&str> = ["-c", "commit.gpgsign=false"]
-        .into_iter()
-        .chain(identity.iter().map(String::as_str))
-        .chain(tail.iter().copied())
-        .collect();
-    run(root, &unsigned).map(|_| ())
+    let attempt = |signing: &[&str]| {
+        let args: Vec<&str> = signing
+            .iter()
+            .copied()
+            .chain(identity.iter().map(String::as_str))
+            .chain(["commit", "-m", message])
+            .collect();
+        let output = Git::new()
+            .cwd(root)
+            .env("GIT_OPTIONAL_LOCKS", "0")
+            .args(args)
+            .output()
+            .map_err(|error| FolderGitError::Git {
+                message: error.to_string(),
+            })?;
+        if output.success() {
+            return Ok(output.stdout_lossy());
+        }
+        Err(FolderGitError::Git {
+            message: output.stderr_redacted().trim().to_string(),
+        })
+    };
+    let summary = attempt(&[]).or_else(|_| attempt(&["-c", "commit.gpgsign=false"]))?;
+    made_commit(root, &summary)
 }
 
 fn scaffold(
@@ -486,15 +531,11 @@ fn scaffold(
         run(root, &["init", "--quiet"])?;
         run(root, &["symbolic-ref", "HEAD", "refs/heads/main"])?;
     }
-    write_ignore(
-        &root.join(".gitignore"),
-        &ignore_lines(&plan.entries, include, root)?,
-    )?;
+    write_shared_ignore(root, &ignore_lines(&plan.entries, include, root)?)?;
     verify_left_out(root, &plan.entries, include)?;
     run(root, &["add", "--all", "--", "."])?;
     let files = verify_no_secret_staged(root)?;
-    commit(root, &plan.author, FIRST_COMMIT_MESSAGE)?;
-    let sha = run(root, &["rev-parse", "HEAD"])?.trim().to_string();
+    let sha = commit(root, &plan.author, FIRST_COMMIT_MESSAGE)?;
     Ok(FirstCommit {
         root_path: plan.root_path.clone(),
         branch: plan.branch.clone(),
@@ -518,7 +559,7 @@ pub(crate) fn make_first_commit_blocking(
     }
     let root = PathBuf::from(&plan.root_path);
     let undo = Undo::capture(&root, plan.start)?;
-    scaffold(&root, &plan, &args.include).map_err(|cause| undo.apply(&root, cause))
+    scaffold(&root, &plan, &args.include).map_err(|cause| undo.apply(&root, None, cause))
 }
 
 fn remote_of(root: &Path) -> Option<String> {
@@ -589,6 +630,8 @@ pub(crate) fn probe_blocking(path: &str) -> Result<FolderGitProbe, FolderGitErro
     }
 }
 
+#[cfg(test)]
+mod publish_exact_tests;
 #[cfg(test)]
 mod publish_tests;
 #[cfg(test)]

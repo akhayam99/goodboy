@@ -2,7 +2,8 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
 use super::history::{secret_in_history_line, secrets_in_history};
 use super::publish_entries::{publish_entries, read_status, FolderFiles, PlannedEntry, Unmerged};
@@ -27,6 +28,7 @@ pub struct CommitAllAuthor {
 #[serde(rename_all = "camelCase")]
 pub struct CommitAllArgs {
     pub path: String,
+    pub list_id: String,
     pub include: Vec<String>,
     pub leave_out: Vec<String>,
     pub message: String,
@@ -38,8 +40,62 @@ pub(super) struct PublishRead {
     pub root: PathBuf,
     pub start: PlanStart,
     pub branch: String,
+    pub head: Option<String>,
     pub rows: Vec<PlannedEntry>,
+    pub pending: BTreeSet<String>,
     pub secrets: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PublishPlan {
+    #[serde(flatten)]
+    pub list: FirstCommitPlan,
+    pub list_id: String,
+    pub settled_commit: Option<String>,
+}
+
+impl PublishRead {
+    pub(super) fn list_id(&self) -> String {
+        let mut digest = Sha256::new();
+        let mut add = |text: &str| {
+            digest.update(text.len().to_le_bytes());
+            digest.update(text.as_bytes());
+        };
+        add(&format!("{:?}", self.start));
+        add(&self.branch);
+        add(self.head.as_deref().unwrap_or_default());
+        for row in &self.rows {
+            let entry = &row.entry;
+            add(&format!(
+                "{:?} {} {} {} {}",
+                entry.kind,
+                entry.is_left_out,
+                entry.can_toggle,
+                entry.is_changed,
+                row.paths.len()
+            ));
+            add(&entry.key);
+            for path in &row.paths {
+                add(path);
+            }
+        }
+        for path in &self.pending {
+            add(path);
+        }
+        format!("{:x}", digest.finalize())
+    }
+
+    fn settled_commit(&self) -> Option<String> {
+        let left_out: BTreeSet<&String> = self
+            .rows
+            .iter()
+            .filter(|row| row.entry.is_left_out)
+            .flat_map(|row| &row.paths)
+            .collect();
+        let is_settled = self.pending.iter().all(|path| left_out.contains(path));
+        self.head.clone().filter(|_| is_settled)
+    }
 }
 
 pub(super) fn names_of(root: &Path, args: &[&str]) -> Result<String, FolderGitError> {
@@ -88,7 +144,7 @@ fn branch_to_publish(root: &Path, start: PlanStart) -> Result<String, FolderGitE
 
 type FilesAndSecrets = (FolderFiles, Vec<String>);
 
-fn read_tracked(root: &Path) -> Result<FilesAndSecrets, FolderGitError> {
+fn read_tracked(root: &Path, head: &str) -> Result<FilesAndSecrets, FolderGitError> {
     if let Some(operation) = crate::worktree::in_progress_operation(root) {
         let name = crate::worktree::operation_label(operation);
         return Err(FolderGitError::NotReady(format!(
@@ -108,8 +164,8 @@ fn read_tracked(root: &Path) -> Result<FilesAndSecrets, FolderGitError> {
                 ],
             )
         });
-        let tree = scope.spawn(|| names_of(root, &["ls-tree", "-r", "-z", "--name-only", "HEAD"]));
-        let secrets = secrets_in_history(root, "HEAD");
+        let tree = scope.spawn(|| names_of(root, &["ls-tree", "-r", "-z", "--name-only", head]));
+        let secrets = secrets_in_history(root, head);
         (joined(status), joined(tree), secrets)
     });
     let files = read_status(&status?, path_set(&tree?)).map_err(|Unmerged(count)| {
@@ -134,8 +190,9 @@ pub(super) fn read_publish(path: &str) -> Result<PublishRead, FolderGitError> {
     let root = canonical_folder(path)?;
     let start = start_of(&root)?;
     let branch = branch_to_publish(&root, start)?;
+    let head = super::undo::head_of(&root);
     let (files, secrets) = match start {
-        PlanStart::Changes => read_tracked(&root)?,
+        PlanStart::Changes => read_tracked(&root, head.as_deref().unwrap_or("HEAD"))?,
         PlanStart::NoGit | PlanStart::NoCommits => {
             let fresh = candidate_paths(&root, start)?.into_iter().collect();
             let files = FolderFiles {
@@ -150,16 +207,23 @@ pub(super) fn read_publish(path: &str) -> Result<PublishRead, FolderGitError> {
         root,
         start,
         branch,
+        head,
+        pending: [files.fresh, files.changed, files.removed]
+            .into_iter()
+            .flatten()
+            .collect(),
         rows,
         secrets,
     })
 }
 
-pub(crate) fn publish_plan_blocking(path: &str) -> Result<FirstCommitPlan, FolderGitError> {
+pub(crate) fn publish_plan_blocking(path: &str) -> Result<PublishPlan, FolderGitError> {
     let read = read_publish(path)?;
+    let list_id = read.list_id();
+    let settled_commit = read.settled_commit();
     let entries: Vec<_> = read.rows.into_iter().map(|row| row.entry).collect();
     let nested = super::plan::nested_repositories(&entries);
-    Ok(FirstCommitPlan {
+    let list = FirstCommitPlan {
         root_path: read.root.to_string_lossy().into_owned(),
         start: read.start,
         branch: read.branch,
@@ -168,6 +232,11 @@ pub(crate) fn publish_plan_blocking(path: &str) -> Result<FirstCommitPlan, Folde
         has_ignore_file: read.root.join(".gitignore").is_file(),
         secrets_in_history: read.secrets,
         nested,
+    };
+    Ok(PublishPlan {
+        list,
+        list_id,
+        settled_commit,
     })
 }
 
@@ -185,6 +254,7 @@ pub(crate) fn commit_everything(
 ) -> Result<FirstCommit, FolderGitError> {
     publish_commit::commit_all_blocking(&CommitAllArgs {
         path: path.to_string(),
+        list_id: read_publish(path)?.list_id(),
         include: Vec::new(),
         leave_out: leave_out.iter().map(|key| (*key).to_string()).collect(),
         message: "Initial commit".to_string(),
@@ -196,7 +266,7 @@ pub(crate) fn commit_everything(
 }
 
 #[tauri::command]
-pub async fn folder_git_publish_plan(path: String) -> Result<FirstCommitPlan, FolderGitError> {
+pub async fn folder_git_publish_plan(path: String) -> Result<PublishPlan, FolderGitError> {
     blocking(move || publish_plan_blocking(&path)).await
 }
 

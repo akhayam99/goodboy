@@ -31,6 +31,7 @@ impl SavedFile {
 
 pub(super) struct Undo {
     created_git: bool,
+    index: Option<SavedFile>,
     files: Vec<SavedFile>,
     head: Option<String>,
 }
@@ -70,8 +71,16 @@ pub(super) fn git_files_of(root: &Path) -> Result<(PathBuf, PathBuf), FolderGitE
     }
 }
 
-fn head_of(root: &Path) -> Option<String> {
+pub(super) fn head_of(root: &Path) -> Option<String> {
     run(root, &["rev-parse", "--verify", "--quiet", "HEAD^{commit}"])
+        .ok()
+        .map(|found| found.trim().to_string())
+        .filter(|found| !found.is_empty())
+}
+
+pub(super) fn parent_of(root: &Path, commit: &str) -> Option<String> {
+    let parent = format!("{commit}^");
+    run(root, &["rev-parse", "--verify", "--quiet", &parent])
         .ok()
         .map(|found| found.trim().to_string())
         .filter(|found| !found.is_empty())
@@ -83,6 +92,7 @@ impl Undo {
         if start == PlanStart::NoGit {
             return Ok(Self {
                 created_git: true,
+                index: None,
                 files: vec![ignore],
                 head: None,
             });
@@ -90,8 +100,8 @@ impl Undo {
         let (index, exclude) = git_files_of(root)?;
         Ok(Self {
             created_git: false,
+            index: Some(SavedFile::read("the git index", index)?),
             files: vec![
-                SavedFile::read("the git index", index)?,
                 SavedFile::read("the list of files git skips", exclude)?,
                 ignore,
             ],
@@ -99,31 +109,46 @@ impl Undo {
         })
     }
 
-    fn restore_head(&self, root: &Path) -> Option<String> {
-        let now = head_of(root);
-        if now == self.head {
+    fn take_back(root: &Path, made: &str) -> Option<String> {
+        if head_of(root).as_deref() != Some(made) {
             return None;
         }
-        let restored = match self.head.as_deref() {
-            Some(previous) => run(root, &["update-ref", "HEAD", previous]),
-            None => run(root, &["update-ref", "-d", "HEAD"]),
+        let taken = match parent_of(root, made) {
+            Some(parent) => run(root, &["update-ref", "HEAD", &parent, made]),
+            None => run(root, &["update-ref", "-d", "HEAD", made]),
         };
-        restored
+        taken
             .err()
             .map(|error| format!("taking the commit back failed: {error}"))
     }
 
-    pub(super) fn apply(&self, root: &Path, cause: FolderGitError) -> FolderGitError {
+    fn restore_index(&self, root: &Path, head: Option<&str>) -> Option<String> {
+        if head == self.head.as_deref() {
+            return self.index.as_ref().and_then(SavedFile::restore);
+        }
+        run(root, &["reset", "--quiet"])
+            .err()
+            .map(|error| format!("restoring the git index failed: {error}"))
+    }
+
+    pub(super) fn apply(
+        &self,
+        root: &Path,
+        made: Option<&str>,
+        cause: FolderGitError,
+    ) -> FolderGitError {
         let mut failures: Vec<String> = Vec::new();
-        if self.created_git {
+        failures.extend(made.and_then(|sha| Self::take_back(root, sha)));
+        let head = head_of(root);
+        if self.created_git && head.is_none() {
             if let Err(error) = std::fs::remove_dir_all(root.join(".git")) {
                 if error.kind() != std::io::ErrorKind::NotFound {
                     failures.push(format!("removing .git failed: {error}"));
                 }
             }
         }
-        if !self.created_git {
-            failures.extend(self.restore_head(root));
+        if !self.created_git || head.is_some() {
+            failures.extend(self.restore_index(root, head.as_deref()));
         }
         failures.extend(self.files.iter().filter_map(SavedFile::restore));
         if failures.is_empty() {

@@ -3,30 +3,10 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
-use crate::util::disk_name::as_the_disk_reads;
-
-const SECRET_NAMES: &[&str] = &[
-    "id_rsa",
-    "id_rsa.pub",
-    "id_dsa",
-    "id_dsa.pub",
-    "id_ecdsa",
-    "id_ecdsa.pub",
-    "id_ed25519",
-    "id_ed25519.pub",
-    ".npmrc",
-    ".pypirc",
-    ".netrc",
-    ".pgpass",
-    "credentials",
-    "credentials.json",
-];
-
-const SECRET_EXTENSIONS: &[&str] = &["pem", "key", "p12", "pfx", "jks", "keystore"];
-
-const ENV_PREFIX: &str = ".env";
-const ENV_PATTERNS: &[&str] = &["", "rc", ".*", "-*", "_*", "rc.*", "rc-*", "rc_*"];
-const EXAMPLE_ENDINGS: &[&str] = &[".example", ".sample", ".template", ".dist"];
+use super::secret_names::{
+    as_written_too, is_example_name, is_likely_secret_to_commit, is_secret_name,
+    is_secret_to_commit, secret_patterns,
+};
 
 const ROOT_SAMPLE: usize = 3;
 
@@ -73,6 +53,7 @@ pub struct PlanEntry {
 pub(super) struct Bucket {
     pub kind: EntryKind,
     pub key: String,
+    pub can_toggle: bool,
     pub ignore: Vec<String>,
 }
 
@@ -80,6 +61,17 @@ pub(super) struct Bucket {
 pub(super) enum RootFiles {
     Together,
     OneByOne,
+}
+
+impl Bucket {
+    pub(super) fn of(kind: EntryKind, key: String, ignore: Vec<String>) -> Self {
+        Self {
+            kind,
+            key,
+            can_toggle: kind.can_toggle(),
+            ignore,
+        }
+    }
 }
 
 impl PlanEntry {
@@ -90,7 +82,7 @@ impl PlanEntry {
             files: 0,
             sample: Vec::new(),
             is_left_out: bucket.kind.is_left_out(),
-            can_toggle: bucket.kind.can_toggle(),
+            can_toggle: bucket.can_toggle,
             is_changed: false,
             ignore: Vec::new(),
             secret_like_paths: Vec::new(),
@@ -118,103 +110,40 @@ impl PlanEntry {
     }
 }
 
-fn is_env_reading(name: &str) -> bool {
-    name.strip_prefix(ENV_PREFIX)
-        .map(|rest| rest.strip_prefix("rc").unwrap_or(rest))
-        .is_some_and(|rest| rest.is_empty() || rest.starts_with(['.', '-', '_']))
-}
-
-fn is_secret_reading(name: &str) -> bool {
-    if is_env_reading(name) || SECRET_NAMES.contains(&name) {
-        return true;
-    }
-    name.rsplit_once('.')
-        .is_some_and(|(stem, extension)| !stem.is_empty() && SECRET_EXTENSIONS.contains(&extension))
-}
-
-pub(crate) fn is_secret_name(name: &str) -> bool {
-    is_secret_reading(&as_the_disk_reads(name))
-}
-
-fn is_example_name(name: &str) -> bool {
-    let reading = as_the_disk_reads(name);
-    is_env_reading(&reading)
-        && EXAMPLE_ENDINGS
-            .iter()
-            .any(|ending| reading.ends_with(ending))
-}
-
-pub(super) fn is_secret_to_commit(name: &str) -> bool {
-    is_secret_name(name) && !is_example_name(name)
-}
-
-fn env_patterns(name: &str) -> Vec<String> {
-    let written: String = name.chars().take(ENV_PREFIX.len()).collect();
-    let own = match written == ENV_PREFIX {
-        true => Vec::new(),
-        false => vec![name.to_string(), format!("{written}.*")],
-    };
-    ENV_PATTERNS
-        .iter()
-        .map(|rest| format!("{ENV_PREFIX}{rest}"))
-        .chain(own)
-        .collect()
-}
-
-fn secret_patterns(name: &str) -> Vec<String> {
-    let reading = as_the_disk_reads(name);
-    if is_env_reading(&reading) {
-        return env_patterns(name);
-    }
-    if SECRET_NAMES.contains(&reading.as_str()) {
-        return as_written_too(reading, name.to_string());
-    }
-    match (reading.rsplit_once('.'), name.rsplit_once('.')) {
-        (Some((_, extension)), Some((_, written))) => {
-            as_written_too(format!("*.{extension}"), format!("*.{written}"))
-        }
-        _ => as_written_too(reading, name.to_string()),
-    }
-}
-
-fn as_written_too(pattern: String, written: String) -> Vec<String> {
-    if pattern == written {
-        return vec![pattern];
-    }
-    vec![pattern, written]
-}
-
 pub(super) fn bucket_of(path: &str, has_goodboy_sessions: bool, root_files: RootFiles) -> Bucket {
     let parts: Vec<&str> = path.split('/').filter(|part| !part.is_empty()).collect();
     let first = parts.first().copied().unwrap_or_default();
     let last = parts.last().copied().unwrap_or_default();
     if path.ends_with('/') {
-        return Bucket {
-            kind: EntryKind::Repository,
-            key: path.to_string(),
-            ignore: vec![format!("/{path}")],
-        };
+        return Bucket::of(
+            EntryKind::Repository,
+            path.to_string(),
+            vec![format!("/{path}")],
+        );
     }
     if first == ".goodboy" && parts.len() > 1 {
-        return Bucket {
-            kind: EntryKind::Goodboy,
-            key: ".goodboy/".to_string(),
-            ignore: vec!["/.goodboy".to_string()],
-        };
+        return Bucket::of(
+            EntryKind::Goodboy,
+            ".goodboy/".to_string(),
+            vec!["/.goodboy".to_string()],
+        );
     }
     if first == "sessions" && parts.len() > 1 && has_goodboy_sessions {
-        return Bucket {
-            kind: EntryKind::Goodboy,
-            key: "sessions/".to_string(),
-            ignore: vec!["/sessions/".to_string()],
-        };
+        return Bucket::of(
+            EntryKind::Goodboy,
+            "sessions/".to_string(),
+            vec!["/sessions/".to_string()],
+        );
     }
     if is_secret_to_commit(last) {
         let patterns = secret_patterns(last);
-        return Bucket {
-            kind: EntryKind::Secret,
-            key: patterns[0].clone(),
-            ignore: patterns,
+        return match patterns.first().cloned() {
+            Some(key) => Bucket::of(EntryKind::Secret, key, patterns),
+            None => Bucket::of(
+                EntryKind::Secret,
+                last.to_string(),
+                vec![exact_ignore_line(path)],
+            ),
         };
     }
     let folders = &parts[..parts.len().saturating_sub(1)];
@@ -222,41 +151,47 @@ pub(super) fn bucket_of(path: &str, has_goodboy_sessions: bool, root_files: Root
         .iter()
         .find(|part| crate::reproducible_dirs::is_dependency(part))
     {
+        return Bucket::of(
+            EntryKind::Dependencies,
+            format!("{found}/"),
+            vec![format!("{found}/")],
+        );
+    }
+    if is_likely_secret_to_commit(last) {
         return Bucket {
-            kind: EntryKind::Dependencies,
-            key: format!("{found}/"),
-            ignore: vec![format!("{found}/")],
+            can_toggle: true,
+            ..Bucket::of(
+                EntryKind::Secret,
+                path.to_string(),
+                vec![exact_ignore_line(path)],
+            )
         };
     }
     if parts.len() > 1 && crate::reproducible_dirs::is_output_at_top(first) {
-        return Bucket {
-            kind: EntryKind::Output,
-            key: format!("{first}/"),
-            ignore: vec![format!("/{first}/")],
-        };
+        return Bucket::of(
+            EntryKind::Output,
+            format!("{first}/"),
+            vec![format!("/{first}/")],
+        );
     }
     if let Some(known) = crate::reproducible_dirs::system_file_of(last) {
-        return Bucket {
-            kind: EntryKind::System,
-            key: known.to_string(),
-            ignore: as_written_too(known.to_string(), last.to_string()),
-        };
+        return Bucket::of(
+            EntryKind::System,
+            known.to_string(),
+            as_written_too(known.to_string(), last.to_string()),
+        );
     }
     if parts.len() <= 1 {
-        return Bucket {
-            kind: EntryKind::Included,
-            key: match root_files {
+        return Bucket::of(
+            EntryKind::Included,
+            match root_files {
                 RootFiles::Together => ROOT_KEY.to_string(),
                 RootFiles::OneByOne => path.to_string(),
             },
-            ignore: Vec::new(),
-        };
+            Vec::new(),
+        );
     }
-    Bucket {
-        kind: EntryKind::Included,
-        key: format!("{first}/"),
-        ignore: Vec::new(),
-    }
+    Bucket::of(EntryKind::Included, format!("{first}/"), Vec::new())
 }
 
 fn secret_like_paths(path: &str) -> Vec<String> {

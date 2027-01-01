@@ -70,6 +70,7 @@ pub enum PublishOutcome {
     RemoteHasMain { branch: String },
     NoRemote,
     NothingToPublish,
+    Changed,
     Failed { step: PublishStep, message: String },
 }
 
@@ -350,14 +351,26 @@ fn follow_the_remote(going: &Going) -> Result<(), String> {
     Ok(())
 }
 
+fn checked_commit(root: &Path, commit: &str) -> Option<String> {
+    let is_sha = commit.len() >= 40 && commit.bytes().all(|byte| byte.is_ascii_hexdigit());
+    is_sha
+        .then(|| tip_of(root, commit))
+        .flatten()
+        .filter(|found| found == commit)
+}
+
 pub(crate) fn publish_main(
     project_path: &str,
+    commit: &str,
     token: Option<&str>,
     probe_timeout: std::time::Duration,
 ) -> Result<PublishOutcome, PublishError> {
     let root = repo_root_of(project_path)?;
-    let Some(sha) = tip_of(root, "HEAD") else {
+    if tip_of(root, "HEAD").is_none() {
         return Ok(PublishOutcome::NothingToPublish);
+    }
+    let Some(sha) = checked_commit(root, commit) else {
+        return Ok(PublishOutcome::Changed);
     };
     let branch = current_branch(root);
     if let Some(line) = other_branch_line(branch.as_deref()) {
@@ -388,6 +401,9 @@ pub(crate) fn publish_main(
         Ok(OtherSide::HasFiles(name)) => return Ok(PublishOutcome::RemoteHasMain { branch: name }),
         Ok(OtherSide::Ours) => {}
         Ok(OtherSide::Empty) => {
+            if tip_of(root, "HEAD").as_deref() != Some(going.sha) {
+                return Ok(PublishOutcome::Changed);
+            }
             if let Err(reason) = push_checked_commit(&going) {
                 return Ok(failed(PublishStep::Push, reason));
             }
@@ -429,12 +445,18 @@ pub async fn project_unlink_remote(
 #[tauri::command]
 pub async fn project_publish_main(
     project_path: String,
+    commit: String,
     workspace_id: Option<String>,
     project_id: Option<String>,
 ) -> Result<PublishOutcome, PublishError> {
     tauri::async_runtime::spawn_blocking(move || {
         let token = read_token(workspace_id.as_deref(), project_id.as_deref())?;
-        publish_main(&project_path, token.as_deref(), PUBLISH_PROBE_TIMEOUT)
+        publish_main(
+            &project_path,
+            &commit,
+            token.as_deref(),
+            PUBLISH_PROBE_TIMEOUT,
+        )
     })
     .await
     .map_err(|error| PublishError::Git {

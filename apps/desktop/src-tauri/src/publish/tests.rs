@@ -54,7 +54,18 @@ fn add_origin(repo: &Path, url: &str) {
 }
 
 fn publish(repo: &Path) -> PublishOutcome {
-    publish_main(repo.to_str().unwrap(), None, Duration::from_secs(30)).unwrap()
+    let head = git(repo, &["rev-parse", "HEAD"]).unwrap_or_default();
+    publish_commit(repo, head.trim())
+}
+
+fn publish_commit(repo: &Path, commit: &str) -> PublishOutcome {
+    publish_main(
+        repo.to_str().unwrap(),
+        commit,
+        None,
+        Duration::from_secs(30),
+    )
+    .unwrap()
 }
 
 #[test]
@@ -292,7 +303,7 @@ fn a_folder_without_git_goes_online_in_four_steps() {
     let outcome = publish(&folder);
     let again = publish(&folder);
 
-    assert!(plan.secrets_in_history.is_empty());
+    assert!(plan.list.secrets_in_history.is_empty());
     assert!(linked.added);
     let published = PublishOutcome::Published {
         branch: "main".to_string(),
@@ -532,4 +543,58 @@ fn an_address_is_shown_without_its_password() {
     ] {
         assert_eq!(without_password(typed), shown);
     }
+}
+
+#[test]
+fn a_commit_made_after_the_checked_one_never_goes_online() {
+    let root = temp_root("in-between");
+    let repo = local_repo(&root);
+    let remote = bare_remote(&root);
+    add_origin(&repo, remote.to_str().unwrap());
+    let checked = commit_everything(repo.to_str().unwrap(), &[]).unwrap();
+    std::fs::write(repo.join("salaries.md"), "private").unwrap();
+    git_ok(&repo, &["add", "salaries.md"]);
+    git_ok(&repo, &["commit", "-m", "by an editor"]);
+
+    let stopped = publish_commit(&repo, &checked.commit);
+    let unknown = ["HEAD", "", "--all", &"0".repeat(40)].map(|name| publish_commit(&repo, name));
+
+    assert_eq!(stopped, PublishOutcome::Changed);
+    assert!(unknown
+        .iter()
+        .all(|outcome| *outcome == PublishOutcome::Changed));
+    assert!(is_untouched(&remote));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn a_retry_after_main_is_up_finishes_with_the_same_commit() {
+    let root = temp_root("same-commit");
+    let repo = local_repo(&root);
+    let remote = bare_remote(&root);
+    add_origin(&repo, remote.to_str().unwrap());
+    let checked = git_ok(&repo, &["rev-parse", "HEAD"]);
+    std::fs::write(repo.join(".git/config.lock"), "").unwrap();
+    let halfway = publish_commit(&repo, &checked);
+    std::fs::remove_file(repo.join(".git/config.lock")).unwrap();
+    std::fs::write(repo.join("later.md"), "later").unwrap();
+    git_ok(&repo, &["add", "later.md"]);
+    git_ok(&repo, &["commit", "-m", "by an editor"]);
+
+    let finished = publish_commit(&repo, &checked);
+
+    assert!(matches!(
+        halfway,
+        PublishOutcome::Failed {
+            step: PublishStep::Head,
+            ..
+        }
+    ));
+    assert!(matches!(finished, PublishOutcome::Published { ref sha, .. } if *sha == checked));
+    assert_eq!(git_ok(&remote, &["rev-parse", "main"]), checked);
+    assert_eq!(
+        git_ok(&repo, &["rev-parse", "refs/remotes/origin/main"]),
+        checked
+    );
+    std::fs::remove_dir_all(&root).unwrap();
 }

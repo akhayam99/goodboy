@@ -556,11 +556,12 @@ fn a_folder_named_like_a_secret_goes_in_as_the_preview_says() {
 }
 
 #[test]
-fn a_name_that_only_begins_like_an_env_file_goes_in() {
+fn every_name_that_begins_like_an_env_file_stays_out() {
     let root = temp_root("envoy");
     for name in [
         ".envoy.yaml",
         ".environment.md",
+        "env.md",
         ".env",
         ".envrc",
         ".envrc.local",
@@ -572,10 +573,7 @@ fn a_name_that_only_begins_like_an_env_file_goes_in() {
 
     make_first_commit_blocking(&args(&root, &[])).unwrap();
 
-    assert_eq!(
-        committed(&root),
-        [".environment.md", ".envoy.yaml", ".gitignore"]
-    );
+    assert_eq!(committed(&root), [".gitignore", "env.md"]);
     std::fs::remove_dir_all(root).unwrap();
 }
 
