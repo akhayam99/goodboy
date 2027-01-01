@@ -6,11 +6,7 @@ import { listSessionPrFetches } from '../github/resolveSessionPrFetch';
 import { mountRequestsInFlight } from '../project-mounts/mountRequests';
 import { waitForIdle } from '../search-index/scheduleIdle';
 import { mountFetchFactsOf } from './mountFetchFactsOf';
-import {
-  prefetchGithubBranches,
-  type GithubSweepTarget,
-  type PrefetchedRequest,
-} from './prefetchGithubBranches';
+import type { GithubSweepTarget, PrefetchedRequest } from './prefetchGithubBranches';
 import { prefetchOptionsOf } from './prefetchOptionsOf';
 import { refreshMountRequests } from './refreshMountRequests';
 import { refreshMountThreads } from './refreshMountThreads';
@@ -121,7 +117,8 @@ const sweepMatching = ({
     return run({ prefetched: NO_PREFETCH });
   }
   const stopShowing = showMountsLoading({ set, mounts: isForced ? loadingMounts : [] });
-  return prefetchGithubBranches({ targets: githubTargets })
+  return import('./prefetchGithubBranches')
+    .then(({ prefetchGithubBranches }) => prefetchGithubBranches({ targets: githubTargets }))
     .catch(() => NO_PREFETCH)
     .then((prefetched) => run({ prefetched }))
     .finally(stopShowing);
