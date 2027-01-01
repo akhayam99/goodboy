@@ -1,4 +1,4 @@
-import type { CodeFolderSearch, GitRepoCheck } from '@goodboy/types';
+import type { CodeFolderSearch, FolderGitProbe, GitRepoCheck } from '@goodboy/types';
 import {
   agentHandlers,
   agentStatus,
@@ -101,6 +101,15 @@ const FOLDER_COMMANDS: Readonly<Record<string, (params: HandlerParams) => unknow
     }
     return [];
   },
+  folder_git_probe: ({ args }): FolderGitProbe => ({
+    path: pathOf(args),
+    state: 'tracked',
+    rootPath: pathOf(args),
+    branch: 'main',
+    commitCount: 12,
+    remoteUrl: 'https://github.com/Northwind/ledger-core.git',
+    hasRemoteBranch: true,
+  }),
   repo_identity: () => ({ rootCommits: [], remoteUrl: null }),
   open_privacy_settings: () => null,
   read_folder_signals: () => null,
