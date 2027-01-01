@@ -445,7 +445,7 @@ fn a_mount_swapped_for_a_link_after_the_check_opens_nothing() {
     let session = Session::new();
     session.write("other/report.txt", "someone else's report");
     let place = session.base.join("work");
-    fs::rename(&place, session.base.join("before")).expect("moved");
+    crate::proc::rename::replace(&place, session.base.join("before")).expect("moved");
     std::os::unix::fs::symlink(session.base.join("other"), &place).expect("link");
 
     let why = session.why(&place.join("report.txt"));
