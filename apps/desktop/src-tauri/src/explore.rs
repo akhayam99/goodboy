@@ -337,11 +337,9 @@ mod tests {
     use std::fs;
     use std::path::Path;
 
-    #[cfg(unix)]
-    use super::explore_open_blocking;
     use super::{
-        explore_list_blocking, explore_read_blocking, is_shown_in_its_folder, ExploreContent,
-        ExploreError, SNIFF_BYTES, TEXT_MAX_BYTES,
+        explore_list_blocking, explore_open_blocking, explore_read_blocking,
+        is_shown_in_its_folder, ExploreContent, ExploreError, SNIFF_BYTES, TEXT_MAX_BYTES,
     };
 
     #[test]
