@@ -45,7 +45,9 @@ export const RELEASE_PROOFS = [
     workflow: 'windows.yml',
     jobs: {
       'windows clippy': 'clippy',
-      'windows tests': 'every rust test',
+      'windows tests (worktrees)': 'every rust test of this part',
+      'windows tests (history)': 'every rust test of this part',
+      'windows tests (the rest)': 'every rust test of this part',
       'windows page tests': 'page paths, platform and permissions',
       'windows installer': 'install it, start it, remove it',
     },

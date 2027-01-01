@@ -117,6 +117,32 @@ describe('a workflow that runs the code of a pull request', () => {
   });
 });
 
+describe('the Windows tests', () => {
+  const { text } = sources.find(({ path }) => path.endsWith('/windows.yml'));
+  const parts = [...text.matchAll(/^ {12}tests: '([^']+)'$/gm)].map(([, tests]) => {
+    const words = tests.split(' ');
+    const skipped = words.filter((_, index) => words[index - 1] === '--skip');
+    const wanted = words.filter((word) => word !== '--skip' && !skipped.includes(word));
+    return { wanted, skipped };
+  });
+  const isRun = ({ name, part }) =>
+    (part.wanted.length === 0 || part.wanted.some((word) => name.includes(word))) &&
+    !part.skipped.some((word) => name.includes(word));
+
+  it('run each test in one part, whatever its module is called', () => {
+    assert.equal(parts.length, 3);
+    for (const name of [
+      'worktree::base::tests::a',
+      'history::run::tests::b',
+      'history::worktree::tests::c',
+      'bootstrap::tests::d',
+      'every_host_the_app_may_call_is_listed',
+    ]) {
+      assert.equal(parts.filter((part) => isRun({ name, part })).length, 1, name);
+    }
+  });
+});
+
 describe('a cache', () => {
   const stepsOf = ({ text }) => text.split(/^ {4,6}- /m).slice(1);
   const isWriter = ({ step }) => /^\s*uses: actions\/cache(?:\/save)?@/m.test(step);
