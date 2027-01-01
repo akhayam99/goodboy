@@ -1,5 +1,5 @@
 import { Band } from '@goodboy/ui';
-import { WorktreePlaceRow } from '../../../storage/components/StoragePage/WorktreePlaceRow';
+import { WorktreePlaceRow } from '../../../storage/worktreePlaceRow';
 import { OpenWithBand } from './OpenWithBand';
 import { RepoCheckBand } from './RepoCheckBand';
 import { TerminalBand } from './TerminalBand';

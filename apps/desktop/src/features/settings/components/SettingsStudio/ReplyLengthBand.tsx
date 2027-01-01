@@ -9,7 +9,7 @@ import {
   PreferredLanguageField,
   useWorkspaceOverrideSave,
   WorkspaceFieldRow,
-} from '../../../settings/workspaceFieldSurfaces';
+} from '../../workspaceFieldSurfaces';
 
 type Props = {
   readonly workspaceId: WorkspaceId;

@@ -1,6 +1,6 @@
 import { Band } from '@goodboy/ui';
 import { useCurrentWorkspace } from '../../../../store';
-import { ReplyLengthBand } from '../../../workflows/components/WorkflowRulesPanel/ReplyLengthBand';
+import { ReplyLengthBand } from './ReplyLengthBand';
 import { ProfileNameRow } from './ProfileNameRow';
 import { WorkspaceProfileSection } from './WorkspaceProfileSection';
 
