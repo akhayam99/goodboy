@@ -8,7 +8,7 @@ describe('the keys Help lists for a page', () => {
     expect(pageKeysOf({ place: null })).toEqual(expect.arrayContaining(OVERVIEW_KEYS));
   });
 
-  it('names no key of a session on the Board, which has none of its own', () => {
+  it('names no key of a session on the Board', () => {
     expect(pageKeysOf({ place: 'board' })).toEqual([]);
   });
 });
