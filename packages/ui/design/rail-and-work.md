@@ -1,6 +1,6 @@
-# Rail and work vocabulary
+# Activity, lanes and the history graph
 
-> **Read this when** you draw the session rail, a work node, a row state, the history graph or the plan in the workflow builder. **Not for** tokens and scales ([DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md)) or intent and product judgment ([DESIGN.md](../../../DESIGN.md)).
+> **Read this when** you draw the Activity feed, its lanes and folds, the history graph or the plan of a workflow. **Not for** one row of it (see [work-rows.md](work-rows.md)) or a session (see [session-row.md](session-row.md)).
 
 ## Activity and Needs you
 
@@ -29,13 +29,14 @@ cost. A fix run is one agent, and a follow-up or a retry is another turn of that
 agent. The row opens the run's page, and the comments stay in the Comments tab,
 one click away. The title and the tally count comments, never agents.
 
-One waiting launch is marked once. The agent or run row keeps the amber
-question node and "Needs you" and its one Answer, and everything around it
-stays quiet: only a row whose `rowStateTone` is warning gets the soft warning
-wash. A question asked inside a launch has no row of its own in Activity, and a
-question without a launch has none until it is answered, when it becomes one
-muted row of the Log. What waits on you is gathered in the **Needs you**
-block, not in a chip: see [Activity and Needs you](../design/rail-and-work.md#activity-and-needs-you).
+One waiting launch is marked once. The agent or run row keeps the amber question
+node and "Needs you" and its one Answer, and everything around it stays quiet:
+only a row whose `rowStateTone` is warning gets the soft warning wash. A
+question asked inside a launch has no row of its own in Activity, and a question
+without a launch has none until it is answered, when it becomes one muted row of
+the Log. What waits on you is gathered in the **Needs you** block, not in a
+chip: see [Activity and Needs
+you](../design/rail-and-work.md#activity-and-needs-you).
 
 ## Rail vocabulary
 
@@ -121,7 +122,9 @@ above it, each at its own time, so a step number only ever falls down the list
 (8, 7, 6 above the run row; 8.4, 8.3 above step 8). Day rules sit between any
 two rows of different days.
 
-**A queued step is future, not hidden.** It is a row of its own with its own
+### A queued step is future, not hidden
+
+It is a row of its own with its own
 dashed node, on the dashed stretch above the newest dated row. A failed step or
 a parent you closed ends there; queued children of a failed parent cannot start
 and draw as skipped when you closed the parent. The row states come from each

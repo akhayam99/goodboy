@@ -13,17 +13,23 @@ prose the reader came for, such as the guide or a creation flow's form sections.
 Description copy comes only through `hint`, so its size and muted tone stay
 matched to the heading grade.
 
-**One page, one section header.** The sections of a page all open with
+### One page, one section header
+
+The sections of a page all open with
 `SectionHeader` at `headingLevel={2}`: the eyebrow, an optional count in `meta`,
 the section's one control in `action` and its one line of explanation in `hint`.
 A section never builds its own heading from a `h2` and type classes.
 
-**The outline is independent of the grade.** `headingLevel` turns an
+### The outline is independent of the grade
+
+`headingLevel` turns an
 eyebrow-grade label into an `h2` or `h3`. So a pane section keeps its place in
 the document outline without taking the page grade. A section that needs a
 heading does not need bigger type because of that.
 
-**A group of rows that belong together under one name is a `Band`.** The band is
+### A group of rows that belong together under one name is a `Band`
+
+The band is
 `bg-fill` and `rounded-lg`, with 4px of padding (`inset="rows"`) or 12px for
 prose (`inset="content"`). `fill` and not `subtle`: `subtle` on the sheet is
 1.06:1 and does not read, `fill` is 1.17:1 in dark and 1.12:1 in light, and
@@ -42,7 +48,9 @@ list (sidebar, Tasks, facet rail, popover, palette: there the background means
 hover and selection), never in a creation flow, never in a card or in another
 band (`Band` throws when nested), never together with a border or a divider.
 
-**A table read across columns stripes its rows.** From five rows up
+### A table read across columns stripes its rows
+
+From five rows up
 (`STRIPED_MIN_ROWS`), even rows take `bg-fill` with `rounded-sm` at the ends,
 under an eyebrow header with no line and no divider between rows. A `<table>`
 takes `STRIPED_TABLE` (separate borders, so cells can round) and each `<tr>`
@@ -50,6 +58,8 @@ takes `STRIPED_ROW`, which paints the cells; row hover goes on the cells too
 (`hover:[&>*]:bg-hover`). A list of row elements takes `STRIPED_LIST` on the
 container; a list whose items wrap a row and an inline confirm takes
 `STRIPED_BLOCK_LIST`, which paints only the row.
+
+### Labels and dividers
 
 A metadata line is not a section and does not get a band.
 

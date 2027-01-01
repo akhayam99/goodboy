@@ -36,11 +36,11 @@ lifts above the panel instead of sinking to the sheet, and ink at 3.5% in
 light. A text field inside a panel keeps `bg-background`: it is a well, not a
 row.
 
-Every shadow step (`shadow-md` to `shadow-xl`, for what floats or is dragged) reads a per-theme
-`--elevation-*` variable. Tailwind writes a theme shadow into its utility, so a
-light value declared under the same name would never reach the class; the
-indirection is what lets light draw its own shadows, cool ink at 6 to 18%
-instead of the dark black.
+Every shadow step (`shadow-md` to `shadow-xl`, for what floats or is dragged)
+reads a per-theme `--elevation-*` variable. Tailwind writes a theme shadow into
+its utility, so a light value declared under the same name would never reach the
+class; the indirection is what lets light draw its own shadows, cool ink at 6 to
+18% instead of the dark black.
 
 The window backdrop is step 0 and flat: `bg-backdrop` paints `chrome` under the
 top bar and the left column, and only `AppShell` (and the c02 levels scene that
@@ -61,7 +61,9 @@ main window is marked `data-vibrancy`. A content sheet (the page, the detail
 panel, help, a studio body) is `bg-background`: solid in both materials, one
 `frame-edge` line, a 14px radius and no shadow.
 
-**Glass material.** The Glass switch in Settings, and **Turn on glass** in
+### Glass material
+
+The Glass switch in Settings, and **Turn on glass** in
 Search or run, put `data-material="glass"` on the root (off by default, kept in
 local storage like the theme). Glass sits in two places only: the frame (left
 column, top bar, footer bar) and the layers that float (menus, popovers,
@@ -98,6 +100,8 @@ on glass or takes a resting shadow.
   their trigger) and closes on the same ease-out curve it opened with, faster.
   In glass a floating layer also gets a brighter edge and a half-pixel highlight.
 
+### The drawer surface
+
 `drawer` sits beside the page surface, not on the ladder: a right drawer is its
 own container next to the sheet and is painted one step quieter than
 `background`, between `chrome` and `background` in both themes (dark
@@ -107,6 +111,8 @@ text token at 4.5:1 and every border at the floors of the ladder, held by
 `token-contrast-floor.test.ts`. A drawer container never fakes the difference
 with a border.
 
+### Fill and idle
+
 Two tokens are relations, not steps. `fill` is one step inside whatever parent
 it sits on (white 6% in dark, ink 6% in light), so a neutral chip or a
 skeleton moves the right way on any surface. The secondary button paints
@@ -115,6 +121,8 @@ border `button-edge` is clear until More contrast draws it. `idle` is
 the single grey for "not yet" and "off": pending and queued dots, an off switch
 track, inactive bars. States that share it differ by shape (filled, ring,
 dash), never by another opacity.
+
+### Borders
 
 Four borders, each with one job:
 
@@ -136,6 +144,8 @@ Three translucent tokens paint over whatever sits below them: `frame-edge`
 drawer container at 1.2:1 or more on chrome and background, and
 `scrollbar-thumb` and `scrollbar-thumb-active` clear 1.8:1 and 3:1 on
 background, panel and floating.
+
+### Sticky headers
 
 A sticky header is a surface, never a shadow. `sticky-surface` paints the
 background at 80% over `--material-blur-thin` (`blur(8px) saturate(1.2)`), so
@@ -160,6 +170,8 @@ padding leaves more room below than above, from the spacing scale
 (`PANE_RHYTHM.pinnedInset` is `pt-inset pb-default` for the pinned back row).
 Features use the two utilities and never write their own blur, alpha or shadow.
 
+### Clickable cards, hover and selection
+
 A clickable card at rest carries two signals together (a fill one step above its
 parent plus the hairline). Its states: hover `border`, selection `bg-selected`,
 focus ring at 3:1. `token-contrast-floor.test.ts` holds the ladder order and
@@ -169,11 +181,20 @@ class with no `--color-*` token behind it.
 `bg-hover` and `bg-selected` are interaction overlays painted as a
 background-image layer, so they stack on whatever fill the element rests on
 instead of replacing it, and `cn` keeps them beside a surface class. Hover is
-8.5% white in dark and 8.8% ink in light, about 19 of 255 levels on a row and
-on a waiting or unread row (`warning-wash`, `primary-wash`), enough to notice
-while moving down a list; selected is 13% and 12.5%, so a selected row always
-reads above a hovered one.
-`row-hover-wash.test.ts` holds both floors. `scrim` is reserved for modal backdrops; a drawer over the page draws none.
+8.5% white in dark and 8.8% ink in light, about 19 of 255 levels on a row and on
+a waiting or unread row (`warning-wash`, `primary-wash`), enough to notice while
+moving down a list; selected is 13% and 12.5%, so a selected row always reads
+above a hovered one. `row-hover-wash.test.ts` holds both floors. `scrim` is
+reserved for modal backdrops; a drawer over the page draws none.
+
+### More contrast
+
+It is one switch, not a slider. `data-contrast="more"` on the
+root, set by `prefers-contrast: more` or by the More contrast switch on the
+same Settings page, moves the soft border to the control border value, lifts the hover and
+selected washes one step, draws idle marks and disabled text at the faint
+text color and the frame edge at 2:1. It overrides tokens only, in both
+themes; `more-contrast-tokens.test.ts` holds the floors for each.
 
 ## Radius scale
 

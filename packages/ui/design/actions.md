@@ -10,8 +10,8 @@ action verb its intent, and `actionButtonLookOf` turns it into the intent and
 variant a call site passes. The `action-intents` scene shows every pair.
 
 `isBusy` on a `Button` keeps the variant's live colours and draws the busy ring
-of [feedback.md](.././design/feedback.md) → Action feedback: `aria-busy` and
-`aria-disabled`, no `disabled` attribute, and `busyLabel` in place of the label.
+of [feedback.md](feedback.md#action-feedback): `aria-busy` and `aria-disabled`,
+no `disabled` attribute, and `busyLabel` in place of the label.
 
 | Intent        | Verbs                                         | Filled                                 | Outline | Quiet |
 | ------------- | --------------------------------------------- | -------------------------------------- | ------- | ----- |
@@ -47,8 +47,27 @@ the outline look, `ghost` and `quiet` the quiet look.
 
 ## Action zones
 
-Which action goes in which zone is decided in
-[DESIGN.md](../../../DESIGN.md#action-zones). The slots that carry it:
+Actions sit with the object they affect.
+
+- **Object actions live on the context row.** The fixed
+  object-title row holds generic object actions (open folder, archive,
+  restore, delete) at its far end. Lifecycle actions (close, reopen) sit
+  there too, because they change the object, not the current section. A
+  destructive action confirms in a popover anchored to its trigger.
+- **The focused object's primary action sits in the fixed header.** It is the
+  action that moves the object forward.
+- **A creation or edit flow commits in the flow.** Its one action row follows
+  the last section, at the width of the content it commits, the way the new
+  workflow form ends with Discard and Start workflow on the right. There is no
+  footer bar and no divider above it. A chat composer is the only row that
+  stays pinned under content.
+- **Section actions stay in their section.**
+
+Object actions never scroll away with the content. They do not belong at the
+bottom of a transcript, a detail body or a long form, and a footer is not a
+second home for them.
+
+The slots that carry it:
 
 - Primary actions are visible, labeled buttons. Overflow holds copy and rare
   actions. Reversible removals act immediately, offer an Undo toast for about 10
@@ -63,9 +82,9 @@ Which action goes in which zone is decided in
   state and verbs, like the plan drawer, adds one second row through
   `DrawerFrame`'s `toolbar`, and its title may then take two lines; expanded,
   the same content goes into the one `action` and the header is one row.
-- A creation or edit flow's action row is the one the creation grammar below
-  describes. It is never stretched across a shell or container that also holds
-  unrelated content.
+- A creation or edit flow's action row is the one of [One creation
+  grammar](#one-creation-grammar). It is never stretched across a shell or
+  container that also holds unrelated content.
 - A blocked object's way out is one next action strip in the `banner` slot of
   the detail layout: under the header, above the tabs, outside every scroll
   region, so every tab sees the same copy. Its tone sits on the left rail only
@@ -94,7 +113,9 @@ Which action goes in which zone is decided in
   says its state, so the label never reads "on" or "off". A page header holds no
   switch.
 
-**Header actions.** Every page header and drawer header draws its actions
+### Header actions
+
+Every page header and drawer header draws its actions
 through `HeaderActions` (`packages/ui/src/components/HeaderActions.tsx`), one
 slot in one order, left to right: secondary controls (a segmented control, a
 filter, the Details toggle), at most one secondary button, at most one filled
@@ -125,11 +146,15 @@ a quiet word: the diff file header and the terminal tab strip. A header button
 keeps its word at every width; below 560px the one secondary button folds into
 the overflow instead of turning into an icon with no word.
 
-**Stop and Close.** A run page shows the verbs of the run in its header, and
+### Stop and Close
+
+A run page shows the verbs of the run in its header, and
 Stop run confirms. The tail never repeats them. A page opened over the window
 (Settings, the Guide) keeps Close in its band; a place page has no Close.
 
-**One filled primary per surface.** A page header region, a drawer, a card and
+### One filled primary per surface
+
+A page header region, a drawer, a card and
 an `InlineConfirm` each hold at most one `Button variant="primary"` (the
 `data-variant` attribute is how the ratchet counts them,
 `scene-primaries.test.tsx`). While a header's own confirm is open the header
@@ -140,7 +165,9 @@ primary. `InlineConfirm` has no card of its own: a host that wants a surface
 that opens a drawer keeps a ghost Open, and the drawer takes its action in its
 header. A retry says what it retries, and only one Retry is filled.
 
-**Record actions.** A record from a connected tool (issue, merge or pull
+### Record actions
+
+A record from a connected tool (issue, merge or pull
 request, thread, error) has four fixed places, whatever the tool:
 
 | Place     | What goes there                                                      | Shape                                              |
@@ -157,14 +184,18 @@ Properties that can change (state, assignee) change from the control that shows
 them, never from a button. `RecordHeader` and the `RecordVerbs` type own the
 contract.
 
-**Row verbs.** The action ladder of a row in a list of objects (the Overview's
+### Row verbs
+
+The action ladder of a row in a list of objects (the Overview's
 worktrees) has three rungs, left to right: the verb the state asks for as a
 quiet text button (Rebase, Push, Create PR, Reopen), the one verb every row can
 need as a quiet `IconButton` that asks in a `ConfirmPopover` (Close branch; a
 closed row keeps Unmount in its menu), then the `...` with the rare verbs. The
 menu does not exist when it would hold fewer than two.
 
-A confirm has one placement: anchored. A destructive or one-shot trigger (icon
+### One placement for a confirm
+
+It is anchored. A destructive or one-shot trigger (icon
 button, sidebar row action, header action, rail row, a text button) opens
 `ConfirmPopover`, which draws the `plain` surface of `InlineConfirm` in an
 `AnchoredPopover` beside the trigger, so the page under it never moves. Anything
@@ -204,7 +235,9 @@ the formatted reason with `role="alert"`. The same controls become available for
 a retry. A confirm never disarms by itself: it waits for Cancel, Escape or a
 click outside.
 
-**Copy feedback lives on the control.** `useCopyLink().copy({ text, key })` keys
+### Copy feedback lives on the control
+
+`useCopyLink().copy({ text, key })` keys
 the copied state, so in a list only the row whose `key` matches flips to
 "Copied". A successful copy never toasts; a failure shows inline while the
 control stays mounted, and only a menu item, which unmounts on click, reports a
@@ -212,7 +245,9 @@ failure through a toast. `CopyButton` reads "Copy", "Copied", "Copy failed".
 
 ## Card action grammar and creation grammar
 
-**One card action grammar.** Two fixed slots. Navigation sits top right and is
+### One card action grammar
+
+Two fixed slots. Navigation sits top right and is
 always visible. Lifecycle and destructive actions sit bottom right, visible at
 rest. A Board card says what happens now with one dot: the quick action stays
 `muted-foreground` at rest and takes its tone only on hover. A pull request
@@ -228,7 +263,9 @@ element that a `hover:` or `group-hover:` class reveals, outside its short list
 of decorative marks (an aria-hidden hint inside a button that is itself the
 action) and second ways (the multi select tick, entered by Cmd or Shift click).
 
-**A list row leads with one action.** A row in a list (the Artifacts list, the
+### A list row leads with one action
+
+A row in a list (the Artifacts list, the
 Scripts list) leads with its state-driven primary and the open control: no trash
 column, no second text button. Secondary actions (Edit, Copy, Pin, Run) sit
 after them, visible at rest. Destructive and rare actions (Delete, Rename) live
@@ -240,7 +277,9 @@ opens from a right click and Shift+F10. A running Stop is the exception: it
 stays visible. Every control of a list, row actions and group header refresh
 alike, sits in a 28px slot on the same right edge.
 
-**A header row has one control height.** Title row and page header
+### A header row has one control height
+
+Title row and page header
 rows that hold several controls draw them all at 28px: `SegmentedTabs` `xs`,
 `Button` `sm`, and an icon-only menu trigger as a 28px centred square
 (`MenuTriggerButton size="control"`, which `OverflowMenu size="control"` and the
@@ -251,7 +290,9 @@ sizes it chose without reading a class. A primary and its overflow share one
 baseline, primary first and overflow last, and a Branch header shows one primary
 only.
 
-**One creation grammar.** Bare sections stacked in one column, never a bordered
+### One creation grammar
+
+Bare sections stacked in one column, never a bordered
 box around the whole thing. Secondary controls go in `SectionHeader`'s
 `action` slot. Related options sit in one container, not one card each. One
 action row comes right after the last section: error on the left, exactly one
@@ -281,7 +322,7 @@ Four rules keep the same intent in the same shape.
 
 ## Selection bar
 
-**Selection bar.** `SelectionBar` is the one bar of every list that can pick
+`SelectionBar` is the one bar of every list that can pick
 rows (Board, session list, Review, Branches, Storage). It is a `floating`
 surface (level 4) of `rounded-lg` that sits at the bottom centre of the surface
 that owns the selection: `placement="overlay"` inside a `relative` region,

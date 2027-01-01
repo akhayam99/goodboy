@@ -1,6 +1,6 @@
-# Surfaces
+# Report sheet, pull request page and chat
 
-> **Read this when** you change the report sheet, the pull request page or the workspace chat. **Not for** tokens and scales ([DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md)) or intent and product judgment ([DESIGN.md](../../../DESIGN.md)).
+> **Read this when** you change the report sheet, the pull request page or the workspace chat. **Not for** the frame they sit in (see [layout.md](layout.md)).
 
 ## Report sheet
 

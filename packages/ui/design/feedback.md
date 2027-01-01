@@ -1,6 +1,6 @@
-# Feedback and empty states
+# Feedback
 
-> **Read this when** you build a notice, action feedback, an empty state or a question card. **Not for** tokens and scales ([DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md)) or intent and product judgment ([DESIGN.md](../../../DESIGN.md)).
+> **Read this when** you answer a click (busy, done, failed), write a notice or a toast, or show the work of an agent on an item. **Not for** a page with nothing in it (see [empty-states.md](empty-states.md)) or the animation itself (see [motion.md](motion.md)).
 
 ## Notices
 
@@ -45,11 +45,11 @@ never colors the text, fills the surface or draws a line.
 
 Every message shape in the desktop app renders through it. `ErrorStrip` is the
 one shape for a failed load, an inline danger `Notice` with `role="alert"`,
-Retry and Details (Empty states, state 4). It takes `labels`, so two failed
-reads of one view share one strip. Budget alerts are banners, the sign-in prompt
-in the chat is `transcript`, and the rest is `inline`. A notice that asks for a
-command holds it with `CopyButton` as its children and **Check again** as its
-action.
+Retry and Details ([empty-states.md](empty-states.md), state 4). It takes
+`labels`, so two failed reads of one view share one strip. Budget alerts are
+banners, the sign-in prompt in the chat is `transcript`, and the rest is
+`inline`. A notice that asks for a command holds it with `CopyButton` as its
+children and **Check again** as its action.
 
 Toasts are one compact card on `FLOATING_SURFACE`, 12px padding, drawn by
 `ToastCard` and not by `Notice`: a tone icon and the title on one row with a
@@ -61,11 +61,25 @@ edge, and lifts above a composer only when that composer is under the column.
 Chat errors in the desktop app go through `formatErrorForHumans`, which turns a
 known provider failure into a sentence and keeps the raw text as the detail.
 
+## Toasts and the log
+
+- **One signal hierarchy.** Toasts and inline nudges are _previews_. The
+  notification inbox is the _log_. Nothing lives only in a toast.
+- **A toast says what already happened.** `success` means finished. `info`
+  means started, or neutral. `warning` means done with a caveat, or input the
+  user sees refused right now (attachment limit, refused drop). Toast copy is
+  written as a sentence. Nothing capitalizes it for you.
+- **A start offers Follow.** An action that starts work somewhere else shows one
+  toast with a `Follow` action
+  ([docs/navigation.md](../../../docs/navigation/model.md#follow-toasts)).
+- **No echo toasts.** A control that already shows its new value (switch,
+  select, a field saved on blur) saves silently.
+
 ## Action feedback
 
 Every click that starts work answers at once, on the control that started it,
 and answers again when the work ends. The product rules live in
-[DESIGN.md](../../../DESIGN.md) → Status & signals; the mechanics are here.
+[DESIGN.md](../../../DESIGN.md#status--signals); the mechanics are here.
 
 - **Pending is on the control.** The button that started the action takes
   `isBusy` (`Button`, `GhostActionButton`, `CardAction`, `Switch`,
@@ -172,6 +186,35 @@ runner (`useSuggestionActions` test guards every kind). A suggestion's `choices`
 row, run through the same runner under their own key, and hold the row's other
 controls while one runs.
 
+### An error names its way out
+
+`reportError` takes
+a `recovery`. With an `action` the row and its toast offer the fix as a
+button (Retry push, Reconnect GitLab, Open settings, Show in Finder); a
+retry is a debt, a link is a pointer, as in Needs action. With a `clause` the
+body ends in one sentence: "Nothing was changed." for a write that did not
+happen, "Your work is still on the branch." for a push. Say the clause only
+where the code makes it true, and promise an action only when a test runs
+it. An error with neither stays a plain log line, which is a defect to fix
+when the site is touched.
+
+### Three shapes for an error
+
+A field you are typing
+in shows `FieldError` under it: a danger glyph and the cause in plain text,
+with `aria-invalid` on the field and `aria-describedby` pointing at the
+error. A one-click action (a row verb, a chip, a menu row, a switch) calls
+`reportError`, and the row stays as it was. Apply and Discard on a ready fix
+keep a refusal beside the fix instead, as `FieldError`. A load that failed is
+`ErrorStrip`. A form the user is still looking at (link project, create
+merge request, confirm notes) keeps its error next to its actions, through
+`FormActions`. A red sentence is none of these: `red-alert-text.test.ts`
+counts a `role="alert"` painted `text-danger`, and its baseline only falls.
+No inline banner stays on screen after its cause is gone. There is one
+exception, and it is also the exception to the budget-alert rule: the
+composer's pre-send routing line. It is live state on an unsent turn, not an
+alert, and it clears the moment routing changes.
+
 ### Agent work on an item
 
 Work an agent does for one item (a failing check, a review comment, a failed
@@ -243,3 +286,19 @@ the place of its work from the click to the result.
   row and in the Fix comments drawer, and the comment is open again; parking
   a comment is Skip. The retired names guard holds Fix proposed, No fix
   proposed, Fix stopped, Re-running, Open the agent and "couldn't fix".
+
+## What a screen reader hears
+
+- **One polite live region for the whole app** (`AnnouncementRegion`, fed
+  through `announce`). Nothing else on screen is a live region: a list that
+  grows, such as the transcript, is never `aria-live`, so a screen reader does
+  not read every tool row as it lands.
+- **A finished turn is one sentence**, `Turn finished: ` plus the turn's
+  summary line and its error count, said once when the turn on screen stops.
+  Opening a finished transcript says nothing.
+- **A session that starts to need you is announced once**, with its title and
+  the reason (`<title> needs you: <reason>`). A session that already needed you
+  at launch, or a workspace you switch to, stays quiet.
+- A new announcement replaces the last one; a sentence is short enough to hear
+  whole. Not yet tried with a screen reader: the policy is held by
+  `useTurnEndAnnouncement.test.tsx` and `useNeedsYouAnnouncement.test.tsx`.

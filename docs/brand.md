@@ -122,7 +122,7 @@ The file carries `calt`, `tnum`, fractions and kerning, and no character
 variants or stylistic sets. The single-storey `a` and the open digits that
 Inter is known for are not in it, so they are not part of the brand. Code stays
 in the system mono stack. The type roles and where each feature is on live in
-[DESIGN-SYSTEM.md](../packages/ui/design/type.md#type-scale).
+[type.md](../packages/ui/design/type.md#type-scale).
 
 ## Provider and integration marks
 

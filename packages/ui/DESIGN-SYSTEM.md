@@ -17,6 +17,8 @@ values: read the one you need, not all of them.
 - [surface-ladder.md](design/surface-ladder.md): you choose a background, a
   border, a radius, a shadow or a z-index, or you touch the glass material.
 - [type.md](design/type.md): you set text, a number or mono.
+- [density.md](design/density.md): you clamp, fold or shorten something, or a
+  model writes text that a person reads.
 - [spacing.md](design/spacing.md): you set a gap, a padding, a row height or a
   column edge, or text has to cut.
 - [icons.md](design/icons.md): you size an icon, or draw a status mark, a

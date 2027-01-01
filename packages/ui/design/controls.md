@@ -1,6 +1,6 @@
 # Controls
 
-> **Read this when** you build or change a control, a list box, a menu or a key hint. **Not for** tokens and scales ([DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md)) or intent and product judgment ([DESIGN.md](../../../DESIGN.md)).
+> **Read this when** you build or change a button, a chip, a field, a switch, a question or decision card, or you print a key. **Not for** where a button goes (see [actions.md](actions.md)) or a list of choices (see [menus.md](menus.md)).
 
 ## Primitives
 
@@ -71,11 +71,22 @@ can cover. With reduced transparency, reduced motion or forced colors, and on a
 system with no native material, the frame is opaque chrome and a floating layer
 is an opaque fill with no blur.
 
-**Flush buttons.** A text button that stands on the edge of a column takes
+### Disabled
+
+**Disabled is one string.** `DISABLED` from `@goodboy/ui` (the
+`disabled-foreground` label and a not-allowed cursor) styles a disabled
+control. Opacity steps are not a disabled state: `disabled-opacity.test.ts`
+holds a baseline that only falls.
+
+### Flush buttons
+
+A text button that stands on the edge of a column takes
 `isFlush`: its words, face or chevron keep the edge at rest, and one shape 8px
 past them on each side draws the hover, the focus ring and the busy ring. Never
 write `px-0` on a button that has a hover shape. Two flush buttons on one line
 sit 16px apart, so their shapes never meet.
+
+### Controls in a bar, a card and a rail
 
 A bar has one control height. Every control in the top bar is 28 and round: it
 takes `TOP_BAR_CONTROL` (`h-7`, square `size-7`, `rounded-full`) and
@@ -191,14 +202,18 @@ that lists a shortcut in its tooltip does not repeat it as a cap. `Kbd` sets
 `data-look` and, on a filled button, `data-on-tone`, so a test names the look
 without reading a class.
 
-**Footer of keys.** `KeyFooter` is the one foot of a floating list: 40px tall,
+### Footer of keys
+
+`KeyFooter` is the one foot of a floating list: 40px tall,
 `px-default`, a `KbdPill` and its word for each key in `text-meta` faint, and an
 optional `status` at the end edge (`role="status"`, truncated). The palette
 (Commands and Search) draws it and nothing else: a surface
 never writes its own row of key chips. A footer has no divider and no fill, and
 it lists only the keys the current row can use.
 
-**A word in a sentence.** `SentenceWord`
+### A word in a sentence
+
+`SentenceWord`
 (`packages/ui/src/components/SentenceWord.tsx`) is the one button inside running
 text: the word that opens a list, in the colour of the state it names,
 underlined so colour is never the only sign. It takes its size from the

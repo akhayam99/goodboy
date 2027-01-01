@@ -84,17 +84,31 @@ Inline empty states belong to a lens or a compact collection surface, and they
 are `section` states. `inline-empty-states-use-the-wrappers.test.ts` fails on any
 `size="inline"` under `apps/desktop/src`: name `section` or `page`.
 
-**Loading keeps the page in place.** A part that reloads shows a skeleton of
+### Loading keeps the page in place
+
+A part that reloads shows a skeleton of
 its own height: `SkeletonRow` (a row, with a `status` label naming what loads)
 or a `Skeleton` sized to the chip. Only the parts that reload turn to skeleton; the
 title, the goal, the timeline and the cost stay.
 
-**Bare beats the circle and the hero.** The pane already has a title and a
+### Bare beats the circle and the hero
+
+The pane already has a title and a
 rhythm. A tinted circle, a border and a bigger title repeat the title and
 pretend the page is a landing page, when it is one of a rail full of
 destinations. The page state is a glyph, two lines and one action.
 
-**The gap trap.** The parent flex container owns the spacing. So a child that
+### Empty means no active item
+
+A lens with nothing running keeps its empty
+state, even after a completed group is shown under it. Its primary action
+moves to the header only when there is live work. The copy matches: an empty
+state above a visible list says "No active agents", never "No agents
+yet".
+
+### The gap trap
+
+The parent flex container owns the spacing. So a child that
 renders `<div />` or an empty fragment still costs a full gap step, and leaves
 a hole nobody can trace. A component with nothing to show returns `null`. The
 rail drops groups with no rows, instead of drawing a heading over nothing.

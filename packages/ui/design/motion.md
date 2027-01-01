@@ -8,28 +8,38 @@ No state changes in one frame. The base layer gives every button, link, tab,
 option, menu item, tree item and row a quick fade of colour, fill, edge, shadow
 and opacity (`--duration-quick`, `--ease-enter`) under `prefers-reduced-motion:
 no-preference`; a class that sets its own transition wins, and a theme switch
-still turns every transition off. A list row that appears after its `ListGrid` settled (a Show all, a new run, a filter) fades in; the rows of the first paint do not. A page whose tabs swap its body passes the tab as `contentKey` to `PaneShell`: the body fades in on each change while the head and the tab strip stay put. The Help sheet slides in from the right edge with `sheet-in` when it opens.
+still turns every transition off. A list row that appears after its `ListGrid`
+settled (a Show all, a new run, a filter) fades in; the rows of the first paint
+do not. A page whose tabs swap its body passes the tab as `contentKey` to
+`PaneShell`: the body fades in on each change while the head and the tab strip
+stay put. The Help sheet slides in from the right edge with `sheet-in` when it
+opens.
 
-Four animations, one meaning each: `spin-border`, `soft-pulse`, `cost-tick`
-and `text-shimmer`, described below. The Skeleton pulse is `soft-pulse` under
-the Tailwind name `animate-pulse` (`--animate-pulse` points at it), so the
-app has one breathing animation, not two: a loading skeleton and a running
-sign share the same period and dip, and the surface they sit on says which
-one it is. Transition keyframes (`reveal-fade`, `fade-in`, `history-arrive`,
-`nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `sheet-in`, `item-out`, `toast-in`, `toast-fade`, `toast-fade-out`, `studio-in`, `studio-out`, `studio-body-in`,
+Four animations, one meaning each: `spin-border`, `soft-pulse`, `cost-tick` and
+`text-shimmer`, described below. The Skeleton pulse is `soft-pulse` under the
+Tailwind name `animate-pulse` (`--animate-pulse` points at it), so the app has
+one breathing animation, not two: a loading skeleton and a running sign share
+the same period and dip, and the surface they sit on says which one it is.
+Transition keyframes (`reveal-fade`, `fade-in`, `history-arrive`, `nav-step-in`,
+`nav-step-in-back`, `pane-in`, `pane-out`, `sheet-in`, `item-out`, `toast-in`,
+`toast-fade`, `toast-fade-out`, `studio-in`, `studio-out`, `studio-body-in`,
 `layer-in`, `layer-out`, `drawer-fade-out`, `drawer-overlay-in`,
-`drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `mark-pop`,
-`popover-in`, `popover-out`, `fold-fade-in`, `fold-fade-out`, `wizard-fade-in`,
-`wizard-fade-out`, `wizard-step-in`, `wizard-step-out`) move content between
-states and sit outside the meanings.
-`motion-registry.test.ts` fails on a `@keyframes` in `styles.css` that this
-section does not name, and on a name here that `styles.css` does not define.
+`drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`,
+`mark-pop`, `popover-in`, `popover-out`, `fold-fade-in`, `fold-fade-out`,
+`wizard-fade-in`, `wizard-fade-out`, `wizard-step-in`, `wizard-step-out`) move
+content between states and sit outside the meanings. `motion-registry.test.ts`
+fails on a `@keyframes` in `styles.css` that this section does not name, and on
+a name here that `styles.css` does not define.
 
-**HeightMotion.** A closed `HeightMotion` slot may cancel its parent's gap with
+### HeightMotion
+
+A closed `HeightMotion` slot may cancel its parent's gap with
 an animated negative top margin equal to that gap, so a
 collapsed slot takes no space. It is the only outer margin a primitive may carry.
 
-**Skeleton timing.** One hook, `useSkeletonGate`, and one swap component,
+### Skeleton timing
+
+One hook, `useSkeletonGate`, and one swap component,
 `SkeletonSwap`, in the UI package hold the rule for every skeleton: nothing
 shows for the first 150 ms (`SKELETON_SHOW_AFTER_MS`), a skeleton that has
 appeared stays at least 160 ms (`SKELETON_HOLD_MS`), and it fades out over
@@ -41,7 +51,9 @@ same gate for a button that is not known yet: it holds the height of the button
 `size` and one of two widths (one word, two words) from the first frame, so the row
 does not move when the button lands, and draws the bar after the 150 ms.
 
-**Three durations, two curves, one spring.** Every transition and animation
+### Three durations, two curves, one spring
+
+Every transition and animation
 takes one of `--duration-quick` (120ms: a popover, a fade, anything that
 leaves), `--duration-base` (200ms: a width, a drawer, a level, a swap) and
 `--duration-slow` (280ms: a studio opening), and one of `--ease-enter`
@@ -62,7 +74,9 @@ level timers are `DURATION_BASE_MS`, `DRAWER_EXIT_MS` is `DURATION_QUICK_MS`, in
 to its token. A literal duration or `cubic-bezier` in `styles.css` outside the
 token block fails the same test.
 
-**Motion lives in the primitive.** A surface never writes its own transition,
+### Motion lives in the primitive
+
+A surface never writes its own transition,
 animation or duration. It uses the primitive that owns the move, and the
 primitive carries the tokens and the `motion-safe` gate, so every caller gets
 the move once and the same everywhere. The utilities are `duration-quick`,
@@ -124,7 +138,9 @@ new file starts at zero, and the fix for a hit is to move the surface onto its
 primitive. The meaning animations (`animate-soft-pulse`, `animate-arrival-breath`)
 stay allowed.
 
-**Motion tokens.** A width that opens or folds (the session rail, the drawer
+### Motion tokens
+
+A width that opens or folds (the session rail, the drawer
 track, the diff file rail) eases in
 `--duration-base` (`DURATION_BASE_MS`); drawer content fades in
 `--duration-quick` after one `--delay-step` (`drawer-content-in`) and out in
@@ -136,7 +152,9 @@ reflows or wraps mid move. Every new keyframe lives under
 (`useDrawerExit`) check `canAnimate` first: under
 reduced motion, or with nothing laid out, the state changes in place.
 
-**A floating control stays mounted and fades.** A control that comes and goes
+### A floating control stays mounted and fades
+
+A control that comes and goes
 with the reader's position (the chat's **Jump to latest**) is never mounted and
 unmounted: it stays in the tree, `inert` and `aria-hidden` while it is not
 needed, and moves between `opacity-0` and `opacity-100` with
@@ -147,7 +165,9 @@ where unseen content begins is a plain hairline (not a `Divider`, which sits
 between chrome) with the word **New** in the muted meta type, drawn once, never
 animated.
 
-**A hidden window stands still, and forced colors keep the sign.** While the
+### A hidden window stands still, and forced colors keep the sign
+
+While the
 window is hidden or minimised, `useHiddenWindowPause` sets `data-window-hidden` on
 `<html>` from one `visibilitychange` listener, and one rule in `styles.css`
 pauses every running animation under it: no per-element observer, nothing to
@@ -155,12 +175,12 @@ unsubscribe. Under `forced-colors: active` a pulsing dot or arc takes the
 system `Highlight` colour and the `spin-border` ring traces in `Highlight`, so
 the "who is working" sign never vanishes with the author palette.
 
-`Reveal` is the one height transition for disclosed content: `grid-template-rows`
-from `0fr` to `1fr`, `--duration-base` on `--ease-enter`, the pair of the `AppShell` columns,
-behind `motion-safe`. It keeps its children mounted through the
-collapse and unmounts them on `transitionend`, or at once when no transition
-runs (reduced motion, tests). `Collapsible` opens through it. A disclosure
-never mounts and unmounts its panel by hand.
+`Reveal` is the one height transition for disclosed content:
+`grid-template-rows` from `0fr` to `1fr`, `--duration-base` on `--ease-enter`,
+the pair of the `AppShell` columns, behind `motion-safe`. It keeps its children
+mounted through the collapse and unmounts them on `transitionend`, or at once
+when no transition runs (reduced motion, tests). `Collapsible` opens through it.
+A disclosure never mounts and unmounts its panel by hand.
 
 `Disclosure` is the toggle-and-body pair for a row that opens its detail: a
 14px chevron, an 8px gap and a label on one `px-2` line, and a body inside
@@ -176,27 +196,28 @@ nesting a button in a button.
 A theme switch is one paint, a class swap on `<html>` and nothing else:
 `applyDocumentTheme` writes the `light` or `dark` class, `data-theme` and
 `color-scheme` once each in a single task, and the CSS variables repaint the
-page in that frame. There is no React state for it (the zustand store keeps
-only the preference, set in the same call, so the palette and the Settings field
+page in that frame. There is no React state for it (the zustand store keeps only
+the preference, set in the same call, so the palette and the Settings field
 commit once together). Every route into a switch (the palette, Settings, the
-system, another window) goes through that one function (`switchTheme`), and it writes nothing when the resolved theme is already
-applied. `html[data-theme-switching]` turns every element transition off from
-before the swap until two painted frames later (a timer guards a window that
-never paints), so no `transition-colors` surface animates on its own and a
-state change in the same click, such as the selected tab, does not fade
-through the new palette. Never add a per-element color transition for the
-theme, and never wrap the swap in `document.startViewTransition` or fade a
-cover over it: the switch stays the instant swap
-([docs/traps.md](../../../docs/traps.md) → Theme switch is an instant swap). The few things
-that paint with JS colors (the xterm terminal, the changelog image) listen through `subscribeAppliedTheme` or `useAppliedTheme` and
+system, another window) goes through that one function (`switchTheme`), and it
+writes nothing when the resolved theme is already applied.
+`html[data-theme-switching]` turns every element transition off from before the
+swap until two painted frames later (a timer guards a window that never paints),
+so no `transition-colors` surface animates on its own and a state change in the
+same click, such as the selected tab, does not fade through the new palette.
+Never add a per-element color transition for the theme, and never wrap the swap
+in `document.startViewTransition` or fade a cover over it: the switch stays the
+instant swap ([docs/traps.md](../../../docs/traps.md) → Theme switch is an
+instant swap). The few things that paint with JS colors (the xterm terminal, the
+changelog image) listen through `subscribeAppliedTheme` or `useAppliedTheme` and
 update only themselves.
 
-- `spin-border`: working, on an element whose own edge carries the signal
-  (a `WorkNode`'s ring, and every busy control through `BUSY` in
-  `busyStyle.ts`: `Button`, `IconButton`, `GhostActionButton`, `CardAction`,
-  `Switch`, `ListboxTrigger`, `MenuTriggerButton`; `spin-border-current` rings
-  a filled primary or danger button in its own text colour). A Board card carries its tone in the
-  `StatusDot` of its line about now, never in a border or a bar,
+- `spin-border`: working, on an element whose own edge carries the signal (a
+  `WorkNode`'s ring, and every busy control through `BUSY` in `busyStyle.ts`:
+  `Button`, `IconButton`, `GhostActionButton`, `CardAction`, `Switch`,
+  `ListboxTrigger`, `MenuTriggerButton`; `spin-border-current` rings a filled
+  primary or danger button in its own text colour). A Board card carries its
+  tone in the `StatusDot` of its line about now, never in a border or a bar,
   breathing through `soft-pulse` while running. A session row in the column has
   no bar: its `WorkNode` is the sign. Needs you on the Overview, and every move
   that waits on you, takes the same strip: a neutral fill, a warning `ToneBar`
@@ -232,3 +253,27 @@ outside `Skeleton`.
 Motion-safe gating, "motion confirms, never decorates", "motion names who is
 working, and for how long", and "Spinners are forbidden" are product rules and
 live in [DESIGN.md](../../../DESIGN.md).
+
+## Loading states
+
+**Loading is a skeleton. Running is a moving border. Spinners are forbidden.**
+No `Loader2`, `LoaderCircle` or `animate-spin` anywhere in the app or in
+`packages/ui`. `no-token-bypass.test.ts` enforces that in CI. The skeleton
+copies the real layout and is part of the component. If you change the
+layout, update the skeleton in the same change. The word "Loading" lives in
+the `aria-label` of the skeleton, never on screen as text;
+`loading-is-a-skeleton.test.ts` counts it. The skeleton fill is the
+`skeleton` token (10% white in dark, 8% black in light), one step above
+`fill` so it shows on every surface.
+A page, a drawer or a lazy boundary that is still loading draws `PlaceSkeleton`
+(`shared/components/PlaceSkeleton`) in the shape of what lands: it shows after
+150 ms and only when the code or data is not cached, and a lazy boundary never
+falls back to nothing.
+
+**A control waits for its fact, and a list holds still under the pointer.** A
+button, a label or an intent that depends on a fact is drawn only after the
+fact is read (rule 20 on the rules card). While the pointer is over the Next
+or Needs you region, or within 400 ms of a press, the slots keep their order
+and their place: their text still updates, a move that goes away stays in its
+place and draws disabled, and a move or a notice that lands later waits until
+the pointer leaves (`useHeldSlots`, `usePointerHold`).

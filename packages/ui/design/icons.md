@@ -20,12 +20,12 @@ sits in a `h-[1lh]` box, so it lines up with the first line.
 | `ICON_SIZE.notice`  | 16  | the tone icon of a `Notice`, the `DogMascot` default      |
 | `ICON_SIZE.hero`    | 18  | empty states, studio headers, choice tiles                |
 
-Weight is one rule, `ICON_WEIGHT` in the same file: bold at `mark`
-and `row` and on a check mark, regular at `control`, `notice` and `hero`, so
-every icon draws a line about 1px wide. Bold is drawn as the regular outline
-widened by a round stroke ([iconography.md](../../../docs/iconography.md#sizes)). A call site passes the token, never a
-literal; `iconWeightOf({ size })` picks it from the size, and `IconButton`
-uses it.
+Weight is one rule, `ICON_WEIGHT` in the same file: bold at `mark` and `row` and
+on a check mark, regular at `control`, `notice` and `hero`, so every icon draws
+a line about 1px wide. Bold is drawn as the regular outline widened by a round
+stroke ([iconography.md](../../../docs/iconography.md#drawing-a-glyph)). A call
+site passes the token, never a literal; `iconWeightOf({ size })` picks it from
+the size, and `IconButton` uses it.
 
 One size per place, so a column never mixes sizes:
 
@@ -85,7 +85,7 @@ needs-you count, Team's count, Tasks' unread dot, else nothing.
 
 A row of an activity log does not take a `StatusMark`: its state is the
 `WorkNode` on the rail, drawn with the quiet look, and the row is an
-`ActivityRow` ([rail-and-work.md](work-rows.md#quiet-nodes)).
+`ActivityRow` ([work-rows.md](work-rows.md#quiet-nodes)).
 
 One glyph has one import spelling, the one `conceptIcons.ts` uses
 (`TriangleAlert`, `CircleAlert`, `CircleX`, `CircleCheck`,

@@ -101,6 +101,10 @@ A fix run is a plain agent row. Its state line is the tally of its comments, and
 its row never opens or folds anything: the comments live in the Comments tab and
 the Needs you block carries the run when one waits on you.
 
+Subagents render through one tree. A curated graph on top. Outcome words with a
+moving border in the middle. Internals behind a disclosure at the bottom.
+Orchestration is a runs board, not a transcript to scroll.
+
 Subagents have no group row and no chip. A finished step or agent that has
 subagents has a count row above it on its own lane: `3 subagents`, with a tally
 only when not all of them are done (`3 subagents · 1 closed`), muted, on the
@@ -177,15 +181,23 @@ The right end of a work row is `WorkMeta` in
 duration one way, minutes and seconds ("4m 40s"), running or done, and so does
 every surface that reads `formatActiveTime`.
 
-| column     | width | holds                                                                                                                                                 | in a narrow row                                |
-| ---------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| time       | 80px  | measured time or estimate ("~3-7m left", "~6-9m", "4m 40s")                                                                                           | "left" goes under 640px, gone under 500px      |
-| cost       | 48px  | what the row has spent, empty before anything is spent                                                                                                | under 620px it leaves the row                  |
-| cost range | 72px  | an estimated cost range before a step starts (`isCostRange`)                                                                                          | under 620px it leaves the row                  |
-| model      | 136px | `ModelBlock`: a 24px provider glyph cell, then model and version on line 1 (meta size), variant and effort on line 2 (chip size, faint), left aligned | lines hide under 640px, glyphs stay            |
-| stack      | 72px  | Activity and Runs: duration on top (meta size, muted), cost under it (chip size, faint)                                                               | cost leaves under 620px, all of it under 500px |
-| action     | 80px  | the one verb of the row (`ROW_ACTION_LABEL`, at most nine characters), right aligned; present only in a feed that has an actionable row               | never drops                                    |
-| menu       | 24px  | the reorder grip of a workflow builder row                                                                                                            | never drops                                    |
+- **time**, 80px: measured time or estimate ("~3-7m left", "~6-9m", "4m 40s").
+  In a narrow row: "left" goes under 640px, gone under 500px.
+- **cost**, 48px: what the row has spent, empty before anything is spent. In a
+  narrow row: under 620px it leaves the row.
+- **cost range**, 72px: an estimated cost range before a step starts
+  (`isCostRange`). In a narrow row: under 620px it leaves the row.
+- **model**, 136px: `ModelBlock`: a 24px provider glyph cell, then model and
+  version on line 1 (meta size), variant and effort on line 2 (chip size,
+  faint), left aligned. In a narrow row: lines hide under 640px, glyphs stay.
+- **stack**, 72px: Activity and Runs: duration on top (meta size, muted), cost
+  under it (chip size, faint). In a narrow row: cost leaves under 620px, all of
+  it under 500px.
+- **action**, 80px: the one verb of the row (`ROW_ACTION_LABEL`, at most nine
+  characters), right aligned; present only in a feed that has an actionable row.
+  In a narrow row: never drops.
+- **menu**, 24px: the reorder grip of a workflow builder row. In a narrow row:
+  never drops.
 
 The state slot of a work row (`WORK_ROW.stateSlot`) is not a column: it is
 `min-w-28 max-w-64` (112 to 256px), so a long state such as "3 fixes ready · 1
@@ -203,6 +215,7 @@ and a Brief's Subagents) are one grammar: role icon, step title, model with
 effort, then time over cost. Both draw it from the same pieces, so they cannot
 drift: the role icon, `TimelineModelCell` and the stacked `TimelineRowMeta`
 for the right side.
+
 The role is an icon only, never a coloured role-name pill: the 18px glyph has
 the role as its accessible name (`role="img"`) and in the card header. The
 workflow builder keeps its role pill because the role is a field there.
@@ -252,7 +265,9 @@ truncates. A list under 440px also drops the time gutter; the day and Now labels
 move beside the rail. Label segments keep their leading words and tokens whole
 ("Opened #612:") and only the last segment truncates. A row carries no hover
 hint on its right; the open target and the keys are read by screen readers
-(`aria-description`, `aria-keyshortcuts`). What leaves the row stays in the
+(`aria-description`, `aria-keyshortcuts`).
+
+What leaves the row stays in the
 routing tooltip, which always reads the whole route ("Claude · Opus 5.5 ·
 High"). The builder and the plan parts draw the same block through
 `RoutingModelBlock`, with no fill and no chip. Its words come from

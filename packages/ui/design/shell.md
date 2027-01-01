@@ -5,81 +5,55 @@
 ## The left column
 
 `AppShell` takes the sidebar in `leftRail`, and `app/components/ShellLeft/`
-fills it with `ShellRail`: the workspace head (`WorkspaceIdentityRow`), New
-session, the places, the sessions and the foot. Its content and signals are
-owned by [docs/navigation/surfaces.md](../../../docs/navigation/surfaces.md).
+fills it with `ShellRail` in its `sidebar` form: the workspace head, New
+session, the places, the sessions and the foot. What each row is for and what it
+signals is owned by
+[docs/navigation/surfaces.md](../../../docs/navigation/surfaces.md).
 
-`ShellRail` in its `sidebar` form is 232px wide by default, drags between 200
-and 400 and keeps its width (`shellRailGeometry`, `useLeftRailResize`). The
-sidebar pads its top by `SHELL_RAIL_EDGE_PX` and has no foot padding
-(`SHELL_RAIL_FOOT_PX` is 0), so the last row ends on the sheet's bottom edge,
-the way the last control of the top bar ends on the sheet's right edge.
-`ShellRailItem` keeps the full accessible name when a shorter word is shown. One
-top bar toggle hides it, with no peek overlay.
+It is 232px wide by default, drags between 200 and 400 and keeps its width
+(`shellRailGeometry`, `SIDEBAR_WIDTH_STORAGE_KEY`). One top bar toggle hides it,
+with no peek overlay. Its top is padded by `SHELL_RAIL_EDGE_PX` and its foot is
+not (`SHELL_RAIL_FOOT_PX` is 0), so the last row ends on the sheet's bottom
+edge, the way the last control of the top bar ends on the sheet's right edge.
 
-A studio is a page in the main slot, inside the content sheet beside the live
-places rail. `StudioFrame` with `placement="content"` draws its band on that
-sheet. Settings keeps its scopes in a page rail beside its detail.
-
-**Sessions open from the sidebar.** `PinnedSessions` and `OpenSessions` list
-them, Pinned first, then the open ones, newest activity first. While a session
-is open its own row is the light pill and no place is lit. Its pages are tabs
-below the title, replaced by one back button on a detail: see [the session page
-tabs](../../../docs/navigation/session-rail.md).
-
-The sidebar is `ShellRail` in its `sidebar` form: one column of rows, 232px wide
-by default and 200 to 400 by drag, saved in `SIDEBAR_WIDTH_STORAGE_KEY`
-(`SidebarRow`, 32px, the icon, the name, one mark at the end), sectioned by
-`SidebarSection` (an `Eyebrow`, never a line, and no label for the places:
-`isLabelShown={false}` leaves a 12px gap). Icons, labels and session names start
-on one x. An item's tooltip is its name and its one-sentence meaning. A pinned
-session is a `PinnedRow`: a readable title that truncates, then the `StatusMark`
-of its state at the right end; a session with nothing to say gives that room to
-its name. The open one is the pill. The same row lists the open sessions under
-the Sessions section (`kind="open"`). `SidebarSection` takes `scroll="cap"` for
-a bounded list and `scroll="fill"` for the one region that takes the room left,
-on `ScrollFade`. The rows draw their hover, selection and motion once, from
-`SelectableRow`; a feature never adds a transition class to them.
-`places-rail.test.tsx` reads the order and the width in the `r4-column-dark` and
-`r4-column-light` scenes.
-
-The foot of the sidebar is Accounts, Settings, an Update row while one waits,
-and the profile row. The profile row is a `ShellRailItem` with the neutral
-`CircleUser` glyph and the name the user typed, or **About you**; with a name
-the row's `leading` is an `Avatar` in its `tone` look: a round tile with one or
-two uppercase initials and a tone chosen from the name (`initialsOf`,
-`personToneOf`), the neutral person glyph while there is no name; never the
-brand mark. It opens About you on the Workspace page. The sidebar has no foot
-padding (`SHELL_RAIL_FOOT_PX` is 0), so the profile row ends on the content
-sheet's bottom edge. An update adds one more `ShellRailItem` above the profile
-row and never replaces it: `tint="primary"` paints the row `primary-subtle` with
-`primary` text (`danger` on `danger-subtle` when it failed), `isEdged` adds a
-`primary-edge` ring once the update is ready, and the `ring` mark shows the
-download percent at the row's end. The card it opens goes to the right of the
-sidebar through `placeFloating`, 12px inside the window. `useRailFootEffects`
-holds the restart-when-idle and the onboarding re-read. `rail-foot-*` scenes
-show the rest state and the six update states. One top bar toggle hides the
-sidebar.
+`SidebarSection` heads a group with an `Eyebrow`, never a line, and with no
+label for the places (`isLabelShown={false}` leaves a 12px gap). It takes
+`scroll="cap"` for a bounded list and `scroll="fill"` for the one region that
+takes the room left, on `ScrollFade`. Icons, labels and session names start on
+one x. The rows draw their hover, selection and motion once, from
+`SelectableRow`: a feature never adds a transition class to them.
+`places-rail.test.tsx` reads the order and the width.
 
 ## Shell rail
 
-`ShellRail` (in its `sidebar` form) and `ShellRailItem` draw the shell's left
-column. An item is a 32px row: a 12px icon, its name in `text-ui` and one mark
-at the end. `SidebarSection` heads a group with an `Eyebrow`, and `PinnedRow`
-draws a session as a truncated title with its `StatusMark` at the right end; a
-session on the stage takes the soft fill and a position glyph
-(`PinnedPlaceGlyph`: left, right, above or below), an Option click opens it
-beside and a drag lifts it into the stage. The current place takes
-`aria-current="page"` and the light pill (`place-pill`), the one row of the
-column that does, with its icon in the pill's ink. A tool that is open takes
-`aria-pressed`, the selected row and the caller's icon tone. An item carries at
-most one mark at its end: a count, a warning `CountBadge` for what needs you,
-the quiet `unread` dot, or a download percent. The mark's words join the item's
-name (`Board, 3 need you`). A row shows a tooltip with the meaning and the
-shortcut. The width is in [layout.md](#the-left-column). `isQuiet`
+`ShellRailItem` is a 32px row: a 12px icon, its name in `text-ui` and at most
+one mark at its end, which is a count, a warning `CountBadge` for what needs
+you, the quiet `unread` dot or a download percent. The mark's words join the
+item's name (`Board, 3 need you`), and the full accessible name stays when a
+shorter word is shown. The tooltip says the meaning and the shortcut. `isQuiet`
 draws a reference place in the hint tone at rest. Arrow up and down, Home and
-End move focus between the rows of one sidebar. The sidebar itself is
-`ShellLeft`, in `AppShell`'s `leftRail` slot.
+End move focus between the rows.
+
+The current place takes `aria-current="page"` and the light pill
+(`place-pill`), the one row of the column that does, with its icon in the pill's
+ink. While a session is open its own row is the pill and no place is lit.
+
+`PinnedRow` draws a session, pinned (`kind="pinned"`) or open (`kind="open"`):
+the title that truncates, then its `StatusMark` at the right end. A session with
+nothing to say gives that room to its name. A session on the stage takes the
+soft fill and a position glyph (`PinnedPlaceGlyph`), an Option click opens it
+beside and a drag lifts it into the stage.
+
+**The foot** is Accounts, Settings, an Update row while one waits, and the
+profile row: the name the user typed, or **About you**. With a name its
+`leading` is an `Avatar` in its `tone` look, one or two initials on a tone
+chosen from the name (`initialsOf`, `personToneOf`), and the neutral person
+glyph without one, never the brand mark. An update adds one more row above the
+profile row and never replaces it: `tint="primary"` paints it `primary-subtle`
+with `primary` text (`danger` on `danger-subtle` when it failed), `isEdged` adds
+a `primary-edge` ring once the update is ready, and the `ring` mark shows the
+download percent. The card it opens goes to the right of the sidebar through
+`placeFloating`. The `rail-foot-*` scenes show every state.
 
 ## Page rails
 
@@ -105,7 +79,9 @@ triggers it lists, and that list only falls.
 
 ## Resize handles
 
-**One handle sizes every split.** `SplitHandle` is the only resize primitive,
+### One handle sizes every split
+
+`SplitHandle` is the only resize primitive,
 for columns and for rows. Its `side` names where the panel it sizes sits: `left`
 and `right` make a 6px vertical bar that follows the pointer's x, `top` and
 `bottom` a 6px horizontal bar that follows its y. The handle's edge follows the

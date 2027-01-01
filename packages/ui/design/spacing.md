@@ -28,10 +28,11 @@ whoever reads the diff.
 | inset    | 24  | `px-inset`, `pb-inset`, `py-inset`       | the side and the bottom of a page, the top and bottom of a dialog                          |
 
 The names live in the `@theme` block of `apps/desktop/src/styles.css`
-(`--spacing-tight`, `--spacing-default`, `--spacing-section`, `--spacing-inset`),
-which is the one source. `SPACE_PX` in `packages/ui/src/paneRhythm.ts` mirrors
-them for code that does arithmetic, and `cn` knows them, so `cn('gap-2', 'gap-tight')`
-keeps one class. `spacing-tokens.test.ts` compares the three.
+(`--spacing-tight`, `--spacing-default`, `--spacing-section`,
+`--spacing-inset`), which is the one source. `SPACE_PX` in
+`packages/ui/src/paneRhythm.ts` mirrors them for code that does arithmetic, and
+`cn` knows them, so `cn('gap-2', 'gap-tight')` keeps one class.
+`spacing-tokens.test.ts` compares the three.
 
 ### The spacing rules
 
@@ -94,30 +95,39 @@ a baseline per folder that only falls.
 
 ## Alignment and truncation
 
-**Truncation order is designed, not accidental.** In the top bar, only the left
-column can shrink to nothing (`minmax(0,1fr)` in the `AppTopBar` grid), and the
-right cluster never drops under its content width (`minmax(max-content,1fr)`),
-so signals and controls keep their click areas. In the rail, the label truncates and the count is `shrink-0`, so a long
-label loses characters before a count disappears.
+### Truncation order is designed, not accidental
 
-**The top bar's left edge belongs to the window.** Its left zone starts at
+In the top bar, only the left column can shrink to nothing (`minmax(0,1fr)` in
+the `AppTopBar` grid), and the right cluster never drops under its content width
+(`minmax(max-content,1fr)`), so signals and controls keep their click areas. In
+the rail, the label truncates and the count is `shrink-0`, so a long label loses
+characters before a count disappears.
+
+### The top bar's left edge belongs to the window
+
+Its left zone starts at
 `--titlebar-inset`, which clears the macOS traffic lights.
 
-**Every dock panel starts with one head.** `DockPanelHead` is 40px (`h-10 px-2 pt-2`):
-title or tab strip, at most two icon actions, a menu, and Close last. The whole head
-is the drag handle with a grab cursor and there is no grip icon. A panel opens
-`DrawerFrame` with `isDock` instead of drawing its own head, and keeps its own
-tools as the first row of its body. A name that may share a prefix with another
-(a worktree or branch) cuts in the middle and keeps its last 12 characters
-(`MidTruncate`, `midTruncate`), with the full name as its tooltip and accessible name.
+### Every dock panel starts with one head
+
+`DockPanelHead` is 40px (`h-10 px-2 pt-2`): title or tab strip, at most two icon
+actions, a menu, and Close last. The whole head is the drag handle with a grab
+cursor and there is no grip icon. A panel opens `DrawerFrame` with `isDock`
+instead of drawing its own head, and keeps its own tools as the first row of its
+body. A name that may share a prefix with another (a worktree or branch) cuts in
+the middle and keeps its last 12 characters (`MidTruncate`, `midTruncate`), with
+the full name as its tooltip and accessible name.
 
 **An inline trigger inside `AnchoredPopover` passes `anchorClassName="flex"`.**
-The anchor is a block `div`, so an `inline-flex` trigger (a `Chip`, a pill)
-sits on a line box as tall as the inherited body line height and lands on its
-baseline, 1 to 2px under the center of a flex cell. A trigger that is already `flex` is block level
-and needs nothing. Never correct the drift with `translate-y`.
+The anchor is a block `div`, so an `inline-flex` trigger (a `Chip`, a pill) sits
+on a line box as tall as the inherited body line height and lands on its
+baseline, 1 to 2px under the center of a flex cell. A trigger that is already
+`flex` is block level and needs nothing. Never correct the drift with
+`translate-y`.
 
-**A repeated row is read down a column, not across a line.** So anything whose
+### A repeated row is read down a column, not across a line
+
+So anything whose
 width follows its content breaks the column for every row under it.
 
 - A label chip in a repeated row has a fixed width (`Chip`'s `width`

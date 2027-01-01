@@ -66,9 +66,9 @@ Blue, cyan and violet sit apart: in dark `info` leans cyan (hue 200) and
   amber, which takes a dark ink. The focus ring has its own `focus-ring` value,
   a stronger blue than `primary` text, and an open menu's trigger draws the same
   ring. Find highlights (`find-match`, `find-current`) are opaque amber steps.
-- Surfaces follow the six-role ladder above. To lift something, move it to the
-  role it plays; to sink something inside a parent, use `fill`. Never invent a
-  shade.
+- Surfaces follow the six roles of [surface-ladder.md](surface-ladder.md). To
+  lift something, move it to the role it plays; to sink something inside a
+  parent, use `fill`. Never invent a shade.
 - Tone variants have fixed names, all owned by `tintClasses`: `solid`
   (`T-solid` plus `on-T`, only the primary CTA and confirmed destructive
   buttons), `bg` (`T-subtle`, never a signal on its own), `text` (tone text,

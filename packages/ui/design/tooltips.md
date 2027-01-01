@@ -4,11 +4,38 @@
 
 ## Tooltips
 
-The label tooltip is `FLOATING_SURFACE` with the `md` radius and a soft border: foreground text in `text-meta` medium, `px-2 py-1`, at most 280px wide, fading in over 120ms when motion is allowed. Its shortcut is a plain `Kbd` in the faint color. The shared `Tooltip` gives its node an `id` and sets `aria-describedby` on the trigger while it is open, unless its text equals the trigger's `aria-label`, so a screen reader never hears a name twice. `Tooltip` has no variant; a mark with two facts or more uses the fact card below. It opens on the side it is given and flips to the other side when it would cross the window edge by the gap, so it never sits under the edge or over its own target; along the edge it shifts instead. A trigger that opens a popover passes `isSuppressed` with the popover state, so its label never lies over the popover it opened.
+The label tooltip is `FLOATING_SURFACE` with the `md` radius and a soft border:
+foreground text in `text-meta` medium, `px-2 py-1`, at most 280px wide, fading
+in over 120ms when motion is allowed. Its shortcut is a plain `Kbd` in the faint
+color. The shared `Tooltip` gives its node an `id` and sets `aria-describedby`
+on the trigger while it is open, unless its text equals the trigger's
+`aria-label`, so a screen reader never hears a name twice. `Tooltip` has no
+variant; a mark with two facts or more uses the fact card below. It opens on the
+side it is given and flips to the other side when it would cross the window edge
+by the gap, so it never sits under the edge or over its own target; along the
+edge it shifts instead. A trigger that opens a popover passes `isSuppressed`
+with the popover state, so its label never lies over the popover it opened.
 
-**One hover shows one thing.** A floating surface that opens on hover (`FactCard`, the session hover card) registers with `useHoverSurface({ isActive })` and marks its element `data-hover-surface`. While one is open, every `Tooltip` outside it stays quiet and one already up closes, so a card never carries a label on top of it; a `Tooltip` inside the surface keeps working. A `Tooltip` placed inside another `Tooltip`'s trigger returns its bare child, so the outer label is the only one (a `StatusDot` `title` in a labelled button never stacks a second label). A caller that wants its own label over a card pauses the card instead: the board card pauses its hover card while the pointer is on its quick action or on the unreachable mark. A new hover surface must call the hook; `hover-surfaces-register` fails otherwise. Text that feeds a `Tooltip` is plain: a session title or an agent summary goes through `plainText` (`shared/utils`) first, because `Tooltip` itself never strips markdown (a path or code may hold `*` or `_`).
+### One hover shows one thing
 
-**A control whose only content is an icon carries a tooltip, everywhere.** The
+A floating surface that opens on hover (`FactCard`, the session hover card)
+registers with `useHoverSurface({ isActive })` and marks its element
+`data-hover-surface`. While one is open, every `Tooltip` outside it stays quiet
+and one already up closes, so a card never carries a label on top of it; a
+`Tooltip` inside the surface keeps working. A `Tooltip` placed inside another
+`Tooltip`'s trigger returns its bare child, so the outer label is the only one
+(a `StatusDot` `title` in a labelled button never stacks a second label). A
+caller that wants its own label over a card pauses the card instead: the board
+card pauses its hover card while the pointer is on its quick action or on the
+unreachable mark. A new hover surface must call the hook;
+`hover-surfaces-register` fails otherwise. Text that feeds a `Tooltip` is plain:
+a session title or an agent summary goes through `plainText` (`shared/utils`)
+first, because `Tooltip` itself never strips markdown (a path or code may hold
+`*` or `_`).
+
+### A control whose only content is an icon carries a tooltip, everywhere
+
+The
 `aria-label` names it for assistive tech but gives the mouse user nothing. So
 `IconButton`, `OverflowMenu`, `CopyButton` and `RefreshIconButton` wrap
 themselves, and a hand-rolled icon button wraps itself in `Tooltip`. The native
@@ -21,7 +48,9 @@ An icon-only control is an `IconButton` by construction: the
 icon outside `packages/ui`, and its baseline only falls. Convert such a button to
 `IconButton` (`tooltipSide` moves its tooltip to the side of a rail).
 
-**One shortcut format.** A tooltip that names a key takes `shortcut="<id>"`, a
+### One shortcut format
+
+A tooltip that names a key takes `shortcut="<id>"`, a
 registry id, on `Tooltip`, `IconButton` or a wrapper. The
 tooltip draws the label, then the keys from `shortcutGlyphs` as faint `Kbd` text
 a `gap-2` after it: `Start an agent  ⌘L`, two nodes, never `Start an agent (⌘L)`
@@ -29,7 +58,9 @@ and never a key typed into the string. `tooltip-shortcuts-use-the-prop` fails on
 a key written into a `tooltip`, `content` or `title` string and on a `shortcut`
 literal that is not an id. A key with no registered keys prints the label alone.
 
-**No native `title` on a DOM node.** `native-title` counts `title=` on a
+### No native `title` on a DOM node
+
+`native-title` counts `title=` on a
 lowercase element in `apps/desktop/src` and `packages/ui/src` (an `<iframe
 title>` is its accessible name and is not counted), and its baseline is empty,
 so a new one fails the guard. A control or a label with a different meaning goes
@@ -83,7 +114,9 @@ names itself. `icon-only-controls-carry-a-tooltip` enforces the rule for
 `<button>`, `<a>` and `<Button>` controls, and sees icons written as member
 expressions such as `<CONCEPT_ICONS.agents />`.
 
-**Text that is already visible.** A tooltip never repeats what the screen shows.
+### Text that is already visible
+
+A tooltip never repeats what the screen shows.
 A branch name, a title or a row label that fits has no tooltip; one that can be
 cut goes through `TruncatedText`, which opens the full text only when the
 element is cut. A reason that must stay readable (the Auto blocked tail) passes
@@ -102,11 +135,24 @@ status line goes through `Tooltip`. Where the state word sits inside a row that
 already has its own tooltip, only the inner mark keeps it. A definition with
 facts is a `FactCard` with one row.
 
-**Tooltip kinds guard.** `tooltip-kinds` counts, per file, a `Tooltip` or `OptionalTooltip` whose `content` is JSX (inline or a variable declared in the file), a `content` that joins facts (`·`, `joinFacts(`, `.join(`), a `content` that greys its text (`text-faint-foreground`, `text-muted-foreground`), and `variant="card"`. It is a plain ban with no baseline: any count fails the test, with the kind to use in the message. A `Tooltip` has no `variant`, so a hand built card has no primitive to hide in. Two facts on one label go on two lines (`\n`, the label keeps line breaks) or into a `FactCard`. `floating-surface-is-one-constant` covers the label `Tooltip` and `FactCard` too: both paint `FLOATING_SURFACE` and neither sets a `bg-floating` fill (the `FactCard` parts set no fill or shadow at all).
+### Tooltip kinds guard
+
+`tooltip-kinds` counts, per file, a `Tooltip` or `OptionalTooltip` whose
+`content` is JSX (inline or a variable declared in the file), a `content` that
+joins facts (`·`, `joinFacts(`, `.join(`), a `content` that greys its text
+(`text-faint-foreground`, `text-muted-foreground`), and `variant="card"`. It is
+a plain ban with no baseline: any count fails the test, with the kind to use in
+the message. A `Tooltip` has no `variant`, so a hand built card has no primitive
+to hide in. Two facts on one label go on two lines (`\n`, the label keeps line
+breaks) or into a `FactCard`. `floating-surface-is-one-constant` covers the
+label `Tooltip` and `FactCard` too: both paint `FLOATING_SURFACE` and neither
+sets a `bg-floating` fill (the `FactCard` parts set no fill or shadow at all).
 
 ## Fact cards
 
-**Fact card.** `FactCard` (`packages/ui/src/components/FactCard`) is the hover
+### Fact card
+
+`FactCard` (`packages/ui/src/components/FactCard`) is the hover
 card for a mark that has two facts or more, built from the session hover card:
 `FLOATING_SURFACE`, `p-3`, `gap-3` between parts, 320px wide, `z-tooltip`, with
 `pointer-events-none` so it never covers the next row. It takes data, never JSX:
@@ -141,7 +187,9 @@ to the component builds the `FactCardSpec` (`checkCardOf`, `fileCardOf`,
 a card at six rows. A footnote says where the click leads, or the plain reason,
 and wraps onto a second line instead of cutting.
 
-**Role card.** A role chip opens the one role card, a `FactCard` that also takes
+### Role card
+
+A role chip opens the one role card, a `FactCard` that also takes
 a `task`, a `stateGlyph` and `models`. Under the header the task reads in full
 in `text-ui`, four lines at most, two with `isTaskShort` (`FactCardTask`), with
 the state line under it: the caller's node, the word in its tone (muted when

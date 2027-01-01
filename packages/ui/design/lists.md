@@ -29,9 +29,9 @@ state is a `StateDot` or a glyph in a 16px column.
   chevron stays fixed.
 - `fillFloor` keeps that many pixels, or 36% of a narrow list, under the `fill`
   column, so the shrinkable columns give way before the name. `isFitted` makes a
-  fixed width, or 12% of a narrow list, a cap over the longest cell. Use it for text that never changes
-  while the list is open, because the columns move with it. The branches of the
-  session Overview use both.
+  fixed width, or 12% of a narrow list, a cap over the longest cell. Use it for
+  text that never changes while the list is open, because the columns move with
+  it. The branches of the session Overview use both.
 - `shouldHideWhenEmpty` on a column drops it from the template, its cells and its
   gap, while no mounted row fills it (a cell of `null`, `undefined`, `false` or
   `''` is empty). As soon as one row fills it, every row keeps the cell, empty
@@ -91,21 +91,30 @@ state is a `StateDot` or a glyph in a 16px column.
 - `ListGridLine` is a one-line gray note across the grid, a button when it has
   `onClick` ("Show all 38", "Linear is rate limited. Retry").
 
-`StateDot` is the one state mark of a list or a sidebar slot: a 6px
-`StatusDot` named by its state word (the tooltip and the accessible name),
-`running` (info), `needsYou` (warning), `failed` (danger), `unread` (the quiet `unread` tone: a reduced-chroma blue, 6.9:1 on the dark page and 4.5:1 on the light one, never used on a button),
-`done` (success), and `idle` and `stopped`, a neutral ring with a transparent
-fill on every background. A running dot pulses (under `motion-safe`) only when
-the caller passes `isLive`, on the item that runs (a list row, a tail glyph);
-chrome (top bar chips, rail places, rail slots) stays static. A count next to a
-place lives in the dot's tooltip, never as colored text. Board is the one
-exception: it says how many sessions need you as a number in its tone (see
-Status marks). Tasks carries the quiet `unread` dot while an item assigned to
-you arrived since you last looked (`taskNewKeys`, its count in the tooltip).
+`StateDot` is the one state mark of a list or a sidebar slot: a 6px `StatusDot`
+named by its state word (the tooltip and the accessible name), `running` (info),
+`needsYou` (warning), `failed` (danger), `unread` (the quiet `unread` tone: a
+reduced-chroma blue, 6.9:1 on the dark page and 4.5:1 on the light one, never
+used on a button), `done` (success), and `idle` and `stopped`, a neutral ring
+with a transparent fill on every background. A running dot pulses (under
+`motion-safe`) only when the caller passes `isLive`, on the item that runs (a
+list row, a tail glyph); chrome (top bar chips, rail places, rail slots) stays
+static. A count next to a place lives in the dot's tooltip, never as colored
+text. Board is the one exception: it says how many sessions need you as a number
+in its tone (see Status marks). Tasks carries the quiet `unread` dot while an
+item assigned to you arrived since you last looked (`taskNewKeys`, its count in
+the tooltip).
 
-A session row in the left column carries one mark at its right end, a `StatusMark` from `sessionMarkOf`, on the same x as the counts. With nothing to say it draws none, and the name takes the room (see Status marks).
+A session row in the left column carries one mark at its right end, a
+`StatusMark` from `sessionMarkOf`, on the same x as the counts. With nothing to
+say it draws none, and the name takes the room (see Status marks).
 
-**Marks across pages.** One colour role per meaning on every page: success for done or added, warning for what needs you, danger for what failed or was deleted, info for what runs, neutral for the rest. A mark never takes a role for a second meaning. Counts come in two drawings only.
+### Marks across pages
+
+One colour role per meaning on every page: success for done or added, warning
+for what needs you, danger for what failed or was deleted, info for what runs,
+neutral for the rest. A mark never takes a role for a second meaning. Counts
+come in two drawings only.
 
 - **Session tabs and the bell** take an inline count: one `text-chip` tabular
   number beside the word or the icon, warning when it needs you, info while it
@@ -125,7 +134,9 @@ A session row in the left column carries one mark at its right end, a `StatusMar
 - **A changed file** takes `FileStatusMark`: one letter in one 12px slot, A
   success, D danger, M and R neutral.
 
-**A row title keeps one weight whatever its state.** Every title of a session,
+### A row title keeps one weight whatever its state
+
+Every title of a session,
 pinned, done, run, run-tree or notification row stays in its row role
 (`text-ui`, 13/400 in the sidebar) when it is unread, live, current or selected.
 State lives in the trailing mark and the text colour only: unread or new
@@ -176,11 +187,12 @@ glyph and never of the button, and the number lives in the control's name and
 tooltip ("Board, 3 need you"). A count on a tab, a group or a facet stays the
 muted `tabular-nums` number, which stays when its tab is picked; groups and
 facets hide 0, never 1 ([layout.md](../design/layout.md) → Tabs and counts). The
-mark is for attention only: the bar, a corner, a filter, "N similar". A count of things that are fine (terminals
-running, tabs open) is no badge at all: Terminal and Browser keep it in the tooltip
-(`session-tools-quiet`), and its signal dot takes the same corner
-(`session-tools-signal`, which `validateScenesToolSignal.mjs` fails when the
-dot covers a label, leaves the rail or a number appears inside the glyph). Monitor's port count is the rail's
+mark is for attention only: the bar, a corner, a filter, "N similar". A count of
+things that are fine (terminals running, tabs open) is no badge at all: Terminal
+and Browser keep it in the tooltip (`session-tools-quiet`), and its signal dot
+takes the same corner (`session-tools-signal`, which
+`validateScenesToolSignal.mjs` fails when the dot covers a label, leaves the
+rail or a number appears inside the glyph). Monitor's port count is the rail's
 numeric exception (`toolCountOf`): it anchors to the icon button's corner
 (`SessionToolButton`), warning when a pinned port is down.
 
@@ -192,8 +204,9 @@ list below it is that button and filters the list: `isPressed` fills it
 that counts something no row shows (spend, time) has no `onClick` and stays a
 plain tile. `unit` is the quiet word after the number ("of 4 merged"), and
 `valueTone` colors the number (`warning` for what waits, `danger` for what
-fails, `success` for done). A count its tab already shows gets no tile, and
-the session Overview draws none: its spend and time sit in the details line of the session head.
+fails, `success` for done). A count its tab already shows gets no tile, and the
+session Overview draws none: its spend and time sit in the details line of the
+session head.
 
 ### Counts, fact lines and durations
 

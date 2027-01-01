@@ -29,15 +29,17 @@ takes an `opacity-*` step: a quiet model label is the muted variant of
 composed cases (tint, selected row) live in `token-contrast-floor.test.ts`,
 Composed contrast.
 
-**You are here is one light pill.** The left column says where you are with
-`place-pill` (`SelectableRow selectedLook="place"`): a solid light fill (`pill`,
-near white in dark, white with a hairline in light) with dark ink (`on-pill`) and
-no weight change. It is the brightest thing in the window, so there is one, always
-one, and nothing else uses that look (`railRowOf` gives every page one row). The
-pill is light in both themes, so everything inside it reads the light palette:
-`place-pill` swaps the grays and the tones for its subtree
-(`place-pill.test.ts`). Keyboard focus draws the ring inside
-the pill, as on every row of the column, so the scroll edge of the list never cuts it.
+### You are here is one light pill
+
+The left column says where you are with `place-pill` (`SelectableRow
+selectedLook="place"`): a solid light fill (`pill`, near white in dark, white
+with a hairline in light) with dark ink (`on-pill`) and no weight change. It is
+the brightest thing in the window, so there is one, always one, and nothing else
+uses that look (`railRowOf` gives every page one row). The pill is light in both
+themes, so everything inside it reads the light palette: `place-pill` swaps the
+grays and the tones for its subtree (`place-pill.test.ts`). Keyboard focus draws
+the ring inside the pill, as on every row of the column, so the scroll edge of
+the list never cuts it.
 
 A row that holds its own links or buttons is `InteractiveRow`: one overlay
 button stretched over the row opens it, and the inner controls sit above it.
@@ -81,7 +83,9 @@ dock, each with a close button). Then the track is no tablist: a hidden tablist
 owns the plain tabs through `aria-owns`, and the node owns its tabs the same
 way, so no button or status dot ever sits inside a tablist.
 
-**Tabs and counts.** Moving between the pages of one object is `PageTabs`, pills
+### Tabs and counts
+
+Moving between the pages of one object is `PageTabs`, pills
 with a sliding fill, in the tab row. A `SegmentedTabs` pill is only a filter or
 a mode inside a page, at one size in a panel. A count on a tab stays when the
 tab is picked. Counts have two looks: `CountBadge`, a tone dot with the number
@@ -91,5 +95,5 @@ muted `tabular-nums` number for tabs, groups and facets (`MutedCount`, which
 and facets hide 0, never 1. The tone of a session count (Needs you in amber)
 stays.
 
-`ChoiceRows` is the compact choice of a decision in a chat: numbered rows, one marked
-([controls.md](../design/controls.md#decisions)).
+`ChoiceRows` is the compact choice of a decision in a chat: numbered rows, one
+marked ([controls.md](../design/controls.md#decisions)).

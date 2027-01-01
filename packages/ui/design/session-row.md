@@ -76,7 +76,9 @@ row's 6px dot alone in the mark box, unless the session asks you, failed or
 runs, which outranks it (`sessionMarkOf`), and the switcher and the hover card
 draw the same mark.
 
-**The Board count.** The Board item of the sidebar, the Needs you cards at the
+### The Board count
+
+The Board item of the sidebar, the Needs you cards at the
 top of the Board's Running lane (one card per counted session, `needsYouOf`) and
 the Needs you group of the session order (`sessionOrderOf`) say how many
 sessions need you with one function, `attentionCountOf` (read through

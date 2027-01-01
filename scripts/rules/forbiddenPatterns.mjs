@@ -438,7 +438,7 @@ export const RULES = [
     id: 'page-title-row',
     kinds: ['ts'],
     count: countPageTitleRows,
-    hint: 'a page title is PaneTitleRow, the only h1 at text-title; a document own heading is content (packages/ui/design/type.md#one-role-per-job)',
+    hint: 'a page title is PaneTitleRow, the only h1 at text-page; a document own heading is content (packages/ui/design/type.md#one-role-per-job)',
   },
   {
     id: 'half-step-spacing',
