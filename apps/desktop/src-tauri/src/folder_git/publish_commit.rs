@@ -163,7 +163,7 @@ impl<'a> Agreed<'a> {
         for (path, blob) in secrets {
             if let Some(held) = contents.get(blob).and_then(|read| read.held) {
                 return Err(FolderGitError::HoldsKey(format!(
-                    "{path} holds {} and can't go online.",
+                    "{path} holds {} and would go online.",
                     held.label()
                 )));
             }

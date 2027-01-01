@@ -4,7 +4,7 @@ type Params = {
   readonly hint: SecretHint | null;
 };
 
-export const UNREADABLE = "Goodboy can't read this file.";
+export const UNREADABLE = "This file can't be read.";
 
 export const hintLineOf = ({ hint }: Params): string | null => {
   if (hint === null) {

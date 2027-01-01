@@ -2,6 +2,7 @@ import { Notice, ScrollFade } from '@goodboy/ui';
 import { heldKeyOf } from '../heldKeyOf';
 import type { LookedAtModel } from '../useLookedAt';
 import { KeysNotice } from './KeysNotice';
+import { LookBody } from './LookBody';
 import { SecretRow } from './SecretRow';
 
 type Props = {
@@ -24,7 +25,7 @@ export const HistorySecrets = ({ rootPath, looked, isDisabled }: Props) => {
           placement="inline"
           role="status"
           title={`${count} ${count === 1 ? 'file' : 'files'} in earlier commits may hold a secret`}
-          body={`Publishing sends earlier commits too, so anyone who can open the repository can read ${count === 1 ? 'it' : 'them'}. Look inside, then tick what is safe.`}
+          body={<LookBody count={count} />}
         >
           <div className="flex min-w-0 flex-col gap-1">
             <ScrollFade

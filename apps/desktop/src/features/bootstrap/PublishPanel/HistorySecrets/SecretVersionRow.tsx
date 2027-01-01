@@ -1,4 +1,4 @@
-import { Button, ScrollFade } from '@goodboy/ui';
+import { Button, ScrollFade, TruncatedText } from '@goodboy/ui';
 import type { SecretVersion } from '../../../../shared/lib/folderPublish/publishPlan';
 import { hintLineOf } from './hintLineOf';
 import { useVersionText } from './useVersionText';
@@ -18,25 +18,23 @@ export const SecretVersionRow = ({ rootPath, path, version }: Props) => {
   return (
     <li className="flex min-w-0 flex-col gap-1">
       <div className="flex min-w-0 items-center gap-tight">
-        <span className="min-w-0 flex-1 truncate" title={line}>
-          {line}
-        </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          isBusy={shown.kind === 'reading'}
-          aria-expanded={shown.kind === 'text'}
-          aria-label={`${label} of ${path}, ${line}`}
-          onClick={() => void toggle()}
-        >
-          {label}
-        </Button>
+        <TruncatedText className="min-w-0 flex-1">{line}</TruncatedText>
+        {version.hint?.kind === 'unreadable' ? null : (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            isBusy={shown.kind === 'reading'}
+            aria-expanded={shown.kind === 'text'}
+            aria-label={`${label} of ${path}, ${line}`}
+            onClick={() => void toggle()}
+          >
+            {label}
+          </Button>
+        )}
       </div>
       {hint === null ? null : <span>{hint}</span>}
-      {shown.kind === 'failed' && shown.message !== hint ? (
-        <span role="alert">{shown.message}</span>
-      ) : null}
+      {shown.kind === 'failed' ? <span role="alert">{shown.message}</span> : null}
       {shown.kind === 'text' ? (
         <ScrollFade
           fadeFrom="background"

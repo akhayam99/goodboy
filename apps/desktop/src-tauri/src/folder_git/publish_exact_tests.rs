@@ -79,6 +79,24 @@ fn a_commit_an_editor_made_meanwhile_stops_it_and_is_kept() {
     std::fs::remove_dir_all(root).unwrap();
 }
 
+#[test]
+fn git_that_another_tool_started_meanwhile_is_kept() {
+    let root = temp_root("tool-starts-git");
+    write(&root, "notes.md", "hello");
+
+    let said = commit_after(&root, || {
+        git_out(&root, &["init", "-q", "-b", "main"]);
+        git_out(&root, &["config", "user.name", "Sam Rivera"]);
+        git_out(&root, &["config", "user.email", "sam@acme.dev"]);
+        git_out(&root, &["commit", "-q", "--allow-empty", "-m", "by a tool"]);
+    });
+
+    assert_eq!(said, CHANGED);
+    assert_eq!(git_out(&root, &["log", "--format=%s"]), "by a tool");
+    assert_eq!(git_out(&root, &["status", "--porcelain"]), "?? notes.md");
+    std::fs::remove_dir_all(root).unwrap();
+}
+
 #[cfg(unix)]
 #[test]
 fn a_hook_that_adds_a_file_nobody_saw_takes_the_commit_back() {

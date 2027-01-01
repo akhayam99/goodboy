@@ -146,7 +146,7 @@ fn a_key_in_an_older_version_can_never_be_looked_away() {
     assert_eq!(held, [None, Some(HeldKey::PrivateKey)]);
     assert_eq!(
         refused.unwrap_err(),
-        "deploy/id_rsa_work holds a private key and can't go online."
+        "deploy/id_rsa_work holds a private key and would go online."
     );
     std::fs::remove_dir_all(root).unwrap();
 }
@@ -174,7 +174,7 @@ fn a_new_file_that_holds_a_key_has_no_tick_and_one_that_gets_a_key_is_stopped() 
     assert!(matches!(refused, FolderGitError::UnknownEntry(_)));
     assert_eq!(
         late.to_string(),
-        "config/prod.env holds an access token and can't go online."
+        "config/prod.env holds an access token and would go online."
     );
     assert!(matches!(changed, FolderGitError::ListChanged));
     assert_eq!(committed(&root), ["README.md", "src/index.ts"]);

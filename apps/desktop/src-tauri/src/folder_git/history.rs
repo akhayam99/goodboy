@@ -267,7 +267,7 @@ pub(crate) fn secret_in_history_line(
         .find_map(|secret| secret.held().map(|held| (secret, held)));
     if let Some((secret, held)) = held {
         return Some(format!(
-            "{} holds {} and can't go online.",
+            "{} holds {} and would go online.",
             secret.path,
             held.label()
         ));

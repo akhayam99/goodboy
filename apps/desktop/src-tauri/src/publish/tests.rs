@@ -670,7 +670,7 @@ fn a_key_sent_as_looked_at_is_never_pushed() {
     let outcome = publish_looked_at(&repo, &commit, &looked_at);
     let refused = commit_looked_at(repo.to_str().unwrap(), &[], &looked_at).unwrap_err();
 
-    let line = ".npmrc holds an access token and can't go online.";
+    let line = ".npmrc holds an access token and would go online.";
     assert!(matches!(
         outcome,
         PublishOutcome::Failed { step: PublishStep::Check, ref message } if message == line
