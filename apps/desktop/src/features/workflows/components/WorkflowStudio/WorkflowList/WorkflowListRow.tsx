@@ -1,6 +1,6 @@
 import type { WorkflowRunHistoryRow } from '@goodboy/db';
 import type { Workflow } from '@goodboy/types';
-import { Button, ROW_INTERACTIVE, TEXT_ROLE, cn } from '@goodboy/ui';
+import { Button, ROW_INTERACTIVE, TEXT_ROLE, TruncatedText, cn } from '@goodboy/ui';
 import { formatAge } from '../../../../../shared/utils/time/formatAge';
 import { ObjectMenuTrigger } from '../../../../actions/ObjectMenuTrigger';
 import { ObjectOverflowMenu } from '../../../../actions/ObjectOverflowMenu';
@@ -98,13 +98,9 @@ export const WorkflowListRow = ({
             className={cn('col-start-1 col-end-[-5]', ROW_BUTTON)}
           >
             <span className="col-start-2 flex min-w-0 items-baseline gap-tight">
-              <span
-                data-workflow-name=""
-                title={workflow.name}
-                className={cn('max-w-full shrink-0 truncate text-ui', TEXT_ROLE.label)}
-              >
+              <TruncatedText className={cn('max-w-full shrink-0 text-ui', TEXT_ROLE.label)}>
                 {workflow.name}
-              </span>
+              </TruncatedText>
               {builtin === 'edited' ? (
                 <span className={cn('shrink-0', TEXT_ROLE.hint)}>Edited</span>
               ) : null}
