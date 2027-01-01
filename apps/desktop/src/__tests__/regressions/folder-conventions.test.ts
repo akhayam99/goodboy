@@ -186,7 +186,7 @@ describe('folder and naming conventions only ever shrink', () => {
     expectLedgerOnlyFalls({
       file: KEBAB_BASELINE,
       measure: kebabModules,
-      hint: 'A new module is camelCase and named after its main export (AGENTS.md#naming).',
+      hint: 'A new module is camelCase and named after its main export (AGENTS.md#where-new-code-goes).',
     });
   });
 

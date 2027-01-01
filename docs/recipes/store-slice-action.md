@@ -32,7 +32,7 @@ The feature doc that owns the behavior ([feature-doc.md](feature-doc.md)), and [
 
 ## Failure-mode rows that apply
 
-Target, when state changes, failure shown, retry and undo, second window, late response, number owner ([AGENTS.md](../../AGENTS.md) → Before you write code).
+Target, when state changes, failure shown, retry and undo, second window, late response, number owner ([AGENTS.md](../../AGENTS.md#before-you-write-code)).
 
 ## Guards
 

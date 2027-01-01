@@ -1,7 +1,7 @@
 # Recipe: a website page
 
 > **Read this when** you add or change a page under `website/`. **Not for**
-> release copy (the release units own it, [release.md](../release.md)).
+> the words of a release ([changelog.md](../changelog.md)).
 
 ## Steps
 

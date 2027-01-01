@@ -6,10 +6,8 @@ export const AGENTS_WALL = 14_000;
 export const WORTH_A_LOOK = 14_000;
 
 export const PAGES_OVER_THE_WALL = [
-  'AGENTS.md',
   'CONVENTIONS.md',
   'DESIGN.md',
-  'docs/README.md',
   'docs/architecture.md',
   'docs/architecture/meeting-recorder.md',
   'docs/architecture/voice-commands.md',
@@ -23,7 +21,6 @@ export const PAGES_OVER_THE_WALL = [
   'docs/browser/pane.md',
   'docs/companion.md',
   'docs/event-bus.md',
-  'docs/file-system.md',
   'docs/hosts.md',
   'docs/mock-screenshots.md',
   'docs/mounts.md',

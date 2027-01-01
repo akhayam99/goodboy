@@ -2,8 +2,7 @@
 
 > **Read this when** you write a `useAppStore` call, a selector hook or a
 > component that reads several store values. **Not for** the rules for store
-> writes ([state-writes.md](state-writes.md)) or for memoizing a list row
-> ([../../AGENTS.md](../../AGENTS.md) → Store selectors and memoization).
+> writes ([state-writes.md](state-writes.md)).
 
 A selector decides when a component renders again. The store changes many
 times a second while a turn streams, so a selector that reads too much costs
@@ -51,6 +50,12 @@ of this session changes. Write the second.
    state, runs on every write.
 7. There is no comment that opts a selector out. If the selector is stable,
    write it so the guard sees that; if it is not, fix it.
+
+## Memoizing a list row
+
+Memoize a row only when its props are primitives or stable references, and
+memoize the work behind the row too. Otherwise the comparison costs and saves
+nothing.
 
 ## The guards
 

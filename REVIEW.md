@@ -1,6 +1,6 @@
 # REVIEW.md
 
-> **Read this when** you review a change here, human, Copilot or agent.
+> **Read this when** you review a change here, yours or somebody else's.
 > **Not for** the rules themselves: the rules card in [AGENTS.md](./AGENTS.md)
 > owns them.
 
@@ -16,9 +16,15 @@ Hunt these classes first. They are the ones a test and a lint cannot see.
 - **Derived values.** Every number on screen comes from one function. Look for a count, total or duration computed twice, in two places that can disagree.
 - **Renames in `aria`.** A rename moves every copy of the name: `aria-label`, tooltip, tests that query by accessible name, docs and `FEATURES.md`.
 - **Paths inside a root.** A Tauri command that reads or deletes a file under a root goes through `util/scoped_path.rs` (`resolve_within`, `open_within`), never a second `contains("..")` or `starts_with` check. Look for a root the window names instead of one the command finds in state, a `canonicalize` followed by a plain `File::open`, a delete that follows a symlinked parent, and a read of an absolute path the user never dropped.
+- **One gate, every entry.** Look for a check added at one way in and missing at its sibling. List every caller of the thing the gate protects, also the ones that start it without waiting for it.
+- **Reachable.** Look for a view that is green in its test and that no state ever mounts, and for a write that compiles and that no button calls. Trace the state to the component, and the button to the request.
+- **Every provider, every switch.** Look for a provider added to the shared list and missing from one of the places that branch on it.
+- **Two changes together.** Two changes can be green alone and red together. Before the second one merges, read what the first one changed that the second one uses.
+- **Data that leaves without a word.** Look for a new request, or a new receiver of data, that the change does not name. It stops the review until it is explained.
+- **A test that can fail.** Break the code on purpose, in the function and in the place that calls it, and see the test go red. Then put it back. Look also for a test in a block whose branch it never takes.
 - **Untrusted input.** Look for a regex that can backtrack polynomially on input, a dispatch on a key the user controls, and a path or URL built from user text.
 
-For a change a user can see, also apply [DESIGN.md](./DESIGN.md) → One frame for every page:
+For a change a user can see, also apply [DESIGN.md](./DESIGN.md#one-frame-for-every-page):
 
 - **One back button.** A page below a session tab starts its head with one `BackButton`, and its word is the page the click lands on (`backOf`). Look for a second way back, another button left of the title, a title on two lines, or a back button on a tab (`every-place-has-a-way-up`, `one-back-button-per-head`).
 - **One left edge.** The head, page header and content start at one x and sit in one `PageColumn` width tier from `PAGE_MEASURE`. Look for a page with its own `max-w`, its own centring, or a title in big type under the tabs (`app/components/StudioFrame/columnContract.test.ts`).

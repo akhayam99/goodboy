@@ -2,7 +2,7 @@
 
 > **Read this when** you're naming a variable, parameter or callback, or when
 > you're tempted to add a code comment. **Not for** type or parameter naming
-> rules (see `docs/typescript/components.md` and `docs/typescript/data.md`).
+> rules ([components.md](components.md), [data.md](data.md)).
 
 ## Speaking names, never cryptic abbreviations
 
@@ -23,7 +23,7 @@ Two exceptions are kept short on purpose: the conventional event handler argumen
 ## Why comments are prohibited
 
 The working prohibition and its tooling exception live in
-[AGENTS.md](../../AGENTS.md) → Forbidden patterns. Here's why: a comment that
+[AGENTS.md](../../AGENTS.md#rules-card), rule 8. Here's why: a comment that
 restates what the code does becomes noise. Code that needs a comment to be
 understood needs better names instead, names that speak for themselves.
 

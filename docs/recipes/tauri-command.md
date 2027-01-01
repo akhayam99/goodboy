@@ -18,7 +18,7 @@ A `cargo test` for the command with a temp repo or database (`git init --bare -b
 
 ## Docs that move
 
-The doc that owns the concept ([README.md](../README.md) ownership table), and [hosts.md](../hosts.md) when a host is touched.
+The doc that owns the concept ([owners.md](../owners.md)), and [hosts.md](../hosts.md) when a host is touched.
 
 ## Failure-mode rows that apply
 

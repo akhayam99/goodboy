@@ -251,13 +251,13 @@ const checkCurrent = () => {
       if (!anchors.has(anchor)) throw new Error(`FEATURES.md is missing legacy anchor ${anchor}`);
     }
   }
-  const ownership = readFileSync(resolve(ROOT, 'docs/README.md'), 'utf8');
+  const ownership = readFileSync(resolve(ROOT, 'docs/owners.md'), 'utf8');
   const globs = new Set();
   for (const slug of expectedSlugs) {
     const row = ownership.match(
       new RegExp(`^\\|\\s*${slug}\\s*\\|\\s*\\x60([^\\x60]+)\\x60\\s*\\|`, 'm'),
     );
-    if (row === null) throw new Error(`docs/README.md has no ownership glob for ${slug}`);
+    if (row === null) throw new Error(`docs/owners.md has no ownership glob for ${slug}`);
     if (globs.has(row[1])) throw new Error(`source glob ${row[1]} has more than one feature area`);
     globs.add(row[1]);
   }
