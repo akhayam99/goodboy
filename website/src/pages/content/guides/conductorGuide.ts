@@ -35,7 +35,7 @@ export const CONDUCTOR_GUIDE = {
       id: 'when-to-stay',
       heading: 'When to stay on Conductor',
       paragraphs: [
-        'Stay if your team shares cloud workspaces. Several people can prompt the same agent and hand a workspace to each other, and few tools do that. Stay, too, if you work alone on a Mac and nothing bothers you: local use is free, it runs on your own Claude or ChatGPT plan, and its review flow goes as far as the merge.',
+        'Stay if your team shares cloud workspaces. Several people can prompt the same agent and hand a workspace to each other. Stay, too, if you work alone on a Mac and nothing bothers you: local use is free, it runs on your own Claude or ChatGPT plan, and its review flow goes as far as the merge.',
       ],
       links: [{ label: 'What is Conductor Cloud', href: `${CONDUCTOR}/docs/cloud` }],
     },
@@ -79,7 +79,7 @@ export const CONDUCTOR_GUIDE = {
             label: 'You repeat yourself to every agent',
             cells: [
               'Notes and handoffs can live in a .context folder in the workspace',
-              'Goodboy, which keeps the goal and numbered decisions and gives them to each agent',
+              'Goodboy, which keeps the goal and numbered decisions with the task, for the agents that plan, write and review',
             ],
           },
         ],

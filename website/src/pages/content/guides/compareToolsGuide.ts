@@ -152,7 +152,7 @@ export const COMPARE_TOOLS_GUIDE = {
           id: 'explaining',
           title: 'You keep explaining the task again',
           paragraphs: [
-            'This is the case we built Goodboy for. The goal, the decisions with their reasons and a running summary belong to the task, and each agent on it starts from them. When a plan runs out, the next agent goes on from there. You also review and merge in the same window.',
+            "This is the case we built Goodboy for. The goal, the decisions with their reasons and a running summary belong to the task, not to one agent's chat. When a plan runs out, the next agent goes on from there. You also review and merge in the same window.",
           ],
           links: [
             { label: 'Shared context in Goodboy', href: SITE.doc('context') },
