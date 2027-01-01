@@ -96,6 +96,9 @@ pub(super) fn contents_on_disk(path: &Path) -> SecretContents {
 }
 
 fn cat_file(root: &Path, mode: &str, blobs: &[&str]) -> Result<Vec<u8>, FolderGitError> {
+    #[cfg(test)]
+    crate::worktree::git_argv_log::record(&["cat-file", mode]);
+
     let output = Git::new()
         .cwd(root)
         .env("GIT_OPTIONAL_LOCKS", "0")
@@ -122,6 +125,37 @@ fn size_of(row: &str) -> Option<u64> {
     }
 }
 
+struct Readable<'a> {
+    blob: &'a str,
+    size: u64,
+}
+
+fn in_groups<'a>(readable: Vec<Readable<'a>>) -> Vec<Vec<&'a str>> {
+    let mut groups: Vec<Vec<&'a str>> = Vec::new();
+    let mut room = 0;
+    for Readable { blob, size } in readable {
+        if groups.is_empty() || size > room {
+            groups.push(Vec::new());
+            room = MAX_BYTES;
+        }
+        room = room.saturating_sub(size);
+        if let Some(group) = groups.last_mut() {
+            group.push(blob);
+        }
+    }
+    groups
+}
+
+fn next_contents<'a>(raw: &mut &'a [u8]) -> Option<&'a [u8]> {
+    let line_end = raw.iter().position(|byte| *byte == b'\n')?;
+    let (row, rest) = raw.split_at(line_end + 1);
+    *raw = rest;
+    let size = usize::try_from(size_of(String::from_utf8_lossy(row).trim_end())?).ok()?;
+    let contents = rest.get(..size)?;
+    *raw = rest.get(size + 1..).unwrap_or_default();
+    Some(contents)
+}
+
 pub(super) fn read_blobs(
     root: &Path,
     blobs: &[&str],
@@ -132,22 +166,23 @@ pub(super) fn read_blobs(
     let sizes = cat_file(root, "--batch-check", blobs)?;
     let sizes = String::from_utf8_lossy(&sizes).into_owned();
     let mut found = BTreeMap::new();
+    let mut readable = Vec::new();
     for (blob, row) in blobs.iter().zip(sizes.lines()) {
-        if found.contains_key(*blob) {
+        if found.insert((*blob).to_string(), UNREADABLE).is_some() {
             continue;
         }
-        let Some(size) = size_of(row).filter(|size| *size <= MAX_BYTES) else {
-            found.insert((*blob).to_string(), UNREADABLE);
-            continue;
-        };
-        let raw = cat_file(root, "--batch", &[blob])?;
-        let start = raw
-            .iter()
-            .position(|byte| *byte == b'\n')
-            .map_or(0, |at| at + 1);
-        let end = start + usize::try_from(size).unwrap_or(usize::MAX - start);
-        let contents = raw.get(start..end).map_or(UNREADABLE, contents_of);
-        found.insert((*blob).to_string(), contents);
+        if let Some(size) = size_of(row).filter(|size| *size <= MAX_BYTES) {
+            readable.push(Readable { blob, size });
+        }
+    }
+    for group in in_groups(readable) {
+        let raw = cat_file(root, "--batch", &group)?;
+        let mut rest = raw.as_slice();
+        for blob in group {
+            if let Some(contents) = next_contents(&mut rest) {
+                found.insert(blob.to_string(), contents_of(contents));
+            }
+        }
     }
     Ok(found)
 }

@@ -609,6 +609,47 @@ fn a_look_counts_for_the_version_git_add_writes_also_with_windows_line_ends() {
 }
 
 #[test]
+fn twelve_secret_files_are_read_with_as_many_git_calls_as_one() {
+    use super::secret_contents::{read_blobs, HeldKey, SecretHint};
+    use crate::worktree::git_argv_log;
+    let root = super::publish_tests::harborline("read-at-once");
+    let key = format!("-----BEGIN {} KEY-----\nabc\n", "PRIVATE");
+    let mut texts: Vec<String> = (0..12).map(|index| format!("registry={index}\n")).collect();
+    texts.extend([String::new(), key, "no line end".to_string()]);
+    for (index, text) in texts.iter().enumerate() {
+        write(&root, &format!("app{index}/.npmrc"), text);
+    }
+    std::fs::write(root.join("bytes"), [0, 10, 255, 10]).unwrap();
+    super::publish_tests::save(&root, "registries");
+    let blob_of = |path: &str| git_out(&root, &["rev-parse", &format!("HEAD:{path}")]);
+    let mut blobs: Vec<String> = (0..texts.len())
+        .map(|index| blob_of(&format!("app{index}/.npmrc")))
+        .collect();
+    blobs.extend([
+        blob_of("bytes"),
+        blob_of("app0"),
+        "0".repeat(40),
+        blob_of("bytes"),
+    ]);
+    let asked: Vec<&str> = blobs.iter().map(String::as_str).collect();
+
+    git_argv_log::reset();
+    let found = read_blobs(&root, &asked).unwrap();
+
+    assert_eq!(git_argv_log::recorded().len(), 2);
+    assert_eq!(found.len(), blobs.len() - 1);
+    for (index, blob) in blobs.iter().enumerate() {
+        let held = (index == 13).then_some(HeldKey::PrivateKey);
+        let hint = (index > 14).then_some(SecretHint::Unreadable);
+        assert_eq!(found[blob].held, held, "{index}");
+        if index != 13 {
+            assert_eq!(found[blob].hint, hint, "{index}");
+        }
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn every_name_that_begins_like_an_env_file_stays_out() {
     let root = temp_root("envoy");
     for name in [
