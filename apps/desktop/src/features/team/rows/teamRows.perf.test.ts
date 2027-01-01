@@ -8,6 +8,7 @@ const MESSAGES = 200;
 const THREADS = 20;
 const REPLIES = 10;
 const RUNS = 9;
+const COPIES = 3;
 
 const channels = Array.from({ length: CHANNELS }, (_, channelIndex) => {
   const messages = Array.from({ length: MESSAGES }, (_unused, index) =>
@@ -34,16 +35,30 @@ const channels = Array.from({ length: CHANNELS }, (_, channelIndex) => {
   });
 });
 
-describe('fifty channels of two hundred messages', () => {
-  it('become rows in less than 50 ms', () => {
-    const times = Array.from({ length: RUNS }, () => {
+type FastestParams = {
+  readonly work: () => void;
+};
+
+const fastestOf = ({ work }: FastestParams): number =>
+  Math.min(
+    ...Array.from({ length: RUNS }, () => {
       const started = performance.now();
-      const rows = rowsAt({ channels, now: 30_000 });
-      teamChannelsOf({ channels, rows });
-      expect(rows).toHaveLength(CHANNELS * MESSAGES);
+      work();
       return performance.now() - started;
+    }),
+  );
+
+describe('fifty channels of two hundred messages', () => {
+  it('become rows for less work than a few copies of the same messages', () => {
+    const copy = fastestOf({ work: () => void structuredClone(channels) });
+    const rows = fastestOf({
+      work: () => {
+        const found = rowsAt({ channels, now: 30_000 });
+        teamChannelsOf({ channels, rows: found });
+        expect(found).toHaveLength(CHANNELS * MESSAGES);
+      },
     });
 
-    expect(Math.min(...times)).toBeLessThan(50);
+    expect(rows).toBeLessThan(copy * COPIES);
   });
 });

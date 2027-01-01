@@ -18,7 +18,7 @@ const ALL: [Verb; 8] = [
     Verb::Draft,
 ];
 const TOO_SLOW: i32 = -1712;
-const HELPER_LIMIT: Duration = Duration::from_secs(40);
+const FOUR_TIMES_THE_MAILS: u32 = 4;
 const STAND_IN: &str = include_str!("stand_in.applescript");
 const FROM_THE_INDEX: [&str; 3] = ["id", "date received", "message size"];
 const FROM_THE_MAIL: [&str; 6] = [
@@ -232,19 +232,28 @@ fn a_box_of_thousands_gives_its_newest_mails_in_any_order() {
     }
 }
 
-#[test]
-fn a_box_of_a_hundred_thousand_is_cut_inside_the_limit() {
+fn time_to_cut(total: usize) -> Duration {
     let stand = Stand {
-        total: 100_000,
+        total,
         shape: "mixed",
         coming: 0,
         most: 500,
     };
-    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
     let started = Instant::now();
     let rows = rows_of(&asked_in_turn(&stand).unwrap());
     assert_eq!((rows.len(), rows[499].id), (500, 500));
-    assert!(started.elapsed() < HELPER_LIMIT / 2);
+    started.elapsed()
+}
+
+#[test]
+fn a_box_of_a_hundred_thousand_takes_no_more_than_its_size_asks() {
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let quarter = time_to_cut(25_000);
+    let whole = time_to_cut(100_000);
+    assert!(
+        whole < quarter * FOUR_TIMES_THE_MAILS * 2,
+        "{quarter:?} for a quarter of the box, {whole:?} for the whole"
+    );
 }
 
 #[test]

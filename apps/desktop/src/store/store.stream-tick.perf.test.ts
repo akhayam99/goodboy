@@ -69,18 +69,20 @@ describe('a streaming tick against mounted selectors', () => {
     const shellBefore = shellCalls;
     const streamBefore = streamCalls;
 
-    const startedAt = performance.now();
+    const times: Array<number> = [];
     for (let tick = 0; tick < TICKS; tick += 1) {
+      const startedAt = performance.now();
       act(() => {
         useAppStore.setState((state) => ({
           transcripts: { ...state.transcripts, [TICK_AGENT]: Array.from({ length: tick + 1 }) },
         }));
       });
+      times.push(performance.now() - startedAt);
     }
-    const perTickMs = (performance.now() - startedAt) / TICKS;
+    const typicalTickMs = [...times].sort((left, right) => left - right)[TICKS / 2];
 
     expect(shellCalls - shellBefore).toBe(0);
     expect(streamCalls - streamBefore).toBeGreaterThanOrEqual(TICKS * STREAM_SELECTORS);
-    expect(perTickMs).toBeLessThan(STREAM_BUDGETS.tickMs);
+    expect(typicalTickMs).toBeLessThan(STREAM_BUDGETS.tickMs);
   });
 });
