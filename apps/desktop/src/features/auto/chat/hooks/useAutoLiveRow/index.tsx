@@ -47,12 +47,13 @@ export const useAutoLiveRow = ({ agent, view }: Params): AutoLiveRow | null => {
       isPromptTaken,
       isRunAsking,
     });
+    const key = `auto-live-${view.tree.id}`;
     return {
       phrase: facts?.phrase ?? null,
       insertion: {
-        key: `auto-live-${view.tree.id}`,
+        key,
         beforeMs: null,
-        node: <AutoLivePlace facts={facts} />,
+        node: <AutoLivePlace place={key} facts={facts} />,
       },
     };
   }, [view, rootTurn, agent, lastItem, isPromptTaken, isRunAsking]);
