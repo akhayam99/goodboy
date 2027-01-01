@@ -48,13 +48,13 @@ fn every_version_of_a_file_is_listed_with_its_commit() {
     );
     save(&root, "Add registry");
     git_out(&root, &["checkout", "-q", "-b", "side"]);
-    write(&root, ".npmrc", "registry=https://side.example.com\n");
+    write(&root, ".npmrc", "registry=https://example.com/side\n");
     save(&root, "Side registry");
     git_out(&root, &["checkout", "-q", "main"]);
     write(&root, "notes.md", "hello");
     save(&root, "Notes");
     git_out(&root, &["merge", "-q", "--no-ff", "--no-commit", "side"]);
-    write(&root, ".npmrc", "registry=https://merged.example.com\n");
+    write(&root, ".npmrc", "registry=https://example.com/merged\n");
     save(&root, "Merge side");
     std::fs::remove_file(root.join(".npmrc")).unwrap();
     save(&root, "Take it away");
@@ -114,7 +114,7 @@ fn a_file_written_again_after_the_look_stops_it() {
     write(&root, ".npmrc", "registry=https://example.com");
     save(&root, "Add registry");
     let seen = looked_at(&root);
-    write(&root, ".npmrc", "registry=https://dana@example.com");
+    write(&root, ".npmrc", "registry=https://example.com/dana");
     let before = head(&root);
 
     let refused = commit(&root, &seen);
