@@ -1,5 +1,6 @@
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
 import type { ConversationRow } from '../../utils/conversationRows';
+import type { TranscriptItem } from '../../utils/transcript-items';
 
 type Params = {
   readonly rows: ReadonlyArray<ConversationRow>;
@@ -10,28 +11,65 @@ type RowParams = {
   readonly row: ConversationRow;
 };
 
-type IsDeliveryOfParams = {
-  readonly echo: ConversationRow;
-  readonly delivery: ConversationRow;
+type Delivery = Readonly<{
+  key: string;
+  index: number;
+  text: string;
+  outboxIds: ReadonlyArray<string> | undefined;
+}>;
+
+type DeliveryOfParams = {
+  readonly echo: EchoItem;
+  readonly index: number;
+  readonly deliveries: ReadonlyArray<Delivery>;
+  readonly byOutboxId: ReadonlyMap<string, Delivery>;
 };
 
-const echoOf = ({ row }: RowParams) =>
+type EchoItem = Extract<TranscriptItem, { readonly kind: 'user_text' }>;
+
+const echoOf = ({ row }: RowParams): EchoItem | null =>
   row.kind === 'item' && row.item.kind === 'user_text' && row.item.isOperatorEcho === true
     ? row.item
     : null;
 
-const isDeliveryOf = ({ echo, delivery }: IsDeliveryOfParams): boolean => {
-  const sent = echoOf({ row: echo });
-  if (sent === null || delivery.kind !== 'item' || delivery.item.kind !== 'auto_delivery') {
-    return false;
+const deliveriesOf = ({ rows }: Pick<Params, 'rows'>): ReadonlyArray<Delivery> =>
+  rows.flatMap((row, index) =>
+    row.kind === 'item' && row.item.kind === 'auto_delivery'
+      ? [{ key: row.key, index, text: row.item.text, outboxIds: row.item.outboxIds }]
+      : [],
+  );
+
+type ByOutboxIdParams = Pick<DeliveryOfParams, 'deliveries'>;
+
+const byOutboxIdOf = ({ deliveries }: ByOutboxIdParams): ReadonlyMap<string, Delivery> => {
+  const found = new Map<string, Delivery>();
+  for (const delivery of deliveries) {
+    for (const outboxId of delivery.outboxIds ?? []) {
+      if (!found.has(outboxId)) {
+        found.set(outboxId, delivery);
+      }
+    }
   }
-  if (sent.outboxId !== undefined) {
-    return delivery.item.outboxIds?.includes(sent.outboxId) === true;
+  return found;
+};
+
+const deliveryOf = ({
+  echo,
+  index,
+  deliveries,
+  byOutboxId,
+}: DeliveryOfParams): Delivery | undefined => {
+  if (echo.outboxId !== undefined) {
+    return byOutboxId.get(echo.outboxId);
   }
-  return (
-    sent.text !== '' &&
-    delivery.item.outboxIds === undefined &&
-    delivery.item.text.includes(sent.text)
+  if (echo.text === '') {
+    return undefined;
+  }
+  return deliveries.find(
+    (delivery) =>
+      delivery.index > index &&
+      delivery.outboxIds === undefined &&
+      delivery.text.includes(echo.text),
   );
 };
 
@@ -53,20 +91,24 @@ export const rowsByDeliveryOf = ({
   rows,
   insertions = [],
 }: Params): ReadonlyArray<ConversationRow> => {
-  const keptEchoIds = insertions.flatMap((insertion) => insertion.keptEchoIds ?? []);
+  const keptEchoIds = new Set(insertions.flatMap((insertion) => insertion.keptEchoIds ?? []));
   const movedBefore = new Map<string, ConversationRow[]>();
   const movedKeys = new Set<string>();
   const unreadKeys = new Set<string>();
+  const deliveries = deliveriesOf({ rows });
+  const byOutboxId = byOutboxIdOf({ deliveries });
   rows.forEach((row, index) => {
-    const candidates = echoOf({ row })?.outboxId === undefined ? rows.slice(index + 1) : rows;
-    const delivery = candidates.find((other) => isDeliveryOf({ echo: row, delivery: other }));
+    const echo = echoOf({ row });
+    if (echo === null) {
+      return;
+    }
+    const delivery = deliveryOf({ echo, index, deliveries, byOutboxId });
     if (delivery !== undefined) {
       movedKeys.add(row.key);
       movedBefore.set(delivery.key, [...(movedBefore.get(delivery.key) ?? []), row]);
       return;
     }
-    const outboxId = echoOf({ row })?.outboxId;
-    if (outboxId !== undefined && !keptEchoIds.includes(outboxId)) {
+    if (echo.outboxId !== undefined && !keptEchoIds.has(echo.outboxId)) {
       unreadKeys.add(row.key);
     }
   });

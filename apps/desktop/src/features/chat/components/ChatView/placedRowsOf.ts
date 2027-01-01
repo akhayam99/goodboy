@@ -4,7 +4,7 @@ import type {
   TranscriptInsertion,
 } from '../../../../shared/types/transcriptInsertion';
 import type { ConversationRow } from '../../utils/conversationRows';
-import { isAssistantTextBlank } from '../../utils/isAssistantTextBlank';
+import { isBlankTextItem } from '../../utils/isBlankTextItem';
 import { claimedLeadLinesOf } from './claimedLeadLinesOf';
 import { claimedRepliesOf } from './claimedRepliesOf';
 import { rowsByDeliveryOf } from './rowsByDeliveryOf';
@@ -37,7 +37,7 @@ const withoutBlankTextOf = ({ rows }: RowsParams): ReadonlyArray<ConversationRow
     (row) =>
       row.kind !== 'item' ||
       row.item.kind !== 'assistant_text' ||
-      !isAssistantTextBlank({ text: row.item.text }),
+      !isBlankTextItem({ item: row.item }),
   );
 
 export const placedRowsOf = ({ rows, insertions, shownKeys }: Params): Placed => {

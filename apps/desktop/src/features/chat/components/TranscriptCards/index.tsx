@@ -3,6 +3,8 @@ import { memo, type ReactNode } from 'react';
 import type { AgentId, IsoDateTime, ProviderRunId, SessionId } from '@goodboy/types';
 import type { TranscriptItem } from '../../utils/transcript-items';
 import { transcriptItemEqual } from '../../utils/transcriptItemEqual';
+import { countPerf } from '../../../../shared/lib/countPerf';
+import { PERF_COUNT_NAMES } from '../../../../shared/lib/perfCountNames';
 import type { PermissionState } from '../../utils/toolStatus';
 import type { TurnOutcome } from '../../utils/turnOutcome';
 import { ArtifactBlockCard } from '../ArtifactBlockCard';
@@ -71,6 +73,7 @@ const TranscriptCardImpl = ({
   turn = null,
   isFooterHidden = false,
 }: TranscriptCardProps): ReactNode => {
+  countPerf({ name: PERF_COUNT_NAMES.chatRowDrawn, detail: item.key });
   switch (item.kind) {
     case 'user_text':
       return (
