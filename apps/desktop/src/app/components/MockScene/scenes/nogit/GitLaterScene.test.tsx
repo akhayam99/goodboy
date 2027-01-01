@@ -90,6 +90,33 @@ describe('the git later scenes', () => {
     expect(within(panel).queryByRole('button', { name: 'Publish' })).toBeNull();
   });
 
+  it('publish-looks says near the buttons how many files wait for a look', async () => {
+    mount({ state: 'publish-looks' });
+
+    const panel = await screen.findByRole('region', { name: 'Publish acme-web' }, WAIT);
+    await within(panel).findByText(
+      '12 files in earlier commits may hold a secret',
+      undefined,
+      WAIT,
+    );
+    await within(panel).findByText('12 files to look at.', undefined, WAIT);
+  });
+
+  it('publish-key shows only the file that holds the key', async () => {
+    mount({ state: 'publish-key' });
+
+    const panel = await screen.findByRole('region', { name: 'Publish acme-web' }, WAIT);
+    await within(panel).findByText('1 file in earlier commits holds a key', undefined, WAIT);
+    expect(within(panel).queryByText(/may hold a secret/)).toBeNull();
+  });
+
+  it('publish-key-waits asks to take the key out of the file', async () => {
+    mount({ state: 'publish-key-waits' });
+
+    const panel = await screen.findByRole('region', { name: 'Publish acme-web' }, WAIT);
+    await within(panel).findByRole('button', { name: 'Check again' }, WAIT);
+  });
+
   it('publish-failed offers Retry after a push that did not go', async () => {
     mount({ state: 'publish-failed' });
 

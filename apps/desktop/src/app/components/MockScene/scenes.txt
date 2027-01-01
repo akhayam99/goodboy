@@ -1091,6 +1091,8 @@ state-word-replies
 state-word-reply
 steprows-models
 storage-other-tools
+storage-used-dark
+storage-used-light
 story-bring
 story-review
 story-run
@@ -1279,6 +1281,8 @@ u26-nogit-changes-conflict-dark
 u26-nogit-changes-conflict-light
 u26-nogit-changes-list-dark
 u26-nogit-changes-list-light
+u26-nogit-changes-partial-dark
+u26-nogit-changes-partial-light
 u26-nogit-changes-restored-dark
 u26-nogit-changes-restored-light
 u26-nogit-folders-home-dark
@@ -1296,7 +1300,13 @@ u26-nogit-git-later-none-light
 u26-nogit-git-later-publish-dark
 u26-nogit-git-later-publish-failed-dark
 u26-nogit-git-later-publish-failed-light
+u26-nogit-git-later-publish-key-dark
+u26-nogit-git-later-publish-key-light
+u26-nogit-git-later-publish-key-waits-dark
+u26-nogit-git-later-publish-key-waits-light
 u26-nogit-git-later-publish-light
+u26-nogit-git-later-publish-looks-dark
+u26-nogit-git-later-publish-looks-light
 u26-nogit-git-later-publish-secret-dark
 u26-nogit-git-later-publish-secret-light
 u26-nogit-git-later-review-dark
@@ -1313,8 +1323,14 @@ u26-nogit-pick-docs-dark
 u26-nogit-pick-docs-light
 u26-nogit-pick-inside-dark
 u26-nogit-pick-inside-light
+u26-nogit-pick-local-dark
+u26-nogit-pick-local-light
+u26-nogit-pick-mixed-dark
+u26-nogit-pick-mixed-light
 u26-nogit-session-chat-dark
 u26-nogit-session-chat-light
+u26-nogit-session-chat-partial-dark
+u26-nogit-session-chat-partial-light
 u26-nogit-session-code-dark
 u26-nogit-session-code-light
 u26-nogit-session-missing-dark

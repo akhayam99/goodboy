@@ -78,11 +78,11 @@ const describeNotUndone = ({ branch, item }: DescribeNotUndoneParams): string =>
     case 'branch-tip-unknown':
       return `the branch ${branch} was kept because its starting point is not known`;
     case 'worktree-not-removed':
-      return `the bootstrap folder could not be removed (${item.message})`;
+      return `the new folder could not be removed (${item.message})`;
     case 'folder-not-removed':
-      return `the bootstrap folder is still on disk (${item.message})`;
+      return `the new folder is still on disk (${item.message})`;
     case 'prune-failed':
-      return `git kept a stale record of the bootstrap folder (${item.message})`;
+      return `git kept a stale record of the new folder (${item.message})`;
     case 'branch-not-deleted':
       return `the branch ${branch} could not be deleted (${item.message})`;
     default: {
@@ -250,7 +250,7 @@ const continueMove = async ({
   } catch (error) {
     return refused(
       'failed',
-      `Your work is safe in the bootstrap session, but the folder was not cleared. ${formatError(error)}`,
+      `Your work is safe on its new branch, but the folder was not cleared. ${formatError(error)}`,
     );
   }
   const aligned = await bootstrapAlignMain({ projectPath: project.rootPath, baseBranch }).catch(

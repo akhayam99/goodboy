@@ -1,5 +1,5 @@
 use super::*;
-use crate::file_versions::folder_restore::FolderRestoreResult;
+use crate::file_versions::folder_restore::{FolderRestoreResult, RestoreStatus};
 
 #[cfg(unix)]
 fn link_folder(target: &Path, link: &Path) {
@@ -208,12 +208,14 @@ fn a_file_behind_a_link_is_named_and_left_and_the_others_go_back() {
         fs::rename(fx.folder.join("docs"), &moved).unwrap();
         link_folder(&moved, &fx.folder.join("docs"));
 
-        let left = fx.restore(RUN_1, RESTORE_1, None, false).unwrap_err();
+        let done = fx.restore(RUN_1, RESTORE_1, None, false).unwrap();
 
-        assert_eq!(
-            left.to_string(),
-            "docs/new.md and docs/plan.md weren't touched: their folder is a link now"
-        );
+        assert_eq!(done.status, RestoreStatus::Restored);
+        assert_eq!(done.left_behind_links, ["docs/new.md", "docs/plan.md"]);
+        let went_back = done.turn.unwrap();
+        assert_eq!(went_back.changes.len(), 1);
+        assert_eq!(went_back.changes[0].relative_path, "memo.md");
+        assert_eq!(done.kept.len(), 1);
         assert_eq!(fx.read("memo.md").unwrap(), b"old memo");
         assert_eq!(fs::read(moved.join("plan.md")).unwrap(), b"new plan");
         assert_eq!(fs::read(moved.join("new.md")).unwrap(), b"new");
@@ -221,23 +223,41 @@ fn a_file_behind_a_link_is_named_and_left_and_the_others_go_back() {
 
         let alone = fx
             .restore(RUN_1, RESTORE_2, Some(vec!["docs/plan.md"]), true)
-            .unwrap_err();
+            .unwrap();
 
-        assert_eq!(
-            alone.to_string(),
-            "docs/plan.md wasn't touched: its folder is a link now"
-        );
-        fx.restore(RESTORE_1, RESTORE_2, None, false).unwrap();
+        assert_eq!(alone.status, RestoreStatus::LeftBehindLinks);
+        assert_eq!(alone.left_behind_links, ["docs/plan.md"]);
+        assert!(alone.turn.is_none());
+        let undone = fx.restore(RESTORE_1, RESTORE_2, None, false).unwrap();
+        assert_eq!(undone.status, RestoreStatus::Restored);
+        assert!(undone.left_behind_links.is_empty());
         assert_eq!(fx.read("memo.md").unwrap(), b"new memo");
     }
 }
 
 #[test]
-fn many_files_behind_a_link_are_counted() {
-    let paths = ["docs/a.md", "docs/b.md", "docs/c.md"].map(str::to_string);
+fn a_file_changed_since_is_asked_about_before_any_file_behind_a_link() {
+    let fx = Fixture::new("behind-link-asks");
+    fx.write("docs/plan.md", b"old plan");
+    fx.write("memo.md", b"old memo");
+    fx.turn(SESSION, RUN_1, |fx| {
+        fx.write("docs/plan.md", b"new plan");
+        fx.write("memo.md", b"new memo");
+    });
+    fs::rename(fx.folder.join("docs"), fx.folder.join("archive")).unwrap();
+    link_folder(&fx.folder.join("archive"), &fx.folder.join("docs"));
+    fx.write("memo.md", b"my own words");
 
-    assert_eq!(
-        FileVersionsError::BehindLink(paths.to_vec()).to_string(),
-        "docs/a.md and 2 more files weren't touched: their folder is a link now"
-    );
+    let asked = fx.restore(RUN_1, RESTORE_1, None, false).unwrap();
+
+    assert_eq!(asked.status, RestoreStatus::ChangedSince);
+    assert_eq!(asked.changed_since, ["memo.md"]);
+    assert_eq!(fx.read("memo.md").unwrap(), b"my own words");
+
+    let forced = fx.restore(RUN_1, RESTORE_1, None, true).unwrap();
+
+    assert_eq!(forced.status, RestoreStatus::Restored);
+    assert_eq!(forced.left_behind_links, ["docs/plan.md"]);
+    fx.restore(RESTORE_1, RESTORE_2, None, false).unwrap();
+    assert_eq!(fx.read("memo.md").unwrap(), b"my own words");
 }

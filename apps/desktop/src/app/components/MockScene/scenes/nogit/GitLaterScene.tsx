@@ -1,6 +1,5 @@
 import { useCallback, useEffect } from 'react';
 import { brandId, type FolderGitProbe, type Project, type ProjectId } from '@goodboy/types';
-import type { PublishPlan } from '../../../../../shared/lib/folderPublish/publishPlan';
 import { useAppStore } from '../../../../../store';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { sceneClock } from '../../sceneClock';
@@ -8,6 +7,7 @@ import { SETTINGS_WORKSPACE, SETTINGS_WORKSPACE_ID } from '../audit/settingsSeed
 import { mockSceneIpc } from '../mockSceneIpc';
 import { WorkspaceSectionScene } from '../surfaces/workspace-page/WorkspaceSectionScene';
 import { FIRST_COMMIT_PATH, FIRST_COMMIT_PLAN } from './firstCommitSeed';
+import { publishPlanOf } from './publishPlanOf';
 import { useSceneSteps } from './useSceneSteps';
 
 export type GitLaterState =
@@ -19,6 +19,9 @@ export type GitLaterState =
   | 'missing'
   | 'publish'
   | 'publish-secret'
+  | 'publish-looks'
+  | 'publish-key'
+  | 'publish-key-waits'
   | 'publish-failed';
 
 type Props = {
@@ -69,6 +72,12 @@ type SceneSeed = {
 
 const NO_GIT = probeOf({ state: 'none', commitCount: 0 });
 
+const WITH_COMMITS: SceneSeed = {
+  kind: 'folder',
+  probe: probeOf({ state: 'tracked', commitCount: 12 }),
+  presence: 'present',
+};
+
 const SEEDS: Readonly<Record<GitLaterState, SceneSeed>> = {
   none: { kind: 'folder', probe: NO_GIT, presence: 'present' },
   review: { kind: 'folder', probe: NO_GIT, presence: 'present' },
@@ -89,17 +98,17 @@ const SEEDS: Readonly<Record<GitLaterState, SceneSeed>> = {
   },
   missing: { kind: 'folder', probe: NO_GIT, presence: 'missing' },
   publish: { kind: 'folder', probe: NO_GIT, presence: 'present' },
-  'publish-secret': {
-    kind: 'folder',
-    probe: probeOf({ state: 'tracked', commitCount: 12 }),
-    presence: 'present',
-  },
+  'publish-secret': WITH_COMMITS,
+  'publish-looks': WITH_COMMITS,
+  'publish-key': WITH_COMMITS,
+  'publish-key-waits': WITH_COMMITS,
   'publish-failed': { kind: 'folder', probe: NO_GIT, presence: 'present' },
 };
 
 const NO_STEPS: ReadonlyArray<string> = [];
 const OPEN_PUBLISH: ReadonlyArray<string> = ['Publish'];
-const PRESS_PUBLISH: ReadonlyArray<string> = ['Publish', 'Private', 'Publish'];
+const PICK_PRIVATE: ReadonlyArray<string> = ['Publish', 'Private'];
+const PRESS_PUBLISH: ReadonlyArray<string> = [...PICK_PRIVATE, 'Publish'];
 
 const STEPS: Readonly<Record<GitLaterState, ReadonlyArray<string>>> = {
   none: NO_STEPS,
@@ -110,38 +119,19 @@ const STEPS: Readonly<Record<GitLaterState, ReadonlyArray<string>>> = {
   missing: NO_STEPS,
   publish: OPEN_PUBLISH,
   'publish-secret': OPEN_PUBLISH,
+  'publish-looks': PICK_PRIVATE,
+  'publish-key': PICK_PRIVATE,
+  'publish-key-waits': PICK_PRIVATE,
   'publish-failed': PRESS_PUBLISH,
-};
-
-const SECRET_PLAN: PublishPlan = {
-  ...FIRST_COMMIT_PLAN,
-  start: 'changes',
-  secretsInHistory: ['.npmrc'],
-  listId: 'scene',
-  settledCommit: null,
-  historySecrets: [
-    {
-      path: '.npmrc',
-      versions: [
-        {
-          blob: 'b1',
-          commit: 'a1b2c3d'.padEnd(40, '0'),
-          date: 1773316800,
-          title: 'Add registry',
-          held: null,
-          hint: { kind: 'line', line: 3 },
-        },
-      ],
-    },
-  ],
 };
 
 export const GitLaterScene = ({ theme, state }: Props) => {
   useSceneSteps({ isReady: true, labels: STEPS[state] });
   const seed = useCallback(() => {
     applyDocumentTheme({ theme });
-    if (state === 'publish-secret') {
-      mockSceneIpc((command) => (command === 'folder_git_publish_plan' ? SECRET_PLAN : undefined));
+    const plan = publishPlanOf({ state });
+    if (plan !== null) {
+      mockSceneIpc((command) => (command === 'folder_git_publish_plan' ? plan : undefined));
     }
     const { kind, probe, presence } = SEEDS[state];
     useAppStore.setState({

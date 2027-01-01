@@ -61,6 +61,15 @@ beforeEach(async () => {
     scan_child_repos: [],
     worktree_repo_default_base_branch: 'develop',
     repo_identity: { rootCommits: [], remoteUrl: null },
+    folder_git_probe: {
+      path: NOTIFY_RELAY,
+      state: 'tracked',
+      rootPath: NOTIFY_RELAY,
+      branch: 'develop',
+      remoteUrl: null,
+      commitCount: 4,
+      hasRemoteBranch: true,
+    },
     project_git_status: {
       state: 'ready',
       branch: 'develop',
@@ -94,6 +103,15 @@ describe('ProjectLinkList', () => {
 
     expect(await screen.findByRole('form', { name: 'Add a folder' })).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Start from scratch' })).toBeNull();
+  });
+
+  it('has the form open when the page was opened to add a project, and Cancel closes it', async () => {
+    render(<ProjectLinkList workspaceId={NORTHWIND.id} isInitiallyAdding />);
+
+    await screen.findByRole('form', { name: 'Add a folder' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('form', { name: 'Add a folder' })).toBeNull();
   });
 
   it('adds the picked folder to this workspace and closes the form once it lands', async () => {

@@ -71,9 +71,6 @@ export const GithubFields = ({
           value={visibility}
           onChange={(next) => onVisibility({ visibility: next })}
         />
-        {visibility === null ? (
-          <span className="text-meta text-muted-foreground">Pick who can see the repository.</span>
-        ) : null}
       </div>
     </div>
   );

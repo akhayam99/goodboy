@@ -8,7 +8,7 @@ import { useRecentProjectIds } from '../../../../../shared/components/ProjectPic
 
 import { NAMES } from '../../../../../shared/utils/names';
 import { lazyNamed } from '../../../../../shared/lib/lazyNamed';
-import { openWorkspaceProjects } from './openWorkspaceProjects';
+import { openAddProject } from './openAddProject';
 
 const MountProjectList = lazyNamed({
   load: () => import('./MountProjectList'),
@@ -56,7 +56,7 @@ export const MountProjectAction = ({ sessionId, workspaceId }: Props) => {
 
   if (!hasRepo) {
     return (
-      <Button variant="quiet" size="sm" isFlush onClick={openWorkspaceProjects}>
+      <Button variant="quiet" size="sm" isFlush onClick={openAddProject}>
         {NAMES.addProject}
       </Button>
     );

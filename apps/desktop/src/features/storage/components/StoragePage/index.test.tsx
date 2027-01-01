@@ -220,6 +220,23 @@ describe('StoragePage', () => {
     expect(screen.getByText(/idle under 30 days/)).toBeDefined();
   });
 
+  it('puts a folder that a project uses in In use, with its name, and out of To review', () => {
+    const path = '/repos/ledger-core/.goodboy/worktrees/used-tree';
+    const used = folder('used-tree', {
+      facts: facts(path, { reasons: ['used-by-project'], verdict: 'unavailable' }),
+    });
+    state.storageFolders = [used, recent];
+    state.projects = [aProject({ name: 'ledger-exports', rootPath: path })];
+    render(<StoragePage />);
+
+    expect(screen.queryByText('goodboy/used-tree')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: /In use/ }));
+
+    screen.getByText('goodboy/used-tree');
+    screen.getByText('ledger-exports uses this folder');
+    expect(screen.queryByText('Deleted session')).toBeNull();
+  });
+
   it('names a windows folder by its name, its whole place on hover', async () => {
     const path = 'C:\\Users\\Rowan Vale\\.goodboy\\wt\\1a2b3c4d';
     state.storageFolders = [

@@ -5,6 +5,8 @@ import { useAtFirstPaint } from '../../../../shared/hooks/useAtFirstPaint';
 import { useHeldSlots } from '../../../../shared/hooks/useHeldSlots';
 import { useHeldValue } from '../../../../shared/hooks/useHeldValue';
 import { usePointerHold } from '../../../../shared/hooks/usePointerHold';
+import { useAppStore } from '../../../../store';
+import { isFolderOnlySession } from '../../../../store/slices/project-mounts/folderPlaces/isFolderOnlySession';
 import { isRebaseOffered } from '../../central/next/isRebaseOffered';
 import { useGoalOffer } from '../../hooks/useGoalOffer';
 import { useMoveKeys } from '../../hooks/useMoveKeys';
@@ -48,6 +50,7 @@ export const CentralColumn = ({ session }: Props) => {
     now: nowItems,
     noticesView: liveNoticesView,
   } = useOverviewModel({ session });
+  const isFolderOnly = useAppStore((state) => isFolderOnlySession({ state, sessionId }));
   const goalOffer = useGoalOffer({ sessionId });
   const hold = usePointerHold();
   const needsYouMode = sectionHoldOf({ hold, section: 'needs-you' });
@@ -131,7 +134,7 @@ export const CentralColumn = ({ session }: Props) => {
           isReading={isReading}
           hold={hold}
         />
-        {isEmpty ? null : (
+        {isEmpty || isFolderOnly ? null : (
           <BranchList
             key={sessionId}
             session={session}

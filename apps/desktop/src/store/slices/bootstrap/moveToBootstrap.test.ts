@@ -422,7 +422,7 @@ describe('moveToBootstrap', () => {
 
     expect(result).toMatchObject({ kind: 'refused', reason: 'refused' });
     expect(result.kind === 'refused' ? result.message : '').toContain(
-      'Not undone: the branch goodboy/bootstrap was kept because it has new commits; the bootstrap folder could not be removed (the folder is locked).',
+      'Not undone: the branch goodboy/bootstrap was kept because it has new commits; the new folder could not be removed (the folder is locked).',
     );
   });
 

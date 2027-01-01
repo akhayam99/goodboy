@@ -37,7 +37,7 @@ export const MoveReport = ({ sessionId }: Props) => {
     <Notice
       tone="success"
       placement="inline"
-      className="bg-transparent"
+      className="bg-transparent px-0"
       role="status"
       title={`Moved ${report.movedCount} ${nounFor({ count: report.movedCount, one: 'file' })} into this session`}
       body="The folder is clean on main. New work starts from the published main."

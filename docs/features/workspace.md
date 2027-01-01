@@ -36,7 +36,7 @@ The project keeps working in its folder after it. Nothing leaves your Mac until 
 
 - It says how many files go online, and **Show files** lists them. You can leave out the new ones.
 - If a file changes after you looked, nothing goes online and you get the new list.
-- When an earlier commit may hold a secret, you read the file and tick it first. A file with a real key can't go online.
+- When an earlier commit may hold a secret, you read the file and tick it first. A file with a real key can't go online. While no commit holds the key, take it out of the file and press **Check again**.
 - If a step fails, **Retry** goes on from there.
 
 After it, new sessions work on their own branch. The sessions you have keep their chat and their undo.

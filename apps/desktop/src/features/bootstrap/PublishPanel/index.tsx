@@ -86,12 +86,13 @@ export const PublishPanel = ({ project, onPublished, onCancel }: Props) => {
       {form.failure === null ? null : (
         <PublishFailureNotice
           failure={form.failure}
+          hasCreated={form.hasCreated}
           name={project.name}
           isBusy={isBusy}
           onRetry={form.retry}
         />
       )}
-      <FormActions>
+      <FormActions reason={form.gap}>
         <Button type="button" variant="ghost" disabled={isBusy} onClick={onCancel}>
           Cancel
         </Button>

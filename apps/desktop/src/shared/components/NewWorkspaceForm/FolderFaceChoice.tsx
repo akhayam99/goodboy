@@ -66,7 +66,7 @@ export const FolderFaceChoice = ({ folder, draft, isBusy }: Props) => {
           <p className="pl-6 text-meta text-faint-foreground">
             {folder.isGitInit && folder.firstCommitFiles !== null
               ? `${formatInteger(folder.firstCommitFiles)} ${folder.firstCommitFiles === 1 ? 'file goes' : 'files go'} in the first commit. Dependencies, build output and secrets stay out.`
-              : 'Runs git init and a first commit of these files. You can also do it later, from the session or Folders.'}
+              : 'Runs git init and a first commit of these files. You can also do it later, from the session or Projects.'}
           </p>
         </div>
       ) : null}

@@ -1,6 +1,6 @@
 import type { RestoreOutcome, RestoreTarget } from './useChangesRestore';
 
-type DoneOutcome = Extract<RestoreOutcome, { kind: 'done' }>;
+type DoneOutcome = Extract<RestoreOutcome, { kind: 'done' | 'partial' }>;
 
 type Params = Readonly<{ outcome: DoneOutcome }>;
 

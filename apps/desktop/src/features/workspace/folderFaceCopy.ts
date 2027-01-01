@@ -12,11 +12,10 @@ type FaceCopy = {
 const FACES = {
   code: {
     label: 'Code project',
-    hint: 'Agents edit the code here. Add git for branches and pull requests.',
+    hint: 'Agents edit the code here. Publish it for branches and pull requests.',
     chip: 'No git yet',
     home: 'Code, no git yet',
-    meaning:
-      'Agents edit the code in place, and every change can be restored. Track it with git for branches and pull requests.',
+    meaning: 'Agents edit the code in place, and every change can be restored.',
   },
   documents: {
     label: 'Documents',
@@ -37,5 +36,6 @@ export const FOLDER_FACE_COPY = {
   plainChip: 'Plain folder',
   pickBlock: 'Pick what this folder is for.',
   inPlaceTrust: 'Agents edit files in place. Each turn is saved first, so you can restore it.',
+  mixedTrust: 'Agents use branches in online projects, and edit the others in place.',
   branchTrust: 'Agents work on their own branch. Nothing is pushed until you ask.',
 } as const;

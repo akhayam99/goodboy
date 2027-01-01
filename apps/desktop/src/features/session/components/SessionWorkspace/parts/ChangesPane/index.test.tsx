@@ -103,9 +103,16 @@ type World = {
   restores: Array<RestoreArgs['args']>;
   changedSince: ReadonlyArray<string>;
   failNext: string | null;
+  behindLinks: ReadonlyArray<string>;
 };
 
-const world: World = { turns: [], restores: [], changedSince: [], failNext: null };
+const world: World = {
+  turns: [],
+  restores: [],
+  changedSince: [],
+  failNext: null,
+  behindLinks: [],
+};
 
 const TEXTS: Readonly<Record<string, string>> = {
   'run-1 launch-memo.md before': MEMO_BEFORE,
@@ -132,10 +139,17 @@ const restore = ({ args }: RestoreArgs): FolderRestoreResult => {
     throw new Error(message);
   }
   const target = world.turns.find((turn) => turn.runId === args.runId);
-  const paths = args.relativePaths ?? target?.changes.map((change) => change.relativePath) ?? [];
+  const asked = args.relativePaths ?? target?.changes.map((change) => change.relativePath) ?? [];
+  const paths = asked.filter((path) => !world.behindLinks.includes(path));
   const blocked = world.changedSince.filter((path) => paths.includes(path));
   if (blocked.length > 0 && !args.isForced) {
-    return { status: 'changedSince', changedSince: blocked, turn: null, kept: [] };
+    return {
+      status: 'changedSince',
+      changedSince: blocked,
+      turn: null,
+      kept: [],
+      leftBehindLinks: [],
+    };
   }
   world.changedSince = [];
   const manifest = testTurn({
@@ -147,7 +161,13 @@ const restore = ({ args }: RestoreArgs): FolderRestoreResult => {
     changes: paths.map((relativePath) => ({ relativePath })),
   });
   world.turns = [manifest, ...world.turns];
-  return { status: 'restored', changedSince: blocked, turn: manifest, kept: [] };
+  return {
+    status: 'restored',
+    changedSince: blocked,
+    turn: manifest,
+    kept: [],
+    leftBehindLinks: world.behindLinks,
+  };
 };
 
 let useAppStore: StoryStore;
@@ -162,6 +182,7 @@ beforeEach(async () => {
   world.restores = [];
   world.changedSince = [];
   world.failNext = null;
+  world.behindLinks = [];
   stubStoryInvoke({
     file_versions_folder_list_turns: () => world.turns,
     file_versions_folder_read: read,
@@ -357,6 +378,43 @@ describe('ChangesPane', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByText('Restored launch-memo.md to before reply 2.')).toBeDefined();
+  });
+
+  it('keeps the words of a finished sentence as they are, the name of a session or a file first', async () => {
+    world.failNext = 'build the faq is writing in acme-notes. Undo once that turn ends.';
+    render(<ChangesPane sessionId={sessionId} />);
+
+    fireEvent.click(
+      await (
+        await detail({ name: 'launch-memo.md' })
+      ).findByRole('button', { name: /Restore to before reply 2/ }),
+    );
+
+    await screen.findByText(
+      'build the faq is writing in acme-notes. Undo once that turn ends. The file is as it was.',
+    );
+  });
+
+  it('says which file an undo left with its name as it is, and undoes the rest', async () => {
+    world.behindLinks = ['faq.md'];
+    render(<ChangesPane sessionId={sessionId} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Undo changes from this reply/ }));
+
+    const title = await screen.findByText('Restored 1 of 2 files');
+    const band = title.closest<HTMLElement>('[role="status"]');
+    if (band === null) {
+      throw new Error('the restore band is missing');
+    }
+    screen.getByText("faq.md wasn't touched: its folder is a link now.");
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    await waitFor(() =>
+      expect(row({ name: 'launch-memo.md, reply 2' }).textContent).toContain('Restored'),
+    );
+    fireEvent.click(within(band).getByRole('button', { name: 'Undo restore' }));
+    await waitFor(() =>
+      expect(row({ name: 'launch-memo.md, reply 2' }).textContent).toContain('+1'),
+    );
   });
 
   it('reads the turns again when the window gets focus, so another window shows', async () => {

@@ -300,10 +300,20 @@ const GIT_LATER_STATES: ReadonlyArray<GitLaterState> = [
   'missing',
   'publish',
   'publish-secret',
+  'publish-looks',
+  'publish-key',
+  'publish-key-waits',
   'publish-failed',
 ];
 
-const PICK_STATES: ReadonlyArray<PickSceneState> = ['code', 'docs', 'inside', 'big'];
+const PICK_STATES: ReadonlyArray<PickSceneState> = [
+  'code',
+  'docs',
+  'inside',
+  'big',
+  'local',
+  'mixed',
+];
 
 const FOLDERS_STATES: ReadonlyArray<FoldersSceneState> = ['home', 'settings'];
 

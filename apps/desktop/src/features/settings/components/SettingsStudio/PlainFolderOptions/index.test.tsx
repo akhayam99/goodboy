@@ -111,7 +111,9 @@ describe('the options of a plain folder row', () => {
     );
     expect(useAppStore.getState().folderPurpose[NOTES_ID]).toBe('code');
     expect(await storedFace()).toBe('code');
-    expect(screen.getByText(/Track it with git for branches and pull requests/)).toBeDefined();
+    expect(
+      screen.getByText(/Agents edit the code in place, and every change can be restored./),
+    ).toBeDefined();
   });
 
   it('keeps the old face with the error beside it when the write fails', async () => {

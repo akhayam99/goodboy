@@ -72,7 +72,7 @@ A Mac and Windows disk opens `readme.md` when the file is `README.md`, so `exist
 A person moves a file and leaves a link at its old name, so the file behind a name may be one the list never showed. `resolve_session_path` never follows a link, and `folder_links.rs` replaces or removes the link itself:
 
 - A link counts as changed since, so the restore asks. Its target is kept in the turn record (`before_link`), and **Undo restore** makes the link again.
-- A file whose folder is a link now is left alone and named in the error, and the other files of the reply go back.
+- A file whose folder is a link now is left alone and the other files of the reply go back. The answer is still `restored`, with that file in `leftBehindLinks`, so the screen says **Restored 1 of 2 files** and Undo restore works. When no file went back the status is `leftBehindLinks` and the screen says that it failed.
 - `file_versions_restore` can't ask, so it refuses a link.
 
 Windows reads a junction as a link too, and only `remove_dir` takes one away.

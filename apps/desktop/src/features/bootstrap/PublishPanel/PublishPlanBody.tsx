@@ -7,6 +7,7 @@ import { HistorySecrets } from './HistorySecrets';
 import { LabeledInput } from './LabeledInput';
 import { publishChangeLineOf } from './publishChangeLineOf';
 import { PublishFileList } from './PublishFileList';
+import { REPOSITORY_CREATED } from './repositoryCreated';
 import type { PublishForm } from './usePublishForm';
 
 type Props = {
@@ -67,12 +68,15 @@ export const PublishPlanBody = ({ project, form }: Props) => {
           placement="inline"
           role="status"
           title={publishChangeLineOf({ changed: form.changed, name: project.name })}
+          body={form.hasCreated ? REPOSITORY_CREATED : null}
         />
       )}
       <HistorySecrets
         rootPath={project.rootPath}
         looked={form.looked}
         isDisabled={isBusy || isOnline}
+        isChecking={isReading}
+        onCheck={() => void read()}
       />
       <PublishFileList
         key={form.changed === null ? 'shown' : plan.plan.listId}

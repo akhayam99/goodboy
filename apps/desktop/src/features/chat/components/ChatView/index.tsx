@@ -19,7 +19,6 @@ import {
 import { useTranscriptItems } from '../../hooks/useTranscriptItems';
 import { clusterOperations } from '../../utils/cluster-operations';
 import { conversationRows } from '../../utils/conversationRows';
-import { livePhraseOf } from '../../utils/livePhraseOf';
 import { permissionFor, toolStatus } from '../../utils/toolStatus';
 import { turnFootersFor } from '../../utils/turnOutcome';
 import { useProviderHealth } from '../../../../shared/hooks/useProviderHealth';
@@ -60,7 +59,7 @@ import { useMarkAgentViewed } from './useMarkAgentViewed';
 import { useRetryRun } from './useRetryRun';
 import { isTurnThinking } from '../../utils/isTurnThinking';
 import { turnStateOf } from './turnStateOf';
-import { waitingForOf } from './waitingForOf';
+import { useLivePhrase } from './useLivePhrase';
 import { useTurnEndAnnouncement } from './useTurnEndAnnouncement';
 import type { OpenTranscriptAt } from '../../openTranscriptAt';
 import type { ConversationStop } from '../../../../shared/types/conversationStop';
@@ -246,21 +245,13 @@ export const ChatView = ({
           isLastClusterRunning: lastClusterRunning,
         });
   const thinkingStartedAt = turnStateForRun.kind === 'running' ? turnStateForRun.startedAt : null;
-  const projectName = useAppStore((s) =>
-    selectedRun?.mountId === undefined
-      ? null
-      : ((s.sessionProjectMounts[session.id] ?? []).find(
-          (mount) => mount.mountId === selectedRun?.mountId,
-        )?.mountName ?? null),
-  );
-  const thinkingPhrase = useMemo(
-    () => livePhraseOf({ lastItem, project: projectName }),
-    [lastItem, projectName],
-  );
-  const waitingFor = useMemo(
-    () => waitingForOf({ agents: phaseRuns, parentId: selectedAgentId }),
-    [phaseRuns, selectedAgentId],
-  );
+  const { phrase: thinkingPhrase, waitingFor } = useLivePhrase({
+    sessionId: session.id,
+    agentId: selectedAgentId,
+    mountId: selectedRun?.mountId,
+    agents: phaseRuns,
+    lastItem,
+  });
 
   useTranscriptViewport({ hostRef: fadeHostRef, pin, isAskOpen: list.count > 0 });
 

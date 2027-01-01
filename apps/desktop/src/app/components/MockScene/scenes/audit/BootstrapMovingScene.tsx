@@ -17,6 +17,7 @@ export const BootstrapMovingScene = () => {
     useAppStore.setState({
       projects: [{ ...seeded, name: 'cascadia', kind: 'repo' }],
       sessionProjectMounts: { [SESSION.id]: [] },
+      selectedAgentId: {},
       bootstrapPhase: {
         [seeded.id]: {
           stage: 'moving',

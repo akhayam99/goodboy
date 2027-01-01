@@ -96,6 +96,15 @@ const deferred = <T,>(): Deferred<T> => {
 };
 
 const FOLDER_ANSWERS = {
+  folder_git_probe: {
+    path: LEDGER,
+    state: 'tracked',
+    rootPath: LEDGER,
+    branch: 'main',
+    remoteUrl: null,
+    commitCount: 4,
+    hasRemoteBranch: true,
+  },
   find_code_folders: { lookedIn: [], cut: null, folders: [] },
   validate_git_repo: (args: unknown) =>
     pathOf({ args }) === LEDGER ? repoAt({ path: LEDGER }) : missingAt({ path: pathOf({ args }) }),

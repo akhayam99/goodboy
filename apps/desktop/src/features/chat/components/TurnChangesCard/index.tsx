@@ -34,9 +34,13 @@ const NO_RESTORED: Readonly<Record<string, string>> = {};
 const OUTCOME_TONE = {
   ask: 'warning',
   done: 'success',
+  partial: 'warning',
+  left: 'danger',
   nothing: 'info',
   failed: 'danger',
 } as const satisfies Record<RestoreOutcome['kind'], NoticeTone>;
+
+const ALERTING: ReadonlySet<RestoreOutcome['kind']> = new Set(['ask', 'left', 'failed']);
 
 export const TurnChangesCard = ({ sessionId, runId }: Props) => {
   const folders = useAppStore(useShallow((state) => historyFoldersOf({ state, sessionId })));
@@ -140,7 +144,10 @@ export const TurnChangesCard = ({ sessionId, runId }: Props) => {
         </>
       );
     }
-    if (outcome.kind === 'done') {
+    if (
+      outcome.kind === 'done' ||
+      (outcome.kind === 'partial' && outcome.target.scope === 'turn')
+    ) {
       return (
         <Button
           variant="secondary"
@@ -152,7 +159,7 @@ export const TurnChangesCard = ({ sessionId, runId }: Props) => {
         </Button>
       );
     }
-    if (outcome.kind === 'failed') {
+    if (outcome.kind === 'failed' || outcome.kind === 'left') {
       return (
         <Button
           variant="secondary"
@@ -207,7 +214,7 @@ export const TurnChangesCard = ({ sessionId, runId }: Props) => {
         <Notice
           tone={OUTCOME_TONE[outcome.kind]}
           placement="transcript"
-          role={outcome.kind === 'ask' || outcome.kind === 'failed' ? 'alert' : 'status'}
+          role={ALERTING.has(outcome.kind) ? 'alert' : 'status'}
           title={copy.title}
           body={outcome.kind === 'failed' ? outcome.message : copy.body}
           actions={outcomeActions()}

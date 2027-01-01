@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/core', async () => {
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -86,6 +86,26 @@ describe('the Changes scenes of acme-notes', () => {
       screen.getByRole('button', { name: 'launch-memo.md, reply 3' }).textContent,
     ).not.toContain('Restored');
   });
+
+  it.each(['u26-nogit-changes-partial-light', 'u26-nogit-session-chat-partial-dark'] as const)(
+    '%s names the file that an undo left and takes the other one back',
+    async (name) => {
+      await mount({ name });
+
+      const band = screen
+        .getByText('Restored 1 of 2 files')
+        .closest<HTMLElement>('[role="status"]');
+      if (band === null) {
+        throw new Error('the band is missing');
+      }
+      screen.getByText("faq.md wasn't touched: its folder is a link now.");
+      expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+      fireEvent.click(within(band).getByRole('button', { name: 'Undo restore' }));
+      await settle();
+
+      expect(screen.queryByText('Restored 1 of 2 files')).toBeNull();
+    },
+  );
 
   it('picks the new summary.md and offers to remove it', async () => {
     await mount({ name: 'u26-nogit-changes-added-dark' });

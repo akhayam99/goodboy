@@ -28,12 +28,13 @@ export const worktreeTargetOf = ({ state, path, now }: Params): WorktreeActionTa
     mountId: folder.mountId,
   }).length;
   const status = storageFolderStatus({ folder, liveTerminals });
+  const bucket = storageFolderBucket({ folder, now });
   return {
     kind: 'worktree',
     facts: {
       path: folder.path,
-      isInUse: folder.origin === 'in-use',
-      isKept: storageFolderBucket({ folder, now }) === 'kept',
+      isInUse: bucket === 'in-use',
+      isKept: bucket === 'kept',
       removeIntent: worktreeRemoveIntentOf({ folder, status }),
       onReveal: () => revealInFileManager({ path: folder.path }),
       onEditor: () => openFolder({ path: folder.path }),

@@ -9,7 +9,9 @@ import type {
   PublishRemote,
 } from '../../../../store/slices/bootstrap/publishProject/publishTypes';
 import { hasListChanged, type AgreedList } from '../hasListChanged';
+import { heldKeyOf } from '../heldKeyOf';
 import { offeredChoiceOf } from '../offeredChoiceOf';
+import { publishGapOf } from '../publishGapOf';
 import { publishFilesOf, type PublishFiles } from '../publishFilesOf';
 import { useLookedAt, type LookedAtModel } from '../useLookedAt';
 import { usePublishPlan, type PublishPlanModel } from '../usePublishPlan';
@@ -63,6 +65,8 @@ export type PublishForm = {
   readonly changed: PublishChange | null;
   readonly isBusy: boolean;
   readonly isOnline: boolean;
+  readonly hasCreated: boolean;
+  readonly gap: string | null;
   readonly publish: (() => void) | null;
   readonly retry: (() => void) | null;
 };
@@ -126,6 +130,7 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
   const [failure, setFailure] = useState<PublishFailure | null>(null);
   const [agreed, setAgreed] = useState<AgreedList | null>(null);
   const [wasCommitted, setWasCommitted] = useState(false);
+  const [hasCreated, setHasCreated] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
 
   useEffect(() => {
@@ -168,6 +173,7 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
     if (remoteUrl !== null && where === 'github') {
       setFields((current) => ({ ...current, address: remoteUrl }));
       setPicked('address');
+      setHasCreated(true);
     }
   };
 
@@ -191,7 +197,7 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
         return;
       }
       if (result.kind === 'changed') {
-        setAgreed({ listId: request.plan.listId, commit: null });
+        setAgreed({ listId: null, commit: null });
         setWasCommitted(result.wasCommitted);
         keepRepository({ remoteUrl: result.remoteUrl });
         plan.show({ plan: result.plan });
@@ -210,6 +216,7 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
   const choice = shown === null ? null : offeredChoiceOf({ plan: shown, included, leftOut });
   const hasChoice = choice !== null && choice.include.length + choice.leaveOut.length > 0;
   const commit = hasChanged || (hasChoice && from === undefined) ? null : (agreed?.commit ?? null);
+  const hasAuthor = shown !== null && canUseAuthor({ plan: shown, fields });
   const isReady =
     remote !== null &&
     shown !== null &&
@@ -217,8 +224,8 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
     !plan.isLoading &&
     files !== null &&
     files.count > 0 &&
-    (isOnline || looked.isDone) &&
-    canUseAuthor({ plan: shown, fields });
+    (isOnline || looked.unseenCount === 0) &&
+    hasAuthor;
   const start = isReady
     ? () =>
         void run({
@@ -236,6 +243,27 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
         })
     : null;
 
+  const hasKey = looked.secrets.some((secret) => heldKeyOf({ secret }) !== null);
+  const canName =
+    start === null && !isBusy && !plan.isLoading && !hasKey && files !== null && files.count > 0;
+  const gap =
+    canName && githubStatus !== null
+      ? publishGapOf({
+          target:
+            where === 'address'
+              ? { kind: 'address', hasAddress: fields.address.trim() !== '' }
+              : {
+                  kind: 'github',
+                  isSignedIn,
+                  hasName: fields.repoName.trim() !== '',
+                  isNameValid: nameCheck.kind === 'ok',
+                  visibility: fields.visibility,
+                },
+          unseenCount: isOnline ? 0 : looked.unseenCount,
+          hasAuthor,
+        })
+      : null;
+
   const changeSeen = wasCommitted ? 'after-commit' : 'before';
   const changed = hasChanged ? changeSeen : null;
 
@@ -243,11 +271,15 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
     where,
     pickWhere: ({ where: next }) => {
       setFailure(null);
+      setHasCreated(false);
       setPicked(next);
     },
     fields,
     patch: ({ patch }) => {
       setFailure(null);
+      if (patch.address !== undefined) {
+        setHasCreated(false);
+      }
       setFields((current) => ({ ...current, ...patch }));
     },
     nameProblem: nameCheck.kind === 'invalid' ? nameCheck.reason : null,
@@ -267,6 +299,8 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
     changed,
     isBusy,
     isOnline,
+    hasCreated,
+    gap,
     publish: failure === null || hasChanged ? start : null,
     retry: hasChanged ? null : start,
   };
