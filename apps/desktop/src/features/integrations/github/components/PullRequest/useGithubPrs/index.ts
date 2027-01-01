@@ -10,6 +10,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { ghInboxPullRequests, tauriGhRunner } from '../../../github';
+import { useLatestFetch } from '../../../../hooks/useLatestFetch';
 import { linkedTaskKey, useLinkedExternalIds } from '../../../../hooks/useLinkedExternalIds';
 import { compareIsoDesc } from '../../../../../../shared/utils/compareIsoDesc';
 
@@ -75,8 +76,10 @@ export const useGithubPrs = ({ workspaceId, rootPath, isEnabled = true }: HookPa
   const [pullRequests, setPullRequests] = useState<ReadonlyArray<GithubInboxPullRequest>>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const beginFetch = useLatestFetch();
 
   const fetchPrs = useCallback(async () => {
+    const isStale = beginFetch();
     if (!isEnabled) {
       setPullRequests([]);
       setLoading(false);
@@ -87,17 +90,29 @@ export const useGithubPrs = ({ workspaceId, rootPath, isEnabled = true }: HookPa
     setError(null);
     try {
       const slug = await detectRepoSlug(tauriGhRunner, rootPath, workspaceId);
+      if (isStale()) {
+        return;
+      }
       if (slug == null) {
         setPullRequests([]);
         return;
       }
-      setPullRequests(await ghInboxPullRequests(slug, { cwd: rootPath, workspaceId }));
+      const rows = await ghInboxPullRequests(slug, { cwd: rootPath, workspaceId });
+      if (isStale()) {
+        return;
+      }
+      setPullRequests(rows);
     } catch (fetchError) {
+      if (isStale()) {
+        return;
+      }
       setError(formatError(fetchError));
     } finally {
-      setLoading(false);
+      if (!isStale()) {
+        setLoading(false);
+      }
     }
-  }, [isEnabled, rootPath, workspaceId]);
+  }, [beginFetch, isEnabled, rootPath, workspaceId]);
 
   useEffect(() => {
     void fetchPrs();

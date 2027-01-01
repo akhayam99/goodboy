@@ -110,6 +110,8 @@ export const useGitlabIssues = ({ workspaceId, isEnabled = true }: HookParams): 
     }
     if (!host) {
       setIssues([]);
+      setLoading(false);
+      setError(null);
       return;
     }
     setLoading(true);
