@@ -19,16 +19,16 @@ This release gets your agents' files into the pages they work on, GitHub include
 ### Improved
 
 #### Files an agent puts in a page
-<!-- gb area=agents pr=0 -->
+<!-- gb area=agents pr=3034 -->
 
 An agent can now attach the files of a project that works in its own folder, and the ones it made in a session with no project. It also presses a menu entry or a link that opens a file chooser. When a page shows no sign of the files, the agent looks at the page and tells you, instead of saying it's done.
 
 ### Fixed
 
-- Fixed a picture that stayed on "Uploading" when an agent added it to a GitHub description or comment. <!-- gb area=agents pr=0 -->
-- Fixed the Mac turning `--` into a long dash and straight quotes into curly ones while you type. <!-- gb area=app pr=0 -->
-- Fixed files that got lost when an agent attached them on a busy page. <!-- gb area=agents pr=0 -->
-- Fixed an upload that worked being told as failed when the page lists its files away from the button. <!-- gb area=agents pr=0 -->
+- Fixed a picture that stayed on "Uploading" when an agent added it to a GitHub description or comment. <!-- gb area=agents pr=3034 -->
+- Fixed the Mac turning `--` into a long dash and straight quotes into curly ones while you type. <!-- gb area=app pr=3034 -->
+- Fixed files that got lost when an agent attached them on a busy page. <!-- gb area=agents pr=3034 -->
+- Fixed an upload that worked being told as failed when the page lists its files away from the button. <!-- gb area=agents pr=3034 -->
 
 ## Goodboy v0.78.0
 
