@@ -1,5 +1,6 @@
 import type { Project } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
+import { readPublishPlan } from '../../../../shared/lib/folderPublish/readPublishPlan';
 import { projectLinkRemote } from '../../../../shared/lib/repo';
 import type { GetFn, SetFn } from '../../../slice-types';
 import { commitForPublish } from './commitForPublish';
@@ -54,21 +55,35 @@ export const publishHeldFolder = async ({
   const progress: PublishProgress = {
     step: 'read',
     remoteUrl: remote.kind === 'address' && from !== undefined ? remote.url : null,
+    commit: from === undefined ? null : (request.commit ?? null),
+    lookedAt: request.lookedAt,
     link: null,
     isUp: from === 'finish',
+  };
+  const takeBack = async (): Promise<void> => {
+    const { link } = progress;
+    progress.link = null;
+    if (link?.added === true && !progress.isUp) {
+      await takeLinkBack({ get, project, link });
+    }
   };
   try {
     if (from === undefined) {
       const changed = await commitForPublish({ ...held, progress });
       if (changed !== null) {
-        return { kind: 'changed', plan: changed };
+        return { kind: 'changed', plan: changed, wasCommitted: false, remoteUrl: null };
       }
       await linkTheAddress({ ...held, progress });
     }
     if (from !== 'finish') {
       progress.step = 'push';
       throwIfLost();
-      await pushMain({ project, progress });
+      const pushed = await pushMain({ project, progress });
+      if (pushed === 'changed') {
+        await takeBack();
+        const plan = await readPublishPlan({ path: project.rootPath });
+        return { kind: 'changed', plan, wasCommitted: true, remoteUrl: progress.remoteUrl };
+      }
     }
     progress.step = 'finish';
     throwIfLost();
@@ -76,14 +91,13 @@ export const publishHeldFolder = async ({
     await finishPublish({ set, get, project, remoteUrl });
     return { kind: 'published', remoteUrl };
   } catch (error) {
-    if (progress.link?.added === true && !progress.isUp) {
-      await takeLinkBack({ get, project, link: progress.link });
-    }
+    await takeBack();
     return {
       kind: 'failed',
       step: progress.step,
       message: formatError(error),
       remoteUrl: progress.remoteUrl,
+      ...(progress.commit !== null && { commit: progress.commit, lookedAt: progress.lookedAt }),
     };
   }
 };

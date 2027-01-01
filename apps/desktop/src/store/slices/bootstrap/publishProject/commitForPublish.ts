@@ -1,11 +1,15 @@
-import type { FirstCommitPlan, Project } from '@goodboy/types';
-import { commitFolder, folderPublishPlan } from '../../../../shared/lib/folderGit';
-import { isSamePlan } from './isSamePlan';
+import type { Project } from '@goodboy/types';
+import { commitPublishList } from '../../../../shared/lib/folderPublish/commitPublishList';
+import type { PublishPlan } from '../../../../shared/lib/folderPublish/publishPlan';
+import { readPublishPlan } from '../../../../shared/lib/folderPublish/readPublishPlan';
+import { CommandError } from '../../../../shared/lib/invokeCommand';
 import type { PublishProgress } from './publishProgress';
 import type { PublishProjectParams } from './publishTypes';
-import { secretInHistoryLineOf } from './secretInHistoryLineOf';
 
-type Params = Pick<PublishProjectParams, 'plan' | 'include' | 'leaveOut' | 'author'> & {
+type Params = Pick<
+  PublishProjectParams,
+  'plan' | 'include' | 'leaveOut' | 'lookedAt' | 'author' | 'commit'
+> & {
   readonly project: Project;
   readonly progress: PublishProgress;
   readonly throwIfLost: () => void;
@@ -18,25 +22,39 @@ export const commitForPublish = async ({
   plan,
   include,
   leaveOut,
+  lookedAt,
   author,
-}: Params): Promise<FirstCommitPlan | null> => {
+  commit,
+}: Params): Promise<PublishPlan | null> => {
+  const path = project.rootPath;
   progress.step = 'read';
-  const found = await folderPublishPlan({ path: project.rootPath });
-  const secretLine = secretInHistoryLineOf({ names: found.secretsInHistory });
-  if (secretLine !== null) {
-    throw new Error(secretLine);
+  const found = await readPublishPlan({ path });
+  if (commit !== undefined && found.settledCommit === commit) {
+    progress.commit = commit;
+    return null;
   }
-  if (!isSamePlan({ shown: plan, found })) {
+  if (commit !== undefined || found.listId !== plan.listId) {
     return found;
   }
   progress.step = 'commit';
   throwIfLost();
-  await commitFolder({
-    path: project.rootPath,
-    include,
-    leaveOut,
-    message: found.start === 'changes' ? `Update ${project.name}` : 'Initial commit',
-    ...(author !== undefined && { author }),
-  });
-  return null;
+  try {
+    const made = await commitPublishList({
+      path,
+      listId: plan.listId,
+      include,
+      leaveOut,
+      lookedAt,
+      message: found.start === 'changes' ? `Update ${project.name}` : 'Initial commit',
+      ...(author !== undefined && { author }),
+    });
+    progress.commit = made.commit;
+    progress.lookedAt = made.lookedAt;
+    return null;
+  } catch (error) {
+    if (error instanceof CommandError && error.kind === 'list_changed') {
+      return readPublishPlan({ path });
+    }
+    throw error;
+  }
 };

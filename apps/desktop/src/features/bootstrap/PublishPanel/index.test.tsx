@@ -13,7 +13,12 @@ vi.mock('../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { aProject, aWorkspace } from '@goodboy/types/testing';
-import type { FirstCommitEntry, FirstCommitPlan } from '@goodboy/types';
+import type { FirstCommitEntry } from '@goodboy/types';
+import type {
+  HistorySecret,
+  PublishPlan,
+  SecretVersion,
+} from '../../../shared/lib/folderPublish/publishPlan';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -60,7 +65,7 @@ const entryOf = ({ key, ...rest }: EntryParams): FirstCommitEntry => ({
   ...rest,
 });
 
-const PLAN: FirstCommitPlan = {
+const PLAN: PublishPlan = {
   rootPath: project.rootPath,
   start: 'no_git',
   branch: 'main',
@@ -74,10 +79,14 @@ const PLAN: FirstCommitPlan = {
   hasIgnoreFile: false,
   secretsInHistory: [],
   nested: ['app'],
+  listId: 'first',
+  settledCommit: null,
 };
 
+const COMMIT = 'c'.repeat(40);
+
 let useAppStore: StoryStore;
-let plan: FirstCommitPlan;
+let plan: PublishPlan;
 let answers: PublishResult[];
 let asked: PublishProjectParams[];
 
@@ -162,6 +171,7 @@ describe('PublishPanel', () => {
         plan: PLAN,
         include: [],
         leaveOut: [],
+        lookedAt: [],
       },
     ]);
     await screen.findByText('harborline is published.');
@@ -213,7 +223,13 @@ describe('PublishPanel', () => {
 
   it('retries with only the choices that the new list still offers', async () => {
     answers = [
-      { kind: 'failed', step: 'push', message: 'Permission denied', remoteUrl: REPO_URL },
+      {
+        kind: 'failed',
+        step: 'push',
+        message: 'Permission denied',
+        remoteUrl: REPO_URL,
+        commit: COMMIT,
+      },
       { kind: 'published', remoteUrl: REPO_URL },
     ];
     const { onPublished } = renderPanel();
@@ -224,6 +240,8 @@ describe('PublishPanel', () => {
     plan = {
       ...PLAN,
       start: 'changes',
+      listId: 'second',
+      settledCommit: COMMIT,
       entries: [
         entryOf({ key: 'src/', files: 22, canToggle: false }),
         entryOf({ key: 'node_modules/', files: 900, canToggle: false }),
@@ -237,7 +255,7 @@ describe('PublishPanel', () => {
 
     await waitFor(() => expect(onPublished).toHaveBeenCalledOnce());
     expect(asked[0]).toMatchObject({ include: ['node_modules/'], leaveOut: ['notes.txt'] });
-    expect(asked[1]).toMatchObject({ plan, include: [], leaveOut: [] });
+    expect(asked[1]).toMatchObject({ plan, include: [], leaveOut: [], commit: COMMIT });
   });
 
   it('keeps a choice that the new list still offers', async () => {
@@ -256,6 +274,60 @@ describe('PublishPanel', () => {
 
     await waitFor(() => expect(onPublished).toHaveBeenCalledOnce());
     expect(asked[1]).toMatchObject({ include: ['node_modules/'], leaveOut: ['notes.txt'] });
+  });
+
+  it('asks again when the files changed after the commit, and never sends them with Retry', async () => {
+    answers = [
+      {
+        kind: 'failed',
+        step: 'push',
+        message: 'Permission denied',
+        remoteUrl: REPO_URL,
+        commit: COMMIT,
+      },
+      { kind: 'published', remoteUrl: REPO_URL },
+    ];
+    renderPanel();
+    await pickPrivate();
+    plan = {
+      ...PLAN,
+      start: 'changes',
+      listId: 'second',
+      entries: [entryOf({ key: 'src/', files: 23, canToggle: false }), entryOf({ key: 'pay.md' })],
+    };
+    publish();
+
+    await screen.findByText('Publishing main failed');
+    await screen.findByText(
+      'The files changed since you looked. Check the list, then press Publish.',
+    );
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    screen.getByText('pay.md');
+    publish();
+
+    await waitFor(() => expect(asked).toHaveLength(2));
+    expect(asked[1]?.plan.listId).toBe('second');
+    expect(asked[1]?.commit).toBeUndefined();
+  });
+
+  it('says that nothing went online when a commit came in before the push', async () => {
+    const changed = { ...PLAN, listId: 'second', entries: [entryOf({ key: 'pay.md' })] };
+    answers = [
+      { kind: 'changed', plan: changed, wasCommitted: true, remoteUrl: REPO_URL },
+      { kind: 'published', remoteUrl: REPO_URL },
+    ];
+    renderPanel();
+    await pickPrivate();
+    publish();
+
+    await screen.findByText(
+      'Nothing went online, because harborline changed meanwhile. Check the list, then press Publish.',
+    );
+    screen.getByText('pay.md');
+    publish();
+
+    await waitFor(() => expect(asked).toHaveLength(2));
+    expect(asked[1]?.remote).toEqual({ kind: 'address', url: REPO_URL });
   });
 
   it('retries only the last write when main is already online', async () => {
@@ -297,8 +369,8 @@ describe('PublishPanel', () => {
   });
 
   it('shows the new list when the files changed since the person looked', async () => {
-    const changed = { ...PLAN, entries: [entryOf({ key: 'src/', files: 30 })] };
-    answers = [{ kind: 'changed', plan: changed }];
+    const changed = { ...PLAN, listId: 'second', entries: [entryOf({ key: 'src/', files: 30 })] };
+    answers = [{ kind: 'changed', plan: changed, wasCommitted: false, remoteUrl: null }];
     renderPanel();
     await pickPrivate();
     publish();
@@ -309,16 +381,6 @@ describe('PublishPanel', () => {
     screen.getByText('30 files go online.');
     screen.getByRole('list', { name: 'What goes online' });
     screen.getByRole('button', { name: 'Publish' });
-  });
-
-  it('cannot publish a secret that is in an earlier commit', async () => {
-    plan = { ...PLAN, start: 'changes', secretsInHistory: ['.env'] };
-    renderPanel();
-
-    await screen.findByText('.env is in an earlier commit and would go online.');
-    fireEvent.click(screen.getByRole('tab', { name: 'Private' }));
-    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 
   it('asks for a name and an email only when git has none', async () => {
@@ -438,5 +500,150 @@ describe('PublishPanel without GitHub', () => {
     renderPanel();
 
     await screen.findByText('Connected as mara-quint');
+  });
+});
+
+type VersionParams = Partial<SecretVersion> & Pick<SecretVersion, 'blob'>;
+
+const versionOf = ({ blob, ...rest }: VersionParams): SecretVersion => ({
+  blob,
+  commit: 'a1b2c3d'.padEnd(40, '0'),
+  date: Date.UTC(2026, 2, 12, 12) / 1000,
+  title: 'Add registry',
+  held: null,
+  hint: null,
+  ...rest,
+});
+
+type SecretParams = {
+  readonly path: string;
+  readonly versions?: ReadonlyArray<SecretVersion>;
+};
+
+const secretOf = ({ path, versions = [versionOf({ blob: `blob-${path}` })] }: SecretParams) =>
+  ({ path, versions }) satisfies HistorySecret;
+
+const tick = ({ path }: SecretParams) =>
+  fireEvent.click(screen.getByRole('checkbox', { name: `No secret in it: ${path}` }));
+
+describe('PublishPanel with secret names in earlier commits', () => {
+  it('asks to look at a file, shows its text and sends what was looked at', async () => {
+    const versions = [
+      versionOf({ blob: 'b2', commit: null, date: null, title: null }),
+      versionOf({ blob: 'b1', hint: { kind: 'line', line: 3 } }),
+    ];
+    plan = { ...PLAN, historySecrets: [secretOf({ path: '.npmrc', versions })] };
+    const asks: unknown[] = [];
+    stubStoryInvoke({
+      folder_git_publish_plan: () => plan,
+      worktree_file_sides: (args: unknown) => {
+        asks.push(args);
+        return { old: null, new: '_authToken=${NPM_TOKEN}', too_large: false };
+      },
+    });
+    renderPanel();
+    await pickPrivate();
+
+    screen.getByText('1 file in earlier commits may hold a secret');
+    screen.getByText('Not in a commit yet');
+    screen.getByText('Line 3 sets a password or token.');
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+    const line = 'a1b2c3d, Mar 12, 2026, Add registry';
+    fireEvent.click(screen.getByRole('button', { name: `Show text of .npmrc, ${line}` }));
+    await screen.findByText('_authToken=${NPM_TOKEN}');
+    expect(asks).toEqual([
+      expect.objectContaining({ path: '.npmrc', newRev: versions[1]?.commit }),
+    ]);
+
+    tick({ path: '.npmrc' });
+    publish();
+
+    await waitFor(() => expect(asked).toHaveLength(1));
+    expect(asked[0]?.lookedAt).toEqual([{ path: '.npmrc', blobs: ['b2', 'b1'] }]);
+  });
+
+  it('waits for every file, counts them and forgets the ticks when it is opened again', async () => {
+    const paths = Array.from({ length: 12 }, (_, index) => `app${index + 1}/.npmrc`);
+    plan = { ...PLAN, historySecrets: paths.map((path) => secretOf({ path })) };
+    renderPanel();
+    await pickPrivate();
+
+    screen.getByText('12 files in earlier commits may hold a secret');
+    paths.slice(1).forEach((path) => tick({ path }));
+    screen.getByText('11 of 12 ticked');
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+    tick({ path: 'app1/.npmrc' });
+    screen.getByRole('button', { name: 'Publish' });
+
+    cleanup();
+    renderPanel();
+    await pickPrivate();
+    screen.getByText('0 of 12 ticked');
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+  });
+
+  it('a real key has no tick and comes first', async () => {
+    const held = versionOf({ blob: 'b1', held: 'private_key' });
+    plan = {
+      ...PLAN,
+      historySecrets: [
+        secretOf({ path: '.npmrc' }),
+        secretOf({ path: 'deploy/id_rsa', versions: [versionOf({ blob: 'b2' }), held] }),
+      ],
+    };
+    renderPanel();
+    await pickPrivate();
+    tick({ path: '.npmrc' });
+
+    screen.getByText('1 file in earlier commits holds a key');
+    screen.getByText('Holds a private key');
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+  });
+
+  it('shows a failed push after the ticks, keeps them, and drops the one that changed', async () => {
+    const first = secretOf({ path: '.npmrc' });
+    plan = { ...PLAN, historySecrets: [first] };
+    answers = [
+      {
+        kind: 'failed',
+        step: 'push',
+        message: 'Permission denied',
+        remoteUrl: REPO_URL,
+        commit: COMMIT,
+        lookedAt: [{ path: 'secrets.yaml', blobs: ['blob-secrets.yaml'] }],
+      },
+      { kind: 'failed', step: 'push', message: 'Permission denied', remoteUrl: REPO_URL },
+    ];
+    renderPanel();
+    await pickPrivate();
+    tick({ path: '.npmrc' });
+    plan = {
+      ...PLAN,
+      listId: 'second',
+      settledCommit: COMMIT,
+      historySecrets: [first, secretOf({ path: 'secrets.yaml' })],
+    };
+    publish();
+
+    await screen.findByText('Publishing main failed');
+    await screen.findByText('2 of 2 ticked');
+    plan = {
+      ...plan,
+      listId: 'third',
+      settledCommit: null,
+      historySecrets: [secretOf({ path: '.npmrc', versions: [versionOf({ blob: 'new' })] })],
+    };
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('checkbox', { name: 'No secret in it: .npmrc' })).toHaveProperty(
+        'checked',
+        false,
+      ),
+    );
+    screen.getByText('Publishing main failed');
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
   });
 });

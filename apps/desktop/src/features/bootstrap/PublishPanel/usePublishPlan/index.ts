@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatError } from '@goodboy/ui';
-import type { FirstCommitPlan } from '@goodboy/types';
-import { folderPublishPlan } from '../../../../shared/lib/folderGit';
+import type { PublishPlan } from '../../../../shared/lib/folderPublish/publishPlan';
+import { readPublishPlan } from '../../../../shared/lib/folderPublish/readPublishPlan';
 import { createLatestOnly } from '../../../../store/runtime/state-writes/latestOnly';
 
 type Params = {
@@ -9,11 +9,11 @@ type Params = {
 };
 
 type ShowParams = {
-  readonly plan: FirstCommitPlan;
+  readonly plan: PublishPlan;
 };
 
 type Read = {
-  readonly plan: FirstCommitPlan | null;
+  readonly plan: PublishPlan | null;
   readonly error: string | null;
   readonly isLoading: boolean;
 };
@@ -36,7 +36,7 @@ export const usePublishPlan = ({ path }: Params): PublishPlanModel => {
     const claim = latestRef.current.claim({ key: PLAN_KEY });
     setRead((current) => ({ ...current, error: null, isLoading: true }));
     try {
-      const plan = await folderPublishPlan({ path });
+      const plan = await readPublishPlan({ path });
       if (claim.isCurrent()) {
         setRead({ plan, error: null, isLoading: false });
       }

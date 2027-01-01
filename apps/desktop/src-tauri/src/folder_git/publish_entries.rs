@@ -60,14 +60,11 @@ pub(super) fn read_status(raw: &str, tracked: BTreeSet<String>) -> Result<Folder
 }
 
 fn included_bucket(path: &str) -> Bucket {
-    Bucket {
-        kind: EntryKind::Included,
-        key: match path.split_once('/') {
-            Some((folder, _)) => format!("{folder}/"),
-            None => path.to_string(),
-        },
-        ignore: Vec::new(),
-    }
+    let key = match path.split_once('/') {
+        Some((folder, _)) => format!("{folder}/"),
+        None => path.to_string(),
+    };
+    Bucket::of(EntryKind::Included, key, Vec::new())
 }
 
 struct Row {

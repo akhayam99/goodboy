@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { validateGithubRepoName, type GithubRepoVisibility } from '@goodboy/core/github';
 import type { FirstCommitPlan, Project } from '@goodboy/types';
+import type { HistorySecret } from '../../../../shared/lib/folderPublish/publishPlan';
 import { useAppStore } from '../../../../store';
 import type {
   PublishFailure,
   PublishProjectParams,
   PublishRemote,
 } from '../../../../store/slices/bootstrap/publishProject/publishTypes';
+import { hasListChanged, type AgreedList } from '../hasListChanged';
 import { offeredChoiceOf } from '../offeredChoiceOf';
 import { publishFilesOf, type PublishFiles } from '../publishFilesOf';
+import { useLookedAt, type LookedAtModel } from '../useLookedAt';
 import { usePublishPlan, type PublishPlanModel } from '../usePublishPlan';
 
 export type PublishWhere = 'github' | 'address';
@@ -42,6 +45,8 @@ type PickParams = {
   readonly where: PublishWhere;
 };
 
+export type PublishChange = 'before' | 'after-commit';
+
 export type PublishForm = {
   readonly where: PublishWhere;
   readonly pickWhere: (params: PickParams) => void;
@@ -53,8 +58,9 @@ export type PublishForm = {
   readonly included: ReadonlyArray<string>;
   readonly leftOut: ReadonlyArray<string>;
   readonly toggle: (params: KeyParams) => void;
+  readonly looked: LookedAtModel;
   readonly failure: PublishFailure | null;
-  readonly hasChanged: boolean;
+  readonly changed: PublishChange | null;
   readonly isBusy: boolean;
   readonly isOnline: boolean;
   readonly publish: (() => void) | null;
@@ -70,6 +76,10 @@ type FromParams = {
   readonly failure: PublishFailure | null;
 };
 
+type KeepParams = {
+  readonly remoteUrl: string | null;
+};
+
 type SettleParams = {
   readonly failed: PublishFailure;
 };
@@ -79,6 +89,8 @@ type RunParams = {
 };
 
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+$/;
+
+const NO_SECRETS: ReadonlyArray<HistorySecret> = [];
 
 const canUseAuthor = ({ plan, fields }: AuthorParams): boolean =>
   !plan.author.isFallback ||
@@ -100,6 +112,7 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
     return probe === undefined || probe.hasRemoteBranch ? null : probe.remoteUrl;
   });
   const plan = usePublishPlan({ path: project.rootPath });
+  const looked = useLookedAt({ secrets: plan.plan?.historySecrets ?? NO_SECRETS });
   const [picked, setPicked] = useState<PublishWhere | null>(null);
   const [fields, setFields] = useState<Fields>({
     repoName: project.name,
@@ -111,7 +124,8 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
   const [included, setIncluded] = useState<ReadonlyArray<string>>([]);
   const [leftOut, setLeftOut] = useState<ReadonlyArray<string>>([]);
   const [failure, setFailure] = useState<PublishFailure | null>(null);
-  const [hasChanged, setHasChanged] = useState(false);
+  const [agreed, setAgreed] = useState<AgreedList | null>(null);
+  const [wasCommitted, setWasCommitted] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
 
   useEffect(() => {
@@ -150,13 +164,17 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
     };
   };
 
-  const settle = async ({ failed }: SettleParams): Promise<void> => {
-    setFailure(failed);
-    if (failed.remoteUrl !== null && where === 'github') {
-      const address = failed.remoteUrl;
-      setFields((current) => ({ ...current, address }));
+  const keepRepository = ({ remoteUrl }: KeepParams): void => {
+    if (remoteUrl !== null && where === 'github') {
+      setFields((current) => ({ ...current, address: remoteUrl }));
       setPicked('address');
     }
+  };
+
+  const settle = async ({ failed }: SettleParams): Promise<void> => {
+    setFailure(failed);
+    keepRepository({ remoteUrl: failed.remoteUrl });
+    looked.keep({ lookedAt: failed.lookedAt ?? [] });
     if (failed.step !== 'head' && failed.step !== 'finish') {
       await plan.reload();
     }
@@ -165,7 +183,7 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
   const run = async ({ request }: RunParams): Promise<void> => {
     setIsBusy(true);
     setFailure(null);
-    setHasChanged(false);
+    setWasCommitted(false);
     try {
       const result = await publishProject({ projectId: project.id, ...request });
       if (result.kind === 'published') {
@@ -173,10 +191,13 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
         return;
       }
       if (result.kind === 'changed') {
+        setAgreed({ listId: request.plan.listId, commit: null });
+        setWasCommitted(result.wasCommitted);
+        keepRepository({ remoteUrl: result.remoteUrl });
         plan.show({ plan: result.plan });
-        setHasChanged(true);
         return;
       }
+      setAgreed({ listId: request.plan.listId, commit: result.commit ?? null });
       await settle({ failed: result });
     } finally {
       setIsBusy(false);
@@ -185,13 +206,18 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
 
   const remote = remoteOf();
   const shown = plan.plan;
+  const hasChanged = shown !== null && hasListChanged({ agreed, plan: shown });
+  const choice = shown === null ? null : offeredChoiceOf({ plan: shown, included, leftOut });
+  const hasChoice = choice !== null && choice.include.length + choice.leaveOut.length > 0;
+  const commit = hasChanged || (hasChoice && from === undefined) ? null : (agreed?.commit ?? null);
   const isReady =
     remote !== null &&
     shown !== null &&
+    choice !== null &&
     !plan.isLoading &&
     files !== null &&
     files.count > 0 &&
-    shown.secretsInHistory.length === 0 &&
+    (isOnline || looked.isDone) &&
     canUseAuthor({ plan: shown, fields });
   const start = isReady
     ? () =>
@@ -199,14 +225,19 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
           request: {
             remote,
             plan: shown,
-            ...offeredChoiceOf({ plan: shown, included, leftOut }),
+            ...choice,
+            lookedAt: looked.lookedAt,
             ...(shown.author.isFallback && {
               author: { name: fields.authorName.trim(), email: fields.authorEmail.trim() },
             }),
+            ...(commit !== null && { commit }),
             ...(from !== undefined && { from }),
           },
         })
     : null;
+
+  const changeSeen = wasCommitted ? 'after-commit' : 'before';
+  const changed = hasChanged ? changeSeen : null;
 
   return {
     where,
@@ -231,11 +262,12 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
         current.includes(key) ? current.filter((item) => item !== key) : [...current, key],
       );
     },
+    looked,
     failure,
-    hasChanged,
+    changed,
     isBusy,
     isOnline,
-    publish: failure === null ? start : null,
-    retry: start,
+    publish: failure === null || hasChanged ? start : null,
+    retry: hasChanged ? null : start,
   };
 };

@@ -83,7 +83,7 @@ export const PublishPanel = ({ project, onPublished, onCancel }: Props) => {
         />
       )}
       <PublishPlanBody project={project} form={form} />
-      {form.failure === null || (form.plan.plan?.secretsInHistory.length ?? 0) > 0 ? null : (
+      {form.failure === null ? null : (
         <PublishFailureNotice
           failure={form.failure}
           name={project.name}

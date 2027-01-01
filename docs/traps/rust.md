@@ -52,7 +52,7 @@ On Windows an antivirus or the search index can hold a file for a moment, and a 
 
 ### A secret name reads the same in Rust and in TypeScript
 
-`is_secret_name` (`folder_git/plan.rs`) and `isSecretPath` (`packages/core`) are two lists, both tested against `secret-name.fixture.json`. Case never counts. A name goes in both lists and in the fixture. A line for `.gitignore` is written in small letters and as the file spells it, because git can tell case apart.
+`is_secret_name` (`folder_git/secret_names.rs`) and `isSecretPath` (`packages/core`) are two lists, both tested against `secret-name.fixture.json`. Case never counts. A name goes in both lists and in the fixture. Names that only may hold a secret (`secrets.yaml`, `prod.env`) are the second list of the same Rust file, `is_likely_secret_name`: a page never gets one, and a commit leaves one out until the person ticks it. A line for `.gitignore` is written in small letters and as the file spells it, because git can tell case apart.
 
 ### A Rust test has a data folder of its own
 

@@ -179,6 +179,10 @@ fn mask_subtrees(text: &str) -> String {
     out
 }
 
+pub(crate) fn holds_known_token(text: &str) -> bool {
+    opaque().iter().any(|pattern| pattern.is_match(text))
+}
+
 pub(crate) fn redact_output(raw: &str) -> String {
     let redacted = redact_text(raw);
     home_path().replace_all(&redacted, HOME_MASK).into_owned()
