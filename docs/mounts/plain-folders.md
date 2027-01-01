@@ -46,4 +46,7 @@ A plain folder gets git only when you ask, or when git shows up by itself.
 Older versions moved a project into a worktree session named `bootstrap`. No
 screen starts that move. `convertFirstLaps` turns a project that never began it
 into a folder that works in place, and `resumeBootstrapMove` finishes or undoes
-one saved as `moving`; the folder is untouched until the copy is verified.
+one saved as `moving`; the folder is untouched until the copy is verified. An
+undo deletes the branch it cut only while that branch still points at the tip
+the move recorded. A branch that gained commits stays with its worktree, and one
+whose tip was never recorded stays too (`bootstrap_rollback`).

@@ -24,7 +24,7 @@ A pull request that adds a file `mNNN-*.ts` gets the `db-migration` label from t
 
 - A test that migrates a database to your own version and checks the result, and `registry.test.ts`, which pins every shipped body by SHA-256 and compares an upgrade from twelve sampled older versions, plus the oldest and the newest, with a fresh install. The other versions are covered by the pin, not by a run.
 - By hand, on real data: run it on a copy of a database with years of rows in it, not only on the fixture. Make the copy with `VACUUM INTO`: copying the file of a running app gives a broken copy. Keep the copy out of the repository and delete it when you finish.
-- By hand, half done: stop the app half way through the migration and start it again. It resumes at the statement where it stopped, or it goes back clean. Then open the migrated file with the version before. It must refuse it with the message for a newer database, and offer the copy. Write in the pull request what a person has to do to go back.
+- By hand, half done: stop the app half way through the migration and start it again. It resumes at the part where it stopped ([migrations.md](../architecture/migrations.md#parts-and-statements)), and the unfinished part was rolled back. Then open the migrated file with the version before. It must refuse it with the message for a newer database, and offer the copy. Write in the pull request what a person has to do to go back.
 
 ## Docs that move
 
