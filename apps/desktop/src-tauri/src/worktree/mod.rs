@@ -30,6 +30,7 @@ mod lead_edit;
 mod left_trash;
 mod link;
 mod merge_state;
+mod names_on_disk;
 mod new_branch;
 mod orphans;
 mod person_commit;

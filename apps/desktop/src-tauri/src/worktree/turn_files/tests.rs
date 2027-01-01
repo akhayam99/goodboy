@@ -320,3 +320,55 @@ fn files_with_their_accent_written_apart_are_edits_and_never_deletions() {
     assert_eq!(find(&turn.own, "Per\u{f2}.md").status, "added");
     std::fs::remove_dir_all(&dir).expect("cleanup");
 }
+
+#[test]
+fn a_file_a_person_renamed_by_case_is_edited_and_never_deleted() {
+    for is_dirty_before in [false, true] {
+        let dir = repo("file-manager-case");
+        if !crate::util::path_spelling::does_the_disk_ignore_case(&dir) {
+            return;
+        }
+        write(&dir, "Docs/Readme.md", "one\n");
+        ok(&dir, &["add", "-A"]);
+        ok(&dir, &["commit", "-q", "-m", "words"]);
+        std::fs::rename(dir.join("Docs/Readme.md"), dir.join("Docs/README.md")).expect("rename");
+        if is_dirty_before {
+            write(&dir, "Docs/README.md", "one\nmine\n");
+        }
+        let start = before(&dir);
+        write(&dir, "Docs/README.md", "one\nmine\nthe agent's\n");
+
+        let turn = files(&dir, start);
+
+        assert_eq!(paths(&turn.own), vec!["Docs/Readme.md"]);
+        assert_eq!(
+            (
+                turn.own[0].status,
+                turn.own[0].additions,
+                turn.own[0].deletions
+            ),
+            ("modified", Some(2), Some(0)),
+            "{is_dirty_before}"
+        );
+        std::fs::remove_dir_all(&dir).expect("cleanup");
+    }
+}
+
+#[test]
+fn a_rename_by_case_that_git_was_told_is_a_new_name_and_an_old_one_that_is_gone() {
+    let dir = repo("told-case");
+    write(&dir, "Readme.md", "one\ntwo\nthree\n");
+    ok(&dir, &["add", "-A"]);
+    ok(&dir, &["commit", "-q", "-m", "words"]);
+    let start = before(&dir);
+    ok(&dir, &["mv", "Readme.md", "README.md"]);
+    write(&dir, "README.md", "another text\n");
+
+    let turn = files(&dir, start);
+
+    assert_eq!(find(&turn.own, "README.md").status, "added");
+    if let Some(old) = turn.own.iter().find(|file| file.path == "Readme.md") {
+        assert_eq!(old.status, "deleted");
+    }
+    std::fs::remove_dir_all(&dir).expect("cleanup");
+}

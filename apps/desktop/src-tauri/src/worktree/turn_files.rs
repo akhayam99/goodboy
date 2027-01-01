@@ -1,8 +1,8 @@
 use super::base::{normalized_base, resolve_base};
 use super::error::WorktreeError;
 use super::git::{commit_exists, git, git_as_written};
+use super::names_on_disk::NamesOnDisk;
 use super::snapshot::{dirty_paths, hash_of, SnapshotEntry, SNAPSHOT_FILE_LIMIT};
-use crate::util::path_spelling::is_spelled_so;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -56,7 +56,11 @@ fn branch_own_paths(cwd: &Path, base_branch: Option<&str>) -> Option<BTreeSet<St
         .map(|raw| split_paths(&raw))
 }
 
-fn dirty_changed(cwd: &Path, before: &TurnBefore) -> Result<BTreeSet<String>, WorktreeError> {
+fn dirty_changed(
+    cwd: &Path,
+    names: &NamesOnDisk,
+    before: &TurnBefore,
+) -> Result<BTreeSet<String>, WorktreeError> {
     let porcelain = git(
         cwd,
         &["status", "--porcelain=v1", "-z", "--untracked-files=all"],
@@ -68,7 +72,9 @@ fn dirty_changed(cwd: &Path, before: &TurnBefore) -> Result<BTreeSet<String>, Wo
         .collect();
     Ok(dirty_paths(&porcelain)
         .into_iter()
-        .filter(|path| before_hashes.get(path.as_str()) != Some(&hash_of(cwd, path).as_str()))
+        .filter(|path| {
+            before_hashes.get(path.as_str()) != Some(&hash_of(cwd, names, path).as_str())
+        })
         .collect())
 }
 
@@ -111,8 +117,8 @@ fn counts_of(cwd: &Path, before_head: &str, path: &str) -> (Option<u32>, Option<
     (untracked_lines(&cwd.join(path)), Some(0))
 }
 
-fn file_of(cwd: &Path, before_head: &str, path: &str) -> TurnFile {
-    let is_present = cwd.join(path).is_file() && is_spelled_so(cwd, path);
+fn file_of(cwd: &Path, names: &NamesOnDisk, before_head: &str, path: &str) -> TurnFile {
+    let is_present = names.holds_file(path);
     let status = match (is_present, existed_before(cwd, before_head, path)) {
         (false, _) => "deleted",
         (true, false) => "added",
@@ -140,7 +146,8 @@ pub(super) fn worktree_turn_files_blocking(
         .map(|out| out.trim().to_string())
         .unwrap_or_default();
     let committed = committed_paths(cwd, &before.head, &head);
-    let edited = dirty_changed(cwd, &before)?;
+    let names = NamesOnDisk::of(cwd);
+    let edited = dirty_changed(cwd, &names, &before)?;
     let branch_own = branch_own_paths(cwd, base_branch.as_deref());
     let mut own_paths: BTreeSet<String> = edited.clone();
     let mut from_base: Vec<String> = Vec::new();
@@ -158,7 +165,7 @@ pub(super) fn worktree_turn_files_blocking(
     let own = own_paths
         .iter()
         .take(SNAPSHOT_FILE_LIMIT)
-        .map(|path| file_of(cwd, &before.head, path))
+        .map(|path| file_of(cwd, &names, &before.head, path))
         .collect();
     Ok(TurnFiles {
         own,

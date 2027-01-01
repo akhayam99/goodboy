@@ -1,6 +1,6 @@
 use super::error::WorktreeError;
 use super::git::git;
-use crate::util::path_spelling::is_spelled_so;
+use super::names_on_disk::NamesOnDisk;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
@@ -42,8 +42,8 @@ pub(super) fn dirty_paths(porcelain_z: &str) -> Vec<String> {
     paths
 }
 
-pub(super) fn hash_of(cwd: &Path, path: &str) -> String {
-    if !cwd.join(path).is_file() || !is_spelled_so(cwd, path) {
+pub(super) fn hash_of(cwd: &Path, names: &NamesOnDisk, path: &str) -> String {
+    if !names.holds_file(path) {
         return DELETED.to_string();
     }
     git(cwd, &["hash-object", "--", path])
@@ -67,12 +67,13 @@ pub(super) fn worktree_snapshot_blocking(
     )?;
     let paths = dirty_paths(&porcelain);
     let is_partial = paths.len() > SNAPSHOT_FILE_LIMIT;
+    let names = NamesOnDisk::of(p);
     let entries = paths
         .iter()
         .take(SNAPSHOT_FILE_LIMIT)
         .map(|path| SnapshotEntry {
             path: path.clone(),
-            hash: hash_of(p, path),
+            hash: hash_of(p, &names, path),
         })
         .collect();
     Ok(WorktreeSnapshot {
@@ -195,8 +196,9 @@ mod tests {
         sh(&root, &["commit", "-m", "ledger"]);
         sh(&root, &["mv", "ledger.md", "Ledger.md"]);
 
-        assert_eq!(hash_of(&root, "ledger.md"), DELETED);
-        assert_ne!(hash_of(&root, "Ledger.md"), DELETED);
+        let names = NamesOnDisk::of(&root);
+        assert_eq!(hash_of(&root, &names, "ledger.md"), DELETED);
+        assert_ne!(hash_of(&root, &names, "Ledger.md"), DELETED);
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -223,7 +225,10 @@ mod tests {
             let entry = snapshot.entries.iter().find(|entry| entry.path == name);
             assert_eq!(entry.map(|entry| entry.hash.len()), Some(40), "{name}");
         }
-        assert_eq!(hash_of(&root, "gi\u{e0}.md"), DELETED);
+        assert_eq!(
+            hash_of(&root, &NamesOnDisk::of(&root), "gi\u{e0}.md"),
+            DELETED
+        );
         std::fs::remove_dir_all(root).unwrap();
     }
 
