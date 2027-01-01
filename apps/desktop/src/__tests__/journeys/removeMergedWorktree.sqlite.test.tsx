@@ -328,6 +328,25 @@ describe('journey: delete the local branch of a merged pull request from the Ove
     expect(showNext(view)).not.toContain(REMOVE_NOTE);
   });
 
+  it('offers the delete again after Goodboy restarts, and not for a branch the folder left', async () => {
+    const before = render(<ToastProvider>{null}</ToastProvider>);
+    await mergeThePr(before);
+    before.unmount();
+    useAppStore.setState({ mountCleanupProposals: {} });
+
+    const after = render(<ToastProvider>{null}</ToastProvider>);
+    await vi.waitFor(() => expect(showNext(after)).toContain(REMOVE_NOTE));
+    after.unmount();
+
+    await rowsOf({
+      sql: 'UPDATE session_worktrees SET branch = ? WHERE session_id = ? RETURNING id',
+      params: ['goodboy/ledger-import', sessionId],
+    });
+    await useAppStore.getState().loadMountCleanupProposals({ sessionId });
+
+    expect(useAppStore.getState().mountCleanupProposals[sessionId]).toEqual([]);
+  });
+
   it('keeps the mount and the card when git refuses a removal from the mount row, and a retry removes it', async () => {
     const view = render(<ToastProvider>{null}</ToastProvider>);
     await mergeThePr(view);
