@@ -18,7 +18,8 @@ The shared React component library. **Presentational only**: components here onl
 Owned by [docs/typescript/components.md](../../docs/typescript/components.md). Additions for this package:
 
 - Extend native props with `React.ComponentProps<'button'>` (or the matching element). Avoid `React.HTMLAttributes` unless you mean it.
-- No CVA. No Radix yet (add it later if accessibility needs justify it).
+- No CVA and no Radix: a library like that enters through
+  [docs/dependencies.md](../../docs/dependencies.md).
 
 ## Assets
 
@@ -27,8 +28,10 @@ An image a component draws lives in `src/assets/` and is imported by that compon
 ## Styling rules
 
 - Tailwind utilities only. No `@apply`, no CSS modules, no custom CSS files (the app owns `styles.css`). Inline `style` only for values computed at runtime.
-- Tokens come from the app's `@theme` block. Use them through Tailwind utilities,
-  never as hardcoded hex. Theme rules that never change live in [DESIGN.md](../../DESIGN.md).
+- Tokens come from the app's `@theme` block. Use them through Tailwind
+  utilities, never as hardcoded hex. What a token means is in
+  [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md).
+- Three primitives are required, not optional: `ScrollFade` wraps every scroll region, `Divider` stands only between chrome and content ([docs/styling.md](../../docs/styling.md)), and `tintClasses(tone)` resolves every tone ([color.md](design/color.md)).
 - Build conditional classes with `cn()` (`clsx` + `tailwind-merge`). Always merge the `className` prop last, so callers can override:
   ```ts
   className={cn('rounded-md px-3 py-2', isActive && 'bg-selected text-foreground', className)}

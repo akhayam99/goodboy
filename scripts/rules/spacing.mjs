@@ -31,12 +31,12 @@ export const SPACING_RULES = [
   spacingRule({
     id: 'gap-off-scale',
     patterns: [GAP_OFF_SCALE],
-    hint: 'a gap between blocks is gap-tight (8), gap-default (16) or gap-section (32), never gap-3 (12) or gap-6 (24): a list or a label and its field is tight, fields and cards in a grid are default, sections are section (packages/ui/DESIGN-SYSTEM.md#gap-scale)',
+    hint: 'a gap between blocks is gap-tight (8), gap-default (16) or gap-section (32), never gap-3 (12) or gap-6 (24): a list or a label and its field is tight, fields and cards in a grid are default, sections are section (packages/ui/design/spacing.md#spacing-scale)',
   }),
   spacingRule({
     id: 'padding-off-scale',
     patterns: [PADDING_OFF_SCALE],
-    hint: 'padding is p-default (16) on a card or drawer, px-inset and pb-inset (24) on a page, pb-section (32) under a reading head; 12 stays only as px-3, pl-3 or pr-3 inside a control, and 20, 28, 40, 48 are gone (packages/ui/DESIGN-SYSTEM.md#spacing-scale)',
+    hint: 'padding is p-default (16) on a card or drawer, px-inset and pb-inset (24) on a page, pb-section (32) under a reading head; 12 stays only as px-3, pl-3 or pr-3 inside a control, and 20, 28, 40, 48 are gone (packages/ui/design/spacing.md#spacing-scale)',
   }),
   spacingRule({
     id: 'raw-layout-spacing',

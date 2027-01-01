@@ -316,7 +316,7 @@ describe('the shape of a menu', () => {
         'A menu row is a verb no visible control on the screen already offers, never a repair',
         'verb a key already runs. The next step first, then the verbs of the object, then Copy,',
         'then stop, archive and delete under one line. At most six rows, an icon',
-        'on every row or on none (packages/ui/design/controls.md#menus).',
+        'on every row or on none (packages/ui/design/menus.md#menus).',
         grown.join('\n'),
       ].join('\n'),
     ).toEqual([]);

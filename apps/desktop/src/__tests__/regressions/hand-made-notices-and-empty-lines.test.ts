@@ -133,7 +133,7 @@ describe('hand-made notices and bare empty lines only ever shrink', () => {
     if (grown.length > 0) {
       throw new Error(
         `Hand-made notices or bare empty lines grew. Use Notice or EmptyLine from @goodboy/ui ` +
-          `(packages/ui/design/feedback.md#empty-states). A cleanup regenerates the baseline with ` +
+          `(packages/ui/design/empty-states.md#empty-states). A cleanup regenerates the baseline with ` +
           `GOODBOY_UPDATE_BASELINE=1.\n\n${grown.join('\n')}`,
       );
     }

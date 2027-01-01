@@ -12,18 +12,17 @@ that doc links to them instead of repeating them.
 
 ## The shape
 
-Write like someone who's been in the trenches with the reader, not a brand
-talking to a market. There are three voices:
+Write like a colleague, not a brand talking to a market. There are two voices:
 
 - **Product voice** ("Goodboy does X"): direct, second person, concrete.
   In-app labels, help text and errors.
-- **Author voice** ("I built this because…"): first person, conversational.
-  Only for the founder note and release blog posts. It never leaks into
-  product copy.
-- **Lead voice** ("I pushed ledger-core"): first person, what the Lead writes
-  in the chat. The Lead is Goodboy speaking, so it never names Goodboy or Auto
-  as someone else. The rules for help text and options below do not apply to
-  what the Lead writes.
+- **Lead voice** ("I pushed ledger-core"): first person, what the Lead writes in
+  the chat. The Lead is Goodboy speaking, so it never names Goodboy as someone
+  else. The rules for help text and options below do not apply to what the Lead
+  writes.
+
+Fido is the assistant a person talks to. It speaks in the first person too, in one
+short sentence that says what it did, and it never calls itself Goodboy.
 
 ### Lead voice
 
@@ -43,9 +42,9 @@ Six rules, held by the Lead prompt and by `leadVoice.test.ts`:
    in the developer's words.
 5. A refusal or a limit is the Lead's to handle: it chooses again without
    telling the user, and never sends the user to settings or permissions. A
-   confirm the app asks for shows as its own card. A low budget is not one of those: the app shows the control
-   ([limits.md](auto/limits.md#a-low-budget)), so the Lead never asks for a
-   raise in words.
+   confirm the app asks for shows as its own card. A low budget is not one of
+   those: the app shows the control ([limits.md](auto/limits.md#a-low-budget)),
+   so the Lead never asks for a raise in words.
 6. Never say "can't" about yourself without the way forward in the same
    sentence ("I need your OK to push payments-api.").
 
@@ -105,19 +104,21 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   holds 13 words or fewer and one fact. It never says where it sits ("shows up
   here", "appears here", "is listed here", "above", "below") and never speaks in
   the first person. An empty state says what the thing is, not where it lands:
-  "Finished sessions show what shipped", not "Finished sessions appear here". A Settings rail
-  row is 24 characters or fewer, without a period. `copy-budget.test.ts` fails on
-  a help text over 13 words, with no baseline left to spend. A sentence of 14
-  words that carries a fact is not an exception: cut it to one fact.
+  "Finished sessions show what shipped", not "Finished sessions appear here". A
+  Settings rail row is 24 characters or fewer, without a period.
+  `copy-budget.test.ts` fails on a help text over 13 words, with no baseline
+  left to spend. A sentence of 14 words that carries a fact is not an exception:
+  cut it to one fact.
 - **A description is one line of at most 60 characters.** It states one fact and
   never says where a thing is or how it works inside: no "is in", "lives in",
   "see", id, flag, keychain, subprocess or orchestrator. The rest goes in the
-  Guide behind the help button, or in a tooltip. A section or widget `hint`
-  that explains the page goes. An empty state never repeats its own button.
-  Label "Offer to transcribe when a call starts", help "Nothing is recorded until
-  you press Start transcribing." (55 characters). The `description-*` rules of `copy-budget.test.ts`
-  read the copy properties, a `Notice` `body`, a `ConfirmPopover` `description`
-  and a string constant named `*Help`, `*Hint`, `*Note` or `*Description`.
+  Guide behind the help button, or in a tooltip. A section or widget `hint` that
+  explains the page goes. An empty state never repeats its own button. Label
+  "Offer to transcribe when a call starts", help "Nothing is recorded until you
+  press Start transcribing." (55 characters). The `description-*` rules of
+  `copy-budget.test.ts` read the copy properties, a `Notice` `body`, a
+  `ConfirmPopover` `description` and a string constant named `*Help`, `*Hint`,
+  `*Note` or `*Description`.
 - **A fact is said once.** One constant, `KEY_STORAGE_NOTE` ("Stored in your
   keychain."), carries the keychain sentence, in the foot of the connect form
   only. A number has one name: `names.ts` lists it, `formerNamesOf` lists the
@@ -129,9 +130,10 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   cannot select where it is shown. Search or run always shows a verb with its
   object ("Pin session"); a bare verb fits only the menu of its own object (a
   chat's "Pin").
-- **An ellipsis means an input comes next.** "Set limit…", "Choose a folder…", "Start…"
-  and "Send to Lead…" open a field or a picker before anything runs; a label
-  that acts at once has none. A progress word keeps its ellipsis: "Starting…", "Closing…".
+- **An ellipsis means an input comes next.** "Set limit…", "Choose a folder…",
+  "Start…" and "Send to Lead…" open a field or a picker before anything runs; a
+  label that acts at once has none. A progress word keeps its ellipsis:
+  "Starting…", "Closing…".
 - **In a tab or an app, on a host.** "Open in Terminal", "Open in external
   terminal", "Open on GitHub".
 - **Say panel.** A side region of the window is a panel on screen ("Close the
@@ -150,15 +152,15 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   subject. `copy-budget.test.ts` keeps that count at zero in `features`,
   `app/components`, `shared/components`, `shared/utils` and `store/slices`. The
   strings in Rust that the user reads, such as the errors the GitHub form shows,
-  follow the same rule, and `rust-goodboy-subject.test.ts` keeps them at zero.
-  Copy in other folders is not scanned yet. A text the agent reads (the Rust
-  `query_bridge` folder included) and the one sentence below are the exceptions.
-- **One sentence says what Goodboy is.** "One goal in, a reviewed branch
-  out." opens the Guide chapter What is Goodboy. The first launch, the README
-  and the website hero have their own. `one-sentence.test.ts` keeps each in its
-  place. It also holds the line on what is pushed, in the first launch and
-  the README, and the README line that Goodboy has no server. ADE is spelled out once, where the site defines it, and
-  never stands in for that sentence.
+  follow the same rule, and `rust-goodboy-subject.test.ts` keeps them at zero. A
+  text the agent reads (the Rust `query_bridge` folder included) and the one
+  sentence below are the exceptions.
+- **One sentence says what Goodboy is.** "One goal in, a reviewed branch out."
+  opens the Guide chapter What is Goodboy. The first launch, the README and the
+  website hero have their own. `one-sentence.test.ts` keeps each in its place.
+  It also holds the line on what is pushed, in the first launch and the README,
+  and the README line that Goodboy has no server. ADE is spelled out once, where
+  the site defines it, and never stands in for that sentence.
 - **The product name keeps its capital.** Goodboy, never goodboy, in running
   text; only a code span, a path or an event name stays lowercase.
   `jargon-copy.test.ts` checks the rendered copy.
@@ -203,12 +205,12 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
 ### Errors
 
 A failed action says what did not happen in the title, shows the cause in the
-body and ends one of two ways. If a fix exists, it is a button named with a
-verb and its object: "Retry push", "Reconnect GitLab", "Open settings", "Show
-in Finder" ("Show in folder" on Linux). If none exists, the last sentence says what is safe: "Nothing was
-changed." or "Your work is still on the branch." Never "Try again", never a
-cause with no ending. [DESIGN.md](../DESIGN.md) → Status & signals holds the
-contract.
+body and ends one of two ways. If a fix exists, it is a button named with a verb
+and its object: "Retry push", "Reconnect GitLab", "Open settings", "Show in
+Finder" ("Show in folder" on Linux). If none exists, the last sentence says what
+is safe: "Nothing was changed." or "Your work is still on the branch." Never
+"Try again", never a cause with no ending. [DESIGN.md](../DESIGN.md) → Status &
+signals holds the contract.
 
 ### In-app micro-copy
 
@@ -223,4 +225,4 @@ contract.
 ## When in doubt
 
 Read it out loud. If it sounds like a press release, rewrite it. If it sounds
-like something you'd say to a friend after the third coffee of the day, ship it.
+like something you would say to a colleague, keep it.

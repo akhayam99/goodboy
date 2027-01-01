@@ -42,19 +42,15 @@ never a new file.
 tile, then the word `Goodboy`. It has no tagline, no registered mark and no
 second line.
 
-The app draws the mark as the same black tile in three places, all through
+The app draws the mark as the same black tile in two places, both through
 `BrandTile` (`shared/components/BrandTile.tsx`) with the shared ratios and
-`--color-brand`:
+`--color-brand`: the boot splash (`BootBrand`, 84px) and the launcher on
+Workspaces (40px).
 
-- the boot splash, 84px, drawn by `BootBrand`;
-- the launcher on Workspaces, 40px;
-- the setup header, 24px.
-
-It is always the whole tile. Empty states inside a workspace and agent kinds
-use a concept tile (`ConceptTile`), the stage chips or
-the kind chip. `dog-mascot-only-marks-the-brand.test.ts` keeps `DogMascot`
-inside `BrandTile` alone and pins the importers of `BrandTile` to
-`BootBrand.tsx` and `WorkspaceLauncher/index.tsx`.
+It is always the whole tile. Empty states inside a workspace and agent kinds use
+a concept tile (`ConceptTile`), the stage chips or the kind chip.
+`dog-mascot-only-marks-the-brand.test.ts` keeps `DogMascot` inside `BrandTile`
+alone and pins who may import it.
 
 The tile has one shape everywhere except the two exceptions below:
 
@@ -102,13 +98,12 @@ value on the site, in the favicon and in the app icon: `--brand-tile` in
 The generator refuses to run when those two disagree.
 
 The tile is the same `#0b0b0d` square with the white dog in the dark and the
-light theme, drawn flat on the background. Only the social pictures and
-the README logo give it a glass top ([Social formats](#social-formats)). The boot splash, Workspaces and the
-setup header show it alone, where it reads as the app icon. The working chrome
-(top bar, sidebar) draws no mark.
-On the favicon and the dock the tile stands alone.
-`brand-mark-is-centered-in-its-tile.test.ts` checks the centring and the tile
-ratios.
+light theme, drawn flat on the background. Only the social pictures and the
+README logo give it a glass top ([Social formats](#social-formats)). The boot
+splash and Workspaces show it alone, where it reads as the app icon. The working
+chrome (top bar, sidebar) draws no mark. On the favicon and the dock the tile
+stands alone. `brand-mark-is-centered-in-its-tile.test.ts` checks the centring
+and the tile ratios.
 
 The background is white on the site and charcoal in the app, and both are
 correct. An asset made for one does not automatically work on the other. So a
@@ -127,7 +122,7 @@ The file carries `calt`, `tnum`, fractions and kerning, and no character
 variants or stylistic sets. The single-storey `a` and the open digits that
 Inter is known for are not in it, so they are not part of the brand. Code stays
 in the system mono stack. The type roles and where each feature is on live in
-[DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#type-scale).
+[type.md](../packages/ui/design/type.md#type-scale).
 
 ## Provider and integration marks
 

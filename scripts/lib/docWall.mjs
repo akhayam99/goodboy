@@ -7,7 +7,6 @@ export const WORTH_A_LOOK = 14_000;
 
 export const PAGES_OVER_THE_WALL = [
   'CONVENTIONS.md',
-  'DESIGN.md',
   'docs/auto/blocks.md',
   'docs/browser/doors.md',
   'docs/browser/host.md',
@@ -23,11 +22,6 @@ export const PAGES_OVER_THE_WALL = [
   'docs/styling.md',
   'docs/testing.md',
   'docs/traps.md',
-  'packages/ui/DESIGN-SYSTEM.md',
-  'packages/ui/design/controls.md',
-  'packages/ui/design/feedback.md',
-  'packages/ui/design/layout.md',
-  'packages/ui/design/rail-and-work.md',
   'website/README.md',
 ];
 
