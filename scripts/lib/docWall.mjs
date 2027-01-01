@@ -33,7 +33,6 @@ export const PAGES_OVER_THE_WALL = [
   'docs/navigation/shell.md',
   'docs/providers/cli-flags.md',
   'docs/query-bridge.md',
-  'docs/ratchets.md',
   'docs/styling.md',
   'docs/testing.md',
   'docs/traps.md',
