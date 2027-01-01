@@ -162,10 +162,16 @@ pub(super) struct SignedIn {
     pub scopes: Vec<String>,
 }
 
-pub(super) const SIGNED_IN_ARGS: [&str; 3] = ["api", "-i", "user"];
+pub(super) type Ask<'a> = &'a (dyn Fn(&[&str]) -> Result<GhRunResult, GithubError> + Sync);
 
-pub(super) fn signed_in(stdout: &str) -> Option<SignedIn> {
-    let (head, body) = split_answer(stdout);
+const ACCOUNT_ARGS: [&str; 3] = ["api", "-i", "user"];
+
+pub(super) fn signed_in(ask: Ask<'_>) -> Option<SignedIn> {
+    let result = ask(&ACCOUNT_ARGS).ok()?;
+    if result.exit_code != 0 {
+        return None;
+    }
+    let (head, body) = split_answer(&result.stdout);
     let user: RawUser = serde_json::from_str(body).ok()?;
     if user.login.is_empty() {
         return None;
@@ -176,8 +182,6 @@ pub(super) fn signed_in(stdout: &str) -> Option<SignedIn> {
     })
 }
 
-type Ask<'a> = &'a (dyn Fn(&[&str]) -> Result<GhRunResult, GithubError> + Sync);
-
 fn read_json<T: serde::de::DeserializeOwned>(ask: Ask<'_>, args: &[&str]) -> Option<T> {
     ask(args)
         .ok()
@@ -186,7 +190,7 @@ fn read_json<T: serde::de::DeserializeOwned>(ask: Ask<'_>, args: &[&str]) -> Opt
 }
 
 fn account_proof(ask: Ask<'_>, repo: Option<&str>) -> Result<GithubAccountProof, ProofError> {
-    let result = ask(&SIGNED_IN_ARGS).map_err(run_error)?;
+    let result = ask(&ACCOUNT_ARGS).map_err(run_error)?;
     if result.exit_code != 0 {
         return Err(host_error(&result));
     }

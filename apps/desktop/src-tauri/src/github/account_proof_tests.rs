@@ -106,7 +106,7 @@ fn the_status_reads_the_rights_github_lists_beside_the_account() {
     let head = "HTTP/2.0 200 OK\r\nX-Oauth-Scopes: gist, repo, workflow\r\n\r\n";
 
     assert_eq!(
-        signed_in(&format!("{head}{USER}")),
+        signed_in(&|_| said(&format!("{head}{USER}"))),
         Some(SignedIn {
             login: "robin-hale".to_string(),
             scopes: vec![
@@ -121,11 +121,14 @@ fn the_status_reads_the_rights_github_lists_beside_the_account() {
 #[test]
 fn an_account_whose_rights_github_does_not_list_is_still_signed_in() {
     assert_eq!(
-        signed_in(&format!("HTTP/2.0 200 OK\n\n{USER}")),
+        signed_in(&|_| said(&format!("HTTP/2.0 200 OK\n\n{USER}"))),
         Some(SignedIn {
             login: "robin-hale".to_string(),
             scopes: Vec::new(),
         })
     );
-    assert_eq!(signed_in("HTTP/2.0 200 OK\r\n\r\nnot json"), None);
+    assert_eq!(
+        signed_in(&|_| said("HTTP/2.0 200 OK\r\n\r\nnot json")),
+        None
+    );
 }
