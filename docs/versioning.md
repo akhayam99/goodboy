@@ -50,6 +50,9 @@ a migration.
 | 0.77.0  | setting key `worktree.places`          | can't remove those worktrees, makes new ones in its own place | finish agents that wait for a folder |
 | 0.78.0  | setting key `repo_trust.skills_seeded` | ignores it, asks about fewer files                            | nothing                              |
 
+One patch asks for a step too: before you go from 0.73.1 back to 0.73.0, remove
+Goose, because 0.73.0 doesn't know the mode in which it asks.
+
 "The copy" is the one Goodboy takes before it migrates. Data an older build
 ignores stays in the database and is found again after the update.
 
