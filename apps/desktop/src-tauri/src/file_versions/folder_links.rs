@@ -103,7 +103,7 @@ pub(super) fn remove_left_temps(store: &Store, folder_path: &str) -> Result<(), 
             .file_name()
             .is_some_and(|name| temps_in_use().contains(name));
         if !is_in_use {
-            remove_entry(&temp)?;
+            crate::logging::note_failure("a file left by an undo", remove_entry(&temp));
         }
     }
     Ok(())
