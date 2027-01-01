@@ -17,6 +17,7 @@ type Params = {
   readonly attempt: AutoAttempt;
   readonly mountId: string;
   readonly output: ExtractedScribeText;
+  readonly rule: string | null;
 };
 
 export type HeldScribePullRequest =
@@ -29,6 +30,7 @@ export const holdScribePullRequest = async ({
   attempt,
   mountId,
   output,
+  rule,
 }: Params): Promise<HeldScribePullRequest> => {
   const title = output.prTitle;
   const body = output.prBody;
@@ -69,6 +71,7 @@ export const holdScribePullRequest = async ({
       url: null,
       message: null,
       startedAt: null,
+      ...(rule !== null && { rule }),
     },
   };
 };

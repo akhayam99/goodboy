@@ -17,6 +17,8 @@ import { formatError } from '@goodboy/ui';
 import type { RangeCommit } from '../../../features/worktree/rangeCommit';
 import { snapshotOf } from './attemptBaseline';
 import { hostChangeRefusalOf } from './launchGuard/hostChangeRefusalOf';
+import { holdingRuleOf } from './level/holdingRuleOf';
+import type { HoldingRules } from './level/readHoldingRules';
 import type { AutoPorts } from './ports';
 
 export type PlanPublishParams = Readonly<{
@@ -37,6 +39,7 @@ export type PlanPublishParams = Readonly<{
   forcePush: LeadPermissionValue<'forcePush'>;
   isOwnBranch: boolean;
   isForceRemembered: boolean;
+  rules: HoldingRules;
   changes: ChangeRules;
 }>;
 
@@ -270,20 +273,26 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
   if (hostHold !== null) {
     return { ...hostHold, mode };
   }
+  const rule = holdingRuleOf({
+    rules: params.rules,
+    act: { kind: 'push', branch, isForce: mode === 'force' },
+  });
   const record: ResultPublish = {
     ...held({ wanted, mode, branch, sha, message: '', isRetryable: false, tries }),
     state: 'awaiting_confirm',
     message: null,
+    ...(rule !== null && { rule }),
   };
   const isRemembered = mode === 'force' && params.isForceRemembered;
   const isAsked =
-    !isRemembered &&
-    isPublishAskedOf({
-      mode,
-      push: params.push,
-      forcePush: params.forcePush,
-      isOwnBranch: params.isOwnBranch,
-    });
+    rule !== null ||
+    (!isRemembered &&
+      isPublishAskedOf({
+        mode,
+        push: params.push,
+        forcePush: params.forcePush,
+        isOwnBranch: params.isOwnBranch,
+      }));
   const state = isAsked ? record.state : 'pushing';
   if (kind !== 'lease' || remote === null || remote.kind !== 'sha') {
     return { ...record, state };

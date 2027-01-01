@@ -14,7 +14,10 @@ workspace, project or session, and the most specific rule that fits wins.
 
 ## What a rule reaches
 
-- Rules reach Claude only. The session's permission mode reaches every
+- A rule on a command reaches the CLI of Claude only. A deny or an ask rule also reaches
+  Goodboy itself in a run, on any provider: it asks before its own push, before it opens a
+  pull request and before it turns on a merge, when a rule names the command for it
+  ([pushing.md](../auto/pushing.md#a-permission-rule-that-says-no)). The session's permission mode reaches every
   provider, and a mode a provider can't honor runs as a stricter one, which the
   agent's row says (`Read only · Ask first isn't available on Codex`).
 - The engine audits a call after Claude ran it. The audit log records what the

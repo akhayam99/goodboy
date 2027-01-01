@@ -8,6 +8,7 @@ import {
 import { remoteOf } from '../attemptBaseline';
 import { delegationRoleOf } from '../attemptEnvelope';
 import { readChangeRules } from '../launchGuard/readChangeRules';
+import { readHoldingRules } from '../level/readHoldingRules';
 import { readIsForceRemembered } from '../level/readIsForceRemembered';
 import { readIsOwnBranch } from '../level/readIsOwnBranch';
 import { readPublishPermissions } from '../level/readPublishPermissions';
@@ -73,6 +74,7 @@ export const publishRecordOf = async ({
       mountId,
       branch: branchName,
     }),
+    rules: await readHoldingRules({ db: ctx.db, delegation }),
     changes: await readChangeRules({ db: ctx.db, treeId: delegation.treeId, attempt }),
   });
 };

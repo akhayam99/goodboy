@@ -1,6 +1,7 @@
 export { PermissionEngine, type PermissionEngineDeps } from './engine';
 export { formatToolPattern, parseToolPattern, type ToolMatcher } from './matcher';
 export { ruleRefusalOf } from './ruleRefusalOf';
+export { RULES_UNREAD, ruleAgainstOf, type RunAct } from './ruleAgainstOf';
 export { exactGrantOf } from './exactGrantOf';
 export { askedCommandOf } from './askedCommandOf';
 export { askReaderOf } from './askReaderOf';

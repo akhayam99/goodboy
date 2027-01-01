@@ -53,6 +53,7 @@ export const runMergeResultOf = async ({
     const note = await runAutoMergeNoteOf({ ctx, method, sessionId, mountId, number, sha });
     return { note, ask: null };
   }
+  const { rule } = merge;
   const heldBack = await withMergeHeld<string | null>({
     ctx,
     place: placeOfDelegation({ delegation, sessionId, mountId }),
@@ -83,5 +84,8 @@ export const runMergeResultOf = async ({
   if (refusal !== null) {
     return { note: `It does not merge by itself: ${refusal}`, ask: null };
   }
-  return { note: MERGE_ASKED, ask: { state: 'asked', method, sha } };
+  return {
+    note: MERGE_ASKED,
+    ask: { state: 'asked', method, sha, ...(rule !== null && { rule }) },
+  };
 };

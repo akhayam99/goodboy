@@ -72,6 +72,26 @@ A scribe or read-only role is
 At the settle `planPublish` writes `result_json.verified.publish`
 (`ResultPublish`), outcome still `completed`.
 
+### A permission rule that says no
+
+A rule of the person on `git push` holds Goodboy's own push in a run too, at every
+level. The push waits as `awaiting_confirm`, and the ask and the Lead's line name the
+rule: `A permission rule forbids "git push"`. The answer counts for that push only.
+
+- `readHoldingRules` reads the deny and the ask rules that apply: for all
+  workspaces, this workspace, this project or this session. An ask rule counts like
+  a deny. An allow rule changes nothing, not even beside a deny.
+- `ruleAgainstOf` (`packages/core/src/permissions/`) compares each rule with the ways
+  to write the command: plain, with flags, with the branch, as a verb of the app's own
+  tool. So `git push`, `git push *`, `git *` and a rule on every command hold it. A rule
+  on `git push --force` holds a force push only, and one that names another branch
+  holds nothing.
+- `planPublish` asks when it plans, and a remembered force push answer does not count
+  then. `pushSettledPublish` asks again right before the push, for a rule saved
+  meanwhile. Rules that can't be read hold the push.
+- A push you press yourself goes as it always did: **Push**, **Retry push**, **Push
+  now**, and the Branch page.
+
 ### The kind of push
 
 `planPublish` reads origin (the start read, or a fresh one on a retry) and asks

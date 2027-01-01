@@ -11,6 +11,12 @@ cannot push at all. `readPublishPermissions` (`store/runtime/auto/level/`) reads
 both values for the tree; a failed read is Ask for both, so it holds and never
 publishes. No host carries its own gate.
 
+A permission rule holds them too, whatever the row says
+([pushing.md](pushing.md#a-permission-rule-that-says-no)): one on `git push` holds the
+push, one on `gh pr create` or `glab mr create` the pull request, one on `gh pr merge` or
+`glab mr merge` turns a merge by itself into the ask in the chat (`readMergeChoice`).
+Never merge stays never. Deleting a remote branch in a run always asks, rule or not.
+
 ## Push
 
 A Git agent's force push takes this same path: `"publish":"push"` on its child,
