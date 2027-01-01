@@ -50,5 +50,5 @@
   "packages/ui/src/components/Markdown/index.tsx": 664,
   "packages/ui/src/components/ReportSheet/index.tsx": 306,
   "packages/ui/src/components/Tooltip.tsx": 319,
-  "scripts/validate-scenes.mjs": 890
+  "scripts/validate-scenes.mjs": 862
 }

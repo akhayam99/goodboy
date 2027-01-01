@@ -4,25 +4,30 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '41 2 * * *'
-  pull_request:
-    paths:
-      - 'apps/desktop/src/**'
-      - 'packages/ui/**'
-      - 'scripts/validate-scenes.mjs'
-      - 'scripts/validateScenes*.mjs'
-      - '.github/workflows/scenes.yml'
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: scenes-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: scenes-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   scenes:
+    name: scene measures ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ github.event_name == 'pull_request' && 30 || 75 }}
+    timeout-minutes: ${{ github.event_name == 'push' && 20 || 40 }}
+    outputs:
+      red_1: ${{ steps.verdict.outputs.red_1 }}
+      red_2: ${{ steps.verdict.outputs.red_2 }}
+      red_3: ${{ steps.verdict.outputs.red_3 }}
+      red_4: ${{ steps.verdict.outputs.red_4 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/4', '2/4', '3/4', '4/4']
     steps:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,14 +56,24 @@ jobs:
       - name: scene measures
         id: measures
         continue-on-error: true
-        timeout-minutes: ${{ github.event_name == 'pull_request' && 22 || 65 }}
+        timeout-minutes: ${{ github.event_name == 'push' && 14 || 32 }}
         env:
-          SKIP: ${{ github.event_name == 'pull_request' && 'menus' || 'none' }}
+          PART: ${{ matrix.part }}
+          SKIP: ${{ github.event_name == 'push' && 'menus' || 'none' }}
         run: |
-          VALIDATE_CHROME="$(command -v google-chrome)" node scripts/validate-scenes.mjs --app http://127.0.0.1:5230 --skip "$SKIP"
+          VALIDATE_CHROME="$(command -v google-chrome)" node scripts/validate-scenes.mjs --app http://127.0.0.1:5230 --skip "$SKIP" --part "$PART"
+      - name: every scene was measured
+        if: ${{ !cancelled() }}
+        env:
+          MEASURED: ${{ steps.measures.outputs.measured }}
+        run: test "$MEASURED" = yes
       - name: scene measures verdict
+        id: verdict
         if: always() && steps.measures.outcome == 'failure'
+        env:
+          PART: ${{ matrix.part }}
         run: |
+          echo "red_${PART%%/*}=yes" >> "$GITHUB_OUTPUT"
           echo "::error title=scene measures::the measures step failed or timed out, see its log and the run summary"
       - name: stop preview
         if: always()
@@ -66,3 +81,31 @@ jobs:
           if [ -f "$RUNNER_TEMP/preview.pid" ]; then
             kill "$(cat "$RUNNER_TEMP/preview.pid")" || true
           fi
+
+  report:
+    name: report red scene measures
+    needs: scenes
+    if: ${{ !cancelled() && github.event_name != 'workflow_dispatch' && (needs.scenes.result == 'failure' || contains(toJSON(needs.scenes.outputs), 'yes')) }}
+    concurrency:
+      group: scenes-report-issue
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      - name: open or update the scene measures issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LABEL: scenes
+          TITLE: the scene measures are red
+          MESSAGE: A layout measure failed on a mock scene, or the run could not finish. The summary of each part names the scenes.
+        run: node scripts/report-ci-issue.mjs

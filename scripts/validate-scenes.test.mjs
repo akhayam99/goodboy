@@ -13,9 +13,13 @@ import {
   failingScenes,
   failureLines,
   inboxAgeFailures,
+  isInPart,
+  measureInPart,
   measureScene,
   notReadyFailure,
+  reportOutcome,
   parseDevToolsPort,
+  partOf,
   appendStderrTail,
   CHROME_STDERR_TAIL_LINES,
   readDevToolsPort,
@@ -235,6 +239,109 @@ describe('measureScene', () => {
       { message: 'Chrome DevTools connection failed' },
     );
     assert.equal(calls, 1);
+  });
+});
+
+describe('a share of the measures', () => {
+  it('is the whole run when nobody asks for a share', () => {
+    const part = partOf({ text: undefined });
+    assert.ok([0, 1, 2].every((place) => isInPart({ place, part })));
+  });
+
+  it('gives every measure to one share and no measure to two', () => {
+    const parts = ['1/4', '2/4', '3/4', '4/4'].map((text) => partOf({ text }));
+    for (let place = 0; place < 10; place += 1) {
+      assert.equal(parts.filter((part) => isInPart({ place, part })).length, 1);
+    }
+  });
+
+  it('refuses a share that does not exist', () => {
+    for (const text of ['0/4', '5/4', '1', 'x/4', '']) {
+      assert.throws(() => partOf({ text }), /--part takes a share/);
+    }
+  });
+});
+
+describe('measureInPart', () => {
+  const sceneOf = ({ index }) => `scene-${index}`;
+
+  it('runs its share, keeps the failures and goes on after a scene that never got ready', async () => {
+    const failures = [];
+    const measure = measureInPart({ part: '1/2', failures });
+    const ran = [];
+    for (let index = 0; index < 4; index += 1) {
+      const scene = sceneOf({ index });
+      await measure({
+        scene,
+        task: async () => {
+          ran.push(scene);
+          if (index === 0) {
+            throw new SceneNotReadyError({ scene });
+          }
+          return { failures: [{ scene, check: 'too wide' }], wraps: 0 };
+        },
+      });
+    }
+    assert.deepEqual(ran, ['scene-0', 'scene-2']);
+    assert.deepEqual(
+      failures.map(({ scene }) => scene),
+      ['scene-0', 'scene-2'],
+    );
+  });
+
+  it('stops on any other error', async () => {
+    const measure = measureInPart({ part: undefined, failures: [] });
+    await assert.rejects(
+      () =>
+        measure({
+          scene: 'board',
+          task: async () => {
+            throw new Error('the probe is broken');
+          },
+        }),
+      /the probe is broken/,
+    );
+  });
+});
+
+describe('reportOutcome', () => {
+  const outputOf = ({ crash }) => {
+    const folder = mkdtempSync(join(tmpdir(), 'scene-outcome-'));
+    const file = join(folder, 'output');
+    writeFileSync(file, '');
+    const { GITHUB_ACTIONS, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } = process.env;
+    process.env.GITHUB_OUTPUT = file;
+    delete process.env.GITHUB_ACTIONS;
+    delete process.env.GITHUB_STEP_SUMMARY;
+    try {
+      reportOutcome({
+        failures: [{ scene: 'board', check: 'too wide' }],
+        crash,
+        startedAt: Date.now(),
+      });
+      return readFileSync(file, 'utf8');
+    } finally {
+      for (const [name, value] of Object.entries({
+        GITHUB_ACTIONS,
+        GITHUB_OUTPUT,
+        GITHUB_STEP_SUMMARY,
+      })) {
+        if (value === undefined) {
+          delete process.env[name];
+        } else {
+          process.env[name] = value;
+        }
+      }
+      rmSync(folder, { recursive: true, force: true });
+    }
+  };
+
+  it('says it measured everything even when a measure failed', () => {
+    assert.equal(outputOf({ crash: null }), 'measured=yes\n');
+  });
+
+  it('never says so after a crash, so a crash is no proof for a release', () => {
+    assert.equal(outputOf({ crash: new Error('the probe is broken') }), '');
   });
 });
 

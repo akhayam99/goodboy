@@ -1,18 +1,15 @@
-import { appendFileSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   CALL_TIMEOUT_MS,
   DevToolsTimeoutError,
   SceneNotReadyError,
   WARM_UP_TIMEOUT_MS,
-  annotationLines,
-  failingScenes,
   failureLines,
   inboxAgeFailures,
+  measureInPart,
   measureScene,
-  notReadyFailure,
-  summaryLine,
-  summaryMarkdown,
+  reportOutcome,
   timeCellFailures,
   unmeasuredFailures,
 } from './validateScenesBrowser.mjs';
@@ -797,22 +794,6 @@ const readyOnly = async () => {
   console.log('chrome ready');
 };
 
-const reportOutcome = ({ failures, crash, startedAt }) => {
-  const scenes = failingScenes({ failures, error: crash });
-  console.log(summaryLine({ scenes, crash }));
-  if (process.env.GITHUB_ACTIONS === 'true') {
-    for (const line of annotationLines({ failures, crash })) {
-      console.log(line);
-    }
-  }
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(
-      process.env.GITHUB_STEP_SUMMARY,
-      summaryMarkdown({ scenes, crash, durationMs: Date.now() - startedAt }),
-    );
-  }
-};
-
 const main = async () => {
   if (process.argv.includes('--ready-only')) {
     await readyOnly();
@@ -824,17 +805,7 @@ const main = async () => {
   let menuTriggers = 0;
   const session = await browser();
   const { send } = session;
-  const measure = async ({ scene, task }) => {
-    try {
-      const outcome = await measureScene({ scene, task });
-      failures.push(...outcome.failures);
-      return outcome;
-    } catch (error) {
-      if (!(error instanceof SceneNotReadyError)) throw error;
-      failures.push(notReadyFailure({ error }));
-      return { failures: [], wraps: 0 };
-    }
-  };
+  const measure = measureInPart({ part: args.part, failures });
   try {
     await warmUp({ send });
     for (const scene of only === undefined || only === 'core'
@@ -857,7 +828,7 @@ const main = async () => {
         scene: 'inbox',
         task: () => measureInbox({ send, width }),
       });
-      console.log(`inbox at ${width}: ${inbox.wraps} wraps`);
+      console.log(`inbox at ${width}: ${inbox.wraps ?? 'another part counts the'} wraps`);
     }
     for (const { scene, until } of only === undefined || only === 'plan-drawer'
       ? PLAN_DRAWER_SCENES
