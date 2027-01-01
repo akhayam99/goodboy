@@ -269,7 +269,7 @@ describe('the worktrees of a project', () => {
 
     await vi.waitFor(() =>
       expect(storySpies.removeWorktreeChecked).toHaveBeenCalledWith(
-        expect.objectContaining({ worktreePath: EXPORT.worktreePath }),
+        expect.objectContaining({ worktreePath: EXPORT.worktreePath, isFromStorage: true }),
       ),
     );
     expect(storySpies.removeWorktreeChecked).not.toHaveBeenCalledWith(

@@ -239,9 +239,10 @@ fn folder_facts_in(
 
 fn folder_facts_blocking(
     requests: Vec<FolderFactsRequest>,
-    projects: &ProjectRoots,
+    projects: ProjectRoots,
     is_lease_live: &mut dyn FnMut(&Path) -> bool,
 ) -> Vec<WorktreeFolderFacts> {
+    let projects = projects.still_in_the_app();
     let mut run_git = |cwd: &Path, args: &[&str]| git(cwd, args);
     let mut local_only = |folder: &Path| local_only_commit_count(folder);
     let mut registered: HashMap<String, Vec<(PathBuf, Option<String>)>> = HashMap::new();
@@ -277,7 +278,7 @@ pub async fn worktree_folder_facts(
     let registry = leases.0.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let projects = ProjectRoots::of_app(&app)?;
-        Ok(folder_facts_blocking(requests, &projects, &mut |target| {
+        Ok(folder_facts_blocking(requests, projects, &mut |target| {
             crate::turn::is_folder_held(&app, &registry, target)
         }))
     })
@@ -553,12 +554,12 @@ mod tests {
         let free = add_goodboy_worktree(&root, "rounding-drift");
         std::fs::write(used.join("tracked.txt"), "changed\n").unwrap();
         let conn = rusqlite::Connection::open_in_memory().unwrap();
-        conn.execute_batch("CREATE TABLE projects (root_path TEXT)")
+        conn.execute_batch("CREATE TABLE projects (root_path TEXT, disconnected_at INTEGER)")
             .unwrap();
-        for project in [&root, &used] {
+        for (project, disconnected_at) in [(&root, None), (&used, None), (&free, Some(1))] {
             conn.execute(
-                "INSERT INTO projects VALUES (?1)",
-                [project.to_string_lossy()],
+                "INSERT INTO projects VALUES (?1, ?2)",
+                rusqlite::params![project.to_string_lossy(), disconnected_at],
             )
             .unwrap();
         }
@@ -571,7 +572,7 @@ mod tests {
 
         let found = super::folder_facts_blocking(
             requests,
-            &crate::worktree::ProjectRoots::read(&conn).unwrap(),
+            crate::worktree::ProjectRoots::read(&conn).unwrap(),
             &mut |_| false,
         );
 

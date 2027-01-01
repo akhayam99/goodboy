@@ -56,6 +56,7 @@ const removeArchived = async ({
     get,
     mode,
     keepDirectory: false,
+    isFromStorage: true,
     finish: 'clear-path',
     expectedRevision: revision,
     target: {
@@ -109,6 +110,7 @@ const removeInUse = async ({ get, folder, mode }: FolderRemovalParams): Promise<
     sessionId,
     mountId,
     mode,
+    isFromStorage: true,
     expected: { worktreePath: folder.path, branch: folder.branch, revision },
   });
   switch (result.kind) {

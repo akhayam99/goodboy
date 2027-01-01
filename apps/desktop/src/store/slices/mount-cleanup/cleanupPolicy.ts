@@ -56,6 +56,7 @@ type CleanupParams = {
   readonly target: CleanupTarget;
   readonly keepDirectory?: boolean;
   readonly mode?: WorktreeRemovalMode;
+  readonly isFromStorage?: boolean;
 };
 
 const LEASING_ATTEMPT_PHASES: ReadonlyArray<ResolveAttemptPhase> = ['running', 'waiting'];
@@ -156,6 +157,7 @@ export const cleanupMountDirectory = async ({
   target,
   keepDirectory = false,
   mode = 'safe',
+  isFromStorage = false,
 }: CleanupParams): Promise<MountCleanupResult> => {
   const path = target.worktreePath;
   const kept = (reason: string): MountCleanupResult => ({
@@ -182,6 +184,7 @@ export const cleanupMountDirectory = async ({
       repoPath: target.repoRoot,
       worktreePath: path,
       mode,
+      ...(isFromStorage ? { isFromStorage } : {}),
     });
     if (result.kind === 'kept') {
       return {

@@ -259,17 +259,20 @@ export const inspectWorktree = async ({
 
 type RemoveWorktreeCheckedParams = WorktreePathParams & {
   readonly mode: WorktreeRemovalMode;
+  readonly isFromStorage?: boolean;
 };
 
 export const removeWorktreeChecked = async ({
   repoPath,
   worktreePath,
   mode,
+  isFromStorage = false,
 }: RemoveWorktreeCheckedParams): Promise<WorktreeRemovalResult> => {
   return invokeCommand<WorktreeRemovalResult>('worktree_remove_checked', {
     repoPath,
     worktreePath,
     mode,
+    ...(isFromStorage ? { isFromStorage } : {}),
   });
 };
 

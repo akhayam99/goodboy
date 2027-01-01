@@ -640,25 +640,26 @@ pub async fn worktree_remove_checked(
     repo_path: String,
     worktree_path: String,
     mode: Option<WorktreeRemovalMode>,
+    is_from_storage: Option<bool>,
 ) -> Result<WorktreeRemovalResult, WorktreeError> {
     let registry = leases.0.clone();
     let selected = mode.unwrap_or(WorktreeRemovalMode::Safe);
     tauri::async_runtime::spawn_blocking(move || {
         let (repo, worktree) = (Path::new(&repo_path), Path::new(&worktree_path));
-        ProjectRoots::of_app(&app)?.unless_used(
-            repo,
-            worktree,
-            &mut |cwd, args| git(cwd, args),
-            || {
-                remove_worktree_checked_with(
-                    repo,
-                    worktree,
-                    selected,
-                    &mut |cwd, args| git_english(cwd, args),
-                    &mut |folder| crate::turn::is_folder_held(&app, &registry, folder),
-                )
-            },
-        )
+        let every = ProjectRoots::of_app(&app)?;
+        let projects = match is_from_storage {
+            Some(true) => every.still_in_the_app(),
+            _ => every,
+        };
+        projects.unless_used(repo, worktree, &mut |cwd, args| git(cwd, args), || {
+            remove_worktree_checked_with(
+                repo,
+                worktree,
+                selected,
+                &mut |cwd, args| git_english(cwd, args),
+                &mut |folder| crate::turn::is_folder_held(&app, &registry, folder),
+            )
+        })
     })
     .await
     .map_err(|e| WorktreeError::Io(std::io::Error::other(e.to_string())))?

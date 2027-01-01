@@ -21,6 +21,7 @@ type Params = {
   readonly target: CleanupTarget;
   readonly mode: WorktreeRemovalMode;
   readonly keepDirectory: boolean;
+  readonly isFromStorage?: boolean;
   readonly finish: MountRemovalFinish;
   readonly expectedRevision: number;
   readonly finishRow: (cleanup: MountCleanupResult) => Promise<boolean>;
@@ -40,6 +41,7 @@ export const runMountRemoval = async ({
   target,
   mode,
   keepDirectory,
+  isFromStorage = false,
   finish,
   expectedRevision,
   finishRow,
@@ -73,7 +75,13 @@ export const runMountRemoval = async ({
           finish,
         },
       });
-      const cleanup = await cleanupMountDirectory({ get, target, keepDirectory, mode });
+      const cleanup = await cleanupMountDirectory({
+        get,
+        target,
+        keepDirectory,
+        mode,
+        isFromStorage,
+      });
       if (cleanup.decision.kind === 'failed') {
         await failMountOperation({ operation, errorCode: 'cleanup-failed' });
         return cleanup;
