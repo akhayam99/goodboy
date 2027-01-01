@@ -109,6 +109,9 @@ const ask = (repoKey: string): RepoInspection => ({
   digest: `digest-${repoKey}`,
   digestBeforeSkills: `digest-${repoKey}`,
   isOutside: false,
+  isTextHeld: false,
+  hasHeldSkills: false,
+  hasHeldAgents: false,
 });
 
 let useAppStore: StoryStore;
@@ -162,6 +165,9 @@ beforeEach(async () => {
         digest: null,
         digestBeforeSkills: null,
         isOutside: false,
+        isTextHeld: false,
+        hasHeldSkills: false,
+        hasHeldAgents: false,
       },
     repo_trust_apply: async () => {
       applied.push(storedEntries());
@@ -364,6 +370,42 @@ describe('skills that count since this version', () => {
     ]);
   });
 
+  it('carries the answer to a folder cut later, which holds only what git tracks', async () => {
+    store({ repoKey: 'ledger-core', digest: 'digest-of-a-new-folder', isTrusted: true });
+    const fresh = {
+      ...withSkill('ledger-core'),
+      digest: 'skill-of-a-new-folder',
+      digestBeforeSkills: 'digest-of-a-new-folder',
+    };
+    stubStoryInvoke({
+      repo_trust_inspect: async ({ isNewFolder }: { isNewFolder: boolean }) =>
+        isNewFolder ? fresh : withSkill('ledger-core'),
+    });
+
+    await seedSkillTrust();
+
+    expect(storedEntries()).toEqual([
+      { repoKey: 'ledger-core', digest: 'digest-of-a-new-folder', isTrusted: true },
+      { repoKey: 'ledger-core', digest: 'skill-of-a-new-folder', isTrusted: true },
+    ]);
+  });
+
+  it('stays open while an inspection failed, so the next launch carries the rest', async () => {
+    store({ repoKey: 'notify-relay', digest: 'digest-notify-relay', isTrusted: true });
+    stubStoryInvoke({
+      repo_trust_inspect: async () => {
+        throw new Error('git is busy');
+      },
+    });
+    await seedSkillTrust();
+    expect(settings.has('repo_trust.skills_seeded')).toBe(false);
+
+    stubStoryInvoke({ repo_trust_inspect: async () => withSkill('notify-relay') });
+    await seedSkillTrust();
+    expect(storedEntries()).toHaveLength(2);
+    expect(settings.get('repo_trust.skills_seeded')).toBe('1');
+  });
+
   it('runs once, so a skill that arrives later always asks', async () => {
     store({ repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: true });
     await seedSkillTrust();
@@ -515,6 +557,9 @@ describe('Trusted repositories', () => {
           digest: null,
           digestBeforeSkills: null,
           isOutside: false,
+          isTextHeld: false,
+          hasHeldSkills: false,
+          hasHeldAgents: false,
         },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));

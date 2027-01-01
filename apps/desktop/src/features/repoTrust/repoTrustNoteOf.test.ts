@@ -10,6 +10,9 @@ describe('repoTrustNoteOf', () => {
       digest: null,
       digestBeforeSkills: null,
       isOutside: false,
+      isTextHeld: false,
+      hasHeldSkills: false,
+      hasHeldAgents: false,
     } as const;
 
     expect(repoTrustNoteOf({ inspection })).toContain('Workspace, Rules');
@@ -23,6 +26,9 @@ describe('repoTrustNoteOf', () => {
       digest: 'digest-ledger-core',
       digestBeforeSkills: null,
       isOutside: false,
+      isTextHeld: false,
+      hasHeldSkills: false,
+      hasHeldAgents: false,
     } as const;
 
     expect(repoTrustNoteOf({ inspection })).toBe(
@@ -31,5 +37,24 @@ describe('repoTrustNoteOf', () => {
     expect(repoTrustNoteOf({ inspection: { ...inspection, state: 'fork' } })).toBe(
       "This branch holds code from outside this repository, so its agent config didn't load: a skill that can run commands by itself (relay).",
     );
+  });
+
+  it('says when only the texts of code from outside were held back', () => {
+    const inspection = {
+      repoKey: 'ledger-core',
+      state: 'none',
+      files: [],
+      digest: null,
+      digestBeforeSkills: null,
+      isOutside: true,
+      isTextHeld: true,
+      hasHeldSkills: true,
+      hasHeldAgents: false,
+    } as const;
+
+    expect(repoTrustNoteOf({ inspection, isTextHeldBack: true })).toBe(
+      "This branch holds code from outside this repository, so its instructions and skills didn't load.",
+    );
+    expect(repoTrustNoteOf({ inspection })).toBeNull();
   });
 });
