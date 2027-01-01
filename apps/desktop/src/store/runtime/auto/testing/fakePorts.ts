@@ -595,6 +595,9 @@ export const makeFakePorts = ({
     },
     retireAsks: (params) => {
       retiredAsks.push(params);
+      if (params.isHopelessOnly !== true) {
+        delete openAsks[params.agentId];
+      }
       return deniedAsks.splice(0);
     },
     readRunAsks: async ({ agentId }) => openAsks[agentId] ?? [],

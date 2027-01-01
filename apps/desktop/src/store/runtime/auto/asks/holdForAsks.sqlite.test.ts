@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { AUTO_TREE_LIMITS } from '@goodboy/core/auto';
 import { getAutoTree, listAutoDelegations, listAutoOutbox } from '@goodboy/db';
+import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
+import type { RoutingOutcome } from '../ports';
 import { continueChild } from '../talk/continueChild';
 import { secondScheduler } from '../testing/autoWorld';
 import {
@@ -27,6 +29,16 @@ const LEDGER = {
   mount: 'mount-ledger-core',
 };
 const INSTALL = 'pnpm install';
+const CODEX: RoutingOutcome = {
+  kind: 'ready',
+  provider: 'codex',
+  model: 'standard-model',
+  effort: 'medium',
+  reason: 'a standard change fits a mid tier model',
+  proposal: 'none',
+  weight: 'standard',
+  effortAsked: null,
+};
 const GRANT = `Bash(${INSTALL})`;
 
 type WorldParams = {
@@ -76,7 +88,11 @@ const answerOf = ({ world }: WorldParams) => ({
   settleWaitMs: 200,
 });
 
-const allow = async ({ world }: WorldParams) => {
+type AllowParams = WorldParams & {
+  readonly grants?: ReadonlyArray<string>;
+};
+
+const allow = async ({ world, grants = [GRANT] }: AllowParams) => {
   const { childAgentId, ...answer } = answerOf({ world });
   const [asked] = await delegationsOf({ world });
   if (asked === undefined) {
@@ -84,6 +100,7 @@ const allow = async ({ world }: WorldParams) => {
   }
   const outcome = await world.runtime.continueChild({
     ...answer,
+    permissionOnceAllows: grants,
     childAgentId: asked.childAgentId,
   });
   await world.runtime.settled();
@@ -211,10 +228,6 @@ describe('the Lead while an agent waits for a permission', () => {
       {
         text: 'I need a choice.\n<<ctx-question blocking="true">>Which lockfile?<</ctx-question>>',
       },
-      {
-        text: 'I stopped.',
-        overrides: { exit: 'error' as const, providerFailure: 'rate_limit' as const },
-      },
     ];
     for (const ending of texts) {
       const world = await startedWith([NOTIFY]);
@@ -227,6 +240,35 @@ describe('the Lead while an agent waits for a permission', () => {
       expect(await allow({ world })).toMatchObject({ kind: 'continued' });
     }
   });
+
+  it('moves to another provider when the run failed, and closes the request', async () => {
+    const world = await startedWith([NOTIFY]);
+    opensAsk({ world });
+    world.state.ports.setRouting(CODEX);
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: 'I stopped.',
+      overrides: { exit: 'error', providerFailure: 'rate_limit' },
+    });
+
+    expect(world.state.ports.childTurns).toHaveLength(2);
+    expect(world.state.ports.childTurns[1]?.routedModel?.provider).toBe('codex');
+    expect(world.state.ports.openAsks).toEqual({});
+  });
+
+  it.each([{ exit: 'error' as const }, { exit: 'cancelled' as const }])(
+    'gives the return to the Lead when the run ended with $exit',
+    async (overrides) => {
+      const world = await startedWith([NOTIFY]);
+      opensAsk({ world });
+      await childTurnEnds({ world, index: 0, text: 'I stopped.', overrides });
+
+      expect(world.state.ports.childTurns).toHaveLength(1);
+      expect(world.state.ports.autoTurns).toHaveLength(2);
+      expect(world.state.ports.openAsks).toEqual({});
+    },
+  );
 
   it('takes every answer of the person, however often the agent asked before', async () => {
     const world = await askingWorld();
@@ -249,6 +291,44 @@ describe('the Lead while an agent waits for a permission', () => {
     expect(await allow({ world })).toMatchObject({ kind: 'continued' });
     expect(await phaseOf({ world })).not.toBe('blocked');
     expect(world.state.ports.childTurns).toHaveLength(2);
+  });
+
+  it('closes the request when the folder of the agent is gone for good', async () => {
+    const world = await askingWorld();
+    world.state.ports.setMounts([]);
+
+    expect(await allow({ world })).toMatchObject({
+      kind: 'refused',
+      code: 'mount_missing',
+      message: expect.stringContaining('this request is closed'),
+    });
+    await world.runtime.drive(world.treeId);
+
+    expect(world.state.ports.openAsks).toEqual({});
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+  });
+
+  it('keeps a yes open while the folder can come back, and lets a no go through', async () => {
+    const world = await askingWorld();
+    world.state.ports.setMounts(
+      (await world.state.ports.loadMounts({ sessionId: AUTO_SEED_SESSION })).map((mount) => ({
+        ...mount,
+        diskState: 'missing' as const,
+      })),
+    );
+    world.state.ports.setAttachMountOutcome({ kind: 'failed', error: 'the disk is not connected' });
+
+    const yes = await allow({ world });
+    expect(yes).toMatchObject({ kind: 'refused', restore: { mountId: NOTIFY.mount } });
+    await world.runtime.drive(world.treeId);
+    expect(world.state.ports.autoTurns).toHaveLength(1);
+
+    const no = await allow({ world, grants: [] });
+    expect(no).toMatchObject({ kind: 'refused', code: 'mount_missing' });
+    expect(no).not.toHaveProperty('restore');
+    await world.runtime.drive(world.treeId);
+
+    expect(world.state.ports.autoTurns).toHaveLength(2);
   });
 
   it('leaves a blocked Lead blocked when the request is already closed', async () => {

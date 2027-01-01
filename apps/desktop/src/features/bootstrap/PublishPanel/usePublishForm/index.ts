@@ -7,6 +7,7 @@ import type {
   PublishProjectParams,
   PublishRemote,
 } from '../../../../store/slices/bootstrap/publishProject/publishTypes';
+import { offeredChoiceOf } from '../offeredChoiceOf';
 import { publishFilesOf, type PublishFiles } from '../publishFilesOf';
 import { usePublishPlan, type PublishPlanModel } from '../usePublishPlan';
 
@@ -198,8 +199,7 @@ export const usePublishForm = ({ project, onPublished }: Params): PublishForm =>
           request: {
             remote,
             plan: shown,
-            include: included,
-            leaveOut: leftOut,
+            ...offeredChoiceOf({ plan: shown, included, leftOut }),
             ...(shown.author.isFallback && {
               author: { name: fields.authorName.trim(), email: fields.authorEmail.trim() },
             }),
