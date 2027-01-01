@@ -4,7 +4,7 @@ A workflow runs several agents in one session, each step with its own role, weig
 
 ### Run a preset
 
-Run a preset from **Use a workflow** in the **+** menu, or take the one **Start a run** offers. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". You edit a preset's steps, roles and models on the **Workflows** tab of **Workspace**. Open it from Workspace, from the **Workflow** chip beside the message box of a new session, or with ⌃6.
+Run a preset from **Use a workflow** in the **+** menu, or take the one **Start a run** offers. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". You edit a preset's steps, roles and models on the **Workflows** tab of **Workspace**. Open it from Workspace, or from the **Workflow** chip beside the message box of a new session.
 
 A workflow you open is a page under the tab. Its head has one back button, **Back to Workflows**, then the workflow's name. The button and **Esc** go back to the list. **New workflow** is the one filled button of the tab.
 
@@ -99,12 +99,12 @@ Put a light weight on a scout and a heavy one on the planner. A step follows its
 
 ### Rules for every run
 
-Set what every new run starts with on the **Rules** tab of **Workspace**. Settings has no Runs page. A search for Runs or Run defaults, and any older link to them, opens **Rules › Initiative**.
+Set what every new run starts with on the **Rules** tab of **Workspace**. A search for Runs or Run defaults opens **Rules › Initiative**.
 
 - **Runs with a Lead** is the level, one for workflows and the Lead.
 - **Limit for each run** is where a new run pauses.
 - **How agents answer you**, in **About you**, holds the length and the language.
-- **Models in older plan runs** shows only while the workspace has a plan run that isn't discarded. Models are chosen on the **Models** page, by weight.
+
 - **Instructions** is one text for the Lead, every agent it starts and new chats, with **Polish**.
 
 Providers and their priority stay on the **Models** tab. A change reaches new runs only.
@@ -137,8 +137,8 @@ Questions from agents arrive as cards. An open one waits under **Needs you** on 
 
 The Activity page starts with **Needs you**: every question that waits, and every permission, plan or OK. A row goes to the place where you answer it. Below it one quiet line says how many were answered, and a click lists them with the answer in gray. A session has no Questions tab, and nothing shows here until an agent has asked something.
 
-- Every way to a question lands on the Overview with the question open. **Close** goes back to where you came from, even after the last answer.
-- The role in the drawer title ("Implementer asks") opens the agent that asked, or its run step when it asked inside a run. **Open the agent that asks** in a row's right click menu does the same.
+- Every way to a question lands where it waits: the page of its run, the page of its agent, or the Overview.
+- **Open agent** in a row's right click menu goes to the agent that asked.
 
 ### Let an agent decide
 

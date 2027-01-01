@@ -91,8 +91,7 @@ now`.
   the page, under a 28 px head with a level 2 `SectionLabel`. The first verb of Next is
   the only filled button when nothing waits. Rows show three and `N more`.
 - **Branches** is a `ListGrid` with 40 px rows; the state column holds the only dot.
-- **Activity** holds the last three rows, each a sentence and its age, and `Open
-activity`.
+- **Activity** holds the newest eight rows (`TRAIL_ROWS`), each a sentence and its age, and `Open activity`.
 - **Arrivals.** Nothing moves under the pointer, and what a held section keeps back is
   named by `ArrivalPill` (`sectionHoldOf`).
 - Linked tasks sit in the details line, projects and Rebase all in Branches
@@ -109,11 +108,7 @@ it.
   `session_events`; a terminal command or a check rerun gets the same row once a
   writer records it there. `workOutcomeOf` names the result for the row and the
   Run menu alike.
-- One boxed `SegmentedTabs` filters by kind (All, Agents, Branches, Checks,
-  Scripts, Context), the search box stays, and a `FilterButton` filters by project
-  through each row's `mount_id` once the session has two projects. A filtered
-  workflow or agent keeps only its rows in that project, and a fact whose workflow
-  or agent is filtered out shows as its own row.
+- A search box finds a row, and `ActivityProjectFilter` filters by project through each row's `mount_id` once the session has two projects. There is no filter by kind.
 - `Mark as read` shows only while an agent is unseen.
 - The page reads the newest 200 runs, then 200 more each time the log runs out, so
   an older run still shows under a filter. A failed `work_events` read keeps the log
@@ -122,9 +117,7 @@ it.
 ## Runs
 
 **Runs opens the list of runs.** The tab, the chord and a saved Runs address land
-on the list, even with one run, and a row opens its Lead. The same runs are the
-switcher in the Lead's title
-([workflows/runs-list.md](../workflows/runs-list.md)), one row per request from
+on the list, even with one run, and a row opens its Lead. [workflows/runs-list.md](../workflows/runs-list.md) has the list. One row per request comes from
 `sessionRunsOf` (`features/session/sessionRunsOf.ts`): workflow runs (preset and
 orchestrated), Auto conversations and agents started by hand, newest first,
 archived runs left out.

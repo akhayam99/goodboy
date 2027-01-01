@@ -1,7 +1,7 @@
 # Workflow rules
 
-> **Read this when** you change the Every run tab, the run defaults a new run
-> copies, standing guidance, run and session limits, or how steps pick a
+> **Read this when** you change the run defaults a new run
+> copies, the instructions every agent gets, run and session limits, or how steps pick a
 > provider. **Not for** the provider order and limits themselves
 > ([../providers.md](../providers.md)) or how the Lead routes its helpers
 > ([../auto.md](../auto.md#providers)).
@@ -41,7 +41,7 @@ copy, and `scoutTree` still reads `parallelAgents` for one.
 
 ### Initiative
 
-**New runs** (`DefaultLevelSetting`, `useStopsLevel`) offers the five levels of
+**Runs with a Lead** (`DefaultLevelSetting`, `useStopsLevel`) offers the five levels of
 initiative ([auto/permissions.md](../auto/permissions.md)), one level for
 workflows and the Lead. The menu also holds the upgrade note.
 

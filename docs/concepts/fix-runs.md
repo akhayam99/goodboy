@@ -51,13 +51,11 @@ the thread fails so that Fix it again starts a run on the current head.
 
 Every start goes through `startBatch`. Every door shares one set, the fixable comments: open plus failed (`isFixableThread`,
 `features/resolve/fixableComments.ts`). A comment that needs you is answered,
-never relaunched, and a failed push is retried from the push. Opening Review
-never starts an agent.
+never relaunched, and a failed push is retried from the push. Opening Comments never starts an agent.
 
-`Fix` on one comment and `Fix N comments` in the Branch header start at once,
+`Fix` on one comment and `Fix N comments` in the Branch header starts at once,
 where you are (`startFixes`). No page changes and no panel opens. Asked from the
-palette, a menu or by voice, a toast says that it started. The Overview card, the
-board card and the selection bar of Review open the drawer first.
+palette, a menu or by voice, a toast says that it started. The Overview card, the board card, the selection bar of Comments and `Choose the comments to fix…` open the drawer first.
 
 ### The Fix comments drawer
 
@@ -80,7 +78,7 @@ launch on a comment of an earlier batch is spawned with that resolver's
 
 A start from another page needs no window event. `requestReview` with a `fix`
 request writes a pending launch into the `review-launch` slice
-(`reviewLaunchRequests`), and the Review tab consumes it when it mounts.
+(`reviewLaunchRequests`), and the Comments tab consumes it when it mounts.
 
 ### One agent, one copy
 
@@ -92,8 +90,7 @@ copy; Start over is the one way to a new agent.
 
 ## Model and retries
 
-A fix run starts on the resolver role default (Sonnet 5.5 · Medium out of the
-box), never on the model of the last launch.
+A fix run starts on the resolver role default , never on the model of the last launch.
 
 - A model picked in the launch panel is kept for that session only, and the panel
   says so. Launching does not turn the default into a pick.
@@ -117,7 +114,7 @@ origin moved, the push result offers `Sync and retry`. The comment keeps
 
 ## Bulk actions
 
-Each bulk action on the Review tab is a single store action.
+Each bulk action on the Comments tab is a single store action.
 
 - With no run (`fixRunOf` finds no launch with a live comment), the Branch
   header offers `Fix N comments` on the fixable set.
@@ -152,7 +149,7 @@ fix waiting it goes out with the push, and `Publish reply` posts it at once.
 
 ### Push
 
-`Push N fixes` in the Review header, or ⌘↵ with the list focused, pushes every
+`Push N commits` in the Branch header pushes every
 accepted comment at once, whatever is selected. `Push only this one` sends one
 fix with the earlier commits it carries.
 

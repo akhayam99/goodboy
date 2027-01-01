@@ -30,9 +30,7 @@
 
 ### Studio
 
-- `apps/desktop/src/features/workflows/components/WorkflowsPanel/`: the
-  Studio, the body of the Settings page "Lead and workflows"
-  (`apps/desktop/src/features/settings/workflowsPage.ts`). `useWorkflowEditor` owns the open workflow, autosave and Draft steps.
+- `apps/desktop/src/features/workflows/components/WorkflowsPanel/`: the Studio, the body of the **Workflows** tab of the Workspace page (`WorkflowsTab`). `useWorkflowEditor` owns the open workflow, autosave and Draft steps.
   The Studio leaves the time and cost columns empty: a preset has no run to
   estimate from.
 - `apps/desktop/src/features/workflows/components/WorkflowStudio/WorkflowEditor/`:

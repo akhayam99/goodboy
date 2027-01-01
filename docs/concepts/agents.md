@@ -1,37 +1,38 @@
 # Agents and questions
 
-> **Read this when** you change what an agent is, how it finishes, queues or
-> closes, which kinds exist and how a kind is guessed, or how an open question
-> is answered and delivered. **Not for** how the Lead hands out work
-> ([../auto.md](../auto.md)) or how a workflow run moves between steps
-> ([../workflows.md](../workflows.md)).
+> **Read this when** you change how an agent starts, ends, is marked done or
+> queues a message, which kinds of agent exist, how a kind is guessed, or how an
+> open question is answered and delivered. **Not for** how the Lead hands out
+> work, see [../auto.md](../auto.md), or the code of the chats, see
+> [../architecture/agents.md](../architecture/agents.md).
 
 An **agent** is a separate chat inside a session, with its own provider, model,
-effort, verbosity and kind. Start as many as you want and rename them in place.
-A workflow starts one agent per step, next to any you added yourself.
+effort, verbosity and kind. A workflow run and a Lead start several, next to any
+you started yourself.
 
-## Life of an agent
+## How an agent ends
 
-- **Start**: **Start a run** starts a Lead with the ask as its first message. An agent with no first message yet
-  reads "Write to start" and does not count as needing you.
-- **Finish**: an agent finishes on its own once its last turn succeeded, it has
-  no open question, no turn is starting or running and no child still works.
-  A new message opens it again. There is no "mark done".
-- **Close**: only for an agent outside a workflow that is stuck on a failed turn
-  or on its own question; it means "stop waiting on this agent". It reads "Closed by you" with a neutral check, and
-  **Reopen** takes it back. A workflow step never has Close: closing it would
-  leave the run blocked, so a stuck step is passed with Skip step.
-  `isAgentClosable` and `isAgentClosedByUser` in
-  `apps/desktop/src/features/session/agent-lifecycle.ts` hold both rules.
+- **Start**: every start from the screen is a **Lead** with the ask as its first
+  message. An agent with no first message yet reads "Write to start" and does not
+  count as needing you.
+- **It finishes by itself** once its last turn succeeded, it has no open question,
+  no turn is starting or running and no child still works. A new message opens it
+  again.
+- **Mark done** (`agent.done`) is for an agent outside a workflow that stopped,
+  failed or waits on its own question, and for a Lead at rest. It means "stop
+  waiting on this agent". The agent reads "Closed by you" and **Reopen** takes it
+  back. A workflow step never has it, because the run would stay blocked: a stuck
+  step is passed with **Skip step**. `isAgentClosable` and `isAgentClosedByUser` in
+  `apps/desktop/src/features/session/agent-lifecycle.ts` hold the rule.
 
 ## The queue
 
 While a turn runs, Enter queues your message until the turn
 ends, and ⌘Enter sends it now, which stops the turn, keeps what it wrote and
 continues with your message. Queued messages sit at the end of the chat, reading
-**Waits for this turn** or **Sending now**, and can be edited, removed or sent
+**Waits for this reply** or **Sending now**, and can be edited, removed or sent
 now. The Lead shows its unread messages in the same list
-([../auto.md](../auto.md) **One queue**).
+([../auto/messages.md](../auto/messages.md#one-queue)).
 
 - Messages are saved in `agent_queued_messages`, survive a restart and go out
   one per turn in order.
@@ -46,50 +47,23 @@ now. The Lead shows its unread messages in the same list
   this session.
 - Once sent, the bubble in the chat says "Queued" or "Sent now".
 
-## Lead
-
-The **Lead** answers questions and reads the code itself, and hands the rest to
-agents of the right role, with a model it picks for each, then reads their
-results and goes on. A small change goes to one Implementer, with no review and
-no Lead turn after it.
-
-- Its children are Scout, Plan, Investigate, Review, Implement, Test and Docs,
-  never more than four at a time. A child that waits on a question can ask for a
-  scout or an investigator, one more level and two at most.
-- It is always available, with no switch in Settings. **Start a run** starts it
-  when one agent fits the ask.
-- A Lead tree is one row in the Overview, one row of **Runs**, and one chat with
-  a line per delegation, in the chat
-  ([../auto.md](../auto.md)).
-
 ## Agent kinds
 
-The **kind** decides what an agent may change and what it gives back. Each kind
-has a default model, an effort and sometimes its own system prompt. The kinds,
-in `AGENT_KIND_META`:
+The **kind** decides what an agent may change and what it gives back. Each kind has
+a default model, an effort and sometimes its own system prompt. `AGENT_KIND_META`
+(`apps/desktop/src/features/session/agent-kind.ts`) lists them with their labels.
+No menu picks a kind: every start is a Lead, and the Lead picks the job
+([../auto/roles.md](../auto/roles.md)). Some kinds start in one place only:
 
-| Kind          | Label            | Started from                                       |
-| ------------- | ---------------- | -------------------------------------------------- |
-| `planner`     | Plan             | spawn menu                                         |
-| `scout`       | Scout            | spawn menu                                         |
-| `implementer` | Implement        | spawn menu                                         |
-| `debugger`    | Debug            | spawn menu                                         |
-| `tester`      | Test             | spawn menu                                         |
-| `reviewer`    | Review           | spawn menu                                         |
-| `pr-reviewer` | PR reviewer      | a session that reviews someone else's pull request |
-| `docs`        | Docs             | spawn menu                                         |
-| `report`      | Report           | workflow step                                      |
-| `wireframe`   | Wireframe        | workflow step                                      |
-| `resolver`    | Resolve          | the Comments tab, never a workflow step            |
-| `rewriter`    | History rewriter | a history replay that conflicts, hidden            |
-| `scribe`      | Scribe           | writes the pull request text, hidden               |
-| `ci-debugger` | CI debugger      | **Analyze** on a failing check                     |
-| `ci-fixer`    | CI fixer         | **Start fix**: one local commit, never pushes      |
-| `auto`        | Lead             | **Start a run**                                    |
-| `generic`     | Generalist       | spawn menu                                         |
-
-`AGENT_KIND_META` (`apps/desktop/src/features/session/agent-kind.ts`) lists every
-kind. No start menu picks a kind: every start is a Lead.
+- `pr-reviewer`: a session that reviews someone else's pull request
+- `report` and `wireframe`: a workflow step, or **New**
+- `resolver`: the Comments tab, never a workflow step
+- `rewriter`: a history replay that conflicts
+- `scribe`: pull request text and commit messages
+- `ci-debugger` and `ci-fixer`: a failing check. The fixer makes one local commit
+  and never pushes
+- `git`: history and branches, started by the Lead
+- `auto`: the Lead. The screens say Lead, the code says auto
 
 ### How a kind is guessed
 

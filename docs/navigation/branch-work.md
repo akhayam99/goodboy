@@ -1,6 +1,6 @@
-# The Checks and Work tabs
+# The Checks and Runs tabs
 
-> **Read this when** you change the Checks tab or the Work tab of the Branch page, a check agent on its row, the Runs tab of a branch or how a run opened from it comes back. **Not for** the header step that starts a check fix ([branch-page.md](branch-page.md#the-one-step)) or the session's own Runs ([lens-surfaces.md](lens-surfaces.md#runs)).
+> **Read this when** you change the Checks tab or the Runs tab of the Branch page, a check agent on its row or how a run opened from it comes back. **Not for** the header step that starts a check fix ([branch-page.md](branch-page.md#the-one-step)) or the session's own Runs ([lens-surfaces.md](lens-surfaces.md#runs)).
 
 ## Checks
 
@@ -24,13 +24,12 @@ The checks of the pull request.
 - **Other hosts.** A GitLab or Bitbucket session reads its checks through the same
   five states once its host's `canReadChecks` is on (GitLab: the jobs of the head
   pipeline, a job allowed to fail counts as skipped; Bitbucket: its commit
-  statuses). A token that cannot read pipelines gets the denied notice with `Open
-GitLab in Connections`. While it is off the tab says Goodboy does not show that
+  statuses). A token that cannot read pipelines gets the denied notice with `Give it access` and `Check again` (`ChecksDeniedNotice`). While it is off the tab says Goodboy does not show that
   host's checks yet (`checksViewOf`).
 
-## Work
+## Runs
 
-The last tab is named `Runs`. It holds the runs that worked on the branch as one
+The last tab (`work` in the address and in the code) holds the runs that worked on the branch as one
 list (`BranchWorkRuns`, over the branch group the session page draws for this
 mount, `branchGroupKeyOfMount`), so the two can never disagree. It draws from the
 runs alone: it waits for no question and no artifact.
@@ -84,7 +83,7 @@ The tab body comes from one registration module of the session feature,
 
 ### Leaving and coming back
 
-- A run or an agent opened from Work, by a row or by a row menu action, marks the
+- A run or an agent opened from this tab, by a row or by a row menu action, marks the
   new history entry with `Focus.runGroup` (`useMarkBranchWorkLeave`, written on the
   entry as it lands, not through `amendFocus`, which would sync that entry to the
   page still showing). So Scripts keep the mount the run was opened from

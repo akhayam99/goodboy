@@ -112,7 +112,7 @@ agent.
    backup ref and a push with lease.
 3. A conflict stops the rebase with the branch as it was and asks in the panel
    (`RebaseConflictPrompt` inside `RebaseStopPanel`). No agent starts by itself:
-   - **Resolve with the Lead**;
+   - **Send to Lead**, or **Start new Lead** when the session has none (`rebaseVerbLabelOf`);
    - **Resolve in terminal** (`resolveRebaseMyself`: `worktree_start_rebase` in the
      worktree, then the terminal; `worktree_rebase_conflicts` reads each file's
      markers and `worktree_continue_rebase` finishes it);

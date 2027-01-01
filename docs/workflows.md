@@ -45,9 +45,7 @@ step can split into several agents.
 
 ## Workflow rules
 
-Rules are the workspace defaults every new run copies, on the **Every run** tab
-of the Workflows studio: when a run stops for your OK, the limit and guidance
-([workflows/rules.md](workflows/rules.md)).
+Rules are the workspace defaults every new run copies, on the **Rules** tab of the Workspace page: the level of initiative, the limit and the instructions ([workflows/rules.md](workflows/rules.md)).
 
 ### Provider priority for steps
 
@@ -58,8 +56,7 @@ Steps start on the same candidates as the Lead's helpers, always by order
 
 - [studio.md](workflows/studio.md): the workflow list, the workflow page, the
   step editor, saved steps, run titles and when a run starts.
-- [rules.md](workflows/rules.md): the Every run tab, limits, guidance and
-  provider priority.
+- [rules.md](workflows/rules.md): the run defaults, limits, instructions and provider priority.
 - [runs-list.md](workflows/runs-list.md): the Runs tab, its grouping, routed
   starts and switching a held run.
 

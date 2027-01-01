@@ -19,7 +19,7 @@ quote, a backslash or a tab shows its new text too (`changedPathsOf.test.ts`).
 | Pull request | [branch-conversation.md](branch-conversation.md)                          |
 | Changes      | [branch-changes.md](branch-changes.md) and [diff-notes.md](diff-notes.md) |
 | Commits      | [branch-commits.md](branch-commits.md)                                    |
-| Checks, Work | [branch-work.md](branch-work.md)                                          |
+| Checks, Runs | [branch-work.md](branch-work.md)                                          |
 | Comments     | [branch-comments.md](branch-comments.md)                                  |
 
 Pushing, the push fix agent and stale dependencies are in
@@ -168,20 +168,21 @@ match wins:
 5. `Retry push`;
 6. `Fix N comments`, which starts at once (`Choose the comments to fix…` in `⋯` opens the
    Fix comments drawer);
-7. `Push fix` for a check fix not yet on origin;
-8. `Add it under yours` when origin holds a commit of somebody else (`diff.bringOriginIn`),
+7. `Start a run` when the comments left are too broad for a fix;
+8. `Push fix` for a check fix not yet on origin;
+9. `Add it under yours` when origin holds a commit of somebody else (`diff.bringOriginIn`),
    with `Replace it` as the second button;
-9. `Commit N files` while files are not committed, which opens the panel over Changes
-   ([branch-changes.md](branch-changes.md#commit-and-restore)). Not while an agent writes
-   in the folder or a rebase is open (`uncommittedCountOf`);
-10. `Push N commits`;
-11. `Publish N replies`;
-12. `Resolve N conflicts` when the host says the request conflicts
+10. `Commit N files` while files are not committed, which opens the panel over Changes
+    ([branch-changes.md](branch-changes.md#commit-and-restore)). Not while an agent writes
+    in the folder or a rebase is open (`uncommittedCountOf`);
+11. `Push N commits`;
+12. `Publish N replies`;
+13. `Resolve N conflicts` when the host says the request conflicts
     (`diff.resolveConflicts`);
-13. `Apply fix` once the Debugger proposed one;
-14. `Fix checks` while a check fails, but not while a pushed fix waits for its run
+14. `Apply fix` once the Debugger proposed one;
+15. `Fix checks` while a check fails, but not while a pushed fix waits for its run
     (`isAwaitingRun`);
-15. the pull request's own step. A branch without one commits before it opens it.
+16. the pull request's own step. A branch without one commits before it opens it.
 
 Comments come before the push so the branch is pushed once; a conflict is rebased
 before the checks, since a host may not re-run a conflicting request.
@@ -321,9 +322,7 @@ for another. An own open pull request always holds seven:
   description is a click on the text, Request review is `+` at Reviewers, Change base
   is the target in the line, and Copy patch is in the palette.
 
-This is the one `⋯` past the six rows of
-[lens-surfaces.md](lens-surfaces.md#six-rows-in-a-menu): the owner approved the
-fixed seven.
+This is the one `⋯` past the six rows of [lens-surfaces.md](lens-surfaces.md#six-rows-in-a-menu).
 
 ## Sections and landing
 
@@ -381,7 +380,7 @@ once (`branchTabFactsOf`, on `worktreeEntryFactsOf`, for the tab and its page he
 | Changes  | the file count and `+added -removed` of the branch                                                                                           |
 | Commits  | the commit total (the ahead count); `↑N` (`N not pushed`) only when no total is known                                                        |
 | Checks   | failing (danger) or running (info), else passed                                                                                              |
-| Work     | [branch-work.md](branch-work.md#the-count)                                                                                                   |
+| Runs     | [branch-work.md](branch-work.md#the-count)                                                                                                   |
 
 - Inside Changes the rail head counts the loaded diff (`filesHeadFactOf`), while the tab keeps the polled summary.
 - The compare menu cuts its commit list at the same base (`listBranchCommits` passes

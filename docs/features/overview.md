@@ -18,7 +18,7 @@ One line under the title starts with the state of the session, in its colour. Th
 
 The state names what it is about, such as **New reply from Scribe**, **3 new replies** or **Checks failed**. Point at it, or reach it with Tab, to see who wrote, when, with which model and the first lines. Press it to go there: the reply, the question or the checks of that branch. Once you have read a reply, the state moves on to the next thing.
 
-Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**, and Runs, Artifacts and Questions show a count. There is no Changes tab, because changes belong to a branch and its pull request. They open from the row of the branch under **Branches**.
+Under the title sit the tabs **Overview**, **Runs**, **Artifacts** and **Context**, and Runs and Artifacts show a count. There is no Changes tab, because changes belong to a branch and its pull request. They open from the row of the branch under **Branches**.
 
 **New** in the header starts an agent, a workflow or a write-up. **Ask about this session** in the **⋯**, or ⌘L, opens the Ask pane beside the page. Your Ask conversations also show in Chat.
 
@@ -267,7 +267,7 @@ This part is for contributors and agents who change the feature.
 - Tested in `BranchList/overlapCard.test.tsx`, `OverlapCard/index.test.tsx`, `overlapCautionOf.test.ts`, `overlapGroupOf.test.ts` and the u50 overlap scene.
 - Merged branches: `MergedBranchesFoot` shows while a merged branch has a cleanup proposal. `useRemoveWorktrees` deletes the merged local branches one by one through `deleteMergedBranches`. It keeps a failed one with its reason and offers a retry for what is left. The worktree itself leaves through the Cleanup list in Storage.
 - Archive: lives only in the session menu, with its guards. The head draws no Archive button.
-- Loading skeleton: `SessionOverviewSkeleton` draws plain rows with no filled block and names no section, since it can't know yet which ones the session has. `OverviewEntryGate` shows it through `SkeletonSwap`: nothing for the first 120 ms, then at least 160 ms, with a retry after ten seconds. When the agents could not be read, it says why (`sessionAgentsError`), since nothing of the Overview is on the page yet.
+- Loading skeleton: `SessionOverviewSkeleton` draws plain rows with no filled block and names no section, since it can't know yet which ones the session has. `OverviewEntryGate` shows it through `SkeletonSwap`: with a retry after ten seconds. When the agents could not be read, it says why (`sessionAgentsError`), since nothing of the Overview is on the page yet.
 - Entry reads: the gate waits until `sessionEntryReadOf` says the entry is read. That means full agent rows, plans, events, open questions, Not now outcomes and the first live work answer, all kept in the store.
 - Filled look: `useAtFirstPaint` keeps whether Needs you held something at first paint. A move that lands later never takes the filled look (`no-action-before-read.test.tsx`).
 - Held under the pointer: one `usePointerHold` serves every section, and `sectionHoldOf` turns it into a mode per section. A section above the pointer is `frozen`, the one under it is `own` and one below is `free`; for 400 ms after a press all are frozen. `useHeldSlots` defers an arrival when frozen and appends it when `own`. An item that went by itself stays, disabled, until the pointer leaves. One you acted on goes with the press (`useActedSlots`).

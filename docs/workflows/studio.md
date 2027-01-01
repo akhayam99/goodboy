@@ -2,7 +2,7 @@
 
 > **Read this when** you change how workflows and saved steps are listed,
 > imported, restored, edited or titled, or when a preset run starts. **Not
-> for** the Every run tab ([rules.md](rules.md)) or the pages of a run.
+> for** the run defaults ([rules.md](rules.md)) or the pages of a run.
 
 The Workflows studio keeps the workflows of a workspace. It is the **Workflows**
 tab of the Workspace page (`WorkflowsTab`). The list sits above a **Saved steps**
@@ -41,7 +41,7 @@ order** and **Models**. A saved workflow autosaves.
   **First, check**. With steps already there it reads **Redraft steps**,
   starts at once, and offers an undo once the new steps land.
 - **New workflow** and **Duplicate workflow** open the page for a workflow
-  that does not exist yet. It starts from **Every run**, asks for a name first
+  that does not exist yet. It starts from the workspace rules, asks for a name first
   and writes once, on **Create workflow**; nothing autosaves before that. A
   draft stays while you switch sessions and goes once you create or discard
   it. **Duplicate workflow** fills the page from the source under the name
@@ -116,13 +116,11 @@ then it waits for **Start run**. A run saved to start **After** another run
 starts by itself once that run completes, and **Start run** starts it by hand.
 Nothing in the desktop creates a new chained run.
 
-The level of initiative comes from the workspace rules, level 1 until you
-change them (`levelGateOf`):
+The level of initiative comes from the workspace rules, `DEFAULT_AUTO_LEVEL` until you change it. `levelGateOf` decides what each level asks:
 
-- **1**: the run waits for your go after each step.
-- **2** and **3**: the run goes on its own but holds once the plan is
-  written, until you approve it.
-- **4** and **5**: each next step starts by itself.
+- **1** asks before every agent, **2** only before an agent that writes.
+- **3** starts writers by itself once you approved the plan.
+- **4** and **5** ask for no plan approval.
 
 No level merges, releases or deploys. Search finds older names such as
 **Stops** through `FORMER_NAMES`. The choice is stored as the run's autorun flag

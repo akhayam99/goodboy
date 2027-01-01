@@ -72,7 +72,7 @@ A detached mount, a removed worktree or a branch the mount left moves the
 branch to `SessionRun.goneBranches` (its mount id is `gone:<project>:<branch>`
 when no mount holds the name), so the run keeps its group.
 `SessionRun.branches` carries the attached result, which the row chips read.
-The groups, the count behind the switch and the **Also on** chip read both
+The groups, the count and the **Also on** chip read both
 lists (`runBranchMembershipOf`), so a removed branch keeps its group even when
 the run also works on an attached one.
 
@@ -95,7 +95,7 @@ request series (`store/slices/pr-series`), and **No branch**.
 ### The Branch page Runs tab
 
 The Branch page draws the runs of the same group as one flat list on its **Runs**
-tab (`BranchWorkRuns`, see [branch-work.md](../navigation/branch-work.md#work)),
+tab (`BranchWorkRuns`, see [branch-work.md](../navigation/branch-work.md#runs)),
 and the tab counts what the group header counts (`branchGroupShownCountOf`).
 Its rows hold the state dot, title, state word, verb and age (`BranchWorkRunRow`). Finished and archived runs fold apart
 (`branchGroupRunsOf`, the one split behind the fold labels, `counts.finished`
@@ -147,8 +147,7 @@ so two windows starting at once both keep theirs. The route also keeps the ask, 
 a second run can start from it.
 
 A route saved with a `role` by an older release still reads: `parseRunRoute` opens it as
-a Lead route and the role is never written again. The reader (`parseRunRoute`)
-is removed in 0.54.0, two minors on (`docs/versioning.md`). An agent row
+a Lead route and the role is never written again. An agent row
 of a role kind opens its agent page with the helper composer. Nothing is migrated
 (`runRoutesSetting.sqlite.test.ts`).
 
@@ -171,5 +170,4 @@ The router never adopts a workflow. Only a taken one counts;
 
 ## Opening a run
 
-A pick in the switcher opens its run; the session rail stays on the
-session and the run's agents are lines in its chat. Esc and Back go up to the Overview.
+A run opens from its row; its agents are lines in its chat. Esc and Back go up to the Overview.
