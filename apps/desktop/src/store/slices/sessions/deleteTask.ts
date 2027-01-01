@@ -17,6 +17,7 @@ import {
   type MountDetachment,
 } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { CommandError } from '../../../shared/lib/invokeCommand';
 import { storedQuestionDrafts } from '../../../features/context/storedQuestionDrafts';
 import { storedAgentDraft } from '../agents/storedAgentDraft';
 import {
@@ -87,6 +88,11 @@ type ResolveParams = {
   readonly mount: SessionMount;
 };
 
+type OrderParams = {
+  readonly projects: ReadonlyArray<Project>;
+  readonly mounts: ReadonlyArray<SessionMount>;
+};
+
 const resolveProject = ({ projects, mount }: ResolveParams): Project | undefined => {
   const byId = projectById(projects, mount.projectId);
   if (byId !== undefined) {
@@ -95,6 +101,16 @@ const resolveProject = ({ projects, mount }: ResolveParams): Project | undefined
   return mount.projectId === null
     ? projects.find((candidate) => candidate.name === mount.mountName)
     : undefined;
+};
+
+const worktreesFirst = ({ projects, mounts }: OrderParams): ReadonlyArray<SessionMount> => {
+  const isWorktree = new Map(
+    mounts.map((mount) => [mount.id, resolveProject({ projects, mount })?.kind === 'repo']),
+  );
+  return [
+    ...mounts.filter((mount) => isWorktree.get(mount.id) === true),
+    ...mounts.filter((mount) => isWorktree.get(mount.id) !== true),
+  ];
 };
 
 export const deleteTask = (set: SetFn, get: GetFn) => {
@@ -123,7 +139,7 @@ export const deleteTask = (set: SetFn, get: GetFn) => {
     const projects = get().projects.filter(
       (project) => project.workspaceId === session.workspaceId,
     );
-    for (const mount of mounts) {
+    for (const mount of worktreesFirst({ projects, mounts })) {
       const worktreePath = mount.worktreePath;
       if (worktreePath === null) {
         continue;
@@ -148,6 +164,10 @@ export const deleteTask = (set: SetFn, get: GetFn) => {
           await removePersistedDirectory({ sessionId, path: worktreePath });
           detached.push({ mountId: mount.id, diskState: 'removed' });
         } catch (error) {
+          if (error instanceof CommandError && error.kind === 'project_folder') {
+            detached.push({ mountId: mount.id, diskState: 'present' });
+            continue;
+          }
           keep(error, 'present');
         }
         continue;
