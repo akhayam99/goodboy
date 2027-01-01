@@ -150,7 +150,7 @@ The shells live in `windows_shell.rs`:
   and `prepare_pty` set it to that `bash.exe`. A missing Git Bash is looked for
   again each time, so a new install counts at once. Why Claude gets no other
   shell is in
-  [permission-modes.md](../providers/permission-modes.md#per-cli).
+  [permission-modes.md](../providers/permission-modes.md#claude).
 
 The lifecycle rows have a Windows column (`win32` in
 `packages/core/src/providers/provider-commands.ts` and in

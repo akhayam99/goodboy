@@ -244,8 +244,7 @@ store getter.
 
 ## How the screens read a tree
 
-Through one slice, `store/slices/auto-view/` ([auto.md](../auto.md) → What the
-screens read): `loadAutoTrees` keeps only the latest answer and writes only on
+Through one slice, `store/slices/auto-view/` ([auto.md](../auto.md)): `loadAutoTrees` keeps only the latest answer and writes only on
 a change (`sameAutoTreeViews`).
 
 - `useAutoBoardWatch`, mounted in every window by

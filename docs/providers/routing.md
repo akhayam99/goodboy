@@ -253,7 +253,7 @@ an `adjustment` word an older build reads, so a stored decision stays a patch.
 `workspaces.provider_pool` holds a list of names (`["anthropic","codex"]`: those
 On in order, the rest Off, the saved default first) or a list of entries
 (`[{ "id": "codex", "state": "on", "keepAfterLimit": true }, ...]`). `null` means
-every connected provider On, in today's order.
+every connected provider On, in the built-in order.
 
 - `parseProviderPolicy`, `override-row.ts` and `settings_overrides.rs` read both
   shapes, and the backup bundle carries either one at the same schema version
