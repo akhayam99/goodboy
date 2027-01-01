@@ -51,10 +51,20 @@ jobs:
         run: cargo clippy --locked --all-targets --features query-program -- -D warnings
 
   test:
-    name: windows tests
+    name: windows tests (${{ matrix.part }})
     if: ${{ github.event_name != 'pull_request' || startsWith(github.head_ref, 'ak/rel-') }}
     runs-on: windows-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: worktrees
+            tests: 'worktree::'
+          - part: history
+            tests: 'history:: --skip worktree::'
+          - part: the rest
+            tests: '--skip worktree:: --skip history::'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,9 +83,11 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --features query-program --no-run
 
-      - name: every rust test
+      - name: every rust test of this part
         working-directory: apps/desktop/src-tauri
-        run: cargo test --locked --features query-program --no-fail-fast
+        env:
+          TESTS: ${{ matrix.tests }}
+        run: cargo test --locked --features query-program --no-fail-fast -- $TESTS
 
   page:
     name: windows page tests
