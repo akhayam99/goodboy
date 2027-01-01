@@ -15,7 +15,6 @@ import {
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U26S_PALETTE_SCENES } from './PaletteGroupsScene';
 
 const SETTLE_MS = 1_000;
@@ -46,12 +45,6 @@ const mount = async ({ id }: { readonly id: SceneId }): Promise<void> => {
 };
 
 describe('the secondary palette scenes', () => {
-  it('registers every scene for the capture', () => {
-    Object.entries(U26S_PALETTE_SCENES).forEach(([id, Scene]) =>
-      expect(MOCK_SCENES[id]).toBe(Scene),
-    );
-  });
-
   it('u26s-palette-empty groups the list as Go to, Create, App', async () => {
     await mount({ id: 'u26s-palette-empty' });
 

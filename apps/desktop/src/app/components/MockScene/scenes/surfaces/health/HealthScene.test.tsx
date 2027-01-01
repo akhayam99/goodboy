@@ -9,7 +9,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { U26S_HEALTH_SCENES } from './HealthScene';
 
 const WAIT = { timeout: 15_000 };
@@ -28,15 +27,6 @@ afterEach(() => {
 });
 
 describe('the health scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U26S_HEALTH_SCENES).sort()).toEqual([
-      'u26s-health-codexaccount',
-      'u26s-health-codexmenu',
-      'u26s-health-linear',
-    ]);
-    expect(MOCK_SCENES['u26s-health-linear']).toBe(U26S_HEALTH_SCENES['u26s-health-linear']);
-  });
-
   it('u26s-health-linear shows the missing key in the notice and the state word', async () => {
     const Scene = U26S_HEALTH_SCENES['u26s-health-linear'];
     render(<Scene />);

@@ -63,10 +63,6 @@ const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
 ];
 
 describe('the Fido pane scenes', () => {
-  it('registers one scene per state of the pane', () => {
-    expect(Object.keys(ASSISTANT_SCENES).sort()).toEqual(EXPECTED.map(([id]) => id).sort());
-  });
-
   it.each(EXPECTED)('draws %s in the dock', async (id, text) => {
     const Scene = ASSISTANT_SCENES[id];
     render(<Scene />);

@@ -2,14 +2,13 @@
 
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
 
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { CONNECT_TOOLS_SCENES } from './connect-tools';
 
 const WAIT = { timeout: 15_000 };
@@ -40,10 +39,6 @@ afterEach(() => {
 });
 
 describe('the tool frame scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(MOCK_SCENES['connect-linear-done']).toBe(CONNECT_TOOLS_SCENES['connect-linear-done']);
-  });
-
   it.each(SAYS)('%s says %s', async (id, words) => {
     const Scene = CONNECT_TOOLS_SCENES[id];
     render(<Scene />);

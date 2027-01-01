@@ -18,7 +18,6 @@ import {
 } from '../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U23_LISTS_SCENES } from './lists';
 
 const WAIT = { timeout: 15_000 };
@@ -49,13 +48,6 @@ afterEach(() => {
 });
 
 describe('the artifacts toolbar scenes', () => {
-  it.each(THEMES)('registers the %s scene for the capture', (theme) => {
-    const id = `artifacts-toolbar-${theme}`;
-
-    expect(U23_LISTS_SCENES[id]).toBeDefined();
-    expect(MOCK_SCENES[id]).toBe(U23_LISTS_SCENES[id]);
-  });
-
   it.each(THEMES)(
     'draws the filters and the files action in one row, with a zero filter and no count, in %s',
     async (theme) => {

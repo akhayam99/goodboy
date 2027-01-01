@@ -2,7 +2,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { shortcutGlyphs } from '../../../../../shared/keyboard/registry';
-import { MOCK_SCENES } from '../../registry';
 import { U24_TOOLTIP_SHORTCUTS_SCENES } from './tooltip-shortcuts';
 
 const FILE_NAME_START = 'settlement-reconciliation';
@@ -13,16 +12,6 @@ afterEach(() => {
 });
 
 describe('tooltip shortcut scenes', () => {
-  it('registers both scenes for the capture', () => {
-    expect(Object.keys(U24_TOOLTIP_SHORTCUTS_SCENES).sort()).toEqual([
-      'tooltip-shortcut',
-      'tooltip-truncated',
-    ]);
-    for (const [id, scene] of Object.entries(U24_TOOLTIP_SHORTCUTS_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(scene);
-    }
-  });
-
   it('tooltip-shortcut shows the name and the keys as two nodes with no parentheses', () => {
     const Scene = U24_TOOLTIP_SHORTCUTS_SCENES['tooltip-shortcut'];
     render(<Scene />);

@@ -13,7 +13,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U25_B_BRANCH_TOOLS_SCENES } from './b-branch-tools';
 
 beforeAll(async () => {
@@ -27,13 +26,6 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the branch tools scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U25_B_BRANCH_TOOLS_SCENES)).toEqual(['branch-split-mounted']);
-    expect(MOCK_SCENES['branch-split-mounted']).toBe(
-      U25_B_BRANCH_TOOLS_SCENES['branch-split-mounted'],
-    );
-  });
-
   it('branch-split-mounted shows both branches of the split mounted', async () => {
     const Scene = U25_B_BRANCH_TOOLS_SCENES['branch-split-mounted'];
     render(

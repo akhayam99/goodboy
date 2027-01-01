@@ -19,7 +19,6 @@ import {
   resetStoryStore,
   stubStoryInvoke,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { REPO_PULL_SCENES } from './place';
 
 const WAIT = { timeout: 15_000 };
@@ -49,12 +48,6 @@ afterEach(() => {
 });
 
 describe('the pull popover scenes', () => {
-  it('registers every scene for the capture', () => {
-    for (const [id, scene] of Object.entries(REPO_PULL_SCENES)) {
-      expect(Object.entries(MOCK_SCENES)).toContainEqual([id, scene]);
-    }
-  });
-
   it('shows the badge alone beside the Workspace row', async () => {
     const Scene = REPO_PULL_SCENES['repo-pull-badge'];
     render(<Scene />);

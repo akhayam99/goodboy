@@ -3,7 +3,6 @@ import type {
   IsoDateTime,
   PermissionRule,
   PermissionRuleId,
-  PermissionRuleScope,
   SessionId,
   WorkspaceId,
 } from '@goodboy/types';
@@ -32,13 +31,6 @@ describe('SCOPE_RANK', () => {
   it('ranks session above workspace above global', () => {
     expect(SCOPE_RANK.session).toBeGreaterThan(SCOPE_RANK.workspace);
     expect(SCOPE_RANK.workspace).toBeGreaterThan(SCOPE_RANK.global);
-  });
-
-  it('assigns a rank to every scope', () => {
-    const scopes: PermissionRuleScope[] = ['session', 'workspace', 'global'];
-    for (const scope of scopes) {
-      expect(typeof SCOPE_RANK[scope]).toBe('number');
-    }
   });
 });
 

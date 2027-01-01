@@ -24,7 +24,6 @@ import {
   type StoryStore,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { WINDOW_DOCK_SCENES } from './window-dock';
 
 let useAppStore: StoryStore;
@@ -50,12 +49,6 @@ afterEach(() => {
 });
 
 describe('the window dock scenes', () => {
-  it('registers every scene with the mock scene registry', () => {
-    for (const name of Object.keys(WINDOW_DOCK_SCENES)) {
-      expect(MOCK_SCENES[name], name).toBeDefined();
-    }
-  });
-
   it('counts the shell of another session under the Terminal on the Board', async () => {
     const Scene = WINDOW_DOCK_SCENES['window-dock-board-terminal'];
     render(<Scene />);

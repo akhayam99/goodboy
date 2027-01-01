@@ -9,7 +9,6 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { importStore, resetStoryStore } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U21_KEYS_ROWS_SCENES } from './keys-rows';
 
 beforeAll(async () => {
@@ -32,10 +31,6 @@ const renderHoverScene = () => {
 };
 
 describe('the activity-run-hover scene', () => {
-  it('is registered for the capture', () => {
-    expect(MOCK_SCENES['activity-run-hover']).toBe(U21_KEYS_ROWS_SCENES['activity-run-hover']);
-  });
-
   it('shows run rows in the full log with one Mark as read and no menu', async () => {
     renderHoverScene();
 

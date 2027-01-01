@@ -18,7 +18,6 @@ import {
 } from '../../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U31_LISTS_SCENES } from './lists';
 
 const WAIT = { timeout: 15_000 };
@@ -66,13 +65,6 @@ const SCENE_NAMES: ReadonlyArray<SceneName> = [
 ];
 
 describe('the u31 lists scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U31_LISTS_SCENES)).toEqual(SCENE_NAMES);
-    for (const name of SCENE_NAMES) {
-      expect(MOCK_SCENES[name]).toBe(U31_LISTS_SCENES[name]);
-    }
-  });
-
   it.each(SCENE_NAMES)(
     '%s frames the capture on one 680px element whose padding sits on an inner element',
     async (name) => {

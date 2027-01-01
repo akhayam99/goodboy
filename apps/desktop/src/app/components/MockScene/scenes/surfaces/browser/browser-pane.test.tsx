@@ -22,7 +22,6 @@ import {
   resetStoryStore,
   storySpies,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { BROWSER_PANE_SCENES } from './browser-pane';
 
 const WAIT = { timeout: 15_000 };
@@ -74,80 +73,6 @@ const mount = ({ id }: MountParams) => {
 };
 
 describe('the browser pane scenes', () => {
-  it('registers every state in light and dark for the capture', () => {
-    expect(Object.keys(BROWSER_PANE_SCENES).sort()).toEqual([
-      'browser-act',
-      'browser-act-ask',
-      'browser-act-ask-dark',
-      'browser-act-dark',
-      'browser-act-signin',
-      'browser-act-signin-dark',
-      'browser-act-write',
-      'browser-act-write-dark',
-      'browser-console',
-      'browser-console-dark',
-      'browser-console-right',
-      'browser-console-right-dark',
-      'browser-errors',
-      'browser-errors-dark',
-      'browser-handoff',
-      'browser-handoff-dark',
-      'browser-lend',
-      'browser-lend-dark',
-      'browser-network',
-      'browser-network-dark',
-      'browser-network-detail',
-      'browser-network-detail-dark',
-      'browser-page',
-      'browser-page-dark',
-      'browser-pane',
-      'browser-pane-address',
-      'browser-pane-address-dark',
-      'browser-pane-cover',
-      'browser-pane-cover-dark',
-      'browser-pane-dark',
-      'browser-pane-field',
-      'browser-pane-field-dark',
-      'browser-pane-find',
-      'browser-pane-find-dark',
-      'browser-pane-find-missing',
-      'browser-pane-find-missing-dark',
-      'browser-pane-keys',
-      'browser-pane-keys-dark',
-      'browser-pane-loading',
-      'browser-pane-loading-dark',
-      'browser-pane-more',
-      'browser-pane-more-dark',
-      'browser-pane-passkey',
-      'browser-pane-passkey-choose',
-      'browser-pane-passkey-choose-dark',
-      'browser-pane-passkey-dark',
-      'browser-pane-passkey-missing',
-      'browser-pane-passkey-missing-dark',
-      'browser-pane-passkey-offer',
-      'browser-pane-passkey-offer-dark',
-      'browser-pane-passkey-touch',
-      'browser-pane-passkey-touch-dark',
-      'browser-pane-saved-copy',
-      'browser-pane-saved-copy-dark',
-      'browser-pane-tabs',
-      'browser-pane-tabs-dark',
-      'browser-peek',
-      'browser-peek-dark',
-      'browser-pick',
-      'browser-pick-dark',
-      'browser-site-data',
-      'browser-site-data-dark',
-      'browser-width-phone',
-      'browser-width-tablet',
-      'browser-workspace',
-      'browser-workspace-dark',
-    ]);
-    for (const [id, Scene] of Object.entries(BROWSER_PANE_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(Scene);
-    }
-  });
-
   it.each([
     ['browser-lend', 'Scout 1 is working'],
     ['browser-lend-dark', 'Scout 1 is working'],

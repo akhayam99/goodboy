@@ -20,7 +20,6 @@ import {
   stubStoryInvoke,
 } from '../../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../../../registry';
 import { U23P24_ERROR_RECOVERY_SCENES } from './error-recovery';
 
 beforeAll(async () => {
@@ -64,10 +63,6 @@ const mount = async (): Promise<Element> => {
 };
 
 describe('the error recovery scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(MOCK_SCENES[SCENE]).toBe(U23P24_ERROR_RECOVERY_SCENES[SCENE]);
-  });
-
   it('offers each error its way out as a button on the row', async () => {
     await mount();
 

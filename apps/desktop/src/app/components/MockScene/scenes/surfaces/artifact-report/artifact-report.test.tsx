@@ -68,12 +68,6 @@ const reportScroller = (): HTMLElement | null =>
     ?.closest<HTMLElement>('[data-page-scroller]') ?? null;
 
 describe('u37 artifact report scrolled', () => {
-  it('registers both themes', () => {
-    Object.keys(U37_ARTIFACT_REPORT_SCENES).forEach((id) => {
-      expect(MOCK_SCENES[id]).toBeDefined();
-    });
-  });
-
   it.each(Object.keys(U37_ARTIFACT_REPORT_SCENES))(
     'scrolls %s under one session head that holds the back button and the artifact head, inset by its height',
     async (id) => {

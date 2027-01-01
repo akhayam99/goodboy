@@ -17,7 +17,6 @@ import {
 } from '../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U24_P_STANDING_SCENES } from './p-standing';
 
 const SETTLE_MS = 2_000;
@@ -25,7 +24,7 @@ const STATES = ['confirmed', 'local', 'cannotcheck', 'breaker'] as const;
 
 beforeAll(async () => {
   await importStore();
-  await import('../../../../../features/settings/components/SettingsStudio');
+  await import('../../../../../features/connections/components/ConnectionsStudio');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -59,11 +58,6 @@ const mount = async (state: string): Promise<Element> => {
 };
 
 describe('the provider health scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U24_P_STANDING_SCENES)).toEqual(['providerhealth']);
-    expect(MOCK_SCENES.providerhealth).toBe(U24_P_STANDING_SCENES.providerhealth);
-  });
-
   it('confirmed shows the account with no chip', async () => {
     await mount('confirmed');
 

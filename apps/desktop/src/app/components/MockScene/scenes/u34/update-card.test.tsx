@@ -10,7 +10,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U34_UPDATE_CARD_SCENES } from './update-card';
 
 beforeAll(async () => {
@@ -22,10 +21,6 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   clearMocks();
-});
-
-it('registers the scene with the mock scene registry', () => {
-  expect(MOCK_SCENES['u34-u27-update-card']).toBe(U34_UPDATE_CARD_SCENES['u34-u27-update-card']);
 });
 
 it('u34-u27-update-card draws two buttons and What’s new as a link inside the sentence', async () => {

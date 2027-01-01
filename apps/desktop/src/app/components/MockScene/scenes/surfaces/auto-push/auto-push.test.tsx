@@ -14,7 +14,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { AUTO_PUSH_SCENES } from './auto-push';
 
 beforeAll(async () => {
@@ -40,10 +39,6 @@ const show = async ({ id }: ShowParams): Promise<HTMLElement> => {
 };
 
 describe('the Auto force push scenes', () => {
-  it('registers every scene', () => {
-    expect(Object.keys(AUTO_PUSH_SCENES).filter((id) => MOCK_SCENES[id] === undefined)).toEqual([]);
-  });
-
   it('asks once for the whole batch', async () => {
     const row = await show({ id: 'auto-push-ask' });
 

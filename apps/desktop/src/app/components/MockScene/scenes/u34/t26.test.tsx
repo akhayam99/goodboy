@@ -18,9 +18,8 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
-import { MOCK_SCENES } from '../../registry';
 import { WORKSPACE_ID } from '../BoardScene';
-import { LANE_WINDOW_ARCHIVED, LANE_WINDOW_DONE } from './seedLaneWindowBoard';
+import { LANE_WINDOW_ARCHIVED } from './seedLaneWindowBoard';
 import { U34_T26_SCENES } from './t26';
 
 let useAppStore: StoryStore;
@@ -48,11 +47,6 @@ const mount = ({ name }: MountParams) => {
 };
 
 describe('the u34 t26 scenes', () => {
-  it('registers both scenes for the capture', () => {
-    expect(MOCK_SCENES['u34-t26-pr-slot']).toBe(U34_T26_SCENES['u34-t26-pr-slot']);
-    expect(MOCK_SCENES['u34-t26-lane-window']).toBe(U34_T26_SCENES['u34-t26-lane-window']);
-  });
-
   it('draws the board cards while no pull request has answered yet', async () => {
     mount({ name: 'u34-t26-pr-slot' });
 

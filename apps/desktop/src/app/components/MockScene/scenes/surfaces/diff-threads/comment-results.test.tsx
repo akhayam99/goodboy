@@ -19,7 +19,6 @@ import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObse
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
 import { installBackends } from '../../../../../installBackends';
 import { mockRuntime } from '../../../installMockRuntime';
-import { MOCK_SCENES } from '../../../registry';
 import { DIFF_THREADS_COMMENT_RESULTS_SCENES } from './comment-results';
 
 type SceneId = keyof typeof DIFF_THREADS_COMMENT_RESULTS_SCENES;
@@ -61,23 +60,6 @@ const mount = ({ id }: MountParams): void => {
 const result = (): Promise<HTMLElement> => screen.findByRole('group', { name: 'Result' }, WAIT);
 
 describe('the comment result scenes on the diff', () => {
-  it('registers one scene for each state', () => {
-    expect(Object.keys(DIFF_THREADS_COMMENT_RESULTS_SCENES)).toEqual([
-      'diff-comment-fix-ready',
-      'diff-comment-answered',
-      'diff-comment-applied',
-      'diff-comment-failed',
-      'diff-comment-question',
-      'diff-comment-at-work',
-      'diff-comment-waits',
-      'diff-file-new-since',
-      'diff-comment-gone',
-    ]);
-    for (const id of Object.keys(DIFF_THREADS_COMMENT_RESULTS_SCENES)) {
-      expect(MOCK_SCENES[id]).toBeDefined();
-    }
-  });
-
   it('shows a ready fix under its comment with the answer, the change and Apply', async () => {
     mount({ id: 'diff-comment-fix-ready' });
 

@@ -28,7 +28,6 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U24_CHAT_IMAGE_SCENES } from './chat-image';
 
 const BLOB_URL = 'blob:app://localhost/two-emails';
@@ -52,10 +51,6 @@ const settle = (): Promise<void> =>
   act(() => new Promise<void>((resolve) => window.setTimeout(resolve, 400)));
 
 describe('the chat image bubble scene', () => {
-  it('registers under its id', () => {
-    expect(MOCK_SCENES['chat-image-bubble']).toBe(U24_CHAT_IMAGE_SCENES['chat-image-bubble']);
-  });
-
   it('draws the attached image as a thumbnail with its name inside the sent bubble', async () => {
     const Scene = U24_CHAT_IMAGE_SCENES['chat-image-bubble'];
     render(

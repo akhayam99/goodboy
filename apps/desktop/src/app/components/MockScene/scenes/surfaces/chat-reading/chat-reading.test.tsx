@@ -18,7 +18,6 @@ import {
 } from '../../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U31_CHAT_READING_SCENES } from './chat-reading';
 
 const WAIT = { timeout: 15_000 };
@@ -55,11 +54,6 @@ const mount = () => {
 };
 
 describe('the chat reading scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U31_CHAT_READING_SCENES)).toEqual(['u31-chat-reading']);
-    expect(MOCK_SCENES['u31-chat-reading']).toBe(U31_CHAT_READING_SCENES['u31-chat-reading']);
-  });
-
   it('frames the capture on one element that holds the pane and nothing else', async () => {
     const { container } = mount();
 

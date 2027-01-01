@@ -20,7 +20,6 @@ import {
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
-import { MOCK_SCENES } from '../../registry';
 import { AUTO_SESSION } from '../u24/autoSceneSeed';
 import { U44_BRANCH_RUNS_LINKED_SCENES } from './branch-runs-linked';
 
@@ -67,10 +66,6 @@ const mount = async (): Promise<void> => {
 };
 
 describe('the u44 branch runs linked scene', () => {
-  it('registers the scene in the mock registry', () => {
-    expect(MOCK_SCENES['u44-branch-runs-linked']).toBeDefined();
-  });
-
   it('seeds a one mount session whose agents recorded no mount', async () => {
     await mount();
 

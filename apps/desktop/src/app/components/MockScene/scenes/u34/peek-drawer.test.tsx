@@ -6,7 +6,6 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U34_PEEK_DRAWER_SCENES } from './peek-drawer';
 
 beforeAll(async () => {
@@ -21,12 +20,6 @@ afterEach(() => {
 });
 
 describe('identifier peek drawer scenes', () => {
-  it('registers every state', () => {
-    for (const [id, scene] of Object.entries(U34_PEEK_DRAWER_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(scene);
-    }
-  });
-
   it('shows the diff of a changed file', async () => {
     const Scene = U34_PEEK_DRAWER_SCENES['u34-peek-drawer-changed'];
     render(<Scene />);

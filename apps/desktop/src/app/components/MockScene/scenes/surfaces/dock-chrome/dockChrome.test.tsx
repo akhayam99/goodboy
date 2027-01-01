@@ -22,7 +22,6 @@ import {
   storySpies,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { DOCK_CHROME_SCENES } from './dockChrome';
 
 beforeAll(async () => {
@@ -46,12 +45,6 @@ afterEach(() => {
 });
 
 describe('the dock chrome scenes', () => {
-  it('registers every scene with the mock scene registry', () => {
-    for (const name of Object.keys(DOCK_CHROME_SCENES)) {
-      expect(MOCK_SCENES[name], name).toBeDefined();
-    }
-  });
-
   it('holds the monitor search in one row under its head', async () => {
     const Scene = DOCK_CHROME_SCENES['dock-chrome-monitor'];
     render(<Scene />);

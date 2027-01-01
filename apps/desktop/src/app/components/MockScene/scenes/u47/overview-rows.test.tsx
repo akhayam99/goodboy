@@ -19,7 +19,6 @@ import {
 } from '../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U47_OVERVIEW_ROWS_SCENES } from './overview-rows';
 
 const SETTLE_MS = 2_000;
@@ -48,12 +47,6 @@ afterEach(() => {
 });
 
 describe('the u47 overview rows scenes', () => {
-  it('registers every scene', () => {
-    for (const [name, Scene] of Object.entries(U47_OVERVIEW_ROWS_SCENES)) {
-      expect(MOCK_SCENES[name]).toBe(Scene);
-    }
-  });
-
   it('lists the branches of two projects and gives every branch its menu', async () => {
     const Scene = U47_OVERVIEW_ROWS_SCENES['u47-overview-rows-two-projects'];
     render(

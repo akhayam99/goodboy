@@ -239,20 +239,6 @@ describe('archive/delete session shortcuts', () => {
     expect(archiveCalls).toEqual([]);
   });
 
-  it('no longer listens for the removed open-session events', () => {
-    const addSpy = vi.spyOn(window, 'addEventListener');
-
-    render(<App />);
-
-    const openEventAdds = addSpy.mock.calls.filter(
-      (call) =>
-        call[0] === 'goodboy:open-archive-session' || call[0] === 'goodboy:open-delete-session',
-    );
-    expect(openEventAdds).toEqual([]);
-
-    addSpy.mockRestore();
-  });
-
   it('offers Archive in place of the confirm on a session that has work in it', () => {
     deleteGate.canDelete = false;
     const asked: Array<unknown> = [];

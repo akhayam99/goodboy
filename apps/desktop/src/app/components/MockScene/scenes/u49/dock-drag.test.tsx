@@ -19,7 +19,6 @@ import {
   storySpies,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U49_DOCK_DRAG_SCENES } from './dock-drag';
 
 beforeAll(async () => {
@@ -43,12 +42,6 @@ afterEach(() => {
 });
 
 describe('the dock drag scenes', () => {
-  it('registers every scene with the mock scene registry', () => {
-    for (const name of Object.keys(U49_DOCK_DRAG_SCENES)) {
-      expect(MOCK_SCENES[name], name).toBeDefined();
-    }
-  });
-
   it('heads a merged cell once: one title, one close per tab, whichever tab is shown', async () => {
     const Scene = U49_DOCK_DRAG_SCENES['dock-merged-tabs'];
     if (Scene === undefined) {

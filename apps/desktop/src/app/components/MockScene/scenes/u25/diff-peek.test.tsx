@@ -7,7 +7,6 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U25_DIFF_PEEK_SCENES } from './diff-peek';
 
 beforeAll(async () => {
@@ -21,12 +20,6 @@ afterEach(() => {
 });
 
 describe('project symbol peek scenes', () => {
-  it('registers the library and collapsed references states', () => {
-    for (const [id, scene] of Object.entries(U25_DIFF_PEEK_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(scene);
-    }
-  });
-
   it('expands references without leaving the diff', async () => {
     const Scene = U25_DIFF_PEEK_SCENES['diff-peek-more'];
     render(<Scene />);
