@@ -1,6 +1,6 @@
 import type { AppState } from '../../store/types';
 import { focusedShellPanelOf } from '../../store/slices/drawer/focusedShellPanelOf';
-import { selectStageSessionIds } from '../navigation/selectStageSessionIds';
+import { selectIsGridShown } from '../navigation/selectIsGridShown';
 
 type Params = {
   readonly state: AppState;
@@ -8,5 +8,5 @@ type Params = {
 
 export const isStageFocused = ({ state }: Params): boolean =>
   state.appStudio === null &&
-  selectStageSessionIds({ state }).length > 1 &&
+  selectIsGridShown({ state }) &&
   focusedShellPanelOf({ state }) === null;

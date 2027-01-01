@@ -1,12 +1,17 @@
 import { paneMinWidthOf } from '@goodboy/ui';
 import type { AppState } from '../../store/types';
-import { selectStageSessionIds } from './selectStageSessionIds';
+import { selectIsGridShown } from './selectIsGridShown';
 import { selectStageViewTree } from './selectStageViewTree';
 
 type Params = {
   readonly state: Pick<
     AppState,
-    'shellStage' | 'currentWorkspaceId' | 'currentSessionId' | 'drawerGrid' | 'shellStageMaximized'
+    | 'shellStage'
+    | 'currentWorkspaceId'
+    | 'currentSessionId'
+    | 'drawerGrid'
+    | 'appStudio'
+    | 'shellStageMaximized'
   >;
 };
 
@@ -17,8 +22,6 @@ export const selectStageMinWidth = ({ state }: Params): number => {
   }
   const tree = selectStageViewTree({ state });
   const isShown =
-    tree !== null &&
-    selectStageSessionIds({ state }).length > 1 &&
-    state.shellStageMaximized[workspaceId] !== sessionId;
+    selectIsGridShown({ state }) && state.shellStageMaximized[workspaceId] !== sessionId;
   return isShown ? paneMinWidthOf({ tree }) : 0;
 };

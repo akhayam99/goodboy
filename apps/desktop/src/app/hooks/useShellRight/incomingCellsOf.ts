@@ -3,7 +3,7 @@ import { DRAWER_KINDS } from '../../../store/slices/drawer/drawerKinds';
 import type { DrawerGridWidths, WorkspaceToolKind } from '../../../store/slices/drawer/state';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { dockToolIconOf } from './dockToolIconOf';
-import { dockToolLabelOf } from './dockToolLabelOf';
+import { dockToolLabelOf } from '../../../features/session/toolPlaces/dockToolLabelOf';
 
 type Params = {
   readonly open: ReadonlyArray<string>;

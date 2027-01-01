@@ -38,10 +38,10 @@ import { restoreStudioOpener } from './restoreStudioOpener';
 import { StudioSkeleton } from './StudioSkeleton';
 import { ShellToolRail } from '../ShellToolRail';
 import { useAppStore } from '../../../store';
-import { selectStageMinWidth } from '../../../shared/navigation/selectStageMinWidth';
 import { selectDockDrawer } from '../../../store/slices/drawer/selectDockDrawer';
 import { drawerSizingOf } from '../../../store/slices/drawer/drawerSizingOf';
 import { drawerKey } from '../../../store/slices/drawer/drawerKey';
+import { isDockHostKind } from '../../../store/slices/navigation/isDockHostKind';
 import { calendarEntryOf } from '../../../store/slices/drawer/calendar/calendarEntryOf';
 import { DrawerHost } from '../DrawerHost';
 import type { StudioPlacement } from './studioPlacement';
@@ -54,7 +54,6 @@ type Props = {
 };
 
 export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Props) => {
-  const stageMinWidth = useAppStore((state) => selectStageMinWidth({ state }));
   const [chrome, setChrome] = useState<StudioChrome | null>(null);
   const [hostedSpec, setDrawerSpec] = useState<StudioDrawerSpec | null>(null);
   const calendarKey = useAppStore((state) => {
@@ -107,8 +106,7 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
   const meta = STUDIO_META[kind];
   const isInSlot = useContext(StudioSlotContext);
   const isOuterUnderTrail = useContext(UnderTrailContext);
-  const isDrawerHost =
-    isInSlot && placement === 'content' && 'canHostDrawer' in meta && meta.canHostDrawer;
+  const isDrawerHost = isInSlot && placement === 'content' && isDockHostKind({ kind });
   const handle = useMemo<StudioFrameHandle>(
     () => ({
       setChrome,
@@ -210,7 +208,6 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
             }
             drawer={dock?.node ?? null}
             dockGrid={dock?.grid ?? null}
-            pageMinWidth={stageMinWidth}
             sizing={dockSizing}
             detail={
               drawerSpec?.node == null ? null : (

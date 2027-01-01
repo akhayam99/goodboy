@@ -21,9 +21,12 @@ import { resizeShellColumn } from '../../../shared/shellFocus/resizeShellColumn'
 import { splitShellColumn } from '../../../shared/shellFocus/splitShellColumn';
 import { closeShellPanel } from '../../../shared/shellFocus/closeShellPanel';
 import { STAGE_GUEST_SOURCE } from '../../components/MainRegion/stage/stageGuestSource';
-import { moveDockOrStage } from './moveDockOrStage';
+import { moveDockOrStage } from '../../../features/session/toolPlaces/moveDockOrStage';
+import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
+import { toolPlacesOf } from '../../../features/session/toolPlaces/toolPlacesOf';
 import { maximizeShellPanel } from '../../../shared/shellFocus/maximizeShellPanel';
 import { restoreShellPanel } from '../../../shared/shellFocus/restoreShellPanel';
+import { selectStageMinWidth } from '../../../shared/navigation/selectStageMinWidth';
 import { selectIsPageYielded } from '../../../shared/navigation/selectIsPageYielded';
 import { useRestoreDockOnChange } from '../useRestoreDockOnChange';
 import { resizeShellBottom } from '../../../shared/shellFocus/resizeShellBottom';
@@ -33,13 +36,15 @@ import { hasTerminalActivityOf } from './hasTerminalActivityOf';
 import { dockBusyKindsOf } from './dockBusyKindsOf';
 import { dockScopeHintsOf } from './dockScopeHintsOf';
 import { dockToolIconOf } from './dockToolIconOf';
-import { dockToolLabelOf } from './dockToolLabelOf';
+import { dockToolLabelOf } from '../../../features/session/toolPlaces/dockToolLabelOf';
 import { incomingCellsOf } from './incomingCellsOf';
 import { openKeysOf } from './openKeysOf';
 import { terminalPanelColumnsOf } from './terminalPanelColumnsOf';
 import { terminalPanelsOf } from '../../../store/slices/drawer/terminalPanels/terminalPanelsOf';
 import { pullRequestTabOf } from './pullRequestTabOf';
 import { pullRequestTabsOf } from './pullRequestTabsOf';
+import { placedGridOf } from '../../../store/slices/drawer/dockStage/placedGridOf';
+import { isDockHostKind } from '../../../store/slices/navigation/isDockHostKind';
 import { selectDrawerPlacement } from '../../../store/slices/drawer/selectDrawerPlacement';
 import { useAppStore } from '../../../store';
 import { isAskStreaming } from '../../../store/slices/ask/isAskStreaming';
@@ -51,7 +56,6 @@ import { selectDockDrawer } from '../../../store/slices/drawer/selectDockDrawer'
 import { TerminalNewTab } from '../../../features/terminal/components/TerminalDock/TerminalNewTab';
 import { terminalTabNode } from '../../../features/terminal/components/TerminalDock/terminalTabNode';
 import { ShellToolRail } from '../../components/ShellToolRail';
-import { STUDIO_META } from '../../components/StudioFrame/studioMeta';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 
 type Params = Record<never, never>;
@@ -78,14 +82,13 @@ type ShellRight = {
     readonly detailKind: string | null;
   };
   readonly placement: DrawerPlacement;
+  readonly pageMinWidth: number;
 };
 
 export const useShellRight = ({}: Params): ShellRight => {
-  const isRailInStudio = useAppStore((state) => {
-    const kind = state.appStudio?.kind ?? null;
-    const meta = kind === null ? null : STUDIO_META[kind];
-    return meta !== null && 'canHostDrawer' in meta && meta.canHostDrawer;
-  });
+  const isRailInStudio = useAppStore((state) =>
+    isDockHostKind({ kind: state.appStudio?.kind ?? null }),
+  );
   const isDrawerMounted = useAppStore((state) => selectDockDrawer({ state }) !== null);
   const isDetailMounted = useAppStore((state) => {
     const detail = selectDetailDrawer({ state });
@@ -105,10 +108,12 @@ export const useShellRight = ({}: Params): ShellRight => {
     detailWidthIdOf({ drawer: selectDetailDrawer({ state }) }),
   );
   const placement = useAppStore(selectDrawerPlacement);
+  const pageMinWidth = useAppStore((state) => selectStageMinWidth({ state }));
   const drawer = useAppStore((state) => state.drawer);
   const drawerBack = useAppStore((state) => state.drawerBack);
-  const drawerGrid = useAppStore((state) => state.drawerGrid);
+  const drawerGrid = useAppStore((state) => placedGridOf({ state }));
   const focusedTerminalPanel = useAppStore((state) => state.terminalPanelView?.focused ?? null);
+  const stageTree = useAppStore((state) => selectStageViewTree({ state }));
   const isPageYielded = useAppStore((state) => selectIsPageYielded({ state }));
   const maximizedDock = useAppStore((state) => state.maximizedDock ?? null);
   const currentSessionId = useAppStore((state) => state.currentSessionId);
@@ -241,6 +246,8 @@ export const useShellRight = ({}: Params): ShellRight => {
       onResize: resizeShellColumn,
       onSplit: splitShellColumn,
       onMove: moveDockOrStage,
+      placesOf: ({ key }) =>
+        toolPlacesOf({ state: { drawerGrid, currentSessionId, appStudio }, tree: stageTree, key }),
       stage: STAGE_GUEST_SOURCE,
       onMaximize: maximizeShellPanel,
       onRestore: restoreShellPanel,
@@ -259,16 +266,18 @@ export const useShellRight = ({}: Params): ShellRight => {
     isAskBusy,
     maximizedDock,
     isPageYielded,
+    stageTree,
     scopeHints,
     pullRequestTabs,
   ]);
   useRestoreDockOnChange({
     maximized: maximizedDock,
-    open: openKeysOf({ dockGrid }),
+    open: [...openKeysOf({ dockGrid }), ...(drawerGrid?.stage?.keys ?? [])],
   });
   return {
     dockGrid,
     placement,
+    pageMinWidth,
     rightRail: isRailInStudio ? null : createElement(ShellToolRail),
     isDrawerMounted:
       isDrawerMounted || dockGrid.columns.length > 0 || (dockGrid.bottom?.cells.length ?? 0) > 0,

@@ -45,6 +45,6 @@ export const dockFootOf = ({ root, height }: Params): DockFoot | null => {
     region: region === null || region.height < 1 ? null : region,
     cells,
     height: height ?? DOCK_BOTTOM_HEIGHT_PX.fallback,
-    stageCells: page.querySelectorAll('[data-pane-cell]').length,
+    stageCells: page.querySelectorAll('[data-pane-cell], [data-pane-guest]').length,
   };
 };

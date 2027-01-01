@@ -22,6 +22,7 @@ type ElementParams = {
 
 type FramesParams = {
   readonly width: number;
+  readonly height: number;
   readonly without?: string;
 };
 

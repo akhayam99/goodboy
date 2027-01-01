@@ -37,14 +37,14 @@ export const WINDOW_SHORTCUTS = {
   'stage.focusPrevious': {
     combo: 'cmd+alt+ArrowLeft',
     offMacCombo: 'ctrl+shift+alt+ArrowLeft',
-    label: 'Focus the previous session on screen',
+    label: 'Focus the previous session or tool on the page',
     plane: 'lens',
     group: 'window',
   },
   'stage.focusNext': {
     combo: 'cmd+alt+ArrowRight',
     offMacCombo: 'ctrl+shift+alt+ArrowRight',
-    label: 'Focus the next session on screen',
+    label: 'Focus the next session or tool on the page',
     plane: 'lens',
     group: 'window',
   },

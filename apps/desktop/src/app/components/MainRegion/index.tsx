@@ -9,11 +9,11 @@ import { PlaceSkeleton } from '../../../shared/components/PlaceSkeleton';
 import { selectIsBoardShown } from '../../../shared/navigation/selectIsBoardShown';
 import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown';
 import { openDestination } from '../../../shared/navigation/openDestination';
+import { selectIsGridShown } from '../../../shared/navigation/selectIsGridShown';
 import { selectStageSessionIds } from '../../../shared/navigation/selectStageSessionIds';
 import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
 import { PanelBoundary } from '../PanelBoundary';
 import { LazyWorkspaceBoard } from './LazyWorkspaceBoard';
-import { StageSurfaces } from './stage/StageSurfaces';
 import { StageNotice } from './stage/StageNotice';
 import { useStageDropTarget } from '../../hooks/useStageDropTarget';
 import { useStageFollow } from '../../hooks/useStageFollow';
@@ -23,6 +23,8 @@ const loadDraftPane = () => import('../../../features/session/components/Session
 const loadWorkSurface = () => import('../KeepAliveWorkSurface');
 const loadHomePage = () => import('../../../features/home/HomePage');
 
+const loadStageSurfaces = () => import('./stage/StageSurfaces');
+
 const openHome = () => openDestination({ id: 'home' });
 
 const HomePage = lazyNamed({
@@ -30,13 +32,13 @@ const HomePage = lazyNamed({
   pick: ({ HomePage }) => HomePage,
 });
 
+const StageSurfaces = lazyNamed({
+  load: loadStageSurfaces,
+  pick: ({ StageSurfaces }) => StageSurfaces,
+});
 const SessionDraftPane = lazyNamed({
   load: loadDraftPane,
   pick: ({ SessionDraftPane }) => SessionDraftPane,
-});
-const KeepAliveWorkSurface = lazyNamed({
-  load: loadWorkSurface,
-  pick: ({ KeepAliveWorkSurface }) => KeepAliveWorkSurface,
 });
 
 type Props = {
@@ -83,7 +85,7 @@ export const MainRegion = ({
     () =>
       onIdle({
         run: () => {
-          void Promise.all([loadWorkSurface(), loadDraftPane()]);
+          void Promise.all([loadStageSurfaces(), loadWorkSurface(), loadDraftPane()]);
         },
       }),
     [],
@@ -97,7 +99,9 @@ export const MainRegion = ({
   const stageTree = useAppStore((state) => selectStageViewTree({ state }));
   const stageIds = useAppStore(useShallow((state) => selectStageSessionIds({ state })));
   const maximizedId = useAppStore((state) => state.shellStageMaximized[workspaceId] ?? null);
-  const isStageShown = stageTree !== null && stageIds.length > 1 && maximizedId !== activeId;
+  const isStageShown = useAppStore(
+    (state) => selectIsGridShown({ state }) && maximizedId !== activeId,
+  );
   const surfaceIds = Array.from(new Set([...renderedIds, ...stageIds]));
   const [frameSession, setFrameSession] = useState(currentSession);
   if (currentSession !== null && currentSession !== frameSession) {
@@ -125,12 +129,18 @@ export const MainRegion = ({
           {
             key: 'session',
             content: (
-              <StageSurfaces
-                workspaceId={workspaceId}
-                tree={isStageShown ? stageTree : null}
-                activeId={activeId}
-                ids={surfaceIds}
-              />
+              <Suspense
+                fallback={
+                  <PlaceSkeleton shape="rows" page="overview" label="Loading the session" />
+                }
+              >
+                <StageSurfaces
+                  workspaceId={workspaceId}
+                  tree={isStageShown ? stageTree : null}
+                  activeId={activeId}
+                  ids={surfaceIds}
+                />
+              </Suspense>
             ),
           },
         ]),

@@ -45,7 +45,7 @@ export const useStageFollow = (): void => {
         workspaceId,
         targetId: brandId<SessionId>({ value: target }),
         sessionId: current,
-        title: sessionTitle({ session }),
+        title: ids.length > 1 ? sessionTitle({ session }) : '',
       })
       .then((outcome) => {
         inFlightRef.current -= 1;

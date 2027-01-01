@@ -3,6 +3,7 @@ import { canAnimate } from '../canAnimate';
 import { DRAWER_EXIT_MS, type DrawerMode } from '../drawerGeometry';
 import { exitSnapshotOf, type ExitSnapshot } from '../exitSnapshot';
 import { DURATION_BASE_MS } from '../motionTimings';
+import { splitDragPhase } from '../splitDragPhase';
 
 type OpenMode = Exclude<DrawerMode, 'closed'>;
 
@@ -61,7 +62,8 @@ const nextOf = ({ state, isOpen, layoutMode, cardRef, contentRef }: NextParams):
   if (state.phase !== 'open') {
     return state;
   }
-  const snapshot = captureOf({ cardRef, contentRef, last: state.last });
+  const snapshot =
+    splitDragPhase() !== null ? null : captureOf({ cardRef, contentRef, last: state.last });
   if (snapshot === null) {
     return { phase: 'closed', last: state.last, isResumed: false, snapshot: null };
   }

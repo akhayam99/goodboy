@@ -95,8 +95,11 @@ describe('the dock chrome scenes', () => {
       expect(document.querySelectorAll('[data-terminal-tab]')).toHaveLength(1);
     });
     const region = await screen.findByRole('region', { name: 'Terminal' });
-    expect(within(region).queryByRole('button', { name: 'Move to the right' })).toBeNull();
+    expect(within(region).queryByRole('button', { name: 'Move' })).toBeNull();
     fireEvent.click(await within(region).findByRole('button', { name: /^More/ }));
-    await screen.findByRole('menuitem', { name: /Move to the right/ });
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Move' }));
+    const bottom = await screen.findByRole('menuitemradio', { name: 'Bottom' });
+    expect(bottom.getAttribute('aria-checked')).toBe('true');
+    screen.getByRole('menuitemradio', { name: 'Right' });
   });
 });

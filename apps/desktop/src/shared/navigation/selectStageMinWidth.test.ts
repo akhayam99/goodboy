@@ -28,6 +28,7 @@ const stateOf = ({ maximized = null, tree = PAIR }: StateParams) => ({
   currentWorkspaceId: HARBORLINE,
   currentSessionId: LEDGER,
   drawerGrid: EMPTY_DRAWER_GRID,
+  appStudio: null,
   shellStageMaximized: { [HARBORLINE]: maximized },
 });
 

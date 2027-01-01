@@ -68,8 +68,11 @@ const LAYOUTS: ReadonlyArray<Layout> = [
     tree: split({ axis: 'row', children: [leaf(LEDGER), leaf(NOTIFY)] }),
     size: WIDE,
     labels: [
+      'Over Ledger core',
+      'Over Notify relay',
+      'Over the whole page',
       'Between Ledger core and Notify relay',
-      'Left of Ledger core',
+      'Left of the whole page',
       'Under Ledger core',
       'Under Notify relay',
     ],
@@ -78,7 +81,7 @@ const LAYOUTS: ReadonlyArray<Layout> = [
     name: 'two stacked',
     tree: split({ axis: 'column', children: [leaf(LEDGER), leaf(NOTIFY)] }),
     size: WIDE,
-    labels: [],
+    labels: ['Left of the whole page'],
   },
   {
     name: 'a session left and two stacked on the right',
@@ -90,6 +93,18 @@ const LAYOUTS: ReadonlyArray<Layout> = [
     labels: null,
   },
   {
+    name: 'two side by side in a tall window',
+    tree: split({ axis: 'row', children: [leaf(LEDGER), leaf(NOTIFY)] }),
+    size: { width: 820, height: 800 },
+    labels: [
+      'Over Ledger core',
+      'Over Notify relay',
+      'Over the whole page',
+      'Under Ledger core',
+      'Under Notify relay',
+    ],
+  },
+  {
     name: 'narrow window',
     tree: split({ axis: 'row', children: [leaf(LEDGER), leaf(NOTIFY)] }),
     size: { width: 780, height: 800 },
@@ -99,12 +114,12 @@ const LAYOUTS: ReadonlyArray<Layout> = [
 
 let useAppStore: StoryStore;
 let STAGE_GUEST_SOURCE: typeof import('./stageGuestSource').STAGE_GUEST_SOURCE;
-let moveDockOrStage: typeof import('../../../hooks/useShellRight/moveDockOrStage').moveDockOrStage;
+let moveDockOrStage: typeof import('../../../../features/session/toolPlaces/moveDockOrStage').moveDockOrStage;
 
 beforeAll(async () => {
   useAppStore = await importStore();
   ({ STAGE_GUEST_SOURCE } = await import('./stageGuestSource'));
-  ({ moveDockOrStage } = await import('../../../hooks/useShellRight/moveDockOrStage'));
+  ({ moveDockOrStage } = await import('../../../../features/session/toolPlaces/moveDockOrStage'));
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -220,6 +235,34 @@ describe('every target a Browser drag draws on the stage commits the layout its 
     }
   });
 
+  it('keeps its word when the page is drawn smaller at the drop than when the drag began', async () => {
+    const tree = split({ axis: 'row', children: [leaf(LEDGER), leaf(NOTIFY)] });
+    await seed({ tree });
+    mockBoxes({ tree, size: WIDE });
+    render(<Harness tree={tree} />);
+    const spot = STAGE_GUEST_SOURCE.spotsOf({ key: 'browser' }).find(
+      (candidate) => candidate.label === 'Under Ledger core',
+    );
+    if (spot === undefined) {
+      throw new Error('the drag offers the foot of Ledger core');
+    }
+    vi.restoreAllMocks();
+    mockBoxes({ tree, size: { width: WIDE.width, height: 480 } });
+
+    expect(
+      await moveDockOrStage({
+        key: 'browser',
+        unit: 'panel',
+        target: {
+          at: 'stage',
+          anchorId: spot.anchorId,
+          side: spot.side,
+          ...(spot.room !== undefined && { room: spot.room }),
+        },
+      }),
+    ).toBe(true);
+  });
+
   it('offers no stage target for a tool that cannot sit among the sessions', async () => {
     const [layout] = LAYOUTS;
     if (layout === undefined) {
@@ -232,12 +275,36 @@ describe('every target a Browser drag draws on the stage commits the layout its 
     expect(STAGE_GUEST_SOURCE.spotsOf({ key: 'monitoring' })).toEqual([]);
   });
 
-  it('offers no stage target with one session on the stage', async () => {
+  it('offers the left and the top of a page with one session, and keeps them on commit', async () => {
     const tree = leaf(LEDGER);
-    useAppStore.setState({ shellStage: {} });
     mockBoxes({ tree, size: WIDE });
-    render(<Harness tree={tree} />);
+    render(
+      <div data-stage-surfaces="">
+        <div data-pane-solo={LEDGER} />
+      </div>,
+    );
+    const gridBefore = useAppStore.getState().drawerGrid;
+    const spots = STAGE_GUEST_SOURCE.spotsOf({ key: 'browser' });
 
-    expect(STAGE_GUEST_SOURCE.spotsOf({ key: 'browser' })).toEqual([]);
+    expect(spots.map((spot) => spot.label)).toEqual(['Left of Ledger core', 'Over Ledger core']);
+    for (const spot of spots) {
+      useAppStore.setState({ drawerGrid: gridBefore, shellStage: {} });
+      await setWorkspaceValue({
+        db: storySqlite(),
+        workspaceId: HARBORLINE,
+        key: 'shell.stage',
+        value: JSON.stringify({ v: 1, tree: null }),
+      });
+      const isDone = await moveDockOrStage({
+        key: 'browser',
+        unit: 'panel',
+        target: { at: 'stage', anchorId: spot.anchorId, side: spot.side },
+      });
+      const after = useAppStore.getState().shellStage[HARBORLINE] ?? null;
+      const placed = paneRectsOf({ tree: after, ...WIDE }).find((entry) => entry.id === 'browser');
+
+      expect(isDone).toBe(true);
+      expect(placed).toMatchObject(spot.landing);
+    }
   });
 });

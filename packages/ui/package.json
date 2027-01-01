@@ -27,6 +27,10 @@
       "types": "./src/dockFrame.ts",
       "default": "./src/dockFrame.ts"
     },
+    "./pane-grid": {
+      "types": "./src/paneGrid.ts",
+      "default": "./src/paneGrid.ts"
+    },
     "./layout-motion": {
       "types": "./src/layoutMotion.ts",
       "default": "./src/layoutMotion.ts"

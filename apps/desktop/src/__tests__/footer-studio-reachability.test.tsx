@@ -47,6 +47,8 @@ const { state, workspace, storeListeners } = vi.hoisted(() => {
       windowPresence: {},
       heldAnswers: [],
       currentSessionId: null as string | null,
+      shellStage: {},
+      shellStageMaximized: {},
       activeLens: {} as Record<string, string | null>,
       selectedAgentId: {} as Record<string, string | null>,
       sessionWorktrees: {},

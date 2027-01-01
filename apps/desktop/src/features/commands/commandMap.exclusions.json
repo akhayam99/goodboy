@@ -89,6 +89,7 @@
   "action:session.copyPr": "copies text to the clipboard, nothing to say aloud",
   "action:session.copySetupFiles": "covered by mount.copySetupFiles",
   "action:session.copyWorktreePath": "copies text to the clipboard, nothing to say aloud",
+  "action:session.move": "covered by session.moveLeft",
   "action:session.openLog": "covered by session.lens",
   "action:session.review": "covered by session.lens",
   "action:session.spend": "opens a form, covered by session.setLimit",

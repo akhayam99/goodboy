@@ -127,15 +127,15 @@ describe('the dock solver over the window table', () => {
     expect(layout.page.width).toBe(1024 - 88);
   });
 
-  it('keeps the page as wide as the stage needs before it pushes a column', () => {
+  it('gives the stage the width it needs, and pushes all the same when it has not got it', () => {
     const alone = layoutAt({ width: 1280, columns: NARROW });
-    const crushing = layoutAt({ width: 1280, columns: NARROW, pageMinWidth: 808 });
+    const short = layoutAt({ width: 1280, columns: NARROW, pageMinWidth: 808 });
     const roomy = layoutAt({ width: 1440, columns: NARROW, pageMinWidth: 808 });
 
     expect(alone.mode).toBe('push');
     expect(alone.page.width).toBe(748);
-    expect(crushing.mode).toBe('over');
-    expect(crushing.page.width).toBeGreaterThan(808);
+    expect(short.mode).toBe('push');
+    expect(short.page.width).toBe(748);
     expect(roomy.mode).toBe('push');
     expect(roomy.page.width).toBeGreaterThanOrEqual(808);
   });

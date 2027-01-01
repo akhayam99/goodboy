@@ -27,7 +27,7 @@ const PAIR = split({
 });
 
 describe('the room the stage needs', () => {
-  it('gives each cell of a row its minimum at its own share, and takes the widest of a column', () => {
+  it('adds the minimum of each cell of a row, and takes the widest of a column', () => {
     const stacked = split({ axis: 'column', children: [PAIR, leaf({ id: 'payments-api' })] });
     const withGuest = split({
       axis: 'row',
@@ -38,10 +38,10 @@ describe('the room the stage needs', () => {
     expect(paneMinWidthOf({ tree: leaf({ id: 'ledger-core' }) })).toBe(400);
     expect(paneMinWidthOf({ tree: PAIR })).toBe(808);
     expect(paneMinWidthOf({ tree: stacked })).toBe(808);
-    expect(paneMinWidthOf({ tree: withGuest })).toBe(808);
+    expect(paneMinWidthOf({ tree: withGuest })).toBe(728);
   });
 
-  it('asks for the width at which the smallest cell of an uneven split still fits', () => {
+  it('lets a wide cell give up room before a narrow one goes under its minimum', () => {
     const uneven: PaneNode = {
       kind: 'split',
       axis: 'row',
@@ -59,10 +59,10 @@ describe('the room the stage needs', () => {
     const isCrushedAt = ({ tree, width }: { readonly tree: PaneNode; readonly width: number }) =>
       paneIsCrushedOf({ tree, width, height: 600, wasCrushed: false });
 
-    expect(paneMinWidthOf({ tree: uneven })).toBe(1608);
+    expect(paneMinWidthOf({ tree: uneven })).toBe(808);
     expect(paneMinWidthOf({ tree: thirds })).toBe(1216);
     expect(isCrushedAt({ tree: uneven, width: paneMinWidthOf({ tree: uneven }) })).toBe(false);
-    expect(isCrushedAt({ tree: uneven, width: 1300 })).toBe(true);
+    expect(isCrushedAt({ tree: uneven, width: 800 })).toBe(true);
     expect(isCrushedAt({ tree: thirds, width: paneMinWidthOf({ tree: thirds }) })).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import type { DockDropZone, DockZonePlacement } from './dockDropZonesOf';
 import type { DockLayout } from './dockLayoutAfterMove';
 import type { DockStageSpot } from './dockStageSpot';
+import { PANE_ROOT_ID } from './pane/paneRootId';
 import type { PaneSide } from './pane/paneTree';
 
 type Params = {
@@ -17,7 +18,7 @@ const PLACEMENTS = {
 
 const LAYER_GUTTER = 5;
 const LAYER_EDGE = 4;
-const LAYER_CELL_FOOT = 1;
+const LAYER_CELL = 1;
 
 type SpotParams = {
   readonly spot: DockStageSpot;
@@ -27,13 +28,18 @@ const layerOf = ({ spot }: SpotParams): number => {
   if (spot.isGutter) {
     return LAYER_GUTTER;
   }
-  return spot.side === 'bottom' ? LAYER_CELL_FOOT : LAYER_EDGE;
+  return spot.anchorId === PANE_ROOT_ID ? LAYER_EDGE : LAYER_CELL;
 };
 
 export const dockStageZonesOf = ({ spots, layout }: Params): ReadonlyArray<DockDropZone> =>
   spots.map((spot) => ({
     id: `stage:${spot.id}`,
-    target: { at: 'stage', anchorId: spot.anchorId, side: spot.side },
+    target: {
+      at: 'stage',
+      anchorId: spot.anchorId,
+      side: spot.side,
+      ...(spot.room !== undefined && { room: spot.room }),
+    },
     paneKey: null,
     placement: PLACEMENTS[spot.side],
     scope: 'stage',

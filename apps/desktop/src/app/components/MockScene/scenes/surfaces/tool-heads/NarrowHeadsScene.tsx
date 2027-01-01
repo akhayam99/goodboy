@@ -22,7 +22,7 @@ const PANE_CLASS =
 const noop = () => undefined;
 
 const HOST: NonNullable<ContextType<typeof DockPanelHostContext>> = {
-  bottomKeys: [],
+  placesOf: () => [],
   isYielded: false,
   isMaximized: false,
   isHandedOver: false,

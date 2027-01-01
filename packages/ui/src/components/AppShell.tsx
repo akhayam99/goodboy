@@ -33,6 +33,7 @@ export type AppShellProps = {
   readonly detailKind?: string | null;
   readonly isDetailParked?: boolean;
   readonly drawerPlacement?: DrawerPlacement;
+  readonly pageMinWidth?: number;
   readonly studio?: ReactNode;
   readonly isDockInStudio?: boolean;
   readonly rightRail?: ReactNode;
@@ -90,6 +91,7 @@ export const AppShell = ({
   detailKind = null,
   isDetailParked,
   drawerPlacement,
+  pageMinWidth = 0,
   studio,
   isDockInStudio = false,
   rightRail,
@@ -194,6 +196,7 @@ export const AppShell = ({
             detailKind={detailKind}
             isDetailParked={isDetailParked ?? isStudioShown}
             placement={drawerPlacement}
+            pageMinWidth={isStudioShown ? 0 : pageMinWidth}
             isParked={isDrawerParked ?? isStudioShown}
             frame="sheet"
             hasRightInset

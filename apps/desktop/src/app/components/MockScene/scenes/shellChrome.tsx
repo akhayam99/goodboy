@@ -127,7 +127,10 @@ export const ShellFrame = ({
           topBar={toolbar.topBar}
           footer={toolbar.footer}
           drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
+          stageTool={<DrawerHost slot="dock" />}
           drawerSizing={shellRight.dockSizing}
+          drawerPlacement={shellRight.placement}
+          pageMinWidth={shellRight.pageMinWidth}
           dockGrid={shellRight.dockGrid}
           detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
           {...shellRight.detailFrame}

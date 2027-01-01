@@ -1,31 +1,10 @@
 import type { DockMoveTarget } from '@goodboy/ui';
-import { useAppStore } from '../../../../store';
-import { noteStageOutcome } from '../../../../shared/navigation/noteStageOutcome';
-import { moveDockOrStage } from '../../../hooks/useShellRight/moveDockOrStage';
-import { dockToolLabelOf } from '../../../hooks/useShellRight/dockToolLabelOf';
+import { moveDockOrStage } from '../../../../features/session/toolPlaces/moveDockOrStage';
 
 type Params = {
   readonly toolKey: string;
   readonly target: DockMoveTarget | null;
 };
 
-export const dropStageGuest = async ({ toolKey, target }: Params): Promise<boolean> => {
-  if (target === null) {
-    return false;
-  }
-  if (target.at === 'stage') {
-    return moveDockOrStage({ key: toolKey, unit: 'panel', target });
-  }
-  const state = useAppStore.getState();
-  const workspaceId = state.currentWorkspaceId;
-  if (workspaceId === null) {
-    return false;
-  }
-  const outcome = await state.returnToolFromStage({
-    workspaceId,
-    key: toolKey,
-    title: dockToolLabelOf({ key: toolKey }),
-    target,
-  });
-  return noteStageOutcome({ workspaceId, outcome }).isDone;
-};
+export const dropStageGuest = async ({ toolKey, target }: Params): Promise<boolean> =>
+  target === null ? false : moveDockOrStage({ key: toolKey, unit: 'panel', target });

@@ -9,7 +9,8 @@ type Params = {
 
 export const closeSessionCell = ({ sessionId }: Params): void => {
   const state = useAppStore.getState();
-  if (selectStageSessionIds({ state }).includes(sessionId)) {
+  const shown = selectStageSessionIds({ state });
+  if (shown.length > 1 && shown.includes(sessionId)) {
     void closeStageSession({ sessionId });
     return;
   }

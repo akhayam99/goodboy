@@ -72,6 +72,7 @@ beforeEach(async () => {
   await useAppStore.getState().placeToolOnStage({
     workspaceId: HARBORLINE,
     key: 'browser',
+    sessionId: LEDGER,
     anchorId: LEDGER,
     side: 'right',
     title: 'Browser',

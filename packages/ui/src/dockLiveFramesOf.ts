@@ -97,12 +97,23 @@ const liveOf = ({ root, layout, key, foot }: Params): DockLive => {
   const landings =
     target === null || stage === null
       ? null
-      : (target.frames?.({ width: stage.width + to.width - from.width, without: key }) ?? null);
+      : (target.frames?.({
+          width: stage.width + to.width - from.width,
+          height: stage.height + to.height - from.height,
+          without: key,
+        }) ?? null);
   const cells = (target?.cells() ?? []).flatMap((cell): ReadonlyArray<DropRoom> => {
     const landed = landings?.find((landing) => landing.id === cell.id)?.rect;
     return landed === undefined || !isMoved({ from: cell.rect, to: landed })
       ? []
-      : [{ id: `${DOCK_LIVE_CELL_PREFIX}${cell.id}`, from: cell.rect, to: landed }];
+      : [
+          {
+            id: `${DOCK_LIVE_CELL_PREFIX}${cell.id}`,
+            from: cell.rect,
+            to: landed,
+            isSizedByItself: true,
+          },
+        ];
   });
   return {
     page: to,

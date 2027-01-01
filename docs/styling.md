@@ -180,7 +180,7 @@ sheet has no radius, no inset and only a top and bottom edge (`flush`). The
 sidebar has a resize handle on its right edge; the handle draws the 1px edge on
 hover and focus. A studio is drawn inside this sheet, over the page it replaces
 (`[data-studio-slot]`, `z-studio`), so it keeps the sheet's shape. A studio that
-draws its own sheets beside a panel (`canHostDrawer` in `STUDIO_META`,
+draws its own sheets beside a panel (`isDockHostKind`,
 `data-studio-sheet-owner`) turns the outer sheet's border and background off
 while it is open, and back on as it leaves.
 

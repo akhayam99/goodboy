@@ -21,6 +21,8 @@ type Props = {
   readonly workspaceId: WorkspaceId;
   readonly sessionId: string;
   readonly isFocused: boolean;
+  readonly isRinged: boolean;
+  readonly isQuiet: boolean;
   readonly isVisible: boolean;
   readonly isCell: boolean;
   readonly style: CSSProperties | undefined;
@@ -31,6 +33,8 @@ export const StageSurface = ({
   workspaceId,
   sessionId,
   isFocused,
+  isRinged,
+  isQuiet,
   isVisible,
   isCell,
   style,
@@ -47,7 +51,8 @@ export const StageSurface = ({
   return (
     <div
       data-pane-cell={isCell ? sessionId : undefined}
-      data-pane-focused={isCell && isFocused ? '' : undefined}
+      data-pane-focused={isCell && isRinged ? '' : undefined}
+      data-pane-quiet={isQuiet ? '' : undefined}
       role={isCell ? 'group' : undefined}
       aria-label={isCell ? label : undefined}
       tabIndex={isCell ? -1 : undefined}
@@ -73,6 +78,7 @@ export const StageSurface = ({
         'absolute',
         !isVisible && 'hidden',
         isVisible && !isCell && 'inset-0',
+        isQuiet && '[&_h1]:text-muted-foreground',
         isCell &&
           'overflow-clip rounded-frame border border-frame-edge bg-background outline-none data-[pane-focused]:border-focus-ring',
       )}

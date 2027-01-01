@@ -22,13 +22,16 @@ import { goneNoticeOf } from './goneNoticeOf';
 import { stageOutcomeOf } from './stageOutcomeOf';
 import { storeShellStage } from './storeShellStage';
 import { treesAreEqual } from './treesAreEqual';
-import type { ShellStageSlice } from './types';
+import type { ShellStageSlice, StageRetirement } from './types';
+import { isSameDockLayout } from '../drawer/isSameDockLayout';
 
 type RunParams = {
   readonly workspaceId: WorkspaceId;
   readonly change: StageChange;
   readonly failureTitle: string;
 };
+
+type RetireParams = Omit<RunParams, 'failureTitle'>;
 
 type RunResult = {
   readonly settled: StageSettled | null;
@@ -93,7 +96,8 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       message,
       conflictMessage: STAGE_UNDO_CONFLICT,
       ...(release !== null && {
-        isCurrent: () => (get().drawerGrid ?? EMPTY_DRAWER_GRID) === release.next,
+        isCurrent: () =>
+          isSameDockLayout({ first: get().drawerGrid ?? EMPTY_DRAWER_GRID, second: release.next }),
       }),
       undo: async () => {
         const result = await write({
@@ -127,6 +131,29 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         return isGridBack;
       },
     });
+  };
+
+  const retire = async ({ workspaceId, change }: RetireParams): Promise<StageRetirement | null> => {
+    const result = await write({
+      workspaceId,
+      failureTitle: "Couldn't update the panes",
+      change,
+    });
+    if (result.settled?.isChanged !== true) {
+      return null;
+    }
+    const { before, tree: after } = result.settled;
+    return {
+      restore: async () => {
+        const back = await write({
+          workspaceId,
+          failureTitle: "Couldn't bring the panes back",
+          change: ({ tree: current }) =>
+            treesAreEqual({ first: current, second: after }) ? before : undefined,
+        });
+        return back.settled?.isChanged === true;
+      },
+    };
   };
 
   return {
@@ -185,11 +212,12 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       }
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
-    placeToolOnStage: async ({ workspaceId, key, anchorId, side, title, room }) => {
+    placeToolOnStage: async ({ workspaceId, key, sessionId, anchorId, side, title, room }) => {
       const refusal: StageRefusal = { sentence: null };
       return moveTool({
         workspaceId,
         change: stageChanges.toolBeside({
+          soloId: sessionId,
           anchorId,
           key,
           side,
@@ -308,28 +336,12 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       });
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
-    retireStageTools: async ({ workspaceId, keys }) => {
-      const result = await write({
-        workspaceId,
-        failureTitle: "Couldn't update the panes",
-        change: stageChanges.retire({ keys }),
-      });
-      if (result.settled?.isChanged !== true) {
-        return null;
-      }
-      const { before, tree: after } = result.settled;
-      return {
-        restore: async () => {
-          const back = await write({
-            workspaceId,
-            failureTitle: "Couldn't bring the panes back",
-            change: ({ tree: current }) =>
-              treesAreEqual({ first: current, second: after }) ? before : undefined,
-          });
-          return back.settled?.isChanged === true;
-        },
-      };
-    },
+    retireStageTools: ({ workspaceId, keys }) =>
+      retire({ workspaceId, change: stageChanges.retire({ keys }) }),
+    clearShellStage: async ({ workspaceId }) =>
+      get().shellStage[workspaceId] === undefined
+        ? null
+        : retire({ workspaceId, change: ({ tree }) => (tree === null ? undefined : null) }),
     reconcileShellStage: async ({ workspaceId, liveIds }) => {
       const gone = { count: 0 };
       const live = new Set<string>(liveIds);

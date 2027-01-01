@@ -56,7 +56,7 @@ const Dock = ({ isHandedOver }: Props) => (
     <button type="button">Mail</button>
     <DockPanelHostContext.Provider
       value={{
-        bottomKeys: [],
+        placesOf: undefined,
         isYielded: false,
         isMaximized: false,
         isHandedOver,

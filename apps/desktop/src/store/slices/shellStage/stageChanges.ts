@@ -17,6 +17,8 @@ import {
 import type { StageChange } from './changeShellStage';
 import type { StageRefusal } from './stageRefusal';
 import { stageToolTreeOf } from './stageToolTreeOf';
+import { stageTreeWithSolo } from './stageTreeWithSolo';
+import { stageTreeWithoutGone } from './stageTreeWithoutGone';
 import { STAGE_ALREADY_HERE, STAGE_NOT_HERE, STAGE_TOOL_NOT_HERE } from './stageRefusals';
 import type { StageFitHints } from './stageFitHintsOf';
 import type { StageRoom } from './types';
@@ -47,7 +49,10 @@ const besideChange =
       refusal.sentence = STAGE_ALREADY_HERE;
       return undefined;
     }
-    const base: PaneNode = current ?? { kind: 'leaf', id: anchorId };
+    const base: PaneNode = stageTreeWithSolo({ tree: current, soloId: anchorId }) ?? {
+      kind: 'leaf',
+      id: anchorId,
+    };
     if (!hasLeaf({ tree: base, id: anchorId })) {
       refusal.sentence = STAGE_NOT_HERE;
       return undefined;
@@ -150,7 +155,7 @@ const moveChange =
   ({ sessionId, side, refusal }: MoveParams): StageChange =>
   ({ tree: current }) => {
     const neighbour = paneNeighbourOf({ tree: current, fromId: sessionId, side });
-    if (current === null || neighbour === null || !hasLeaf({ tree: current, id: neighbour })) {
+    if (current === null || neighbour === null) {
       refusal.sentence = STAGE_NOT_HERE;
       return undefined;
     }
@@ -158,6 +163,7 @@ const moveChange =
   };
 
 type ToolBesideParams = {
+  readonly soloId: string | null;
   readonly anchorId: string;
   readonly key: string;
   readonly side: PaneSide;
@@ -167,9 +173,11 @@ type ToolBesideParams = {
 };
 
 const toolBesideChange =
-  ({ anchorId, key, side, room, hints, refusal }: ToolBesideParams): StageChange =>
+  ({ soloId, anchorId, key, side, room, hints, refusal }: ToolBesideParams): StageChange =>
   ({ tree: current }) => {
-    const result = stageToolTreeOf({ tree: current, key, anchorId, side, room, hints });
+    const solo: PaneNode | null = soloId === null ? null : { kind: 'leaf', id: soloId };
+    const tree = stageTreeWithSolo({ tree: current, soloId }) ?? solo;
+    const result = stageToolTreeOf({ tree, key, anchorId, side, room, hints });
     if (result.tree === null) {
       refusal.sentence = result.sentence;
       return undefined;
@@ -224,15 +232,12 @@ const goneChange =
     if (current === null) {
       return undefined;
     }
-    const missing = paneLeavesOf({ tree: current }).filter((leaf) => !liveIds.has(leaf.id));
-    if (missing.length === 0) {
+    const { tree, goneCount } = stageTreeWithoutGone({ tree: current, liveIds });
+    if (goneCount === 0) {
       return undefined;
     }
-    gone.count = missing.length;
-    return missing.reduce<PaneNode | null>(
-      (tree, leaf) => (tree === null ? null : paneRemove({ tree, id: leaf.id })),
-      current,
-    );
+    gone.count = goneCount;
+    return tree;
   };
 
 export const stageChanges = {

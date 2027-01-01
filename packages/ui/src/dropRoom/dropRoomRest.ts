@@ -4,32 +4,45 @@ type RestStyle = {
   readonly height: string;
 };
 
-type HoldParams = {
+type ElementParams = {
   readonly element: HTMLElement;
+};
+
+type OwnerParams = ElementParams & {
+  readonly owner: object;
+};
+
+type HoldParams = OwnerParams & {
   readonly rest: RestStyle;
 };
 
-type ReleaseParams = {
-  readonly element: HTMLElement;
+type Held = {
+  readonly owner: object;
+  readonly rest: RestStyle;
 };
 
 type MeasureParams<T> = {
   readonly measure: () => T;
 };
 
-const held = new Map<HTMLElement, RestStyle>();
+const held = new Map<HTMLElement, Held>();
 
 export const dropRoomRest = {
-  hold: ({ element, rest }: HoldParams): void => {
-    held.set(element, rest);
+  hold: ({ element, owner, rest }: HoldParams): void => {
+    held.set(element, { owner, rest });
   },
-  release: ({ element }: ReleaseParams): void => {
-    held.delete(element);
+  restOf: ({ element }: ElementParams): RestStyle | null => held.get(element)?.rest ?? null,
+  isHeld: ({ element }: ElementParams): boolean => held.has(element),
+  isOwner: ({ element, owner }: OwnerParams): boolean => held.get(element)?.owner === owner,
+  release: ({ element, owner }: OwnerParams): void => {
+    if (held.get(element)?.owner === owner) {
+      held.delete(element);
+    }
   },
 };
 
 export const dropMeasuredAtRest = <T>({ measure }: MeasureParams<T>): T => {
-  const saved = Array.from(held.entries()).map(([element, rest]) => {
+  const saved = Array.from(held.entries()).map(([element, { rest }]) => {
     const before = {
       transform: element.style.transform,
       width: element.style.width,

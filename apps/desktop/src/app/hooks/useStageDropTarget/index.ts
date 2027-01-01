@@ -1,5 +1,11 @@
 import { useEffect, type RefObject } from 'react';
-import { paneDropRegistry, paneMinWidthOf, paneRectsOf, paneRemoveTool } from '@goodboy/ui';
+import {
+  paneDropRegistry,
+  paneIsCrushedOf,
+  paneMinWidthOf,
+  paneRectsOf,
+  paneRemoveTool,
+} from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { stageFitHintsOf } from '../../../store/slices/shellStage/stageFitHintsOf';
@@ -10,7 +16,8 @@ import { stageCellBoxesOf } from '../../components/MainRegion/stage/stageCellBox
 import { stageJudgementOf } from '../../components/MainRegion/stage/stageJudgementOf';
 import { stageLandingOf } from '../../components/MainRegion/stage/stageLandingOf';
 import { stageNextTreeOf } from '../../components/MainRegion/stage/stageNextTreeOf';
-import { stagePageWidthOf } from '../../components/MainRegion/stage/stagePageWidthOf';
+import { stagePageWidthOf } from '../../../features/session/toolPlaces/stagePageWidthOf';
+import { STAGE_STRIP_PX } from '../../components/MainRegion/stage/stageStripPx';
 
 type Params = {
   readonly rootRef: RefObject<HTMLElement | null>;
@@ -75,7 +82,7 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
             const next = stageNextTreeOf({ tree: selectStageTree({ state }), draggedId: id, zone });
             return next === null ? null : paneMinWidthOf({ tree: next });
           },
-          frames: ({ width, without }) => {
+          frames: ({ width, height, without }) => {
             const state = useAppStore.getState();
             const box = rootRef.current
               ?.querySelector('[data-stage-surfaces]')
@@ -92,9 +99,18 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
             if (tree === null) {
               return soloId === null
                 ? null
-                : [{ id: soloId, rect: { x: box.x, y: box.y, width, height: box.height } }];
+                : [{ id: soloId, rect: { x: box.x, y: box.y, width, height } }];
             }
-            return paneRectsOf({ tree, width, height: box.height }).map(({ id, ...rect }) => ({
+            if (soloId !== null && paneIsCrushedOf({ tree, width, height, wasCrushed: false })) {
+              const rect = {
+                x: box.x,
+                y: box.y + STAGE_STRIP_PX,
+                width,
+                height: height - STAGE_STRIP_PX,
+              };
+              return [{ id: soloId, rect }];
+            }
+            return paneRectsOf({ tree, width, height }).map(({ id, ...rect }) => ({
               id,
               rect: { ...rect, x: rect.x + box.x, y: rect.y + box.y },
             }));

@@ -52,7 +52,7 @@ arrow for it. A tool beside a reader stays on screen with it
   panel's tab names it on hover (`From <session>`, `dockScopeHintsOf`).
 - At a narrow width the dock floats over the page: the page slot is its own layer
   (`data-studio-host`, `isolate`), so the dock and its scrim paint above it.
-- On a page that hosts a panel (`canHostDrawer` in `studioMeta.ts`) the panel and the dock
+- On a page that hosts a panel (`isDockHostKind`) the panel and the dock
   open together, ordered content, page panel, dock: `AppShell` hands the dock down through
   `ShellDockContext` (`isDockInStudio` from `useShellRight`), and the page's
   `DrawerColumn` puts its panel in the `detail` slot; below the push width both lie

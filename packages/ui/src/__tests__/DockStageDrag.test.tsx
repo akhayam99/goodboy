@@ -134,13 +134,14 @@ describe('dragging a Terminal onto the stage', () => {
     expect(spotsOf).toHaveBeenCalledWith({ key: 'terminal' });
   });
 
-  it('says the result in the chip and draws the bar and the landing of the gutter', async () => {
+  it('says the result in the chip and carries the panel to the gutter', async () => {
     renderGrid({ spots: [GUTTER, FOOT] });
 
     await dragTo({ x: 120, y: 750 });
 
     expect(statusOf()).toBe('Between Ledger core and Notify relay');
-    expect(document.querySelector('[data-drop-mark="landing"]')).not.toBeNull();
+    expect(document.querySelector('[data-dock-pane="terminal"][data-dock-landed]')).not.toBeNull();
+    expect(document.querySelector('[data-drop-mark="landing"]')).toBeNull();
     expect(document.querySelectorAll('[data-drop-mark="edge"]').length).toBeGreaterThan(0);
   });
 

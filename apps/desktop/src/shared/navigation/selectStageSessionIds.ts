@@ -1,6 +1,7 @@
 import { paneLeavesOf } from '@goodboy/ui';
 import { brandId, type SessionId } from '@goodboy/types';
 import type { AppState } from '../../store/types';
+import { stageTreeWithSolo } from '../../store/slices/shellStage/stageTreeWithSolo';
 import { selectStageTree } from './selectStageTree';
 
 type Params = {
@@ -14,6 +15,7 @@ export const selectStageSessionIds = ({ state }: Params): ReadonlyArray<SessionI
   if (tree === null || state.currentSessionId === null) {
     return NONE;
   }
-  const ids = paneLeavesOf({ tree }).map((leaf) => brandId<SessionId>({ value: leaf.id }));
+  const shown = stageTreeWithSolo({ tree, soloId: state.currentSessionId });
+  const ids = paneLeavesOf({ tree: shown }).map((leaf) => brandId<SessionId>({ value: leaf.id }));
   return ids.includes(state.currentSessionId) ? ids : NONE;
 };

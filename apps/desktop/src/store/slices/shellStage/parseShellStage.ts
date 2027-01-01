@@ -5,6 +5,7 @@ import {
   paneToolsOf,
   type PaneNode,
 } from '@goodboy/ui';
+import { paneIsGridOf } from '@goodboy/ui/pane-grid';
 import { stageGuestKeyOf } from './stageGuestKeyOf';
 
 type Params = {
@@ -98,7 +99,8 @@ export const parseShellStage = ({ raw }: Params): PaneNode | null => {
   }
   const ids = paneLeavesOf({ tree: known }).map((leaf) => leaf.id);
   const keys = paneToolsOf({ tree: known }).map((tool) => tool.key);
-  if (ids.length < 2 || new Set(ids).size !== ids.length || new Set(keys).size !== keys.length) {
+  const isRepeated = new Set(ids).size !== ids.length || new Set(keys).size !== keys.length;
+  if (isRepeated || !paneIsGridOf({ tree: known })) {
     return null;
   }
   return known;

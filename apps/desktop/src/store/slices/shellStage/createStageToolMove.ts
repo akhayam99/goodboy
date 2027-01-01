@@ -12,6 +12,7 @@ import { STAGE_KEPT_CHANGING, STAGE_UNDO_CONFLICT } from './stageRefusals';
 import { storeShellStage } from './storeShellStage';
 import { treesAreEqual } from './treesAreEqual';
 import type { StageOutcome } from './types';
+import { isSameDockLayout } from '../drawer/isSameDockLayout';
 
 type Deps = SliceDeps & {
   readonly queue: SerialQueue;
@@ -124,7 +125,8 @@ export const createStageToolMove = ({ set, get, queue }: Deps) => {
       title: move.headline,
       message: move.message,
       conflictMessage: STAGE_UNDO_CONFLICT,
-      isCurrent: () => (get().drawerGrid ?? EMPTY_DRAWER_GRID) === gridNext,
+      isCurrent: () =>
+        isSameDockLayout({ first: get().drawerGrid ?? EMPTY_DRAWER_GRID, second: gridNext }),
       undo: async () => {
         const back = await restoreTree({ workspaceId, from: after, to: before });
         if (back === null || !back.isChanged) {

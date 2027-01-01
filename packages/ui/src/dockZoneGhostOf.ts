@@ -6,6 +6,7 @@ import { dockIsMerge } from './dockIsMerge';
 import { dockLiveOf, type DockFootHeights } from './dockLiveFramesOf';
 import { dockPaneRectOf } from './dockPaneRectOf';
 import type { DockPress } from './dockPressOf';
+import { dockStageGhostOf } from './dockStageGhostOf';
 
 const NO_KEYS: ReadonlyArray<string> = [];
 
@@ -131,7 +132,13 @@ export const dockZoneGhostOf = ({
       return footGhostOf({ press, bottom, zone, slot: zone.slot, boxesOf, root });
     }
     return zone.scope === 'stage'
-      ? { rect: zone.slot }
+      ? dockStageGhostOf({
+          root,
+          key: press.key,
+          slot: zone.slot,
+          pageMinWidth: zone.pageMinWidth,
+          hasBody: hasLiftedBody({ root, key: press.key }),
+        })
       : newDockGhostOf({ press, bottom, zone, slot: zone.slot, root });
   }
   if (press.dock === null) {

@@ -1,10 +1,11 @@
 import type { AppState } from '../../types';
 import { bottomPanelsOf } from './dockBottom/bottomPanelsOf';
+import { placedGridOf } from './dockStage/placedGridOf';
 import { stagePanelsOf } from './dockStage/stagePanelsOf';
 import { layoutOf } from './dockTabs/layoutOf';
 import { panelsOf } from './panelsOf';
 import { selectDetailDrawer } from './selectDetailDrawer';
-import { EMPTY_DRAWER_GRID, type DrawerFocus, type DrawerGrid, type OpenDrawer } from './state';
+import type { DrawerFocus, DrawerGrid, OpenDrawer } from './state';
 
 type Params = {
   readonly state: Pick<
@@ -23,12 +24,13 @@ export type ShellPanels = {
 };
 
 export const shellPanelsOf = ({ state }: Params): ShellPanels => {
+  const grid = placedGridOf({ state });
   const panels = panelsOf({
     top: state.drawer ?? null,
     back: state.drawerBack ?? null,
-    grid: state.drawerGrid ?? EMPTY_DRAWER_GRID,
+    grid,
   });
-  const shown = { ...(state.drawerGrid ?? EMPTY_DRAWER_GRID), columns: panels.tools };
+  const shown = { ...grid, columns: panels.tools };
   return {
     detail: state.appStudio === null ? selectDetailDrawer({ state }) : null,
     tools: shown.columns,

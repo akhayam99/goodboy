@@ -39,6 +39,8 @@ const { state } = vi.hoisted(() => {
       activeLens: {} as Record<string, string | null>,
       selectedAgentId: {} as Record<string, string | null>,
       appStudio: null,
+      shellStage: {},
+      shellStageMaximized: {},
       amendStudio: vi.fn(),
       closeStudio: vi.fn(),
       sessionWorktrees: {},

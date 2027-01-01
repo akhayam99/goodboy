@@ -1,7 +1,7 @@
 import type { Session } from '@goodboy/types';
 import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import { stageGuestKeyOf } from '../../../../store/slices/shellStage/stageGuestKeyOf';
-import { dockToolLabelOf } from '../../../hooks/useShellRight/dockToolLabelOf';
+import { dockToolLabelOf } from '../../../../features/session/toolPlaces/dockToolLabelOf';
 
 type Params = {
   readonly id: string;

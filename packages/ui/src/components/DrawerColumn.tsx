@@ -165,7 +165,6 @@ export const DrawerColumn = ({
               'flex min-h-0 shrink-0 justify-end',
               asideFrameClass,
               coveringBottom !== null && 'invisible',
-              'duration-base ease-enter',
             )}
           >
             <div

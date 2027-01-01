@@ -233,6 +233,7 @@ export const App = () => {
                 detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
                 {...shellRight.detailFrame}
                 drawerPlacement={shellRight.placement}
+                pageMinWidth={shellRight.pageMinWidth}
                 isDrawerParked={shellRight.isDrawerParked}
                 isDetailParked={shellRight.isDetailParked}
                 rightRail={shellRight.rightRail}

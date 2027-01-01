@@ -150,7 +150,7 @@ Close the last tool and the page is whole again.
 - Drag a tool by its head to place it. Thin lines show the places that change the layout, and one outline shows where the tool lands. Esc puts everything back.
 - A panel has five places. Its four edges stack or split the tool beside it, and the center turns the tool into a tab. Hold Option over the center to swap the two tools.
 - Drag one tab by its name to move that tool alone. The empty part of the head moves the whole cell.
-- Every panel head menu has **Move to the bottom** or **Move to the right**, and **Maximize** with **Restore**. ⌘K has the same moves.
+- Terminal and Browser also go to the left or the top of a session. Every panel head menu has **Move**, with Left, Right, Top and Bottom, and **Maximize** with **Restore**. ⌘K has the same moves.
 - A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor, and a toast says so with **Undo**. A tool with something going on stays in view. A wider window brings the columns back.
 - The agent or a pull request opens beside the tools. You can also drag a branch row from the Overview into the dock.
 - With the keyboard, Tab reaches a head, **Enter** lifts the tool, the arrows walk the places, **Enter** drops and **Esc** cancels. Each place is read aloud.

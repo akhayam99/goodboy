@@ -6,3 +6,4 @@ export {
   type ShellPage,
   type ShellPane,
 } from './shellFrameOf';
+export { dockFootLeftOf } from './dockFootLeftOf';

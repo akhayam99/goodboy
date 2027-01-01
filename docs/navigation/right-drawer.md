@@ -100,8 +100,10 @@ The drawer uses the content width after both rails and its tier's reserve
   lies over the page only below that. At 1280 a plan pushes at 536, at 1440 at 696.
 - The page keeps 464 (560 beside a reader), never less. With two sessions or more on
   the stage it keeps the stage's own minimum when that is wider (`paneMinWidthOf`, 400 px
-  a cell and 8 px a gap, read by `selectStageMinWidth` and passed as `pageMinWidth`), so
-  a new tool stacks or floats over the page before it crushes the cells.
+  a view, 320 px a tool and 8 px a gap, read by `selectStageMinWidth` and passed to `AppShell` as
+  `pageMinWidth`): a tool narrows or stacks first. When it still can't push, the page takes its own
+  minimum and the cells become one cell under a strip of names, so the dock covers the page only
+  when it would have covered a single session too.
 - The mode reads the committed width; a drag stops at the room and never flips the
   mode.
 - A Terminal or a Browser that would lie over the page opens under it instead, in the bottom

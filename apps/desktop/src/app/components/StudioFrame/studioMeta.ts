@@ -23,7 +23,6 @@ type StudioMeta = {
   readonly page: FramePage | null;
   readonly skeleton: StudioSkeletonSpec;
   readonly railWidth?: 'narrow' | 'standard';
-  readonly canHostDrawer?: boolean;
 };
 
 export const STUDIO_META = {
@@ -65,7 +64,6 @@ export const STUDIO_META = {
     page: 'inbox',
     skeleton: { shape: 'rows', hasRail: false },
     railWidth: 'standard',
-    canHostDrawer: true,
   },
   impact: {
     icon: CONCEPT_ICONS.impact,
@@ -104,7 +102,6 @@ export const STUDIO_META = {
     page: 'chat',
     skeleton: { shape: 'room', hasRail: true },
     railWidth: 'standard',
-    canHostDrawer: true,
   },
   mail: {
     icon: CONCEPT_ICONS.mail,
@@ -114,7 +111,6 @@ export const STUDIO_META = {
     tier: 'column',
     page: 'mail',
     skeleton: { shape: 'rows', hasRail: false },
-    canHostDrawer: true,
   },
   team: {
     icon: CONCEPT_ICONS.team,
@@ -124,7 +120,6 @@ export const STUDIO_META = {
     tier: 'column',
     page: 'team',
     skeleton: { shape: 'rows', hasRail: false },
-    canHostDrawer: true,
   },
   calendar: {
     icon: CONCEPT_ICONS.calendar,
@@ -134,7 +129,6 @@ export const STUDIO_META = {
     tier: 'full',
     page: 'calendar',
     skeleton: { shape: 'rows', hasRail: false },
-    canHostDrawer: true,
   },
   workspace: {
     icon: CONCEPT_ICONS.workspace,

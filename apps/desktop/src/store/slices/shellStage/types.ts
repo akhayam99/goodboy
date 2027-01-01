@@ -28,6 +28,7 @@ type OpenBesideParams = WorkspaceParams & {
 
 type PlaceToolParams = WorkspaceParams & {
   readonly key: string;
+  readonly sessionId: SessionId | null;
   readonly anchorId: string;
   readonly side: PaneSide;
   readonly title: string;
@@ -94,6 +95,7 @@ export type ShellStageSlice = ShellStageState & {
   resizeStage(params: ResizeParams): Promise<StageOutcome>;
   moveStageCell(params: MoveCellParams): Promise<StageOutcome>;
   retireStageTools(params: RetireToolsParams): Promise<StageRetirement | null>;
+  clearShellStage(params: WorkspaceParams): Promise<StageRetirement | null>;
   reconcileShellStage(params: ReconcileParams): Promise<void>;
   clearShellStageNotice(params: WorkspaceParams): void;
   setStageMaximized(params: MaximizeParams): void;

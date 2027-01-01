@@ -27,9 +27,11 @@ describe('stageGuestSpotsOf', () => {
 
     const spots = stageGuestSpotsOf({
       tree: TREE,
+      soloId: 'ledger-core',
       key: 'terminal:harborline',
       cells: CELLS,
       stage: STAGE,
+      room: { width: STAGE.width, height: STAGE.height },
       hints: HINTS,
       nameOf: ({ id }) => id,
       widthOf,
