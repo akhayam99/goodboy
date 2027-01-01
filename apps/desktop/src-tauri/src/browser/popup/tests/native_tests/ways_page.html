@@ -46,10 +46,15 @@
         await wait(300);
       }
     };
-    const SENDERS = { worker: byWorker, relay: byServiceWorker, chunks: byChunks };
+    const send = (file) => {
+      if (kind === 'worker') return byWorker(file);
+      if (kind === 'relay') return byServiceWorker(file);
+      if (kind === 'chunks') return byChunks(file);
+      return put(file);
+    };
     const upload = async (file, line) => {
       line.textContent = `${file.name} uploading`;
-      await (SENDERS[kind] ?? put)(file);
+      await send(file);
       line.textContent = `${file.name} ready`;
     };
     const take = (files) => {
