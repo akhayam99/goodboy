@@ -113,9 +113,11 @@ Limits:
   the files a system leaves behind (`SYSTEM_FILES`) and older sessions'
   `sessions/` folders.
 - **Left out, never deleted.** A file or folder that cannot be read, or that
-  is only in the cloud on a Mac (`SF_DATALESS`, never downloaded), is left
-  out and the turn goes on (`folder_left_out.rs`). Its last copy stays in the
-  mirror. A file is listed as deleted only when the disk says it is not
+  is only in the cloud, is left out, never downloaded, and the turn goes on
+  (`folder_left_out.rs`). `is_cloud_only` reads the flag of the system: a Mac
+  marks files and folders (`SF_DATALESS`), Windows is asked about files only
+  (`FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`), because listing a folder there
+  downloads names and no contents. Its last copy stays in the mirror. A file is listed as deleted only when the disk says it is not
   there. One left out at the begin is never listed as added, because an undo
   would remove the only copy.
 - **A missing folder** (`folder_presence.rs`) is a path that is gone, or the

@@ -520,7 +520,7 @@ fn a_folder_named_like_a_secret_goes_in_as_the_preview_says() {
     let root = temp_root("secret-folders");
     let inside = [
         "src/Credentials/form.ts",
-        "src/credentials/deep/id_rsa/[draft] *.ts",
+        "src/credentials/deep/id_rsa/[draft] a.ts",
         "docs/old.key/notes.md",
         "deploy/.env.d/readme.md",
     ];
@@ -551,6 +551,100 @@ fn a_folder_named_like_a_secret_goes_in_as_the_preview_says() {
     assert_eq!(files.len(), 5, "{files:?}");
     for name in secrets {
         assert!(super::is_ignored(&root, name).unwrap(), "{name}");
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_file_with_a_star_in_its_name_goes_in_from_a_folder_named_like_a_secret() {
+    let root = temp_root("secret-folder-star");
+    let name = "src/id_rsa/[draft] *.ts";
+    write(&root, name, "northwind");
+    write(&root, "id_rsa", "northwind");
+
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    assert_eq!(committed(&root), [".gitignore", name]);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_look_counts_for_the_version_git_add_writes_also_with_windows_line_ends() {
+    let root = super::publish_tests::harborline("look-line-ends");
+    git_out(&root, &["config", "core.autocrlf", "false"]);
+    for name in [".npmrc", "app/.npmrc"] {
+        write(&root, name, "registry=https://example.com\r\n");
+    }
+    super::publish_tests::save(&root, "Add registry");
+    git_out(&root, &["config", "core.autocrlf", "true"]);
+    write(&root, ".npmrc", "registry=https://example.com/dana\r\n");
+    write(&root, "app/.npmrc", "registry=https://example.com/app\r\n");
+    let objects = || git_out(&root, &["count-objects"]);
+    let before = objects();
+
+    let plan = super::publish_plan::publish_plan_blocking(&root.to_string_lossy()).unwrap();
+    let seen: Vec<super::history::LookedAt> = plan
+        .history_secrets
+        .iter()
+        .map(|secret| super::history::LookedAt {
+            path: secret.path.clone(),
+            blobs: secret
+                .versions
+                .iter()
+                .map(|version| version.blob.clone())
+                .collect(),
+        })
+        .collect();
+    let written = objects();
+    let made = super::publish_plan::commit_looked_at(&root.to_string_lossy(), &[], &seen);
+
+    assert_eq!(written, before);
+    assert!(made.is_ok(), "{:?}", made.err());
+    for secret in &plan.history_secrets {
+        let blob = git_out(&root, &["rev-parse", &format!("HEAD:{}", secret.path)]);
+        assert_eq!(secret.versions[0].blob, blob, "{}", secret.path);
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn twelve_secret_files_are_read_with_as_many_git_calls_as_one() {
+    use super::secret_contents::{read_blobs, HeldKey, SecretHint};
+    use crate::worktree::git_argv_log;
+    let root = super::publish_tests::harborline("read-at-once");
+    let key = format!("-----BEGIN {} KEY-----\nabc\n", "PRIVATE");
+    let mut texts: Vec<String> = (0..12).map(|index| format!("registry={index}\n")).collect();
+    texts.extend([String::new(), key, "no line end".to_string()]);
+    for (index, text) in texts.iter().enumerate() {
+        write(&root, &format!("app{index}/.npmrc"), text);
+    }
+    std::fs::write(root.join("bytes"), [0, 10, 255, 10]).unwrap();
+    super::publish_tests::save(&root, "registries");
+    let blob_of = |path: &str| git_out(&root, &["rev-parse", &format!("HEAD:{path}")]);
+    let mut blobs: Vec<String> = (0..texts.len())
+        .map(|index| blob_of(&format!("app{index}/.npmrc")))
+        .collect();
+    blobs.extend([
+        blob_of("bytes"),
+        blob_of("app0"),
+        "0".repeat(40),
+        blob_of("bytes"),
+    ]);
+    let asked: Vec<&str> = blobs.iter().map(String::as_str).collect();
+
+    git_argv_log::reset();
+    let found = read_blobs(&root, &asked).unwrap();
+
+    assert_eq!(git_argv_log::recorded().len(), 2);
+    assert_eq!(found.len(), blobs.len() - 1);
+    for (index, blob) in blobs.iter().enumerate() {
+        let held = (index == 13).then_some(HeldKey::PrivateKey);
+        let hint = (index > 14).then_some(SecretHint::Unreadable);
+        assert_eq!(found[blob].held, held, "{index}");
+        if index != 13 {
+            assert_eq!(found[blob].hint, hint, "{index}");
+        }
     }
     std::fs::remove_dir_all(root).unwrap();
 }

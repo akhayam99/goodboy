@@ -65,7 +65,7 @@ Nothing is written inside the user's folder: a restore writes a temporary file b
 
 ### A path that answers may be another name
 
-A Mac and Windows disk opens `readme.md` when the file is `README.md`, so `exists` is no proof that a file has that name. After a rename by case, removing the new name would delete the only file. Ask `util/path_spelling.rs`: `path_on_disk` gives the name the disk holds, `is_spelled_so` checks it and `give_spelling` renames to the wanted one. A restore takes both halves of such a rename together, removes first and then writes. The restore of one file from git does the same and answers `heldAs`, the name Undo gives back.
+A Mac and Windows disk opens `readme.md` when the file is `README.md`, so `exists` is no proof that a file has that name. After a rename by case, removing the new name would delete the only file. Ask `util/path_spelling.rs`: `path_on_disk` gives the name the disk holds, `is_spelled_so` checks it and `give_spelling` renames to the wanted one. A case-sensitive Mac disk takes two spellings of an accent for one name and a rename between them for nothing, so `give_spelling` goes through a third name there. A restore takes both halves of such a rename together, removes first and then writes. The restore of one file from git does the same and answers `heldAs`, the name Undo gives back. When a person renames by case in the file manager, git keeps the old name and reports no rename, so the files of a turn ask `NamesOnDisk` (`worktree/names_on_disk.rs`): a name is gone only when git holds the new one.
 
 ### A name may be a link now
 

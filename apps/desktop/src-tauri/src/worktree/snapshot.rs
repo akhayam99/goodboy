@@ -1,6 +1,7 @@
 use super::error::WorktreeError;
 use super::git::git;
-use crate::util::path_spelling::is_spelled_so;
+use super::many_paths::hashes_of;
+use super::names_on_disk::NamesOnDisk;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
@@ -42,13 +43,22 @@ pub(super) fn dirty_paths(porcelain_z: &str) -> Vec<String> {
     paths
 }
 
-pub(super) fn hash_of(cwd: &Path, path: &str) -> String {
-    if !cwd.join(path).is_file() || !is_spelled_so(cwd, path) {
-        return DELETED.to_string();
-    }
-    git(cwd, &["hash-object", "--", path])
-        .map(|out| out.trim().to_string())
-        .unwrap_or_else(|_| DELETED.to_string())
+pub(super) fn entries_of(cwd: &Path, names: &NamesOnDisk, paths: &[String]) -> Vec<SnapshotEntry> {
+    let present: Vec<&str> = paths
+        .iter()
+        .map(String::as_str)
+        .filter(|path| names.holds_file(path))
+        .collect();
+    let mut hashes = hashes_of(cwd, &present);
+    paths
+        .iter()
+        .map(|path| SnapshotEntry {
+            path: path.clone(),
+            hash: hashes
+                .remove(path.as_str())
+                .unwrap_or_else(|| DELETED.to_string()),
+        })
+        .collect()
 }
 
 pub(super) fn worktree_snapshot_blocking(
@@ -65,16 +75,10 @@ pub(super) fn worktree_snapshot_blocking(
         p,
         &["status", "--porcelain=v1", "-z", "--untracked-files=all"],
     )?;
-    let paths = dirty_paths(&porcelain);
+    let mut paths = dirty_paths(&porcelain);
     let is_partial = paths.len() > SNAPSHOT_FILE_LIMIT;
-    let entries = paths
-        .iter()
-        .take(SNAPSHOT_FILE_LIMIT)
-        .map(|path| SnapshotEntry {
-            path: path.clone(),
-            hash: hash_of(p, path),
-        })
-        .collect();
+    paths.truncate(SNAPSHOT_FILE_LIMIT);
+    let entries = entries_of(p, &NamesOnDisk::of(p), &paths);
     Ok(WorktreeSnapshot {
         head,
         entries,
@@ -123,6 +127,12 @@ mod tests {
         sh(&dir, &["add", "-A"]);
         sh(&dir, &["commit", "-q", "-m", "first"]);
         dir
+    }
+
+    fn hash_of(cwd: &Path, path: &str) -> String {
+        entries_of(cwd, &NamesOnDisk::of(cwd), &[path.to_string()])
+            .remove(0)
+            .hash
     }
 
     #[test]

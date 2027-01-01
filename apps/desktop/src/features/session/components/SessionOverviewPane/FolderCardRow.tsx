@@ -4,6 +4,7 @@ import { Button, FieldError, TruncatedText } from '@goodboy/ui';
 import { FolderGitNotice } from '../../../../shared/components/FolderGitNotice';
 import { tildePath } from '../../../../shared/components/NewWorkspaceForm/tildePath';
 import { folderPlaceCopy } from '../../../../shared/copy/folderPlaceCopy';
+import { isSamePlace } from '../../../../shared/utils/nativePath/isSamePlace';
 import { useAppStore } from '../../../../store';
 import { turnChanges } from '../../../file-versions/turnChanges';
 import { useChooseFolder } from '../../../workspace/chooseFolder';
@@ -30,7 +31,11 @@ export const FolderCardRow = ({ sessionId, folder, home }: Props) => {
     () =>
       turns === undefined
         ? undefined
-        : turnChanges({ turns: turns.filter((turn) => turn.folderPath === folder.rootPath) }),
+        : turnChanges({
+            turns: turns.filter((turn) =>
+              isSamePlace({ path: turn.folderPath, other: folder.rootPath }),
+            ),
+          }),
     [folder.rootPath, turns],
   );
   const copy = folderCardCopyOf({ purpose, counts });

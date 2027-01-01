@@ -60,9 +60,10 @@ button needs its new name in the part that presses it.
   prompt, `bin\goodboy.exe` says its name, version and help, the setup opens in one
   window with no console, and a second start shows the open window.
 - **first-reply**: the setup finds the agent in the `PATH` of the person and the
-  project in `Projects\Progetti città\ledger-core`. The turn runs in a worktree
-  under `.goodboy\wt`. The agent sends its reply word by word, and the whole of it is
-  on screen and in the database.
+  project in `Projects\Progetti città\ledger-core`, whose `origin` is a bare
+  repository on the same disk. The turn runs in a worktree under `.goodboy\wt`. The
+  agent sends its reply word by word, and the whole of it is on screen and in the
+  database.
 - **allow-once**: an implementer asks to run a command, a person allows it, and
   the hook of the next run says allow once and nothing the second time.
 - **stop**: an agent, its child and its grandchild are gone five seconds after Stop.
@@ -76,6 +77,8 @@ button needs its new name in the part that presses it.
   of either is left.
 - **install-again**: the app starts after the kill with its session, the installer
   closes it while it runs, and it starts again.
+- **no-remote**: a second workspace on a repository with no remote. Its turn runs in
+  the folder itself, and git lists no worktree.
 - **uninstall**: the app is gone and the data of the person is still there.
 
 The agent is a fake `claude.cmd` with the shape npm gives it, in

@@ -55,6 +55,7 @@ impl Disk {
         git_ok(&repo, &["config", "user.email", "test@example.com"]);
         git_ok(&repo, &["config", "user.name", "test"]);
         git_ok(&repo, &["config", "commit.gpgsign", "false"]);
+        git_ok(&repo, &["config", "core.autocrlf", "false"]);
         std::fs::write(repo.join("totals.ts"), "1\n").unwrap();
         git_ok(&repo, &["add", "totals.ts"]);
         git_ok(&repo, &["commit", "-m", "base"]);

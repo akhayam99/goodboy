@@ -95,6 +95,22 @@ describe('FolderCard', () => {
     screen.getByRole('button', { name: 'Add project' });
   });
 
+  it('keeps its counts when the folder was renamed by case on windows', async () => {
+    stubStoryInvoke({
+      file_versions_folder_list_turns: [
+        testTurn({
+          runId: 'run-1',
+          folderPath: 'C:\\Work\\acme-notes',
+          changes: [{ relativePath: 'launch-memo.md' }],
+        }),
+      ],
+    });
+    useAppStore.setState({ projects: [{ ...notes, rootPath: 'C:\\Work\\Acme-Notes' }] });
+    render(<FolderCard sessionId={session.id} hold={IDLE_HOLD} />);
+
+    expect(await screen.findByText('1 file over 1 reply')).toBeDefined();
+  });
+
   it('says how agents write until the first change', async () => {
     stubStoryInvoke({ file_versions_folder_list_turns: [] });
     render(<FolderCard sessionId={session.id} hold={IDLE_HOLD} />);

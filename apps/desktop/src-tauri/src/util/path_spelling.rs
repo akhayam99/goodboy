@@ -1,4 +1,5 @@
 use super::composed_name::is_composed_alike;
+use crate::proc::rename::replace;
 use std::path::Path;
 
 #[cfg(unix)]
@@ -60,6 +61,21 @@ pub(crate) fn is_spelled_so(root: &Path, relative: &str) -> bool {
     path_on_disk(root, relative).is_some_and(|held| is_composed_alike(&held, relative))
 }
 
+fn respell(folder: &Path, found: &str, wanted: &str) -> std::io::Result<()> {
+    let target = folder.join(wanted);
+    replace(&folder.join(found), &target)?;
+    if name_on_disk(folder, wanted).as_deref() != Some(found) {
+        return Ok(());
+    }
+    let aside = folder.join(format!("{wanted}.{}.tmp", super::uuid_v4()));
+    if replace(&target, &aside).is_err() {
+        return Ok(());
+    }
+    replace(&aside, &target).inspect_err(|_| {
+        let _ = replace(&aside, &folder.join(found));
+    })
+}
+
 pub(crate) fn give_spelling(root: &Path, relative: &str) -> std::io::Result<()> {
     let mut folder = root.to_path_buf();
     for part in relative.split('/').filter(|part| !part.is_empty()) {
@@ -67,7 +83,7 @@ pub(crate) fn give_spelling(root: &Path, relative: &str) -> std::io::Result<()> 
             return Ok(());
         };
         if found != part {
-            crate::proc::rename::replace(&folder.join(&found), &folder.join(part))?;
+            respell(&folder, &found, part)?;
         }
         folder.push(part);
     }
@@ -128,6 +144,26 @@ mod tests {
 
         assert_eq!(is_spelled_so(&folder, "docs/Readme.md"), is_folded);
         assert_eq!(is_spelled_so(&folder, "Docs/README.md"), !is_folded);
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+
+    #[test]
+    fn an_accent_written_apart_is_joined_in_the_name_the_disk_holds() {
+        let folder = scratch();
+        if !does_the_disk_join_accents(&folder) {
+            return;
+        }
+        std::fs::create_dir(folder.join("Attivita\u{300}")).expect("a folder");
+        std::fs::write(folder.join("Attivita\u{300}/Citta\u{300}.md"), "ledger").expect("a file");
+        let joined = "Attivit\u{e0}/Citt\u{e0}.md";
+
+        give_spelling(&folder, joined).expect("named");
+
+        assert_eq!(path_on_disk(&folder, joined).as_deref(), Some(joined));
+        let text = std::fs::read_to_string(folder.join(joined)).expect("the file");
+        assert_eq!(text, "ledger");
+        let names = std::fs::read_dir(folder.join("Attivit\u{e0}")).expect("the folder");
+        assert_eq!(names.count(), 1);
         let _ = std::fs::remove_dir_all(&folder);
     }
 
