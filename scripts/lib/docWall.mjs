@@ -11,8 +11,6 @@ export const PAGES_OVER_THE_WALL = [
   'DESIGN.md',
   'docs/README.md',
   'docs/architecture.md',
-  'docs/architecture/meeting-recorder.md',
-  'docs/architecture/voice-commands.md',
   'docs/auto.md',
   'docs/auto/blocks.md',
   'docs/auto/chat.md',
