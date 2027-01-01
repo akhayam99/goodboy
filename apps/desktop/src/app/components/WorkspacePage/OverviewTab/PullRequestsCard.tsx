@@ -24,7 +24,7 @@ export const PullRequestsCard = ({ pullRequests, onOpen, onOpenPullRequest }: Pr
     icon={CONCEPT_ICONS.pr}
     actionLabel="Open Board"
     onAction={onOpen}
-    className="lg:col-span-2"
+    className="@min-[44rem]:col-span-2"
   >
     {pullRequests.length === 0 ? (
       <EmptyLine>No pull request is open.</EmptyLine>

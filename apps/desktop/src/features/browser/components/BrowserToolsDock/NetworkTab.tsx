@@ -224,12 +224,14 @@ export const NetworkTab = ({ model, counts, log, side, isToolsInHead, onTab, onS
                   </EmptyLine>
                 ) : null}
                 {rows.length > 0 ? (
-                  <NetworkTable
-                    rows={rows}
-                    opened={opened}
-                    isNarrow={opened !== null || side === 'right'}
-                    onOpen={openRow}
-                  />
+                  <div className="px-2">
+                    <NetworkTable
+                      rows={rows}
+                      opened={opened}
+                      isNarrow={opened !== null || side === 'right'}
+                      onOpen={openRow}
+                    />
+                  </div>
                 ) : null}
               </div>
             </ScrollFade>
