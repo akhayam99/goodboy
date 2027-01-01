@@ -29,9 +29,12 @@ is trusted ([Repository agent config](#repository-agent-config)). So the user
 load, while the repo's `CLAUDE.md` and `.claude/` do. The flag does not hold
 back memory files: inside a project folder claude still reads
 `~/.claude/CLAUDE.md` with `project`, and its auto memory for that folder even
-with `""`. So a side job with no folder (a summary, a meeting report) runs at
-the file system root (`run_side_job` in `live_child.rs`), never in the folder
-the app was started from. An untrusted repository gets `--setting-sources ""`
+with `""`. So a side job with no repository gets `--setting-sources ""`, and
+OpenCode gets `OPENCODE_DISABLE_PROJECT_CONFIG=1`. A summary runs at the file
+system root (`run_side_job` in `live_child.rs`), never in the folder the app was
+started from. A meeting report and the spare helper of Fido work in a folder of
+their own under `~/.goodboy/scratch/probe`, never in the shared temporary
+folder. An untrusted repository gets `--setting-sources ""`
 and `--strict-mcp-config` instead. `--bare` is no replacement: it forces `ANTHROPIC_API_KEY` auth and breaks
 subscription and keychain sign-in, and the arg builders check it is never added.
 

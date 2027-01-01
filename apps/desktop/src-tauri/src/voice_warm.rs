@@ -20,6 +20,7 @@ use crate::live_child::{
 };
 use crate::proc::ledger::LedgerOwner;
 use crate::providers::cli_args::{warm_voice_args, ArgsError, Cli, Job, SideJob, COPILOT_NO_TOOLS};
+use crate::scratch_dir::prepare_probe_dir;
 use crate::util::lock_or_recover;
 
 use acp::{Acp, AcpConfig};
@@ -258,9 +259,8 @@ fn prepare(args: &VoiceWarmStartArgs) -> Result<Prepared, VoiceWarmError> {
 }
 
 fn scratch_dir() -> Result<String, VoiceWarmError> {
-    let dir = std::env::temp_dir().join("goodboy-voice-warm");
-    std::fs::create_dir_all(&dir)?;
-    Ok(dir.to_string_lossy().into_owned())
+    let folder = prepare_probe_dir("voice-warm").map_err(std::io::Error::other)?;
+    Ok(folder)
 }
 
 fn acp_args_of(cli: Cli) -> &'static [&'static str] {
@@ -374,6 +374,8 @@ mod live_probe_tests;
 
 #[cfg(all(test, unix))]
 mod tests {
+    use std::path::Path;
+
     use super::*;
 
     const COUNTING_SCRIPT: &str = r#"n=0
@@ -400,6 +402,26 @@ done"#;
         assert!(matches!(prepared, Err(VoiceWarmError::NotWarmable(_))));
         assert!(transport_of("codex").is_none());
         assert!(transport_of("anthropic").is_some());
+    }
+
+    #[test]
+    fn a_warm_helper_reads_no_project_and_works_in_the_folder_of_the_app() {
+        let prepared = prepare(&VoiceWarmStartArgs {
+            provider_id: "opencode".to_string(),
+            model: "fake-model".to_string(),
+            effort: None,
+            binary: "opencode".to_string(),
+            system_prompt: "PERSONA".to_string(),
+        })
+        .expect("a helper");
+
+        let is_project_left_out = prepared.command.get_envs().any(|(name, value)| {
+            name == "OPENCODE_DISABLE_PROJECT_CONFIG" && value.is_some_and(|is_on| is_on == "1")
+        });
+        assert!(is_project_left_out);
+        let folder = scratch_dir().expect("a folder");
+        let own = crate::app_paths::data_dir().expect("the folder of the app");
+        assert!(Path::new(&folder).starts_with(own), "{folder}");
     }
 
     const SILENT_SCRIPT: &str = "while IFS= read -r line; do sleep 30; done";

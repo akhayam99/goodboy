@@ -320,7 +320,9 @@ fn side_job_args_on(side: &SideJob<'_>, is_windows: bool) -> Result<Vec<String>,
                 "--system-prompt".to_string(),
                 side.system_prompt.to_string(),
                 "--setting-sources".to_string(),
-                claude_setting_sources(side.working_dir.unwrap_or_default()).to_string(),
+                side.working_dir
+                    .map_or(CLAUDE_NO_SETTING_SOURCES, claude_setting_sources)
+                    .to_string(),
                 "--output-format".to_string(),
                 "json".to_string(),
                 "--no-session-persistence".to_string(),

@@ -10,10 +10,11 @@ use crate::live_child::{
     run_side_job, LiveChildRegistry, RunSideJobParams, MAX_SIDE_JOB_STDOUT_BYTES, SIDE_JOB_IDLE,
 };
 use crate::providers::cli_args::{side_job_args, side_job_stdin, ArgsError, Job, SideJob};
+use crate::scratch_dir::prepare_probe_dir;
 
 const TOOL_FREE_PROVIDER: &str = "anthropic";
 const HISTORY_OFF_FLAG: &str = "--no-session-persistence";
-const SCRATCH_FOLDER: &str = "goodboy-meeting-report";
+const SCRATCH_FOLDER: &str = "meeting-report";
 
 #[derive(Debug, Error)]
 pub enum MeetingReportError {
@@ -128,9 +129,9 @@ fn is_history_off(cli_args: &[String]) -> bool {
 }
 
 fn scratch_folder() -> Result<PathBuf, std::io::Error> {
-    let folder = std::env::temp_dir().join(SCRATCH_FOLDER);
-    std::fs::create_dir_all(&folder)?;
-    Ok(folder)
+    prepare_probe_dir(SCRATCH_FOLDER)
+        .map(PathBuf::from)
+        .map_err(std::io::Error::other)
 }
 
 pub(crate) fn run_report(
@@ -216,13 +217,19 @@ mod tests {
     }
 
     #[test]
-    fn the_call_reads_no_user_settings() {
+    fn the_report_is_written_in_the_folder_of_the_app() {
+        let own = crate::app_paths::data_dir().expect("the folder of the app");
+        assert!(scratch_folder().expect("a folder").starts_with(own));
+    }
+
+    #[test]
+    fn the_call_reads_no_settings_at_all() {
         let cli = claude_args();
         let index = cli
             .iter()
             .position(|arg| arg == "--setting-sources")
             .expect("--setting-sources");
-        assert_eq!(cli[index + 1], "project,local");
+        assert_eq!(cli[index + 1], "");
     }
 
     #[test]

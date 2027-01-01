@@ -214,7 +214,8 @@ pub fn withhold_config_env(command: &mut Command, binary: &str, dir: Option<&str
     if Cli::of_binary(binary) != Some(Cli::Opencode) {
         return;
     }
-    if dir.is_none_or(loads_config) {
+    let is_loading = dir.filter(|dir| !dir.is_empty()).is_some_and(loads_config);
+    if is_loading {
         return;
     }
     command.env(OPENCODE_DISABLE_PROJECT_CONFIG, "1");
