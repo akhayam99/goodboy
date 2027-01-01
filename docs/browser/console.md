@@ -278,8 +278,5 @@ not move.
   `applyConsoleRead` keeps the latest cursor, `BrowserConsole` draws the tabs
   and lists, `consoleCounts` owns every count, and `ErrorsTab` draws the
   groups.
-- Tests: `browser::console::tests`, `browser::tests` and
-  `consoleHookScript.test.ts` pin the `window` scan, the caps, the cursor, the
-  refusals and the swallowed host refusal. `toolsButton.test.tsx` pins the
-  Console button, its count, the Esc focus rules, the page Esc order and the
-  narrow dock.
+- Tests: `browser::console::tests` and `consoleHookScript.test.ts` pin the
+  `window` scan, the caps, the cursor and the refusals.

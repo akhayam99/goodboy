@@ -1,7 +1,9 @@
 # Doors and the click rule
 
-> **Read this when** you change a door, Send to agent or `openTarget`.
-> **Not for** the keymap and ⌘K ([keys.md](keys.md)).
+> **Read this when** you change what opens a tab, where a link, a file or a
+> folder opens (`openTarget`), Send to agent, the Figma read, a tab lent to a
+> Scout, or what an agent may click and type and when it asks. **Not for** the
+> keymap and ⌘K ([keys.md](keys.md)).
 
 ## Doors
 
@@ -522,7 +524,7 @@ says **In your browser**.
 - With no session, it opens your browser whatever Links says; the Links help
   text says "in a session".
 - A wireframe always opens your browser: it is agent-written HTML with
-  scripts, held back until the wall audit.
+  scripts, and it stays out of a tab.
 - `place: 'outside'` forces your browser: the sponsor link, bug report and
   crash links, the Jira, Linear, Sentry and Slack connect steps, the provider
   connect and reset links, and a saved copy opened from the Storage page.

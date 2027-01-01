@@ -9,8 +9,6 @@ export const PAGES_OVER_THE_WALL = [
   'CONVENTIONS.md',
   'docs/auto/blocks.md',
   'docs/browser/doors.md',
-  'docs/browser/host.md',
-  'docs/browser/pane.md',
   'docs/companion.md',
   'docs/navigation/context-menus.md',
   'docs/navigation/dock-grid.md',
@@ -19,7 +17,6 @@ export const PAGES_OVER_THE_WALL = [
   'docs/providers/cli-flags.md',
   'docs/styling.md',
   'docs/testing.md',
-  'docs/traps.md',
 ];
 
 const wallOf = ({ path }) => (path === 'AGENTS.md' ? AGENTS_WALL : ONE_ANSWER);
