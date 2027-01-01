@@ -1,3 +1,4 @@
+use super::super::folder_restore::is_put_back;
 use super::*;
 use crate::util::path_spelling::{
     does_the_disk_ignore_case, does_the_disk_join_accents, is_spelled_so,
@@ -185,6 +186,27 @@ fn undo_gives_back_a_file_a_program_saved_with_its_accent_apart() {
     fx.restore(RESTORE_1, RESTORE_2, None, false).unwrap();
     assert_eq!(fx.folder_entries(), vec!["Citta\u{300}.md"]);
     assert_there(&fx, "Citta\u{300}.md", b"after");
+}
+
+#[test]
+fn a_file_given_back_is_known_by_its_entry_and_not_by_its_spelling() {
+    let fx = Fixture::new("accent-entry");
+    if !does_the_disk_join_accents(&fx.folder) {
+        return;
+    }
+    fx.write("Citta\u{300}.md", b"before");
+    fx.write("plan.md", b"plan");
+    let is_kept = |written: &str| {
+        is_put_back(
+            &fx.folder,
+            "Citta\u{300}.md",
+            &std::collections::HashSet::from([written]),
+        )
+    };
+
+    assert!(is_kept("Citt\u{e0}.md"));
+    assert!(!is_kept("plan.md"));
+    assert!(!is_kept("Citta.md"));
 }
 
 #[test]

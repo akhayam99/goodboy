@@ -16,6 +16,7 @@ use super::folder_turns::{
     TurnKind, TurnManifest,
 };
 use super::{FileVersionsError, FinalizedVersion};
+use crate::util::disk_name::as_the_disk_reads;
 use crate::util::path_spelling::{give_spelling, path_on_disk};
 
 const MAX_READ_BYTES: u64 = 2 * 1024 * 1024;
@@ -481,6 +482,18 @@ fn keep_current(
     }))
 }
 
+pub(super) fn is_put_back(root: &Path, relative: &str, written: &HashSet<&str>) -> bool {
+    let Some(held) = path_on_disk(root, relative) else {
+        return false;
+    };
+    let reading = as_the_disk_reads(&held);
+    written.contains(held.as_str())
+        || written.iter().any(|name| {
+            as_the_disk_reads(name) == reading
+                && path_on_disk(root, name).as_deref() == Some(held.as_str())
+        })
+}
+
 fn apply_one(
     folder: &FolderPaths,
     item: &Pending<'_>,
@@ -489,9 +502,7 @@ fn apply_one(
 ) -> Result<(), FileVersionsError> {
     let relative = &item.change.relative_path;
     if matches!(before, Before::Nothing) {
-        let is_put_back = path_on_disk(&folder.root, relative)
-            .is_some_and(|found| written.contains(found.as_str()));
-        if is_put_back {
+        if is_put_back(&folder.root, relative, written) {
             return Ok(());
         }
         let target = super::resolve_session_path(&folder.root, relative, false)?;
