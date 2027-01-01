@@ -182,14 +182,20 @@ export const runsOf = ({ items }: RunsOfParams): ReadonlyArray<SpineRun> =>
 export const requestsOf = ({ items }: RunsOfParams): ReadonlyArray<SpineRequest> =>
   items.flatMap((item): ReadonlyArray<SpineRequest> => (item.kind === 'request' ? [item] : []));
 
-export const bigSpineEntriesOf = (): ReadonlyArray<TimelineTopLevelEntry> => {
-  const trees = Array.from({ length: 32 }, (_, index) =>
+type BigSpineParams = {
+  readonly times?: number;
+};
+
+export const bigSpineEntriesOf = ({
+  times = 1,
+}: BigSpineParams = {}): ReadonlyArray<TimelineTopLevelEntry> => {
+  const trees = Array.from({ length: 32 * times }, (_, index) =>
     agentEntryOf({
       agent: { ...gRootAgent(), id: brandId<AgentId>({ value: `root-${index}` }) },
       kind: 'auto',
     }),
   );
-  const decisions = Array.from({ length: 876 }, (_, index) =>
+  const decisions = Array.from({ length: 876 * times }, (_, index) =>
     eventEntryOf({
       id: `pd-${index}`,
       kind: 'decisions_changed',

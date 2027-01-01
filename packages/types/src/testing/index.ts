@@ -4,6 +4,7 @@ export { aSession } from './aSession';
 export { aWorkflowRun } from './aWorkflowRun';
 export { aWorkspace } from './aWorkspace';
 export { anAgent } from './anAgent';
+export { countedReads } from './countedReads';
 export { EMPTY_OVERRIDES } from './emptyOverrides';
 export { nextProviderRunId } from './nextProviderRunId';
 export { TEST_NOW } from './testClock';
