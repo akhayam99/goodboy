@@ -108,7 +108,7 @@ export const useRowWindow = ({
     }
     appScrollTo({
       viewport,
-      top: Math.max(0, rowTop - (viewport.clientHeight - pitchPx) / 2),
+      top: Math.max(0, rowTop - Math.max(FADE_PX, (viewport.clientHeight - pitchPx) / 2)),
     });
     measure();
   }, [currentRowId, currentRow, isMeasured, pitchPx, measure]);
