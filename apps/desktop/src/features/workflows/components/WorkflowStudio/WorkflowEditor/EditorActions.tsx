@@ -1,33 +1,34 @@
-import { Button } from '@goodboy/ui';
+import { Button, Tooltip } from '@goodboy/ui';
 import type { useWorkflowEditor } from '../../WorkflowsPanel/useWorkflowEditor';
 import { EditorMenu } from './EditorMenu';
+import { startReasonOf } from './startReasonOf';
 
 type Props = {
   readonly editor: ReturnType<typeof useWorkflowEditor>;
   readonly onStartRun: () => void;
 };
 
-type ReasonParams = Pick<Props, 'editor'>;
-
-const startReasonOf = ({ editor }: ReasonParams): string | undefined => {
-  if (editor.isGenerating) {
-    return 'Wait for the steps to be drafted';
-  }
-  return editor.saveStatus === 'saved' ? undefined : 'Wait until the workflow is saved';
-};
+const OFF_LOOK = 'cursor-default bg-fill text-disabled-foreground hover:bg-fill';
 
 export const EditorActions = ({ editor, onStartRun }: Props) => {
-  const startReason = startReasonOf({ editor });
+  const startReason = startReasonOf({
+    form: editor.form,
+    isGenerating: editor.isGenerating,
+    saveStatus: editor.saveStatus,
+  });
+  const isOff = startReason !== null;
   return (
     <>
-      <Button
-        size="sm"
-        disabled={startReason !== undefined}
-        title={startReason}
-        onClick={onStartRun}
-      >
-        Start a run
-      </Button>
+      <Tooltip content={startReason}>
+        <Button
+          size="sm"
+          aria-disabled={isOff ? true : undefined}
+          className={isOff ? OFF_LOOK : undefined}
+          onClick={isOff ? undefined : onStartRun}
+        >
+          Start a run
+        </Button>
+      </Tooltip>
       <EditorMenu
         isDirty={editor.isDirty}
         isDisabled={editor.isGenerating}
