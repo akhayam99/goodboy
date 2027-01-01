@@ -44,7 +44,6 @@ import { refusalGateOf } from './refusals/refusalGateOf';
 import type { AutoTurnEnded, TurnStartOutcome } from './ports';
 import { userOnceAllowsOf } from '../../slices/permissions/userOnceAllowsOf';
 import { userImagesOf } from './userImagesOf';
-import { movedTextOf } from './talk/movedTextOf';
 import { ownTextOfRows } from './talk/ownTextOfRows';
 import { userTextOfRows } from './talk/userTextOfRows';
 import type { AgentVerbContext } from './verbContext';
@@ -369,7 +368,6 @@ export const deliverNext = async ({
   const parts = isStoredKept ? null : await deliveryPartsOf({ ctx, tree, rows, nowMs: at });
   const text = parts === null ? (stored?.text ?? '') : joinDeliveryParts({ parts });
   const resumeText = parts === null ? undefined : joinDeliveryParts({ parts, isResumed: true });
-  const movedText = movedTextOf({ text, parts });
   const runId = ctx.ports.newId();
   const claims = claimStatements({ ctx, tree, rows, runId, text, at });
   const claimed = await ctx.db.transaction({ statements: claims });
@@ -391,7 +389,6 @@ export const deliverNext = async ({
       rowIds: rows.map((row) => String(row.id)),
       text,
       ...(resumeText !== undefined && { resumeText }),
-      ...(movedText !== text && { movedText }),
       titleText: userTextOfRows({ rows }),
       ownText: ownTextOfRows({ rows }),
       images: userImagesOf({ rows }),

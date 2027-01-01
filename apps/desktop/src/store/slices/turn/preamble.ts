@@ -1,11 +1,12 @@
 import { PREAMBLE_SLOT_TOTAL_BUDGET, type SlotKey } from '@goodboy/core/context';
 import type { LeadDeliveryPart } from '@goodboy/core/auto';
+import { cutAtWord } from '@goodboy/core/cutAtWord';
+import { requestLinesOf } from '@goodboy/core/requestLinesOf';
 import { DECISION_FIRST_RULE } from '@goodboy/core/decisionFirstRule';
-import type { ContextSlot, ProviderId, SessionContextItem, TurnEvent } from '@goodboy/types';
+import type { ContextSlot, SessionContextItem, TurnEvent } from '@goodboy/types';
 import type { FigmaFrameAccess } from '../../../features/session/figmaLink/figmaFrameAccess';
 import { figmaFramePromptLine } from '../../../features/session/figmaLink/figmaFramePromptLine';
 import { estimateTokens } from '../../../shared/utils/estimate-tokens';
-import { redactSecrets } from '../../../shared/utils/redactSecrets';
 import { closeOpenFence } from './priorTurns/closeOpenFence';
 import { startsWithFence } from './priorTurns/startsWithFence';
 import { sharedContextOf } from './sharedContext/sharedContextOf';
@@ -70,6 +71,10 @@ const PINNED_REQUEST_SHARE = 0.25;
 const CHARS_PER_TOKEN = 4;
 const MARKER_ROOM_CHARS = 60;
 const MIN_KEPT_CHARS = 40;
+const LEFT_OUT_REQUESTS_SHARE = 0.125;
+const LEFT_OUT_HEAD_CHARS = 400;
+const LEFT_OUT_NEWEST_CHARS = 400;
+const LEFT_OUT_OLDER_CHARS = 120;
 
 type PriorTurnLabel = 'user' | 'assistant' | 'workflow handoff (carried forward)';
 
@@ -81,7 +86,6 @@ type PriorTurnLine = {
 type PriorTurnsParams = {
   readonly transcripts: ReadonlyArray<TurnEvent>;
   readonly maxTokens: number;
-  readonly provider: ProviderId;
 };
 
 type LineParams = {
@@ -90,7 +94,6 @@ type LineParams = {
 
 type TranscriptParams = {
   readonly transcripts: ReadonlyArray<TurnEvent>;
-  readonly provider: ProviderId;
 };
 
 type ShortenParams = {
@@ -115,36 +118,23 @@ const shorten = ({ line, maxTokens }: ShortenParams): string | null => {
   if (roomChars < MIN_KEPT_CHARS) {
     return null;
   }
-  const cut = line.text.slice(0, roomChars);
+  const cut = cutAtWord({ text: line.text, max: roomChars });
   return `${line.label}:\n${closeOpenFence({ text: cut })}\n[shortened: ${line.text.length - cut.length} characters left out]`;
 };
 
-const groupPriorTurns = ({
-  transcripts,
-  provider,
-}: TranscriptParams): ReadonlyArray<PriorTurnLine> => {
+const groupPriorTurns = ({ transcripts }: TranscriptParams): ReadonlyArray<PriorTurnLine> => {
   const grouped: PriorTurnLine[] = [];
   let pendingAssistant = '';
-  let isForeign = false;
-  const push = ({ label, text }: PriorTurnLine): void => {
-    grouped.push({ label, text: isForeign ? redactSecrets({ text }) : text });
-  };
   const flushAssistant = (): void => {
     if (pendingAssistant.length > 0) {
-      push({ label: 'assistant', text: pendingAssistant });
+      grouped.push({ label: 'assistant', text: pendingAssistant });
       pendingAssistant = '';
     }
   };
   for (const ev of transcripts) {
-    if (ev.kind === 'provider_session_init' && ev.provider !== undefined) {
-      flushAssistant();
-      isForeign = ev.provider !== provider;
-      continue;
-    }
     if (ev.kind === 'user_text') {
       flushAssistant();
-      isForeign = ev.provider !== undefined && ev.provider !== provider;
-      push({ label: 'user', text: ev.text });
+      grouped.push({ label: 'user', text: ev.text });
       continue;
     }
     if (ev.kind === 'assistant_text') {
@@ -153,7 +143,10 @@ const groupPriorTurns = ({
     }
     if (ev.kind === 'step_transition') {
       flushAssistant();
-      push({ label: 'workflow handoff (carried forward)', text: ev.carryForwardContext });
+      grouped.push({
+        label: 'workflow handoff (carried forward)',
+        text: ev.carryForwardContext,
+      });
     }
   }
   flushAssistant();
@@ -162,12 +155,59 @@ const groupPriorTurns = ({
     .filter((line) => line.text.length > 0);
 };
 
-export const buildPriorTurnsBlock = ({
-  transcripts,
-  maxTokens,
-  provider,
-}: PriorTurnsParams): PriorTurns => {
-  const lines = groupPriorTurns({ transcripts, provider });
+type NewestParams = {
+  readonly lines: ReadonlyArray<PriorTurnLine>;
+  readonly oldestWalked: number;
+  readonly budget: number;
+};
+
+type NewestTurns = {
+  readonly kept: ReadonlyArray<string>;
+  readonly isCut: boolean;
+};
+
+const newestTurnsOf = ({ lines, oldestWalked, budget }: NewestParams): NewestTurns => {
+  const kept: string[] = [];
+  let left = budget;
+  for (let index = lines.length - 1; index >= oldestWalked; index -= 1) {
+    const line = lines[index]!;
+    const formatted = formatLine({ line });
+    const cost = estimateTokens(formatted);
+    if (cost <= left) {
+      left -= cost;
+      kept.unshift(formatted);
+      continue;
+    }
+    const cut = index === lines.length - 1 ? shorten({ line, maxTokens: left }) : null;
+    return cut === null ? { kept, isCut: false } : { kept: [cut], isCut: true };
+  }
+  return { kept, isCut: false };
+};
+
+type LeftOutParams = {
+  readonly lines: ReadonlyArray<PriorTurnLine>;
+  readonly maxTokens: number;
+};
+
+const leftOutRequestsOf = ({ lines, maxTokens }: LeftOutParams): ReadonlyArray<string> => {
+  const total = Math.max(0, maxTokens * CHARS_PER_TOKEN - LEFT_OUT_HEAD_CHARS);
+  const requests = requestLinesOf({
+    requests: lines.filter((line) => line.label === 'user').map((line) => line.text),
+    newestChars: Math.min(LEFT_OUT_NEWEST_CHARS, total),
+    olderChars: LEFT_OUT_OLDER_CHARS,
+    total,
+  });
+  return requests.lines.length === 0
+    ? []
+    : [
+        'What the user asked in them, oldest first:',
+        ...(requests.leftOut === 0 ? [] : [`[${requests.leftOut} older requests left out]`]),
+        ...requests.lines.map((line) => `- ${line}`),
+      ];
+};
+
+export const buildPriorTurnsBlock = ({ transcripts, maxTokens }: PriorTurnsParams): PriorTurns => {
+  const lines = groupPriorTurns({ transcripts });
   if (lines.length === 0) {
     return NO_PRIOR_TURNS;
   }
@@ -184,32 +224,32 @@ export const buildPriorTurnsBlock = ({
         : shorten({ line: pinnedLine, maxTokens: pinnedShare });
   const isPinnedShortened = pinned !== null && pinned !== pinnedWhole;
 
-  const kept: string[] = [];
-  let isShortened = isPinnedShortened;
-  let budget = maxTokens - (pinned === null ? 0 : estimateTokens(pinned));
   const oldestWalked = pinned === null ? 0 : firstUser + 1;
-  for (let i = lines.length - 1; i >= oldestWalked; i--) {
-    const line = lines[i]!;
-    const formatted = formatLine({ line });
-    const cost = estimateTokens(formatted);
-    if (cost > budget) {
-      const cut = i === lines.length - 1 ? shorten({ line, maxTokens: budget }) : null;
-      if (cut !== null) {
-        kept.push(cut);
-        isShortened = true;
-      }
-      break;
-    }
-    budget -= cost;
-    kept.push(formatted);
-  }
+  const turnsRoom = maxTokens - (pinned === null ? 0 : estimateTokens(pinned));
+  const requestsRoom = Math.floor(maxTokens * LEFT_OUT_REQUESTS_SHARE);
+  const whole = newestTurnsOf({ lines, oldestWalked, budget: turnsRoom });
+  const isAllKept = whole.kept.length === lines.length - oldestWalked;
+  const { kept, isCut } = isAllKept
+    ? whole
+    : newestTurnsOf({ lines, oldestWalked, budget: turnsRoom - requestsRoom });
+  const isShortened = isPinnedShortened || isCut;
   const carried = kept.length + (pinned === null ? 0 : 1);
   if (carried === 0) {
     return { ...NO_PRIOR_TURNS, leftOut: lines.length };
   }
-  kept.reverse();
   const leftOut = lines.length - carried;
-  const gap = leftOut > 0 ? [`[${leftOut} older turns left out]`] : [];
+  const gap =
+    leftOut > 0
+      ? [
+          [
+            `[${leftOut} older turns left out]`,
+            ...leftOutRequestsOf({
+              lines: lines.slice(oldestWalked, lines.length - kept.length),
+              maxTokens: requestsRoom,
+            }),
+          ].join('\n'),
+        ]
+      : [];
   const parts = [...(pinned === null ? [] : [pinned]), ...gap, ...kept];
   return {
     text: `${PRIOR_TURNS_HEADER}\n${parts.join('\n\n')}`,

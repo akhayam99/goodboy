@@ -503,4 +503,23 @@ describe('a chat the CLI shortened', () => {
     const line = JSON.stringify({ ...boundary, parent_tool_use_id: 'tool-1' });
     expect(parse(line)).toEqual([]);
   });
+
+  it('forgets the size the chat had before', () => {
+    parse(
+      JSON.stringify({
+        type: 'assistant',
+        message: { id: 'msg-1', content: [], usage: { input_tokens: 367_000, output_tokens: 10 } },
+      }),
+    );
+    parse(JSON.stringify(boundary));
+    const [usage] = parse(
+      JSON.stringify({
+        type: 'result',
+        subtype: 'success',
+        usage: { input_tokens: 5, output_tokens: 5 },
+      }),
+    );
+    expect(usage?.kind).toBe('usage');
+    expect(usage?.kind === 'usage' ? usage.usage.contextTokens : null).toBeUndefined();
+  });
 });

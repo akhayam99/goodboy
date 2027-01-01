@@ -9,7 +9,6 @@ type LeftOutKey =
   | 'force'
   | 'handoff'
   | 'isPermissionNo'
-  | 'leadMovedContent'
   | 'leadResumeContent'
   | 'mountId'
   | 'onSettled'

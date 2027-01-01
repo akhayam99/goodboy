@@ -24,7 +24,9 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from './storyHarness';
+import { plain } from '../shared/utils/carriedKeys/carriedKeys.fixture.json';
 import { parseProviderLine } from '../features/chat/parseProviderLine';
+import { aPlan } from '../test/planFixtures';
 import type { SendTurnInput } from './slices/turn/types';
 
 vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());
@@ -224,6 +226,16 @@ const spawns = () => storySpies.runTurn.mock.calls.map((call) => call[0]);
 
 const lastSpawn = () => spawns().at(-1);
 
+const restartWithStoredTurns = async (): Promise<void> => {
+  const db = await import('@goodboy/db');
+  const stored = (useAppStore.getState().transcripts[AGENT_ID] ?? []).map((event, index) => ({
+    id: `stored-${index}`,
+    event,
+  }));
+  vi.mocked(db.listTurnEventEntriesForAgent).mockResolvedValue(stored);
+  useAppStore.setState({ transcripts: {}, agentRunHistory: {}, runRouting: {} });
+};
+
 const notes = (): ReadonlyArray<string> =>
   (useAppStore.getState().transcripts[AGENT_ID] ?? []).flatMap((event) =>
     event.kind === 'decision_note' ? [event.message] : [],
@@ -242,6 +254,9 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
     storySpies.invokeAgentList.mockImplementation(
       async () => useAppStore.getState().sessionPhaseRuns[SESSION_ID] ?? [],
     );
+    const db = await import('@goodboy/db');
+    vi.mocked(db.listTurnEventEntriesForAgent).mockResolvedValue([]);
+    vi.mocked(db.listContextSlotsForSession).mockResolvedValue([]);
     setup();
   });
 
@@ -572,24 +587,114 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
       expect(lastPrompt()).toContain('user: Push with [redacted]');
       expect(lastPrompt()).not.toContain(KEY);
     });
+
+    it('leaves every plain sentence about auth as the person wrote it', async () => {
+      const text = plain.slice(0, 60).join('\n');
+      answerOnce({ sessionId: 'claude-session', text: 'Noted.' });
+      await sendOn({ provider: 'anthropic', content: text });
+
+      await sendOn({ provider: 'codex', content: GO_AHEAD });
+
+      expect(lastPrompt()).toContain(`user: ${text}`);
+      expect(lastPrompt()).not.toContain('[redacted]');
+    });
+
+    it('stays hidden when a limit sends the same request to another provider by itself', async () => {
+      failOnce({ message: USAGE_LIMIT });
+
+      await sendOn({ provider: 'anthropic', content: `Push with ${KEY}` });
+
+      expect(lastSpawn()).toMatchObject({ provider: 'codex' });
+      expect(lastPrompt()).toContain('Push with [redacted]');
+      expect(lastPrompt()).not.toContain(KEY);
+    });
+
+    it('is hidden in the goal, the decisions and the notes too', async () => {
+      await planOn({ provider: 'anthropic', sessionId: 'claude-session' });
+      const slots = [{ key: 'decisions', value: `- D1 Push with ${KEY}`, enabled: true }];
+      const db = await import('@goodboy/db');
+      vi.mocked(db.listContextSlotsForSession).mockResolvedValue(slots);
+      useAppStore.setState({ sessionSlots: { [SESSION_ID]: slots } });
+
+      await sendOn({ provider: 'codex', content: GO_AHEAD });
+      expect(lastPrompt()).toContain('D1 Push with [redacted]');
+
+      await sendOn({ provider: 'codex', content: 'and a test' });
+      expect(lastPrompt()).not.toContain(KEY);
+    });
+
+    it('is hidden in the plan of a planner that moves', async () => {
+      useAppStore.setState({
+        sessionPhaseRuns: {
+          [SESSION_ID]: [
+            buildStoryAgent({ id: AGENT_ID, sessionId: SESSION_ID, name: 'plan', kind: 'planner' }),
+          ],
+        },
+        sessionPlans: {
+          [SESSION_ID]: [
+            aPlan({ agentId: AGENT_ID, bodyMd: `1. Push with ${KEY}\n2. Add the test` }),
+          ],
+        },
+      });
+      await planOn({ provider: 'anthropic', sessionId: 'claude-session' });
+
+      await sendOn({ provider: 'codex', content: GO_AHEAD });
+
+      expect(lastPrompt()).toContain('2. Add the test');
+      expect(lastPrompt()).not.toContain(KEY);
+    });
+
+    it('typed after the move stays with the provider that got it', async () => {
+      await planOn({ provider: 'anthropic', sessionId: 'claude-session' });
+      answerOnce({ sessionId: 'codex-thread', text: 'Saved.' });
+      await sendOn({ provider: 'codex', content: `Push with ${KEY}` });
+      expect(lastPrompt()).toContain(KEY);
+
+      await sendOn({ provider: 'codex', content: GO_AHEAD });
+      expect(lastPrompt()).toContain(KEY);
+
+      await sendOn({ provider: 'anthropic', content: GO_AHEAD });
+      expect(lastPrompt()).not.toContain(KEY);
+    });
+
+    it('is hidden after a restart, when only the database knows who got it', async () => {
+      answerOnce({ sessionId: 'claude-session', text: 'Saved.' });
+      await sendOn({ provider: 'anthropic', content: `Push with ${KEY}` });
+      await restartWithStoredTurns();
+
+      await sendOn({ provider: 'codex', content: GO_AHEAD });
+
+      expect(lastPrompt()).toContain('user: Push with [redacted]');
+      expect(lastPrompt()).not.toContain(KEY);
+    });
   });
 
   describe('the turns of a Lead', () => {
     const KEY = ['ghp', 'abcdefghijklmnopqrstuvwxyz012345'].join('_');
 
-    type DeliveryParams = Readonly<{ provider: MovedProvider; turn: number }>;
+    type DeliveryParams = Readonly<{
+      provider: MovedProvider;
+      turn: number;
+      goal?: string;
+      typed?: string;
+    }>;
 
     const wholeOf = ({ turn }: Pick<DeliveryParams, 'turn'>) =>
       `ARTIFACT LEDGER ${turn}\nEARLIER Push with ${KEY}\nNEWS ${turn}`;
 
-    const deliver = async ({ provider, turn }: DeliveryParams) => {
+    const deliver = async ({
+      provider,
+      turn,
+      goal = '',
+      typed = `part ${turn}`,
+    }: DeliveryParams) => {
       await routeTo({ provider });
       await useAppStore.getState().sendTurn({
         sessionId: SESSION_ID,
         agentId: AGENT_ID,
         content: wholeOf({ turn }),
-        leadResumeContent: `NEWS ${turn}`,
-        leadMovedContent: wholeOf({ turn }).replace(KEY, '[redacted]'),
+        leadResumeContent: `NEWS ${turn}${goal}`,
+        ownText: typed,
         titleSource: 'retries',
         origin: 'delegation',
       });
@@ -636,6 +741,72 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
       expect(timesIn({ text: 'ARTIFACT LEDGER 2' })).toBe(1);
       expect(lastPrompt()).not.toContain(PRIOR_TURNS);
       expect(lastPrompt()).not.toContain(KEY);
+    });
+
+    it('never carry a key of another provider later, in the news or in the whole state', async () => {
+      answerOnce({ sessionId: 'codex-thread', text: 'One.' });
+      await deliver({ provider: 'codex', turn: 1 });
+      answerOnce({ sessionId: 'claude-session', text: 'Two.' });
+      await deliver({ provider: 'anthropic', turn: 2 });
+      expect(lastPrompt()).not.toContain(KEY);
+
+      answerOnce({ sessionId: 'claude-session', text: 'Three.' });
+      await deliver({ provider: 'anthropic', turn: 3, goal: `GOAL: push with ${KEY}` });
+      expect(lastSpawn()?.resumeSessionId).toBe('claude-session');
+      expect(lastPrompt()).toContain('GOAL: push with [redacted]');
+      expect(lastPrompt()).not.toContain(KEY);
+
+      await deliver({ provider: 'codex', turn: 4 });
+      expect(lastPrompt()).toContain(KEY);
+    });
+
+    it('carry the key the person types now, also after a move', async () => {
+      const typed = `pull with ${['glpat', 'abcdEFGH1234ijklMNOP'].join('-')}`;
+      answerOnce({ sessionId: 'codex-thread', text: 'One.' });
+      await deliver({ provider: 'codex', turn: 1 });
+
+      answerOnce({ sessionId: 'claude-session', text: 'Two.' });
+      await deliver({ provider: 'anthropic', turn: 2, goal: typed, typed });
+      expect(lastPrompt()).not.toContain(KEY);
+
+      await deliver({ provider: 'anthropic', turn: 3, goal: typed, typed });
+      expect(lastPrompt()).toContain(typed);
+    });
+
+    it('carry the whole state after a restart, when only the database saw the chat get shorter', async () => {
+      answerOnce({ sessionId: 'claude-session', text: 'One.' });
+      await deliver({ provider: 'anthropic', turn: 1 });
+      storySpies.runTurn.mockImplementationOnce(async function* ({ runId }: Spawned) {
+        yield {
+          kind: 'decision_note',
+          runId,
+          message: 'The chat got long.',
+          memory: 'shortened',
+          at: NOW,
+        };
+        yield* replyOf({ runId, sessionId: 'claude-session', text: 'Two.' });
+        yield { kind: 'done', runId, at: NOW };
+      });
+      await deliver({ provider: 'anthropic', turn: 2 });
+      await restartWithStoredTurns();
+
+      await deliver({ provider: 'anthropic', turn: 3 });
+
+      expect(lastSpawn()?.resumeSessionId).toBe('claude-session');
+      expect(lastPrompt()).toContain('ARTIFACT LEDGER 3');
+    });
+
+    it('carry the whole state when a provider that says nothing holds much less than before', async () => {
+      const turnsHeld = [150_000, 30_000, 38_000];
+      for (const [index, contextTokens] of turnsHeld.entries()) {
+        answerOnce({ sessionId: 'copilot-session', text: 'Ok.', contextTokens });
+        await deliver({ provider: 'copilot', turn: index + 1 });
+      }
+      expect(lastSpawn()?.resumeSessionId).toBe('copilot-session');
+      expect(lastPrompt()).toContain('ARTIFACT LEDGER 3');
+
+      await deliver({ provider: 'copilot', turn: 4 });
+      expect(lastPrompt()).not.toContain('ARTIFACT LEDGER');
     });
 
     it('carry the whole state once more after the provider shortened the chat', async () => {

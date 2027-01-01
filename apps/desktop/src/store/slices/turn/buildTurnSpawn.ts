@@ -50,6 +50,7 @@ import type { RoutedTurn } from './routeTurn';
 import type { LeasedTurn } from './leaseTurnWriter';
 import type { StartedTurn } from './startTurnRun';
 import type { BuiltPrompt } from './buildTurnPrompt';
+import { maskCarriedKeys } from './carriedKeys/maskCarriedKeys';
 import { resumeSessionIdOf } from './importedHistory/resumeSessionIdOf';
 import { titleTextOf } from './applyHeuristicTitle/titleTextOf';
 
@@ -324,11 +325,18 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
   ]
     .filter((block) => block.length > 0)
     .join('\n\n');
-  const renderedHandoff = renderHandoff({
-    ...handoffBodyLayers,
+  const renderedHandoff = await maskCarriedKeys({
+    get,
+    agentId: activeAgentId,
     provider,
-    guards,
-    roleInstructions: kindSystemPrompt ?? '',
+    model,
+    saidNow: ctx.input.ownText ?? '',
+    sent: renderHandoff({
+      ...handoffBodyLayers,
+      provider,
+      guards,
+      roleInstructions: kindSystemPrompt ?? '',
+    }),
   });
   const fullSystemPrompt = renderedHandoff.system;
   resolvedPrompt = renderedHandoff.message;

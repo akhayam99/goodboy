@@ -1,0 +1,502 @@
+{
+  "mark": "<+>",
+  "plain": [
+    "Add password validation to the login form",
+    "never log the authorization header",
+    "do not touch the authorization middleware",
+    "the client secret rotation must stay manual",
+    "use bearer tokens, not cookies",
+    "max token: 4000",
+    "Never print a secret in the logs",
+    "The password field must accept spaces",
+    "Ask for the old password before the new one",
+    "Show a password strength meter under the field",
+    "Passwords are hashed with argon2id",
+    "Use bcrypt with cost 12 for the password hash",
+    "Move the password reset to its own page",
+    "The password reset link expires after 30 minutes",
+    "Do not store the password in plain text",
+    "password: required",
+    "password: string",
+    "password: at least 12 characters",
+    "password: must be changed every 90 days",
+    "password: same as before",
+    "Password = hidden field",
+    "password: text",
+    "the password: never show it again",
+    "token: string",
+    "token: required",
+    "token: number",
+    "token: refresh-token",
+    "token = accessToken",
+    "token: process.env.LEDGER_TOKEN",
+    "const token = readToken();",
+    "const secret = loadSecret({ name });",
+    "secret: undefined",
+    "secret: null",
+    "secret: managed by the vault",
+    "secret = getSecret('payments-api')",
+    "apiKey: string",
+    "apiKey: settings.apiKey",
+    "api_key: optional",
+    "API key: ask Ana for it",
+    "API key: rotate it every quarter",
+    "the API key page needs a copy button",
+    "Put the api key behind a feature flag",
+    "An api key belongs to one workspace",
+    "Authorization: optional",
+    "Authorization: required for every route",
+    "Authorization: bearer",
+    "Authorization: Bearer token in the header",
+    "Authorization: Basic is not supported",
+    "Authorization header missing returns 401",
+    "The authorization service owns the roles",
+    "Authorization lives in notify-relay",
+    "Split authorization from authentication",
+    "bearer authentication stays as it is",
+    "bearer token expired must read as signed out",
+    "Bearer tokens are required for payments-api",
+    "Use Bearer authentication for the relay",
+    "basic authentication is off by default",
+    "Basic access is enough for the demo",
+    "Basic understanding of the flow is fine",
+    "secret santa page for the December release",
+    "the secret is out",
+    "keep the secret manager out of this change",
+    "Secrets live in the system keychain",
+    "Secrets must never reach the browser",
+    "Rename secret to sharedSecret everywhere",
+    "client_secret: see the docs",
+    "client secret: not needed for the demo",
+    "client-secret rotation is a manual step",
+    "access token refresh happens in ledger-core",
+    "access_token: string",
+    "accessToken: string | null",
+    "Refresh the access token before it expires",
+    "refresh token rotation is broken on staging",
+    "refresh_token: optional",
+    "The refresh token must survive a restart",
+    "auth token missing in the webhook call",
+    "auth_token = null",
+    "Auth tokens expire after one hour",
+    "auth: none",
+    "auth: required",
+    "auth flow: login, consent, callback",
+    "fix(auth): rotate api key handling",
+    "feat(auth): add a passkey login",
+    "chore: bump the token counter",
+    "count tokens before sending the prompt",
+    "token count: 4000",
+    "token limit: 200000",
+    "token budget: 8000",
+    "tokens: 12000",
+    "max tokens = 4096",
+    "maxTokens: 8192",
+    "max_tokens=1024",
+    "token usage: 312K of 400K",
+    "Token: 42",
+    "token id: 17",
+    "key: value",
+    "key = value",
+    "key: string",
+    "primary key: id",
+    "primary key = order_id",
+    "foreign key: customer_id",
+    "sort key: createdAt",
+    "cache key: session-1",
+    "cache key = workspace-42",
+    "idempotency key: the delivery id",
+    "The idempotency key is the delivery id",
+    "partition key: tenant",
+    "public key pinning is out of scope",
+    "public key: see the readme",
+    "private key: never in the repo",
+    "The private key stays in the keychain",
+    "ssh key setup belongs in the docs",
+    "Press the key: Enter",
+    "key: ArrowDown",
+    "key: Escape",
+    "shortcut key: cmd+k",
+    "the key=value format is fine",
+    "Sort by key, then by date",
+    "secret_key: rename this column",
+    "SECRET_KEY must come from the environment",
+    "SECRET_KEY: required",
+    "API_KEY=",
+    "API_KEY=<your key>",
+    "API_KEY=${API_KEY}",
+    "API_KEY=$LEDGER_API_KEY",
+    "API_KEY=changeme",
+    "API_KEY=your-api-key",
+    "API_KEY=your-api-key-here",
+    "TOKEN=xxx",
+    "PASSWORD=example",
+    "DB_PASSWORD=postgres",
+    "DB_PASSWORD=from-the-vault",
+    "password: 'password'",
+    "password: \"password\"",
+    "password: ********",
+    "password: [redacted]",
+    "password policy: 12 characters, one digit",
+    "password policy v2 goes live on Monday",
+    "passwordless login comes later",
+    "pwd: /work/ledger-core",
+    "pwd prints the folder",
+    "PWD=/work/ledger-core",
+    "passphrase: ask the person each time",
+    "passphrase prompt must time out",
+    "credentials: include",
+    "credentials: same-origin",
+    "credentials: omit",
+    "credential helper: osxkeychain",
+    "Credentials are checked at login",
+    "Fix the credentials form on mobile",
+    "token type: bearer",
+    "token_type: bearer",
+    "token type = JWT",
+    "JWT validation fails on a clock skew",
+    "JWT secret: read it from the config",
+    "jwt: HS256",
+    "secret: HS256",
+    "algorithm key: RS256",
+    "key: sha256",
+    "key: sha512",
+    "token: oauth2",
+    "token: oauth2.0",
+    "secret: argon2id",
+    "password: bcrypt10",
+    "password: pbkdf2",
+    "key: AES256",
+    "key: aes-256-gcm",
+    "key: ed25519",
+    "key: x509",
+    "token: base64",
+    "token: base64url",
+    "token: utf8",
+    "encoding key: utf-8",
+    "token: ipv6",
+    "secret: v2",
+    "secret: v1beta1",
+    "secret store: version 3",
+    "token: step-2",
+    "token: phase-3",
+    "token: user-1",
+    "key: row-12",
+    "key: item-2024",
+    "key: 2026-12-31",
+    "key: 2026-12-31T10:00:00Z",
+    "token expiry: 2027-01-01",
+    "secret rotation date: 2027-03-15",
+    "key: src/auth/token.ts",
+    "token: src/auth/refresh-token.ts",
+    "secret: config/secrets.example.json",
+    "password: docs/auth/password-rules.md",
+    "key: packages/core/src/keys.ts",
+    "token: https://acme.test/docs/tokens",
+    "key: https://acme.test/keys",
+    "secret: https://acme.test/secrets/rotation",
+    "authorization: https://acme.test/login",
+    "git clone ssh://git@acme.test/harborline/ledger-core.git",
+    "git remote is git@acme.test:harborline/ledger-core.git",
+    "open https://ana@acme.test/settings",
+    "Only ana@acme.test may rotate the secret",
+    "Send the password reset to ana@acme.test",
+    "commit 3f2a9c1d7e6b5a4938271605f4e3d2c1b0a99887 broke the login",
+    "Revert 9d8c7b6a, the token refresh fails since then",
+    "token: see commit 9d8c7b6a",
+    "branch ak/rotate-client-secret",
+    "branch: feat/password-reset-v2",
+    "key: feat/api-key-page",
+    "PAY-1042: token refresh loses the session",
+    "ticket: AUTH-77",
+    "token: AUTH-77",
+    "secret: PAY-1042",
+    "Do not ask for a token in the chat",
+    "If the token is missing, say so and stop",
+    "Never push without asking, even with a valid token",
+    "From now on show the secret only once",
+    "A wrong password answers 401, not 500",
+    "After 5 wrong passwords lock the account for 15 minutes",
+    "Password must have 8 to 64 characters",
+    "secret scanning runs on every push",
+    "turn off secret scanning only for the fixtures",
+    "Key rotation: every 90 days",
+    "Key length: 32 bytes",
+    "key size: 4096",
+    "key length = 256",
+    "Token bucket: 100 requests per minute",
+    "token bucket size: 50",
+    "rate limit key: user id",
+    "Il token scade dopo un'ora",
+    "La password non va mai nei log",
+    "chiave: valore",
+    "token: scaduto",
+    "password: da cambiare al primo accesso",
+    "non toccare il middleware di authorization",
+    "secret: lo gestisce Ana",
+    "la chiave API va ruotata ogni 90 giorni",
+    "Design tokens: spacing, color, type",
+    "design token: gap-tight",
+    "design token: text-meta",
+    "color token: muted-foreground",
+    "Secret Service API on Linux needs a running keyring",
+    "key: KeyboardEvent",
+    "key: event.key",
+    "token: parser.nextToken",
+    "secret: crypto.randomUUID()",
+    "token: req.headers.authorization",
+    "authorization: req.get('authorization')",
+    "password: form.get('password')",
+    "apiKey: config.providers[0].apiKey",
+    "token: ${{ secrets.DEPLOY_TOKEN }}",
+    "password: {{ db_password }}",
+    "key: {id}:{revision}",
+    "Bearer ${token}",
+    "Authorization: Bearer ${token}",
+    "Authorization: Bearer <token>",
+    "Authorization: Bearer $TOKEN",
+    "Authorization: Basic ${encoded}",
+    "the header \"Authorization: Bearer\" alone is not enough",
+    "sk- is the prefix of their keys",
+    "keys start with ghp_ or github_pat_",
+    "a token that starts with xoxb- is a bot token",
+    "-----BEGIN is how the file starts",
+    "task-sk-ledger-core-export-of-the-month",
+    "risk-assessment-for-payments-api",
+    "desk-booking-for-harborline",
+    "ask-before-push is the level",
+    "disk-usage-report-for-storage"
+  ],
+  "keys": [
+    {
+      "name": "a classic git host token",
+      "text": "push with %s please",
+      "key": "ghp_<+>0123456789abcdefghijABCDEFGHIJ012345"
+    },
+    {
+      "name": "an oauth git host token",
+      "text": "gho token %s",
+      "key": "gho_<+>9876543210abcdefghijABCDEFGHIJ012345"
+    },
+    {
+      "name": "a fine grained token",
+      "text": "use %s for ledger-core",
+      "key": "github_pat_<+>11ABCDEFG0abcdefghij_ABCDEFGHIJKLMNOPQRSTUV"
+    },
+    {
+      "name": "an installation token",
+      "text": "clone with %s now",
+      "key": "ghs_<+>123456_eyJ<+>hbGciOiJIUzI1NiJ9.eyJ<+>pc3MiOiIxMjM0NTYifQ.c2lnbmF0dXJlMTIzNDU2"
+    },
+    {
+      "name": "a chat bot token",
+      "text": "bot is %s",
+      "key": "xoxb-<+>1234567890-abcdefghijkl"
+    },
+    {
+      "name": "a chat user token",
+      "text": "user is %s",
+      "key": "xoxp-<+>1234567890-abcdefghijkl"
+    },
+    {
+      "name": "a chat app token",
+      "text": "app is %s",
+      "key": "xapp-<+>1-A0123456789-abcdef"
+    },
+    {
+      "name": "a model key",
+      "text": "set %s",
+      "key": "sk-<+>proj-abcDEF0123456789abcDEF0123456789abcDEF01"
+    },
+    {
+      "name": "another model key",
+      "text": "set %s",
+      "key": "sk-<+>ant-api03-abcDEF0123456789"
+    },
+    {
+      "name": "a short model key",
+      "text": "key %s here",
+      "key": "sk-<+>abcdef0123456789abcdef"
+    },
+    {
+      "name": "a gitlab token",
+      "text": "pull with %s",
+      "key": "glpat-<+>abcdEFGH1234ijklMNOP"
+    },
+    {
+      "name": "a tracker key",
+      "text": "tracker %s",
+      "key": "lin_api_<+>abcdefghij0123456789ABCD"
+    },
+    {
+      "name": "a tracker oauth key",
+      "text": "tracker %s",
+      "key": "lin_oauth_<+>abcdefghij0123456789ABCD"
+    },
+    {
+      "name": "a monitoring key",
+      "text": "monitor %s",
+      "key": "sntrys_<+>abcdefghij0123456789ABCD"
+    },
+    {
+      "name": "a monitoring user key",
+      "text": "monitor %s",
+      "key": "sntryu_<+>abcdefghij0123456789abcd"
+    },
+    {
+      "name": "an issue tracker token",
+      "text": "issues %s",
+      "key": "ATATT<+>3xFfGF0abcdefghij0123456789"
+    },
+    {
+      "name": "a repo host token",
+      "text": "repo %s",
+      "key": "ATBB<+>abcdefghij0123456789"
+    },
+    {
+      "name": "a cloud key id",
+      "text": "cloud %s",
+      "key": "AKIA<+>IOSFODNN7EXAMPLE"
+    },
+    {
+      "name": "a cloud session key id",
+      "text": "cloud %s",
+      "key": "ASIA<+>Y34FZKBOKMUTVV7A"
+    },
+    {
+      "name": "a maps key",
+      "text": "maps %s",
+      "key": "AIza<+>SyA0123456789abcdefghijABCDEFGHIJ01"
+    },
+    {
+      "name": "a cloud access token",
+      "text": "cloud %s",
+      "key": "ya29.<+>a0AfH6SMBabcdefghij0123456789"
+    },
+    {
+      "name": "a registry token",
+      "text": "publish with %s",
+      "key": "npm_<+>abcdefghijABCDEFGHIJ0123456789abcd"
+    },
+    {
+      "name": "a live payment key",
+      "text": "pay %s",
+      "key": "sk_live_<+>abcdefghij0123456789"
+    },
+    {
+      "name": "a test payment key",
+      "text": "pay %s",
+      "key": "sk_test_<+>abcdefghij0123456789"
+    },
+    {
+      "name": "a restricted payment key",
+      "text": "pay %s",
+      "key": "rk_live_<+>abcdefghij0123456789"
+    },
+    {
+      "name": "a web token",
+      "text": "session %s",
+      "key": "eyJ<+>hbGciOiJIUzI1NiJ9.eyJ<+>zdWIiOiIxMjM0NTY3ODkwIn0.dBjftJeZ4CVPmB92K27uhbUJU1p1r"
+    },
+    {
+      "name": "a private key",
+      "text": "use\n%s\nfor the deploy",
+      "key": "-----BEGIN <+>OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmU\nAAAAEbm9uZQ==\n-----END <+>OPENSSH PRIVATE KEY-----"
+    },
+    {
+      "name": "a private key cut in the middle",
+      "text": "use\n%s",
+      "key": "-----BEGIN <+>RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA0123456789"
+    },
+    {
+      "name": "a password in a database address",
+      "text": "postgres://ledger:%s@db.acme.test:5432/ledger",
+      "key": "n0t<+>ARealOne"
+    },
+    {
+      "name": "a plain password in an address",
+      "text": "https://ana:%s@acme.test/export",
+      "key": "har<+>borline"
+    },
+    {
+      "name": "a password after a colon",
+      "text": "password: %s",
+      "key": "S3cure<+>!harbor9"
+    },
+    {
+      "name": "a password after an equals sign",
+      "text": "password=%s",
+      "key": "9fj2<+>kd81mq"
+    },
+    {
+      "name": "a password in json",
+      "text": "{\"password\":\"%s\"}",
+      "key": "9fj2<+>kd81mq77"
+    },
+    {
+      "name": "a password in an env line",
+      "text": "DB_PASSWORD=%s",
+      "key": "q8Zt<+>4Lm2Xw"
+    },
+    {
+      "name": "a secret in an env line",
+      "text": "CLIENT_SECRET='%s'",
+      "key": "a1b2<+>c3d4e5f6"
+    },
+    {
+      "name": "an api key in yaml",
+      "text": "api_key: %s",
+      "key": "7f3a<+>9b2c1d8e4f60"
+    },
+    {
+      "name": "an api key in code",
+      "text": "apiKey = \"%s\"",
+      "key": "7f3a<+>9b2c1d8e4f60"
+    },
+    {
+      "name": "a token in a query",
+      "text": "https://acme.test/export?token=%s",
+      "key": "b7e1<+>92ac44d0"
+    },
+    {
+      "name": "a uuid token",
+      "text": "token: %s",
+      "key": "550e8400<+>-e29b-41d4-a716-446655440000"
+    },
+    {
+      "name": "a bearer header",
+      "text": "Authorization: Bearer %s",
+      "key": "b7e1<+>92ac44d0f3"
+    },
+    {
+      "name": "a basic header",
+      "text": "Authorization: Basic %s",
+      "key": "dXNlcjpw<+>YXNzd29yZDE="
+    },
+    {
+      "name": "a bearer value alone",
+      "text": "bearer %s",
+      "key": "b7e1<+>92ac44d0f3"
+    },
+    {
+      "name": "an access token",
+      "text": "access_token: %s",
+      "key": "m4Kq<+>7Zp2Rt9"
+    },
+    {
+      "name": "a refresh token",
+      "text": "refresh_token=%s.",
+      "key": "m4Kq<+>7Zp2Rt9vB3"
+    },
+    {
+      "name": "a secret with letters only",
+      "text": "client_secret: %s",
+      "key": "QWxhZGRpb<+>GVuVGhlc2FtZVdvcmQ"
+    },
+    {
+      "name": "a passphrase with digits",
+      "text": "passphrase: %s",
+      "key": "7gT9<+>x2Lp4"
+    }
+  ]
+}

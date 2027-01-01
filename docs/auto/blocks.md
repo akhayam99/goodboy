@@ -514,10 +514,15 @@ already holds carries an empty `resumedText`.
   session id as `resumeSessionId`. A turn that cannot resume sends the whole text.
 - After the provider shortened the chat, the next delivery carries the whole text
   once, in the same session (`isWholeTextDue`): the ledger, the asks and the last
-  exchanges are only in the whole text.
-- When the Lead ever ran on another provider, a turn with no session to resume gets
-  the whole text with its secrets masked (`movedTextOf`, sent as
-  `leadMovedContent`). The message of the user in that delivery stays as written.
+  exchanges are only in the whole text. Claude says it has shortened the chat
+  (`isMemoryShortenedSince`). Copilot, opencode, OpenRouter, Moonshot and the custom
+  endpoints give no such line that Goodboy reads, so the app compares what the chat held in the
+  last two turns of the same session (`hasHeldLess`): under 70% of a chat of 20,000
+  tokens or more counts as shortened. When their turn reports no token count, nothing
+  is seen: the Lead then gets the news as on any other turn, with the notes, the
+  budget, the mounts, the open agents, the plan and the run ledger.
+- A key that this provider was never sent is hidden in every text a turn carries
+  ([routing-and-prompt.md](../turns/routing-and-prompt.md#history-for-a-turn-that-resumes-no-session)).
 - A resumed turn that fails before any answer is sent again once, on the same
   provider and model, without the session and with the whole text
   (`recoverTurnFailure`). The ledger and the digest rebuild what the Lead needs,
@@ -531,7 +536,9 @@ already holds carries an empty `resumedText`.
   repeated there.
 - The asks of the user stay outside that window. `earlierUserAsksOf` lists every
   earlier operator message of the tree except the first, which is the GOAL of the
-  run ledger, one line each cut at `AUTO_USER_ASK_CHARS`
+  run ledger, one line each cut at `AUTO_USER_ASK_CHARS`. The list stays near
+  `AUTO_USER_ASKS_CHARS`: the newest are kept at that length, older ones at
+  `AUTO_OLD_ASK_CHARS`, and a line counts the ones left out (`requestLinesOf`)
   (`userAsksBlockOf`, the `asks` part), and never trims the list while the tree
   lives. An answer to an ask, a system note and a row from `permission` are not
   asks.

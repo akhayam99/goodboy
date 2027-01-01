@@ -25,7 +25,6 @@ import { lastTurnTokensOf } from './contextLoad/lastTurnTokensOf';
 import { joinDeliveryParts } from '@goodboy/core/auto';
 import { buildPriorTurnsBlock, contextPreambleParts, PRIOR_TURNS_BUDGET_TOKENS } from './preamble';
 import { handoffNoticeMessage } from './handoffNoticeMessage';
-import { redactSecrets } from '../../../shared/utils/redactSecrets';
 import { figmaFrameReach } from '../../../features/session/figmaLink/figmaFrameReach';
 import { FIGMA_FRAME_SLOT_KEY } from '../../../features/session/figmaLink/figmaFrameSlotKey';
 import { figmaFrameAccessOf } from '../figma-reads/figmaFrameAccessOf';
@@ -52,7 +51,6 @@ import { activePlanOf } from './activePlanOf';
 import { isLeadResumeOf } from './leadResume/isLeadResumeOf';
 import { isWholeTextDue } from './leadResume/isWholeTextDue';
 import { leadResumePromptOf } from './leadResume/leadResumePromptOf';
-import { hasRunOnOtherProvider } from './priorTurns/hasRunOnOtherProvider';
 import { resumeSessionIdOf } from './importedHistory/resumeSessionIdOf';
 import { isHistoryReplayed } from './priorTurns/isHistoryReplayed';
 import { replayedEventsOf } from './priorTurns/replayedEventsOf';
@@ -130,25 +128,12 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     provider,
     kind: earlyAgentKind,
   });
-  const hasRunElsewhere = await hasRunOnOtherProvider({
-    get,
-    sessionId,
-    agentId: activeAgentId,
-    provider,
-  });
   const isNewsEnough = isLeadResume && !(await isWholeTextDue({ get, agentId: activeAgentId }));
   if (isNewsEnough && ctx.input.leadResumeContent !== undefined) {
     resolvedPrompt = leadResumePromptOf({
       prompt: resolvedPrompt,
       content: ctx.input.content,
       resumeContent: ctx.input.leadResumeContent,
-    });
-  }
-  if (!isLeadResume && hasRunElsewhere && ctx.input.leadMovedContent !== undefined) {
-    resolvedPrompt = leadResumePromptOf({
-      prompt: resolvedPrompt,
-      content: ctx.input.content,
-      resumeContent: ctx.input.leadMovedContent,
     });
   }
   const turnRole = phaseDefinition?.role ?? KIND_TO_ROLE[earlyAgentKind];
@@ -182,7 +167,7 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   const isFigmaStillLinked =
     get().sessionSlots[sessionId]?.find((slot) => slot.key === FIGMA_FRAME_SLOT_KEY)?.value ===
     figmaFrameUrl;
-  const openPreamble = joinDeliveryParts({
+  const contextPreamble = joinDeliveryParts({
     parts: contextPreambleParts({
       sharedSlots,
       contextItems: audience.items,
@@ -192,8 +177,6 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
       ...(slotFilter !== undefined && { slotFilter }),
     }),
   });
-
-  const contextPreamble = hasRunElsewhere ? redactSecrets({ text: openPreamble }) : openPreamble;
 
   const isLeadChild = isAutoChildTurn({
     input: ctx.input,
@@ -294,7 +277,6 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
           events: await fullTranscriptOf({ get, agentId: activeAgentId }),
         }),
         maxTokens: PRIOR_TURNS_BUDGET_TOKENS,
-        provider,
       })
     : null;
 

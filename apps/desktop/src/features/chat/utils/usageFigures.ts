@@ -23,7 +23,8 @@ export const usageFigures = ({ data }: Params): UsageFigures => {
   return {
     totalInput,
     cachedPct: totalInput > 0 ? Math.round((data.cachedInputTokens / totalInput) * 100) : null,
-    contextWindow: data.model !== null ? chatRoomOf({ model: data.model }) : null,
+    contextWindow:
+      data.model !== null ? chatRoomOf({ model: data.model, tokens: data.contextTokens }) : null,
     hasUsage: totalInput > 0 || data.outputTokens > 0,
   };
 };

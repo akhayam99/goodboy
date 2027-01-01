@@ -73,7 +73,6 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   const {
     sessionId,
     content,
-    leadMovedContent,
     attachments,
     override,
     force: isForced,
@@ -302,7 +301,6 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
         sessionId,
         agentId: activeAgentId,
         content,
-        ...(leadMovedContent !== undefined && { leadMovedContent }),
         ...answersOfAsks,
         ...confinement,
         ...(attachments !== undefined && { attachments }),

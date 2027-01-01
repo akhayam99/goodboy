@@ -165,6 +165,14 @@
       "types": "./src/turn/index.ts",
       "default": "./src/turn/index.ts"
     },
+    "./cutAtWord": {
+      "types": "./src/cutAtWord.ts",
+      "default": "./src/cutAtWord.ts"
+    },
+    "./requestLinesOf": {
+      "types": "./src/requestLinesOf.ts",
+      "default": "./src/requestLinesOf.ts"
+    },
     "./untrustedBlock": {
       "types": "./src/untrustedBlock.ts",
       "default": "./src/untrustedBlock.ts"

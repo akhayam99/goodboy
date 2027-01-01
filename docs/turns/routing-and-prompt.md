@@ -126,13 +126,19 @@ only send less of the chat.
 (`lastTurnTokensOf`). With no count, after a change of provider or on a provider
 that gets the prior turns as text, it estimates the prompt alone. The limit is the
 point where the provider shortens the chat (`chatRoomOf`): `autoCompactWindow` of the
-catalog, 400,000 tokens on the Claude models with a window of 1M, else the window of the
-model.
+catalog where a model has one (400,000 tokens on the newer Claude models with a window of
+1M), else the window of the model. A chat that already holds more than that point counts
+against the whole window.
 
-**Keys on a move.** `groupPriorTurns` masks the secrets of every turn another provider
-ran (`redactSecrets`). An agent that ever ran on another provider
-(`hasRunOnOtherProvider`) also gets its shared context masked. The stored rows are not
-changed, and the message being sent is never masked.
+**Keys on a move.** `maskCarriedKeys` is the one door: `buildTurnSpawn` passes it the
+finished system prompt and message, so the prior turns, the notes, the plan, the run
+ledger and the whole text of a Lead are all covered, on every later turn too. It hides a
+key unless this same provider was already sent it (`keysSentTo`, read from the stored
+turns, or typed in the message being sent). Two ACP agents, or two custom endpoints, count as two providers (`companyOf`).
+`keysIn` takes only real key shapes, private keys, a password in an address, and a label
+followed by `:` or `=` with a value that looks like a key. A sentence about passwords or
+tokens arrives as written. The stored rows are not changed. Text is cut at a word
+(`cutAtWord`), so half a key never passes.
 
 - The first user message is always carried, shortened to a quarter of the
   budget when longer.
@@ -141,7 +147,8 @@ changed, and the message being sent is never masked.
   closed first (`closeOpenFence`), so an untrusted block never swallows the rest.
   The label of a cut message, or of one that opens with a fence, stands on a line
   of its own, so the fence still opens.
-- A gap in the middle reads `[n older turns left out]`.
+- A gap in the middle reads `[n older turns left out]`, then lists what the user asked in
+  them, one short line each, in an eighth of the room. Older ones are counted.
 - It returns `{ text, carried, leftOut, isShortened }`, never an empty block
   with nothing said.
 - The turns come from `fullTranscriptOf`: the transcript in memory when it is

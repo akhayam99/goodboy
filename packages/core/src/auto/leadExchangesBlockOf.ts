@@ -1,3 +1,4 @@
+import { cutAtWord } from '../cutAtWord';
 import { AUTO_LEAD_EXCHANGE_CHARS, AUTO_LEAD_EXCHANGES } from './limits';
 
 export type LeadExchange = Readonly<{
@@ -36,7 +37,7 @@ const withoutBlocksOf = ({ text }: TextParams): string => {
 const clippedOf = ({ text }: TextParams): string => {
   const flat = withoutBlocksOf({ text }).trim();
   return flat.length > AUTO_LEAD_EXCHANGE_CHARS
-    ? `${flat.slice(0, AUTO_LEAD_EXCHANGE_CHARS)}...`
+    ? `${cutAtWord({ text: flat, max: AUTO_LEAD_EXCHANGE_CHARS })}...`
     : flat;
 };
 

@@ -43,7 +43,6 @@ export const makeStartAutoTurn =
         agentId: params.agentId,
         content: params.text,
         ...(params.resumeText !== undefined && { leadResumeContent: params.resumeText }),
-        ...(params.movedText !== undefined && { leadMovedContent: params.movedText }),
         ...(params.titleText !== undefined && { titleSource: params.titleText }),
         ...(params.ownText !== undefined && { ownText: params.ownText }),
         ...(params.images !== undefined &&

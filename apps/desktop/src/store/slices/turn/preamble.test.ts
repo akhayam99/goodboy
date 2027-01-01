@@ -169,7 +169,7 @@ describe('buildContextPreamble', () => {
 });
 
 const prior = (transcripts: ReadonlyArray<TurnEvent>, maxTokens: number) =>
-  buildPriorTurnsBlock({ transcripts, maxTokens, provider: 'codex' });
+  buildPriorTurnsBlock({ transcripts, maxTokens });
 
 const userSays = (text: string): TurnEvent => ({ kind: 'user_text', runId: RUN, text, at: NOW });
 

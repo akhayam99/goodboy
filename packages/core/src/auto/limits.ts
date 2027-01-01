@@ -65,6 +65,10 @@ export const AUTO_LEAD_EXCHANGE_CHARS = 1_500;
 
 export const AUTO_USER_ASK_CHARS = 240;
 
+export const AUTO_USER_ASKS_CHARS = 12_000;
+
+export const AUTO_OLD_ASK_CHARS = 80;
+
 export const AUTO_REVISE_ASK_CHARS = 240;
 
 export const AUTO_BRIEF_VERSION = 2;

@@ -121,36 +121,6 @@ describe('the news only text a delivery offers for a resumed Lead turn', () => {
   });
 });
 
-describe('the text for a provider that did not hold the chat before', () => {
-  it('hides a key of an earlier message, and is left out when there is none', async () => {
-    const key = ['ghp', 'abcdefghijklmnopqrstuvwxyz012345'].join('_');
-    const state = await makeDeliveryWorld();
-    await addUserRow({
-      world: state.world,
-      id: 'outbox-user-1',
-      text: `push ledger-core with ${key}`,
-      atMs: 1_000,
-    });
-    await state.world.db.execute(
-      `UPDATE auto_outbox SET state = 'accepted', accepted_run_id = 'run-1'`,
-    );
-    await addUserRow({ world: state.world, id: 'outbox-user-2', text: 'go on', atMs: 2_000 });
-
-    await deliver(state);
-
-    const [turn] = state.ports.autoTurns;
-    expect(turn?.text).toContain(key);
-    expect(turn?.movedText).toContain('push ledger-core with [redacted]');
-    expect(turn?.movedText).toContain('go on');
-    expect(turn?.movedText).not.toContain(key);
-
-    const plain = await makeDeliveryWorld();
-    await addUserRow({ world: plain.world, id: 'outbox-user-1', text: 'split the export' });
-    await deliver(plain);
-    expect(plain.ports.autoTurns[0]?.movedText).toBeUndefined();
-  });
-});
-
 describe('results that land while the Lead is answering', () => {
   it('reach the Lead together in its next turn', async () => {
     const state = await makeDeliveryWorld();
