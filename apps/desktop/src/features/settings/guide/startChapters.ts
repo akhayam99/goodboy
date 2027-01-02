@@ -92,7 +92,7 @@ export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'How far it goes',
-        desc: 'Runs with a Lead, under Initiative, sets from 1 to 5 how far a run goes before it asks you. To stop pushing without your yes, pick 1 or 2: here Goodboy does the git push, and then it always asks first.',
+        desc: 'Runs with a Lead, under Initiative, sets from 1 to 5 how far a run goes before it asks you. To stop pushing without your yes, pick 1 or 2: here the app does the git push, and then it always asks first.',
       },
       {
         term: 'Approve a plan',
