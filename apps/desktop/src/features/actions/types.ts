@@ -16,6 +16,7 @@ import type {
 import type { ArtifactGeneration } from '../artifacts/artifactCollection';
 import type { ArtifactPorts } from './artifactPorts';
 import type { Place } from '../../store/slices/navigation/types';
+import type { StagePlaceId } from '../../store/slices/shellStage/stagePlaceIds';
 import type { FactReads } from '../../shared/lib/factRead';
 import type { OnlineCommit } from '../../store/runtime/worktreeStatuses/onlyOnline';
 import type { RecordFacts } from './kinds/record';
@@ -573,6 +574,11 @@ export type WorkspacePageActionTarget = {
   readonly facts: WorkspacePageFacts;
 };
 
+export type StagePlaceActionTarget = {
+  readonly kind: 'stagePlace';
+  readonly placeId: StagePlaceId;
+};
+
 export type ModelActionTarget = {
   readonly kind: 'model';
   readonly facts: ModelFacts;
@@ -671,6 +677,7 @@ export type ObjectTarget =
   | WorkflowActionTarget
   | ModelActionTarget
   | WorkspacePageActionTarget
+  | StagePlaceActionTarget
   | SavedCommandActionTarget
   | TranscriptLineActionTarget
   | ReportActionTarget;

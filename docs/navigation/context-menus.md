@@ -318,7 +318,9 @@ Every object row answers right click with its object menu, never the webview's.
   worktree page row its branch's `mount`); a row with no object (a Done row, a
   folder in the changed tree, an Activity decision or history batch row) takes the
   generic `item`, whose only verb is the click, so no menu opens. An event, a meeting, a
-  workflow and a terminal tab have a kind of their own. A link in rendered text
+  workflow and a terminal tab have a kind of their own. A page that can be a cell
+  (Board, Mail) is a `stagePlace`: its sidebar row has Open and Open beside, only
+  while it can open beside, and its cell has Move and Maximize. A link in rendered text
   gets Open link and Copy link.
 
 The native menu stays in three places (`useNativeMenuPolicy`, `keepsNativeMenu`):

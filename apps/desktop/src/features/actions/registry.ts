@@ -32,6 +32,7 @@ import { MAIL_KIND } from './kinds/mail';
 import { VOICE_CHAT_KIND } from './kinds/voiceChat';
 import { EVENT_KIND } from './kinds/event';
 import { WORKSPACE_PAGE_KIND } from './kinds/workspacePage';
+import { STAGE_PLACE_KIND } from './kinds/stagePlace';
 import { MODEL_KIND } from './kinds/model';
 import { WORKFLOW_KIND } from './kinds/workflow';
 import { WORKFLOW_LIST_KIND } from './kinds/workflowList';
@@ -252,6 +253,8 @@ const bindKind = ({ state, target }: TargetParams): BoundObject | null => {
       return bind({ definition: EVENT_KIND, state, target });
     case 'workspacePage':
       return bind({ definition: WORKSPACE_PAGE_KIND, state, target });
+    case 'stagePlace':
+      return bind({ definition: STAGE_PLACE_KIND, state, target });
     case 'model':
       return bind({ definition: MODEL_KIND, state, target });
     case 'workflow':

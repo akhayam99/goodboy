@@ -1,9 +1,8 @@
-import { useState, type ReactNode } from 'react';
-import { ContextMenu, usePaneDrag, type MenuPoint } from '@goodboy/ui';
-import { PanelRight } from '@goodboy/ui/icons';
+import type { ReactNode } from 'react';
+import { usePaneDrag } from '@goodboy/ui';
+import { useObjectMenuTrigger } from '../../../features/actions/useObjectMenuTrigger';
 import { openViewBeside } from '../../../shared/navigation/openViewBeside';
-import { selectStageViewIds } from '../../../shared/navigation/selectStageViewIds';
-import { stageViewKeyOf } from '../../../shared/navigation/stageViewKeyOf';
+import { selectCanOpenPlaceBeside } from '../../../shared/navigation/selectCanOpenPlaceBeside';
 import { useAppStore } from '../../../store';
 import type { StagePlaceId } from '../../../store/slices/shellStage/stagePlaceIds';
 
@@ -15,12 +14,10 @@ type Props = {
 
 export const RailDoorArea = ({ placeId, title, children }: Props) => {
   const drag = usePaneDrag();
-  const [point, setPoint] = useState<MenuPoint | null>(null);
-  const canOpenBeside = useAppStore((state) => {
-    const key = stageViewKeyOf({ state });
-    return key !== null && key !== placeId && !selectStageViewIds({ state }).includes(placeId);
+  const canOpenBeside = useAppStore((state) => selectCanOpenPlaceBeside({ state, placeId }));
+  const menu = useObjectMenuTrigger({
+    target: canOpenBeside ? { kind: 'stagePlace', placeId } : null,
   });
-  const openBeside = (): void => void openViewBeside({ viewId: placeId });
   return (
     <div
       className="flex w-full shrink-0"
@@ -29,33 +26,13 @@ export const RailDoorArea = ({ placeId, title, children }: Props) => {
         if (event.altKey && canOpenBeside) {
           event.preventDefault();
           event.stopPropagation();
-          openBeside();
+          void openViewBeside({ viewId: placeId });
         }
       }}
-      onContextMenu={(event) => {
-        if (canOpenBeside) {
-          event.preventDefault();
-          setPoint({ x: event.clientX, y: event.clientY });
-        }
-      }}
+      onContextMenu={menu.onContextMenu}
+      onKeyDown={menu.onKeyDown}
     >
       {children}
-      {point === null ? null : (
-        <ContextMenu
-          label={title}
-          point={point}
-          entries={[
-            {
-              kind: 'item',
-              key: 'place.openBeside',
-              label: 'Open beside',
-              icon: PanelRight,
-              onSelect: openBeside,
-            },
-          ]}
-          onClose={() => setPoint(null)}
-        />
-      )}
     </div>
   );
 };
