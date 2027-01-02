@@ -7,6 +7,7 @@ export { anAgent } from './anAgent';
 export { countedReads } from './countedReads';
 export { EMPTY_OVERRIDES } from './emptyOverrides';
 export { nextProviderRunId } from './nextProviderRunId';
+export { ratioToReference } from './ratioToReference';
 export { TEST_NOW } from './testClock';
 export {
   nextAgentId,
