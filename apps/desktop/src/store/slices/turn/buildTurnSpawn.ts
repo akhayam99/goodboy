@@ -328,9 +328,11 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
   const renderedHandoff = await maskCarriedKeys({
     get,
     agentId: activeAgentId,
+    treeId: ctx.childTurn?.treeId ?? null,
+    isLead: earlyAgentKind === 'auto',
     provider,
     model,
-    saidNow: ctx.input.ownText ?? '',
+    saidNow: ctx.input.retry === undefined ? (ctx.input.ownText ?? '') : '',
     sent: renderHandoff({
       ...handoffBodyLayers,
       provider,

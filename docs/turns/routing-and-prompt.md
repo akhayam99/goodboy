@@ -134,11 +134,23 @@ against the whole window.
 finished system prompt and message, so the prior turns, the notes, the plan, the run
 ledger and the whole text of a Lead are all covered, on every later turn too. It hides a
 key unless this same provider was already sent it (`keysSentTo`, read from the stored
-turns, or typed in the message being sent). Two ACP agents, or two custom endpoints, count as two providers (`companyOf`).
-`keysIn` takes only real key shapes, private keys, a password in an address, and a label
-followed by `:` or `=` with a value that looks like a key. A sentence about passwords or
-tokens arrives as written. The stored rows are not changed. Text is cut at a word
-(`cutAtWord`), so half a key never passes.
+turns, or typed in the message being sent). Words typed for one provider do not count when
+a limit moves the turn to another. Two ACP agents, or two custom endpoints, count as two
+providers (`companyOf`). When the stored turns cannot be read, the text Goodboy wrote for an
+agent is no proof that its provider had the key, so the key is hidden.
+
+A Lead and its agents are read together (`treeKeysSentTo`). A key in a task for an agent
+on another provider is hidden, and so is a key in a report that comes back from one. The
+provider has it when the person typed it to an agent there, an agent there said it, or the
+Lead wrote it in a task while it ran there. A Lead and agents that stay on one provider
+see their text as it is. Where a key was hidden, one line says so and tells the agent to
+ask the person to type it in its chat.
+
+`keysIn` takes only real key shapes, private keys (also inside JSON, quoted or with
+headers), a password in an address, and a label, bold or escaped too, followed by `:` or
+`=` with a value that looks like a key. A sentence about passwords or tokens arrives as
+written. The stored rows are not changed. Text is cut at a word (`cutAtWord`), so half a
+key never passes.
 
 - The first user message is always carried, shortened to a quarter of the
   budget when longer.

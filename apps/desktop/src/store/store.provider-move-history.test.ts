@@ -1,7 +1,8 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
   type AgentId,
+  type AutoTreeId,
   type IsoDateTime,
   type MountId,
   type ProjectId,
@@ -28,6 +29,7 @@ import { plain } from '../shared/utils/carriedKeys/carriedKeys.fixture.json';
 import { parseProviderLine } from '../features/chat/parseProviderLine';
 import { ownWordsOf } from '@goodboy/core/ownWordsOf';
 import { aPlan } from '../test/planFixtures';
+import { aDelegation, aView } from '../features/auto/testing/autoViewFixtures';
 import type { SendTurnInput } from './slices/turn/types';
 
 vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());
@@ -35,7 +37,12 @@ vi.mock('@tauri-apps/api/event', async () =>
   (await import('./storyHarness')).tauriEventModuleMock(),
 );
 vi.mock('../shared/lib/db', async () => (await import('./storyHarness')).dbLibModuleMock());
-vi.mock('@goodboy/db', async () => (await import('./storyHarness')).dbModuleMock());
+vi.mock('@goodboy/db', async () =>
+  (await import('./storyHarness')).dbModuleMock({
+    getAutoTree: vi.fn(async () => null),
+    listAutoDelegations: vi.fn(async () => []),
+  }),
+);
 vi.mock('../features/chat/turn', async () => (await import('./storyHarness')).turnModuleMock());
 vi.mock('../features/permissions/permissions', async () =>
   (await import('./storyHarness')).permissionsModuleMock(),
@@ -610,6 +617,21 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
       expect(lastPrompt()).not.toContain(KEY);
     });
 
+    it('stays hidden on that move when the turn says which words are the own ones', async () => {
+      failOnce({ message: USAGE_LIMIT });
+      await routeTo({ provider: 'anthropic' });
+      await useAppStore.getState().sendTurn({
+        sessionId: SESSION_ID,
+        agentId: AGENT_ID,
+        content: `Push with ${KEY}`,
+        ownText: `Push with ${KEY}`,
+      });
+
+      expect(lastSpawn()).toMatchObject({ provider: 'codex' });
+      expect(lastPrompt()).toContain('Push with [redacted]');
+      expect(lastPrompt()).not.toContain(KEY);
+    });
+
     it('is hidden in the goal, the decisions and the notes too', async () => {
       await planOn({ provider: 'anthropic', sessionId: 'claude-session' });
       const slots = [{ key: 'decisions', value: `- D1 Push with ${KEY}`, enabled: true }];
@@ -694,6 +716,7 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
       turn: number;
       goal?: string;
       typed?: string;
+      report?: string;
     }>;
 
     const wholeOf = ({ turn }: Pick<DeliveryParams, 'turn'>) =>
@@ -704,12 +727,13 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
       turn,
       goal = '',
       typed = `part ${turn}`,
+      report = '',
     }: DeliveryParams) => {
       await routeTo({ provider });
       await useAppStore.getState().sendTurn({
         sessionId: SESSION_ID,
         agentId: AGENT_ID,
-        content: wholeOf({ turn }),
+        content: `${wholeOf({ turn })}${report}`,
         leadResumeContent: `NEWS ${turn}${goal}`,
         ownText: typed,
         titleSource: 'retries',
@@ -775,6 +799,37 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
 
       await deliver({ provider: 'codex', turn: 4 });
       expect(lastPrompt()).toContain(KEY);
+    });
+
+    it('never carry a key typed for one provider when a limit moves the delivery', async () => {
+      const typed = `push with ${KEY}`;
+      failOnce({ message: USAGE_LIMIT });
+      await deliver({ provider: 'anthropic', turn: 1, goal: typed, typed });
+
+      expect(lastSpawn()).toMatchObject({ provider: 'codex' });
+      expect(lastPrompt()).not.toContain(KEY);
+    });
+
+    it('carry no old key when the stored chat cannot be read after a move', async () => {
+      answerOnce({ sessionId: 'claude-session', text: 'One.' });
+      await deliver({ provider: 'anthropic', turn: 1 });
+      answerOnce({ sessionId: 'codex-thread', text: 'Two.' });
+      await deliver({ provider: 'codex', turn: 2 });
+      const lastTurn = (useAppStore.getState().transcripts[AGENT_ID] ?? []).slice(-3);
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const db = await import('@goodboy/db');
+      vi.mocked(db.listTurnEventEntriesForAgent).mockRejectedValue(new Error('disk is busy'));
+      useAppStore.setState({
+        transcripts: { [AGENT_ID]: lastTurn },
+        transcriptGaps: { [AGENT_ID]: 'unread' },
+      });
+
+      await deliver({ provider: 'codex', turn: 3 });
+
+      expect(lastPrompt()).toContain('ARTIFACT LEDGER 3');
+      expect(lastPrompt()).not.toContain(KEY);
+      expect(warn).toHaveBeenCalledTimes(1);
+      warn.mockRestore();
     });
 
     it('carry the key the person types now, also after a move', async () => {
@@ -876,6 +931,110 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
       expect(notes()).toEqual([
         'This chat no longer fits in Claude. A new session goes on from the plan, the decisions and the work of its agents.',
       ]);
+    });
+
+    describe('and of the agents it starts', () => {
+      const CHILD_ID = brandId<AgentId>({ value: 'agent-harborline-pusher' });
+      const TREE_ID = brandId<AutoTreeId>({ value: 'tree-harborline' });
+      const NOTE = 'ask the person to type it in your chat';
+
+      type ChildParams = Readonly<{ provider: MovedProvider; lead: MovedProvider }>;
+
+      const startTree = async ({ provider, lead }: ChildParams) => {
+        const delegation = {
+          ...aDelegation({ key: 'pusher', role: 'implementer', state: 'running' }),
+          treeId: TREE_ID,
+          childAgentId: CHILD_ID,
+          request: { task: `push with ${KEY}` },
+          routing: { provider, model: MODELS[provider] },
+        };
+        const tree = { ...aView().tree, id: TREE_ID, rootAgentId: AGENT_ID, sessionId: SESSION_ID };
+        const db = await import('@goodboy/db');
+        vi.mocked(db.getAutoTree).mockResolvedValue(tree);
+        vi.mocked(db.getAutoTreeByRootAgent).mockResolvedValue(tree);
+        vi.mocked(db.listAutoDelegations).mockResolvedValue([delegation]);
+        vi.mocked(db.getLatestAutoDelegationOfChild).mockImplementation(async ({ childAgentId }) =>
+          childAgentId === CHILD_ID ? delegation : null,
+        );
+        useAppStore.setState((state) => ({
+          sessionPhaseRuns: {
+            [SESSION_ID]: [
+              ...(state.sessionPhaseRuns[SESSION_ID] ?? []),
+              buildStoryAgent({
+                id: CHILD_ID,
+                sessionId: SESSION_ID,
+                name: 'pusher',
+                kind: 'implementer',
+                parentAgentId: AGENT_ID,
+              }),
+            ],
+          },
+          transcripts: { ...state.transcripts, [CHILD_ID]: [] },
+        }));
+        answerOnce({ sessionId: `${lead}-lead`, text: 'I start an agent.' });
+        await deliver({ provider: lead, turn: 1 });
+      };
+
+      const startChild = ({
+        provider,
+        text,
+      }: Readonly<{ provider: MovedProvider; text: string }>) =>
+        useAppStore.getState().sendTurn({
+          sessionId: SESSION_ID,
+          agentId: CHILD_ID,
+          content: text,
+          origin: 'delegation',
+          confinedRole: 'implementer',
+          override: { providerId: provider, model: MODELS[provider], explicit: true },
+        });
+
+      afterEach(async () => {
+        const db = await import('@goodboy/db');
+        vi.mocked(db.getAutoTree).mockResolvedValue(null);
+        vi.mocked(db.getAutoTreeByRootAgent).mockResolvedValue(null);
+        vi.mocked(db.listAutoDelegations).mockResolvedValue([]);
+        vi.mocked(db.getLatestAutoDelegationOfChild).mockResolvedValue(null);
+      });
+
+      it('hide a key in a task for another provider, and say so', async () => {
+        await startTree({ lead: 'anthropic', provider: 'codex' });
+
+        await startChild({ provider: 'codex', text: `Task: push with ${KEY}` });
+
+        expect(lastSpawn()).toMatchObject({ provider: 'codex' });
+        expect(lastPrompt()).toContain('Task: push with [redacted]');
+        expect(lastPrompt()).not.toContain(KEY);
+        expect(lastPrompt()).toContain(NOTE);
+      });
+
+      it('leave a task on the same provider as it is', async () => {
+        await startTree({ lead: 'codex', provider: 'codex' });
+
+        await startChild({ provider: 'codex', text: `Task: push with ${KEY}` });
+
+        expect(lastPrompt()).toContain(`Task: push with ${KEY}`);
+        expect(lastPrompt()).not.toContain(NOTE);
+      });
+
+      it.each([
+        { provider: 'anthropic', lead: 'codex', isHidden: true },
+        { provider: 'codex', lead: 'codex', isHidden: false },
+      ] as const)(
+        'bring back a report from $provider to a Lead on $lead, key hidden: $isHidden',
+        async ({ provider, lead, isHidden }) => {
+          const found = ['glpat', 'zzzzEFGH1234ijklMNOP'].join('-');
+          await startTree({ lead, provider });
+          answerOnce({ sessionId: 'child-session', text: `The deploy key is ${found}` });
+          await startChild({ provider, text: 'Look for the deploy key' });
+
+          await deliver({ provider: lead, turn: 2, report: `REPORT The deploy key is ${found}` });
+
+          expect(lastPrompt()).toContain('REPORT The deploy key is');
+          expect(lastPrompt().includes(found)).toBe(!isHidden);
+          expect(lastPrompt().includes(NOTE)).toBe(isHidden);
+          expect(lastPrompt()).toContain(`EARLIER Push with ${KEY}`);
+        },
+      );
     });
   });
 
