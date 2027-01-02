@@ -5,6 +5,8 @@ import { test } from '../support/test';
 
 const PAGE_WIDTHS = [464, 520, 720];
 
+const WIDEST_DATE = new Date('2026-05-26T10:00:00');
+
 const CHIPS_AND_BUTTONS = '.text-chip, button:not(.absolute)';
 
 type OpenParams = {
@@ -35,6 +37,7 @@ for (const width of PAGE_WIDTHS) {
   });
 
   test(`keep every control of the Calendar head on the page at ${width} px`, async ({ page }) => {
+    await page.clock.setSystemTime(WIDEST_DATE);
     await openAtPageWidth({ page, scene: 'calendar-week', width });
     const head = page.locator('[data-page="calendar"]');
     await expect(head.getByRole('button', { name: 'Today', exact: true })).toBeVisible();

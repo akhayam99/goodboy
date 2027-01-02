@@ -19,12 +19,16 @@ afterEach(() => {
   rmSync(folder, { recursive: true, force: true });
 });
 
-const builderOf = (text: string) => vi.fn(async () => Buffer.from(text));
+type BuilderParams = {
+  readonly text: string;
+};
+
+const builderOf = ({ text }: BuilderParams) => vi.fn(async () => Buffer.from(text));
 
 describe('sharedMigratedTemplate', () => {
   it('builds the template once for every worker of a run', async () => {
-    const first = builderOf('ledger-core');
-    const second = builderOf('never');
+    const first = builderOf({ text: 'ledger-core' });
+    const second = builderOf({ text: 'never' });
     await sharedMigratedTemplate({ version: VERSION, build: first });
     const again = await sharedMigratedTemplate({ version: VERSION, build: second });
     expect(again.toString()).toBe('ledger-core');
@@ -33,14 +37,17 @@ describe('sharedMigratedTemplate', () => {
   });
 
   it('keeps one template for each version', async () => {
-    await sharedMigratedTemplate({ version: VERSION, build: builderOf('old') });
-    const next = await sharedMigratedTemplate({ version: VERSION + 1, build: builderOf('new') });
+    await sharedMigratedTemplate({ version: VERSION, build: builderOf({ text: 'old' }) });
+    const next = await sharedMigratedTemplate({
+      version: VERSION + 1,
+      build: builderOf({ text: 'new' }),
+    });
     expect(next.toString()).toBe('new');
   });
 
   it('builds its own when the run has no folder', async () => {
     vi.stubEnv(TEST_RUN_FOLDER, join(folder, 'gone'));
-    const build = builderOf('mine');
+    const build = builderOf({ text: 'mine' });
     await sharedMigratedTemplate({ version: VERSION, build });
     await sharedMigratedTemplate({ version: VERSION, build });
     expect(build).toHaveBeenCalledTimes(2);

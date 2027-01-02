@@ -223,9 +223,14 @@ describe('calendarViewOf', () => {
   });
 
   it('has a short name for the range, with the second month only when it changes', () => {
-    expect(viewOf({ contentWidth: 650 }).shortRange).toEqual({ start: 'Dec 2', end: '6' });
+    expect(viewOf({ contentWidth: 650 }).shortRange).toEqual({
+      month: 'Dec',
+      day: '2',
+      end: '6',
+    });
     expect(viewOf({ contentWidth: 1546, span: 'day' }).shortRange).toEqual({
-      start: 'Dec 2',
+      month: 'Dec',
+      day: '2',
       end: null,
     });
     const acrossMonths = calendarViewOf({
@@ -236,7 +241,7 @@ describe('calendarViewOf', () => {
       span: 'week',
       contentWidth: 1546,
     });
-    expect(acrossMonths.shortRange).toEqual({ start: 'Nov 28', end: 'Dec 4' });
+    expect(acrossMonths.shortRange).toEqual({ month: 'Nov', day: '28', end: 'Dec 4' });
   });
 
   it('shows the weekend as plain days in the row, never a note', () => {

@@ -78,7 +78,8 @@ export const CalendarToolbar = ({
             <span aria-live="polite" className="text-heading text-foreground">
               <span className="hidden @3xl/title:inline">{rangeLabel}</span>
               <span className="@3xl/title:hidden">
-                {shortRange.start}
+                {shortRange.month}
+                <span className="hidden @lg/title:inline"> {shortRange.day}</span>
                 {shortRange.end === null ? null : (
                   <span className="hidden @2xl/title:inline"> to {shortRange.end}</span>
                 )}
