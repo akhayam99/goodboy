@@ -1,5 +1,4 @@
-import type { MountId, SessionId } from '@goodboy/types';
-import type { MountGithubState } from '../../types';
+import type { SessionId } from '@goodboy/types';
 import type { SliceDeps } from '../../slice-types';
 import { applyMountGithub } from '../github/mountGithub';
 import { pendingMountGithubOf } from '../github/pendingMountGithubOf';
@@ -17,19 +16,21 @@ type Params = Pick<SliceDeps, 'set'> & {
 type StopShowing = () => void;
 
 export const showMountsLoading = ({ set, mounts }: Params): StopShowing => {
-  const shown = new Map<MountId, MountGithubState>();
   for (const { sessionId, mount } of mounts) {
-    set((state) => {
-      const github = pendingMountGithubOf({ mount, existing: state.mountGithub[mount.id] });
-      shown.set(mount.id, github);
-      return applyMountGithub({ state, sessionId, mountId: mount.id, github });
-    });
+    set((state) =>
+      applyMountGithub({
+        state,
+        sessionId,
+        mountId: mount.id,
+        github: pendingMountGithubOf({ mount, existing: state.mountGithub[mount.id] }),
+      }),
+    );
   }
   return () => {
     for (const { sessionId, mount } of mounts) {
       set((state) => {
         const current = state.mountGithub[mount.id];
-        return current === undefined || current !== shown.get(mount.id)
+        return current?.loading !== true
           ? state
           : applyMountGithub({
               state,

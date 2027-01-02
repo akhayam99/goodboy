@@ -32,6 +32,10 @@ const LEDGER = aProject({
 const SESSION = aSession({ workspaceId: WORKSPACE.id });
 const MOUNTS = ['mount-one', 'mount-two', 'mount-three'];
 
+type BranchParams = {
+  readonly branch: string;
+};
+
 type NamingParams = {
   readonly ids?: ReadonlyArray<string>;
   readonly repositoryOn: ReadonlyArray<string>;
@@ -104,6 +108,87 @@ describe('the sweep over a session nobody opened in this launch', () => {
     expect(gh).toHaveBeenCalledTimes(1);
     const asked = JSON.stringify(gh.mock.calls[0]);
     expect(MOUNTS.every((id) => asked.includes(`ak/${id}`))).toBe(true);
+  });
+});
+
+describe('a worktree that changes while the batch is asked', () => {
+  const requestOn = ({ branch }: BranchParams) => ({
+    number: 7,
+    title: 'Retry the ledger',
+    url: 'https://github.com/harborline/ledger-core/pull/7',
+    state: 'OPEN',
+    isDraft: false,
+    mergeable: 'MERGEABLE',
+    baseRefName: 'main',
+    headRefName: branch,
+    body: '',
+    updatedAt: '2026-01-01T00:00:00Z',
+    reviewDecision: null,
+  });
+
+  const holdAnswer = () => {
+    let resolve: (answer: typeof NO_REQUESTS) => void = () => undefined;
+    const answer = new Promise<typeof NO_REQUESTS>((settle) => {
+      resolve = settle;
+    });
+    const gh = vi.fn(() => answer);
+    stubStoryInvoke({ gh_run: gh, worktree_sync_branch_ref: null });
+    const asked = (): Promise<void> => vi.waitFor(() => expect(gh).toHaveBeenCalledTimes(1));
+    return { resolve, asked };
+  };
+
+  it('never shows the request of the branch it has left', async () => {
+    const held = holdAnswer();
+    const swept = store.getState().sweepRequests();
+    await held.asked();
+    store.setState(({ sessionProjectMounts }) => ({
+      sessionProjectMounts: {
+        [SESSION.id]: (sessionProjectMounts[SESSION.id] ?? []).map((mount) =>
+          mount.mountId === 'mount-one'
+            ? { ...mount, branch: 'ak/mount-new', revision: (mount.revision ?? 0) + 1 }
+            : mount,
+        ),
+      },
+    }));
+    const alone = vi.fn((args: unknown) => ({
+      ...NO_REQUESTS,
+      stdout: JSON.stringify(args).includes('"view"') ? '{"closingIssuesReferences":[]}' : '[]',
+    }));
+    stubStoryInvoke({ gh_run: alone, worktree_sync_branch_ref: null });
+    held.resolve({
+      ...NO_REQUESTS,
+      stdout: JSON.stringify({
+        data: {
+          repository: {
+            b0: { nodes: [requestOn({ branch: 'ak/mount-one' })] },
+            b1: { nodes: [] },
+            b2: { nodes: [] },
+          },
+        },
+      }),
+    });
+    await swept;
+
+    const entry = entriesNow().find(({ mountId }) => mountId === 'mount-one');
+    expect(entry).toMatchObject({ branch: 'ak/mount-new', pr: null, prs: [] });
+    expect(alone).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(alone.mock.calls[0])).toContain('ak/mount-new');
+  });
+
+  it('loses its loading mark when it leaves after its entry was written again', async () => {
+    const held = holdAnswer();
+    const swept = store.getState().sweepRequests({ sessionId: SESSION.id, isForced: true });
+    await held.asked();
+    store.setState(({ mountGithub }) => ({
+      mountGithub: Object.fromEntries(
+        Object.entries(mountGithub).map(([id, entry]) => [id, { ...entry, detailLoading: true }]),
+      ),
+      sessionProjectMounts: mountsNaming({ ids: ['mount-two'], repositoryOn: MOUNTS }),
+    }));
+    held.resolve(NO_REQUESTS);
+    await swept;
+
+    expect(entriesNow().map((entry) => entry.loading)).toEqual([false, false, false]);
   });
 });
 

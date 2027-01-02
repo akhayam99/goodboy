@@ -32,7 +32,8 @@ GitHub is asked once for twenty branches of a repository
 `SessionProjectMount` carries the repository name of its mount, and a worktree
 without one takes the name another worktree of the same project holds
 (`projectRepoSlugOf`). A batch that fails for a reason other than the network
-falls back to one request per mount.
+falls back to one request per mount. So does a mount that changed branch or
+repository while the batch was asked: the answer is for the branch it has left.
 
 When GitHub cannot be reached (`isGithubUnreachable`) the batches that answered
 are kept and the others wait 4 seconds (`ASK_AGAIN_AFTER_MS`) while the last

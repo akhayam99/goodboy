@@ -2,8 +2,8 @@ import type { MountId, SessionId } from '@goodboy/types';
 import { runWithLimit } from '../../../shared/utils/runWithLimit';
 import type { SliceDeps } from '../../slice-types';
 import type { SweepRequestsParams } from './types';
-import { listSessionPrFetches } from '../github/resolveSessionPrFetch';
-import { mountRequestsInFlight } from '../project-mounts/mountRequests';
+import { listSessionPrFetches, resolveSessionPrFetch } from '../github/resolveSessionPrFetch';
+import { mountRequestsInFlight, type MountTarget } from '../project-mounts/mountRequests';
 import { waitForIdle } from '../search-index/scheduleIdle';
 import { mountFetchFactsOf } from './mountFetchFactsOf';
 import type { GithubSweepTarget, PrefetchedRequest } from './prefetchGithubBranches';
@@ -24,6 +24,16 @@ type Prefetched = ReadonlyMap<MountId, PrefetchedRequest>;
 type RunParams = { readonly prefetched: Prefetched };
 
 const NO_PREFETCH: Prefetched = new Map();
+
+type AskedParams = Pick<SliceDeps, 'get'> & {
+  readonly sessionId: SessionId;
+  readonly mount: MountTarget;
+};
+
+const isBranchAsked = ({ get, sessionId, mount }: AskedParams): boolean => {
+  const now = resolveSessionPrFetch({ state: get(), sessionId, mountId: mount.id })?.mount;
+  return now?.branch === mount.branch && now.repoSlug === mount.repoSlug;
+};
 
 type SweepMatchingParams = SliceDeps & {
   readonly options: SweepRequestsParams;
@@ -82,6 +92,9 @@ const sweepMatching = ({
         });
       }
       tasks.push(async (prefetched) => {
+        const request = isBranchAsked({ get, sessionId: session.id, mount: target.mount })
+          ? prefetched.get(mountId)
+          : undefined;
         await refreshMountRequests({
           get,
           host: facts.host,
@@ -89,7 +102,7 @@ const sweepMatching = ({
           options: {
             ...baseOptions,
             mountId,
-            ...prefetchOptionsOf({ request: prefetched.get(mountId) }),
+            ...prefetchOptionsOf({ request }),
           },
         });
         if (session.id !== openSessionId) {
