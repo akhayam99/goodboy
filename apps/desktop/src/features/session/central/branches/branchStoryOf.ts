@@ -331,8 +331,7 @@ const localStandingOf = ({ fact }: FactParams): Standing => {
   if (status === null) {
     return { at: 0, branchState: 'unread', word: NAMES.noPullRequest, blocker: '' };
   }
-  const ahead = status.ahead ?? 0;
-  const push = status.push;
+  const { ahead, push } = status;
   if (status.isRebasing) {
     return {
       at: 0,
@@ -348,6 +347,9 @@ const localStandingOf = ({ fact }: FactParams): Standing => {
       word: 'Branch gone',
       blocker: 'Remote branch deleted',
     };
+  }
+  if (ahead === null && push.kind === 'unknown') {
+    return { at: 0, branchState: 'unread', word: '', blocker: '' };
   }
   if (ahead === 0 && (push.kind === 'not-pushed' || push.kind === 'unknown')) {
     const changed = status.changedFiles ?? 0;
@@ -366,7 +368,10 @@ const localStandingOf = ({ fact }: FactParams): Standing => {
       at: 1,
       branchState: 'not-pushed',
       word: 'Not pushed',
-      blocker: `${countNoun({ count: ahead, one: 'commit', many: 'commits' })} to push`,
+      blocker:
+        ahead === null
+          ? ''
+          : `${countNoun({ count: ahead, one: 'commit', many: 'commits' })} to push`,
     };
   }
   if (push.kind === 'ahead' || push.kind === 'diverged') {
@@ -381,7 +386,10 @@ const localStandingOf = ({ fact }: FactParams): Standing => {
     at: 2,
     branchState: 'no-request',
     word: NAMES.noPullRequest,
-    blocker: `${countNoun({ count: ahead, one: 'commit', many: 'commits' })} pushed`,
+    blocker:
+      ahead === null || push.kind === 'unknown'
+        ? ''
+        : `${countNoun({ count: ahead, one: 'commit', many: 'commits' })} pushed`,
   };
 };
 

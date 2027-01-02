@@ -13,5 +13,8 @@ export const branchReadOf = ({ entry }: Params): FactRead => {
   if (fact.isReadFailed === true) {
     return 'failed';
   }
-  return fact.isUnread === true ? 'reading' : 'read';
+  if (fact.isUnread === true) {
+    return 'reading';
+  }
+  return story.state === 'unread' ? 'failed' : 'read';
 };

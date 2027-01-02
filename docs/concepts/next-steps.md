@@ -53,6 +53,8 @@ and a failed later read leaves the cards as they were.
 - It is failed when a read errored or took more than six seconds, and only when that
   mount was never read. An answer that lands later clears the failure by itself. A read
   that landed once stays the last known state.
+- A git status can land with its counts missing. Its branch row then says **Not read**,
+  never **Nothing committed** (`branchReadOf`), until the next read.
 - While a mount is reading or failed, `deriveNextSteps` drops every move built from its
   pull request, push, merged or checks facts. Moves that need no mount fact (questions,
   command approval, sign-in, resume) show at once.
