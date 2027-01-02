@@ -345,11 +345,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
         </BranchScroll>
       );
     }
-    const visit = {
-      mountId: historyMountId,
-      push: branchReview.push,
-      isVisible: isActive,
-    };
+    const visit = { mountId: historyMountId, push: branchReview.push, isVisible: isActive };
     return <ReviewFlowVisit session={session} {...visit} />;
   };
 
@@ -423,7 +419,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
             isStepHidden={isFormLeading}
             isSetupOfferShown={!isChanges}
             baseRow={baseRow}
-            isOverReader={tab === 'pr' || tab === 'checks'}
+            tab={tab}
           >
             {body()}
           </BranchBody>

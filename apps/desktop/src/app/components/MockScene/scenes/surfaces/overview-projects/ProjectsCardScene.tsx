@@ -8,9 +8,7 @@ type Props = {
   readonly isConfirmOpen: boolean;
 };
 
-const OPEN_MS = 400;
-
-const CLICK_MS = 250;
+const STEP_MS = 50;
 
 const CLOSE_LABELS: ReadonlyArray<string> = ['Close branch'];
 
@@ -41,7 +39,7 @@ export const ProjectsCardScene = ({ theme, isConfirmOpen }: Props) => {
       );
       window.clearInterval(interval);
       setIsMenuOpen(true);
-    }, OPEN_MS);
+    }, STEP_MS);
     return () => window.clearInterval(interval);
   }, [isConfirmOpen, theme]);
   useSceneClicks({
@@ -49,7 +47,7 @@ export const ProjectsCardScene = ({ theme, isConfirmOpen }: Props) => {
     labels: CLOSE_LABELS,
     selector: '[role="menuitem"]',
     match: 'prefix',
-    intervalMs: CLICK_MS,
+    intervalMs: STEP_MS,
   });
   return isReady ? <CentralColumnScene theme={theme} kind="branches" /> : null;
 };

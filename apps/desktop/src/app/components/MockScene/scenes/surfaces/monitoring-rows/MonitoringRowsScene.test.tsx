@@ -57,6 +57,13 @@ describe('the secondary Monitoring scenes', () => {
     expect(document.querySelectorAll('[data-monitor-row]').length).toBeGreaterThan(1);
   });
 
+  it('draws no menu on a process that has nothing to do', async () => {
+    mount({ id: 'u26s-monitoring-rows' });
+
+    await screen.findByRole('button', { name: 'Actions for :4001' }, WAIT);
+    expect(screen.queryByRole('button', { name: 'Actions for zsh' })).toBeNull();
+  });
+
   it('u26s-monitoring-menu opens the registry menu of :4001', async () => {
     mount({ id: 'u26s-monitoring-menu' });
 
