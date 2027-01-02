@@ -1,4 +1,7 @@
 import { useEffect } from 'react';
+import { holdSceneClicks } from './holdSceneClicks';
+
+const MISSES_BEFORE_REST = 10;
 
 type LabelMatch = 'prefix' | 'contains';
 
@@ -35,10 +38,11 @@ export const useSceneClicks = ({ isReady, labels, selector, match, intervalMs }:
       return;
     }
     let index = 0;
+    let misses = 0;
+    const release = holdSceneClicks();
     const interval = window.setInterval(() => {
       const label = labels[index];
       if (label === undefined) {
-        window.clearInterval(interval);
         return;
       }
       const target = [...window.document.querySelectorAll(selector)].find((candidate) =>
@@ -47,11 +51,23 @@ export const useSceneClicks = ({ isReady, labels, selector, match, intervalMs }:
         ),
       );
       if (!(target instanceof HTMLElement)) {
+        misses += 1;
+        if (misses === MISSES_BEFORE_REST) {
+          release();
+        }
         return;
       }
+      misses = 0;
       target.click();
       index += 1;
+      if (index === labels.length) {
+        window.clearInterval(interval);
+        release();
+      }
     }, intervalMs);
-    return () => window.clearInterval(interval);
+    return () => {
+      window.clearInterval(interval);
+      release();
+    };
   }, [intervalMs, isReady, labels, match, selector]);
 };

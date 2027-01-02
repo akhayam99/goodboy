@@ -390,7 +390,13 @@ become ready` after three tries, and the run records it as a failure of that
 scene and goes on. Each probe fails with `measured 0 <subject>` when it found no
 rows, cells or triggers, and the menu sweep fails when no scene in its part had a
 single trigger. When the triggers of a scene change while the sweep presses them,
-it sweeps the new screen again, up to three rounds, and judges the last one. An
+it sweeps the new screen again, up to three rounds, and judges the last one; a
+menu that opened to fewer than two rows on an earlier screen still counts. A
+trigger that left before it opened a menu is named in the line of its scene. The
+sweep waits for the clicks a scene makes itself (`useSceneClicks` marks the page
+until its last one, or until ten looks in a row found no button). A scene that
+renders nothing, or does not rest in 15 s, is opened a second time, and fails
+when that try ends the same way. An
 empty `VALIDATE_CHROME` falls back to the default path.
 Probes and their ready selectors must follow the markup: a selector the app no
 longer renders is reported by the next run, never skipped. `--only core` runs

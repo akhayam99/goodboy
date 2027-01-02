@@ -39,7 +39,7 @@ import {
   layerScrollMoves,
 } from './validateScenesLayers.mjs';
 import { runActivity } from './validateScenesActivity.mjs';
-import { MENU_PROBE_PARAMS, menuRowsFailures, menuRowsProbe } from './validateScenesMenus.mjs';
+import { measureMenuRows } from './validateScenesMenus.mjs';
 import { runFitProbes } from './validateScenesFitProbes.mjs';
 import {
   HEADER_LINE_READY,
@@ -76,7 +76,6 @@ const CLICK_PATIENCE_MS = 8000;
 const CONFIRM_VARIANTS = ['notifications', 'sessiondelete', 'chatrow', 'rich', 'activity', 'note'];
 const ARM_SETTLE_MS = 250;
 const LAYOUT_TOLERANCE_PX = 0.5;
-const MENU_SCENE_SETTLE_MS = 100;
 const FRAME_SETTLE_MS = 800;
 const SCENE_LIST = fileURLToPath(
   new URL('../apps/desktop/src/app/components/MockScene/scenes.txt', import.meta.url),
@@ -483,23 +482,6 @@ const measureConfirmPopover = async ({ send, variant }) => {
   return { failures, wraps: 0 };
 };
 
-const measureMenuRows = async ({ send, scene }) => {
-  const startedAt = Date.now();
-  await open({
-    send,
-    scene,
-    width: WIDTHS[0],
-    zoom: 1,
-    readySelector: '#root > *',
-    settleMs: MENU_SCENE_SETTLE_MS,
-  });
-  const probe = await run(send, menuRowsProbe, MENU_PROBE_PARAMS);
-  console.log(
-    `${scene}: ${probe.tested} of ${probe.total} menu triggers opened in ${Date.now() - startedAt}ms`,
-  );
-  return { failures: menuRowsFailures({ scene, probe }), wraps: 0, tested: probe.tested };
-};
-
 const measureFrame = async ({ send, entry }) => {
   const failures = [];
   for (const width of FRAME_WIDTHS) {
@@ -690,7 +672,10 @@ const main = async () => {
     }
     const sweptMenuScenes = menuScenes({ only });
     for (const scene of sweptMenuScenes) {
-      const outcome = await measure({ scene, task: () => measureMenuRows({ send, scene }) });
+      const outcome = await measure({
+        scene,
+        task: () => measureMenuRows({ send, scene, open, run }),
+      });
       menuTriggers += outcome.tested ?? 0;
     }
     if (sweptMenuScenes.length > 1 && menuTriggers === 0) {

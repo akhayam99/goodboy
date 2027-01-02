@@ -59,7 +59,7 @@ import {
   missingFrameScenes,
 } from './validateScenesFrame.mjs';
 import { LAYER_SCENES, layerFailures, layerScrollMoves } from './validateScenesLayers.mjs';
-import { menuRowsFailures, menuRowsProbe } from './validateScenesMenus.mjs';
+import { menuRowsFailures, menuRowsProbe, probeUntilSettled } from './validateScenesMenus.mjs';
 
 const { Window } = createRequire(new URL('../apps/desktop/package.json', import.meta.url))(
   'happy-dom',
@@ -507,6 +507,7 @@ const PROBE_PARAMS = {
   maxTriggers: 60,
   budgetMs: 5000,
   maxRounds: 3,
+  minRows: 2,
 };
 
 const ROOMY = { width: 24, height: 24, top: 0, left: 0, right: 24, bottom: 24 };
@@ -539,6 +540,10 @@ const buildPage = ({ menus }) => {
       trigger.setAttribute('aria-expanded', 'true');
     };
     trigger.addEventListener('click', () => {
+      if (menu.leavesAtPressMs !== undefined) {
+        window.setTimeout(() => trigger.remove(), menu.leavesAtPressMs);
+      }
+      if (menu.isDead === true) return;
       if (panel !== null) {
         close();
         return;
@@ -600,8 +605,9 @@ const runInWindow = async ({ window, probe, params }) => {
   }
 };
 
-const probePage = async ({ menus, overrides = {} }) => {
+const probePage = async ({ menus, overrides = {}, change = () => undefined }) => {
   const window = buildPage({ menus });
+  change({ window });
   const probe = await runInWindow({
     window,
     probe: menuRowsProbe,
@@ -673,7 +679,7 @@ describe('menuRowsProbe', () => {
   it('sweeps again when the screen changed under it, and judges the screen that stayed', async () => {
     const probe = await probePage({
       menus: [
-        { label: 'Gone soon', items: 1, className: 'gone', leavesAfterMs: 420 },
+        { label: 'Gone soon', items: 2, className: 'gone', leavesAfterMs: 420 },
         { label: 'Stays', items: 3, className: 'stays' },
         { label: 'Late and short', items: 1, className: 'late', arrivesAfterMs: 420 },
       ],
@@ -691,6 +697,103 @@ describe('menuRowsProbe', () => {
       menuRowsFailures({ scene: 'fixture', probe }).map(({ short }) => short.length),
       [1],
     );
+  });
+
+  it('keeps a menu of one row whose trigger leaves after the press', async () => {
+    const probe = await probePage({
+      menus: [
+        { label: 'Short', items: 1, className: 'short', leavesAtPressMs: 150 },
+        { label: 'Stays', items: 3, className: 'stays' },
+      ],
+      overrides: { bootMs: 3000 },
+    });
+
+    assert.deepEqual(
+      menuRowsFailures({ scene: 'fixture', probe }).map(({ short }) => short),
+      [[{ trigger: 'Short', isOpen: true, rows: 1 }]],
+    );
+  });
+
+  it('names a trigger that left before it opened a menu', async () => {
+    const probe = await probePage({
+      menus: [
+        { label: 'Left', items: 0, className: 'left', isDead: true, leavesAtPressMs: 0 },
+        { label: 'Stays', items: 3, className: 'stays' },
+      ],
+      overrides: { bootMs: 3000 },
+    });
+
+    assert.deepEqual(probe.skipped, ['Left']);
+  });
+
+  it('fails a scene that is still booting, one that draws nothing and one that never rests', async () => {
+    const checksOf = async ({ menus, change }) =>
+      menuRowsFailures({ scene: 'fixture', probe: await probePage({ menus, change }) }).map(
+        ({ check }) => check,
+      );
+    const boot = ({ window }) => {
+      const shell = window.document.createElement('div');
+      shell.id = 'boot-shell';
+      window.document.body.append(shell);
+    };
+    const grow = ({ window }) => {
+      window.setInterval(() => {
+        window.document.body.append(window.document.createElement('i'));
+      }, 20);
+    };
+    const menus = [{ label: 'Fine', items: 2 }];
+
+    assert.deepEqual(await checksOf({ menus, change: boot }), ['the scene rendered nothing']);
+    assert.deepEqual(await checksOf({ menus: [] }), ['the scene rendered nothing']);
+    const frame = ({ color }) => ({
+      menus: [],
+      change: ({ window }) => {
+        const block = window.document.createElement('div');
+        block.style.backgroundColor = color;
+        window.document.body.append(block);
+      },
+    });
+    assert.deepEqual(await checksOf(frame({ color: 'transparent' })), [
+      'the scene rendered nothing',
+    ]);
+    assert.deepEqual(await checksOf(frame({ color: 'rgb(40, 40, 40)' })), []);
+    assert.deepEqual(await checksOf({ menus, change: grow }), ['the scene did not settle']);
+  });
+
+  it('presses nothing while the scene still makes its own clicks', async () => {
+    let pressedEarly = false;
+    const probe = await probePage({
+      menus: [{ label: 'Row actions', items: 2 }],
+      overrides: { bootMs: 3000 },
+      change: ({ window }) => {
+        const page = window.document.documentElement;
+        page.setAttribute('data-scene-clicks', '');
+        window.document.querySelector('button').addEventListener('click', () => {
+          pressedEarly ||= page.hasAttribute('data-scene-clicks');
+        });
+        window.setTimeout(() => page.removeAttribute('data-scene-clicks'), 600);
+      },
+    });
+
+    assert.equal(probe.tested, 1);
+    assert.equal(pressedEarly, false);
+  });
+
+  it('opens a scene that did not settle a second time, and never a third', async () => {
+    const looksFor = async (answers) => {
+      let looks = 0;
+      const probe = await probeUntilSettled({
+        look: async () => {
+          looks += 1;
+          return { isSettled: answers[looks - 1] ?? true };
+        },
+      });
+      return { looks, isSettled: probe.isSettled };
+    };
+
+    assert.deepEqual(await looksFor([true]), { looks: 1, isSettled: true });
+    assert.deepEqual(await looksFor([false, true]), { looks: 2, isSettled: true });
+    assert.deepEqual(await looksFor([false, false, true]), { looks: 2, isSettled: false });
   });
 
   it('leaves alone a trigger that nobody can reach', async () => {

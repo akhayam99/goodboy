@@ -1,4 +1,7 @@
 export const MENU_MIN_ROWS = 2;
+export const MENU_SCENE_TRIES = 2;
+export const MENU_SCENE_WIDTH = 1440;
+export const MENU_SCENE_SETTLE_MS = 100;
 export const MENU_PROBE_PARAMS = {
   openMs: 1500,
   closeMs: 800,
@@ -7,6 +10,7 @@ export const MENU_PROBE_PARAMS = {
   maxTriggers: 60,
   budgetMs: 40_000,
   maxRounds: 3,
+  minRows: MENU_MIN_ROWS,
 };
 
 export const menuRowsProbe = async ({
@@ -17,6 +21,7 @@ export const menuRowsProbe = async ({
   maxTriggers,
   budgetMs,
   maxRounds,
+  minRows,
 }) => {
   const pausePage = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
   const startedAt = performance.now();
@@ -49,18 +54,49 @@ export const menuRowsProbe = async ({
       ]),
     ).size;
 
-  const pageIsSteady = async () => {
+  const isPainted = (element) => {
+    const { backgroundColor, backgroundImage } = getComputedStyle(element);
+    const isClear = ['', 'transparent', 'rgba(0, 0, 0, 0)'].includes(backgroundColor);
+    return !isClear || !['', 'none'].includes(backgroundImage);
+  };
+  const isContent = (element) => {
+    const rect = element.getBoundingClientRect();
+    return (
+      rect.width > 1 &&
+      rect.height > 1 &&
+      ((element.childNodes.length === 0 && isPainted(element)) ||
+        element.matches('svg, img, canvas, video, button, input, textarea') ||
+        [...element.childNodes].some(
+          (node) => node.nodeType === 3 && (node.textContent ?? '').trim() !== '',
+        ))
+    );
+  };
+  const hasContent = () => [...document.body.querySelectorAll('*')].some(isContent);
+  const pageIsSteady = async ({ deadline }) => {
     let lastSize = -1;
     let steadyPolls = 0;
-    while (steadyPolls < 4 && performance.now() - startedAt < bootMs) {
+    while (steadyPolls < 4 && performance.now() < deadline) {
       const size = document.getElementsByTagName('*').length;
       const isBooted = document.getElementById('boot-shell') === null;
-      steadyPolls = isBooted && size === lastSize ? steadyPolls + 1 : 0;
+      const isClicked = !document.documentElement.hasAttribute('data-scene-clicks');
+      const isResting = isBooted && isClicked && size === lastSize;
+      steadyPolls = isResting && hasContent() ? steadyPolls + 1 : 0;
       lastSize = size;
       await pausePage(50);
     }
+    return steadyPolls >= 4;
   };
-  await pageIsSteady();
+  if (!(await pageIsSteady({ deadline: startedAt + bootMs }))) {
+    return {
+      total: 0,
+      tested: 0,
+      isOutOfTime: false,
+      isSettled: false,
+      isBlank: document.getElementById('boot-shell') !== null || !hasContent(),
+      skipped: [],
+      results: [],
+    };
+  }
 
   const isExpandedAtLoad = hasExpandedTrigger();
   const closeDeadline = performance.now() + closeMs;
@@ -96,6 +132,8 @@ export const menuRowsProbe = async ({
   const namesOf = (triggers) => [...new Set(triggers.map(labelOf))].sort().join('|');
 
   const runStartedAt = performance.now();
+  const isShort = (result) => result.rows < minRows;
+  const skipped = new Set();
   let isOutOfTime = false;
   const sweep = async (sampled) => {
     const results = [];
@@ -122,7 +160,10 @@ export const menuRowsProbe = async ({
         }
         shown = opened.length > 0 ? shown : onScreenNow(trigger);
       }
-      if (shown === undefined) continue;
+      if (shown === undefined) {
+        skipped.add(labelOf(trigger));
+        continue;
+      }
       let rows = rowsIn(opened);
       let stablePolls = 0;
       const settleDeadline = performance.now() + openMs;
@@ -154,16 +195,41 @@ export const menuRowsProbe = async ({
 
   let triggers = drawnTriggers();
   let results = await sweep(sampleOf(triggers));
+  let isSettled = true;
+  const shortEarlier = [];
   for (let round = 1; round < maxRounds && !isOutOfTime; round += 1) {
-    await pageIsSteady();
+    const budgetEnd = runStartedAt + budgetMs;
+    isSettled = await pageIsSteady({ deadline: Math.min(performance.now() + bootMs, budgetEnd) });
+    if (!isSettled) {
+      isOutOfTime = performance.now() >= budgetEnd;
+      break;
+    }
     const shownNow = drawnTriggers();
     if (namesOf(shownNow) === namesOf(triggers)) {
       break;
     }
     triggers = shownNow;
+    shortEarlier.push(...results.filter((result) => result.isOpen && isShort(result)));
     results = await sweep(sampleOf(triggers));
   }
-  return { total: triggers.length, tested: results.length, isOutOfTime, results };
+  const shortNow = new Set(results.filter(isShort).map(({ trigger }) => trigger));
+  return {
+    total: triggers.length,
+    tested: results.length,
+    isOutOfTime,
+    isSettled,
+    isBlank: false,
+    skipped: [...skipped],
+    results: [...shortEarlier.filter(({ trigger }) => !shortNow.has(trigger)), ...results],
+  };
+};
+
+export const probeUntilSettled = async ({ look, tries = MENU_SCENE_TRIES }) => {
+  let probe = await look();
+  for (let attempt = 1; attempt < tries && !probe.isSettled; attempt += 1) {
+    probe = await look();
+  }
+  return probe;
 };
 
 export const menuRowsFailures = ({ scene, probe }) => {
@@ -176,6 +242,12 @@ export const menuRowsFailures = ({ scene, probe }) => {
       short: short.map(({ trigger, isOpen, rows }) => ({ trigger, isOpen, rows })),
     });
   }
+  if (!probe.isSettled) {
+    failures.push({
+      scene,
+      check: probe.isBlank ? 'the scene rendered nothing' : 'the scene did not settle',
+    });
+  }
   if (probe.isOutOfTime) {
     failures.push({
       scene,
@@ -185,4 +257,29 @@ export const menuRowsFailures = ({ scene, probe }) => {
     });
   }
   return failures;
+};
+
+export const measureMenuRows = async ({ send, scene, open, run }) => {
+  const startedAt = Date.now();
+  let looks = 0;
+  const probe = await probeUntilSettled({
+    look: async () => {
+      looks += 1;
+      await open({
+        send,
+        scene,
+        width: MENU_SCENE_WIDTH,
+        zoom: 1,
+        readySelector: '#root > *',
+        settleMs: MENU_SCENE_SETTLE_MS,
+      });
+      return run(send, menuRowsProbe, MENU_PROBE_PARAMS);
+    },
+  });
+  const again = looks > 1 ? `, try ${looks}` : '';
+  const gone = probe.skipped.length > 0 ? `, left before a menu: ${probe.skipped.join(', ')}` : '';
+  console.log(
+    `${scene}: ${probe.tested} of ${probe.total} menu triggers opened in ${Date.now() - startedAt}ms${again}${gone}`,
+  );
+  return { failures: menuRowsFailures({ scene, probe }), wraps: 0, tested: probe.tested };
 };
