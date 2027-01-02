@@ -35,15 +35,6 @@ import { useWindowLayout } from './features/workspace/hooks/useWindowLayout';
 import { primaryProjectRoot } from './features/workspace/primaryProjectRoot';
 import { ReleaseNoticeBridge } from './features/changelog/components/ReleaseNoticeBridge';
 import { openRunningScript } from './features/scripts/openRunningScript';
-import { listenOrphansSwept } from './features/monitoring/listenOrphansSwept';
-import { listenWindowFacts } from './app/listenWindowFacts';
-import { startCompanionBridge } from './features/companion/startCompanionBridge';
-import { startSessionReadsLater } from './features/session/background/startSessionReadsLater';
-import { listenToolNeeds } from './features/connect/listenToolNeeds';
-import { listenProjectMaterializeRequests } from './features/session/projectMaterializeBridge';
-import { listenMountCommands } from './features/session/mountQueryBridge';
-import { startWorktreeWriterBridge } from './features/session/resolve/worktreeWriterBridge';
-import { startPrWriteBridge } from './features/review/prWriteBridge';
 import { useHiddenWindowPause } from './shared/hooks/useHiddenWindowPause';
 import { useProviderRefreshOnFocus } from './shared/hooks/useProviderRefreshOnFocus';
 import { useProviderAvailabilityChecks } from './shared/hooks/useProviderAvailabilityChecks';
@@ -60,16 +51,12 @@ import { useGithubPolling } from './features/integrations/github/hooks/useGithub
 import { useSessionFocusRecheck } from './features/session/hooks/useSessionFocusRecheck';
 import { useSessionPinsSync } from './features/workspace/hooks/useSessionPinsSync';
 import { useUpdaterPolling } from './features/updater/hooks/useUpdaterPolling';
-import { useAsyncSubscription } from './app/hooks/useAsyncSubscription';
+import { useBackgroundBridges } from './app/hooks/useBackgroundBridges';
 import { shellArrangement } from './app/shellArrangement';
 import { DrawerHost } from './app/components/DrawerHost';
 import { LazyHelpPanel } from './features/help/LazyHelpPanel';
 import { useShellRight } from './app/hooks/useShellRight';
-import { startLiveRunWatch } from './store/runtime/live-work/watchLiveRuns/startLiveRunWatch';
 import { selectIsSessionDraftShown } from './store/slices/sessionDraft/selectIsSessionDraftShown';
-
-const startAutoRuntimeLazily = async (): Promise<() => void> =>
-  (await import('./store/runtime/auto/startAutoRuntime')).startAutoRuntime();
 
 export const App = () => {
   const hydrate = useAppStore((s) => s.hydrate);
@@ -147,17 +134,7 @@ export const App = () => {
   useKeepFullScreenOnEscape();
   useUnhandledRejectionNotice();
   useHeaderPresence({ isShown: isShellShown && !isWorkspaceLauncherBranch });
-  useAsyncSubscription({ start: startCompanionBridge });
-  useAsyncSubscription({ start: startSessionReadsLater });
-  useAsyncSubscription({ start: listenOrphansSwept });
-  useAsyncSubscription({ start: listenWindowFacts });
-  useAsyncSubscription({ start: listenProjectMaterializeRequests });
-  useAsyncSubscription({ start: listenToolNeeds });
-  useAsyncSubscription({ start: listenMountCommands });
-  useAsyncSubscription({ start: startAutoRuntimeLazily });
-  useAsyncSubscription({ start: startLiveRunWatch });
-  useAsyncSubscription({ start: startWorktreeWriterBridge });
-  useAsyncSubscription({ start: startPrWriteBridge });
+  useBackgroundBridges();
 
   useAppShortcuts({
     armDeleteConfirm,

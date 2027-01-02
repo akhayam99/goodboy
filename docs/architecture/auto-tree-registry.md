@@ -191,7 +191,7 @@ windows from both acting.
 
 ## Wiring into the app
 
-`startAutoRuntime.ts` is the only place the pieces meet the app; `App.tsx`
+`startAutoRuntime.ts` is the only place the pieces meet the app; `useBackgroundBridges`
 starts it in every window. It registers the screens' ports, builds the real ports
 (`createRealAutoPorts.ts`), claims each tree it recovers, and drives every live
 tree every fifteen seconds, which renews the lease, until teardown.
