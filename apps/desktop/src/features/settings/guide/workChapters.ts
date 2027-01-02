@@ -13,7 +13,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'One window per workspace',
-        desc: 'Open each workspace in its own window, so switching never stops a running agent; while agents run, the switcher offers a new window. After a reload or an update, every window comes back.',
+        desc: 'In its own window, switching never stops a running agent; while agents run, the switcher offers a new one. Every window comes back after a reload or an update.',
       },
       {
         term: 'Add a project',
@@ -29,7 +29,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Repositories',
-        desc: 'On Workspace, Projects, it shows repos with something to pull, such as 3 behind, and pulls them. The count on Workspace in the sidebar says how many. Repos are fetched every 5 minutes, no local branch ever moves.',
+        desc: 'Workspace, Projects shows repos with something to pull, such as 3 behind, and pulls them. The count on Workspace in the sidebar says how many. They are fetched every 5 minutes, and no local branch moves.',
       },
     ],
     links: [
@@ -55,7 +55,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'One writer at a time',
-        desc: 'One session writes in a folder at a time. The next waits its turn.',
+        desc: 'One session writes in a folder, and the next waits its turn.',
       },
       {
         term: 'Changes',
@@ -152,7 +152,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'commits',
     group: 'daily',
     title: 'Commits',
-    lead: 'The Commits section of the Branch page shapes a branch before review: move, fixup, squash, reword or drop commits, each with Undo.',
+    lead: 'The Commits section of the Branch page shapes a branch before review, and every edit has Undo.',
     points: [
       {
         term: 'Shape the history',
@@ -218,7 +218,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Wireframes',
-        desc: 'Before drawing, two scouts read your code, one for screens and one for data. Compare two versions side by side.',
+        desc: 'Before drawing, two scouts read your code, one for screens, one for data. Compare two versions side by side.',
       },
     ],
     links: [],

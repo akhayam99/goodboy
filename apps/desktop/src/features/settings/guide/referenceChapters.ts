@@ -87,7 +87,7 @@ export const REFERENCE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rail and panes',
-        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.8' })} opens Home, Board, Tasks, Chat, Calendar, Workspace, Accounts and Settings, ${shortcutGlyphs('place.9')} ${NAMES.mail}, ${shortcutGlyphs('place.10')} ${NAMES.team}. ${shortcutGlyphs('sessions.toggle')} shows or hides the sidebar, ${shortcutGlyphs('innerColumn.toggle')} folds the page column.`,
+        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.8' })} opens Home, Board, Tasks, Chat, Calendar, Workspace, Accounts and Settings, ${shortcutGlyphs('place.9')} ${NAMES.mail}, ${shortcutGlyphs('place.10')} ${NAMES.team}. ${shortcutGlyphs('innerColumn.toggle')} folds the page column.`,
       },
       {
         term: 'Terminal',

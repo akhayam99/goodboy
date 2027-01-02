@@ -19,7 +19,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'What waits',
-        desc: 'The first thing that waits for you stands open, with its action in place. The next ones stand beside it.',
+        desc: 'The first thing that waits for you stands open, with its action in place and the next ones beside it.',
       },
       {
         term: 'Your day',
@@ -45,7 +45,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Session card',
-        desc: 'The title, the folder and one signal: an open question, a failed check, the pull request in its state color or what the agent is doing right now. Rest on it for age, issues and cost.',
+        desc: 'The title, the folder and one signal: an open question, a failed check, the pull request in its state color or what the agent does now. Rest on it for age, issues and cost.',
       },
       {
         term: 'Done and archived',
