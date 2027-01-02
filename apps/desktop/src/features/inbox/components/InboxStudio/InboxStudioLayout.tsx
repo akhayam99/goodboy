@@ -7,7 +7,7 @@ type Props = {
   readonly main: ReactNode;
   readonly drawer: ReactNode;
   readonly drawerKey?: string;
-  readonly drawerRef?: Ref<HTMLElement>;
+  readonly drawerRef?: Ref<HTMLDivElement>;
   readonly onCloseDrawer?: () => void;
 };
 

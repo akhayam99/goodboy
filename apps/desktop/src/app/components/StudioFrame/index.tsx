@@ -178,6 +178,7 @@ export const StudioFrame = ({
   const panel =
     drawerSpec?.node == null ? null : (
       <div
+        ref={drawerSpec.drawerRef}
         data-studio-motion={isClosing ? 'out' : hasEntered ? 'settled' : 'in'}
         className={cn('flex min-h-0 min-w-0 flex-1 flex-col', (isClosing || !hasEntered) && motion)}
       >
@@ -237,7 +238,6 @@ export const StudioFrame = ({
               detailResizeLabel: cellSpec.resizeLabel,
             })}
             {...(cellSpec?.drawerKey !== undefined && { detailKey: cellSpec.drawerKey })}
-            {...(cellSpec?.drawerRef !== undefined && { drawerRef: cellSpec.drawerRef })}
             {...(cellSpec?.sizing !== undefined && { detailSizing: cellSpec.sizing })}
             detailKind={detailKind}
           />

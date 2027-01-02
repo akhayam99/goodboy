@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import { READER_DRAWER_STORAGE_KEY, RIGHT_DRAWER_STORAGE_KEY } from '@goodboy/ui';
 import { PageCellShell } from '../../../../app/components/MockScene/scenes/PageCellShell';
+import { StudioFrame } from '../../../../app/components/StudioFrame';
 import { InboxStudioLayout } from './InboxStudioLayout';
 
 type ObserverCallback = (entries: ReadonlyArray<{ contentRect: { width: number } }>) => void;
@@ -79,6 +81,36 @@ describe('InboxStudioLayout', () => {
     render(shell({ drawer: 'record' }));
 
     expect(separator().getAttribute('aria-valuenow')).toBe(saved);
+  });
+
+  it.each([
+    ['alone, where the shell draws the panel', false],
+    ['in a cell, which draws its own panel', true],
+  ] as const)('reaches the fields of the open task from the page %s', (_place, isBoxed) => {
+    stubColumnWidth(1600);
+    const drawerRef = createRef<HTMLDivElement>();
+    const layout = (
+      <InboxStudioLayout
+        main={<p>rows</p>}
+        drawer={<textarea aria-label="Reply" />}
+        drawerRef={drawerRef}
+      />
+    );
+    render(
+      isBoxed ? (
+        <StudioFrame kind="inbox" placement="cell" isBoxed onClose={() => undefined}>
+          {layout}
+        </StudioFrame>
+      ) : (
+        <PageCellShell kind="inbox" leftRail={<nav aria-label="Places" />}>
+          {layout}
+        </PageCellShell>
+      ),
+    );
+
+    expect(drawerRef.current?.querySelector('textarea')).toBe(
+      screen.getByRole('textbox', { name: 'Reply' }),
+    );
   });
 
   it('closes the pane when the item is deselected', () => {

@@ -19,7 +19,7 @@ export type StudioDrawerSpec = {
   readonly onClose?: () => void;
   readonly ariaLabel: string;
   readonly resizeLabel: string;
-  readonly drawerRef?: Ref<HTMLElement>;
+  readonly drawerRef?: Ref<HTMLDivElement>;
   readonly sizing?: DrawerSizing;
 };
 
