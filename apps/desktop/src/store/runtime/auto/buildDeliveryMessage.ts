@@ -27,6 +27,7 @@ import {
   type LeadExchange,
   type MountPullRequestFact,
   type PickableMount,
+  type UserPayload,
   isLeadPlanOwner,
 } from '@goodboy/core/auto';
 import {
@@ -303,6 +304,18 @@ const earlierUserAsksOf = async ({
   return asks.slice(1);
 };
 
+type GivenParams = {
+  readonly payload: UserPayload;
+};
+
+const givenTextsOf = ({ payload }: GivenParams): ReadonlyArray<string> => {
+  const isForOneCall = (payload.permissionOnceAllows ?? []).length > 0;
+  if (!isForOneCall) {
+    return [carriedRequestOf({ payload, text: payload.text })];
+  }
+  return payload.userText === undefined ? [] : [payload.userText];
+};
+
 const answersGivenOf = async ({
   db,
   tree,
@@ -319,7 +332,7 @@ const answersGivenOf = async ({
     !current.has(String(row.id)) &&
     isUserPayload(row.payload) &&
     (row.payload.origin === 'permission' || row.payload.origin === 'answers')
-      ? [carriedRequestOf({ payload: row.payload, text: row.payload.text })]
+      ? givenTextsOf({ payload: row.payload })
       : [],
   );
 };
