@@ -38,7 +38,7 @@ const OWN_PROGRAMS: ReadonlyArray<string> = [true, false].flatMap((isWindows) =>
 
 const PREFIX_MARK = /:\*+(?: \*)?$/;
 
-const LAST_STAR = /(?::|\s)*\*+$/;
+const MARK_CHARS = ':* ';
 
 const ownVerbsOf = ({ verb }: VerbParams): ReadonlyArray<string> =>
   OWN_PROGRAMS.map((program) => `${program} query ${verb}`);
@@ -85,8 +85,23 @@ const withSpacedMark = ({ pattern }: PatternParams): PermissionRulePattern => ({
   }),
 });
 
+type TextParams = {
+  readonly text: string;
+};
+
+const withoutLastStar = ({ text }: TextParams): string => {
+  if (!text.endsWith('*')) {
+    return text;
+  }
+  let end = text.length;
+  while (end > 0 && MARK_CHARS.includes(text.charAt(end - 1))) {
+    end -= 1;
+  }
+  return text.slice(0, end);
+};
+
 const ruleSentenceOf = ({ rule }: RuleParams): string => {
-  const words = (rule.pattern.argsMatcher ?? '').trim().replace(LAST_STAR, '');
+  const words = withoutLastStar({ text: (rule.pattern.argsMatcher ?? '').trim() });
   const what = words === '' ? 'every command' : `"${words}"`;
   return rule.decision === 'deny'
     ? `A permission rule forbids ${what}`
