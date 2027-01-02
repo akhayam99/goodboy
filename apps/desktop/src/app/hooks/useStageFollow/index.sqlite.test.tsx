@@ -40,6 +40,7 @@ import { selectIsBoardShown } from '../../../shared/navigation/selectIsBoardShow
 import { selectStageViewIds } from '../../../shared/navigation/selectStageViewIds';
 import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
 import { useStageFollow } from '.';
+import { SHELL_STAGE_KEY } from '../../../store/slices/shellStage/shellStageKey';
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const LEDGER = brandId<SessionId>({ value: 'session-ledger-core' });
@@ -385,7 +386,14 @@ describe('useStageFollow', () => {
     dockGridOwner.take({ workspaceId: HARBORLINE });
     renderHook(() => useStageFollow());
     await openBrowserBeside();
-    vi.spyOn(storySqlite(), 'execute').mockRejectedValue(new Error('the disk is full'));
+    const db = storySqlite();
+    const execute = db.execute.bind(db);
+    vi.spyOn(db, 'execute').mockImplementation(async (sql, params) => {
+      if (params?.includes(SHELL_STAGE_KEY) === true) {
+        throw new Error('the disk is full');
+      }
+      return execute(sql, params);
+    });
 
     go({ sessionId: PAYMENTS });
 
