@@ -8,6 +8,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { aMountView } from '../testing/aMountView';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
@@ -123,12 +124,13 @@ describe('the rules an agent outside a Lead meets at the bridge', () => {
     await saveRule({ text: 'glab mr merge', projectId: LEDGER });
     useAppStore.setState({
       loadSessionMounts: async () => [
-        {
-          id: 'mount-ledger',
+        aMountView({
+          key: 'ledger',
           sessionId: SESSION,
           projectId: LEDGER,
+          projectName: 'ledger-core',
           branch: 'ak/ledger-export',
-        } as never,
+        }),
       ],
     });
 

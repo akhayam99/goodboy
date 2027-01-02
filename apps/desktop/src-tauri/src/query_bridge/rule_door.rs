@@ -9,7 +9,7 @@ use super::protocol::{BridgeError, VerbSpec, RULE_HOLDS};
 use crate::db::Db;
 
 const PATIENCE: Duration = Duration::from_secs(20);
-const RULES_UNREAD: &str = "Your permission rules couldn't be read";
+const RULES_UNREAD: &str = "No answer came from your permission rules";
 
 fn act_of(provider: &str, verb: &str) -> Option<&'static str> {
     match (provider, verb) {

@@ -1,4 +1,4 @@
-import { listHoldingRules } from '@goodboy/db';
+import { listHoldingRules } from '@goodboy/db/permission-rules';
 import { ruleAgainstOf, type RunAct } from '@goodboy/core/permissions';
 import type { ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
@@ -41,7 +41,7 @@ const actsOf = ({ request }: Params): ReadonlyArray<RunAct> => {
   }
 };
 
-const projectsOf = async ({ request }: Params): Promise<ReadonlyArray<ProjectId | null>> => {
+const ruleProjectIdsOf = async ({ request }: Params): Promise<ReadonlyArray<ProjectId | null>> => {
   if (request.projectId !== null) {
     return [request.projectId];
   }
@@ -59,7 +59,7 @@ export const executeRulesRequest = async ({ request }: Params): Promise<SeriesBr
     return { ok: false, error: `unhandled rules command: ${request.verb}` };
   }
   const lists = await Promise.all(
-    (await projectsOf({ request })).map((projectId) =>
+    (await ruleProjectIdsOf({ request })).map((projectId) =>
       listHoldingRules({
         db: tauriDatabase,
         workspaceId: request.workspaceId,

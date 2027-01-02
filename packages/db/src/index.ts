@@ -49,7 +49,6 @@ export {
   deleteWorkspace,
   upsertWorkspaceProfile,
 } from './queries/workspace';
-export { listHoldingRules } from './queries/permission-rules';
 export { mergeWorkspaces } from './queries/workspace-merge';
 export { insertWorkspaceWithProjects } from './queries/workspace-create';
 export {

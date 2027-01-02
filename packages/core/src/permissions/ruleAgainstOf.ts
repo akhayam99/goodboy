@@ -85,7 +85,7 @@ const withSpacedMark = ({ pattern }: PatternParams): PermissionRulePattern => ({
   }),
 });
 
-const sentenceOf = ({ rule }: RuleParams): string => {
+const ruleSentenceOf = ({ rule }: RuleParams): string => {
   const words = (rule.pattern.argsMatcher ?? '').trim().replace(LAST_STAR, '');
   const what = words === '' ? 'every command' : `"${words}"`;
   return rule.decision === 'deny'
@@ -107,5 +107,5 @@ export const ruleAgainstOf = ({ rules, act }: Params): string | null => {
       )
     );
   });
-  return rule === undefined ? null : sentenceOf({ rule });
+  return rule === undefined ? null : ruleSentenceOf({ rule });
 };

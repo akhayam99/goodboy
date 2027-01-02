@@ -1,4 +1,5 @@
-import { getSessionById, listHoldingRules, type AutoDelegation, type Database } from '@goodboy/db';
+import { getSessionById, type AutoDelegation, type Database } from '@goodboy/db';
+import { listHoldingRules } from '@goodboy/db/permission-rules';
 import { brandId, type PermissionRule, type ProjectId, type SessionId } from '@goodboy/types';
 
 export type HoldingRules = ReadonlyArray<PermissionRule> | null;
