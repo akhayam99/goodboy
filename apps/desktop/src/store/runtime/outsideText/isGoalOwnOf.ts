@@ -23,5 +23,6 @@ const plainSentencesOf = ({ text }: TextParams): ReadonlyArray<string> =>
 
 export const isGoalOwnOf = ({ goal, ownTexts }: Params): boolean => {
   const own = new Set(ownTexts.flatMap((text) => plainSentencesOf({ text })));
-  return plainSentencesOf({ text: goal }).every((sentence) => own.has(sentence));
+  const said = plainSentencesOf({ text: goal });
+  return said.length > 0 && said.every((sentence) => own.has(sentence));
 };
