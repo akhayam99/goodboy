@@ -26,7 +26,12 @@ import {
 } from '../../../store/storyHarness';
 import { sessionPlace } from '../../../store/slices/navigation/place';
 import { dockGridOwner } from '../../../store/slices/drawer/dockGridWrites';
+import type { StageViewId } from '../../../store/slices/shellStage/stagePlaceIds';
+import { focusStageView } from '../../../shared/navigation/focusStageView';
 import { openDestination } from '../../../shared/navigation/openDestination';
+import { openViewBeside } from '../../../shared/navigation/openViewBeside';
+import { selectIsBoardShown } from '../../../shared/navigation/selectIsBoardShown';
+import { selectStageViewIds } from '../../../shared/navigation/selectStageViewIds';
 import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
 import { useStageFollow } from '.';
 
@@ -61,6 +66,10 @@ beforeEach(async () => {
     currentSessionId: NOTIFY,
     shellStage: {},
     shellStageNotice: {},
+    shellStageFocus: null,
+    shellStageStudios: {},
+    openBoardWorkspaceId: null,
+    appStudio: null,
     undoStack: [],
   });
   await useAppStore.getState().openBesideOnStage({
@@ -99,12 +108,37 @@ const openBrowserBeside = async (): Promise<void> => {
   const placed = await useAppStore.getState().placeToolOnStage({
     workspaceId: HARBORLINE,
     key: 'browser',
-    soloId: null,
+    soloId: LEDGER,
     anchorId: LEDGER,
     side: 'left',
     title: 'Browser',
   });
   expect(placed.isDone).toBe(true);
+};
+
+type ViewParams = {
+  readonly viewId: StageViewId;
+};
+
+const shownIds = (): ReadonlyArray<string> => selectStageViewIds({ state: useAppStore.getState() });
+
+const openBeside = async ({ viewId }: ViewParams): Promise<void> => {
+  await act(async () => {
+    expect((await openViewBeside({ viewId })).isDone).toBe(true);
+  });
+};
+
+const showAlone = async ({ viewId }: ViewParams): Promise<void> => {
+  await act(async () => {
+    await useAppStore.getState().clearShellStage({ workspaceId: HARBORLINE });
+  });
+  act(() => focusStageView({ id: viewId }));
+};
+
+const undoOnce = async (): Promise<void> => {
+  await act(async () => {
+    expect(await useAppStore.getState().undoLastOperation({})).toBe(true);
+  });
 };
 
 describe('useStageFollow', () => {
@@ -142,6 +176,76 @@ describe('useStageFollow', () => {
 
     expect(idsOnStage()).toEqual([LEDGER, NOTIFY]);
     expect(useAppStore.getState().currentSessionId).toBe(NOTIFY);
+    expect(toolsOnPage()).toEqual(['browser']);
+  });
+
+  it('goes back to the page that had another session opened beside it', async () => {
+    renderHook(() => useStageFollow());
+    await showAlone({ viewId: '@mail' });
+    await openBeside({ viewId: '@team' });
+    await openBeside({ viewId: PAYMENTS });
+    expect(useAppStore.getState().currentSessionId).toBe(PAYMENTS);
+
+    await undoOnce();
+
+    expect(idsOnStage()).toEqual(['@mail', '@team']);
+    expect(shownIds()).toEqual(['@mail', '@team']);
+  });
+
+  it('goes back to the one session, with the Browser on its left', async () => {
+    dockGridOwner.take({ workspaceId: HARBORLINE });
+    renderHook(() => useStageFollow());
+    await showAlone({ viewId: LEDGER });
+    await openBrowserBeside();
+    await openBeside({ viewId: PAYMENTS });
+
+    await undoOnce();
+
+    expect(useAppStore.getState().currentSessionId).toBe(LEDGER);
+    expect(idsOnStage()).toEqual([LEDGER]);
+    expect(toolsOnPage()).toEqual(['browser']);
+  });
+
+  it('goes back to the session that was alone', async () => {
+    renderHook(() => useStageFollow());
+    await showAlone({ viewId: LEDGER });
+    await openBeside({ viewId: PAYMENTS });
+
+    await undoOnce();
+
+    expect(useAppStore.getState().currentSessionId).toBe(LEDGER);
+    expect(idsOnStage()).toEqual([]);
+  });
+
+  it('goes back to the page that was alone, and leaves the grid that waited as it was', async () => {
+    renderHook(() => useStageFollow());
+    act(() => openDestination({ id: 'board' }));
+    await openBeside({ viewId: PAYMENTS });
+    expect(idsOnStage()).toEqual(['@board', PAYMENTS]);
+
+    await undoOnce();
+
+    expect(useAppStore.getState().currentSessionId).toBeNull();
+    expect(selectIsBoardShown({ state: useAppStore.getState() })).toBe(true);
+    expect(idsOnStage()).toEqual([LEDGER, NOTIFY]);
+  });
+
+  it('draws the running tool after a reset, a session beside, and two Undo', async () => {
+    dockGridOwner.take({ workspaceId: HARBORLINE });
+    renderHook(() => useStageFollow());
+    await openBrowserBeside();
+    await act(async () => {
+      await useAppStore.getState().resetDockGrid({ workspaceId: HARBORLINE });
+    });
+    expect(toolsOnPage()).toEqual([]);
+    await openBeside({ viewId: PAYMENTS });
+
+    await undoOnce();
+    await undoOnce();
+
+    expect(idsOnStage()).toEqual([LEDGER, NOTIFY]);
+    expect(useAppStore.getState().currentSessionId).toBe(NOTIFY);
+    expect(shownIds()).toEqual([LEDGER, NOTIFY]);
     expect(toolsOnPage()).toEqual(['browser']);
   });
 

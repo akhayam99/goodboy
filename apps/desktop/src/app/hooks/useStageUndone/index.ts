@@ -1,18 +1,22 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { useAppStore } from '../../../store';
-import { sessionBackOf } from '../../../store/slices/shellStage/sessionBackOf';
-import { focusStageSession } from '../../../shared/navigation/focusStageSession';
+import { stagePlaceOfStudio } from '../../../store/slices/shellStage/stagePlaceOfStudio';
+import { viewBackOf } from '../../../store/slices/shellStage/viewBackOf';
+import { focusStageView } from '../../../shared/navigation/focusStageView';
+import { stageViewKeyOf } from '../../../shared/navigation/stageViewKeyOf';
 
 export const useStageUndone = (): void => {
   const undone = useAppStore((state) => state.shellStageUndone);
   const currentId = useAppStore((state) =>
-    state.appStudio === null ? state.currentSessionId : null,
+    state.appStudio === null || stagePlaceOfStudio({ kind: state.appStudio.kind }) !== null
+      ? stageViewKeyOf({ state })
+      : null,
   );
   const handledRef = useRef(undone);
   const openBack = useEffectEvent(() => {
-    const sessionId = undone === null ? null : sessionBackOf({ currentId, ...undone });
-    if (sessionId !== null) {
-      focusStageSession({ sessionId });
+    const id = undone === null ? null : viewBackOf({ currentId, ...undone });
+    if (id !== null) {
+      focusStageView({ id });
     }
   });
   useEffect(() => {
