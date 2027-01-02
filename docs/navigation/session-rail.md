@@ -457,7 +457,7 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   `StageKeyMove.sqlite.test.tsx` cover it. ⌘D stays the pin of the shown tab.
 - Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell, tools included, and move the keyboard
   with it (`focusStageCell`); `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
-  restores, while the page and not a tool has the focus (`isStageFocused`).
+  restores, while the page and not a tool has the focus (`isStageFocused`), two pages with no session included.
 - With two cells or more the focused cell draws the same `border-focus-ring` as a
   focused dock panel; the others keep `border-frame-edge`. One session draws none.
 - Maximize, Restore, Undo, Close pane and Open beside move the cells with the same motion as

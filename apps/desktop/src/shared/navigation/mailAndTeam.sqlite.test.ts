@@ -1,8 +1,11 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertSession, insertWorkspace } from '@goodboy/db';
-import { paneLeavesOf } from '@goodboy/ui';
+import { DOCK_FOCUS_PAGE, paneLeavesOf } from '@goodboy/ui';
 import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { sessionPlace } from '../../store/slices/navigation/place';
+import { closeSlot } from '../../app/hooks/useAppShortcuts/closeSlot';
+import { focusShellPanel } from '../shellFocus/focusShellPanel';
+import { toggleMaximizeShellPanel } from '../shellFocus/toggleMaximizeShellPanel';
 import { closeStageView } from './closeStageView';
 import { openDestination } from './openDestination';
 import { openStagePlace } from './openStagePlace';
@@ -68,6 +71,7 @@ beforeEach(async () => {
     openBoardWorkspaceId: null,
     shellStageFocus: null,
     shellStageStudios: {},
+    shellStageMaximized: {},
     appStudio: null,
   });
   dockGridOwner.take({ workspaceId: HARBORLINE });
@@ -133,6 +137,55 @@ describe('Mail and Team in one grid', () => {
 
     expect(savedIds()).toEqual([]);
     expect(state().appStudio?.kind).toBe('team');
+  });
+
+  it('closes the page with the focus on cmd shift W', async () => {
+    closeSlot({});
+
+    await vi.waitFor(() => expect(savedIds()).toEqual([]));
+    expect(state().appStudio?.kind).toBe('mail');
+  });
+
+  it('closes Mail on cmd shift W when Mail has the focus', async () => {
+    openDestination({ id: 'mail' });
+
+    closeSlot({});
+
+    await vi.waitFor(() => expect(savedIds()).toEqual([]));
+    await vi.waitFor(() => expect(state().appStudio?.kind).toBe('team'));
+  });
+
+  it('leaves the docked Browser open when cmd shift W closes Team', async () => {
+    state().openDrawer({ kind: 'browser', sessionId: null, payload: null });
+    openDestination({ id: 'team' });
+    focusShellPanel({ key: DOCK_FOCUS_PAGE });
+
+    closeSlot({});
+
+    await vi.waitFor(() => expect(savedIds()).toEqual([]));
+    expect(
+      state()
+        .drawerGrid.columns.flat()
+        .map(({ kind }) => kind),
+    ).toEqual(['browser']);
+  });
+
+  it('maximizes the page with the focus, then restores it', () => {
+    toggleMaximizeShellPanel({});
+    expect(state().shellStageMaximized[HARBORLINE]).toBe('@team');
+
+    toggleMaximizeShellPanel({});
+    expect(state().shellStageMaximized[HARBORLINE] ?? null).toBeNull();
+  });
+
+  it('leaves the grid alone under Settings', () => {
+    state().navigate({ studio: { kind: 'settings', focus: { scope: 'home' } } });
+
+    closeSlot({});
+    toggleMaximizeShellPanel({});
+
+    expect(savedIds()).toEqual(['@mail', '@team']);
+    expect(state().shellStageMaximized[HARBORLINE] ?? null).toBeNull();
   });
 
   it('waits while a session shows alone, and comes back with either page', () => {
