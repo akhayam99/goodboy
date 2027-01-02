@@ -25,7 +25,7 @@ export const TranscriptTurn = ({ meetingId, turn, names, invitees, isTranscribin
         invitees={invitees}
       />
     ) : (
-      <span className="px-2 text-meta text-muted-foreground">{turn.label}</span>
+      <span className="text-meta text-muted-foreground">{turn.label}</span>
     )}
     <ul className="flex min-w-0 flex-col">
       {turn.lines.map((line) => (
