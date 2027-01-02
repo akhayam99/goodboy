@@ -314,6 +314,7 @@ export const GUIDE_CONTROLS: Readonly<
     'How far it goes': {
       'Runs with a Lead': 'features/workflows/levelSettingCopy.ts',
       Initiative: 'features/workspace/rulesSection.ts',
+      'Permission rules': 'features/permissions/permissionRulesLabel.ts',
     },
     'First check and stop': {
       'Switch to': 'features/auto/chat/holdCardOf.ts',
