@@ -138,7 +138,7 @@ once grants. If the failed attempt already called a tool, the once grants stay
 behind and the card asks again (`answersLeftOf`). The answer paths and the Lead's delivered turn pass
 `NO_RESOLVED_ASKS`, since their text already says it.
 
-## The Permissions page
+## Where the rules are
 
 **Workspace › Rules › Initiative** lists the rules, adds one inline (`Add
 rule`: Allow or Never, a command prefix, this workspace or all), and shows the

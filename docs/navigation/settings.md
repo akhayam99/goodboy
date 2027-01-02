@@ -112,9 +112,11 @@ through one mapper, `workspaceAddressOf` (`features/workspace/`): Projects,
 `track-with-git`, `dev-project`, `folder-options` and `details` (with the details
 form) open the Projects tab, `models` and every model task id open the Models tab,
 `workflows` opens the Workflows tab, and the rest open Rules at its section
-(`profile` to About you, `general` to Initiative, `permissions`, `trust` and
-`security-findings` to Permissions, `branches` and `after-merge` to Branches,
-`review-replies` to Replies and commits). An unknown id opens Projects.
+(`general`, `permissions`, `trust` and `security-findings` to Initiative, lighting the
+row they meant, `spending` to Limits, `branches` and `after-merge` to Branches,
+`review-replies` to Replies and commits). An unknown id opens Projects. `about-you`
+and `profile` come the other way: `workspaceStudioOf` opens them on About you, in
+Settings.
 
 Inside Settings, `appSectionOf` opens the old `updates` id on **Updates and backup**
 and `advanced` on **Editor, terminal, git**; an unknown id opens the first page.

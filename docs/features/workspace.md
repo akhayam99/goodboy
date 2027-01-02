@@ -290,7 +290,7 @@ Open **Workspace** in **Places**, after Calendar, to see the workspace you are i
 
 **Rules** has five sections, and each opens with what it is for.
 
-- **Initiative** is the one place for how far agents go: how much they ask, pull requests and merging, your permission rules, the repositories you trust, recent decisions and secrets found in saved scripts.
+- **Initiative** is the one place for how far agents go: how much they ask, pull requests and merging, and your permission rules. It also holds the repositories you trust, recent decisions and secrets found in saved scripts.
 - **Limits** holds the limit of a run, and opens the two others: the month of an agent account and one session.
 - **Instructions** is one text: what every agent here should always do. If another window changes it while you write, nothing is replaced: press **Keep mine** or **Use the other text**.
 - **Branches** holds the names, what is left after a merge, and how a fix lands.
