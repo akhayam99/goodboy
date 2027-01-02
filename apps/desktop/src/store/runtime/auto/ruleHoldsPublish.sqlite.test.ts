@@ -320,6 +320,17 @@ describe('a pull request and its merge under a rule', () => {
     expect(world.state.ports.autoMerges).toHaveLength(1);
   });
 
+  it('still names the rule when GitHub refuses the merge you allowed', async () => {
+    const world = await worldOf({ rules: [{ text: 'gh pr merge *' }], merging: 'green' });
+    await runChild({ world, role: 'scribe' });
+    world.state.ports.setAutoMergeOutcome(new Error('the checks are not set up'));
+
+    await expect(allowFirst(world)).rejects.toThrow('the checks are not set up');
+
+    const [bar] = (await viewsOf(world)).flatMap((view) => askBarsOf({ view }));
+    expect(bar?.detail).toContain('A permission rule forbids "gh pr merge".');
+  });
+
   it('never merges where the workspace never merges, rule or not', async () => {
     const world = await worldOf({ rules: [{ text: 'gh pr merge *' }], merging: 'never' });
     await runChild({ world, role: 'scribe' });

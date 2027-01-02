@@ -89,8 +89,8 @@ rule: `A permission rule forbids "git push"`. The answer counts for that push on
 - `planPublish` asks when it plans, and a remembered force push answer does not count
   then. `pushSettledPublish` asks again right before the push, for a rule saved
   meanwhile. Rules that can't be read hold the push.
-- A push you press yourself goes as it always did: **Push**, **Retry push**, **Push
-  now**, and the Branch page.
+- A push you press yourself goes as it always did: **Push**, **Push now**, and the
+  Branch page. **Retry push** on a force push is planned again, so a rule asks again.
 
 ### The kind of push
 

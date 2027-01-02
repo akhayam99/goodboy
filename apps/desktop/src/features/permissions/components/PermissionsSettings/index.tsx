@@ -94,7 +94,6 @@ export const PermissionsSettings = ({ workspaceId, trust, secrets }: Props) => {
         >
           <p className="text-ui text-muted-foreground">
             Of the agents, only Claude agents keep to them. A push, a pull request or a merge that
-            Of the agents, only Claude agents keep to them. A push, a pull request or a merge that
             goes against one waits for you. Each one is for this workspace or for all of them. Read
             only wins over an Allow.
           </p>

@@ -34,6 +34,7 @@ describe('ruleAgainstOf', () => {
     'git push',
     'git push *',
     'git push:*',
+    'git push:* *',
     'git push*',
     'git push origin *',
     'git push -u *',
@@ -42,6 +43,7 @@ describe('ruleAgainstOf', () => {
     'git push origin ak/ledger-export',
     'git *',
     'git:*',
+    'git:* *',
     '"$GOODBOY_BIN" query github push *',
   ])('a rule on "%s" holds a plain push', (text) => {
     expect(ruleAgainstOf({ rules: [ruleOf({ text })], act: PLAIN })).toContain(

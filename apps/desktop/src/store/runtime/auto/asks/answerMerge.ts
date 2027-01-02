@@ -66,6 +66,11 @@ const sayNo = async ({ ctx, hold }: HoldParams): Promise<AskAnswerResult> => {
   return 'declined';
 };
 
+type RuleParams = Pick<MergeHold, 'merge'>;
+
+const ruleKeptOf = ({ merge }: RuleParams) =>
+  merge.rule === undefined ? {} : { rule: merge.rule };
+
 type FailedParams = HoldParams & {
   readonly reason: string;
 };
@@ -90,7 +95,11 @@ const settleFailedYes = async ({ ctx, hold, reason }: FailedParams): Promise<str
   if (now.isOn) {
     await turnOffOnHost({ ctx, hold });
   }
-  await writeMerge({ ctx, hold, next: { state: 'asked', method, sha: online } });
+  await writeMerge({
+    ctx,
+    hold,
+    next: { state: 'asked', method, sha: online, ...ruleKeptOf({ merge }) },
+  });
   throw new Error(online === sha ? reason : NEWER_COMMIT);
 };
 
@@ -126,7 +135,13 @@ const sayYes = async ({ ctx, hold }: HoldParams): Promise<AskAnswerResult> => {
   }
   const leaving: MergeHold = {
     ...hold,
-    merge: { state: 'turning_on', method, sha, startedAt: ctx.now() },
+    merge: {
+      state: 'turning_on',
+      method,
+      sha,
+      startedAt: ctx.now(),
+      ...ruleKeptOf({ merge }),
+    },
   };
   const isStarted = await writeMerge({
     ctx,
@@ -141,7 +156,13 @@ const sayYes = async ({ ctx, hold }: HoldParams): Promise<AskAnswerResult> => {
   const isSaved = await writeMerge({
     ctx,
     hold: leaving,
-    next: { state: 'on', method, sha, ...(enabledAt !== null && { enabledAt }) },
+    next: {
+      state: 'on',
+      method,
+      sha,
+      ...(enabledAt !== null && { enabledAt }),
+      ...ruleKeptOf({ merge }),
+    },
     guards: [liveTreeGuard({ ctx, delegation })],
   }).catch((error: unknown) => {
     throw new Error(

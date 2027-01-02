@@ -36,7 +36,7 @@ const OWN_PROGRAMS: ReadonlyArray<string> = [true, false].flatMap((isWindows) =>
   Object.values(queryProgramOf({ isWindows })),
 );
 
-const PREFIX_MARK = /:\*+$/;
+const PREFIX_MARK = /:\*+(?: \*)?$/;
 
 const LAST_STAR = /(?::|\s)*\*+$/;
 
