@@ -423,6 +423,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
             isStepHidden={isFormLeading}
             isSetupOfferShown={!isChanges}
             baseRow={baseRow}
+            isOverReader={tab === 'pr' || tab === 'checks'}
           >
             {body()}
           </BranchBody>
