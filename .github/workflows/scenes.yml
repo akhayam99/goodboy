@@ -18,12 +18,7 @@ jobs:
   scenes:
     name: scene measures ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ github.event_name == 'push' && 20 || 40 }}
-    outputs:
-      red_1: ${{ steps.verdict.outputs.red_1 }}
-      red_2: ${{ steps.verdict.outputs.red_2 }}
-      red_3: ${{ steps.verdict.outputs.red_3 }}
-      red_4: ${{ steps.verdict.outputs.red_4 }}
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -54,27 +49,11 @@ jobs:
           chrome="$(command -v google-chrome)"
           VALIDATE_CHROME="$chrome" node scripts/validate-scenes.mjs --app http://127.0.0.1:5230 --ready-only
       - name: scene measures
-        id: measures
-        continue-on-error: true
-        timeout-minutes: ${{ github.event_name == 'push' && 14 || 32 }}
-        env:
-          PART: ${{ matrix.part }}
-          SKIP: ${{ github.event_name == 'push' && 'menus' || 'none' }}
-        run: |
-          VALIDATE_CHROME="$(command -v google-chrome)" node scripts/validate-scenes.mjs --app http://127.0.0.1:5230 --skip "$SKIP" --part "$PART"
-      - name: the layout measures ran to the end
-        if: ${{ !cancelled() }}
-        env:
-          MEASURED: ${{ steps.measures.outputs.measured }}
-        run: test "$MEASURED" = yes
-      - name: scene measures verdict
-        id: verdict
-        if: always() && steps.measures.outcome == 'failure'
+        timeout-minutes: 32
         env:
           PART: ${{ matrix.part }}
         run: |
-          echo "red_${PART%%/*}=yes" >> "$GITHUB_OUTPUT"
-          echo "::error title=scene measures::the measures step failed or timed out, see its log and the run summary"
+          VALIDATE_CHROME="$(command -v google-chrome)" node scripts/validate-scenes.mjs --app http://127.0.0.1:5230 --part "$PART"
       - name: stop preview
         if: always()
         run: |
@@ -85,7 +64,7 @@ jobs:
   report:
     name: report red scene measures
     needs: scenes
-    if: ${{ !cancelled() && github.event_name != 'workflow_dispatch' && (needs.scenes.result == 'failure' || contains(toJSON(needs.scenes.outputs), 'yes')) }}
+    if: ${{ failure() && github.event_name != 'workflow_dispatch' }}
     concurrency:
       group: scenes-report-issue
       cancel-in-progress: false

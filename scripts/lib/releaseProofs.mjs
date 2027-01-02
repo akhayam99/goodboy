@@ -72,7 +72,7 @@ export const RELEASE_PROOFS = [
     jobs: sharesOf({
       name: 'scene measures',
       count: 4,
-      step: 'the layout measures ran to the end',
+      step: 'scene measures',
     }),
   }),
 ];

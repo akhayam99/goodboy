@@ -211,9 +211,6 @@ export const reportOutcome = ({ failures, crash, startedAt }) => {
       console.log(line);
     }
   }
-  if (process.env.GITHUB_OUTPUT && crash === null) {
-    appendFileSync(process.env.GITHUB_OUTPUT, 'measured=yes\n');
-  }
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(
       process.env.GITHUB_STEP_SUMMARY,

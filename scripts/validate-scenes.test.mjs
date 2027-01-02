@@ -17,7 +17,6 @@ import {
   measureInPart,
   measureScene,
   notReadyFailure,
-  reportOutcome,
   parseDevToolsPort,
   partOf,
   appendStderrTail,
@@ -289,47 +288,6 @@ describe('measureInPart', () => {
         }),
       /the probe is broken/,
     );
-  });
-});
-
-describe('reportOutcome', () => {
-  const outputOf = ({ crash }) => {
-    const folder = mkdtempSync(join(tmpdir(), 'scene-outcome-'));
-    const file = join(folder, 'output');
-    writeFileSync(file, '');
-    const { GITHUB_ACTIONS, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } = process.env;
-    process.env.GITHUB_OUTPUT = file;
-    delete process.env.GITHUB_ACTIONS;
-    delete process.env.GITHUB_STEP_SUMMARY;
-    try {
-      reportOutcome({
-        failures: [{ scene: 'board', check: 'too wide' }],
-        crash,
-        startedAt: Date.now(),
-      });
-      return readFileSync(file, 'utf8');
-    } finally {
-      for (const [name, value] of Object.entries({
-        GITHUB_ACTIONS,
-        GITHUB_OUTPUT,
-        GITHUB_STEP_SUMMARY,
-      })) {
-        if (value === undefined) {
-          delete process.env[name];
-        } else {
-          process.env[name] = value;
-        }
-      }
-      rmSync(folder, { recursive: true, force: true });
-    }
-  };
-
-  it('says it measured everything even when a measure failed', () => {
-    assert.equal(outputOf({ crash: null }), 'measured=yes\n');
-  });
-
-  it('never says so after a crash, so a crash is no proof for a release', () => {
-    assert.equal(outputOf({ crash: new Error('the probe is broken') }), '');
   });
 });
 

@@ -366,24 +366,21 @@ violation baselines.
 ### Scene measures
 
 `.github/workflows/scenes.yml` runs on every push to `main`, at night and on
-demand, in four parts side by side (`--part 2/4`, one measure in four). It does
-not run on a pull request: the measures failed there on every run for a month and
-the job stayed green, so nobody could tell a new fault from an old one. A red
-measure opens one issue labeled `scenes`, or rewrites the open one.
+demand, in four parts side by side (`--part 2/4`, one measure in four), the menu
+sweep included. It does not run on a pull request. A red measure turns the job red,
+opens one issue labeled `scenes`, or rewrites the open one, and stops a release: the
+step is one of its proofs ([release.md](release.md)). So a finding is fixed where it
+is wrong, in the app or in the rule, and a rule takes its number from a token or from
+these docs, never from the screen it measures.
 
-It has three kinds of step. `chrome ready` (the mock
+`chrome ready` (the mock
 preview answers, Chrome starts, the warm-up scene renders; `--ready-only` runs
-just this) is a normal step: when it fails the job is red, so an infrastructure
-fault never looks like a pass. A Chrome start gets 30 s and three tries with a
+just this) comes first, so an infrastructure
+fault has its own name. A Chrome start gets 30 s and three tries with a
 fresh profile, stops early when Chrome exits, and a failure prints the tail of
-Chrome's stderr. `scene measures` is advisory
-(`continue-on-error` on the step) until the faults it finds today are fixed. Its
-findings are one `::error`
+Chrome's stderr. The findings of `scene measures` are one `::error`
 annotation per failure (the first ten, then a count), the failing scene ids and
-the run time in the run summary, and a final `::error` when the step failed or
-timed out. A crash that names no scene prints `scene measures: crashed`, and the step
-`the layout measures ran to the end` turns the job red: a run that crashed or timed out measured
-nothing, and a release does not take it as a proof.
+the run time in the run summary. A crash that names no scene prints `scene measures: crashed`.
 
 A measure that saw nothing is a failure. `open` throws `scene <id>: did not
 become ready` after three tries, and the run records it as a failure of that
@@ -401,8 +398,7 @@ empty `VALIDATE_CHROME` falls back to the default path.
 Probes and their ready selectors must follow the markup: a selector the app no
 longer renders is reported by the next run, never skipped. `--only core` runs
 the activity and inbox probes without the menu sweep, and `--skip menus` runs every
-probe but the sweep. The sweep opens every scene of `scenes.txt`, so a push runs
-with `--skip menus` and the night keeps it. Run `pnpm validate:scenes --only
+probe but the sweep, which opens every scene of `scenes.txt`. Run `pnpm validate:scenes --only
 <probe>` before you push a change to a layout that a probe measures.
 
 ### Frame probe

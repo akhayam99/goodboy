@@ -36,9 +36,9 @@ There are three targets, all attached to the same draft release:
   The same tree means the same workflow files. A check that still runs is waited
   for, up to 50 minutes. When one is missing or red the job fails, names it and
   prints the `gh workflow run <file> --ref <tag>` that makes it good; then run the
-  failed jobs of the release again. The layout measures of the scenes count when
-  they ran to the end: their findings, a scene that never got ready included, are
-  advisory, and the menu sweep runs at night only ([testing.md](testing.md)). The
+  failed jobs of the release again. The layout measures of the scenes and the menu
+  sweep count like any other check: a red one, or a scene that never gets ready, stops the
+  release ([testing.md](testing.md)). The
   Windows checks stop nothing: one that is not green is a warning of the job
   (`ADVISORY_PROOFS`).
 - The `build` job has no secret and a read-only token. It compiles
