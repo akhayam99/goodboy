@@ -1008,6 +1008,7 @@ describe('the frame probe scene list', () => {
       'branch-commits',
       'branch-files',
       'branch-open',
+      'grid-places&cells=@mail,@chat,@tasks',
     ]) {
       assert.ok(ids.includes(scene), scene);
     }

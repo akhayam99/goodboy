@@ -28,6 +28,13 @@ export const FRAME_SCENES = [
   { scene: 'branch-commits', rail: null },
   { scene: 'branch-files', rail: null },
   { scene: 'branch-open', rail: null },
+  { scene: 'grid-live', rail: null },
+  { scene: 'grid-live&places=board', rail: null },
+  { scene: 'grid-live&views=2&tools=browser,terminal', rail: null },
+  { scene: 'grid-places', rail: null },
+  { scene: 'grid-places&cells=@mail,@team', rail: null },
+  { scene: 'grid-places&cells=@mail,@chat,@tasks', rail: null },
+  { scene: 'grid-places&cells=@calendar,0', rail: null },
 ];
 
 export const frameSceneVariants = ({ entry }) => {
@@ -143,7 +150,10 @@ export const frameProbe = async () => {
   );
   const stageElement = document.querySelector('[data-chat-stage]');
   const detailElement =
-    document.querySelector('[data-studio-detail]') ?? sheetElement ?? document.body;
+    stageElement?.closest('[data-studio-detail]') ??
+    document.querySelector('[data-studio-detail]') ??
+    sheetElement ??
+    document.body;
   const sheet = box(sheetElement);
   const slots = [...document.querySelectorAll('[data-slot]')]
     .filter((element) => sheetElement !== null && sheetElement.contains(element))
