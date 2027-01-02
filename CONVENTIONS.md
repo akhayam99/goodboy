@@ -147,7 +147,7 @@ Branch protection is a repository setting the repo cannot read, so this table is
 - `tests`: the near tests, up to three imports away from a changed file (`NEAR_STEPS`). It prints how many farther tests it leaves to CI. When the change reaches every test it runs the guards and the changed tests, and `--whole` runs all.
 - `rust`: `cargo fmt --check` and `cargo check`.
 
-The answer of a step is kept by content, for the day, also for another worktree of the same clone. It ends with a changed or new file, another base, install, Node or variable that counts (`envThatCounts.mjs`), and nothing is kept when a file was written while it ran. It can't see a tool of your machine or an edit inside `node_modules`, and a test red by chance stays red: `--fresh` runs again. `GOODBOY_CHECK_QUEUE` names a command that waits for a turn on a shared machine.
+The answer of a step is kept by content, for the day, also for another worktree of the same clone. It ends with a changed or new file, another base, install, Node or variable that counts (`envThatCounts.mjs`), and when a file was written while it ran the answer is `check not sure`, a red exit, and nothing is kept. It can't see a tool of your machine or an edit inside `node_modules`, and a test red by chance stays red: `--fresh` runs again. `GOODBOY_CHECK_QUEUE` names a command that waits for a turn on a shared machine.
 
 The near tests follow the quick plan (`quickPlanOf` in `scripts/ci-changes.mjs`):
 

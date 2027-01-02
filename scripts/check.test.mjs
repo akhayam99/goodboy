@@ -87,6 +87,11 @@ describe('the tests of a change', () => {
     });
   });
 
+  it('keeps a test whose path holds a space', () => {
+    const { paths } = testPlanOf({ plan: ['core src/two words.test.ts'], changed: [] });
+    assert.deepEqual(paths, ['packages/core/src/two words.test.ts']);
+  });
+
   it('runs the guards and the changed tests when the change reaches every test', () => {
     const changed = ['apps/desktop/src/test/a.ts', 'packages/core/src/b.test.ts'];
     const { paths, note } = testPlanOf({ plan: ['scope full'], changed });
@@ -122,6 +127,17 @@ describe('checkSteps', () => {
     assert.deepEqual(stepsOf({ changed: [CLIP] }), [
       ...['format', 'rules', 'baselines', 'lint', 'types', 'tests'],
     ]);
+  });
+
+  it('refuses a path that has no vitest tests, never a green for nothing', () => {
+    assert.throws(
+      () =>
+        checkSteps({
+          ...{ names: ['tests'], root: '.', base: 'a', head: 'a', changed: [], files: [] },
+          ...{ paths: ['scripts/gate.test.mjs'], workers: '2' },
+        }),
+      /no vitest tests under scripts\/gate\.test\.mjs/,
+    );
   });
 
   it('runs a step that is asked by name even with no change', () => {

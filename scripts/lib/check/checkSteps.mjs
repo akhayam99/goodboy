@@ -74,7 +74,9 @@ export const testPlanOf = ({ plan, changed }) => {
     };
   }
   const paths = plan.flatMap((line) => {
-    const [name, path = ''] = line.split(' ');
+    const at = line.indexOf(' ');
+    const name = line.slice(0, at);
+    const path = line.slice(at + 1);
     const folder = name === 'desktop' ? DESKTOP : `packages/${name}`;
     return /\.test\.tsx?$/.test(path) ? [`${folder}/${path}`] : [];
   });
@@ -90,7 +92,17 @@ const readPlan = ({ root, base, changed }) =>
     maxBuffer: 64 * 1024 * 1024,
   }).split('\n');
 
+const requireTestedPackage = ({ paths }) => {
+  const outside = paths.filter((path) => packageOf({ path }) === null);
+  if (outside.length > 0) {
+    throw new Error(
+      `no vitest tests under ${outside.join(', ')}, use node --test for a file of scripts`,
+    );
+  }
+};
+
 const testsOf = ({ root, base, changed, paths, workers, isWhole }) => {
+  requireTestedPackage({ paths });
   const plan =
     paths.length > 0
       ? { paths, note: '' }

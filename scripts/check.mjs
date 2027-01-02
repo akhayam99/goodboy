@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, globSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LONG_STEPS, STEP_NAMES, checkSteps } from './lib/check/checkSteps.mjs';
@@ -193,9 +193,11 @@ const main = ({ args }) => {
     return waitTurn({ queue, args });
   }
   const packageDirs = packageDirsOf({ root: ROOT });
+  const ownIndex = join(ROOT, LOG_DIR, `index-${process.pid}`);
+  process.on('exit', () => rmSync(ownIndex, { force: true }));
   const envOf = ({ step }) =>
     READ_TRACKED_FILES.includes(step.name)
-      ? { GIT_INDEX_FILE: indexWithNewFiles({ root: ROOT, path: join(ROOT, LOG_DIR, 'index') }) }
+      ? { GIT_INDEX_FILE: indexWithNewFiles({ root: ROOT, path: ownIndex }) }
       : { CARGO_TARGET_DIR: cargoFolderOf({ root: ROOT }) };
   const isSameContent = () =>
     !isWrittenSince({ root: ROOT, time: startedAt }) && contentKeyOf({ root: ROOT }) === content;
@@ -220,8 +222,10 @@ const main = ({ args }) => {
     return verdict.isRed;
   });
   const green = planned.length - red.length;
-  if (!isSameContent()) {
-    console.log('files changed while it ran: this answer is for the files before, check again');
+  const isStale = !isSameContent();
+  if (isStale && red.length === 0) {
+    console.log('check not sure: files changed while it ran, run it again');
+    return 1;
   }
   if (red.length === 0) {
     console.log(`check ok: ${green} green`);
