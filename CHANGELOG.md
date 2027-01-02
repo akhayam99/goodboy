@@ -66,6 +66,9 @@ Goodboy asks GitHub less at launch and while you're offline. A refresh you press
 - Fixed Next offering a pull request, or the removal of a worktree, for a branch with an open request on GitLab or Bitbucket. <!-- gb area=review pr=3038 -->
 - Fixed a mailbox or a calendar that had stopped and still said Connected in Accounts. <!-- gb area=integrations pr=3038 -->
 - Fixed the title of the Calendar cut on a narrow page. <!-- gb area=app pr=3038 -->
+- Fixed menus that opened to one row or to nothing. A single action is now a button. <!-- gb area=app pr=3038 -->
+- Fixed the text of a pull request cut under the page head. <!-- gb area=review pr=3038 -->
+- Fixed the branch missing from the head of an agent's page. <!-- gb area=agents pr=3038 -->
 
 ## Goodboy v0.78.1
 
