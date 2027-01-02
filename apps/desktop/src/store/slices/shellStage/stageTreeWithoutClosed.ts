@@ -3,11 +3,11 @@ import { paneIsGridOf } from '@goodboy/ui/pane-grid';
 
 type Params = {
   readonly tree: PaneNode | null;
-  readonly openKeys: ReadonlyArray<string>;
+  readonly shownKeys: ReadonlyArray<string>;
 };
 
-export const stageTreeWithoutClosed = ({ tree, openKeys }: Params): PaneNode | null => {
-  const closed = paneToolsOf({ tree }).filter((tool) => !openKeys.includes(tool.key));
+export const stageTreeWithoutClosed = ({ tree, shownKeys }: Params): PaneNode | null => {
+  const closed = paneToolsOf({ tree }).filter((tool) => !shownKeys.includes(tool.key));
   if (closed.length === 0) {
     return tree;
   }

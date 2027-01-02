@@ -62,7 +62,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         ? change({
             tree: stageTreeWithoutClosed({
               tree,
-              openKeys: get().drawerGrid?.stage?.keys ?? [],
+              shownKeys: get().drawerGrid?.stage?.keys ?? [],
             }),
           })
         : change({ tree });
