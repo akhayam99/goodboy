@@ -36,18 +36,27 @@ const PULL_REQUEST: ResultPullRequest = {
   startedAt: null,
 };
 
-const implementer = aDelegation({
-  key: 'implementer',
-  role: 'implementer',
-  state: 'settled',
-  outcome: 'completed',
-  settledAt: 1_000,
-  result: {
-    declared: { summary: 'Added the CSV export.' },
-    verified: { changedFiles: [], checks: [], publish: PUSH },
-    cost: { usd: 0.42, basis: 'reported' },
-  },
-});
+type Params = {
+  readonly rule?: string;
+};
+
+const implementerOf = ({ rule }: Params) =>
+  aDelegation({
+    key: 'implementer',
+    role: 'implementer',
+    state: 'settled',
+    outcome: 'completed',
+    settledAt: 1_000,
+    result: {
+      declared: { summary: 'Added the CSV export.' },
+      verified: {
+        changedFiles: [],
+        checks: [],
+        publish: rule === undefined ? PUSH : { ...PUSH, rule },
+      },
+      cost: { usd: 0.42, basis: 'reported' },
+    },
+  });
 
 const scribe = aDelegation({
   key: 'scribe',
@@ -80,7 +89,7 @@ const pullRequestGrantOf = ({ treeId }: GrantParams): AutoGrant => ({
   createdAt: 1_200,
 });
 
-export const workLeadPushView = (): AutoTreeView => {
-  const view = aView({ phase: 'waiting', delegations: [implementer, scribe] });
+export const workLeadPushView = ({ rule }: Params = {}): AutoTreeView => {
+  const view = aView({ phase: 'waiting', delegations: [implementerOf({ rule }), scribe] });
   return { ...view, grantAsks: [pullRequestGrantOf({ treeId: view.tree.id })] };
 };

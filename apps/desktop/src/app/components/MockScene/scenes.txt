@@ -1536,6 +1536,7 @@ word-hint-long-dark
 work-lead-dependency
 work-lead-plan
 work-lead-push
+work-lead-push-rule
 work-lead-working
 workflow
 workflow-studio
