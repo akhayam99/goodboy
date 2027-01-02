@@ -43,10 +43,7 @@ export const GridPlacesScene = () => {
       }
       return EMPTY_LISTS.includes(command) ? [] : answer({ command, payload });
     });
-    useAppStore.setState({
-      navigate: useAppStore.getInitialState().navigate,
-      setCurrentSession: useAppStore.getInitialState().setCurrentSession,
-    });
+    useAppStore.setState({ navigate: useAppStore.getInitialState().navigate });
     dockGridOwner.take({ workspaceId: WORKSPACE_ID });
     setIsReady(true);
     void openViews();
