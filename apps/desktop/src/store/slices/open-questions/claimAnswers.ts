@@ -41,15 +41,20 @@ export type ClaimedAnswers = Readonly<{
 const AGENT_PROVENANCE =
   "  Source: an agent answered this on the user's behalf. Treat it as the user's own answer.";
 
+const USER_PROVENANCE = '  Source: the user answered this.';
+
+const LINE_OF_THE_LIST = /\n(?=- Q: | {2}Source: )/g;
+
 const claiming = new Map<string, Promise<unknown>>();
 
 const answersTextOf = ({ questions }: Pick<ClaimParams, 'questions'>): string => {
   const lines = ['Answers to open questions:'];
+  const hasAgentAnswer = questions.some((question) => question.answerSource === 'agent');
   for (const question of questions) {
     lines.push(`\n- Q: ${question.text.replace(/\s+/g, ' ')}`);
-    lines.push(`  A: ${question.userAnswer ?? ''}`);
-    if (question.answerSource === 'agent') {
-      lines.push(AGENT_PROVENANCE);
+    lines.push(`  A: ${(question.userAnswer ?? '').replace(LINE_OF_THE_LIST, '\n    ')}`);
+    if (hasAgentAnswer) {
+      lines.push(question.answerSource === 'agent' ? AGENT_PROVENANCE : USER_PROVENANCE);
     }
   }
   return lines.join('\n');
