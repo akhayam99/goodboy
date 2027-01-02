@@ -46,6 +46,7 @@ describe('readArgs', () => {
       paths: [],
       base: 'origin/main',
       isFresh: false,
+      isWhole: false,
     });
   });
 

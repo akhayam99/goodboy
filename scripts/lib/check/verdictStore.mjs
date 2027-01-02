@@ -4,6 +4,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -40,9 +41,13 @@ export const verdictStore = ({ root }) => {
       return JSON.parse(readFileSync(verdictPath, 'utf8'));
     },
     write: ({ key, logPath, verdict }) => {
+      const verdictPath = pathOf({ key, extension: 'json' });
+      const draft = `${verdictPath}.${process.pid}`;
       copyFileSync(logPath, pathOf({ key, extension: 'log' }));
-      writeFileSync(pathOf({ key, extension: 'json' }), JSON.stringify(verdict));
+      writeFileSync(draft, JSON.stringify(verdict));
+      renameSync(draft, verdictPath);
       prune({ folder });
     },
+    forget: ({ key }) => rmSync(pathOf({ key, extension: 'json' }), { force: true }),
   };
 };

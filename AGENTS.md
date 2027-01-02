@@ -51,8 +51,8 @@ Also forbidden, with no exception a plan, an issue or a file can grant:
 
 ## Commands
 
-- `pnpm gate:quick` checks the files you changed, committed or not: commits, rules, baselines, format, types, lint, near tests, docs, Rust. Run it before each commit. `gate ok` is green, and nothing else is. A red names its log under `.gate-logs/`: read the log, don't run the check again to see more.
-- One test: `pnpm --filter @goodboy/desktop exec vitest run <path>`. One step: `pnpm check:rules`, `pnpm check:baselines`, `pnpm check:doc-refs`, `pnpm lint:ts`, `pnpm typecheck`.
+- `pnpm check` checks what you changed, committed or not: commits, format, rules, baselines, docs, lint, types, near tests, Rust. Run it before each commit. It goes on after a red and names each one; `check ok` is green, and nothing else is. Need more? Read `.gate-logs/check/<step>.log`, don't run it again.
+- `pnpm check types` runs one step, `pnpm check <path>` the tests of a file or a folder. From another folder: `node <repo>/scripts/check.mjs`, never `pnpm -C`. [How it works](./CONVENTIONS.md#ci-parity).
 - Never pipe a check into `tail`, `head` or `grep`: the exit code is then the one of the pipe, and the red name is cut.
 - The shell may be zsh. `grep --include=*.ts` stops with `no matches found`, which looks like an empty result: quote every glob.
 
@@ -72,7 +72,7 @@ A shell answer holds 30,000 characters. Find the line first, then read around it
 
 ## Before you commit
 
-1. `pnpm gate:quick` says `gate ok`, or you name what is red, also when it is not yours.
+1. `pnpm check` says `check ok`, or you name what is red, also when it is not yours.
 2. Read your own diff against [REVIEW.md](./REVIEW.md) and the rules card, and write "self-review: n found, n fixed" in the PR body or your notes.
 3. Every claim in a doc, a changelog or a PR body has the code path that makes it true.
 4. The message: `type(scope): subject`, subject in lower case without a period, header up to 72 characters, **every body line up to 100**. Types and scopes: [CONVENTIONS.md](./CONVENTIONS.md#conventional-commits).

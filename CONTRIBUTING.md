@@ -35,11 +35,11 @@ Goodboy you work with.
 ## Check it
 
 ```bash
-pnpm gate:quick
+pnpm check
 ```
 
-It runs the checks your changed files need and ends with `gate ok`, or names the
-step that failed and its log. CI runs the rest.
+It runs the checks your changed files need and ends with `check ok`, or names what
+is red and its log. CI runs the rest.
 
 ## Open the pull request
 

@@ -1,27 +1,33 @@
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { copyIndex } from './copyIndex.mjs';
+import { envThatCounts } from './envThatCounts.mjs';
 import { gitOut } from './gitOut.mjs';
+import { unseenByGit } from './unseenByGit.mjs';
 
-const INSTALLED = ['node_modules/.modules.yaml', 'node_modules/.pnpm/lock.yaml'];
+const INSTALLED = ['node_modules', 'website/node_modules'].flatMap((folder) => [
+  `${folder}/.modules.yaml`,
+  `${folder}/.pnpm/lock.yaml`,
+]);
+const INSTALL_TIME = /^.*\bprunedAt\b.*$/m;
 
 const treeOf = ({ root }) => {
   const scratch = mkdtempSync(join(tmpdir(), 'goodboy-tree-'));
   const objects = join(scratch, 'objects');
   const index = join(scratch, 'index');
-  const gitPath = ({ name }) =>
-    resolve(root, gitOut({ root, args: ['rev-parse', '--git-path', name] }));
   const env = {
     GIT_INDEX_FILE: index,
     GIT_OBJECT_DIRECTORY: objects,
-    GIT_ALTERNATE_OBJECT_DIRECTORIES: gitPath({ name: 'objects' }),
+    GIT_ALTERNATE_OBJECT_DIRECTORIES: resolve(
+      root,
+      gitOut({ root, args: ['rev-parse', '--git-path', 'objects'] }),
+    ),
   };
   try {
     mkdirSync(objects);
-    if (existsSync(gitPath({ name: 'index' }))) {
-      copyFileSync(gitPath({ name: 'index' }), index);
-    }
+    copyIndex({ root, path: index });
     gitOut({ root, args: ['add', '-A'], env });
     return gitOut({ root, args: ['write-tree', '--missing-ok'], env });
   } finally {
@@ -29,10 +35,18 @@ const treeOf = ({ root }) => {
   }
 };
 
-export const contentKeyOf = ({ root }) => {
-  const hash = createHash('sha256').update(treeOf({ root })).update(process.version);
-  for (const path of INSTALLED.map((name) => join(root, name))) {
-    hash.update(existsSync(path) ? readFileSync(path) : 'missing');
-  }
-  return hash.digest('hex');
-};
+const textOf = ({ path }) => (existsSync(path) ? readFileSync(path, 'utf8') : 'missing');
+
+export const contentKeyOf = ({ root, env = process.env, now = new Date() }) =>
+  createHash('sha256')
+    .update(
+      JSON.stringify([
+        treeOf({ root }),
+        [process.version, process.platform, process.arch],
+        now.toDateString(),
+        envThatCounts({ env }),
+        INSTALLED.map((path) => textOf({ path: join(root, path) }).replace(INSTALL_TIME, '')),
+        unseenByGit({ root }).map((path) => [path, textOf({ path: join(root, path) })]),
+      ]),
+    )
+    .digest('hex');

@@ -191,50 +191,20 @@ describe('scripts/gate.sh against the CI jobs', () => {
     assert.equal(dir, `${dirname(common)}/apps/desktop/src-tauri/target`);
   });
 
-  it('picks the quick gate tests with the quick plan and the import graph CI uses', () => {
-    assert.match(gateText, /node scripts\/ci-changes\.mjs --quick "\$MERGE_BASE"/);
-    assert.doesNotMatch(gateText, /vitest related/);
-  });
-
-  it('runs commitlint and the baselines check against the base in the quick gate', () => {
-    const quick = gateText.slice(
-      gateText.indexOf('if [ "$mode" = quick ]; then'),
-      gateText.indexOf('\nfi\n', gateText.indexOf('if [ "$mode" = quick ]; then')),
-    );
-    assert.match(quick, /step commits check_commits/);
-    assert.match(quick, /has_script check:baselines && step baselines check_baselines/);
+  it('runs the baselines and the names lock against the base in the full gate', () => {
+    assert.match(gateText, /\nstep baselines check_baselines\n/);
     assert.match(gateText, /pnpm run check:baselines --base "\$BASE_REF"/);
-  });
-
-  it('runs the names lock check against the base in both gates', () => {
-    const quick = gateText.slice(
-      gateText.indexOf('if [ "$mode" = quick ]; then'),
-      gateText.indexOf('\nfi\n', gateText.indexOf('if [ "$mode" = quick ]; then')),
-    );
-    assert.match(quick, /has_script check:names-lock && step names-lock check_names_lock/);
     assert.match(gateText, /\nstep names-lock check_names_lock\n/);
     assert.match(gateText, /pnpm run check:names-lock --base "\$BASE_REF"/);
   });
 
-  it('runs the full unit suites when the quick plan is full', () => {
-    assert.match(gateText, /\[ "\$scope" = full \]; then\n\s+check_full_tests \|\| status=1/);
-  });
-
-  it('runs check:doc-refs when the quick plan asks for it', () => {
-    assert.match(gateText, /grep -qx 'check doc-refs' && \{ pnpm run check:doc-refs/);
-  });
-
-  it('lints only the changed files when a suppressions file changed', () => {
-    const lint = gateText.slice(gateText.indexOf('check_lint_ts() {'));
-    assert.doesNotMatch(gateText.match(/^LINT_CONFIG=.*$/m)[0], /suppressions/);
-    assert.match(
-      lint,
-      /grep -qE "\$LINT_SUPPRESSIONS" && unpruned=--pass-on-unpruned-suppressions/,
-    );
-    assert.equal(
-      lint.slice(0, lint.indexOf('\n}\n')).match(/--no-warn-ignored \$unpruned/g).length,
-      1,
-    );
+  it('hands the quick gate to the one check command, with the same base', () => {
+    const from = gateText.indexOf('if [ "$mode" = quick ]; then');
+    const quick = gateText.slice(from, gateText.indexOf('\nfi\n', from));
+    assert.match(quick, /node scripts\/check\.mjs --whole --base "\$BASE_REF" && finish/);
+    assert.match(quick, /gate failed at check/);
+    assert.match(quick, /exit 1$/);
+    assert.doesNotMatch(quick, /\bstep\b/);
   });
 
   it('prints the output contract', () => {

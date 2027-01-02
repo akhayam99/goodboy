@@ -1,12 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, globSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LONG_STEPS, STEP_NAMES, checkSteps } from './lib/check/checkSteps.mjs';
 import { contentKeyOf } from './lib/check/contentKeyOf.mjs';
 import { gitOut } from './lib/check/gitOut.mjs';
 import { indexWithNewFiles } from './lib/check/indexWithNewFiles.mjs';
+import { isWrittenSince } from './lib/check/isWrittenSince.mjs';
 import { runStep } from './lib/check/runStep.mjs';
 import { verdictStore } from './lib/check/verdictStore.mjs';
 import { changedPathsOf } from './lib/changedPathsOf.mjs';
@@ -16,11 +17,12 @@ const LOG_DIR = '.gate-logs/check';
 const MOST_NAMES = 20;
 const LAST_LINES = 15;
 const READ_TRACKED_FILES = ['baselines', 'docs'];
-const USAGE = `pnpm check [step...] [path...] [--base <ref>] [--fresh]
+const USAGE = `pnpm check [step...] [path...] [--base <ref>] [--fresh] [--whole]
   no step: every step that your change needs, near tests included
   steps:   ${STEP_NAMES.join(' ')}
   path:    a test, a source file or a folder; alone it runs its tests
-  --fresh: run again even when this content has an answer`;
+  --fresh: run again even when this content has an answer
+  --whole: run every test when the change reaches every test, like pnpm gate:quick`;
 
 const pathOf = ({ root, from, text }) => {
   const bases = [from, root, join(root, 'apps', 'desktop')];
@@ -34,7 +36,10 @@ const pathOf = ({ root, from, text }) => {
 };
 
 export const readArgs = ({ args, root, from, env }) => {
-  const asked = { names: [], paths: [], base: env.GATE_BASE ?? 'origin/main', isFresh: false };
+  const asked = {
+    ...{ names: [], paths: [], base: env.GATE_BASE ?? 'origin/main' },
+    ...{ isFresh: false, isWhole: false },
+  };
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
     if (arg === '--') {
@@ -42,6 +47,10 @@ export const readArgs = ({ args, root, from, env }) => {
     }
     if (arg === '--fresh') {
       asked.isFresh = true;
+      continue;
+    }
+    if (arg === '--whole') {
+      asked.isWhole = true;
       continue;
     }
     if (arg === '--base' && args[index + 1] !== undefined) {
@@ -67,6 +76,14 @@ const mergeBaseOf = ({ root, ref }) => {
     return gitOut({ root, args: ['merge-base', ref, 'HEAD'] });
   } catch {
     throw new Error(`base ref ${ref} not found: run git fetch origin main`);
+  }
+};
+
+const commitOf = ({ root, ref }) => {
+  try {
+    return gitOut({ root, args: ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`] });
+  } catch {
+    return '';
   }
 };
 
@@ -121,7 +138,17 @@ const cargoFolderOf = ({ root }) =>
     'apps/desktop/src-tauri/target',
   );
 
+const stubFrontend = ({ root }) => {
+  const page = join(root, 'apps/desktop/dist/index.html');
+  if (existsSync(page)) {
+    return;
+  }
+  mkdirSync(dirname(page), { recursive: true });
+  writeFileSync(page, '<!doctype html>\n');
+};
+
 const main = ({ args }) => {
+  const startedAt = Date.now();
   const asked = readArgs({
     args,
     root: ROOT,
@@ -130,15 +157,18 @@ const main = ({ args }) => {
   });
   const base = mergeBaseOf({ root: ROOT, ref: asked.base });
   const head = gitOut({ root: ROOT, args: ['rev-parse', 'HEAD'] });
-  const changed = changedPathsOf({ root: ROOT, base });
   const content = contentKeyOf({ root: ROOT });
+  const changed = changedPathsOf({ root: ROOT, base });
+  const mainCommit = commitOf({ root: ROOT, ref: 'refs/remotes/origin/main' });
   const store = verdictStore({ root: ROOT });
   const steps = checkSteps({
     names: asked.names,
     root: ROOT,
     base,
+    tip: commitOf({ root: ROOT, ref: asked.base }),
     head,
     changed,
+    isWhole: asked.isWhole,
     files: asked.paths.length > 0 ? filesUnder({ root: ROOT, paths: asked.paths }) : changed,
     paths: asked.paths,
     workers: process.env.GATE_WORKERS ?? '2',
@@ -152,6 +182,7 @@ const main = ({ args }) => {
     const logPath = join(ROOT, LOG_DIR, `${step.name}.log`);
     const key = createHash('sha256')
       .update(JSON.stringify([content, step.name, step.runs]))
+      .update(step.name === 'tests' ? mainCommit : '')
       .digest('hex');
     return { step, logPath, key, kept: asked.isFresh ? null : store.read({ key, logPath }) };
   });
@@ -166,10 +197,17 @@ const main = ({ args }) => {
     READ_TRACKED_FILES.includes(step.name)
       ? { GIT_INDEX_FILE: indexWithNewFiles({ root: ROOT, path: join(ROOT, LOG_DIR, 'index') }) }
       : { CARGO_TARGET_DIR: cargoFolderOf({ root: ROOT }) };
+  const isSameContent = () =>
+    !isWrittenSince({ root: ROOT, time: startedAt }) && contentKeyOf({ root: ROOT }) === content;
   const red = planned.filter(({ step, logPath, key, kept }) => {
+    if (kept === null && step.name === 'rust') {
+      stubFrontend({ root: ROOT });
+    }
     const verdict =
       kept ?? runStep({ step, root: ROOT, logPath, packageDirs, env: envOf({ step }) });
-    const isSameContent = () => contentKeyOf({ root: ROOT }) === content;
+    if (kept === null && verdict.isRed) {
+      store.forget({ key });
+    }
     if (kept === null && verdict.canKeep && isSameContent()) {
       store.write({ key, logPath, verdict });
     }
@@ -182,6 +220,9 @@ const main = ({ args }) => {
     return verdict.isRed;
   });
   const green = planned.length - red.length;
+  if (!isSameContent()) {
+    console.log('files changed while it ran: this answer is for the files before, check again');
+  }
   if (red.length === 0) {
     console.log(`check ok: ${green} green`);
     return 0;
