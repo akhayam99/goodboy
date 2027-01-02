@@ -233,7 +233,7 @@ describe('ObjectOverflowMenu', () => {
         />,
       );
 
-      expect(screen.getByRole('button', { name: 'More actions' })).toBeDefined();
+      screen.getByRole('button', { name: 'More actions' });
     });
   });
 
