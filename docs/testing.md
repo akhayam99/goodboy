@@ -389,7 +389,9 @@ A measure that saw nothing is a failure. `open` throws `scene <id>: did not
 become ready` after three tries, and the run records it as a failure of that
 scene and goes on. Each probe fails with `measured 0 <subject>` when it found no
 rows, cells or triggers, and the menu sweep fails when no scene in its part had a
-single trigger. An empty `VALIDATE_CHROME` falls back to the default path.
+single trigger. When the triggers of a scene change while the sweep presses them,
+it sweeps the new screen again, up to three rounds, and judges the last one. An
+empty `VALIDATE_CHROME` falls back to the default path.
 Probes and their ready selectors must follow the markup: a selector the app no
 longer renders is reported by the next run, never skipped. `--only core` runs
 the activity and inbox probes without the menu sweep, and `--skip menus` runs every

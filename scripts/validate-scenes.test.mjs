@@ -506,6 +506,7 @@ const PROBE_PARAMS = {
   perKind: 3,
   maxTriggers: 60,
   budgetMs: 5000,
+  maxRounds: 3,
 };
 
 const ROOMY = { width: 24, height: 24, top: 0, left: 0, right: 24, bottom: 24 };
@@ -563,6 +564,13 @@ const buildPage = ({ menus }) => {
       old.addEventListener('click', () => old.replaceWith(trigger));
     }
     if (menu.isOpenAtLoad === true) show();
+    if (menu.leavesAfterMs !== undefined) {
+      window.setTimeout(() => trigger.remove(), menu.leavesAfterMs);
+    }
+    if (menu.arrivesAfterMs !== undefined) {
+      trigger.remove();
+      window.setTimeout(() => document.body.append(trigger), menu.arrivesAfterMs);
+    }
   }
   return window;
 };
@@ -659,6 +667,29 @@ describe('menuRowsProbe', () => {
     assert.deepEqual(
       probe.results.map(({ trigger, rows }) => [trigger, rows]),
       [['Redrawn', 3]],
+    );
+  });
+
+  it('sweeps again when the screen changed under it, and judges the screen that stayed', async () => {
+    const probe = await probePage({
+      menus: [
+        { label: 'Gone soon', items: 1, className: 'gone', leavesAfterMs: 420 },
+        { label: 'Stays', items: 3, className: 'stays' },
+        { label: 'Late and short', items: 1, className: 'late', arrivesAfterMs: 420 },
+      ],
+      overrides: { bootMs: 3000 },
+    });
+
+    assert.deepEqual(
+      probe.results.map(({ trigger, rows }) => [trigger, rows]),
+      [
+        ['Stays', 3],
+        ['Late and short', 1],
+      ],
+    );
+    assert.deepEqual(
+      menuRowsFailures({ scene: 'fixture', probe }).map(({ short }) => short.length),
+      [1],
     );
   });
 

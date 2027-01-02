@@ -39,7 +39,7 @@ import {
   layerScrollMoves,
 } from './validateScenesLayers.mjs';
 import { runActivity } from './validateScenesActivity.mjs';
-import { menuRowsFailures, menuRowsProbe } from './validateScenesMenus.mjs';
+import { MENU_PROBE_PARAMS, menuRowsFailures, menuRowsProbe } from './validateScenesMenus.mjs';
 import { runFitProbes } from './validateScenesFitProbes.mjs';
 import {
   HEADER_LINE_READY,
@@ -78,14 +78,6 @@ const ARM_SETTLE_MS = 250;
 const LAYOUT_TOLERANCE_PX = 0.5;
 const MENU_SCENE_SETTLE_MS = 100;
 const FRAME_SETTLE_MS = 800;
-const MENU_PROBE_PARAMS = {
-  openMs: 1500,
-  closeMs: 800,
-  bootMs: 15_000,
-  perKind: 3,
-  maxTriggers: 60,
-  budgetMs: 40_000,
-};
 const SCENE_LIST = fileURLToPath(
   new URL('../apps/desktop/src/app/components/MockScene/scenes.txt', import.meta.url),
 );
