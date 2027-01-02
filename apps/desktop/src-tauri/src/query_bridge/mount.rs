@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use rusqlite::OptionalExtension;
 use serde_json::{json, Map, Value};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tokio::sync::oneshot;
 
 use super::args::{optional_text, required_text};
@@ -14,7 +14,7 @@ use super::protocol::{
 };
 use crate::db::Db;
 
-const MOUNT_EVENT: &str = "query-bridge://mount-command";
+pub(super) const MOUNT_EVENT: &str = "query-bridge://mount-command";
 const MOUNT_TIMEOUT: Duration = Duration::from_secs(180);
 const NO_SESSION: &str = "no session context: this command only works inside a Goodboy agent turn";
 const NO_MOUNT: &str = "this session mounts no repository";
@@ -409,8 +409,8 @@ pub(super) async fn handoff(app: &AppHandle, payload: Value) -> Result<Value, Br
     .await
 }
 
-pub(super) async fn handoff_on(
-    app: &AppHandle,
+pub(super) async fn handoff_on<R: Runtime>(
+    app: &AppHandle<R>,
     event: &str,
     timeout: Duration,
     on_timeout: BridgeError,

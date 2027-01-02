@@ -121,6 +121,9 @@ can add a machine-readable `code` and a `candidates` list next to its message:
 - `ask_gone`: `wait` named an ask that is not there anymore
 - `tool_not_connected`: the workspace has no account for that tool
   ([below](#a-tool-that-is-not-connected))
+- `rule_holds`: a permission rule forbids or asks before this push, pull request
+  or merge, so it did not run
+  ([rules.md](rules.md#a-permission-rule-holds-a-publishing-verb))
 - `fork_unsatisfied`: the fork came back as the source mount, or on another
   branch, so no new turn starts
 

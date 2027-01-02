@@ -74,6 +74,26 @@ play no part in this. The publishing set is not a second list: it is every
 `VerbSpec` declared `Access::Publish`, and a test names each one, so a new
 publishing verb is a conscious addition.
 
+## A permission rule holds a publishing verb
+
+A turn you started by hand may publish, so `dispatch` asks your permission rules first
+(`query_bridge/rule_door.rs`). It covers every provider's agent, since the CLI of the agent
+only knows rules on `git push` itself.
+
+- `github push` is judged as a push. `github pr-create` and `gitlab mr-create` are judged as
+  a pull request and as a push, because both push the branch. `github pr-merge`,
+  `gitlab mr-merge` and `bitbucket pr-merge` are judged as a merge.
+- The match is the one a run uses, `ruleAgainstOf`
+  ([pushing.md](../auto/pushing.md#a-permission-rule-that-says-no)): the main window reads
+  the rules and answers over the same handoff as the mount verbs
+  (`mountQueryBridge/rules.ts`). There is no matcher in Rust.
+- A deny and an ask hold alike: the verb does not run, and `rule_holds` names the rule and
+  tells the agent to leave the act to the person. An allow rule opens nothing.
+- It fails closed. Rules that can't be read, an answer that says nothing of the rule, or no
+  answer in 20 seconds hold the verb.
+- Approve, request changes, decline and mark ready are not judged, since no rule on a
+  command names them. A test lists them, so a new publishing verb is a choice.
+
 The socket has limits too. A line is read up to 1 MiB and a longer one is
 refused with an error and the connection closed. A connection from another user
 id than the app's effective one is dropped, at most 32 connections are served at

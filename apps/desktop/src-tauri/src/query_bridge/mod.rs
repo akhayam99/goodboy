@@ -17,6 +17,7 @@ mod pipe;
 mod program;
 pub mod project;
 pub mod protocol;
+mod rule_door;
 mod series;
 mod session_files;
 mod slack;
