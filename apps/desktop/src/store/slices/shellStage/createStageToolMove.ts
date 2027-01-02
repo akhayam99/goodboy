@@ -3,6 +3,7 @@ import type { PaneNode } from '@goodboy/ui';
 import type { SerialQueue } from '../../runtime/state-writes/serialQueue';
 import type { SliceDeps } from '../../slice-types';
 import { committedDockGrid } from '../drawer/dockGridMemory/committedDockGrid';
+import { gridWithTreeGuests } from '../drawer/dockStage/gridWithTreeGuests';
 import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../drawer/state';
 import { NOTHING_CHANGED } from '../notifications/errorRecovery';
 import { changeShellStage, type StageChange, type StageSettled } from './changeShellStage';
@@ -83,8 +84,8 @@ export const createStageToolMove = ({ set, get, queue }: Deps) => {
   const run = async ({ ...move }: StageToolMoveParams): Promise<StageOutcome> => {
     const { workspaceId, change, refusal } = move;
     const gridBefore = get().drawerGrid ?? EMPTY_DRAWER_GRID;
-    const gridNext = move.gridAfter({ grid: gridBefore });
-    if (gridNext === null) {
+    const gridMoved = move.gridAfter({ grid: gridBefore });
+    if (gridMoved === null) {
       return { isDone: false, sentence: move.notOpenSentence };
     }
     let settled: StageSettled | null = null;
@@ -108,6 +109,7 @@ export const createStageToolMove = ({ set, get, queue }: Deps) => {
       return stageOutcomeOf({ settled, refusal });
     }
     const { before, tree: after } = settled;
+    const gridNext = gridWithTreeGuests({ grid: gridMoved, tree: after });
     const isGridWritten = await committedDockGrid({
       set,
       get,

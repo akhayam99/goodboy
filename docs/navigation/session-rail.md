@@ -357,7 +357,8 @@ tree back as it was when the grid write fails; one Undo reverts both (`placeTool
 `returnToolFromStage`, `createStageToolMove`). `StageSurfaces` draws a guest as a sibling in the
 same flat list (`StageToolCell`, the dock cell inside `DockCellContext`, like the foot), so it
 stays mounted while it moves and resizes. When the stage closes or loses the guest, the key
-leaves `stage` and the tool goes back to the dock (`createGuestRelease`). Undo of the close that
+leaves `stage` and the tool goes back to the dock (`createGuestRelease`, `gridWithTreeGuests`), also when a tool
+placed beside a page replaces the grid that waited. Undo of the close that
 released it puts the tool back on the stage with the tree, and a guest dropped on a dock target
 returns and takes its place in one grid write, so one Undo restores both (`returnToolFromStage`).
 

@@ -29,6 +29,8 @@ import { sessionPlace } from '../../../store/slices/navigation/place';
 import { placedGridOf } from '../../../store/slices/drawer/dockStage/placedGridOf';
 import { changeShellStage } from '../../../store/slices/shellStage/changeShellStage';
 import { stageChanges } from '../../../store/slices/shellStage/stageChanges';
+import type { DrawerRequest } from '../../../store/slices/drawer/state';
+import type { TerminalTabId } from '../../../shared/types/terminal';
 import { dockGridOwner } from '../../../store/slices/drawer/dockGridWrites';
 import type { StageViewId } from '../../../store/slices/shellStage/stagePlaceIds';
 import { focusStageView } from '../../../shared/navigation/focusStageView';
@@ -44,6 +46,12 @@ const LEDGER = brandId<SessionId>({ value: 'session-ledger-core' });
 const NOTIFY = brandId<SessionId>({ value: 'session-notify-relay' });
 const PAYMENTS = brandId<SessionId>({ value: 'session-payments-api' });
 const NORTHWIND = brandId<SessionId>({ value: 'session-northwind-docs' });
+
+const TERMINAL: DrawerRequest = {
+  kind: 'terminal',
+  sessionId: null,
+  payload: { terminalId: brandId<TerminalTabId>({ value: 'term-harborline' }) },
+};
 
 let useAppStore: StoryStore;
 
@@ -110,6 +118,12 @@ const toolsOnPage = (): ReadonlyArray<string> =>
 
 const toolsUnderPage = (): ReadonlyArray<string> =>
   placedGridOf({ state: useAppStore.getState() }).bottom?.keys ?? [];
+
+const openTools = (): ReadonlyArray<string> =>
+  useAppStore
+    .getState()
+    .drawerGrid.columns.flat()
+    .map(({ kind }) => kind);
 
 const takeOutElsewhere = async (): Promise<void> => {
   await act(async () => {
@@ -336,6 +350,35 @@ describe('useStageFollow', () => {
 
     expect(toolsOnPage()).toEqual(['browser']);
     expect(shownIds()).toEqual([NOTIFY]);
+  });
+
+  it('gives the Browser of the grid that waited back to the dock for a Terminal', async () => {
+    dockGridOwner.take({ workspaceId: HARBORLINE });
+    renderHook(() => useStageFollow());
+    await openBrowserBeside();
+    act(() => useAppStore.getState().openDrawer(TERMINAL));
+    act(() => openDestination({ id: 'board' }));
+    expect(toolsUnderPage()).toEqual(['browser']);
+
+    await act(async () => {
+      const moved = await useAppStore.getState().placeToolOnStage({
+        workspaceId: HARBORLINE,
+        key: 'terminal',
+        soloId: '@board',
+        anchorId: '@board',
+        side: 'left',
+        title: 'Terminal',
+      });
+      expect(moved.isDone).toBe(true);
+    });
+
+    expect(toolsOnPage()).toEqual(['terminal']);
+    expect(useAppStore.getState().drawerGrid.stage?.keys).toEqual(['terminal']);
+    expect(openTools()).toEqual(['terminal', 'browser']);
+
+    await undoOnce();
+    expect(idsOnStage()).toEqual([LEDGER, NOTIFY]);
+    expect(toolsUnderPage()).toEqual(['browser']);
   });
 
   it('keeps the tool on the page when the open session cannot go in the grid', async () => {
