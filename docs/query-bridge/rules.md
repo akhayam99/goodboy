@@ -89,6 +89,7 @@ only knows rules on `git push` itself.
   (`mountQueryBridge/rules.ts`). There is no matcher in Rust.
 - A deny and an ask hold alike: the verb does not run, and `rule_holds` names the rule and
   tells the agent to leave the act to the person. An allow rule opens nothing.
+- With no deny and no ask rule saved anywhere, the verb runs at once and no window is asked.
 - It fails closed. Rules that can't be read, an answer that says nothing of the rule, or no
   answer in 20 seconds hold the verb.
 - Approve, request changes, decline and mark ready are not judged, since no rule on a

@@ -1,11 +1,12 @@
 use std::time::Duration;
 
 use serde_json::{json, Value};
-use tauri::{AppHandle, Runtime};
+use tauri::{AppHandle, Manager, Runtime};
 
 use super::dispatch::Scope;
 use super::mount::{handoff_on, MOUNT_EVENT};
 use super::protocol::{BridgeError, VerbSpec, RULE_HOLDS};
+use crate::db::Db;
 
 const PATIENCE: Duration = Duration::from_secs(20);
 const RULES_UNREAD: &str = "Your permission rules couldn't be read";
@@ -40,6 +41,15 @@ fn verdict(spec: &VerbSpec, answer: Result<Value, BridgeError>) -> Result<(), Br
         Some(Value::String(rule)) => Err(held(spec, rule)),
         _ => Err(held(spec, RULES_UNREAD)),
     }
+}
+
+fn has_no_holding_rule(conn: &rusqlite::Connection) -> bool {
+    conn.query_row(
+        "SELECT NOT EXISTS (SELECT 1 FROM permission_rules WHERE decision IN ('deny', 'ask'))",
+        [],
+        |row| row.get(0),
+    )
+    .unwrap_or(false)
 }
 
 async fn refuse_within<R: Runtime>(
@@ -87,6 +97,14 @@ pub(super) async fn refuse<R: Runtime>(
     scope: &Scope<'_>,
     spec: &VerbSpec,
 ) -> Result<(), BridgeError> {
+    let is_free = app
+        .state::<Db>()
+        .0
+        .lock()
+        .is_ok_and(|conn| has_no_holding_rule(&conn));
+    if is_free {
+        return Ok(());
+    }
     refuse_within(app, scope, spec, PATIENCE).await
 }
 
@@ -185,6 +203,23 @@ mod tests {
         assert_eq!(heard[0]["projectId"], "ledger-core");
         assert_eq!(heard[0]["args"]["act"], "push");
         assert_eq!(heard[0]["args"]["isForce"], true);
+    }
+
+    #[test]
+    fn a_person_with_no_rule_that_holds_never_waits_for_the_window() {
+        let conn = rusqlite::Connection::open_in_memory().expect("database");
+        assert!(!has_no_holding_rule(&conn));
+        conn.execute_batch("CREATE TABLE permission_rules (decision TEXT NOT NULL);")
+            .expect("schema");
+        assert!(has_no_holding_rule(&conn));
+        for (decision, is_free) in [("allow", true), ("ask", false)] {
+            conn.execute("INSERT INTO permission_rules VALUES (?1)", [decision])
+                .expect("rule");
+            assert_eq!(has_no_holding_rule(&conn), is_free, "{decision}");
+        }
+        conn.execute("UPDATE permission_rules SET decision = 'deny'", [])
+            .expect("rule");
+        assert!(!has_no_holding_rule(&conn));
     }
 
     #[test]
