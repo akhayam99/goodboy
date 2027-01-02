@@ -12,7 +12,7 @@ type Params = {
 export const selectStageShownTree = ({ state }: Params): PaneNode | null => {
   const key = stageViewKeyOf({ state });
   const tree = selectStageBaseTree({ state });
-  return key !== null && stageTreeWaits({ tree, viewId: key })
+  return key !== null && stageTreeWaits({ tree, viewId: key, apartId: state.shellStageApart })
     ? null
     : stageTreeWithoutClosed({ tree, openKeys: state.drawerGrid?.stage?.keys ?? [] });
 };

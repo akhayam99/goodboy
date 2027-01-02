@@ -475,6 +475,8 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   one it became, never a neighbour. The replaced session comes back with ⌘Z,
   silently, and it is the session in use again (`useStageUndone`). Undo of a view opened beside goes back to the
   page or the session that was there, also when it was alone (`viewBackOf`).
+  A session that another window takes out of the grid stays open and alone (`shellStageApart`): the grid waits,
+  and its tools go under the page (`stageTreeWaits`).
 - Closing a cell does not stop the session and offers Undo for as long as its toast is
   on screen, a hover included. Undo is refused with a sentence when the panes
   changed since, so with two closes in a row the latest Undo works first. Closing

@@ -22,9 +22,13 @@ import {
   openStorySqlite,
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
+  storySqlite,
   type StoryStore,
 } from '../../../store/storyHarness';
 import { sessionPlace } from '../../../store/slices/navigation/place';
+import { placedGridOf } from '../../../store/slices/drawer/dockStage/placedGridOf';
+import { changeShellStage } from '../../../store/slices/shellStage/changeShellStage';
+import { stageChanges } from '../../../store/slices/shellStage/stageChanges';
 import { dockGridOwner } from '../../../store/slices/drawer/dockGridWrites';
 import type { StageViewId } from '../../../store/slices/shellStage/stagePlaceIds';
 import { focusStageView } from '../../../shared/navigation/focusStageView';
@@ -83,6 +87,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
 
 const idsOnStage = (): ReadonlyArray<string> =>
@@ -103,13 +108,38 @@ const toolsOnPage = (): ReadonlyArray<string> =>
     (tool) => tool.key,
   );
 
-const openBrowserBeside = async (): Promise<void> => {
+const toolsUnderPage = (): ReadonlyArray<string> =>
+  placedGridOf({ state: useAppStore.getState() }).bottom?.keys ?? [];
+
+const takeOutElsewhere = async (): Promise<void> => {
+  await act(async () => {
+    await changeShellStage({
+      workspaceId: HARBORLINE,
+      change: stageChanges.showHere({
+        targetId: NOTIFY,
+        viewId: PAYMENTS,
+        refusal: { sentence: null },
+      }),
+    });
+    await useAppStore.getState().loadShellStage({ workspaceId: HARBORLINE });
+  });
+};
+
+type BrowserParams = {
+  readonly soloId?: SessionId;
+  readonly anchorId?: SessionId;
+};
+
+const openBrowserBeside = async ({
+  soloId = LEDGER,
+  anchorId = LEDGER,
+}: BrowserParams = {}): Promise<void> => {
   useAppStore.getState().openDrawer({ kind: 'browser', sessionId: null, payload: null });
   const placed = await useAppStore.getState().placeToolOnStage({
     workspaceId: HARBORLINE,
     key: 'browser',
-    soloId: LEDGER,
-    anchorId: LEDGER,
+    soloId,
+    anchorId,
     side: 'left',
     title: 'Browser',
   });
@@ -280,5 +310,43 @@ describe('useStageFollow', () => {
 
     expect(idsOnStage()).toEqual([LEDGER, PAYMENTS]);
     expect(useAppStore.getState().currentSessionId).toBe(NOTIFY);
+  });
+
+  it('keeps the tool on the page when another window takes the open session out', async () => {
+    dockGridOwner.take({ workspaceId: HARBORLINE });
+    renderHook(() => useStageFollow());
+    await openBrowserBeside();
+
+    await takeOutElsewhere();
+
+    expect(useAppStore.getState().currentSessionId).toBe(NOTIFY);
+    expect(toolsOnPage()).toEqual([]);
+    expect(toolsUnderPage()).toEqual(['browser']);
+
+    go({ sessionId: LEDGER });
+    expect(toolsOnPage()).toEqual(['browser']);
+    expect(toolsUnderPage()).toEqual([]);
+  });
+
+  it('keeps a tool moved to the left of a session that stands apart', async () => {
+    dockGridOwner.take({ workspaceId: HARBORLINE });
+    renderHook(() => useStageFollow());
+    await takeOutElsewhere();
+    await openBrowserBeside({ soloId: NOTIFY, anchorId: NOTIFY });
+
+    expect(toolsOnPage()).toEqual(['browser']);
+    expect(shownIds()).toEqual([NOTIFY]);
+  });
+
+  it('keeps the tool on the page when the open session cannot go in the grid', async () => {
+    dockGridOwner.take({ workspaceId: HARBORLINE });
+    renderHook(() => useStageFollow());
+    await openBrowserBeside();
+    vi.spyOn(storySqlite(), 'execute').mockRejectedValue(new Error('the disk is full'));
+
+    go({ sessionId: PAYMENTS });
+
+    await waitFor(() => expect(toolsUnderPage()).toEqual(['browser']));
+    expect(toolsOnPage()).toEqual([]);
   });
 });

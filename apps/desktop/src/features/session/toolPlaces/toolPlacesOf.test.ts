@@ -28,6 +28,7 @@ const sidesOf = ({ tree, room, sessionId = LEDGER }: SidesParams): ReadonlyArray
       currentWorkspaceId: null,
       openBoardWorkspaceId: null,
       shellStage: {},
+      shellStageApart: null,
       appStudio: null,
     },
     tree,

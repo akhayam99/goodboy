@@ -214,6 +214,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
           workspaceId,
           change: stageChanges.beside({
             anchorId,
+            apartId: get().shellStageApart,
             viewId,
             side,
             room,
@@ -241,6 +242,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
           workspaceId,
           change: stageChanges.toolBeside({
             soloId,
+            apartId: get().shellStageApart,
             anchorId,
             key,
             side,
@@ -396,6 +398,10 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       })),
     focusStagePlace: ({ placeId }) =>
       set((state) => (state.shellStageFocus === placeId ? state : { shellStageFocus: placeId })),
+    setStageApart: ({ sessionId }) =>
+      set((state) =>
+        state.shellStageApart === sessionId ? state : { shellStageApart: sessionId },
+      ),
     clearShellStageNotice: ({ workspaceId }) =>
       set((state) => ({ shellStageNotice: { ...state.shellStageNotice, [workspaceId]: null } })),
   };

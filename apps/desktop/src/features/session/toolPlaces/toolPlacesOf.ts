@@ -29,7 +29,10 @@ export const toolPlacesOf = ({ state, tree, key, room }: Params): ReadonlyArray<
   const isStaged = stagedKeysShownOf({ state }).includes(key);
   const isUnder = keys.includes(key);
   const soloId = stageViewKeyOf({ state });
-  const base = soloId === null ? null : stageBaseTreeOf({ tree, anchorId: soloId });
+  const base =
+    soloId === null
+      ? null
+      : stageBaseTreeOf({ tree, anchorId: soloId, apartId: state.shellStageApart });
   const treeAt = ({ side }: SideParams): PaneNode | null =>
     stageToolTreeOf({
       tree: base,

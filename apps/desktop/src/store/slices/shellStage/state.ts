@@ -1,5 +1,5 @@
 import type { PaneNode } from '@goodboy/ui';
-import type { WorkspaceId } from '@goodboy/types';
+import type { SessionId, WorkspaceId } from '@goodboy/types';
 import type { StudioPlace } from '../navigation/studio';
 import type { StagePlaceId, StageViewId } from './stagePlaceIds';
 
@@ -14,6 +14,7 @@ export type ShellStageState = {
   readonly shellStageMaximized: Readonly<Record<WorkspaceId, StageViewId | null>>;
   readonly shellStageFocus: StagePlaceId | null;
   readonly shellStageUndone: StageUndone | null;
+  readonly shellStageApart: SessionId | null;
   readonly shellStageStudios: Readonly<Partial<Record<StagePlaceId, StudioPlace>>>;
 };
 
@@ -23,5 +24,6 @@ export const shellStageInitialState: ShellStageState = {
   shellStageMaximized: {},
   shellStageFocus: null,
   shellStageUndone: null,
+  shellStageApart: null,
   shellStageStudios: {},
 };

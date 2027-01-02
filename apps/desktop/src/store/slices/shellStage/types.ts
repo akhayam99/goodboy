@@ -83,6 +83,10 @@ type FocusPlaceParams = {
   readonly placeId: StagePlaceId | null;
 };
 
+type ApartParams = {
+  readonly sessionId: SessionId | null;
+};
+
 type RetireToolsParams = WorkspaceParams & {
   readonly keys: ReadonlyArray<string>;
 };
@@ -111,5 +115,6 @@ export type ShellStageSlice = ShellStageState & {
   clearShellStageNotice(params: WorkspaceParams): void;
   setStageMaximized(params: MaximizeParams): void;
   focusStagePlace(params: FocusPlaceParams): void;
+  setStageApart(params: ApartParams): void;
   setStageStudio(params: StageStudioParams): void;
 };

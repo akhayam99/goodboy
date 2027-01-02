@@ -25,6 +25,7 @@ const stateWith = ({ drawer, columns }: StateParams): FitState => ({
   currentSessionId: LEDGER,
   currentWorkspaceId: null,
   openBoardWorkspaceId: null,
+  shellStageApart: null,
   shellStage: {},
   appStudio: null,
   settings: {},

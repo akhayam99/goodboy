@@ -27,6 +27,7 @@ const BIG_PX = 100000;
 
 type BesideParams = {
   readonly anchorId: string;
+  readonly apartId: string | null;
   readonly viewId: string;
   readonly side: PaneSide;
   readonly room: StageRoom | undefined;
@@ -43,13 +44,13 @@ const hasLeaf = ({ tree, id }: LeafParams): boolean =>
   paneLeavesOf({ tree }).some((leaf) => leaf.id === id);
 
 const besideChange =
-  ({ anchorId, viewId, side, room, hints, refusal }: BesideParams): StageChange =>
+  ({ anchorId, apartId, viewId, side, room, hints, refusal }: BesideParams): StageChange =>
   ({ tree: current }) => {
     if (anchorId === viewId) {
       refusal.sentence = STAGE_ALREADY_HERE;
       return undefined;
     }
-    const base = stageBaseTreeOf({ tree: current, anchorId });
+    const base = stageBaseTreeOf({ tree: current, anchorId, apartId });
     if (!hasLeaf({ tree: base, id: anchorId })) {
       refusal.sentence = STAGE_NOT_HERE;
       return undefined;
@@ -161,6 +162,7 @@ const moveChange =
 
 type ToolBesideParams = {
   readonly soloId: string | null;
+  readonly apartId: string | null;
   readonly anchorId: string;
   readonly key: string;
   readonly side: PaneSide;
@@ -170,9 +172,10 @@ type ToolBesideParams = {
 };
 
 const toolBesideChange =
-  ({ soloId, anchorId, key, side, room, hints, refusal }: ToolBesideParams): StageChange =>
+  ({ soloId, apartId, anchorId, key, side, room, hints, refusal }: ToolBesideParams): StageChange =>
   ({ tree: current }) => {
-    const tree = soloId === null ? current : stageBaseTreeOf({ tree: current, anchorId: soloId });
+    const tree =
+      soloId === null ? current : stageBaseTreeOf({ tree: current, anchorId: soloId, apartId });
     const result = stageToolTreeOf({ tree, key, anchorId, side, room, hints });
     if (result.tree === null) {
       refusal.sentence = result.sentence;

@@ -12,6 +12,11 @@ const NONE: ReadonlyArray<string> = [];
 export const stagedKeysShownOf = ({ state }: Params): ReadonlyArray<string> => {
   const key = stageViewKeyOf({ state });
   const hasCell =
-    key !== null && !stageTreeWaits({ tree: selectStageBaseTree({ state }), viewId: key });
+    key !== null &&
+    !stageTreeWaits({
+      tree: selectStageBaseTree({ state }),
+      viewId: key,
+      apartId: state.shellStageApart,
+    });
   return hasCell ? (state.drawerGrid?.stage?.keys ?? NONE) : NONE;
 };

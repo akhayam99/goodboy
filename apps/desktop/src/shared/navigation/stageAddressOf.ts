@@ -6,6 +6,7 @@ type Params = {
 
 export const stageAddressOf = ({ state }: Params): Omit<StageAddress, 'drawerGrid'> => ({
   shellStage: state.shellStage,
+  shellStageApart: state.shellStageApart,
   currentWorkspaceId: state.currentWorkspaceId,
   currentSessionId: state.currentSessionId,
   openBoardWorkspaceId: state.openBoardWorkspaceId,

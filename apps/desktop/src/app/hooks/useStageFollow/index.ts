@@ -18,14 +18,17 @@ export const useStageFollow = (): void => {
   const anchorRef = useRef<string | null>(null);
   const inFlightRef = useRef(0);
   useEffect(() => {
-    if (tree === null) {
-      return;
-    }
     const ids = paneLeavesOf({ tree }).flatMap(({ id }) =>
       stagePlaceIdOf({ id }) === null ? [id] : [],
     );
     const anchor = anchorRef.current;
     const isInFlight = inFlightRef.current > 0;
+    const isLeftOut = tree !== null && current !== null && !ids.includes(current);
+    const isApart = isLeftOut && anchor === current && !isInFlight;
+    useAppStore.getState().setStageApart({ sessionId: isApart ? current : null });
+    if (tree === null) {
+      return;
+    }
     if (current === null) {
       anchorRef.current = isInFlight || ids.some((id) => id === anchor) ? anchor : null;
       return;
@@ -62,6 +65,7 @@ export const useStageFollow = (): void => {
         inFlightRef.current -= 1;
         if (!outcome.isDone && anchorRef.current === current) {
           anchorRef.current = target;
+          useAppStore.getState().setStageApart({ sessionId: current });
         }
         noteStageOutcome({ workspaceId, outcome });
       });

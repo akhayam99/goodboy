@@ -139,7 +139,11 @@ type BesideParams = {
 };
 
 const hasRoomBeside = ({ anchorId, sessionId, side }: BesideParams): boolean => {
-  const tree = stageBaseTreeOf({ tree: selectStageViewTree({ state: state() }), anchorId });
+  const tree = stageBaseTreeOf({
+    tree: selectStageViewTree({ state: state() }),
+    anchorId,
+    apartId: state().shellStageApart,
+  });
   const isHere = ({ id }: { readonly id: string }): boolean =>
     paneLeavesOf({ tree }).some((cell) => cell.id === id);
   if (anchorId === sessionId || !isHere({ id: anchorId })) {
