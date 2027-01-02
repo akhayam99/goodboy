@@ -10,6 +10,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { DrawerHost } from '../../DrawerHost';
+import { ShellDetail } from '../../ShellDetail';
 import { useShellRight } from '../../../hooks/useShellRight';
 import { useSceneToolbar } from './useSceneToolbar';
 import { ShellLeft } from '../../ShellLeft';
@@ -133,7 +134,13 @@ export const ShellFrame = ({
           drawerPlacement={shellRight.placement}
           pageMinWidth={shellRight.pageMinWidth}
           dockGrid={shellRight.dockGrid}
-          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : shellRight.pagePanel}
+          detail={
+            shellRight.isDetailShown ? (
+              <ShellDetail>
+                <DrawerHost slot="detail" />
+              </ShellDetail>
+            ) : null
+          }
           {...shellRight.detailFrame}
           isDrawerParked={shellRight.isDrawerParked}
           isDetailParked={shellRight.isDetailParked}

@@ -54,6 +54,7 @@ import { useUpdaterPolling } from './features/updater/hooks/useUpdaterPolling';
 import { useBackgroundBridges } from './app/hooks/useBackgroundBridges';
 import { shellArrangement } from './app/shellArrangement';
 import { DrawerHost } from './app/components/DrawerHost';
+import { ShellDetail } from './app/components/ShellDetail';
 import { LazyHelpPanel } from './features/help/LazyHelpPanel';
 import { useShellRight } from './app/hooks/useShellRight';
 import { selectIsSessionDraftShown } from './store/slices/sessionDraft/selectIsSessionDraftShown';
@@ -208,7 +209,11 @@ export const App = () => {
                 drawerSizing={shellRight.dockSizing}
                 dockGrid={shellRight.dockGrid}
                 detail={
-                  shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : shellRight.pagePanel
+                  shellRight.isDetailShown ? (
+                    <ShellDetail>
+                      <DrawerHost slot="detail" />
+                    </ShellDetail>
+                  ) : null
                 }
                 {...shellRight.detailFrame}
                 drawerPlacement={shellRight.placement}

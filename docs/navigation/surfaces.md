@@ -23,7 +23,8 @@ The top bar above, the sidebar and the page under it, and the footer bar with th
   the sidebar as `leftRail` in an `auto` column sized by a saved width (232px by default, a drag from 200 to 400px on its right
   edge, a double click resets it); the top bar toggle drops it. The grid holds the
   sidebar and the page, nothing else.
-- **The overlay slots sit inside the grid.** A studio draws inside the content
+- **The overlay slots sit inside the grid.** A studio that is not a cell page
+  ([session-rail.md](session-rail.md#a-page-beside-a-session)) draws inside the content
   sheet over the page it replaces (`AppShell`'s `studio`,
   `[data-studio-slot="content"]`), so the sidebar stays live and the drawer
   parks under it. The slot is opaque (`bg-background`, `bg-chrome` for a studio that
@@ -45,7 +46,8 @@ arrow for it. A tool beside a reader stays on screen with it
   Back brings it back with the session.
 - A parked drawer stays mounted, hidden and inert (`DrawerColumn` `isParked`), out
   of the flow, with no exit and no width change, so a draft, a scroll or a running
-  terminal survives. The session under the page widens while it is parked.
+  terminal survives. The session under the page widens while it is parked. It stays
+  mounted under the panel of a page too, a task for example (`ShellDetail`).
 - **Every dock panel keeps what it shows.** A change of page moves no panel and
   rebinds none (`dockAfterPlace`): a tool opened in one session stays on it from
   Home to the Board to another session. When that session is not the page, the

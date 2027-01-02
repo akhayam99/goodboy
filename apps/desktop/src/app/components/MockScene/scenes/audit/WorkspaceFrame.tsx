@@ -7,6 +7,7 @@ import { SessionFrame } from '../../../SessionRail/SessionFrame';
 import { SessionWorkspace } from '../../../../../features/session/components/SessionWorkspace';
 import { useShellRight } from '../../../../hooks/useShellRight';
 import { DrawerHost } from '../../../DrawerHost';
+import { ShellDetail } from '../../../ShellDetail';
 import { shellArrangement } from '../../../../shellArrangement';
 import { useSceneShell } from '../useSceneShell';
 import { useAppStore } from '../../../../../store';
@@ -34,7 +35,13 @@ export const WorkspaceFrame = ({ session, main, hasRail = true }: Props) => {
           drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
           drawerSizing={shellRight.dockSizing}
           dockGrid={shellRight.dockGrid}
-          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : shellRight.pagePanel}
+          detail={
+            shellRight.isDetailShown ? (
+              <ShellDetail>
+                <DrawerHost slot="detail" />
+              </ShellDetail>
+            ) : null
+          }
           {...shellRight.detailFrame}
           isDrawerParked={shellRight.isDrawerParked}
           isDetailParked={shellRight.isDetailParked}

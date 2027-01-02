@@ -18,8 +18,10 @@ import {
   useSessions,
 } from '../../../../../store';
 import { DrawerHost } from '../../../DrawerHost';
+import { ShellDetail } from '../../../ShellDetail';
 import { HelpPanel } from '../../../../../features/help/HelpPanel';
 import { useShellRight } from '../../../../hooks/useShellRight';
+import { usePageDetail } from '../../../../hooks/usePageDetail';
 import { selectDrawerPlacement } from '../../../../../store/slices/drawer/selectDrawerPlacement';
 import { triggerFrameView } from './frameViews';
 import { useSceneShortcuts } from '../useSceneShortcuts';
@@ -46,6 +48,12 @@ export const AppFrame = ({
 }: Props) => {
   const toolbar = useSceneToolbar();
   const shellRight = useShellRight({});
+  const hasPageDetail = usePageDetail() !== null;
+  const detail = shellRight.isDetailShown ? (
+    <ShellDetail>
+      <DrawerHost slot="detail" />
+    </ShellDetail>
+  ) : null;
   const drawerPlacement = useAppStore(selectDrawerPlacement);
   const isHelpOpen = useAppStore((state) => state.isHelpOpen);
   const currentWorkspace = useCurrentWorkspace();
@@ -127,15 +135,10 @@ export const AppFrame = ({
           studio={overlays.studio}
           rightRail={shellRight.rightRail}
           help={isHelpOpen ? <HelpPanel /> : null}
-          detail={shellRight.pagePanel}
-          {...(shellRight.pagePanel !== null && shellRight.detailFrame)}
+          {...(hasPageDetail && { detail, ...shellRight.detailFrame })}
           {...(hasPane && {
             drawer: shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null,
-            detail: shellRight.isDetailMounted ? (
-              <DrawerHost slot="detail" />
-            ) : (
-              shellRight.pagePanel
-            ),
+            detail,
             isDrawerParked: shellRight.isDrawerParked,
             isDetailParked: shellRight.isDetailParked,
             drawerSizing: shellRight.dockSizing,

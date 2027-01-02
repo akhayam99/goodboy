@@ -50,7 +50,7 @@ import { useAppStore } from '../../../store';
 import { isAskStreaming } from '../../../store/slices/ask/isAskStreaming';
 import { detailWidthIdOf } from '../../../store/slices/drawer/detailWidthIdOf';
 import { drawerSizingOf } from '../../../store/slices/drawer/drawerSizingOf';
-import { isDetailInCalendar } from '../../../shared/navigation/isDetailInCalendar';
+import { selectIsSessionDetailHeld } from '../../../shared/navigation/selectIsSessionDetailHeld';
 import { selectDetailDrawer } from '../../../store/slices/drawer/selectDetailDrawer';
 import { selectDockDrawer } from '../../../store/slices/drawer/selectDockDrawer';
 import { TerminalNewTab } from '../../../features/terminal/components/TerminalDock/TerminalNewTab';
@@ -58,7 +58,8 @@ import { terminalTabNode } from '../../../features/terminal/components/TerminalD
 import { ShellToolRail } from '../../components/ShellToolRail';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { usePageDetail, type PageDetailFrame } from '../usePageDetail';
-import { PageDetail } from '../../components/PageDetail';
+
+const SESSION_DETAIL_KEY = 'detail';
 
 type Params = Record<never, never>;
 
@@ -75,10 +76,9 @@ type ShellRight = {
   readonly rightRail: ReactNode;
   readonly isDrawerMounted: boolean;
   readonly isDrawerParked: boolean;
-  readonly isDetailMounted: boolean;
   readonly isDetailParked: boolean;
   readonly dockSizing: DrawerSizing;
-  readonly pagePanel: ReactNode;
+  readonly isDetailShown: boolean;
   readonly detailFrame: {
     readonly detailSizing: DrawerSizing;
     readonly detailKind: string | null;
@@ -90,10 +90,7 @@ type ShellRight = {
 export const useShellRight = ({}: Params): ShellRight => {
   useToolHold();
   const isDrawerMounted = useAppStore((state) => selectDockDrawer({ state }) !== null);
-  const isDetailMounted = useAppStore((state) => {
-    const detail = selectDetailDrawer({ state });
-    return detail !== null && !isDetailInCalendar({ state, detail });
-  });
+  const isDetailMounted = useAppStore((state) => selectIsSessionDetailHeld({ state }));
   const appStudioKind = useAppStore((state) => state.appStudio?.kind ?? null);
   const isStudioShown = appStudioKind !== null;
   const pageDetail = usePageDetail();
@@ -276,14 +273,14 @@ export const useShellRight = ({}: Params): ShellRight => {
     isDrawerMounted:
       isDrawerMounted || dockGrid.columns.length > 0 || (dockGrid.bottom?.cells.length ?? 0) > 0,
     isDrawerParked: false,
-    isDetailMounted: pageDetail === null && isDetailMounted,
     isDetailParked: pageDetail === null && isDetailMounted && isStudioShown,
     dockSizing,
-    pagePanel: pageDetail === null ? null : createElement(PageDetail),
+    isDetailShown: pageDetail !== null || isDetailMounted,
     detailFrame: {
       detailSizing,
       detailKind: pageDetail === null ? detailKind : pageDetail.detailKind,
       ...pageDetail,
+      ...(isDetailMounted && { detailKey: SESSION_DETAIL_KEY }),
     },
   };
 };

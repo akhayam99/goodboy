@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { AppShell } from '@goodboy/ui';
 import { useSceneToolbar } from './useSceneToolbar';
 import { DrawerHost } from '../../DrawerHost';
+import { ShellDetail } from '../../ShellDetail';
 import { ShellLeft } from '../../ShellLeft';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { StageBoard } from '../../../../features/workspace/components/StageBoard';
@@ -88,7 +89,13 @@ const BoardShellSceneContent = ({ isSessionOpen }: ContentProps) => {
           drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
           drawerSizing={shellRight.dockSizing}
           dockGrid={shellRight.dockGrid}
-          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : shellRight.pagePanel}
+          detail={
+            shellRight.isDetailShown ? (
+              <ShellDetail>
+                <DrawerHost slot="detail" />
+              </ShellDetail>
+            ) : null
+          }
           {...shellRight.detailFrame}
           isDrawerParked={shellRight.isDrawerParked}
           isDetailParked={shellRight.isDetailParked}

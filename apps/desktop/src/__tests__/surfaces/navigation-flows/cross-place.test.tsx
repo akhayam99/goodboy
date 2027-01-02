@@ -103,13 +103,39 @@ const currentDoors = (): ReadonlyArray<string> =>
         element.getAttribute('data-shell-rail-item') ?? element.getAttribute('aria-label') ?? '',
     );
 
+const CELL_PAGES: ReadonlyArray<string> = ['inbox', 'chat', 'mail', 'team', 'calendar'];
+
+type PageAloneParams = {
+  readonly kind: string;
+};
+
+const pageAlone = ({ kind }: PageAloneParams): Element | null =>
+  document
+    .querySelector(`main [data-drawer-main] [data-stage-surfaces] [data-studio="${kind}"]`)
+    ?.closest('[data-pane-solo]') ?? null;
+
 const expectColumnBesideStudio = (): void => {
   const rail = document.querySelector('[data-shell-rail]');
   expect(rail).not.toBeNull();
   expect(rail?.closest('aside')?.hasAttribute('inert')).toBe(false);
-  const slot = document.querySelector('[data-drawer-main] [data-studio-slot="content"]');
-  expect(slot).not.toBeNull();
-  expect(slot?.previousElementSibling?.hasAttribute('inert')).toBe(true);
+  const kind = studio() ?? '';
+  if (!CELL_PAGES.includes(kind)) {
+    const slot = document.querySelector('[data-drawer-main] [data-studio-slot="content"]');
+    expect(slot).not.toBeNull();
+    expect(slot?.previousElementSibling?.hasAttribute('inert')).toBe(true);
+    return;
+  }
+  const page = pageAlone({ kind });
+  expect(page, `${kind} stands in the page region`).not.toBeNull();
+  expect(document.querySelector('[data-studio-slot]')).toBeNull();
+  const sessions = Array.from(
+    page?.parentElement?.querySelectorAll<HTMLElement>(
+      '[data-stage-surfaces] > div [data-browser-session]',
+    ) ?? [],
+  );
+  expect(sessions.length, 'the session stays mounted under the page').toBeGreaterThan(0);
+  expect(sessions.filter((session) => session.style.display !== 'none')).toEqual([]);
+  expect(document.querySelectorAll('main [data-pane-solo]')).toHaveLength(1);
 };
 
 const expectHealthy = (): void => {
@@ -643,7 +669,7 @@ describe('moving across every place keeps one frame', () => {
 
     await click(door('inbox'));
     expect(studio()).toBe('inbox');
-    expect(document.querySelector('main [data-drawer-main] [data-studio-slot]')).not.toBeNull();
+    expectColumnBesideStudio();
     expect(sidePanelMode()).toBe('closed');
     const parked = document.querySelector('main aside[aria-label="Side panel"]');
     expect(parked?.hasAttribute('data-drawer-parked')).toBe(true);
@@ -656,6 +682,58 @@ describe('moving across every place keeps one frame', () => {
     expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('new');
     await waitFor(() => expect(sidePanelMode()).not.toBe('closed'));
     expect(parked?.hasAttribute('inert')).toBe(false);
+    expectHealthy();
+  });
+
+  it('keeps the parked drawer as it is while a task opens its own panel', async () => {
+    const { sessionId } = await boot({ seed: 'pr' });
+    const workspaceId = brandId<WorkspaceId>({
+      value: requireValue({ value: useAppStore.getState().currentWorkspaceId }),
+    });
+    act(() =>
+      useAppStore.getState().openDrawer({ kind: 'new', sessionId, payload: { form: 'report' } }),
+    );
+    const brief = await screen.findByRole('textbox', { name: 'Brief' });
+    act(() =>
+      useAppStore.setState({
+        starredIssues: {
+          [workspaceId]: [
+            {
+              workspaceId,
+              provider: 'linear',
+              externalId: 'parked-issue',
+              identifier: 'HBL-501',
+              container: 'HBL',
+              title: 'Duplicate credit on retry',
+              url: 'https://linear.example.test/HBL-501',
+              state: 'open',
+              stateLabel: 'Todo',
+              starredAt: STORY_NOW,
+              refreshedAt: STORY_NOW,
+            },
+          ],
+        },
+      }),
+    );
+
+    await click(door('inbox'));
+    await click(
+      requireValue({
+        value: document.querySelector<HTMLElement>('[data-studio="inbox"] [data-row-key]'),
+      }),
+    );
+    await waitFor(() => screen.getByRole('complementary', { name: 'Task' }));
+    expect(brief.isConnected).toBe(true);
+    expect(brief.closest('[inert]')).not.toBeNull();
+
+    await escape();
+    expect(studio()).toBe('inbox');
+    expect(brief.closest('[inert]')).not.toBeNull();
+    await escape();
+
+    expect(studio()).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Brief' })).toBe(brief);
+    expect(brief.closest('[inert]')).toBeNull();
     expectHealthy();
   });
 
