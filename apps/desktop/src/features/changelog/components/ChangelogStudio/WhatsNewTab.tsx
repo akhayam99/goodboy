@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { StudioRailLayout, useStudioRailFold } from '@goodboy/ui';
+import { PaneShell, StudioRailLayout, useStudioRailFold } from '@goodboy/ui';
+import { PlaceSkeleton } from '../../../../shared/components/PlaceSkeleton';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { useAppStore } from '../../../../store';
 import { changelogCatchUp } from '../../changelogCatchUp';
@@ -193,7 +194,11 @@ export const WhatsNewTab = ({ header, results, request, onOpenScreen }: Props) =
               onOpenScreen={onOpenScreen}
               action={updateAction}
             />
-          ) : null}
+          ) : (
+            <PaneShell page="whatsNew" scroll="body" title="What's new">
+              <PlaceSkeleton shape="prose" label="Loading the releases" />
+            </PaneShell>
+          )}
         </StudioDetail>
       }
     />

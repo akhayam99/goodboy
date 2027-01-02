@@ -84,6 +84,12 @@ afterEach(() => {
 });
 
 describe('HelpStudio on What is new', () => {
+  it('has its title while the releases are still loading', () => {
+    renderStudio();
+
+    screen.getByRole('heading', { level: 1, name: "What's new" });
+  });
+
   it('marks the installed version in the rail and leaves the newer one unmarked', () => {
     mocks.state = baseState([
       buildRelease('0.5.6', 'shipped something newer'),
@@ -174,14 +180,6 @@ describe('HelpStudio on What is new', () => {
     renderStudio();
 
     expect(mocks.markChangelogSeen).not.toHaveBeenCalled();
-  });
-
-  it('says nothing shipped yet when the list comes back empty', () => {
-    mocks.state = baseState([]);
-
-    renderStudio();
-
-    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
   });
 
   it('swaps the rail for the help results with a search query', () => {

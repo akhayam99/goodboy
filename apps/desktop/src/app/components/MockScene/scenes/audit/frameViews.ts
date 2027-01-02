@@ -1,5 +1,6 @@
 import type { useAppOverlays } from '../../../../hooks/useAppOverlays';
 import { toggleBrowserDock } from '../../../../../features/browser/toggleBrowserDock';
+import { loadBundledReleases } from '../../../../../features/changelog/loadBundledReleases';
 import { openMonitoringPane } from '../../../../../features/monitoring/openMonitoringPane';
 import { toggleTerminalDock } from '../../../../../features/terminal/toggleTerminalDock';
 import { openWorkspacePage } from '../../../../../features/workspace/openWorkspacePage';
@@ -56,6 +57,9 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       openDestination({ id: 'impact' });
       return;
     case 'changelog':
+      void loadBundledReleases().then((changelogReleases) =>
+        useAppStore.setState({ changelogReleases }),
+      );
       openers.openChangelog();
       return;
     case 'guide':
