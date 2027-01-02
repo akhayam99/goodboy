@@ -36,14 +36,14 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     },
     lands: both(
       () => visible('navigation', 'Settings pages'),
-      () => heading('Look'),
+      () => heading('Look and alerts'),
     ),
   },
   ...APP_SECTIONS.filter((section) => section.id !== 'iphone').map((section): Row => ({
     name: `settings rail: ${section.label}`,
     covers: ['openSettings', 'scope:app', `settings:${section.id}`],
     open: () => openSettingsRail(new RegExp(`^${section.label}`)),
-    lands: () => heading(section.id === 'general' ? 'Look' : section.label),
+    lands: () => heading(section.id === 'general' ? 'Look and alerts' : section.label),
   })),
   {
     name: 'settings rail: backup export',
@@ -61,7 +61,7 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     lands: () => visible('region', 'Worktrees'),
   },
   {
-    name: 'settings: an old workspace link lands on the Workspace page, Rules, Permissions',
+    name: 'settings: an old workspace link lands on the Workspace page, Rules, Initiative',
     covers: ['navigate', 'scope:workspace'],
     open: async () => {
       useAppStore.getState().navigate({
@@ -73,19 +73,21 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
       expect(useAppStore.getState().appStudio).toEqual({
         kind: 'workspace',
         tab: 'rules',
-        section: 'permissions',
+        section: 'initiative',
+        row: 'permission-rules',
       });
     },
   },
   {
-    name: 'settings rail: holds only This Mac, no workspace pages',
+    name: 'settings rail: lists this Mac and the open workspace apart',
     covers: ['openSettings', 'scope:home'],
     open: async () => {
       await clickButton('Settings');
       const rail = await screen.findByRole('navigation', { name: 'Settings pages' });
-      expect(within(rail).getAllByRole('list')).toHaveLength(1);
-      expect(within(rail).queryByRole('button', { name: /^Projects/ })).toBeNull();
-      expect(within(rail).queryByRole('button', { name: /^Models/ })).toBeNull();
+      const [mac, workspace] = within(rail).getAllByRole('list');
+      expect(mac?.getAttribute('aria-label')).toBe('This Mac settings');
+      expect(mac?.textContent).not.toContain('Models');
+      expect(workspace?.textContent).toContain('Models');
     },
     lands: () => settingsPage(),
   },

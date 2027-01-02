@@ -26,6 +26,7 @@ export type BandProps = {
   readonly label?: string;
   readonly icon?: ReactNode;
   readonly hint?: string;
+  readonly meta?: ReactNode;
   readonly action?: ReactNode;
   readonly headingLevel?: 2 | 3;
   readonly groupLabel?: string;
@@ -40,6 +41,7 @@ export const Band = ({
   label,
   icon,
   hint,
+  meta,
   action,
   headingLevel,
   groupLabel,
@@ -83,6 +85,7 @@ export const Band = ({
         icon={icon}
         headingLevel={headingLevel}
         hint={hint}
+        meta={meta}
         action={action}
       />
       {band}

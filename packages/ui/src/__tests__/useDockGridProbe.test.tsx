@@ -159,12 +159,14 @@ describe('the frame probe of the dock', () => {
     grid.result.current.gridRef.current = document.createElement('div');
 
     const beside = dockFrameProbe.frameOf({ pageMinWidth: 0 });
-    const over = dockFrameProbe.frameOf({ pageMinWidth: 900 });
+    const roomy = dockFrameProbe.frameOf({ pageMinWidth: 700 });
+    const beyond = dockFrameProbe.frameOf({ pageMinWidth: 900 });
 
     expect(beside?.now.mode).toBe('push');
     expect(beside?.next.mode).toBe('push');
-    expect(over?.now.mode).toBe('push');
-    expect(over?.next.mode).toBe('over');
+    expect(roomy?.now.boxes[0]?.width).toBe(beside?.now.boxes[0]?.width);
+    expect(roomy?.next.boxes[0]?.width).toBeLessThan(beside?.next.boxes[0]?.width ?? 0);
+    expect(beyond?.next.mode).toBe('push');
   });
 
   it('answers nothing before the dock is measured and after it unmounts', () => {

@@ -21,6 +21,7 @@ const { state, gitStatuses, groups } = vi.hoisted(() => ({
     unplacedSessions: new Map(),
     archivedSessions: {} as Record<string, ReadonlyArray<Session>>,
     loadArchivedSessions: vi.fn(),
+    loadDocumentsOfSessions: vi.fn(async () => undefined),
     workspaces: [] as ReadonlyArray<Workspace>,
     projects: [] as ReadonlyArray<Project>,
     bulkUnarchiveTask: vi.fn(async () => undefined),

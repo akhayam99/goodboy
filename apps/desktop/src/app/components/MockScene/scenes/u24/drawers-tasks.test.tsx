@@ -48,10 +48,6 @@ const stubColumnWidth = (width: number) => {
 };
 
 describe('the Tasks drawer split scene', () => {
-  it('registers one scene', () => {
-    expect(Object.keys(U24_DRAWERS_TASKS_SCENES)).toEqual(['drawer-split-tasks']);
-  });
-
   it('stands the record panel beside the page container inside the studio, with no band', async () => {
     stubColumnWidth(1600);
     const Scene = U24_DRAWERS_TASKS_SCENES['drawer-split-tasks'];
@@ -61,19 +57,15 @@ describe('the Tasks drawer split scene', () => {
       </ToastProvider>,
     );
 
-    await screen.findByRole('complementary', { name: 'Task' });
-    const slot = container.querySelector<HTMLElement>('[data-studio-slot="content"]');
-    const page = slot?.querySelector<HTMLElement>('[data-container="page"]');
-    const detail = slot?.querySelector<HTMLElement>('[data-container="detail"]');
+    const panel = await screen.findByRole('complementary', { name: 'Task' });
+    const page = container.querySelector<HTMLElement>('[data-container="page"]');
 
-    expect(
-      screen.getByRole('complementary', { name: 'Task' }).getAttribute('data-drawer-mode'),
-    ).toBe('push');
+    expect(panel.getAttribute('data-drawer-mode')).toBe('push');
     expect(page?.getAttribute('data-sheet')).toBe('pushed');
     expect(page?.querySelector('[data-studio-band]')).toBeNull();
     expect(page?.textContent).toContain('Tasks');
-    expect(detail?.textContent).toContain('CAS-231');
-    expect(page?.contains(detail ?? null)).toBe(false);
+    expect(panel.textContent).toContain('CAS-231');
+    expect(page?.contains(panel)).toBe(false);
   });
 
   it('fades the record panel in with the page, then leaves a later panel to the drawer motion', async () => {

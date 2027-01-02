@@ -1,7 +1,9 @@
 import { PANE_RHYTHM, cn } from '@goodboy/ui';
+import { useCurrentWorkspace } from '../../../../store';
 import type { SettingsScopeChange } from '../../settingsFocus';
 import type { SettingsGroup } from './settingsDirectory';
 import { SettingsRailPageGroup } from './SettingsRailPageGroup';
+import { SettingsRailWorkspaceGroup } from './SettingsRailWorkspaceGroup';
 
 type Props = {
   readonly pageKey: string | null;
@@ -10,6 +12,7 @@ type Props = {
 };
 
 export const SettingsRail = ({ pageKey, groups, onSelect }: Props) => {
+  const workspace = useCurrentWorkspace();
   const app = groups.find((group) => group.scope === 'app');
 
   return (
@@ -20,6 +23,7 @@ export const SettingsRail = ({ pageKey, groups, onSelect }: Props) => {
       {app === undefined ? null : (
         <SettingsRailPageGroup group={app} pageKey={pageKey} onSelect={onSelect} />
       )}
+      {workspace === null ? null : <SettingsRailWorkspaceGroup name={workspace.name} />}
     </nav>
   );
 };

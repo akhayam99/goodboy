@@ -23,6 +23,10 @@ read the same list, so a verb never lives on one surface only.
   only what the page draws as a button. At most six rows, a submenu only to pick a
   value (a model, a branch, a meeting), only verbs valid now. A verb that does not
   make the list takes `placement: 'palette'` and stays in Search or run (⌘K).
+- **One verb is a button, not a menu.** Where a `⋯` can come down to one row, pass
+  `isVerbWhenLone` to `ObjectOverflowMenu`: it draws the verb itself (`LoneVerbButton`: its
+  icon, its name, its confirm), in the same place and tab stop, and nothing when no verb is left. The
+  right click keeps the list. The menu sweep fails a menu with fewer than two rows.
 - **No Open for the click of the row.** The click opens it, so Open is not in the
   menu. A row with nothing else has no menu (a workspace in the switcher).
 - **A row that stands for two things** adds one submenu named after the second. A branch
@@ -318,7 +322,9 @@ Every object row answers right click with its object menu, never the webview's.
   worktree page row its branch's `mount`); a row with no object (a Done row, a
   folder in the changed tree, an Activity decision or history batch row) takes the
   generic `item`, whose only verb is the click, so no menu opens. An event, a meeting, a
-  workflow and a terminal tab have a kind of their own. A link in rendered text
+  workflow and a terminal tab have a kind of their own. A page that can be a cell
+  (Board, Mail) is a `stagePlace`: its sidebar row has Open and Open beside, only
+  while it can open beside, and its cell has Move and Maximize. A link in rendered text
   gets Open link and Copy link.
 
 The native menu stays in three places (`useNativeMenuPolicy`, `keepsNativeMenu`):
@@ -355,7 +361,7 @@ webview menu and its Reload are suppressed, and a blank area opens nothing.
   `isRunClaimed` set anywhere but the controls hook.
 - `object-rows-open-our-menu.test.tsx` right clicks every row type in its scenes and
   fails on a row that opens no menu.
-- The second part of the same test scans every mock scene: each element that
+- The scene sweep (`MockScene/testing/sweepScenes.tsx`) scans every mock scene: each element that
   carries `data-row`, `data-session-row`, `data-select-id`, `data-list-grid-row`,
   `data-run-head`, `data-week-block` or `data-week-all-day` must ask the menu
   provider to open on a right click. It holds no baseline and starts at zero, so a

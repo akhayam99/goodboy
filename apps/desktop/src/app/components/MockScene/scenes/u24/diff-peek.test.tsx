@@ -6,7 +6,6 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U24_DIFF_PEEK_SCENES } from './diff-peek';
 
 beforeAll(async () => {
@@ -20,11 +19,6 @@ afterEach(() => {
 });
 
 describe('diff peek scenes', () => {
-  it('registers both states', () => {
-    for (const [id, scene] of Object.entries(U24_DIFF_PEEK_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(scene);
-    }
-  });
   it('opens with the definition, change and elsewhere groups', async () => {
     const Scene = U24_DIFF_PEEK_SCENES['diff-peek-open'];
     render(<Scene />);

@@ -15,7 +15,6 @@ import {
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U26S_MONITORING_SCENES } from './MonitoringRowsScene';
 
 const WAIT = { timeout: 15_000 };
@@ -48,19 +47,6 @@ const mount = ({ id }: { readonly id: SceneId }): void => {
 };
 
 describe('the secondary Monitoring scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U26S_MONITORING_SCENES).sort()).toEqual([
-      'u26s-monitoring-confirm',
-      'u26s-monitoring-empty',
-      'u26s-monitoring-hover',
-      'u26s-monitoring-menu',
-      'u26s-monitoring-rows',
-    ]);
-    expect(MOCK_SCENES['u26s-monitoring-rows']).toBe(
-      U26S_MONITORING_SCENES['u26s-monitoring-rows'],
-    );
-  });
-
   it('u26s-monitoring-rows shows the pinned ports and the processes in rows', async () => {
     mount({ id: 'u26s-monitoring-rows' });
 
@@ -69,6 +55,13 @@ describe('the secondary Monitoring scenes', () => {
 
     expect(within(pinned).getByText(/:3000/)).toBeDefined();
     expect(document.querySelectorAll('[data-monitor-row]').length).toBeGreaterThan(1);
+  });
+
+  it('draws no menu on a process that has nothing to do', async () => {
+    mount({ id: 'u26s-monitoring-rows' });
+
+    await screen.findByRole('button', { name: 'Actions for :4001' }, WAIT);
+    expect(screen.queryByRole('button', { name: 'Actions for zsh' })).toBeNull();
   });
 
   it('u26s-monitoring-menu opens the registry menu of :4001', async () => {

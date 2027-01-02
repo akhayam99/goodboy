@@ -83,7 +83,10 @@ export const ContextDrawer = ({ sessionId, section, view, highlight = EMPTY_ARRA
   const frameRef = useRef<HTMLDivElement>(null);
 
   const reader = READERS.find((candidate) => candidate.key === readerKey) ?? EVERYTHING;
-  const read = useMemo(() => contextReadOf({ reader, slots }), [reader, slots]);
+  const read = useMemo(
+    () => contextReadOf({ reader, slots, ...(ledger !== undefined && { decisions: ledger }) }),
+    [reader, slots, ledger],
+  );
   const changes = useMemo(
     () => decisionChangesSince({ ledger, since: baseline }),
     [baseline, ledger],

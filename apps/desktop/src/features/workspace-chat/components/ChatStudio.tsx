@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useContext, useEffect } from 'react';
+import { CellShortcutContext } from '../../../shared/keyboard/CellShortcutContext';
 import { StudioRailLayout, useStudioRailFold } from '@goodboy/ui';
 import type { ChatId, ChatSummary, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
@@ -36,6 +37,8 @@ export const ChatStudio = ({ workspaceId, chatId, onClose }: Props) => {
   const markChatRead = useAppStore((state) => state.markChatRead);
   const rememberLastChat = useAppStore((state) => state.rememberLastChat);
 
+  const isCellFocused = useContext(CellShortcutContext);
+
   useEffect(() => {
     void loadChats({ workspaceId });
   }, [workspaceId, loadChats]);
@@ -45,10 +48,10 @@ export const ChatStudio = ({ workspaceId, chatId, onClose }: Props) => {
   }, [workspaceId, loadArchivedChats]);
 
   useEffect(() => {
-    if (chatId !== null) {
+    if (chatId !== null && isCellFocused) {
       markChatRead({ chatId });
     }
-  }, [chatId, markChatRead]);
+  }, [chatId, isCellFocused, markChatRead]);
 
   useEffect(() => {
     rememberLastChat({ workspaceId, chatId });

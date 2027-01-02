@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { MenuConfirmView } from './MenuConfirmView';
 import { MenuExpandedPanels, type Expanded } from './MenuExpandedPanels';
 import { MenuRadioGroup } from './MenuRadioGroup';
@@ -6,6 +6,7 @@ import { MenuRow } from './MenuRow';
 import { MenuStaticEntry } from './MenuStaticEntry';
 import { confirmingEntryOf } from './confirmingEntryOf';
 import { hasSubmenu } from './hasSubmenu';
+import { menuEntriesWithChoices } from './menuEntriesWithChoices';
 import { menuShapeOf } from './menuShapeOf';
 import { nextTypeahead } from './nextTypeahead';
 import {
@@ -28,7 +29,8 @@ type RowParams = {
   readonly entry: MenuItemEntry;
 };
 
-export const MenuList = ({ label, entries, onClose, isAutoFocus = true }: Props) => {
+export const MenuList = ({ label, entries: given, onClose, isAutoFocus = true }: Props) => {
+  const entries = useMemo(() => menuEntriesWithChoices({ entries: given }), [given]);
   const listRef = useRef<HTMLDivElement>(null);
   const [confirmKey, setConfirmKey] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Expanded | null>(null);

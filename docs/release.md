@@ -22,8 +22,28 @@ There are three targets, all attached to the same draft release:
 - Pushing a tag `v*` triggers `.github/workflows/release.yml`. macOS takes two
   jobs on two runners, so the only dependency that runs next to a signing key
   is the Tauri CLI.
-- The `build` job has no secret and a read-only token. It compiles the two
-  helpers and the universal app, unsigned, and packs `Goodboy.app` in a tar,
+- The `proof` job comes first and every other job waits for it.
+  `scripts/tree-proof.mjs --release` asks GitHub which checks passed on the exact
+  tree of the tag. The list is `scripts/lib/releaseProofs.mjs`: a job and the step
+  of it that must have run, so a job that skipped its work proves nothing. The
+  tagged commit must be on `main`. A run counts when it ran on that very commit on
+  a push, at night or by hand, never for a pull request: such a run tests a merge.
+  A run of the pull request it came from counts too, when what it tested was surely
+  this tree: the head has the same tree and holds the commit `main` was at before
+  the merge, the run started after `main` got there, the base was `main` and was
+  never changed, and no other pull request has the same head. Anything else proves
+  nothing, and the check has to run again.
+  The same tree means the same workflow files. A check that still runs is waited
+  for, up to 50 minutes. When one is missing or red the job fails, names it and
+  prints the `gh workflow run <file> --ref <tag>` that makes it good; then run the
+  failed jobs of the release again. The layout measures of the scenes and the menu
+  sweep count like any other check: a red one, or a scene that never gets ready, stops the
+  release ([testing.md](testing.md)). The
+  Windows checks stop nothing: one that is not green is a warning of the job
+  (`ADVISORY_PROOFS`).
+- The `build` job has no secret and a read-only token. It compiles
+  the universal app, unsigned, takes the two helpers from the cache of `main` or
+  compiles them (`.github/actions/mac-helpers`), and packs `Goodboy.app` in a tar,
   because a workflow artifact loses file modes. The tar is the artifact
   `goodboy-unsigned-app`, and its SHA-256 is an output of the job. Before
   compiling, Tauri runs `pnpm build:bundle`, which is `vite build` only. The
@@ -109,19 +129,36 @@ There are three targets, all attached to the same draft release:
 
 ## Cargo cache
 
-A tag can restore caches saved on `main` but not caches saved by another tag,
-so a cache saved on a tag is never read again. The release jobs therefore only
-restore (`actions/cache/restore`), and `.github/workflows/release-cache.yml`
-saves them on `main`. It builds what the release builds, without bundling or
-signing: the universal macOS build and the Linux x86_64 build. The key is
-`cargo-release-<os>-<arch>-<toolchain>-<hash of Cargo.lock and
-rust-toolchain.toml>` in all three files, and a change to it in one file must
-be made in the others. It runs when `Cargo.lock` or `rust-toolchain.toml`
-changes on `main`, and every Monday so the caches do not age out after seven
-idle days. On an exact hit it skips the build. The workflow reads the toolchain
-from `rust-toolchain.toml`, so it needs no pin of its own. The version bump of a
-release changes `Cargo.lock` too, so each release also warms once; that run is
-what lets the next tag find an exact key.
+Only `main` writes a cargo cache. A job that runs the code of a pull request, or a
+tag, restores one (`actions/cache/restore`) and never saves: a pull request saves
+under its own ref, where nobody else can read it, and the 10 GB of the repository
+fill up until the caches of `main` are thrown out. That is how the macOS release
+build started cold in 32 of 40 releases. `scripts/workflow-safety.test.mjs` fails
+when a pull request or a tag writes one.
+
+| Cache                           | Saved by                                | Read by                          |
+| ------------------------------- | --------------------------------------- | -------------------------------- |
+| `cargo-release-macOS-ARM64-...` | `release-cache.yml`, universal build    | the `build` job of `release.yml` |
+| `cargo-release-Linux-X64-...`   | `release-cache.yml`, Linux build        | `release.yml`, `linux-build.yml` |
+| `cargo-debug-macOS-ARM64-...`   | `release-cache.yml`, build, lint, tests | `macos-pr.yml`                   |
+| `cargo-check-Linux-X64-...`     | `rust.yml` on `main`                    | `rust.yml`, `app-smoke.yml`      |
+
+Every key ends with `<toolchain>-<hash>`, and `.github/actions/cargo-key` is the one
+place that makes the hash: `Cargo.lock` without the version of `goodboy-desktop`,
+and `rust-toolchain.toml`. Our own version moves with each release and changes
+nothing in the cache. The app crate is dropped before a cache is saved.
+
+`release-cache.yml` runs when `Cargo.lock` or `rust-toolchain.toml` changes on
+`main`, and every Monday so the caches do not age out after seven idle days. A
+small Linux job looks first, so no Mac is asked for when the cache is there. The
+debug builds carry no debug information (`CARGO_PROFILE_DEV_DEBUG: 0`) in every
+workflow that shares a cache, or the dependencies would be built twice.
+
+The speech engine and the reply voice are crates of their own and take 15 minutes to
+compile. `release-cache.yml` saves each `dist` folder under the hash of its source,
+its lock file, `helpers/build-release.sh` (every flag is in there) and the toolchain,
+and the release compiles one only when that hash is new. The slices are checked
+after a restore as after a build.
 
 The git tag decides the release name. The version built into the app comes
 from `tauri.conf.json`. So the two must match.

@@ -13,5 +13,6 @@ export const PortGroupMenu = ({ target }: Props) => (
     tooltip={ROW_MENU_TOOLTIP}
     target={target}
     anchorKey={portAnchorKey({ target })}
+    isVerbWhenLone
   />
 );

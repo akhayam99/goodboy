@@ -239,12 +239,12 @@ describe('DrawerColumn with a detail panel and a tool dock', () => {
     expect(dockBox()?.querySelector('[data-drawer-card]')).toBeNull();
   });
 
-  it('slides the content column and the detail panel by width with the motion token', () => {
+  it('slides the detail panel by its width and leaves the column to the layout motion', () => {
     stubColumn({ column: 1600 });
     renderFrame({ dock: null, detail: 'Artifact' });
 
     expect(panel().className).not.toContain('transition-[width]');
-    expect(panel().className).toContain('duration-base');
+    expect(panel().className).not.toContain('duration-base');
     expect(group()?.className).toContain('motion-safe:transition-[width]');
     expect(group()?.className).toContain('ease-enter');
   });

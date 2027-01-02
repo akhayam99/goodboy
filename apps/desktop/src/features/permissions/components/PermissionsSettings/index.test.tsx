@@ -101,7 +101,7 @@ describe('PermissionsSettings', () => {
   it('keeps the rules and leaves the mode to Initiative', async () => {
     renderSettings();
 
-    await screen.findByRole('region', { name: 'Rules' });
+    await screen.findByRole('region', { name: 'Permission rules' });
     expect(screen.queryByRole('radiogroup', { name: 'Default for new sessions' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Default' })).toBeNull();
   });

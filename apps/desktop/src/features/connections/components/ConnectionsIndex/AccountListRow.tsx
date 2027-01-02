@@ -52,7 +52,7 @@ export const AccountListRow = ({
           <span className="flex w-36 shrink-0">
             <ToneWord word={state.word} tone={state.tone ?? state.wordTone} />
           </span>
-          <span className="flex w-24 shrink-0 justify-end">{action}</span>
+          <span className="flex w-28 shrink-0 justify-end">{action}</span>
         </InteractiveRow>
       )}
     </ObjectMenuTrigger>

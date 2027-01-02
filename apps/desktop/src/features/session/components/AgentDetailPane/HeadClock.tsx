@@ -6,7 +6,7 @@ type Props = {
 };
 
 export const HeadClock = ({ startedAt }: Props) => (
-  <span data-head-clock="" data-head-drops="second" className="flex shrink-0 @max-2xl:hidden">
+  <span data-head-clock="" data-head-drops="second" className="flex shrink-0 @max-lg:hidden">
     <TailClock startedAt={startedAt} stepAgentId={null} isRunning />
   </span>
 );

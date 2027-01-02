@@ -26,6 +26,7 @@ export type ResultPublish = Readonly<{
   reviewerReportId: string | null;
   differingFiles: number | null;
   unseenCommits: number | null;
+  rule?: string | null;
 }>;
 
 export const PUBLISH_MAX_TRIES = 2;
@@ -173,6 +174,10 @@ export const publishFactsOf = ({ publish }: FactsParams): ReadonlyArray<string> 
       `${commits} ${commits === 1 ? 'commit' : 'commits'} on origin ${commits === 1 ? 'is' : 'are'} not in this branch`,
     );
   }
+  const { rule } = publish;
+  if (rule !== undefined && rule !== null) {
+    facts.push(rule);
+  }
   return facts;
 };
 
@@ -191,7 +196,7 @@ export const publishTextOf = ({ publish, reader = 'user' }: PublishTextParams): 
     case 'awaiting_confirm':
       return publish.mode === 'force'
         ? `Waiting for ${who} to confirm the force push of ${branch}${differText({ publish })}`
-        : `Waiting for ${who} to confirm the push of ${branch} at ${short}`;
+        : `Waiting for ${who} to confirm the push of ${branch} at ${short}${differText({ publish })}`;
     case 'pushed':
       if (publish.mode === 'push') {
         return `Pushed ${branch} at ${short}`;
@@ -284,6 +289,7 @@ export const publishOfResult = ({ result }: ResultParams): ResultPublish | null 
   }
   const tries = raw['tries'];
   const startedAt = raw['startedAt'];
+  const rule = textOf({ value: raw['rule'] });
   return {
     mode,
     state,
@@ -305,5 +311,6 @@ export const publishOfResult = ({ result }: ResultParams): ResultPublish | null 
       typeof raw['unseenCommits'] === 'number' && Number.isInteger(raw['unseenCommits'])
         ? raw['unseenCommits']
         : null,
+    ...(rule !== null && { rule }),
   };
 };

@@ -1,4 +1,7 @@
 import { AUTO_RUN_LEDGER_CHARS, AUTO_RUN_LEDGER_REFUSED_MAX } from './limits';
+import { NOTED_INTRO, NOTED_SOURCE } from '../notedFrame';
+import { saidLineOf } from '../saidLineOf';
+import { untrustedBlock } from '../untrustedBlock';
 import { oneLine } from './oneLine';
 
 export const RUN_LEDGER_HEADER = 'RUN LEDGER';
@@ -28,9 +31,11 @@ export type RunLedgerRefusal = Readonly<{
 
 export type RunLedgerParams = Readonly<{
   goal: string;
+  isGoalOld?: boolean;
   steps: ReadonlyArray<RunLedgerStep>;
   done: ReadonlyArray<RunLedgerDone>;
   decided: ReadonlyArray<string>;
+  noted?: ReadonlyArray<string>;
   open: ReadonlyArray<string>;
   refused: ReadonlyArray<RunLedgerRefusal>;
 }>;
@@ -100,26 +105,43 @@ const doneLinesOf = ({ done, room }: DoneLinesParams): ReadonlyArray<string> => 
   return omitted === 0 ? kept : [`- ${omitted} earlier agents are not listed`, ...kept];
 };
 
+type LinesParams = {
+  readonly lines: ReadonlyArray<string>;
+};
+
+const decidedLinesOf = ({ lines }: LinesParams): ReadonlyArray<string> =>
+  lines.slice(-DECIDED_MAX).map((line) => `- ${oneLine({ text: line, max: DECIDED_CHARS })}`);
+
+const notedBlocksOf = ({ lines }: LinesParams): ReadonlyArray<string> =>
+  lines.length === 0
+    ? []
+    : [untrustedBlock({ source: NOTED_SOURCE, text: decidedLinesOf({ lines }).join('\n') })];
+
 export const runLedgerOf = ({
   goal,
+  isGoalOld = false,
   steps,
   done,
   decided,
+  noted = [],
   open,
   refused,
 }: RunLedgerParams): string => {
   const head = [
     RUN_LEDGER_HEADER,
-    ...(goal.trim() === '' ? [] : [`GOAL: ${oneLine({ text: goal, max: GOAL_CHARS })}`]),
+    ...(goal.trim() === ''
+      ? []
+      : [
+          `${isGoalOld ? 'FIRST ASK' : 'GOAL'}: ${saidLineOf({ text: goal, max: GOAL_CHARS, quoteMax: GOAL_CHARS })}`,
+        ]),
     ...ledgerSectionOf({ name: 'PLAN', lines: steps.map((step) => ledgerStepLineOf({ step })) }),
   ];
   const tail = [
     ...ledgerSectionOf({
-      name: 'DECIDED',
-      lines: decided
-        .slice(-DECIDED_MAX)
-        .map((line) => `- ${oneLine({ text: line, max: DECIDED_CHARS })}`),
+      name: 'DECIDED BY THE USER',
+      lines: decidedLinesOf({ lines: decided }),
     }),
+    ...ledgerSectionOf({ name: NOTED_INTRO, lines: notedBlocksOf({ lines: noted }) }),
     ...ledgerSectionOf({
       name: 'OPEN',
       lines: open.map((line) => `- ${oneLine({ text: line, max: OPEN_CHARS })}`),

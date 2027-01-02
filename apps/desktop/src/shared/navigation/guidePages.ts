@@ -26,11 +26,12 @@ export const GUIDE_PAGES = {
   settingsReplies: { chapterId: 'settings', name: 'Replies' },
   settingsIphone: { chapterId: 'settings', name: NAMES.iphone },
   settingsKeyboard: { chapterId: 'keyboard', name: NAMES.keyboardShortcuts },
-  settingsStorage: { chapterId: 'storage', name: NAMES.storageAndSearch },
+  settingsStorage: { chapterId: 'settings', name: NAMES.storageAndSearch },
   settingsBackup: { chapterId: 'settings', name: NAMES.backupAndReset },
-  settingsModels: { chapterId: 'models', name: NAMES.models },
-  settingsRuns: { chapterId: 'settings', name: NAMES.everyRun },
-  settingsPermissions: { chapterId: 'agents', name: 'Permissions' },
+  settingsModels: { chapterId: 'workspace-page', name: NAMES.models },
+  settingsRuns: { chapterId: 'answer', name: NAMES.everyRun },
+  settingsInstructions: { chapterId: 'workspace-page', name: 'Instructions' },
+  settingsLimits: { chapterId: 'answer', name: NAMES.spendCaps },
   settingsProjects: { chapterId: 'folders', name: NAMES.projects },
 } as const satisfies Record<string, GuidePageEntry>;
 

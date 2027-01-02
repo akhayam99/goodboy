@@ -32,6 +32,7 @@ let useAppStore: StoryStore;
 beforeAll(async () => {
   useAppStore = await importStore();
   await Promise.all([
+    import('./stage/StageSurfaces'),
     import('../KeepAliveWorkSurface'),
     import('../../../features/session/components/SessionDraftPane'),
   ]);

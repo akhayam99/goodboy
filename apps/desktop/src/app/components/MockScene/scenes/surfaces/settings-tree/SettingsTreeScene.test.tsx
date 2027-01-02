@@ -9,7 +9,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { U26S_SETTINGS_TREE_SCENES } from './SettingsTreeScene';
 
 const WAIT = { timeout: 15_000 };
@@ -42,35 +41,12 @@ const mount = async ({ id }: MountParams): Promise<HTMLElement> => {
 const title = (): string | null => screen.getByRole('heading', { level: 1 }).textContent;
 
 describe('the Settings tree scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U26S_SETTINGS_TREE_SCENES).sort()).toEqual([
-      'u26s-bar-iphone-fault',
-      'u26s-bar-iphone-live',
-      'u26s-bar-iphone-none',
-      'u26s-bar-iphone-offline',
-      'u26s-bar-iphone-open',
-      'u26s-settings-branches',
-      'u26s-settings-general',
-      'u26s-settings-iphone',
-      'u26s-settings-iphone-empty',
-      'u26s-settings-iphone-fault',
-      'u26s-settings-iphone-get',
-      'u26s-settings-iphone-request',
-      'u26s-settings-nows',
-      'u26s-settings-pair',
-      'u26s-settings-storage',
-      'u26s-settings-updates',
-    ]);
-    expect(MOCK_SCENES['u26s-settings-general']).toBe(
-      U26S_SETTINGS_TREE_SCENES['u26s-settings-general'],
-    );
-  });
-
-  it('u26s-settings-general draws the one This Mac group and Look and alerts', async () => {
+  it('u26s-settings-general draws the pages of this Mac, of the workspace, and Look and alerts', async () => {
     const rail = await mount({ id: 'u26s-settings-general' });
 
     expect(within(rail).queryAllByRole('heading', { level: 2 })).toEqual([]);
-    expect(within(rail).getAllByRole('list')).toHaveLength(1);
+    expect(within(rail).getAllByRole('list')).toHaveLength(2);
+    within(rail).getByText('On this Mac');
     expect(title()).toBe('Look and alerts');
     screen.getByRole('heading', { level: 2, name: 'Look' });
     expect(screen.queryByRole('heading', { level: 2, name: 'Updates' })).toBeNull();

@@ -480,3 +480,46 @@ describe('parseStreamJsonLine', () => {
     warn.mockRestore();
   });
 });
+
+describe('a chat the CLI shortened', () => {
+  const boundary = {
+    type: 'system',
+    subtype: 'compact_boundary',
+    session_id: 'claude-session',
+    compact_metadata: { trigger: 'auto', pre_tokens: 367_000 },
+  };
+
+  it('is a note an older build draws too, marked for the next turn', () => {
+    expect(parse(JSON.stringify(boundary))).toEqual([
+      expect.objectContaining({
+        kind: 'decision_note',
+        message: 'The chat got long. The model now works from a shorter memory of it.',
+        memory: 'shortened',
+      }),
+    ]);
+  });
+
+  it('says nothing for a helper inside the run', () => {
+    const line = JSON.stringify({ ...boundary, parent_tool_use_id: 'tool-1' });
+    expect(parse(line)).toEqual([]);
+  });
+
+  it('forgets the size the chat had before', () => {
+    parse(
+      JSON.stringify({
+        type: 'assistant',
+        message: { id: 'msg-1', content: [], usage: { input_tokens: 367_000, output_tokens: 10 } },
+      }),
+    );
+    parse(JSON.stringify(boundary));
+    const [usage] = parse(
+      JSON.stringify({
+        type: 'result',
+        subtype: 'success',
+        usage: { input_tokens: 5, output_tokens: 5 },
+      }),
+    );
+    expect(usage?.kind).toBe('usage');
+    expect(usage?.kind === 'usage' ? usage.usage.contextTokens : null).toBeUndefined();
+  });
+});

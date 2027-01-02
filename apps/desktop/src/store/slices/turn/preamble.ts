@@ -1,10 +1,11 @@
-import { PREAMBLE_SLOT_TOTAL_BUDGET, type SlotKey } from '@goodboy/core/context';
+import { PREAMBLE_SLOT_TOTAL_BUDGET, type NoteVoices, type SlotKey } from '@goodboy/core/context';
 import type { LeadDeliveryPart } from '@goodboy/core/auto';
+import { cutAtWord } from '@goodboy/core/cutAtWord';
+import { requestLinesOf } from '@goodboy/core/requestLinesOf';
 import { DECISION_FIRST_RULE } from '@goodboy/core/decisionFirstRule';
 import type { ContextSlot, SessionContextItem, TurnEvent } from '@goodboy/types';
 import type { FigmaFrameAccess } from '../../../features/session/figmaLink/figmaFrameAccess';
 import { figmaFramePromptLine } from '../../../features/session/figmaLink/figmaFramePromptLine';
-import { contextWindowFor } from '../../../features/session/contextWindowFor';
 import { estimateTokens } from '../../../shared/utils/estimate-tokens';
 import { closeOpenFence } from './priorTurns/closeOpenFence';
 import { startsWithFence } from './priorTurns/startsWithFence';
@@ -19,6 +20,7 @@ const CONTEXT_MARKER_HINT =
 type PreamblePartsParams = Readonly<{
   sharedSlots: ReadonlyArray<ContextSlot>;
   slotFilter?: ReadonlyArray<SlotKey>;
+  voices?: NoteVoices;
   contextItems?: ReadonlyArray<SessionContextItem>;
   isLead?: boolean;
   figmaFrameUrl?: string | null;
@@ -28,12 +30,18 @@ type PreamblePartsParams = Readonly<{
 export const contextPreambleParts = ({
   sharedSlots,
   slotFilter,
+  voices,
   contextItems = [],
   isLead = false,
   figmaFrameUrl = null,
   figmaAccess = { kind: 'tools' },
 }: PreamblePartsParams): ReadonlyArray<LeadDeliveryPart> => {
-  const shared = sharedContextOf({ slots: sharedSlots, slotFilter, isLead });
+  const shared = sharedContextOf({
+    slots: sharedSlots,
+    slotFilter,
+    isLead,
+    ...(voices !== undefined && { voices }),
+  });
   const roleNotes =
     contextItems.length > 0
       ? [
@@ -70,6 +78,10 @@ const PINNED_REQUEST_SHARE = 0.25;
 const CHARS_PER_TOKEN = 4;
 const MARKER_ROOM_CHARS = 60;
 const MIN_KEPT_CHARS = 40;
+const LEFT_OUT_REQUESTS_SHARE = 0.125;
+const LEFT_OUT_HEAD_CHARS = 400;
+const LEFT_OUT_NEWEST_CHARS = 400;
+const LEFT_OUT_OLDER_CHARS = 120;
 
 type PriorTurnLabel = 'user' | 'assistant' | 'workflow handoff (carried forward)';
 
@@ -113,19 +125,22 @@ const shorten = ({ line, maxTokens }: ShortenParams): string | null => {
   if (roomChars < MIN_KEPT_CHARS) {
     return null;
   }
-  const cut = line.text.slice(0, roomChars);
+  const cut = cutAtWord({ text: line.text, max: roomChars });
   return `${line.label}:\n${closeOpenFence({ text: cut })}\n[shortened: ${line.text.length - cut.length} characters left out]`;
 };
 
 const groupPriorTurns = ({ transcripts }: TranscriptParams): ReadonlyArray<PriorTurnLine> => {
   const grouped: PriorTurnLine[] = [];
   let pendingAssistant = '';
+  const flushAssistant = (): void => {
+    if (pendingAssistant.length > 0) {
+      grouped.push({ label: 'assistant', text: pendingAssistant });
+      pendingAssistant = '';
+    }
+  };
   for (const ev of transcripts) {
     if (ev.kind === 'user_text') {
-      if (pendingAssistant.length > 0) {
-        grouped.push({ label: 'assistant', text: pendingAssistant });
-        pendingAssistant = '';
-      }
+      flushAssistant();
       grouped.push({ label: 'user', text: ev.text });
       continue;
     }
@@ -134,22 +149,68 @@ const groupPriorTurns = ({ transcripts }: TranscriptParams): ReadonlyArray<Prior
       continue;
     }
     if (ev.kind === 'step_transition') {
-      if (pendingAssistant.length > 0) {
-        grouped.push({ label: 'assistant', text: pendingAssistant });
-        pendingAssistant = '';
-      }
+      flushAssistant();
       grouped.push({
         label: 'workflow handoff (carried forward)',
         text: ev.carryForwardContext,
       });
     }
   }
-  if (pendingAssistant.length > 0) {
-    grouped.push({ label: 'assistant', text: pendingAssistant });
-  }
+  flushAssistant();
   return grouped
     .map((line) => ({ label: line.label, text: line.text.trim() }))
     .filter((line) => line.text.length > 0);
+};
+
+type NewestParams = {
+  readonly lines: ReadonlyArray<PriorTurnLine>;
+  readonly oldestWalked: number;
+  readonly budget: number;
+};
+
+type NewestTurns = {
+  readonly kept: ReadonlyArray<string>;
+  readonly isCut: boolean;
+};
+
+const newestTurnsOf = ({ lines, oldestWalked, budget }: NewestParams): NewestTurns => {
+  const kept: string[] = [];
+  let left = budget;
+  for (let index = lines.length - 1; index >= oldestWalked; index -= 1) {
+    const line = lines[index]!;
+    const formatted = formatLine({ line });
+    const cost = estimateTokens(formatted);
+    if (cost <= left) {
+      left -= cost;
+      kept.unshift(formatted);
+      continue;
+    }
+    const cut = index === lines.length - 1 ? shorten({ line, maxTokens: left }) : null;
+    return cut === null ? { kept, isCut: false } : { kept: [cut], isCut: true };
+  }
+  return { kept, isCut: false };
+};
+
+type LeftOutParams = {
+  readonly lines: ReadonlyArray<PriorTurnLine>;
+  readonly maxTokens: number;
+};
+
+const leftOutRequestsOf = ({ lines, maxTokens }: LeftOutParams): ReadonlyArray<string> => {
+  const total = Math.max(0, maxTokens * CHARS_PER_TOKEN - LEFT_OUT_HEAD_CHARS);
+  const requests = requestLinesOf({
+    requests: lines.filter((line) => line.label === 'user').map((line) => line.text),
+    newestChars: Math.min(LEFT_OUT_NEWEST_CHARS, total),
+    olderChars: LEFT_OUT_OLDER_CHARS,
+    total,
+  });
+  return requests.lines.length === 0
+    ? []
+    : [
+        'What the user asked in them, oldest first:',
+        ...(requests.leftOut === 0 ? [] : [`[${requests.leftOut} older requests left out]`]),
+        ...requests.lines.map((line) => `- ${line}`),
+      ];
 };
 
 export const buildPriorTurnsBlock = ({ transcripts, maxTokens }: PriorTurnsParams): PriorTurns => {
@@ -170,32 +231,32 @@ export const buildPriorTurnsBlock = ({ transcripts, maxTokens }: PriorTurnsParam
         : shorten({ line: pinnedLine, maxTokens: pinnedShare });
   const isPinnedShortened = pinned !== null && pinned !== pinnedWhole;
 
-  const kept: string[] = [];
-  let isShortened = isPinnedShortened;
-  let budget = maxTokens - (pinned === null ? 0 : estimateTokens(pinned));
   const oldestWalked = pinned === null ? 0 : firstUser + 1;
-  for (let i = lines.length - 1; i >= oldestWalked; i--) {
-    const line = lines[i]!;
-    const formatted = formatLine({ line });
-    const cost = estimateTokens(formatted);
-    if (cost > budget) {
-      const cut = i === lines.length - 1 ? shorten({ line, maxTokens: budget }) : null;
-      if (cut !== null) {
-        kept.push(cut);
-        isShortened = true;
-      }
-      break;
-    }
-    budget -= cost;
-    kept.push(formatted);
-  }
+  const turnsRoom = maxTokens - (pinned === null ? 0 : estimateTokens(pinned));
+  const requestsRoom = Math.floor(maxTokens * LEFT_OUT_REQUESTS_SHARE);
+  const whole = newestTurnsOf({ lines, oldestWalked, budget: turnsRoom });
+  const isAllKept = whole.kept.length === lines.length - oldestWalked;
+  const { kept, isCut } = isAllKept
+    ? whole
+    : newestTurnsOf({ lines, oldestWalked, budget: turnsRoom - requestsRoom });
+  const isShortened = isPinnedShortened || isCut;
   const carried = kept.length + (pinned === null ? 0 : 1);
   if (carried === 0) {
     return { ...NO_PRIOR_TURNS, leftOut: lines.length };
   }
-  kept.reverse();
   const leftOut = lines.length - carried;
-  const gap = leftOut > 0 ? [`[${leftOut} older turns left out]`] : [];
+  const gap =
+    leftOut > 0
+      ? [
+          [
+            `[${leftOut} older turns left out]`,
+            ...leftOutRequestsOf({
+              lines: lines.slice(oldestWalked, lines.length - kept.length),
+              maxTokens: requestsRoom,
+            }),
+          ].join('\n'),
+        ]
+      : [];
   const parts = [...(pinned === null ? [] : [pinned]), ...gap, ...kept];
   return {
     text: `${PRIOR_TURNS_HEADER}\n${parts.join('\n\n')}`,
@@ -203,8 +264,4 @@ export const buildPriorTurnsBlock = ({ transcripts, maxTokens }: PriorTurnsParam
     leftOut,
     isShortened,
   };
-};
-
-export const getModelContextWindow = (model: string): number | null => {
-  return contextWindowFor(model);
 };

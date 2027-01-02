@@ -12,6 +12,7 @@ import {
 import { EMPTY_DRAWER_GRID, type DrawerGrid, type DrawerSliceState } from '../state';
 import { storedDockGridOf } from './storedDockGrid';
 import { WINDOW_DOCK_KEY } from './WINDOW_DOCK_KEY';
+import { isSameDockLayout } from '../isSameDockLayout';
 
 type Params = SliceDeps & {
   readonly workspaceId: WorkspaceId | null;
@@ -35,7 +36,8 @@ export const committedDockGrid = async ({
   }
   const claim = dockGridMoves.claim({ key: DOCK_GRID_MOVE_KEY });
   const isSourceCurrent = (): boolean =>
-    claim.isCurrent() && (get().drawerGrid ?? EMPTY_DRAWER_GRID) === before;
+    claim.isCurrent() &&
+    isSameDockLayout({ first: get().drawerGrid ?? EMPTY_DRAWER_GRID, second: before });
   let isApplied = false;
   await commitAfterConfirm({
     get,

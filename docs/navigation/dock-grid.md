@@ -12,7 +12,9 @@ focus (the page, the detail or one tool).
   pull request, so all fit; one panel per kind, except the Terminal, which has up to three panels, each
   a group of shells (see Terminal panels below).
 - One place per tool: a dock column, the foot (`bottom`) or the stage (`stage`, at most two
-  keys, Terminal panels and Browser only). The grid stays the only owner of which tools are open; a
+  keys, Terminal panels and Browser only). `placedGridOf` is the grid as it is drawn: on a page with no
+  grid (Home, a draft, or a page that is not in the grid) a tool of the stage sits
+  under the page, and goes back to its cell with the session. Moving it there takes it off the stage. The grid stays the only owner of which tools are open; a
   tool on the stage keeps its panel in `columns`, leaves the dock layout (`layoutOf`) and is
   drawn by `StageSurfaces` ([session-rail.md](session-rail.md#several-sessions-on-one-screen)).
   Closing the tool removes it from `stage` too, and an older build reads it as a dock column.
@@ -90,8 +92,7 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
 `panelFocusKeyOf`) and two writes.
 
 - `DockGrid` draws App's one `<DrawerHost slot="dock" />` once per cell inside
-  `DockCellContext`, and the host renders that cell's tool (`selectGridTool`). A
-  studio hosting the dock gets the same grid through `ShellDockContext`.
+  `DockCellContext`, and the host renders that cell's tool (`selectGridTool`).
 - One tool keeps the single dock card. Two or more go through `dockLayoutOf` in
   `DrawerColumn`: every pane its own card, 12px apart, ordered page, detail, grid,
   whether the grid pushes or lies over the page.
@@ -137,8 +138,10 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
 
 Every dock panel opens with the same 40px head (`DockPanelHead` from `@goodboy/ui`,
 drawn by `DrawerFrame` with `isDock`): title or tab strip, at most two actions, one
-menu and Close in the same place, no grip icon. **Move to the bottom** or **Move to the right**
-and **Maximize** or **Restore** are items of that menu, not buttons. They come from the grid, not
+menu and Close in the same place, no grip icon. **Move**
+and **Maximize** or **Restore** are items of that menu, not buttons. **Move** opens Left, Right, Top and
+Bottom with a check on the current one (`DockGridSpec.placesOf`, filled by `liveToolPlacesOf` when the menu opens, so a place without room is not listed); Left and Top are
+for Terminal and Browser beside a session. They come from the grid, not
 from the panel (`useDockPanelEntries` reads `DockPanelHostContext`): a panel menu built on
 `ObjectOverflowMenu` takes them at its end (`useDockPanelMenuClaim`), and a head whose panel has
 no menu of its own draws a **More actions** menu with just them (`DockPanelMore`), so every caller
@@ -260,13 +263,12 @@ none: its tabs are the head's.
   least 240px). A tool in the region renders even when no column is open: the shell mounts the dock
   host for bottom cells (`useShellRight`), and a dock with only bottom cells opens no side panel
   (`useDockFrame`). A tool dragged from the foot to an empty dock lands beside the page. ⌘K lists
-  `Move {tool} to the bottom` for each open tool beside the page and `Move {tool} to the right` for
-  each one in the region (`dockPlaceMoveOf`, `dockPanelEntries`), and every panel head menu has it as one
-  item, **Move to the bottom** or **Move to the right** (`useDockPanelEntries`).
+  `Move {tool} to the left`, `right`, `top` and `bottom` for each open tool, the current place left out
+  (`dockPanelEntries`). The menu, ⌘K and a drop all run `moveDockOrStage`.
 - **The tool buttons as a source.** Each button of the footer bar drags into the dock through the same intake
   (`useRailToolDrag` on `SessionToolButton`, `isOpen: false` so an open tool gets every zone, the foot
   included). The drop runs `dropRailTool`: a closed tool opens as a click would, then
-  `moveShellPanel` places it; nothing happens once the window left the session the drag started in.
+  `moveDockOrStage` places it, on the stage too; nothing happens once the window left the session the drag started in.
   A click under the 4px threshold stays a click. `dropRailTool.test.ts` and `railDrag.test.tsx`
   cover it, with the `dock-chrome-bottom-terminal` scene.
 - **Cards as a source.** A branch row on the Overview drags into the grid like a tab (`useDetailSource` from `@goodboy/ui`,
@@ -371,9 +373,9 @@ lands (`moveDockPanel`, `resetDockGrid`, through `committedDockGrid` and
   nothing, nor one whose panel already left. A change of session does not cancel it.
 - A failed write leaves the panels and `reportError` says `Couldn't move the panel`
   or `Couldn't reset the panel layout`.
-- A reset puts every tool back where it opens and drops the saved widths and
-  heights; its toast `Panel layout reset` has Undo, which writes the earlier layout
-  back and changes nothing once the panels moved again.
+- A reset leaves one session on the page (`clearShellStage`), puts every tool back where it opens and
+  drops the saved widths and heights; its toast `Panel layout reset` has one Undo, which writes the
+  earlier stage and the earlier grid back and changes nothing once the panels moved again.
 - On the Board the dock is the same as in a session, and a move there is saved under the workspace too.
 
 `watchWindowDockGrid.test.ts`, `windowDockReload.sqlite.test.ts`, `gridAfterOpenUnderPage.test.ts`,
@@ -388,7 +390,10 @@ frame whose box changed starts at its old box and eases to the new one in `--dur
 sees one size change and none during the motion (`useLayoutMotion`, `playLayoutMotion`). The
 aside (`dockLayoutFramesOf`) and the foot grow by width and height, so the page follows them; dock
 panes, bottom cells and stage cells (`stageLayoutFramesOf`) travel by transform. A new motion
-starts from where the frames are now. The column has no CSS width transition and the foot has
+starts from where the frames are now. A drop plays nothing: `splitDragMove.land` keeps the frames held for
+one frame (`data-split-drag="land"`), so the committed layout is measured and painted once, a dock emptied
+by the drop leaves without its exit, and a Terminal is not resized while it travels. A frame has one holder at a time
+(`dropRoomRest`), and the one that takes it over keeps the place it had at rest. The column has no CSS width transition and the foot has
 no height transition. Reduced motion plays nothing and holds nothing, and a handle drag or a
 pane drag plays nothing (the drag owns the frames). A size written by a handle is not a change
 of layout and plays nothing.

@@ -19,5 +19,6 @@ export const PortRowMenu = ({ target, hasStop }: Props) => (
     target={target}
     anchorKey={portAnchorKey({ target })}
     omit={hasStop ? STOP_ROWS : NO_ROWS}
+    isVerbWhenLone
   />
 );

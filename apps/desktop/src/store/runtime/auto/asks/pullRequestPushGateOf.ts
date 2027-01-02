@@ -7,6 +7,8 @@ import {
 import { brandId, type SessionId } from '@goodboy/types';
 import { hostChangeRefusalOf } from '../launchGuard/hostChangeRefusalOf';
 import { readChangeRules } from '../launchGuard/readChangeRules';
+import { holdingRuleOf } from '../level/holdingRuleOf';
+import { readHoldingRules } from '../level/readHoldingRules';
 import { readPublishPermissions } from '../level/readPublishPermissions';
 import { readSnapshot } from '../readSnapshot';
 import type { AgentVerbContext } from '../verbContext';
@@ -35,6 +37,10 @@ const waitingLine = ({ branch, head }: LineParams): string =>
 const declinedLine = ({ branch }: LineParams): string =>
   `Not opened: you declined the push of ${branch}, and the pull request needs it online first`;
 
+type RaisedParams = LineParams & {
+  readonly rule: string | null;
+};
+
 type FailedLineParams = LineParams & {
   readonly message: string | null;
 };
@@ -42,7 +48,7 @@ type FailedLineParams = LineParams & {
 const failedLine = ({ branch, head, message }: FailedLineParams): string =>
   `Not opened: the push of ${branch} at ${head.slice(0, 7)} was held${message === null ? '' : `: ${message}`}`;
 
-const raisedOf = ({ branch, head }: LineParams): ResultPublish => ({
+const raisedOf = ({ branch, head, rule }: RaisedParams): ResultPublish => ({
   mode: 'push',
   state: 'awaiting_confirm',
   branch,
@@ -57,6 +63,7 @@ const raisedOf = ({ branch, head }: LineParams): ResultPublish => ({
   reviewerReportId: null,
   differingFiles: null,
   unseenCommits: null,
+  ...(rule !== null && { rule }),
 });
 
 type OnlineParams = {
@@ -145,8 +152,13 @@ export const pullRequestPushGateOf = async ({
   if (records.some((record) => record?.state === 'declined')) {
     return { kind: 'held', message: declinedLine({ branch, head }), raise: null };
   }
+  const rule = holdingRuleOf({
+    rules: await readHoldingRules({ db: ctx.db, delegation }),
+    act: { kind: 'push', branch, isForce: false },
+  });
+  const isAsked = push === 'ask' || rule !== null;
   const failed = records.find((record) => record?.state === 'failed');
-  if (push !== 'ask' && failed !== undefined) {
+  if (!isAsked && failed !== undefined) {
     const message = failedLine({ branch, head, message: failed?.message ?? null });
     return { kind: 'held', message, raise: null };
   }
@@ -154,12 +166,12 @@ export const pullRequestPushGateOf = async ({
   if (refusal !== null) {
     return { kind: 'blocked', message: refusal };
   }
-  if (push !== 'ask') {
+  if (!isAsked) {
     return go;
   }
   return {
     kind: 'held',
     message: waitingLine({ branch, head }),
-    raise: raisedOf({ branch, head }),
+    raise: raisedOf({ branch, head, rule }),
   };
 };

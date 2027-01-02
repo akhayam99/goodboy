@@ -30,6 +30,7 @@ import { withMergeHeld } from './asks/mergeHold/withMergeHeld';
 import { onlineShaOf } from './settledPush/onlineShaOf';
 import { executePublish } from './executePublish';
 import { readChangeRules } from './launchGuard/readChangeRules';
+import { readHoldingRules } from './level/readHoldingRules';
 import { readIsForceRemembered } from './level/readIsForceRemembered';
 import { readIsOwnBranch } from './level/readIsOwnBranch';
 import { writeForceRemembered } from './level/writeForceRemembered';
@@ -416,6 +417,7 @@ const retryRow = async (params: RowParams): Promise<PublishRowResult> => {
     forcePush,
     isOwnBranch,
     isForceRemembered,
+    rules: await readHoldingRules({ db: ctx.db, delegation }),
     changes: await readChangeRules({ db: ctx.db, treeId: delegation.treeId, attempt: ended }),
   });
   if (planned.state !== 'pushing') {

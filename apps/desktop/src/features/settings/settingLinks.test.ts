@@ -65,6 +65,12 @@ describe('a link to a setting lands on the page that holds its control', () => {
     expect(openedPage()).toEqual(pageOfRow(row));
   });
 
+  it('opens the profile by voice on About you, in Settings', () => {
+    openWorkspacePage({ section: 'profile' });
+
+    expect(openedPage()).toEqual({ scope: 'app', section: 'about-you' });
+  });
+
   it('names the page it opens', () => {
     expect(pushStyleNote({ commitStyle: 'fixup' }).linkLabel).toBe(NAMES.branches);
   });
@@ -81,14 +87,13 @@ describe('a link to a setting lands on the page that holds its control', () => {
     expect(wrong).toEqual([]);
   });
 
-  it.each(SETTINGS_SECTIONS.filter(({ scope }) => scope === 'workspace'))(
-    'opens $choice by voice on its own page',
-    ({ choice, section }) => {
-      openWorkspacePage({ section });
+  it.each(
+    SETTINGS_SECTIONS.filter(({ choice, scope }) => scope === 'workspace' && choice !== 'profile'),
+  )('opens $choice by voice on its own page', ({ choice, section }) => {
+    openWorkspacePage({ section });
 
-      const { tab } = workspaceAddressOf({ section });
-      expect(openedPage()).toMatchObject({ scope: 'workspace', tab });
-      expect(tab === 'projects').toBe(choice === 'projects');
-    },
-  );
+    const { tab } = workspaceAddressOf({ section });
+    expect(openedPage()).toMatchObject({ scope: 'workspace', tab });
+    expect(tab === 'projects').toBe(choice === 'projects');
+  });
 });

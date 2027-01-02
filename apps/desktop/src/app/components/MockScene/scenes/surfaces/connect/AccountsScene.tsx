@@ -1,7 +1,11 @@
 import type {
+  CalendarSource,
+  CalendarSourceId,
   IntegrationBinding,
   IntegrationCredentialId,
   IsoDateTime,
+  MailAccount,
+  MailAccountId,
   WorkspaceIntegrationProvider,
 } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
@@ -80,6 +84,57 @@ const seedOf = {
   refused: () => seed({ look: 'refused' }),
 } as const satisfies Record<Look, () => void>;
 
+const MAILBOX: MailAccount = {
+  id: brandId<MailAccountId>({ value: 'scene-mailbox' }),
+  address: 'robin.hale@harborline.dev',
+  host: 'imap.gmail.com',
+  port: 993,
+  source: 'imap',
+  macId: null,
+  createdAt: 0,
+};
+
+const TEAM_CALENDAR: CalendarSource = {
+  id: brandId<CalendarSourceId>({ value: 'scene-calendar' }),
+  kind: 'ics',
+  label: 'Team',
+  host: 'calendar.harborline.dev',
+  createdAt: 0,
+};
+
+const brokenPersonal = (): Partial<ReturnType<typeof useAppStore.getState>> => ({
+  calendarSources: [TEAM_CALENDAR],
+  calendarDay: {
+    range: { from: 0, to: 0 },
+    events: [],
+    cancelled: [],
+    hiddenCount: 0,
+    failedSources: [{ sourceId: TEAM_CALENDAR.id, kind: 'fetch', message: 'timed out' }],
+  },
+  mailAccounts: [MAILBOX],
+  mailInboxes: {
+    [SETTINGS_WORKSPACE_ID]: {
+      list: {
+        items: [],
+        failedAccounts: [
+          { accountId: MAILBOX.id, kind: 'sign_in_refused', message: 'The sign in was refused' },
+        ],
+        sentMissing: [],
+        isCut: false,
+        isPartial: false,
+        missed: 0,
+        isWaking: false,
+        isBusy: false,
+        waitMs: 0,
+        listedAt: null,
+      },
+      readAt: 0,
+      error: null,
+      isStopped: false,
+    },
+  },
+});
+
 const READS_KEY = 'voice.readsMeetings';
 const REFUSED = JSON.stringify({ isOn: true, allowed: [], refused: ['anthropic', 'copilot'] });
 
@@ -99,6 +154,7 @@ const seed = ({ look }: Props): void => {
     loadMailAccounts: async () => undefined,
     loadCalendarSources: async () => undefined,
     checkTools: async () => undefined,
+    ...(look === 'repair' && brokenPersonal()),
     ...(look === 'refused' && {
       settings: { ...state.settings, [READS_KEY]: REFUSED },
       loadSetting: async () => REFUSED,

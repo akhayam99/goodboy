@@ -1,11 +1,13 @@
 import { TASKS } from '@goodboy/core/settings';
 import type { PlanPage } from '../settings/workspaceSettings/planPages';
+import { SECRETS_ROW } from '../settings/secretsRow';
 import { FORMER_RULES_SECTIONS, RULES_SECTIONS, type RulesSection } from './rulesSection';
 import type { WorkspaceTab } from './workspaceTab';
 
 export type WorkspaceAddress = {
   readonly tab: WorkspaceTab;
   readonly section: string | null;
+  readonly row?: string;
 };
 
 type RulesParams = {
@@ -13,6 +15,11 @@ type RulesParams = {
 };
 
 const rulesAt = ({ section }: RulesParams): WorkspaceAddress => ({ tab: 'rules', section });
+
+const PERMISSIONS: WorkspaceAddress = {
+  ...rulesAt({ section: 'initiative' }),
+  row: 'permission-rules',
+};
 
 const OVERVIEW: WorkspaceAddress = { tab: 'overview', section: null };
 
@@ -34,10 +41,10 @@ export const ADD_PROJECT_SECTION_ID = 'add-project';
 
 const PLAN_PAGE_ADDRESS = {
   projects: PROJECTS,
-  profile: rulesAt({ section: 'about-you' }),
+  profile: rulesAt({ section: 'instructions' }),
   instructions: rulesAt({ section: 'instructions' }),
   general: rulesAt({ section: 'initiative' }),
-  permissions: rulesAt({ section: 'permissions' }),
+  permissions: PERMISSIONS,
   branches: rulesAt({ section: 'branches' }),
   'review-replies': rulesAt({ section: 'review-replies' }),
 } as const satisfies Record<PlanPage, WorkspaceAddress>;
@@ -62,6 +69,9 @@ export const WORKSPACE_ADDRESS_OF_SECTION: ReadonlyMap<string, WorkspaceAddress>
   ['models', MODELS],
   ...TASKS.map((task): readonly [string, WorkspaceAddress] => [task.id, MODELS]),
   ['workflows', WORKFLOWS],
+  ['permissions', PERMISSIONS],
+  ['trust', { ...PERMISSIONS, row: 'trusted-repositories' }],
+  ['security-findings', { ...PERMISSIONS, row: SECRETS_ROW }],
   ['after-merge', rulesAt({ section: 'branches' })],
   [TRACK_WITH_GIT_SECTION_ID, { tab: 'projects', section: TRACK_WITH_GIT_SECTION_ID }],
   [LEGACY_DEV_PROJECT_SECTION_ID, { tab: 'projects', section: LEGACY_DEV_PROJECT_SECTION_ID }],

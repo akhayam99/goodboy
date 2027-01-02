@@ -1,5 +1,6 @@
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
-import { useEffect } from 'react';
+import { useContext, useEffect } from 'react';
+import { CellShortcutContext } from '../../../../shared/keyboard/CellShortcutContext';
 import { useIsWindowFocused } from '../../../../shared/hooks/useIsWindowFocused';
 import { useAppStore } from '../../../../store';
 
@@ -14,7 +15,9 @@ export const useTeamSeen = ({
   thread: { channelId, threadTs },
   shownTs,
 }: Params): void => {
-  const isLookedAt = useIsWindowFocused();
+  const isWindowFocused = useIsWindowFocused();
+  const isCellFocused = useContext(CellShortcutContext);
+  const isLookedAt = isWindowFocused && isCellFocused;
   const seeTeamRow = useAppStore((state) => state.seeTeamRow);
 
   useEffect(() => {

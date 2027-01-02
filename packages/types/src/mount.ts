@@ -39,6 +39,7 @@ export type SessionProjectMount = Readonly<{
   isAttached: boolean;
   diskState: MountDiskState;
   revision: number;
+  repoSlug?: string | null;
 }>;
 
 export type MountTargetSnapshot = Readonly<{

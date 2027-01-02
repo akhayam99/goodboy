@@ -8,6 +8,7 @@ import {
   type PaneNode,
   type PaneSide,
 } from '@goodboy/ui';
+import { PANE_ROOT_ID } from '@goodboy/ui/pane-grid';
 import { stageGuestKeyOf } from './stageGuestKeyOf';
 import { STAGE_NOT_GUEST, STAGE_NOT_HERE } from './stageRefusals';
 import type { StageFitHints } from './stageFitHintsOf';
@@ -34,6 +35,7 @@ type HasParams = {
 };
 
 const hasAnchor = ({ tree, id }: HasParams): boolean =>
+  id === PANE_ROOT_ID ||
   paneLeavesOf({ tree }).some((leaf) => leaf.id === id) ||
   paneToolsOf({ tree }).some((tool) => tool.key === id);
 
@@ -55,12 +57,9 @@ export const stageToolTreeOf = ({
   if (without === null || !hasAnchor({ tree: without, id: anchorId })) {
     return { tree: null, sentence: STAGE_NOT_HERE };
   }
+  const size = { width: room?.width ?? BIG_PX, height: room?.height ?? BIG_PX };
   const next = paneInsertToolBeside({ tree: without, anchorId, key, side });
-  const fit = paneFitOf({
-    tree: next,
-    width: room?.width ?? BIG_PX,
-    height: room?.height ?? BIG_PX,
-  });
+  const fit = paneFitOf({ tree: next, ...size });
   if (fit !== 'fits') {
     return { tree: null, sentence: paneFitSentenceOf({ fit, ...hints }) };
   }

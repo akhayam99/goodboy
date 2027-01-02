@@ -146,7 +146,11 @@ Until the runs are read, the state, the view switch and the cost are empty boxes
 
 The cost sits in the message box, right of the level. It shows what the Lead has spent of its limit, such as "$98.84 of $100.00", and only goes up. Click it for the amount left and reserved, this request, the costliest agents, the raise steps and the Change limit field. An agent of the Lead shows the same chip. An agent you started yourself shows its own cost and opens the session limit.
 
-A Lead turns its conversation into notes: the goal, what was decided, what you said binds the work, open questions, and what failed and why. The notes update after every turn, and the chat stays whole. **Notes** in the menu of the page opens a drawer where you can edit each heading and the open questions. Goodboy never overwrites an edit, and editing one heading leaves the others to update.
+A Lead turns its conversation into notes: the goal, what was decided, what you said binds the work, open questions, and what failed and why. The notes update after every turn, and the chat stays whole. **Notes** in the menu of the page opens a drawer with the plan and the files changed, where you can edit each heading and the open questions. Goodboy never overwrites an edit, and editing one heading leaves the others to update.
+
+You can move a Lead to another model or provider in the middle of its chat. It goes on from the plan, the decisions, your requests and the work of its agents, and one line in the chat says so. The same line shows when a long chat starts again in a fresh session, or when the provider shortened it. **Notes** beside the line opens what the Lead goes on from.
+
+When a chat fills up, the line under the title says **Memory 78% full**. It shows from 70%. Hover it for the count.
 
 The Lead knows what changed. When its pull request is merged or closed, or a branch is switched, rebased or detached, it reads one plain line about it on its next turn, once.
 
@@ -540,7 +544,7 @@ Let three helpers work on your history, your branches and your pull request text
 
 ### One language per session
 
-Get agents and summaries in the language of your goal. To fix the language instead, pick a **Language** in **Workspace › Rules › About you**, and **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries, Ask and the line that opens the Overview. It never translates your own words, your code or your commit messages.
+Get agents and summaries in the language of your goal. To fix the language instead, pick a **Language** in **Settings › About you**, and **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries, Ask and the line that opens the Overview. It never translates your own words, your code or your commit messages.
 
 ## Under the hood
 

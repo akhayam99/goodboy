@@ -14,6 +14,7 @@ const LEFT_THE_PAGE: ReadonlySet<string> = new Set([
   'cancelled',
   'Load request cancelled',
 ]);
+const HARMLESS_ERROR = /^ResizeObserver loop /;
 const LOCAL_SCHEMES: ReadonlySet<string> = new Set(['data:', 'blob:', 'about:']);
 
 export const watchProblems = async ({ page }: Params): Promise<ReadonlyArray<string>> => {
@@ -40,7 +41,9 @@ export const watchProblems = async ({ page }: Params): Promise<ReadonlyArray<str
     }
   });
   page.on('pageerror', (error) => {
-    problems.push(`uncaught error: ${error.message}`);
+    if (!HARMLESS_ERROR.test(error.message)) {
+      problems.push(`uncaught error: ${error.message}`);
+    }
   });
   page.on('response', (response) => {
     if (response.status() >= 400) {

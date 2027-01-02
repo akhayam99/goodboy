@@ -150,7 +150,7 @@ Close the last tool and the page is whole again.
 - Drag a tool by its head to place it. Thin lines show the places that change the layout, and one outline shows where the tool lands. Esc puts everything back.
 - A panel has five places. Its four edges stack or split the tool beside it, and the center turns the tool into a tab. Hold Option over the center to swap the two tools.
 - Drag one tab by its name to move that tool alone. The empty part of the head moves the whole cell.
-- Every panel head menu has **Move to the bottom** or **Move to the right**, and **Maximize** with **Restore**. ⌘K has the same moves.
+- Terminal and Browser also go to the left or the top of a session. Every panel head menu has **Move**, with Left, Right, Top and Bottom, and **Maximize** with **Restore**. ⌘K has the same moves.
 - A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor, and a toast says so with **Undo**. A tool with something going on stays in view. A wider window brings the columns back.
 - The agent or a pull request opens beside the tools. You can also drag a branch row from the Overview into the dock.
 - With the keyboard, Tab reaches a head, **Enter** lifts the tool, the arrows walk the places, **Enter** drops and **Esc** cancels. Each place is read aloud.
@@ -288,16 +288,15 @@ Open **Workspace** in **Places**, after Calendar, to see the workspace you are i
 - **Rules** holds what agents know, may do and follow, in a list on the left.
 - **Models** says who works with what, the order of the providers and the weight of each model.
 
-**Rules** has six sections, and each opens with what it is for.
+**Rules** has five sections, and each opens with what it is for.
 
-- **About you** is what agents know about you, and how long and in which language they answer.
+- **Initiative** is the one place for how far agents go: how much they ask, pull requests and merging, and your permission rules. It also holds the repositories you trust, recent decisions and secrets found in saved scripts.
+- **Limits** holds the limit of a run, and opens the two others: the month of an agent account and one session.
 - **Instructions** is one text: what every agent here should always do. If another window changes it while you write, nothing is replaced: press **Keep mine** or **Use the other text**.
-- **Initiative** holds how much agents ask, pull requests, merging and the limit of a run.
-- **Permissions** holds your rules, the repositories you trust, recent decisions and secrets found in saved scripts.
 - **Branches** holds the names, what is left after a merge, and how a fix lands.
 - **Review replies** holds the tone, the signature and the wording.
 
-Open security findings show as a count on **Rules**, and folders Goodboy can't find as a count on **Projects**. Settings has no workspace pages. An old link or a search, such as Run defaults, Every run or Security findings, opens the section of this page that holds it. Lead and workflows, or Saved steps, opens the **Workflows** tab.
+Open security findings show as a count on **Rules**, and folders Goodboy can't find as a count on **Projects**. Settings lists these pages under the name of the workspace, and a click opens them here. **About you** is in Settings. An old link or a search, such as Run defaults, Every run or Security findings, opens the section of this page that holds it. Lead and workflows, or Saved steps, opens the **Workflows** tab.
 
 The page opens on **Overview**. The tab you pick stays in the address, so Back and Forward return to it. **Search or run** finds the page as **Go to Workspace**, and also by **Workspace settings** and **Projects**. The Go menu lists **Workspace** after Calendar. It has no number key.
 

@@ -17,7 +17,6 @@ import {
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
 import { clearGuideChapter } from '../../../../../shared/navigation/guideChapterRequest';
-import { MOCK_SCENES } from '../../registry';
 import { U24_GUIDE_WORDS_SCENES } from './guide-words';
 
 const SETTLE_MS = 2_000;
@@ -52,18 +51,13 @@ const mount = async (name: string): Promise<Element> => {
 };
 
 describe('the guide words scenes', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U24_GUIDE_WORDS_SCENES)).toEqual(['guide-words']);
-    expect(MOCK_SCENES['guide-words']).toBe(U24_GUIDE_WORDS_SCENES['guide-words']);
-  });
-
-  it('guide-words lists What is Goodboy then Words, with its terms drawn', async () => {
+  it('guide-words opens Words first in Reference, with its terms drawn', async () => {
     await mount('guide-words');
 
     const rail = within(screen.getByRole('navigation', { name: 'Guide chapters' }));
     const words = rail.getByRole('button', { name: 'Words' });
     expect(words.getAttribute('aria-current')).toBe('true');
-    expect(words.previousElementSibling?.textContent).toBe('What is Goodboy');
+    expect(words.previousElementSibling?.textContent).toBe('Reference');
     const chapter = within(screen.getByRole('region', { name: 'Words' }));
     ['Workspace', 'Project', 'Session', 'Agent', 'Turn', 'Limit'].forEach((term) =>
       expect(chapter.getByText(term)).toBeDefined(),

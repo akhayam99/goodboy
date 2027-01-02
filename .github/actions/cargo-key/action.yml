@@ -1,0 +1,21 @@
+name: cargo key
+description: >-
+  Names the part of a cargo cache key that changes when a dependency or the
+  toolchain does. The version of our own crate is left out: each release raises
+  it, and it changes nothing that the cache holds.
+
+outputs:
+  hash:
+    description: Hash of Cargo.lock without our version, and of rust-toolchain.toml.
+    value: ${{ steps.hash.outputs.hash }}
+  channel:
+    description: Rust channel of rust-toolchain.toml.
+    value: ${{ steps.hash.outputs.channel }}
+
+runs:
+  using: composite
+  steps:
+    - name: hash the dependencies
+      id: hash
+      shell: bash
+      run: node scripts/cargo-key.mjs >> "$GITHUB_OUTPUT"

@@ -1,47 +1,32 @@
 export const ROW_ALIGN_SCENES = ['u33-overview-needs-you'];
 export const ROW_ALIGN_WIDTH = 1024;
-export const ROW_ALIGN_READY = '[data-action-card]';
+export const ROW_ALIGN_READY = '[data-needs-you-item]';
 export const ROW_ALIGN_TOLERANCE_PX = 1;
 
 export const rowAlignProbe = () => {
-  const sideOf = ({ rows, glyph, scope }) => {
-    const first = rows[0];
-    const left = first?.querySelector(glyph)?.getBoundingClientRect().left ?? null;
-    const gaps = [];
-    rows.forEach((row, index) => {
-      const next = rows[index + 1];
-      if (next !== undefined && row.closest(scope) === next.closest(scope)) {
-        gaps.push(next.getBoundingClientRect().top - row.getBoundingClientRect().bottom);
-      }
-    });
-    return { count: rows.length, left, gaps };
-  };
-  const needs = [
-    ...document.querySelectorAll('[data-overview-card="needs-you"] [data-action-card]'),
-  ];
-  const waiting = [...document.querySelectorAll('[data-running-rows] [data-live-row]')].filter(
-    (row) => row.closest('[data-live-child]') === null,
-  );
+  const card = document.querySelector('[data-needs-you-rows]');
   const frame = document.querySelector('[data-shot]');
-  const lastRow = waiting[waiting.length - 1];
-  const neighbours = [...(frame?.querySelectorAll('[data-overview-card]') ?? [])].filter(
-    (card) =>
-      !['needs-you', 'running'].includes(card.getAttribute('data-overview-card') ?? '') &&
-      card.getClientRects().length > 0,
-  );
+  const boxOf = (element) => {
+    const box = element.getBoundingClientRect();
+    return { left: box.left, right: box.right, bottom: box.bottom };
+  };
   return {
-    needs: sideOf({ rows: needs, glyph: '[data-live-glyph]', scope: '[data-next-group]' }),
-    waiting: sideOf({ rows: waiting, glyph: '[data-live-glyph]', scope: '[data-live-section]' }),
-    frame: {
-      width: frame?.getBoundingClientRect().width ?? null,
-      bottom: frame?.getBoundingClientRect().bottom ?? null,
-      lastRowBottom: lastRow?.getBoundingClientRect().bottom ?? null,
-      neighbours: neighbours.length,
-    },
+    card: card === null ? null : boxOf(card),
+    frame: frame === null ? null : boxOf(frame),
+    rows: [...(card?.querySelectorAll('[data-needs-you-item]') ?? [])].map((row) => ({
+      label: (row.textContent ?? '').trim().slice(0, 28),
+      ...boxOf(row),
+      reach: [...row.querySelectorAll('button, [data-decision-command]')].reduce(
+        (widest, part) => Math.max(widest, part.getBoundingClientRect().right),
+        0,
+      ),
+    })),
   };
 };
 
 const round = (value) => Math.round(value * 10) / 10;
+
+const spreadOf = (values) => Math.max(...values) - Math.min(...values);
 
 export const rowAlignFailures = ({
   scene,
@@ -49,54 +34,50 @@ export const rowAlignFailures = ({
   measured,
   tolerance = ROW_ALIGN_TOLERANCE_PX,
 }) => {
+  const { card, frame, rows } = measured;
+  if (card === null || rows.length < 2) {
+    return [{ scene, width, check: 'no two rows of Needs you to compare' }];
+  }
   const failures = [];
-  const { needs, waiting } = measured;
-  if (needs.count === 0 || waiting.count === 0 || needs.left === null || waiting.left === null) {
-    return [{ scene, width, check: 'no Needs you row and Waiting for you row to compare' }];
+  for (const side of ['left', 'right']) {
+    const edges = rows.map((row) => row[side]);
+    if (spreadOf(edges) > tolerance) {
+      failures.push({
+        scene,
+        width,
+        check: `the rows of Needs you share one ${side} edge`,
+        rows: rows.map(({ label }, index) => `${label}: ${round(edges[index])}`),
+      });
+    }
   }
-  if (Math.abs(needs.left - waiting.left) > tolerance) {
+  const before = rows[0].left - card.left;
+  const after = card.right - rows[0].right;
+  if (Math.abs(before - after) > tolerance) {
     failures.push({
       scene,
       width,
-      check: 'the icon of a Needs you row does not line up with the icon of a Waiting for you row',
-      needsLeft: round(needs.left),
-      waitingLeft: round(waiting.left),
+      check: 'the card of Needs you keeps one inset on both sides',
+      before: round(before),
+      after: round(after),
     });
   }
-  const { frame } = measured;
-  if (frame.width === null || frame.lastRowBottom === null) {
-    failures.push({ scene, width, check: 'no data-shot frame around the two sections' });
-  } else if (frame.lastRowBottom > frame.bottom + tolerance) {
+  const over = rows.filter(({ reach, right }) => reach > right + tolerance);
+  if (over.length > 0) {
     failures.push({
       scene,
       width,
-      check: 'the frame cuts off the last Waiting for you row',
-      frameBottom: round(frame.bottom),
-      lastRowBottom: round(frame.lastRowBottom),
+      check: 'nothing in a row of Needs you passes its right edge',
+      rows: over.map(({ label, reach }) => `${label}: ${round(reach)}`),
     });
   }
-  if (frame.neighbours > 0) {
+  const last = rows.at(-1);
+  if (frame === null || last.bottom > frame.bottom + tolerance) {
     failures.push({
       scene,
       width,
-      check: 'the frame shows a card next to Needs you and Waiting for you',
-      neighbours: frame.neighbours,
-    });
-  }
-  const gaps = [...needs.gaps, ...waiting.gaps];
-  if (needs.gaps.length === 0 || waiting.gaps.length === 0) {
-    failures.push({ scene, width, check: 'a section has no two rows to measure a gap between' });
-    return failures;
-  }
-  const lowest = Math.min(...gaps);
-  const highest = Math.max(...gaps);
-  if (highest - lowest > tolerance) {
-    failures.push({
-      scene,
-      width,
-      check: 'the row gap of Needs you differs from the row gap of Waiting for you',
-      needsGaps: needs.gaps.map(round),
-      waitingGaps: waiting.gaps.map(round),
+      check: 'the frame holds the last row of Needs you',
+      frame: frame === null ? null : round(frame.bottom),
+      row: round(last.bottom),
     });
   }
   return failures;
@@ -116,9 +97,7 @@ export const runRowAlign = async ({ send, only, measure, open, run }) => {
         });
         const measured = await run(send, rowAlignProbe, null);
         const failures = rowAlignFailures({ scene, width: ROW_ALIGN_WIDTH, measured });
-        console.log(
-          `${scene}: icons and row gaps compared, ${failures.length} misalignments (needs gaps ${measured.needs.gaps.map(round)}, waiting gaps ${measured.waiting.gaps.map(round)})`,
-        );
+        console.log(`${scene}: ${measured.rows.length} rows, ${failures.length} misalignments`);
         return { failures, wraps: 0 };
       },
     });

@@ -23,6 +23,7 @@ export const realLeadStartPorts: LeadStartPorts = {
     return {
       workspaceId: session.workspaceId,
       slots: state.sessionSlots[sessionId] ?? [],
+      decisions: state.sessionDecisions[sessionId] ?? [],
       projectIds: sessionProjectIdsOf({ state, sessionId }),
     };
   },

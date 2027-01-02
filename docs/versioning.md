@@ -39,16 +39,17 @@ line, and neither does a minor without a one-way door. For an older release, its
 section of the changelog says "updates your data in one direction" when it holds
 a migration.
 
-| Release | What changed                           | What the older build does                                     | Before you go back                   |
-| ------- | -------------------------------------- | ------------------------------------------------------------- | ------------------------------------ |
-| 0.70.0  | a queued writer waits in the database  | starts it at once, and is refused because the folder is taken | let the queue empty                  |
-| 0.71.0  | migrations m272 and m273               | refuses the database                                          | restore the copy                     |
-| 0.72.0  | migration m274                         | refuses the database                                          | restore the copy                     |
-| 0.73.0  | setting key `voice.words`              | ignores it, hears learned names as before                     | nothing                              |
-| 0.75.0  | setting key `slack.way:<team>:<user>`  | ignores it, writes drafts without the note                    | nothing                              |
-| 0.76.0  | turn event `browser_step`              | ignores it, shows no browser steps                            | nothing                              |
-| 0.77.0  | setting key `worktree.places`          | can't remove those worktrees, makes new ones in its own place | finish agents that wait for a folder |
-| 0.78.0  | setting key `repo_trust.skills_seeded` | ignores it, asks about fewer files                            | nothing                              |
+| Release | What changed                                                     | What the older build does                                     | Before you go back                   |
+| ------- | ---------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------ |
+| 0.70.0  | a queued writer waits in the database                            | starts it at once, and is refused because the folder is taken | let the queue empty                  |
+| 0.71.0  | migrations m272 and m273                                         | refuses the database                                          | restore the copy                     |
+| 0.72.0  | migration m274                                                   | refuses the database                                          | restore the copy                     |
+| 0.73.0  | setting key `voice.words`                                        | ignores it, hears learned names as before                     | nothing                              |
+| 0.75.0  | setting key `slack.way:<team>:<user>`                            | ignores it, writes drafts without the note                    | nothing                              |
+| 0.76.0  | turn event `browser_step`                                        | ignores it, shows no browser steps                            | nothing                              |
+| 0.77.0  | setting key `worktree.places`                                    | can't remove those worktrees, makes new ones in its own place | finish agents that wait for a folder |
+| 0.78.0  | setting key `repo_trust.skills_seeded`                           | ignores it, asks about fewer files                            | nothing                              |
+| 0.79.0  | layout `shell.stage` with one session and a tool, or with a page | reads no layout, opens the session alone                      | nothing                              |
 
 One patch asks for a step too: before you go from 0.73.1 back to 0.73.0, remove
 Goose, because 0.73.0 doesn't know the mode in which it asks.
@@ -80,7 +81,10 @@ A change that moves, renames or reshapes such state:
 
 The stage tree (`shell.stage`) saves as `v: 2` while it holds a tool beside the sessions; a build
 that reads only `v: 1` sees no stage then and keeps every session open. It counts as a one-way
-door of 0.62.0.
+door of 0.62.0. Since 0.79.0 a `v: 2` tree can hold one session and a tool. Older builds want two
+sessions, so they read that tree as no stage, open the session alone and put the tool back in the dock. A tree with a page beside
+a session is `v: 3`, written only while the page is there; every build before it reads no stage. If you lay out the page
+again on the older build, that layout replaces the newer one.
 
 ## Retired state
 

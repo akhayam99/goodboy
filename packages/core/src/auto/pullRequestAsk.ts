@@ -22,6 +22,7 @@ export type ResultMergeAsk = Readonly<{
   sha: string;
   startedAt?: number;
   enabledAt?: string;
+  rule?: string;
 }>;
 
 export type ResultPullRequest = Readonly<{
@@ -35,6 +36,7 @@ export type ResultPullRequest = Readonly<{
   url: string | null;
   message: string | null;
   startedAt: number | null;
+  rule?: string;
   merge?: ResultMergeAsk;
 }>;
 
@@ -78,12 +80,14 @@ const mergeAskOf = ({ value }: ValueParams): ResultMergeAsk | null => {
   }
   const startedAt = finiteOf({ value: value['startedAt'] });
   const enabledAt = exactTextOf({ value: value['enabledAt'] });
+  const rule = exactTextOf({ value: value['rule'] });
   return {
     state,
     method,
     sha,
     ...(startedAt !== null && { startedAt }),
     ...(enabledAt !== null && { enabledAt }),
+    ...(rule !== null && { rule }),
   };
 };
 
@@ -106,6 +110,7 @@ export const pullRequestOfResult = ({ result }: ResultParams): ResultPullRequest
     return null;
   }
   const merge = mergeAskOf({ value: raw['merge'] });
+  const rule = exactTextOf({ value: raw['rule'] });
   return {
     state,
     mountId,
@@ -117,6 +122,7 @@ export const pullRequestOfResult = ({ result }: ResultParams): ResultPullRequest
     url: exactTextOf({ value: raw['url'] }),
     message: exactTextOf({ value: raw['message'] }),
     startedAt: finiteOf({ value: raw['startedAt'] }),
+    ...(rule !== null && { rule }),
     ...(merge !== null && { merge }),
   };
 };

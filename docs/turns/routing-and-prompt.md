@@ -103,15 +103,17 @@ because it runs in another directory.
 `isHistoryReplayed` decides per turn who gets a block of prior turns:
 
 - Cursor, Codex, Gemini and the ACP agents (`shouldReplayHistoryAsText` in
-  `providerFlags.ts`), on every turn. Their block also holds the request being
-  sent.
+  `providerFlags.ts`), on every turn but a delivery to the Lead
+  (`isTextHistorySent`). Their block also holds the request being sent. They
+  never resume, even with a stored session id.
 - Any other provider, only on a turn with no session to resume: a fallback or a
   change of model from another provider, also back to one used before, and a
   mount continuation. Their block stops before the request being sent
   (`turnsBeforeRequest`), so a first message gets none. It also leaves out the
   `step_transition` of that request, which the prompt already carries.
-- Never the Lead or a turn Auto delivers (`origin: 'delegation'`) on those other
-  providers: Auto writes what they need into the message
+- Never a delivery to the Lead, on any provider, nor a turn Auto delivers
+  (`origin: 'delegation'`) on those other providers: Auto writes what they need
+  into the message
   ([auto/providers.md](../auto/providers.md#a-provider-that-stops-mid-work)).
 
 The block (`buildPriorTurnsBlock`) is capped at
@@ -122,7 +124,33 @@ only send less of the chat.
 **Context near the limit.** On a turn that resumes a chat the provider holds,
 `contextWarningOf` adds the new prompt to the real count of the last turn
 (`lastTurnTokensOf`). With no count, after a change of provider or on a provider
-that gets the prior turns as text, it estimates the prompt alone.
+that gets the prior turns as text, it estimates the prompt alone. The limit is the
+point where the provider shortens the chat (`chatRoomOf`): `autoCompactWindow` of the
+catalog where a model has one (400,000 tokens on the newer Claude models with a window of
+1M), else the window of the model. A chat that already holds more than that point counts
+against the whole window.
+
+**Keys on a move.** `maskCarriedKeys` is the one door: `buildTurnSpawn` passes it the
+finished system prompt and message, so the prior turns, the notes, the plan, the run
+ledger and the whole text of a Lead are all covered, on every later turn too. It hides a
+key unless this same provider was already sent it (`keysSentTo`, read from the stored
+turns, or typed in the message being sent). Words typed for one provider do not count when
+a limit moves the turn to another. Two ACP agents, or two custom endpoints, count as two
+providers (`companyOf`). When the stored turns cannot be read, the text Goodboy wrote for an
+agent is no proof that its provider had the key, so the key is hidden.
+
+A Lead and its agents are read together (`treeKeysSentTo`). A key in a task for an agent
+on another provider is hidden, and so is a key in a report that comes back from one. The
+provider has it when the person typed it to an agent there, an agent there said it, or the
+Lead wrote it in a task while it ran there. A Lead and agents that stay on one provider
+see their text as it is. Where a key was hidden, one line says so and tells the agent to
+ask the person to type it in its chat.
+
+`keysIn` takes only real key shapes, private keys (also inside JSON, quoted or with
+headers), a password in an address, and a label, bold or escaped too, followed by `:` or
+`=` with a value that looks like a key. A sentence about passwords or tokens arrives as
+written. The stored rows are not changed. Text is cut at a word (`cutAtWord`), so half a
+key never passes.
 
 - The first user message is always carried, shortened to a quarter of the
   budget when longer.
@@ -131,7 +159,10 @@ that gets the prior turns as text, it estimates the prompt alone.
   closed first (`closeOpenFence`), so an untrusted block never swallows the rest.
   The label of a cut message, or of one that opens with a fence, stands on a line
   of its own, so the fence still opens.
-- A gap in the middle reads `[n older turns left out]`.
+- A gap in the middle reads `[n older turns left out]`, then lists what the user asked in
+  them, one short line each, in an eighth of the room. Older ones are counted.
+- After the turns comes the work done so far: the files edited and the last commands with
+  how each ended, never their output (`workSoFarBlockOf`).
 - It returns `{ text, carried, leftOut, isShortened }`, never an empty block
   with nothing said.
 - The turns come from `fullTranscriptOf`: the transcript in memory when it is

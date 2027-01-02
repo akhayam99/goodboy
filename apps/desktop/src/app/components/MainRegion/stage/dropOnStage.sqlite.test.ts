@@ -67,7 +67,7 @@ beforeEach(async () => {
     await useAppStore.getState().openBesideOnStage({
       workspaceId: HARBORLINE,
       anchorId,
-      sessionId,
+      viewId: sessionId,
       side: 'right',
       title: '',
     });

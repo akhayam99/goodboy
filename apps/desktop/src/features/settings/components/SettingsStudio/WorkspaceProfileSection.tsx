@@ -7,7 +7,8 @@ import { ProfileForm } from '../../../../shared/components/ProfileForm';
 import { normalizeWorkspaceProfile } from '../../../../shared/utils/normalizeWorkspaceProfile';
 import { rebaseProfile } from '../../../../shared/utils/rebaseProfile';
 import { WorkspaceLearnings } from '../../../../shared/components/Learnings/WorkspaceLearnings';
-import { ProfileNameRow } from './ProfileNameRow';
+import { WHAT_AGENTS_KNOW_LABEL } from '../../whatAgentsKnowLabel';
+import { WorkspaceMark } from '../../../../shared/components/WorkspaceMark';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 
 type Props = {
@@ -17,6 +18,9 @@ type Props = {
 export const WorkspaceProfileSection = ({ workspaceId }: Props) => {
   const profile = useAppStore(
     (s) => s.workspaces?.find((candidate) => candidate.id === workspaceId)?.profile,
+  );
+  const workspaceName = useAppStore(
+    (s) => s.workspaces?.find((candidate) => candidate.id === workspaceId)?.name ?? '',
   );
   const loadWorkspaceProfile = useAppStore((s) => s.loadWorkspaceProfile);
   const updateWorkspaceProfile = useAppStore((s) => s.updateWorkspaceProfile);
@@ -61,16 +65,19 @@ export const WorkspaceProfileSection = ({ workspaceId }: Props) => {
   };
 
   return (
-    <Band inset="content" ariaLabel="About you">
-      <div className="flex flex-col gap-default">
-        <ProfileNameRow />
-        <ProfileForm
-          value={draft}
-          onChange={setDraft}
-          onCommit={(next) => void commit(next)}
-          learned={<WorkspaceLearnings workspaceId={workspaceId} topics={stored.explainMore} />}
-        />
-      </div>
+    <Band
+      inset="content"
+      label={WHAT_AGENTS_KNOW_LABEL}
+      ariaLabel={WHAT_AGENTS_KNOW_LABEL}
+      headingLevel={2}
+      meta={<WorkspaceMark name={workspaceName} />}
+    >
+      <ProfileForm
+        value={draft}
+        onChange={setDraft}
+        onCommit={(next) => void commit(next)}
+        learned={<WorkspaceLearnings workspaceId={workspaceId} topics={stored.explainMore} />}
+      />
     </Band>
   );
 };

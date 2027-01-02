@@ -1,15 +1,17 @@
-import type { MountId, PullRequestState, SessionId } from '@goodboy/types';
+import type { MountId, SessionId } from '@goodboy/types';
 import { runWithLimit } from '../../../shared/utils/runWithLimit';
 import type { SliceDeps } from '../../slice-types';
 import type { SweepRequestsParams } from './types';
-import { listSessionPrFetches } from '../github/resolveSessionPrFetch';
-import { mountRequestsInFlight } from '../project-mounts/mountRequests';
+import { listSessionPrFetches, resolveSessionPrFetch } from '../github/resolveSessionPrFetch';
+import { mountRequestsInFlight, type MountTarget } from '../project-mounts/mountRequests';
 import { waitForIdle } from '../search-index/scheduleIdle';
 import { mountFetchFactsOf } from './mountFetchFactsOf';
-import { prefetchGithubBranches, type GithubSweepTarget } from './prefetchGithubBranches';
+import type { GithubSweepTarget, PrefetchedRequest } from './prefetchGithubBranches';
+import { prefetchOptionsOf } from './prefetchOptionsOf';
 import { refreshMountRequests } from './refreshMountRequests';
 import { refreshMountThreads } from './refreshMountThreads';
 import { REVIEW_REFRESH_CONCURRENCY } from './requestRefreshConcurrency';
+import { showMountsLoading, type LoadingMount } from './showMountsLoading';
 
 const SWEEP_OPTIONS = { silent: true, retries: 1 } as const;
 
@@ -17,11 +19,21 @@ const FORCED_OPTIONS = { force: true } as const;
 
 const MIN_GITHUB_TARGETS_TO_BATCH = 2;
 
-type Prefetched = ReadonlyMap<MountId, ReadonlyArray<PullRequestState>>;
+type Prefetched = ReadonlyMap<MountId, PrefetchedRequest>;
 
 type RunParams = { readonly prefetched: Prefetched };
 
 const NO_PREFETCH: Prefetched = new Map();
+
+type AskedParams = Pick<SliceDeps, 'get'> & {
+  readonly sessionId: SessionId;
+  readonly mount: MountTarget;
+};
+
+const isBranchAsked = ({ get, sessionId, mount }: AskedParams): boolean => {
+  const now = resolveSessionPrFetch({ state: get(), sessionId, mountId: mount.id })?.mount;
+  return now?.branch === mount.branch && now.repoSlug === mount.repoSlug;
+};
 
 type SweepMatchingParams = SliceDeps & {
   readonly options: SweepRequestsParams;
@@ -43,6 +55,7 @@ const sweepMatching = ({
   const baseOptions = isForced ? FORCED_OPTIONS : SWEEP_OPTIONS;
   const tasks: Array<(prefetched: Prefetched) => Promise<void>> = [];
   const githubTargets: Array<GithubSweepTarget> = [];
+  const loadingMounts: Array<LoadingMount> = [];
   for (const session of sessions) {
     if (onlySessionId !== null && session.id !== onlySessionId) {
       continue;
@@ -68,6 +81,7 @@ const sweepMatching = ({
       }
       const repoSlug = target.mount.repoSlug;
       if (facts.host === 'github' && repoSlug !== null && repoSlug !== '') {
+        loadingMounts.push({ sessionId: session.id, mount: target.mount });
         githubTargets.push({
           mountId,
           repoSlug,
@@ -78,11 +92,18 @@ const sweepMatching = ({
         });
       }
       tasks.push(async (prefetched) => {
+        const request = isBranchAsked({ get, sessionId: session.id, mount: target.mount })
+          ? prefetched.get(mountId)
+          : undefined;
         await refreshMountRequests({
           get,
           host: facts.host,
           sessionId: session.id,
-          options: { ...baseOptions, mountId, prefetched: prefetched.get(mountId) },
+          options: {
+            ...baseOptions,
+            mountId,
+            ...prefetchOptionsOf({ request }),
+          },
         });
         if (session.id !== openSessionId) {
           return;
@@ -108,9 +129,12 @@ const sweepMatching = ({
   if (githubTargets.length < MIN_GITHUB_TARGETS_TO_BATCH) {
     return run({ prefetched: NO_PREFETCH });
   }
-  return prefetchGithubBranches({ targets: githubTargets })
+  const stopShowing = showMountsLoading({ set, mounts: isForced ? loadingMounts : [] });
+  return import('./prefetchGithubBranches')
+    .then(({ prefetchGithubBranches }) => prefetchGithubBranches({ targets: githubTargets }))
     .catch(() => NO_PREFETCH)
-    .then((prefetched) => run({ prefetched }));
+    .then((prefetched) => run({ prefetched }))
+    .finally(stopShowing);
 };
 
 const sweepScheduled = ({ set, get }: SliceDeps) => {

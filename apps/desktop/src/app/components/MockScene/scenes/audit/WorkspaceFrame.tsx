@@ -7,10 +7,12 @@ import { SessionFrame } from '../../../SessionRail/SessionFrame';
 import { SessionWorkspace } from '../../../../../features/session/components/SessionWorkspace';
 import { useShellRight } from '../../../../hooks/useShellRight';
 import { DrawerHost } from '../../../DrawerHost';
+import { ShellDetail } from '../../../ShellDetail';
 import { shellArrangement } from '../../../../shellArrangement';
 import { useSceneShell } from '../useSceneShell';
 import { useAppStore } from '../../../../../store';
 import { selectIsSessionDraftShown } from '../../../../../store/slices/sessionDraft/selectIsSessionDraftShown';
+import { SceneMain } from '../SceneMain';
 
 const noop = () => undefined;
 
@@ -33,13 +35,18 @@ export const WorkspaceFrame = ({ session, main, hasRail = true }: Props) => {
           drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
           drawerSizing={shellRight.dockSizing}
           dockGrid={shellRight.dockGrid}
-          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
+          detail={
+            shellRight.isDetailShown ? (
+              <ShellDetail>
+                <DrawerHost slot="detail" />
+              </ShellDetail>
+            ) : null
+          }
           {...shellRight.detailFrame}
           isDrawerParked={shellRight.isDrawerParked}
           isDetailParked={shellRight.isDetailParked}
           rightRail={shellRight.rightRail}
           studio={shell.studio}
-          isDockInStudio={shellRight.isDockInStudio}
           topBar={toolbar.topBar}
           footer={toolbar.footer}
           leftRail={
@@ -52,9 +59,11 @@ export const WorkspaceFrame = ({ session, main, hasRail = true }: Props) => {
           }
           main={
             hasRail ? (
-              <SessionFrame session={session}>
-                {main ?? <SessionWorkspace session={session} />}
-              </SessionFrame>
+              <SceneMain>
+                <SessionFrame session={session}>
+                  {main ?? <SessionWorkspace session={session} />}
+                </SessionFrame>
+              </SceneMain>
             ) : (
               main
             )

@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     maxWorkers: process.env.CI === undefined ? 2 : undefined,
     passWithNoTests: true,
+    globalSetup: ['../db/src/test-helpers/testRunFolder.ts'],
     setupFiles: ['src/test/freezePrototype.ts', 'src/test/failOnConsole.ts'],
     projects: [
       {

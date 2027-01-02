@@ -103,6 +103,19 @@ describe('settings.open', () => {
     });
   });
 
+  it('opens Limits, the page that holds the limit of a run', async () => {
+    const step = await runStep({
+      step: { commandId: 'settings.open', args: { section: 'limits' } },
+    });
+
+    expect(step?.outcome).toEqual({ isOk: true, touched: [{ kind: 'setting', id: 'limits' }] });
+    expect(store.getState().appStudio).toEqual({
+      kind: 'workspace',
+      tab: 'rules',
+      section: 'limits',
+    });
+  });
+
   it('opens an app page without a workspace', async () => {
     store.setState({ currentWorkspaceId: null });
 

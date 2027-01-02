@@ -3,6 +3,7 @@ import { PaneTitleRow } from '@goodboy/ui';
 import type { Agent, Session } from '@goodboy/types';
 import { useHeadRouting } from '../../../../../shared/hooks/useHeadRouting';
 import { SessionHeadMeta } from '../../SessionHeadMeta';
+import { HeadMemory } from '../../SessionHeadMeta/HeadMemory';
 
 type Props = {
   readonly session: Session;
@@ -39,6 +40,7 @@ export const AgentPageHead = ({
             model={routing.model}
             provider={routing.provider}
             isProviderNamed={!isLead}
+            memory={<HeadMemory agent={agent} />}
             place={place}
             steps={steps}
           />

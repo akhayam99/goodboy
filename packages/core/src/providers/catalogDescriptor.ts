@@ -120,6 +120,7 @@ export const catalogDescriptor = ({ model }: Params): ModelDescriptor => {
     id: model.key,
     tier: model.tier,
     contextWindow: model.contextWindow,
+    ...(model.autoCompactWindow !== undefined && { autoCompactWindow: model.autoCompactWindow }),
     family,
     subfamily: model.presentation.group,
     label: model.label,

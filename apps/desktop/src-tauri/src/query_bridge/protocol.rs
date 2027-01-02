@@ -69,6 +69,7 @@ pub const ACT_REFUSED: &str = "act_refused";
 pub const ASK_PENDING: &str = "ask_pending";
 pub const ASK_GONE: &str = "ask_gone";
 pub const TOOL_NOT_CONNECTED: &str = "tool_not_connected";
+pub const RULE_HOLDS: &str = "rule_holds";
 
 pub const ERROR_CODES: &[&str] = &[
     AMBIGUOUS_MOUNT,
@@ -91,6 +92,7 @@ pub const ERROR_CODES: &[&str] = &[
     ASK_PENDING,
     ASK_GONE,
     TOOL_NOT_CONNECTED,
+    RULE_HOLDS,
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -4,7 +4,7 @@ import type { RefreshPrOptions } from '../github/refreshMountPr';
 
 type RefreshRequestsOptions = Pick<
   RefreshPrOptions,
-  'mountId' | 'force' | 'silent' | 'retries' | 'prefetched'
+  'mountId' | 'force' | 'silent' | 'retries' | 'prefetched' | 'prefetchError'
 >;
 
 type Params = Readonly<{

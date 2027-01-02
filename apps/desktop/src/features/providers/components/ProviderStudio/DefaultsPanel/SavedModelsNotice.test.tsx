@@ -161,7 +161,7 @@ describe('SavedModelsNotice', () => {
 
     open();
 
-    expect(await screen.findByText('2 pins from the old page are no longer used.')).toBeDefined();
+    expect(await screen.findByText('2 models you fixed earlier are no longer used.')).toBeDefined();
   });
 
   it('stays away when the only pin is the Lead pin', async () => {
@@ -180,7 +180,7 @@ describe('SavedModelsNotice', () => {
 
     open();
 
-    expect(await screen.findByText('1 pin from the old page is no longer used.')).toBeDefined();
+    expect(await screen.findByText('1 model you fixed earlier is no longer used.')).toBeDefined();
   });
 
   it('adds the pins saved by folders to the count', async () => {
@@ -192,7 +192,7 @@ describe('SavedModelsNotice', () => {
 
     open();
 
-    expect(await screen.findByText('6 pins from the old page are no longer used.')).toBeDefined();
+    expect(await screen.findByText('6 models you fixed earlier are no longer used.')).toBeDefined();
   });
 
   it('lists the page and each folder with what it had on Show, and offers no Apply', async () => {
@@ -256,7 +256,7 @@ describe('SavedModelsNotice', () => {
     fireEvent.click(within(confirm).getByRole('button', { name: 'Discard' }));
 
     await waitFor(() => expect(within(confirm).getByRole('alert').textContent).toContain('locked'));
-    expect(screen.getByText('1 pin from the old page is no longer used.')).toBeDefined();
+    expect(screen.getByText('1 model you fixed earlier is no longer used.')).toBeDefined();
     expect(savedOverrides()?.roleModels).toEqual({ planner: PLANNER_PIN });
   });
 
@@ -273,7 +273,7 @@ describe('SavedModelsNotice', () => {
     confirmDiscard({ name: 'ledger-core' });
 
     await waitFor(() =>
-      expect(screen.getByText('5 pins from the old page are no longer used.')).toBeDefined(),
+      expect(screen.getByText('5 models you fixed earlier are no longer used.')).toBeDefined(),
     );
     expect(await getSetting(storySqlite(), `legacy.projectModels.${LEDGER.id}`)).toBeNull();
     expect(await getSetting(storySqlite(), `legacy.projectModels.${PAYMENTS.id}`)).not.toBeNull();

@@ -3,13 +3,13 @@ import { filesPlace } from '../../shared/platform/filesPlace';
 import { isWindows } from '../../shared/platform/isWindows';
 
 export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
-  'place.open': 'Open a named place in the app such as the calendar, tasks or home.',
+  'place.open': 'Open a place in the app such as the calendar, tasks or home.',
   'nav.back':
     'Go one page back in navigation history: go back, a step back. The previous session is session.prev.',
   'nav.forward': 'Go forward to the next page in navigation history after going back.',
   'session.lens':
     'Show one named tab of a session: review, context, changes. To just open a session use session.open.',
-  'settings.open': 'Open the settings page, optionally on a named section such as models.',
+  'settings.open': 'Open settings, optionally on a section such as models.',
   'palette.open': 'Open Search or run to find or run anything.',
   'assistant.open': 'Open the Fido chat pane beside the page; it stays open until closed.',
   'search.run':
@@ -428,7 +428,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'reminder.create':
     'Create a reminder at a spoken time, such as remind me at three to call Robin.',
   'setting.set':
-    'Change a setting that has fixed choices or an on and off switch, such as the theme or a default model.',
+    'Change a setting with fixed choices or a switch, such as the theme or a default model.',
   'browser.allTabs': 'List every browser tab of this workspace, grouped by session.',
   'browser.showTab':
     'Find a browser tab by the words of its title or address and show it, only when asked to show.',

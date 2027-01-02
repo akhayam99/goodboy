@@ -9,7 +9,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { CALENDAR_CONNECT_SCENES } from './CalendarConnectScene';
 
 const WAIT = { timeout: 15_000 };
@@ -32,18 +31,6 @@ afterEach(() => {
 });
 
 describe('the calendar connect scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(CALENDAR_CONNECT_SCENES).sort()).toEqual([
-      'calendar-connect-denied',
-      'calendar-connect-done',
-      'calendar-connect-link',
-      'calendar-connect-pick',
-    ]);
-    expect(MOCK_SCENES['calendar-connect-done']).toBe(
-      CALENDAR_CONNECT_SCENES['calendar-connect-done'],
-    );
-  });
-
   it('calendar-connect-pick offers the Mac and the link on the calendar page', async () => {
     const Scene = CALENDAR_CONNECT_SCENES['calendar-connect-pick'];
     render(<Scene />);

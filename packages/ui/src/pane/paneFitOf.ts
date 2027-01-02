@@ -2,7 +2,8 @@ import { PANE_LIMITS } from './paneLimits';
 import { paneLeavesOf } from './paneLeavesOf';
 import { paneRectsOf, type PaneLeafRect } from './paneRectsOf';
 import { paneToolsOf } from './paneToolsOf';
-import type { PaneNode } from './paneTree';
+import { paneMinSizeOf } from './paneMinSizeOf';
+import type { PaneAxis, PaneNode } from './paneTree';
 
 export type PaneFit =
   'fits' | 'full' | 'guestsFull' | 'rowFull' | 'columnFull' | 'narrow' | 'short';
@@ -19,6 +20,7 @@ type NodeParams = {
 
 type RectParams = {
   readonly rect: PaneLeafRect;
+  readonly axis: PaneAxis;
 };
 
 const isOverfull = ({ node }: NodeParams): PaneFit | null => {
@@ -38,11 +40,11 @@ const isOverfull = ({ node }: NodeParams): PaneFit | null => {
   return null;
 };
 
-const minWidthOf = ({ rect }: RectParams): number =>
-  rect.isTool ? PANE_LIMITS.guestMinWidthPx : PANE_LIMITS.minWidthPx;
-
-const minHeightOf = ({ rect }: RectParams): number =>
-  rect.isTool ? PANE_LIMITS.guestMinHeightPx : PANE_LIMITS.minHeightPx;
+const minOf = ({ rect, axis }: RectParams): number =>
+  paneMinSizeOf({
+    tree: rect.isTool ? { kind: 'tool', key: rect.id } : { kind: 'leaf', id: rect.id },
+    axis,
+  });
 
 export const paneFitOf = ({ tree, width, height }: Params): PaneFit => {
   if (paneLeavesOf({ tree }).length > PANE_LIMITS.maxCells) {
@@ -56,10 +58,10 @@ export const paneFitOf = ({ tree, width, height }: Params): PaneFit => {
     return overfull;
   }
   const rects = paneRectsOf({ tree, width, height });
-  if (rects.some((rect) => Math.round(rect.width) < minWidthOf({ rect }))) {
+  if (rects.some((rect) => Math.round(rect.width) < minOf({ rect, axis: 'row' }))) {
     return 'narrow';
   }
-  if (rects.some((rect) => Math.round(rect.height) < minHeightOf({ rect }))) {
+  if (rects.some((rect) => Math.round(rect.height) < minOf({ rect, axis: 'column' }))) {
     return 'short';
   }
   return 'fits';

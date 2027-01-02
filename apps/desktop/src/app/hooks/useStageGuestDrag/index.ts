@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useDockIntake, type DockDragSource, type DockIntake } from '@goodboy/ui';
 import { dropStageGuest } from '../../components/MainRegion/stage/dropStageGuest';
-import { dockToolLabelOf } from '../useShellRight/dockToolLabelOf';
+import { dockToolLabelOf } from '../../../features/session/toolPlaces/dockToolLabelOf';
 
 type Params = {
   readonly toolKey: string;

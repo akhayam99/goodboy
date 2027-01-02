@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Database as DbInterface } from '@goodboy/db';
-import { migrate } from '@goodboy/db/migrations';
-import { makeTestDatabase } from '@goodboy/db/test-helpers';
+import { makeMigratedTestDatabase } from '@goodboy/db/test-helpers';
 import {
   brandId,
   type AgentId,
@@ -23,8 +22,7 @@ const sessionId = brandId<SessionId>({ value: 'session-harborline' });
 const agentId = brandId<AgentId>({ value: 'agent-implementer' });
 
 const seed = async (): Promise<DbInterface> => {
-  const db = makeTestDatabase();
-  await migrate(db);
+  const db = await makeMigratedTestDatabase();
   const workspaceId = brandId<WorkspaceId>({ value: 'workspace-harborline' });
   await db.execute(
     'INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',

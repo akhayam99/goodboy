@@ -89,7 +89,7 @@ const panel = () => render(<WorkflowRulesPanel workspaceId={HARBORLINE.id} />);
 
 const levelBand = () => within(screen.getByRole('region', { name: LEVEL_SETTING_COPY.band }));
 
-const spendingBand = () => within(screen.getByRole('region', { name: NAMES.spend }));
+const spendingBand = () => within(screen.getByRole('region', { name: NAMES.spendCaps }));
 
 const levelChip = () =>
   levelBand().getByRole('button', { name: new RegExp(`^${LEVEL_TITLE} level`) });

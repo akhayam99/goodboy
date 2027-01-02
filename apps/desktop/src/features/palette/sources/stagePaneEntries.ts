@@ -1,15 +1,15 @@
 import { paneDropRegistry, paneLeavesOf, paneMarksOf, type PaneNode } from '@goodboy/ui';
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import { LayoutGrid } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../store';
-import { sessionById } from '../../../store/slices/sessions/sessionIndex';
-import { sessionTitle } from '../../../shared/utils/sessionTitle';
+import type { StageViewId } from '../../../store/slices/shellStage/stagePlaceIds';
+import { stageViewTitleOf } from '../../../shared/navigation/stageViewTitleOf';
 import type { PaletteEntry, PaletteStep } from '../types';
 
 type Params = {
   readonly tree: PaneNode | null;
   readonly workspaceId: WorkspaceId | null;
-  readonly maximizedId: SessionId | null;
+  readonly maximizedId: StageViewId | null;
 };
 
 type StepParams = {
@@ -31,7 +31,7 @@ const restoreStepOf = ({ title, workspaceId }: StepParams): PaletteStep => ({
       kind: 'action',
       group: 'action',
       icon: LayoutGrid,
-      run: () => useAppStore.getState().setStageMaximized({ workspaceId, sessionId: null }),
+      run: () => useAppStore.getState().setStageMaximized({ workspaceId, viewId: null }),
     },
   ],
 });
@@ -87,11 +87,10 @@ export const stagePaneEntries = ({
   }
   const { sessions } = useAppStore.getState();
   return leaves.flatMap((leaf): ReadonlyArray<PaletteEntry> => {
-    const session = sessionById(sessions, leaf.id);
-    if (session === undefined) {
+    const title = stageViewTitleOf({ sessions, id: leaf.id });
+    if (title === null) {
       return [];
     }
-    const title = sessionTitle({ session });
     return [
       {
         key: `stage-move:${leaf.id}`,

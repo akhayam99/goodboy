@@ -37,12 +37,4 @@ describe('the busy controls scene', () => {
       expect(disabled?.hasAttribute('disabled')).toBe(true);
     }
   });
-
-  it('registers the dark, light and glass looks', () => {
-    expect(Object.keys(BUSY_CONTROLS_SCENES)).toEqual([
-      'busy-controls',
-      'busy-controls-light',
-      'busy-controls-glass',
-    ]);
-  });
 });

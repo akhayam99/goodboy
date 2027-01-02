@@ -1,9 +1,11 @@
 import { getWorkspaceValue, listLiveSessionIds } from '@goodboy/db';
 import type { WorkspaceId } from '@goodboy/types';
-import { paneLeavesOf, paneRemove, type PaneNode } from '@goodboy/ui';
+import { type PaneNode } from '@goodboy/ui';
+import { paneIsGridOf } from '@goodboy/ui/pane-grid';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { parseShellStage } from './parseShellStage';
 import { SHELL_STAGE_KEY } from './shellStageKey';
+import { stageTreeWithoutGone } from './stageTreeWithoutGone';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -25,11 +27,6 @@ export const readShellStage = async ({ workspaceId }: Params): Promise<StoredShe
   if (stored === null) {
     return { raw, tree: null, goneCount: 0 };
   }
-  const gone = paneLeavesOf({ tree: stored }).filter((leaf) => !live.has(leaf.id));
-  const pruned = gone.reduce<PaneNode | null>(
-    (tree, leaf) => (tree === null ? null : paneRemove({ tree, id: leaf.id })),
-    stored,
-  );
-  const tree = pruned !== null && paneLeavesOf({ tree: pruned }).length > 1 ? pruned : null;
-  return { raw, tree, goneCount: gone.length };
+  const { tree, goneCount } = stageTreeWithoutGone({ tree: stored, liveIds: live });
+  return { raw, tree: paneIsGridOf({ tree }) ? tree : null, goneCount };
 };

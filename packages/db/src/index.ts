@@ -423,23 +423,7 @@ export {
   type TurnRoleEntry,
   type TurnRoleInsight,
 } from './queries/turn-role-insight';
-export {
-  insertArtifact,
-  getArtifact,
-  getArtifactBySourceTurn,
-  listArtifactsForSession,
-  listArtifactMirrorPage,
-  type ArtifactMirrorCursor,
-  type ArtifactMirrorPage,
-  type ArtifactMirrorRow,
-  updateArtifactSource,
-  setArtifactStatus,
-  deleteArtifact,
-  restoreArtifact,
-  removeArtifact,
-  type InsertArtifactInput,
-  type UpdateArtifactSourceInput,
-} from './queries/artifact';
+export * from './queries/artifact';
 export {
   deleteArtifactComment,
   insertArtifactComment,

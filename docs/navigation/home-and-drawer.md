@@ -19,6 +19,7 @@ number comes from is in [features/board.md](../features/board.md#home).
   whole area, the tools under the page folded into columns. Close the last tool and
   Home comes back. Maximize works the same way, with one tool.
 - ⌃1 empties the main cell, so Home appears (`openDestination({ id: 'home' })`); ⌃2 opens the Board.
+- ⌃2 and the Board row give the Board the focus when it is beside a session ([session-rail.md](session-rail.md#a-page-beside-a-session)).
 - Home has no parent: ⌘↑, ⌘W and Esc do nothing there. The Board keeps the badge;
   Home carries none, so no second number competes with it.
 - Closing a session or a studio lands on Home unless the Board was open. From a session, a

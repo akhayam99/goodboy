@@ -33,7 +33,9 @@ const h = vi.hoisted(() => ({
   links: [] as Array<MountPullRequestLink>,
 }));
 
-vi.mock('@goodboy/core/github', () => ({
+vi.mock('@goodboy/core/github', async (importOriginal) => ({
+  isGithubUnreachable: (await importOriginal<typeof import('@goodboy/core/github')>())
+    .isGithubUnreachable,
   detectRepoSlug: h.detectRepoSlug,
   listPrsForBranch: h.listPrsForBranch,
   lookupPullRequest: h.lookupPullRequest,

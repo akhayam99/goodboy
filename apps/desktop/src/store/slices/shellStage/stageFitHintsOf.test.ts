@@ -23,6 +23,10 @@ const stateWith = ({ drawer, columns }: StateParams): FitState => ({
   drawerBack: null,
   drawerGrid: { ...EMPTY_DRAWER_GRID, columns },
   currentSessionId: LEDGER,
+  currentWorkspaceId: null,
+  openBoardWorkspaceId: null,
+  shellStageApart: null,
+  shellStage: {},
   appStudio: null,
   settings: {},
 });
@@ -31,6 +35,11 @@ describe('stage fit hints', () => {
   it('sees a workspace terminal that has no session', () => {
     const state = stateWith({ drawer: TERMINAL, columns: [] });
     expect(stageFitHintsOf({ state }).isTerminalOpen).toBe(true);
+  });
+
+  it('does not ask to close the terminal that is moving', () => {
+    const state = stateWith({ drawer: TERMINAL, columns: [] });
+    expect(stageFitHintsOf({ state, movingKey: 'terminal' }).isTerminalOpen).toBe(false);
   });
 
   it('sees a terminal open in another dock column', () => {

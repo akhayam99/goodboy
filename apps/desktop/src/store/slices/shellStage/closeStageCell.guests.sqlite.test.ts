@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertSession, insertWorkspace } from '@goodboy/db';
-import { paneToolsOf } from '@goodboy/ui';
+import { paneLeavesOf, paneToolsOf } from '@goodboy/ui';
 import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import type { TerminalTabId } from '../../../shared/types/terminal';
 import { dockGridOwner } from '../drawer/dockGridWrites';
@@ -60,13 +60,14 @@ beforeEach(async () => {
   await useAppStore.getState().openBesideOnStage({
     workspaceId: HARBORLINE,
     anchorId: LEDGER,
-    sessionId: NOTIFY,
+    viewId: NOTIFY,
     side: 'right',
     title: 'Notify relay',
   });
   await useAppStore.getState().placeToolOnStage({
     workspaceId: HARBORLINE,
     key: 'browser',
+    soloId: LEDGER,
     anchorId: LEDGER,
     side: 'right',
     title: 'Browser',
@@ -77,21 +78,22 @@ const tree = () => useAppStore.getState().shellStage[HARBORLINE] ?? null;
 
 const stagedKeys = (): ReadonlyArray<string> => useAppStore.getState().drawerGrid.stage?.keys ?? [];
 
-describe('closing a session pane that leaves the staged tools without a stage', () => {
-  it('puts the tools back on the stage together with the tree on one undo', async () => {
+describe('closing one of two sessions beside a tool', () => {
+  it('leaves the tool where it is, and one undo brings the session back', async () => {
     const outcome = await useAppStore.getState().closeStageCell({
       workspaceId: HARBORLINE,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       title: 'Notify relay',
     });
 
     expect(outcome.isDone).toBe(true);
-    expect(paneToolsOf({ tree: tree() })).toEqual([]);
-    expect(stagedKeys()).toEqual([]);
+    expect(paneLeavesOf({ tree: tree() }).map((leaf) => leaf.id)).toEqual([LEDGER]);
+    expect(paneToolsOf({ tree: tree() }).map((tool) => tool.key)).toEqual(['browser']);
+    expect(stagedKeys()).toEqual(['browser']);
 
     expect(await useAppStore.getState().undoLastOperation()).toBe(true);
 
-    expect(paneToolsOf({ tree: tree() }).map((tool) => tool.key)).toEqual(['browser']);
+    expect(paneLeavesOf({ tree: tree() }).map((leaf) => leaf.id)).toEqual([LEDGER, NOTIFY]);
     expect(stagedKeys()).toEqual(['browser']);
   });
 });
@@ -116,6 +118,7 @@ describe('retiring a staged extra Terminal panel', () => {
     const placed = await store.placeToolOnStage({
       workspaceId: HARBORLINE,
       key: 'terminal:2',
+      soloId: LEDGER,
       anchorId: LEDGER,
       side: 'right',
       title: 'Terminal 2',

@@ -1,3 +1,4 @@
+import { decisionNoteItemOf, type DecisionNoteItem } from './decisionNoteItemOf';
 import type {
   IsoDateTime,
   AgentId,
@@ -95,7 +96,7 @@ export type TranscriptItem =
       mountId?: string;
       failedToolUseId?: string;
     }
-  | { kind: 'decision_note'; key: string; message: string; runId: ProviderRunId }
+  | DecisionNoteItem
   | {
       kind: 'lead_edit';
       key: string;
@@ -479,12 +480,7 @@ export const reduceTranscript = (
           items.pop();
           break;
         }
-        items.push({
-          kind: 'decision_note',
-          key: `decision-${stampOf()}`,
-          message: event.message,
-          runId: event.runId,
-        });
+        items.push(decisionNoteItemOf({ event, key: `decision-${stampOf()}` }));
         break;
       case 'lead_edit':
         upsertLeadEdit({ items, event });

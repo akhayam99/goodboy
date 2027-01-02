@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import {
@@ -18,7 +18,6 @@ import {
 } from '../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U25_R4_WORKSPACE_SCENES } from './r4-workspace';
 
 const SETTLE_MS = 2_000;
@@ -76,13 +75,6 @@ const rowNames = ({ section }: SectionParams): ReadonlyArray<string | null> =>
   );
 
 describe('the round 4 workspace scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U25_R4_WORKSPACE_SCENES).sort()).toEqual([...NAMES].sort());
-    for (const name of NAMES) {
-      expect(MOCK_SCENES[name]).toBe(U25_R4_WORKSPACE_SCENES[name]);
-    }
-  });
-
   it('r4-workspace-switcher puts the current workspace on top and the others in one list', async () => {
     await mount({ name: 'r4-workspace-switcher' });
 

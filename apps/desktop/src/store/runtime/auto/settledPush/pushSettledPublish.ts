@@ -11,6 +11,8 @@ import {
 } from '@goodboy/db';
 import { brandId, type AutoAttemptId, type SessionId } from '@goodboy/types';
 import { executePublish } from '../executePublish';
+import { holdingRuleOf } from '../level/holdingRuleOf';
+import { readHoldingRules } from '../level/readHoldingRules';
 import { publishQueue } from '../publishQueue';
 import type { AgentVerbContext } from '../verbContext';
 import { knownLaunchStartMs } from '../../../../shared/lib/knownLaunchStartMs';
@@ -21,7 +23,8 @@ export type PushSettledPublishParams = Readonly<{
   attemptId: AutoAttemptId;
 }>;
 
-export type PushSettledOutcome = 'pushed' | 'failed' | 'fenced' | 'interrupted' | 'live' | 'none';
+export type PushSettledOutcome =
+  'pushed' | 'failed' | 'fenced' | 'held' | 'interrupted' | 'live' | 'none';
 
 const ABORT_CLAIM = 'publish_claim';
 const ABORT_SETTLE = 'publish_settle';
@@ -116,6 +119,22 @@ const pushPending = async ({
       isClaimed: true,
     });
     return 'interrupted';
+  }
+  const rule =
+    record.branch === null
+      ? null
+      : holdingRuleOf({
+          rules: await readHoldingRules({ db: ctx.db, delegation }),
+          act: { kind: 'push', branch: record.branch, isForce: record.mode === 'force' },
+        });
+  if (rule !== null) {
+    await writeSettled({
+      ctx,
+      attempt,
+      publish: { ...record, state: 'awaiting_confirm', rule },
+      isClaimed: false,
+    });
+    return 'held';
   }
   const claimed = await ctx.db.transaction({
     statements: [

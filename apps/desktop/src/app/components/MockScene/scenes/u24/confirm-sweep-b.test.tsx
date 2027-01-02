@@ -8,20 +8,12 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { STORE_IMPORT_TIMEOUT_MS, importStore } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U24_CONFIRM_SWEEP_B_SCENES } from './confirm-sweep-b';
 
 beforeAll(async () => {
   await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 afterEach(cleanup);
-
-const SCENE_IDS = [
-  'confirm-artifact-delete',
-  'confirm-folder-remove',
-  'confirm-signout',
-  'confirm-reset-app',
-] as const;
 
 const slotRects = (): ReadonlyArray<string> =>
   [...document.querySelectorAll('[data-slot]')].map((node) => {
@@ -30,13 +22,6 @@ const slotRects = (): ReadonlyArray<string> =>
   });
 
 describe('the confirm sweep b scenes', () => {
-  it('registers the four scenes for the capture', () => {
-    expect(Object.keys(U24_CONFIRM_SWEEP_B_SCENES)).toEqual([...SCENE_IDS]);
-    for (const id of SCENE_IDS) {
-      expect(MOCK_SCENES[id]).toBe(U24_CONFIRM_SWEEP_B_SCENES[id]);
-    }
-  });
-
   it('artifact delete asks in a portal popover and leaves the page untouched', () => {
     const Scene = U24_CONFIRM_SWEEP_B_SCENES['confirm-artifact-delete'];
     const { container } = render(<Scene />);

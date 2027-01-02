@@ -1,6 +1,8 @@
 import type { ResultPullRequest } from '@goodboy/core/auto';
 import { insertAutoGrantStatement, type AutoDelegation, type AutoGrantId } from '@goodboy/db';
 import { brandId } from '@goodboy/types';
+import { holdingRuleOf } from '../level/holdingRuleOf';
+import { readHoldingRules } from '../level/readHoldingRules';
 import { readPublishPermissions } from '../level/readPublishPermissions';
 import type { AgentVerbContext } from '../verbContext';
 import { bumpTreeStatement } from './bumpTreeStatement';
@@ -16,7 +18,11 @@ type Params = {
   readonly record: ResultPullRequest;
 };
 
-const askFirst = async ({ ctx, delegation, record }: Params): Promise<boolean> => {
+type AskParams = Params & {
+  readonly rule: string | null;
+};
+
+const askFirst = async ({ ctx, delegation, record, rule }: AskParams): Promise<boolean> => {
   const nowMs = ctx.now();
   const grantId = brandId<AutoGrantId>({ value: `grant-pr-held-${delegation.id}` });
   return isStatementsWritten({
@@ -36,7 +42,14 @@ const askFirst = async ({ ctx, delegation, record }: Params): Promise<boolean> =
       }),
       pullRequestRecordStatement({
         delegation,
-        record: { ...record, state: 'awaiting_confirm', grantId, message: null, startedAt: null },
+        record: {
+          ...record,
+          state: 'awaiting_confirm',
+          grantId,
+          message: null,
+          startedAt: null,
+          ...(rule !== null && { rule }),
+        },
         fromState: record.state,
       }),
       bumpTreeStatement({ delegation, nowMs }),
@@ -51,8 +64,12 @@ export const openOrHoldPullRequest = async ({
 }: Params): Promise<boolean> => {
   if (record.grantId === null) {
     const { pullRequest } = await readPublishPermissions({ db: ctx.db, treeId: delegation.treeId });
-    if (pullRequest === 'ask') {
-      return askFirst({ ctx, delegation, record });
+    const rule = holdingRuleOf({
+      rules: await readHoldingRules({ db: ctx.db, delegation }),
+      act: { kind: 'pullRequest' },
+    });
+    if (pullRequest === 'ask' || rule !== null) {
+      return askFirst({ ctx, delegation, record, rule });
     }
   }
   const gate = await pullRequestPushGateOf({ ctx, delegation });

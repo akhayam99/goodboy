@@ -1,8 +1,9 @@
 import type { PointerEvent } from 'react';
 import { cn, IconButton } from '@goodboy/ui';
 import { GripVertical } from '@goodboy/ui/icons';
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import type { StageViewId } from '../../../../store/slices/shellStage/stagePlaceIds';
 import { noteStageOutcome } from '../../../../shared/navigation/noteStageOutcome';
 import { stageMoveKeyOf } from './stageMoveKeyOf';
 
@@ -14,7 +15,7 @@ const LIFT_KEYS: ReadonlyArray<string> = ['Enter', ' '];
 
 type Props = {
   readonly workspaceId: WorkspaceId;
-  readonly sessionId: SessionId;
+  readonly viewId: StageViewId;
   readonly title: string;
   readonly isShown: boolean;
   readonly onDragStart: (event: PointerEvent<HTMLElement>) => void;
@@ -23,7 +24,7 @@ type Props = {
 
 export const StageCellGrip = ({
   workspaceId,
-  sessionId,
+  viewId,
   title,
   isShown,
   onDragStart,
@@ -52,7 +53,7 @@ export const StageCellGrip = ({
             return;
           }
           event.preventDefault();
-          void moveStageCell({ workspaceId, sessionId, side }).then((outcome) =>
+          void moveStageCell({ workspaceId, viewId, side }).then((outcome) =>
             noteStageOutcome({ workspaceId, outcome }),
           );
         }}

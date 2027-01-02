@@ -20,7 +20,6 @@ import {
 import { resetWorktreeStatusCache } from '../../../../../../store/runtime/worktreeStatuses/cache';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { OVERVIEW_CALM_SCENES } from './overview-calm';
 import { CALM_SESSION_ID } from './overviewCalmSeed';
 
@@ -73,12 +72,6 @@ const filled = (): ReadonlyArray<string | null> =>
   ].map((button) => button.textContent);
 
 describe('the calm Overview scenes', () => {
-  it('registers every scene', () => {
-    for (const [name, Scene] of Object.entries(OVERVIEW_CALM_SCENES)) {
-      expect(MOCK_SCENES[name]).toBe(Scene);
-    }
-  });
-
   it('asks one question in one filled block and leaves the steps plain', async () => {
     await show({ name: 'overview-calm-one' });
 

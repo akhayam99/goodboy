@@ -1,10 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { useContext } from 'react';
-import { AppShell, DockCellContext, type DockGridSpec } from '@goodboy/ui';
+import { DockCellContext, type DockGridSpec } from '@goodboy/ui';
 import { useStudioDrawer } from '../../../shared/hooks/useStudioDrawer';
-import { ToolbarSlotContext } from '../AppFooterBar/FooterTools/toolbarSlotContext';
-import { StudioFrame } from './index';
+import { PageCellShell } from '../MockScene/scenes/PageCellShell';
 
 type ObserverCallback = (entries: ReadonlyArray<{ contentRect: { width: number } }>) => void;
 
@@ -54,18 +53,14 @@ const DockCell = () => {
 };
 
 const shell = ({ hasDock, onClosePanel, dockGrid = null }: ShellParams) => (
-  <AppShell
+  <PageCellShell
+    kind="inbox"
     leftRail={<nav aria-label="Places" />}
-    main={<div>board</div>}
     drawer={hasDock ? <DockCell /> : null}
     dockGrid={dockGrid}
-    isDockInStudio
-    studio={
-      <StudioFrame kind="inbox" placement="content" onClose={() => undefined}>
-        <Body onClosePanel={onClosePanel} />
-      </StudioFrame>
-    }
-  />
+  >
+    <Body onClosePanel={onClosePanel} />
+  </PageCellShell>
 );
 
 afterEach(() => {
@@ -74,10 +69,10 @@ afterEach(() => {
 });
 
 const containerOf = (name: 'detail' | 'drawer'): Element | null =>
-  document.querySelector(`[data-studio-slot="content"] [data-container="${name}"]`);
+  Array.from(document.querySelectorAll(`[data-container="${name}"]`)).at(-1) ?? null;
 
 describe('the page panel and the tool dock on Tasks', () => {
-  it('shows both, the page panel left of the dock and the dock inside the page frame', () => {
+  it('shows both, the page panel left of the dock', () => {
     stubColumnWidth({ width: 2200 });
     const onClosePanel = vi.fn();
     render(shell({ hasDock: true, onClosePanel }));
@@ -108,7 +103,7 @@ describe('the page panel and the tool dock on Tasks', () => {
     expect(onClosePanel).not.toHaveBeenCalled();
   });
 
-  it('draws the grid of tools inside the page frame, between the page panel and the header tools', () => {
+  it('draws the grid of tools after the page panel', () => {
     stubColumnWidth({ width: 2600 });
     const onClosePanel = vi.fn();
     const dockGrid: DockGridSpec = {
@@ -116,13 +111,7 @@ describe('the page panel and the tool dock on Tasks', () => {
       focus: 'terminal',
       onFocus: () => undefined,
     };
-    const slot = document.createElement('div');
-    document.body.append(slot);
-    render(
-      <ToolbarSlotContext.Provider value={{ element: slot }}>
-        {shell({ hasDock: true, onClosePanel, dockGrid })}
-      </ToolbarSlotContext.Provider>,
-    );
+    render(shell({ hasDock: true, onClosePanel, dockGrid }));
 
     const drawer = containerOf('drawer');
     const panes = Array.from(drawer?.querySelectorAll('[data-dock-pane]') ?? []).map((pane) =>
@@ -138,8 +127,6 @@ describe('the page panel and the tool dock on Tasks', () => {
         drawer !== null &&
         (detail.compareDocumentPosition(drawer) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
     ).toBe(true);
-    expect(slot.querySelector('[role="toolbar"]')).not.toBeNull();
-    expect(drawer?.querySelector('[role="toolbar"]')).toBeNull();
     expect(onClosePanel).not.toHaveBeenCalled();
   });
 });

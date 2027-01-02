@@ -185,17 +185,16 @@ describe('SettingsStudio', () => {
     { section: 'summarizer', tab: 'models', placed: null },
     { section: 'projects', tab: 'projects', placed: null },
     { section: 'track-with-git', tab: 'projects', placed: 'track-with-git' },
-    { section: 'profile', tab: 'rules', placed: 'about-you' },
     { section: 'general', tab: 'rules', placed: 'initiative' },
     { section: 'workflows', tab: 'workflows', placed: null },
-    { section: 'permissions', tab: 'rules', placed: 'permissions' },
-    { section: 'security-findings', tab: 'rules', placed: 'permissions' },
+    { section: 'permissions', tab: 'rules', placed: 'initiative', row: 'permission-rules' },
+    { section: 'security-findings', tab: 'rules', placed: 'initiative', row: 'secrets-in-scripts' },
     { section: 'branches', tab: 'rules', placed: 'branches' },
     { section: 'after-merge', tab: 'rules', placed: 'branches' },
     { section: 'review-replies', tab: 'rules', placed: 'review-replies' },
   ])(
     'hands the old workspace link $section to the Workspace page, $tab tab, and remembers nothing',
-    ({ section, tab, placed }) => {
+    ({ section, tab, placed, row }) => {
       render(
         <SettingsStudio
           onScopeChange={vi.fn()}
@@ -205,13 +204,33 @@ describe('SettingsStudio', () => {
       );
 
       expect(state.navigate).toHaveBeenCalledWith({
-        studio: { kind: 'workspace', tab, section: placed },
+        studio: {
+          kind: 'workspace',
+          tab,
+          section: placed,
+          ...(row !== undefined && { row }),
+        },
         mode: 'replace',
       });
       expect(state.rememberSettingsFocus).not.toHaveBeenCalled();
       expect(screen.queryByRole('heading', { level: 1, name: 'Look and alerts' })).toBeNull();
     },
   );
+
+  it('opens an old workspace link to the profile on About you, in Settings', () => {
+    render(
+      <SettingsStudio
+        onScopeChange={vi.fn()}
+        focus={{ scope: 'workspace', section: 'profile' }}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(state.navigate).toHaveBeenCalledWith({
+      studio: { kind: 'settings', focus: { scope: 'app', section: 'about-you' } },
+      mode: 'replace',
+    });
+  });
 
   it('carries a searched row to the Workspace page so it can scroll to it', () => {
     render(
@@ -273,9 +292,10 @@ describe('SettingsStudio', () => {
       APP_SECTIONS.filter((section) => section.id !== 'iphone').map((section) => section.label),
     );
     expect(APP_SECTIONS.map((section) => section.id)).toEqual([
+      'about-you',
       'general',
-      'voice',
       'devtools',
+      'voice',
       'shortcuts',
       'storage',
       'backup',
@@ -287,7 +307,7 @@ describe('SettingsStudio', () => {
     expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-    ).toEqual(expect.arrayContaining(['Look', 'When an agent needs you', 'When the app opens']));
+    ).toEqual(['Look', 'When an agent needs you', 'When the app opens']);
     expect(screen.queryByText('Open with')).toBeNull();
     expect(screen.queryByRole('heading', { level: 2, name: 'Search' })).toBeNull();
   });
@@ -335,13 +355,13 @@ describe('SettingsStudio', () => {
   });
 
   it.each([
-    { section: 'security-findings', tab: 'rules', placed: 'permissions' },
-    { section: 'branches', tab: 'rules', placed: 'branches' },
-  ])('moves the old $section link to the Workspace page', ({ section, tab, placed }) => {
+    { section: 'security-findings', place: { section: 'initiative', row: 'secrets-in-scripts' } },
+    { section: 'branches', place: { section: 'branches' } },
+  ])('moves the old $section link to the Workspace page', ({ section, place }) => {
     renderApp({ section });
 
     expect(state.navigate).toHaveBeenCalledWith({
-      studio: { kind: 'workspace', tab, section: placed },
+      studio: { kind: 'workspace', tab: 'rules', ...place },
       mode: 'replace',
     });
   });
@@ -423,7 +443,7 @@ describe('SettingsStudio', () => {
   it('marks only talking to Goodboy as experimental', () => {
     renderApp({ section: 'voice' });
 
-    screen.getByRole('heading', { name: 'Voice and meetings' });
+    screen.getByRole('heading', { name: 'Fido and meetings' });
     screen.getByText('Experimental');
     cleanup();
 

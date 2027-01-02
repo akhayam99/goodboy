@@ -21,9 +21,13 @@ import { resizeShellColumn } from '../../../shared/shellFocus/resizeShellColumn'
 import { splitShellColumn } from '../../../shared/shellFocus/splitShellColumn';
 import { closeShellPanel } from '../../../shared/shellFocus/closeShellPanel';
 import { STAGE_GUEST_SOURCE } from '../../components/MainRegion/stage/stageGuestSource';
-import { moveDockOrStage } from './moveDockOrStage';
+import { moveDockOrStage } from '../../../features/session/toolPlaces/moveDockOrStage';
+import { useToolHold } from '../useToolHold';
+import { liveToolPlacesOf } from '../../../features/session/toolPlaces/liveToolPlacesOf';
+import { stageAddressOf } from '../../../shared/navigation/stageAddressOf';
 import { maximizeShellPanel } from '../../../shared/shellFocus/maximizeShellPanel';
 import { restoreShellPanel } from '../../../shared/shellFocus/restoreShellPanel';
+import { selectStageMinWidth } from '../../../shared/navigation/selectStageMinWidth';
 import { selectIsPageYielded } from '../../../shared/navigation/selectIsPageYielded';
 import { useRestoreDockOnChange } from '../useRestoreDockOnChange';
 import { resizeShellBottom } from '../../../shared/shellFocus/resizeShellBottom';
@@ -33,26 +37,29 @@ import { hasTerminalActivityOf } from './hasTerminalActivityOf';
 import { dockBusyKindsOf } from './dockBusyKindsOf';
 import { dockScopeHintsOf } from './dockScopeHintsOf';
 import { dockToolIconOf } from './dockToolIconOf';
-import { dockToolLabelOf } from './dockToolLabelOf';
+import { dockToolLabelOf } from '../../../features/session/toolPlaces/dockToolLabelOf';
 import { incomingCellsOf } from './incomingCellsOf';
 import { openKeysOf } from './openKeysOf';
 import { terminalPanelColumnsOf } from './terminalPanelColumnsOf';
 import { terminalPanelsOf } from '../../../store/slices/drawer/terminalPanels/terminalPanelsOf';
 import { pullRequestTabOf } from './pullRequestTabOf';
 import { pullRequestTabsOf } from './pullRequestTabsOf';
+import { placedGridOf } from '../../../store/slices/drawer/dockStage/placedGridOf';
 import { selectDrawerPlacement } from '../../../store/slices/drawer/selectDrawerPlacement';
 import { useAppStore } from '../../../store';
 import { isAskStreaming } from '../../../store/slices/ask/isAskStreaming';
 import { detailWidthIdOf } from '../../../store/slices/drawer/detailWidthIdOf';
 import { drawerSizingOf } from '../../../store/slices/drawer/drawerSizingOf';
-import { isCalendarDrawer } from '../../../store/slices/drawer/calendar/isCalendarDrawer';
+import { selectIsSessionDetailHeld } from '../../../shared/navigation/selectIsSessionDetailHeld';
 import { selectDetailDrawer } from '../../../store/slices/drawer/selectDetailDrawer';
 import { selectDockDrawer } from '../../../store/slices/drawer/selectDockDrawer';
 import { TerminalNewTab } from '../../../features/terminal/components/TerminalDock/TerminalNewTab';
 import { terminalTabNode } from '../../../features/terminal/components/TerminalDock/terminalTabNode';
 import { ShellToolRail } from '../../components/ShellToolRail';
-import { STUDIO_META } from '../../components/StudioFrame/studioMeta';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
+import { usePageDetail, type PageDetailFrame } from '../usePageDetail';
+
+const SESSION_DETAIL_KEY = 'detail';
 
 type Params = Record<never, never>;
 
@@ -69,32 +76,24 @@ type ShellRight = {
   readonly rightRail: ReactNode;
   readonly isDrawerMounted: boolean;
   readonly isDrawerParked: boolean;
-  readonly isDockInStudio: boolean;
-  readonly isDetailMounted: boolean;
   readonly isDetailParked: boolean;
   readonly dockSizing: DrawerSizing;
+  readonly isDetailShown: boolean;
   readonly detailFrame: {
     readonly detailSizing: DrawerSizing;
     readonly detailKind: string | null;
-  };
+  } & Partial<Omit<PageDetailFrame, 'detailKind'>>;
   readonly placement: DrawerPlacement;
+  readonly pageMinWidth: number;
 };
 
 export const useShellRight = ({}: Params): ShellRight => {
-  const isRailInStudio = useAppStore((state) => {
-    const kind = state.appStudio?.kind ?? null;
-    const meta = kind === null ? null : STUDIO_META[kind];
-    return meta !== null && 'canHostDrawer' in meta && meta.canHostDrawer;
-  });
+  useToolHold();
   const isDrawerMounted = useAppStore((state) => selectDockDrawer({ state }) !== null);
-  const isDetailMounted = useAppStore((state) => {
-    const detail = selectDetailDrawer({ state });
-    if (detail === null) {
-      return false;
-    }
-    return !(state.appStudio !== null && isCalendarDrawer({ entry: detail }));
-  });
-  const isStudioShown = useAppStore((state) => state.appStudio !== null);
+  const isDetailMounted = useAppStore((state) => selectIsSessionDetailHeld({ state }));
+  const appStudioKind = useAppStore((state) => state.appStudio?.kind ?? null);
+  const isStudioShown = appStudioKind !== null;
+  const pageDetail = usePageDetail();
   const dockSizing = useAppStore((state) =>
     drawerSizingOf({ drawer: selectDockDrawer({ state }) }),
   );
@@ -105,14 +104,14 @@ export const useShellRight = ({}: Params): ShellRight => {
     detailWidthIdOf({ drawer: selectDetailDrawer({ state }) }),
   );
   const placement = useAppStore(selectDrawerPlacement);
+  const pageMinWidth = useAppStore((state) => selectStageMinWidth({ state }));
   const drawer = useAppStore((state) => state.drawer);
   const drawerBack = useAppStore((state) => state.drawerBack);
-  const drawerGrid = useAppStore((state) => state.drawerGrid);
+  const drawerGrid = useAppStore((state) => placedGridOf({ state }));
   const focusedTerminalPanel = useAppStore((state) => state.terminalPanelView?.focused ?? null);
   const isPageYielded = useAppStore((state) => selectIsPageYielded({ state }));
   const maximizedDock = useAppStore((state) => state.maximizedDock ?? null);
-  const currentSessionId = useAppStore((state) => state.currentSessionId);
-  const appStudio = useAppStore((state) => state.appStudio);
+  const address = useAppStore(useShallow((state) => stageAddressOf({ state })));
   const scopeHints = useAppStore(
     useShallow((state) =>
       dockScopeHintsOf({
@@ -139,7 +138,7 @@ export const useShellRight = ({}: Params): ShellRight => {
   );
   const dockGrid = useMemo<DockGridSpec>(() => {
     const panels = shellPanelsOf({
-      state: { drawer, drawerBack, drawerGrid, currentSessionId, appStudio },
+      state: { ...address, drawer, drawerBack, drawerGrid },
     });
     const busy = dockBusyKindsOf({ hasTerminalActivity, hasAttention, isAskStreaming: isAskBusy });
     const cellOf = ({ panel }: CellParams): DockGridCell => {
@@ -227,7 +226,7 @@ export const useShellRight = ({}: Params): ShellRight => {
         extraKeys.includes(focusedTerminalPanel)
           ? focusedTerminalPanel
           : focusKey,
-      scope: currentSessionId ?? '',
+      scope: address.currentSessionId ?? '',
       maximized: maximizedDock,
       isPageYielded,
       foldOrder: dockFoldOrderOf({
@@ -241,6 +240,7 @@ export const useShellRight = ({}: Params): ShellRight => {
       onResize: resizeShellColumn,
       onSplit: splitShellColumn,
       onMove: moveDockOrStage,
+      placesOf: liveToolPlacesOf,
       stage: STAGE_GUEST_SOURCE,
       onMaximize: maximizeShellPanel,
       onRestore: restoreShellPanel,
@@ -252,8 +252,7 @@ export const useShellRight = ({}: Params): ShellRight => {
     drawerBack,
     drawerGrid,
     focusedTerminalPanel,
-    currentSessionId,
-    appStudio,
+    address,
     hasTerminalActivity,
     hasAttention,
     isAskBusy,
@@ -264,19 +263,24 @@ export const useShellRight = ({}: Params): ShellRight => {
   ]);
   useRestoreDockOnChange({
     maximized: maximizedDock,
-    open: openKeysOf({ dockGrid }),
+    open: [...openKeysOf({ dockGrid }), ...(drawerGrid?.stage?.keys ?? [])],
   });
   return {
     dockGrid,
     placement,
-    rightRail: isRailInStudio ? null : createElement(ShellToolRail),
+    pageMinWidth,
+    rightRail: createElement(ShellToolRail),
     isDrawerMounted:
       isDrawerMounted || dockGrid.columns.length > 0 || (dockGrid.bottom?.cells.length ?? 0) > 0,
     isDrawerParked: false,
-    isDockInStudio: isRailInStudio,
-    isDetailMounted,
-    isDetailParked: isDetailMounted && isStudioShown,
+    isDetailParked: pageDetail === null && isDetailMounted && isStudioShown,
     dockSizing,
-    detailFrame: { detailSizing, detailKind },
+    isDetailShown: pageDetail !== null || isDetailMounted,
+    detailFrame: {
+      detailSizing,
+      detailKind: pageDetail === null ? detailKind : pageDetail.detailKind,
+      ...pageDetail,
+      ...(isDetailMounted && { detailKey: SESSION_DETAIL_KEY }),
+    },
   };
 };

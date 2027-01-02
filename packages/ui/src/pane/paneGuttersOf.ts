@@ -1,4 +1,5 @@
 import { PANE_LIMITS } from './paneLimits';
+import { paneSharesOf } from './paneSharesOf';
 import type { PaneAxis, PaneNode, PanePath, PaneRect } from './paneTree';
 
 export type PaneGutter = {
@@ -29,9 +30,10 @@ const guttersIn = ({ node, rect, path }: NodeParams): ReadonlyArray<PaneGutter> 
   const gap = PANE_LIMITS.gapPx;
   const isRow = node.axis === 'row';
   const room = (isRow ? rect.width : rect.height) - gap * (node.children.length - 1);
+  const shares = paneSharesOf({ node, room });
   let cursor = isRow ? rect.x : rect.y;
   return node.children.flatMap((child, index) => {
-    const size = room * (node.weights[index] ?? 0);
+    const size = room * (shares[index] ?? 0);
     const childRect: PaneRect = isRow
       ? { x: cursor, y: rect.y, width: size, height: rect.height }
       : { x: rect.x, y: cursor, width: rect.width, height: size };
@@ -46,7 +48,7 @@ const guttersIn = ({ node, rect, path }: NodeParams): ReadonlyArray<PaneGutter> 
               rect: isRow
                 ? { x: cursor + size, y: rect.y, width: gap, height: rect.height }
                 : { x: rect.x, y: cursor + size, width: rect.width, height: gap },
-              weights: node.weights,
+              weights: shares,
               room,
             },
           ];

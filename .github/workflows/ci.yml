@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
   merge_group:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,13 +18,17 @@ jobs:
   changes:
     name: changes
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     outputs:
       tests: ${{ steps.decide.outputs.tests }}
       scope: ${{ steps.decide.outputs.scope }}
       desktop_shards: ${{ steps.decide.outputs.desktop_shards }}
-      zones: ${{ steps.decide.outputs.zones }}
       a11y: ${{ steps.decide.outputs.a11y }}
+      lint_parts: ${{ steps.decide.outputs.lint_parts }}
     steps:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,8 +36,17 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
+      - name: look for a pull request that tested this tree
+        id: proof
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/tree-proof.mjs
+
       - name: decide
         id: decide
+        env:
+          IS_TREE_TESTED: ${{ steps.proof.outputs.proven == 'true' }}
         run: node scripts/ci-changes.mjs
 
   checks:
@@ -82,23 +96,6 @@ jobs:
       - name: website deps
         if: ${{ !cancelled() }}
         run: pnpm install --ignore-workspace --dir website --frozen-lockfile
-
-      - name: lint scope
-        id: lint
-        if: ${{ !cancelled() }}
-        run: node scripts/ci-changes.mjs --lint
-
-      - name: typed lint
-        if: ${{ !cancelled() }}
-        env:
-          LINT: ${{ steps.lint.outputs.lint }}
-          FILES: ${{ steps.lint.outputs.files }}
-        run: |
-          if [ "$LINT" = "all" ]; then
-            pnpm run lint:ts
-            exit 0
-          fi
-          printf '%s\n' "$FILES" | grep -v '^$' | tr '\n' '\0' | xargs -0 -r node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js --no-warn-ignored
 
       - name: website icon drift
         if: ${{ !cancelled() }}
@@ -175,6 +172,39 @@ jobs:
         timeout-minutes: 3
         run: node scripts/audit-gate.mjs
 
+  lint:
+    name: typed lint ${{ matrix.part }}
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.changes.outputs.lint_parts) }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: website deps
+        run: pnpm install --ignore-workspace --dir website --frozen-lockfile
+
+      - name: typed lint
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          if [ "$PART" != "changed files" ]; then
+            pnpm run lint:ts --part "$PART"
+            exit 0
+          fi
+          node scripts/ci-changes.mjs --lint > "$RUNNER_TEMP/lint-files"
+          xargs -0 -r -a "$RUNNER_TEMP/lint-files" node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js --no-warn-ignored
+
   commits:
     name: commit messages + pr title
     runs-on: ubuntu-latest
@@ -206,7 +236,7 @@ jobs:
         run: node scripts/pr-header.mjs "$PR_TITLE" "$PR_NUMBER" | pnpm exec commitlint
 
   test-desktop:
-    name: desktop tests ${{ matrix.shard }}
+    name: desktop tests ${{ matrix.shard }}${{ needs.changes.outputs.scope == 'related' && ' (related)' || '' }}
     needs: changes
     if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
@@ -230,6 +260,9 @@ jobs:
           SCOPE: ${{ needs.changes.outputs.scope }}
           SHARD: ${{ matrix.shard }}
         run: |
+          TZ="$(node scripts/test-time-zone.mjs --shard "$SHARD")"
+          export TZ
+          echo "time zone $TZ"
           if [ "$SCOPE" = "full" ]; then
             pnpm --filter @goodboy/desktop exec vitest run --project unit --no-passWithNoTests --shard="$SHARD"
             exit 0
@@ -237,46 +270,12 @@ jobs:
           node scripts/ci-changes.mjs --desktop-tests > "$RUNNER_TEMP/related-tests"
           xargs -0 -s 1048576 -a "$RUNNER_TEMP/related-tests" pnpm --filter @goodboy/desktop exec vitest run --project unit --no-passWithNoTests --shard="$SHARD"
 
-  test-time-zones:
-    name: scene tests in ${{ matrix.zone }}
-    needs: changes
-    if: needs.changes.outputs.tests == 'true' && needs.changes.outputs.zones == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        zone: ${{ fromJSON(github.event_name == 'pull_request' && '["Pacific/Kiritimati","Pacific/Pago_Pago"]' || '["Pacific/Kiritimati","Pacific/Pago_Pago","before-midnight","after-midnight"]') }}
-    steps:
-      - name: checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 2
-
-      - name: setup workspace
-        uses: ./.github/actions/setup-workspace
-
-      - name: test
-        env:
-          ZONE: ${{ matrix.zone }}
-          SCOPE: ${{ needs.changes.outputs.scope }}
-        run: |
-          export TZ="$(node scripts/test-time-zone.mjs "$ZONE")"
-          echo "TZ=$TZ"
-          if [ "$SCOPE" = "full" ]; then
-            node scripts/scene-backed-tests.mjs | xargs pnpm --filter @goodboy/desktop exec vitest run --project unit --no-passWithNoTests
-            exit 0
-          fi
-          node scripts/ci-changes.mjs --zone-tests > "$RUNNER_TEMP/related-tests"
-          xargs -0 -s 1048576 -a "$RUNNER_TEMP/related-tests" pnpm --filter @goodboy/desktop exec vitest run --project unit --no-passWithNoTests
-
   test-packages:
-    name: packages tests + a11y
+    name: packages tests
     needs: changes
     if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -289,13 +288,38 @@ jobs:
       - name: test packages
         run: pnpm turbo run test --filter='./packages/*' --continue
 
+  test-a11y:
+    name: a11y ${{ matrix.share }}
+    needs: changes
+    if: needs.changes.outputs.tests == 'true' && needs.changes.outputs.a11y == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - share: 1/2
+            files: ''
+          - share: 2/2
+            files: src/__tests__/a11y/scenes.test.tsx
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: setup workspace
+        uses: ./.github/actions/setup-workspace
+
       - name: a11y
-        if: ${{ !cancelled() && needs.changes.outputs.a11y == 'true' }}
-        run: pnpm --filter @goodboy/desktop test:a11y --no-passWithNoTests
+        env:
+          GOODBOY_SCENE_SHARE: ${{ matrix.share }}
+          FILES: ${{ matrix.files }}
+        run: pnpm --filter @goodboy/desktop test:a11y --no-passWithNoTests $FILES
 
   gate:
     name: lint + typecheck + test + build
-    needs: [changes, checks, commits, test-desktop, test-time-zones, test-packages]
+    needs: [changes, checks, lint, commits, test-desktop, test-packages, test-a11y]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 3

@@ -3,7 +3,7 @@ import type { DockMoveTarget } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { selectGridTool } from '../../../../store/slices/drawer/selectGridTool';
 import { focusShellPanel } from '../../../../shared/shellFocus/focusShellPanel';
-import { moveShellPanel } from '../../../../shared/shellFocus/moveShellPanel';
+import { moveDockOrStage } from '../../toolPlaces/moveDockOrStage';
 import type { RailToolId } from './sessionTools';
 import { toggleRailTool } from './toggleRailTool';
 
@@ -29,5 +29,5 @@ export const dropRailTool = async ({ pane, sessionId, target }: Params): Promise
   if (!isOpen()) {
     return false;
   }
-  return moveShellPanel({ key: pane, unit: 'panel', target });
+  return moveDockOrStage({ key: pane, unit: 'panel', target });
 };

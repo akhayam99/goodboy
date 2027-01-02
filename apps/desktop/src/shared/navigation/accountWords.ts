@@ -4,4 +4,5 @@ export const ACCOUNT_WORDS: ReadonlyArray<string> = [
   'Login',
   'API key',
   'Token',
+  'Mailbox',
 ];

@@ -25,6 +25,7 @@ import {
   rulesSectionEntryOf,
   type RulesSection,
 } from '../../../../features/workspace/rulesSection';
+import { PERMISSION_RULES_LABEL } from '../../../../features/permissions/permissionRulesLabel';
 import { LEVEL_SETTING_COPY } from '../../../../features/workflows/levelSettingCopy';
 import { pickFromListbox } from '../../../../test/pickFromListbox';
 import { DEFAULT_MODE_COPY } from '../../../../shared/copy/defaultModeCopy';
@@ -34,16 +35,17 @@ import { WorkspacePageScene } from '../../MockScene/scenes/surfaces/workspace-pa
 const WAIT = { timeout: 15_000 };
 
 const BANDS_OF: Readonly<Record<RulesSection, ReadonlyArray<string>>> = {
-  'about-you': ['About you', NAMES.howAgentsAnswer],
   instructions: ['Instructions'],
-  initiative: [LEVEL_SETTING_COPY.band, 'Pull requests', NAMES.spend],
-  permissions: [
-    'Rules',
+  initiative: [
+    LEVEL_SETTING_COPY.band,
+    'Pull requests',
+    PERMISSION_RULES_LABEL,
     'Trusted repositories',
     'Recent decisions',
     'What each agent account can hold to',
     'Secrets in saved scripts',
   ],
+  limits: [NAMES.spendCaps],
   branches: ['Branches'],
   'review-replies': ['Review replies'],
 };
@@ -89,7 +91,7 @@ const hasBand = ({ name }: { readonly name: string }) =>
   screen.queryAllByRole('button', { name: new RegExp(`^${name}`) }).length > 0;
 
 describe('the Rules tab', () => {
-  it('lists six sections in a rail, with no selector at the top', async () => {
+  it('lists five sections in a rail, with no selector at the top', async () => {
     open({ section: 'initiative' });
 
     const rail = await screen.findByRole('navigation', { name: 'Rules sections' }, WAIT);
@@ -97,14 +99,7 @@ describe('the Rules tab', () => {
       within(rail)
         .getAllByRole('button')
         .map((button) => button.textContent),
-    ).toEqual([
-      'About you',
-      'Instructions',
-      'Initiative',
-      'Permissions',
-      'Branches',
-      'Review replies',
-    ]);
+    ).toEqual(['Initiative', 'Limits', 'Instructions', 'Branches', 'Review replies']);
     expect(within(rail).queryByRole('combobox')).toBeNull();
   });
 
@@ -114,7 +109,7 @@ describe('the Rules tab', () => {
     const from = await screen.findByRole('button', { name: 'Initiative' }, WAIT);
     from.focus();
     fireEvent.keyDown(from, { key: 'ArrowDown' });
-    expect(document.activeElement?.textContent).toBe('Permissions');
+    expect(document.activeElement?.textContent).toBe('Limits');
     fireEvent.keyDown(document.activeElement ?? from, { key: 'ArrowUp' });
     expect(document.activeElement).toBe(from);
   });
@@ -175,7 +170,7 @@ describe('the Rules tab', () => {
   });
 
   it('keeps the old spend limit and says why when the save fails', async () => {
-    open({ section: 'initiative' });
+    open({ section: 'limits' });
     failSaves();
 
     const amount = await screen.findByLabelText<HTMLInputElement>(
@@ -196,9 +191,22 @@ describe('the Rules tab', () => {
   it('opens an old address on the section that took its rows', async () => {
     render(<WorkspacePageScene tab="rules" section="spending" />);
 
-    const entry = await screen.findByRole('button', { name: 'Initiative' }, WAIT);
+    const entry = await screen.findByRole('button', { name: 'Limits' }, WAIT);
     expect(entry.getAttribute('aria-current')).toBe('true');
     screen.getByLabelText('Limit in dollars');
+  });
+
+  it('sends an old About you address to Settings', async () => {
+    render(<WorkspacePageScene tab="rules" section="about-you" />);
+
+    await waitFor(
+      () =>
+        expect(useAppStore.getState().appStudio).toEqual({
+          kind: 'settings',
+          focus: { scope: 'app', section: 'about-you' },
+        }),
+      WAIT,
+    );
   });
 
   it('copies and restores from the menu of the page', async () => {

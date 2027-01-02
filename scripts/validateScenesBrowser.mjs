@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const CALL_TIMEOUT_MS = 60_000;
@@ -76,6 +76,23 @@ export const startWithRetries = async ({ start, attempts = CHROME_START_ATTEMPTS
   return start();
 };
 
+const PART = /^([1-9]\d*)\/([1-9]\d*)$/;
+
+export const partOf = ({ text }) => {
+  if (text === undefined) {
+    return { index: 1, count: 1 };
+  }
+  const match = PART.exec(text);
+  const index = Number(match?.[1]);
+  const count = Number(match?.[2]);
+  if (match === null || index > count) {
+    throw new Error(`--part takes a share such as 2/4, got ${text}`);
+  }
+  return { index, count };
+};
+
+export const isInPart = ({ place, part }) => place % part.count === part.index - 1;
+
 export const measureScene = async ({ scene, task, attempts = 2 }) => {
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
@@ -86,6 +103,25 @@ export const measureScene = async ({ scene, task, attempts = 2 }) => {
     }
   }
   return undefined;
+};
+
+export const measureInPart = ({ part: text, failures }) => {
+  const part = partOf({ text });
+  let place = 0;
+  return async ({ scene, task }) => {
+    const isMine = isInPart({ place, part });
+    place += 1;
+    if (!isMine) return { failures: [], wraps: null };
+    try {
+      const outcome = await measureScene({ scene, task });
+      failures.push(...outcome.failures);
+      return outcome;
+    } catch (error) {
+      if (!(error instanceof SceneNotReadyError)) throw error;
+      failures.push(notReadyFailure({ error }));
+      return { failures: [], wraps: 0 };
+    }
+  };
 };
 
 export const failingScenes = ({ failures, error }) => {
@@ -165,4 +201,20 @@ export const summaryMarkdown = ({ scenes, crash = null, durationMs }) => {
     lines.push('', `crash: ${String(crash.message ?? crash)}`);
   }
   return `${lines.join('\n')}\n`;
+};
+
+export const reportOutcome = ({ failures, crash, startedAt }) => {
+  const scenes = failingScenes({ failures, error: crash });
+  console.log(summaryLine({ scenes, crash }));
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    for (const line of annotationLines({ failures, crash })) {
+      console.log(line);
+    }
+  }
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(
+      process.env.GITHUB_STEP_SUMMARY,
+      summaryMarkdown({ scenes, crash, durationMs: Date.now() - startedAt }),
+    );
+  }
 };

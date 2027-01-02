@@ -20,6 +20,7 @@ import type { OpenPaletteParams, PaletteRequest } from '../../../features/palett
 import { paletteDetailOf } from '../../../features/palette/paletteDetailOf';
 import { OPEN_COMMAND_PALETTE_EVENT } from '../../../features/onboarding/openCommandPaletteEvent';
 import { useOpenLinkEvent } from '../../../features/open/hooks/useOpenLinkEvent';
+import { stagePlaceOfStudio } from '../../../store/slices/shellStage/stagePlaceOfStudio';
 import { useCommitDiff } from '../useCommitDiff';
 import { useSessionSurfaceEvents } from '../useSessionSurfaceEvents';
 
@@ -152,7 +153,9 @@ export const useAppOverlays = ({
   }, []);
 
   const studio: ReactNode =
-    isWorkspaceLauncherBranch || overlay === null
+    isWorkspaceLauncherBranch ||
+    overlay === null ||
+    stagePlaceOfStudio({ kind: overlay.kind }) !== null
       ? null
       : createElement(AppStudio, {
           overlay,

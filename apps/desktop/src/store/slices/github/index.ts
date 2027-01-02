@@ -17,7 +17,6 @@ import { selectSessionPr } from './selectSessionPr';
 import { pushBranch } from './pushBranch';
 import { setGithubToken } from './setGithubToken';
 import { settleGithubSignIn } from './settleGithubSignIn';
-import { refreshDormantPullRequests } from './refreshDormantPullRequests';
 import { onDemandActions } from '../../onDemandActions';
 import type { SliceDeps } from '../../slice-types';
 
@@ -26,6 +25,13 @@ export const createGithubSlice = ({ set, get }: SliceDeps) => {
     get,
     title: "Couldn't open the pull request",
     load: async () => (await import('./openRequestActions')).createOpenRequestActions({ set, get }),
+  });
+  const dormant = onDemandActions({
+    get,
+    title: "Couldn't refresh the requests of older sessions",
+    load: async () => ({
+      refresh: (await import('./refreshDormantPullRequests')).refreshDormantPullRequests(get),
+    }),
   });
   const createPr = later((actions) => actions.createPrForSession);
   return {
@@ -52,6 +58,6 @@ export const createGithubSlice = ({ set, get }: SliceDeps) => {
     editPr: editPr(set, get),
     requestReview: requestReview(set, get),
     changePrTarget: changePrTarget({ get }),
-    refreshDormantPullRequests: refreshDormantPullRequests(get),
+    refreshDormantPullRequests: dormant((actions) => actions.refresh),
   };
 };

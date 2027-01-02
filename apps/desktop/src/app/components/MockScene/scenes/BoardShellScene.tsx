@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { AppShell } from '@goodboy/ui';
 import { useSceneToolbar } from './useSceneToolbar';
 import { DrawerHost } from '../../DrawerHost';
+import { ShellDetail } from '../../ShellDetail';
 import { ShellLeft } from '../../ShellLeft';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { StageBoard } from '../../../../features/workspace/components/StageBoard';
@@ -15,6 +16,7 @@ import { useSidebarHidden } from '../../../hooks/useSidebarHidden';
 import { useShellRight } from '../../../hooks/useShellRight';
 import { useSceneShell } from './useSceneShell';
 import { studioOnlyNavigate } from './studioOnlyNavigate';
+import { SceneMain } from './SceneMain';
 
 const noop = () => undefined;
 
@@ -87,12 +89,17 @@ const BoardShellSceneContent = ({ isSessionOpen }: ContentProps) => {
           drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
           drawerSizing={shellRight.dockSizing}
           dockGrid={shellRight.dockGrid}
-          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
+          detail={
+            shellRight.isDetailShown ? (
+              <ShellDetail>
+                <DrawerHost slot="detail" />
+              </ShellDetail>
+            ) : null
+          }
           {...shellRight.detailFrame}
           isDrawerParked={shellRight.isDrawerParked}
           isDetailParked={shellRight.isDetailParked}
           studio={shell.studio}
-          isDockInStudio={shellRight.isDockInStudio}
           topBar={toolbar.topBar}
           footer={toolbar.footer}
           leftRail={
@@ -108,13 +115,15 @@ const BoardShellSceneContent = ({ isSessionOpen }: ContentProps) => {
             )
           }
           main={
-            currentSession === null ? (
-              <StageBoard workspaceId={WORKSPACE_ID} sessions={sessions} />
-            ) : (
-              <Suspense fallback={null}>
-                <BoardSessionView session={currentSession} />
-              </Suspense>
-            )
+            <SceneMain>
+              {currentSession === null ? (
+                <StageBoard workspaceId={WORKSPACE_ID} sessions={sessions} />
+              ) : (
+                <Suspense fallback={null}>
+                  <BoardSessionView session={currentSession} />
+                </Suspense>
+              )}
+            </SceneMain>
           }
         />
       </toolbar.SlotProvider>

@@ -1,0 +1,27 @@
+export const loadAppPages = async (): Promise<void> => {
+  await Promise.all([
+    import('../../app/components/HelpStudio'),
+    import('../../app/components/KeepAliveWorkSurface'),
+    import('../../app/components/WorkspacePage'),
+    import('../../features/artifacts/components/ArtifactStudio'),
+    import('../../features/branch/components/BranchPage'),
+    import('../../features/companion/commandExecutor'),
+    import('../../features/companion/projections/startCompanionProjections'),
+    import('../../features/home/HomePage'),
+    import('../../features/impact/components/ImpactStudio'),
+    import('../../features/inbox/components/InboxStudio'),
+    import('../../features/notifications/components/NotificationsStudio'),
+    import('../../features/palette/components/PaletteOverlay'),
+    import('../../features/session/ask/components/AskPane/AskPaneBody'),
+    import('../../features/session/central/log/ActivityPage'),
+    import('../../features/session/components/ContextTab'),
+    import('../../features/session/components/SessionDraftPane'),
+    import('../../features/session/components/SessionWorkspace/parts/FilesPane'),
+    import('../../features/settings/components/SettingsStudio'),
+    import('../../features/workflows/components/WorkflowsPanel'),
+    import('../../features/workspace-chat/components/ChatStudio'),
+    import('../../features/workspace/components/StageBoard/WorkspaceBoard'),
+    import('../../features/workspace/components/WorkspaceLinkStudio'),
+    import('../../store/runtime/auto/startAutoRuntime'),
+  ]);
+};

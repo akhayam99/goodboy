@@ -4,8 +4,6 @@ export { keepCaretVisible } from './keepCaretVisible';
 export { TYPE_ROLES } from './typeRoles';
 export { PAGE_TITLE_CLASS } from './pageTitleClass';
 export { SHEET_CLASSES, type ResizeActivity, type SheetEdge } from './sheet';
-export { StudioSlotContext } from './studioSlotContext';
-export { ShellDockContext, type ShellDock } from './shellDockContext';
 export {
   DOCK_FOCUS_DETAIL,
   DOCK_FOCUS_PAGE,

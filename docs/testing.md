@@ -43,7 +43,7 @@ These hold for each change that touches a test, and they come from tests that st
 3. A new test does not fake the store. It loads the real one through `storyHarness` (`importStore`, `resetStoryStore`, `stubStoryInvoke`). A file whose assertions you change moves to the harness in the same change. A file that only sits next to your change stays as it is. `store-mocks.test.ts` fails on any file that mocks the store beyond its baseline.
 4. A mock scene proves that a surface mounts with no console error and no error boundary, in both themes, and nothing more. A scene test that must see the scene's own IPC answers mocks `@tauri-apps/api/core` with `sceneInvoke` (`src/test/sceneInvoke.ts`), which forwards to the `mockIPC` bridge the scene installed, because an `invoke` that never answers hides a crash the browser shows. A scene with clickable writes installs `installSceneDatabase` and `installScenePlanEngine` ([mock-screenshots.md](./mock-screenshots.md)), and its test clicks the real controls. Behavior is proved in harness tests, and geometry by capturing the scene and looking at it. Add a scene with [recipes/mock-scene.md](recipes/mock-scene.md).
 5. Delete a test that only checks that a fake function was called, one that repeats a ratchet, and one for text you removed.
-6. No new real wait with `setTimeout`. Use fake timers or wait on the condition. `no-real-wait.test.ts` counts a promise that resolves on a `setTimeout` per file, skips a file that uses fake timers, and only falls. `no-wall-clock-in-unit.test.ts` counts a clock read compared with a budget in a file that is not `*.perf.test.ts`, and only falls. `no-skipped-tests.test.ts` fails on any skipped, focused or todo test, with no baseline.
+6. A lazy page loads in `beforeAll`, never inside the first test that opens it: the load takes seconds on a busy machine, and that test runs into its limit. `loadAppPages` (`__tests__/helpers/loadAppPages.ts`) loads the pages a test of the whole app opens. No new real wait with `setTimeout`. Use fake timers or wait on the condition. `no-real-wait.test.ts` counts a promise that resolves on a `setTimeout` per file, skips a file that uses fake timers, and only falls. `no-wall-clock-in-unit.test.ts` counts a clock read compared with a budget in a file that is not `*.perf.test.ts`, and only falls. `no-skipped-tests.test.ts` fails on any skipped, focused or todo test, with no baseline.
    Code loaded on demand (a drawer, a page, the actions behind `onDemandActions`) arrives when the machine has time. Every `waitFor` and `findBy` of Testing Library starts its second only once that code has landed (`src/test/waitAfterLateCode.ts`), so they need no longer timeout for it. `vi.waitFor` and a helper that waits a fixed number of rounds don't: put `await lateCodeLanded()` from `storyHarness` before them, or load the module in `beforeAll`.
 7. New behavior goes in a new test file beside the old one. The huge files (`stateMatrix.test.ts`) only get shorter: `file-lines.test.ts` keeps every test file past 1,000 lines in `test-file-lines.baseline.json` and fails when one grows or a new one crosses it.
 8. The PR body says "tests removed n, replaced by m, files converted k".
@@ -72,9 +72,9 @@ A preservation test keeps a claim from a release migration: each `it()` says a c
 
 A file name or a baseline key that still says `preservation` moves with its baseline in the PR that owns the ratchet, never here.
 
-## Desktop unit tests run in eight shards
+## Desktop unit tests run in twelve shards
 
-CI splits the desktop `unit` project with `vitest run --project unit --shard=i/8`, and each job stops at 20 minutes. That is the full run, on every push to `main`, in the merge queue and on a pull request that touches shared config. A narrow pull request runs only the tests its changed files reach through the import graph, plus the regression guards and the tests that read files from disk, in as few shards as that work fills ([CONVENTIONS.md](../CONVENTIONS.md#ci-pipeline), `changes`). `BalancedSequencer.mjs` in `apps/desktop/src/test/` gives each shard the same expected time: `slow-tests.json` beside it holds the seconds of every file that takes ten or more, any other file counts as a plain one, and the slowest files of a shard start first. Adding or removing a test file can move other files to a different shard. `node scripts/slow-tests.mjs <run id> <run id> <run id>` writes the list again from three green full runs; do it when the shards drift apart. A file missing from the list still runs, only its shard takes longer. To reproduce one CI job locally: `pnpm --filter @goodboy/desktop exec vitest run --project unit --shard=2/8`. `node scripts/check-test-shards.mjs` proves the shards list every file once ([CONVENTIONS.md](../CONVENTIONS.md#ci-pipeline), `checks`).
+CI splits the desktop `unit` project with `vitest run --project unit --shard=i/12`, and each job stops at 20 minutes. That is the full run, on every push to `main`, in the merge queue and on a pull request that touches shared config. A narrow pull request runs only the tests its changed files reach through the import graph, plus the regression guards and the tests that read files from disk, in as few shards as that work fills ([CONVENTIONS.md](../CONVENTIONS.md#ci-pipeline), `changes`). `BalancedSequencer.mjs` in `apps/desktop/src/test/` gives each shard the same expected time: `slow-tests.json` beside it holds the seconds of every file that takes ten or more, any other file counts as a plain one, and the slowest files of a shard start first. Adding or removing a test file can move other files to a different shard. `node scripts/slow-tests.mjs <run id> <run id> <run id>` writes the list again from three green full runs; do it when the shards drift apart. A file missing from the list still runs, only its shard takes longer. To reproduce one CI job locally: `pnpm --filter @goodboy/desktop exec vitest run --project unit --shard=2/12`. `node scripts/check-test-shards.mjs` proves the shards list every file once ([CONVENTIONS.md](../CONVENTIONS.md#ci-pipeline), `checks`).
 
 ## Test environment
 
@@ -84,7 +84,7 @@ happy-dom gives an `<iframe>` with a `src`, or with none, no window unless the t
 
 ## The boot module is a global double
 
-`apps/desktop/src/shared/lib/dbBoot.ts` runs the migrations, restores a snapshot and wipes the database at launch. It is the only desktop module that imports `@goodboy/db/migrations`, which pulls every migration file, and `__tests__/regressions/migrations-boot-only.test.ts` keeps it that way. `src/test/dbBootDouble.ts` is a vitest setup file that replaces it with no-op spies for every test, so a test that only reaches it through the store never loads the migrations. A test that drives boot itself replaces the double with `dbBootModuleMock()` from `store/storyHarness.ts`. `shared/lib/dbBoot.test.ts` loads the real module with `vi.importActual` over an in-memory database, and covers a fresh boot, a repeat boot, a database from a newer build and a wipe. A test that needs a migrated schema imports `migrate` from `@goodboy/db/migrations`, never from the `@goodboy/db` root.
+`apps/desktop/src/shared/lib/dbBoot.ts` runs the migrations, restores a snapshot and wipes the database at launch. It is the only desktop module that imports `@goodboy/db/migrations`, which pulls every migration file, and `__tests__/regressions/migrations-boot-only.test.ts` keeps it that way. `src/test/dbBootDouble.ts` is a vitest setup file that replaces it with no-op spies for every test, so a test that only reaches it through the store never loads the migrations. A test that drives boot itself replaces the double with `dbBootModuleMock()` from `store/storyHarness.ts`. `shared/lib/dbBoot.test.ts` loads the real module with `vi.importActual` over an in-memory database, and covers a fresh boot, a repeat boot, a database from a newer build and a wipe. A test that needs a migrated database calls `makeMigratedTestDatabase` from `@goodboy/db/test-helpers`: a copy costs under a millisecond, where running every migration costs about half a second. The first worker that needs the template builds it and leaves it in the folder of the run (`test-helpers/testRunFolder.ts`, a vitest `globalSetup`), so the other files read it from disk. Only a test of the migrations themselves imports `migrate` from `@goodboy/db/migrations`, never from the `@goodboy/db` root.
 
 Vitest runs with `silent: 'passed-only'`: the stdout of a passing test is dropped and the stdout of a failing one is kept. `console.error` and `console.warn` never reach stdout anyway, the guard below catches them.
 
@@ -226,7 +226,7 @@ Layer two runs the product path with the real provider CLI: control words, the f
 
 ## App smoke: the real page on the real backend
 
-Every other suite stops at the Tauri boundary. The desktop tests and the mock scenes answer `invoke` with a fake, the Rust tests call the code behind a command with no page, and the `launch` job of `macos-pr.yml` starts the binary on a stub page. The app smoke is the one test where the shipped page and the shipped commands run together.
+Every other suite stops at the Tauri boundary. The desktop tests and the mock scenes answer `invoke` with a fake, the Rust tests call the code behind a command with no page, and the last step of `macos-pr.yml` starts the binary on a stub page. The app smoke is the one test where the shipped page and the shipped commands run together.
 
 - `apps/desktop/smoke/tauri.conf.json` is merged over `tauri.conf.json` by the Tauri CLI. It embeds a page built with `apps/desktop/smoke/vite.config.ts`, which is the app's own Vite config plus one script tag for `smoke/driver.ts`. Nothing under `src/` or `src-tauri/` knows the driver exists, and neither `vite.config.ts` nor `release.yml` reads the `smoke/` folder, so a shipped build holds no driver, port or test command.
 - `scripts/app-smoke.mjs` starts that binary in a new home folder that holds one Git repository, with a copy of the fake `claude` first on the path. The driver clicks through the first launch as a user does: one agent is ready and picked by itself, use the folder it found, write the first task, start. Then it waits for the recorded reply on screen and saves its result in the `smoke.result` setting.
@@ -251,7 +251,7 @@ A migration that rebuilds a table (`PRAGMA foreign_keys = OFF`, a new table, a c
 A test that reads the clock (`performance.now()`, `Date.now()`) and asserts a budget in milliseconds fails when the runner is loaded, not when the code is slow. The required `unit` project has none.
 
 - A real benchmark is named `*.perf.test.ts` and lives in the `perf` vitest project of `apps/desktop`, `packages/core` or `packages/db`. Run it with `pnpm test:perf` (or `pnpm --filter <pkg> test:perf`).
-- Put a count beside a clock. `countedReads` (`@goodboy/types/testing`) wraps the input and counts every property read, so a loop that turned quadratic shows as the growth of the reads for twice the input, the same on every machine: `teamRows.reads.test.ts`, `sessionSpineOf.reads.test.ts`, `model-outcomes.reads.test.ts` in the `unit` projects. Such a count misses a flat slowdown, so the clock of the same code stays until another check catches that too. Two times of one process are taken in turn, and the shortest of several samples counts (`rank.perf.test.ts`).
+- Put a count beside a clock. `countedReads` (`@goodboy/types/testing`) wraps the input and counts every property read, so a loop that turned quadratic shows as the growth of the reads for twice the input, the same on every machine: `teamRows.reads.test.ts`, `sessionSpineOf.reads.test.ts`, `model-outcomes.reads.test.ts` in the `unit` projects. Such a count misses a flat slowdown, so the clock of the same code stays until another check catches that too. A clock is never read alone: `ratioToReference` (`@goodboy/types/testing`) times the code and a plain piece of the same kind of work in turn, and compares the shortest of several samples of each, so a loaded runner slows both (`teamRows.perf.test.ts`, `model-outcomes.perf.test.ts`, `branchName.perf.test.ts`). The limit stays under twice the usual ratio: run the code twice in `subject` and the test must turn red.
 - A benchmark never blocks a merge. `.github/workflows/perf.yml` runs it on push to main, nightly and on demand. A push or nightly failure opens one issue labeled `perf`, or rewrites the body of the open one with the latest run, the first failure and a count (`scripts/report-ci-issue.mjs`, never a comment per failure). The concurrency group includes the event name, so a push never cancels the nightly run.
 - The `bundle` job of the same workflow runs on every pull request touching `apps/desktop`, `packages`, `pnpm-lock.yaml` or `bundle-budget.json`, nightly and on demand. It builds the desktop app, and `scripts/check-bundle-budget.mjs` sums the js and css that index.html loads up front, raw and gzip, against `bundle-budget.json` (the measured weight plus 5 percent). It fails when a weight is over the budget and when it counted zero files, so a changed asset path cannot print 0.00 MB. The budget only falls: the pull request that shrinks the bundle lowers it (`node scripts/check-bundle-budget.mjs --suggest` prints the value for the current build). A chunk with a lazy import carries the list of files to preload for it, and `apps/desktop/vite/lazyPreloadDeps.ts` drops from that list every file the entry already loaded, so a new lazy import no longer copies the names of the first load into the first load (`apps/desktop/vite/lazyPreloadDeps.test.ts`). The `boot` group in `apps/desktop/vite.config.ts` puts every module of the first load in one file, so a new lazy import does not split the first load into more files.
 - A render that must not happen is proved by a count, not by time. `features/session/components/SessionOverviewPane/CentralColumn.renders.test.tsx` mounts `CentralColumn` under a React `Profiler` and expects zero commits when a pull request of another session's mount is written and when 15 seconds pass with no Auto tree. `shared/hooks/useSessionMountHosts/index.test.ts` does the same for the hook that picks a session's mounts out of the three cross-workspace host maps. A hook that reads one session takes its keys from `useSessionMountHosts` (or `pickKeys` with `useShallow`), never `state.mountGithub` whole.
@@ -274,7 +274,7 @@ A speed claim about the launch or the always-on shell cites a number from this h
 
 ## Tests do not depend on the hour
 
-A test that reads the clock, or that builds a seed with `sceneClock` (it shifts every seed time to the moment the module loaded), must give the same answer at any hour and in any time zone. Pin the instant before the seed module loads, with the local wall clock and not a UTC string: `vi.hoisted(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 18, 10, 31)); })` (see `archiveOffer.test.tsx`, `activityRunSeed.test.ts`). Build a fixed instant from local parts (`new Date(2026, 8, 28, 15, 0)`) when the code under test compares local days, and compute the expected day label with `Intl.DateTimeFormat` in the test, never as a literal that holds only in one zone. A UTC string such as `2026-10-03T12:00:00Z` is a different local day somewhere between -11 and +14. The `test-time-zones` job of `ci.yml` runs the scene-backed tests in `Pacific/Kiritimati` and `Pacific/Pago_Pago` on a pull request, and on `main` also in the zones that put the local time just before and just after midnight right now. A test that mixes days fails on the pull request; one that fails only around midnight goes red on `main`, so run it by hand in those two clocks when you touch a day label. Run it by hand with `TZ=Pacific/Kiritimati pnpm --filter @goodboy/desktop exec vitest run --project unit <files>`, or `TZ="$(node scripts/test-time-zone.mjs before-midnight)"`.
+A test that reads the clock, or that builds a seed with `sceneClock` (it shifts every seed time to the moment the module loaded), must give the same answer at any hour and in any time zone. Pin the instant before the seed module loads, with the local wall clock and not a UTC string: `vi.hoisted(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 18, 10, 31)); })` (see `archiveOffer.test.tsx`, `activityRunSeed.test.ts`). Build a fixed instant from local parts (`new Date(2026, 8, 28, 15, 0)`) when the code under test compares local days, and compute the expected day label with `Intl.DateTimeFormat` in the test, never as a literal that holds only in one zone. A UTC string such as `2026-10-03T12:00:00Z` is a different local day somewhere between -11 and +14. The `test-desktop` shards of `ci.yml` run in `Pacific/Kiritimati` (+14), where the local day is a day ahead of UTC for most of the day, so a test that mixes days fails on the pull request. `.github/workflows/time-zones.yml` runs the scene-backed tests again on `main`, in the merge queue and at night, in `Pacific/Pago_Pago` (-11) and in the two clocks that put the local time just before and just after midnight right now. A red run there opens one issue labeled `time-zones`, so run those clocks by hand when you touch a day label. Run it by hand with `TZ=Pacific/Kiritimati pnpm --filter @goodboy/desktop exec vitest run --project unit <files>`, or `TZ="$(node scripts/test-time-zone.mjs before-midnight)"`.
 
 ## Keys are pressed on the real app
 
@@ -347,41 +347,59 @@ reach: they have no scene.
 
 ### Scene registry
 
-The registry smoke test renders every scene through the story store harness and
-checks the committed sorted scene list. Regenerate that list with
+`scenes.registry.test.tsx` checks the committed sorted scene list. Regenerate that list with
 `GOODBOY_UPDATE_BASELINE=1` when adding or removing scenes. Duplicate ids fail at
 module load with both file names; unknown ids render an alert instead of silently
-opening the workspace. The accessibility suite remains the owner of violation
-baselines.
+opening the workspace.
+
+The scene sweep (`MockScene/testing/sweepScenes.tsx`, run by
+`scenes.sweep.first.test.tsx` and `scenes.sweep.second.test.tsx`, half the scenes each) mounts every scene once
+through the story store harness and holds the rules that every scene must keep: it
+renders without a crash, one back button per page, at most one filled button per row
+and header, and every object row opens our menu. A new rule about every scene goes in
+there, never in a test that mounts them all again: 1,500 mounts take minutes. A test
+of one scene does not check that the scene is registered: the list does. It runs axe
+only when the scene waits for answers, because the accessibility suite mounts every
+scene with a backend that never answers. The accessibility suite remains the owner of
+violation baselines.
 
 ### Scene measures
 
-The scene measures workflow has two kinds of step. `chrome ready` (the mock
+`.github/workflows/scenes.yml` runs on every push to `main`, at night and on
+demand, in four parts side by side (`--part 2/4`, one measure in four), the menu
+sweep included. It does not run on a pull request. A red measure turns the job red,
+opens one issue labeled `scenes`, or rewrites the open one, and stops a release: the
+step is one of its proofs ([release.md](release.md)). So a finding is fixed where it
+is wrong, in the app or in the rule, and a rule takes its number from a token or from
+these docs, never from the screen it measures.
+
+`chrome ready` (the mock
 preview answers, Chrome starts, the warm-up scene renders; `--ready-only` runs
-just this) is a normal step: when it fails the job is red, so an infrastructure
-fault never looks like a pass. A Chrome start gets 30 s and three tries with a
+just this) comes first, so an infrastructure
+fault has its own name. A Chrome start gets 30 s and three tries with a
 fresh profile, stops early when Chrome exits, and a failure prints the tail of
-Chrome's stderr. `scene measures` is advisory
-(`continue-on-error` on the step) and must never be configured as a required
-check. Its findings reach the pull request three ways: one `::error`
+Chrome's stderr. The findings of `scene measures` are one `::error`
 annotation per failure (the first ten, then a count), the failing scene ids and
-the run time in the run summary, and a final `::error` when the step failed or
-timed out. A crash that names no scene prints `scene measures: crashed`.
+the run time in the run summary. A crash that names no scene prints `scene measures: crashed`.
 
 A measure that saw nothing is a failure. `open` throws `scene <id>: did not
 become ready` after three tries, and the run records it as a failure of that
 scene and goes on. Each probe fails with `measured 0 <subject>` when it found no
-rows, cells or triggers, and the menu sweep fails when no scene in it had a
-single trigger. An empty `VALIDATE_CHROME` falls back to the default path.
+rows, cells or triggers, and the menu sweep fails when no scene in its part had a
+single trigger. When the triggers of a scene change while the sweep presses them,
+it sweeps the new screen again, up to three rounds, and judges the last one; a
+menu that opened to fewer than two rows on an earlier screen still counts. A
+trigger that left before it opened a menu is named in the line of its scene. The
+sweep waits for the clicks a scene makes itself (`useSceneClicks` marks the page
+until its last one, or until ten looks in a row found no button). A scene that
+renders nothing, or does not rest in 15 s, is opened a second time, and fails
+when that try ends the same way. An
+empty `VALIDATE_CHROME` falls back to the default path.
 Probes and their ready selectors must follow the markup: a selector the app no
 longer renders is reported by the next run, never skipped. `--only core` runs
 the activity and inbox probes without the menu sweep, and `--skip menus` runs every
-probe but the sweep. The sweep opens every scene of `scenes.txt` and needs about
-25 minutes on its own, so a pull request runs with `--skip menus` inside a 22
-minute step, and the nightly and manual runs keep the sweep with a 65 minute
-step. After two stable weeks the
-cheap probes (`frames`, `columns`, `header-line`) can become a required job of
-their own; the menu sweep stays advisory.
+probe but the sweep, which opens every scene of `scenes.txt`. Run `pnpm validate:scenes --only
+<probe>` before you push a change to a layout that a probe measures.
 
 ### Frame probe
 
@@ -391,10 +409,10 @@ A layout claim is proved by geometry, here, and by no class or attribute in a un
 - every `[data-slot]` inside the page container lies inside it (a slot under a scroller may sit below the fold, and one a horizontal scroller moved out sideways, like a Board lane, is not counted);
 - no rect of the session pages or of a page rail overlaps the page head;
 - a composer's bottom is at or above the sheet bottom;
-- a `data-container="drawer"` is a sibling of its `data-container="page"`, never inside one;
+- a `data-container="drawer"` stands beside the `data-container="page"` of its own `DrawerColumn` (a studio nests one inside the page of the shell), never inside it, and a drawer that pushes never lies over it;
 - on the empty chat scene, the stage centre is on the detail centre in x and at 40 to 52 percent of the detail height in y.
 
-To add a scene, add its id to `scenes.txt` through the scene registry, then one entry to `FRAME_SCENES`: `{ scene, rail }`, where `rail` is the legacy folded-sidebar query (`&rail=1` for a scene on `WorkspaceFrame` or `BoardShellScene`, `&ctx=rail` for `frame&view=...`) or `null` when no second variant is needed. A scene with no `data-container="page"` fails the probe (wrap a bare scene in `PageSheet`, which is the real `DrawerColumn`) and an id missing from `scenes.txt` fails before any measure, because an unknown id would silently render the workspace scene. Run one scene with `pnpm validate:scenes --only frames:<text>` against `vite preview` of a mock build; the rule functions have fixtures in `scripts/validate-scenes.test.mjs`.
+To add a scene, add its id to `scenes.txt` through the scene registry, then one entry to `FRAME_SCENES`: `{ scene, rail }`, where `rail` is the legacy folded-sidebar query (`&rail=1` for a scene on `WorkspaceFrame` or `BoardShellScene`, `&ctx=rail` for `frame&view=...`) or `null` when no second variant is needed. Pages that share a grid carry their cells in the id, as in `grid-places&cells=@mail,@team`. A scene with no `data-container="page"` fails the probe (wrap a bare scene in `PageSheet`, which is the real `DrawerColumn`) and an id missing from `scenes.txt` fails before any measure, because an unknown id would silently render the workspace scene. Run one scene with `pnpm validate:scenes --only frames:<text>` against `vite preview` of a mock build; the rule functions have fixtures in `scripts/validate-scenes.test.mjs`.
 
 ### Layer probe
 
@@ -408,7 +426,7 @@ The probe is advisory: in the full run a finding prints as `layers advisory: ...
 
 ### Reading probe
 
-A probe proves that nothing scrolls under a reader, in a real browser, because happy-dom has no layout. `reading-hold` (`scripts/validateScenesReadingHold.mjs`) opens `u27-breadcrumbs-after-agent-light` at 1100 by 640, scrolls the transcript, opens and closes the first setting word of the status line and fails when the text under the reader moves by more than a pixel either way. Run it with `pnpm validate:scenes --only reading-hold` against `pnpm dev` in mock mode on port 5230; the failure rules have fixtures in `scripts/validate-scenes.test.mjs`.
+A probe proves that nothing scrolls under a reader, in a real browser, because happy-dom has no layout. `reading-hold` (`scripts/validateScenesReadingHold.mjs`) opens `u27-breadcrumbs-after-agent-light` at 1100 by 640, scrolls the transcript, opens and closes the first setting of the composer and fails when it does not open or the text under the reader moves by more than a pixel either way. Run it with `pnpm validate:scenes --only reading-hold` against `pnpm dev` in mock mode on port 5230; the failure rules have fixtures in `scripts/validate-scenes.test.mjs`.
 
 ### Work surface probe
 

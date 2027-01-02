@@ -19,10 +19,10 @@ export const useDockPanelHost = ({ baseGrid, isYielded, isMaximized }: Params): 
   }, [isHandedOver]);
   return useMemo(
     () => ({
-      bottomKeys: baseGrid?.bottom?.cells.map((cell) => cell.key) ?? [],
       isYielded: isYielded || isMaximized,
       isMaximized,
       isHandedOver,
+      placesOf: baseGrid?.placesOf,
       onMove: baseGrid?.onMove,
       onMaximize: baseGrid?.onMaximize,
       onRestore: baseGrid?.onRestore,

@@ -328,3 +328,29 @@ describe('conversationRows', () => {
     });
   });
 });
+
+describe('a finished turn', () => {
+  const turn = [user({ key: 'u1' }), tool({ key: 't1' }), text({ key: 'a1' }), user({ key: 'u2' })];
+
+  it('keeps its rows while the next reply grows, so nothing of it is drawn again', () => {
+    const before = conversationRows({ items: [...turn, text({ key: 'a2' })], isLive: true });
+    const after = conversationRows({
+      items: [...turn, tool({ key: 't2' }), text({ key: 'a2' })],
+      isLive: true,
+    });
+    const summaryOf = (rows: typeof before) => rows.find((row) => row.kind === 'summary');
+
+    expect(summaryOf(before)).toBeDefined();
+    expect(summaryOf(after)).toBe(summaryOf(before));
+  });
+
+  it('gets new rows when one of its items changed', () => {
+    const before = conversationRows({ items: turn, isLive: true });
+    const changed = turn.map((item) => (item.key === 't1' ? tool({ key: 't1' }) : item));
+    const after = conversationRows({ items: changed, isLive: true });
+
+    expect(after.find((row) => row.kind === 'summary')).not.toBe(
+      before.find((row) => row.kind === 'summary'),
+    );
+  });
+});

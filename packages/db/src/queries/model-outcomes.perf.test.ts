@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { brandId, type WorkspaceId } from '@goodboy/types';
+import { ratioToReference } from '@goodboy/types/testing';
 import type { Database } from '../client';
 import { AUTO_SEED_NOW, seedAutoSession, seedAutoTree } from '../test-helpers/auto-seeds';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
@@ -8,9 +9,18 @@ import { getModelOutcomes } from './model-outcomes';
 const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const JOBS = 5_000;
 const BRIEF_CHARS = 8_000;
-const RUNS = 25;
 const MINUTE_MS = 60_000;
-const P95_BUDGET_MS = 150;
+const MOST_TIMES_THE_PLAIN_READ = 3.2;
+const PLAIN_READ = `
+  SELECT d.id, d.created_at,
+         json_extract(d.request_json, '$.task') IS NULL AS has_no_task,
+         json_extract(d.target_json, '$.branch') AS branch,
+         json_extract(d.routing_json, '$.model') AS model,
+         json_extract(d.result_json, '$.cost.usd') AS usd,
+         a.started_at, a.ended_at
+    FROM auto_delegations d
+    JOIN auto_attempts a ON a.delegation_id = d.id
+   WHERE d.tree_id = 'tree-1'`;
 
 type SeedParams = {
   readonly branches: number;
@@ -72,21 +82,16 @@ describe('the first checks by model on a long history', () => {
   it.each([
     { name: '200 branches', branches: 200 },
     { name: 'one long lived branch', branches: 1 },
-  ])('reads 5k jobs on $name within its p95 budget', async ({ branches }) => {
+  ])('reads 5k jobs on $name in a few times one plain read of them', async ({ branches }) => {
     const db = await seedHeavyHistory({ branches });
     const params = { db, workspaceId: WORKSPACE, sinceMs: null };
-    await getModelOutcomes(params);
-
-    const timings: Array<number> = [];
-    for (let run = 0; run < RUNS; run += 1) {
-      const startedAt = performance.now();
-      await getModelOutcomes(params);
-      timings.push(performance.now() - startedAt);
-    }
-    const sorted = [...timings].sort((left, right) => left - right);
-    const p95 = sorted[Math.ceil(RUNS * 0.95) - 1] ?? Number.POSITIVE_INFINITY;
-
     expect((await getModelOutcomes(params)).length).toBeGreaterThan(0);
-    expect(p95).toBeLessThan(P95_BUDGET_MS);
+
+    const { ratio, detail } = await ratioToReference({
+      subject: () => getModelOutcomes(params),
+      reference: () => db.select(PLAIN_READ),
+    });
+
+    expect(ratio, detail).toBeLessThan(MOST_TIMES_THE_PLAIN_READ);
   });
 });

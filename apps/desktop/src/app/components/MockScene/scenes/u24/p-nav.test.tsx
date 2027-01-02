@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -17,7 +17,6 @@ import {
 } from '../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U24_P_NAV_SCENES } from './p-nav';
 
 beforeAll(async () => {
@@ -70,13 +69,6 @@ const mount = async (name: string): Promise<Element> => {
 };
 
 describe('the navigation scenes', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U24_P_NAV_SCENES)).toEqual(['integration-issue-focused']);
-    expect(MOCK_SCENES['integration-issue-focused']).toBe(
-      U24_P_NAV_SCENES['integration-issue-focused'],
-    );
-  });
-
   it('integration-issue-focused draws a back row, keeps Unlink in the menu, and no link action', async () => {
     await mount('integration-issue-focused');
 

@@ -58,7 +58,7 @@ export const BrowserView = ({
     >
       {parked}
       {page === null && parked === null ? (
-        <div className="flex min-h-0 flex-1 flex-col items-start p-inset">
+        <div className="flex min-h-0 flex-1 flex-col items-start px-default py-tight">
           <EmptyState
             icon={CONCEPT_ICONS.browser}
             title="No page open"

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getAutoTree, listAutoOutbox } from '@goodboy/db';
+import { EMPTY_USER_FACTS } from '@goodboy/core/auto';
 import { deliverNext } from './deliver';
 import { settleAutoTurn } from './settleAutoTurn';
 import { WORLD_TREE } from './testing/autoWorld';
@@ -44,6 +45,35 @@ describe('the text a delivery hands to the Lead turn', () => {
     expect(again?.text).toBe(first?.text);
   });
 
+  it('lists a permission for one call nowhere among the answers that still hold', async () => {
+    const state = await makeDeliveryWorld();
+    const rows = [
+      { text: 'Permission for Bash is granted for this one call.', permissionOnceAllows: ['Bash'] },
+      {
+        text: 'Denied Write. Keep the header.\nPermission for Read is granted for this one call.',
+        userText: 'Keep the header.',
+        permissionOnceAllows: ['Read'],
+      },
+      { text: 'The user allowed harborline-csv.' },
+    ];
+    for (const [index, row] of rows.entries()) {
+      await addOutboxRow({
+        world: state.world,
+        id: `outbox-permission-${index}`,
+        kind: 'user',
+        payload: { kind: 'user', facts: EMPTY_USER_FACTS, origin: 'permission', ...row },
+      });
+    }
+    await state.world.db.execute(`UPDATE auto_outbox SET state = 'accepted'`);
+    await addUserRow({ world: state.world, id: 'outbox-user-now', text: 'go on' });
+
+    await deliver(state);
+
+    const text = state.ports.autoTurns[0]?.text ?? '';
+    const given = text.slice(text.indexOf('ANSWERS THE USER GAVE')).split('\n');
+    expect(given.slice(1, 3)).toEqual(['- Keep the header.', '- The user allowed harborline-csv.']);
+  });
+
   it('carries the last three exchanges, and not the message of this delivery twice', async () => {
     const state = await makeDeliveryWorld();
     for (const [index, text] of ['one', 'two', 'three', 'four'].entries()) {
@@ -74,7 +104,7 @@ describe('the text a delivery hands to the Lead turn', () => {
     expect(
       text.split('EARLIER IN THIS CONVERSATION, OLDEST FIRST')[1]?.split('RUN LEDGER')[0],
     ).not.toContain('question one');
-    expect(text).toContain('GOAL: question one');
+    expect(text).toContain('FIRST ASK: question one');
     expect(text).toContain('question two');
     expect(text).toContain('question three');
     expect(text).toContain('question four');

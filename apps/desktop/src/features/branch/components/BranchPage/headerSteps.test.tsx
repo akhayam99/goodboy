@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { PrReview, PrReviewRequest, PullRequestState } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -21,6 +21,7 @@ import { ToastProvider } from '../../../../shared/components/Toast';
 import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../test/sceneInvoke';
 import { SESSION, seedResolveScene } from '../../../../app/components/MockScene/scenes/resolveSeed';
+import { CondensedHeadContext } from '../../../session/condensedHeadContext';
 import { BranchPage } from './index';
 
 let useAppStore: StoryStore;
@@ -99,6 +100,24 @@ describe('Branch page header', () => {
     expect(header?.querySelectorAll('[data-slot="pane-meta"]')).toHaveLength(1);
     expect(header?.querySelector('[data-testid="resolve-run-status"]')).toBeNull();
     expect(header?.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('keeps the title for a screen reader while the head is condensed', async () => {
+    seedQuietRequest({ patch: {}, viewer: 'harborline-dev' });
+    render(
+      <ToastProvider>
+        <CondensedHeadContext.Provider
+          value={{ isCondensed: true, setIsCondensed: () => undefined }}
+        >
+          <BranchPage session={SESSION} workingDir={null} />
+        </CondensedHeadContext.Provider>
+      </ToastProvider>,
+    );
+
+    const titles = await screen.findAllByRole('heading', { level: 1 });
+    const drawn = titles.filter((title) => title.closest('.hidden') === null);
+    expect(drawn).toHaveLength(1);
+    expect(drawn[0]?.textContent).not.toBe('');
   });
 
   it('says Conversation on the first tab and the answer in the line, on every tab', async () => {

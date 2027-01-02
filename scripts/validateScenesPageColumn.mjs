@@ -3,35 +3,42 @@ export const PAGE_COLUMN_SCENES = [
   { scene: 'c12-tasks-all', kind: 'reading' },
   { scene: 'artifacts-rows', kind: 'reading' },
   { scene: 'overview-full', kind: 'reading' },
-  { scene: 'board', kind: 'full' },
+  { scene: 'board', kind: 'board' },
   { scene: 'meetings-list', kind: 'reading' },
   { scene: 'meeting-transcript', kind: 'reading' },
 ];
 export const PAGE_COLUMN_WIDTHS = [1440, 1920];
-export const PAGE_COLUMN_READY = '[data-page-header]';
+export const PAGE_COLUMN_READY = '[data-page-header], [data-session-head]';
 export const PAGE_COLUMN_FRAME_PX = 1008;
 export const PAGE_COLUMN_GUTTER_PX = 24;
+export const BOARD_FRAME_PX = 1440 + 2 * PAGE_COLUMN_GUTTER_PX;
 export const PAGE_COLUMN_TOLERANCE_PX = 1;
 
 export const pageColumnProbe = () => {
-  const header = document.querySelector('[data-page-header]');
-  const column =
-    header?.closest('[data-page-column]') ?? document.querySelector('[data-page-column]');
-  const title = header?.querySelector('h1') ?? null;
-  if (column === null || column === undefined || title === null) {
+  const isShown = (element) => element.getBoundingClientRect().width > 0;
+  const head = document.querySelector('[data-page-header], [data-session-head]');
+  const title = head?.querySelector('h1') ?? null;
+  if (head === null || title === null) {
+    return null;
+  }
+  const lanes = [...document.querySelectorAll('[data-lane]')].filter(isShown);
+  const column = lanes.length > 0 ? head : head.closest('[data-page-column]');
+  if (column === null) {
     return null;
   }
   const box = column.getBoundingClientRect();
-  const style = getComputedStyle(column);
-  const pane = column.parentElement?.getBoundingClientRect() ?? box;
+  const pane = (
+    column.closest('[data-studio-detail], [data-container="page"]') ?? document.body
+  ).getBoundingClientRect();
   return {
     left: box.left,
     right: box.right,
     width: box.width,
     paneLeft: pane.left,
     paneRight: pane.right,
-    gutter: Number.parseFloat(style.paddingLeft) || 0,
+    gutter: Number.parseFloat(getComputedStyle(column).paddingLeft) || 0,
     title: title.getBoundingClientRect().left,
+    firstLane: lanes[0]?.getBoundingClientRect().left ?? null,
   };
 };
 
@@ -46,6 +53,50 @@ export const pageColumnFailures = ({
 }) => {
   if (measured === null) {
     return [{ scene, width, check: 'the page column and its title are on screen' }];
+  }
+  const before = measured.left - measured.paneLeft;
+  const after = measured.paneRight - measured.right;
+  const isCentred = Math.abs(before - after) <= tolerance;
+  if (kind === 'board') {
+    const isOnLane =
+      measured.firstLane !== null && Math.abs(measured.title - measured.firstLane) <= tolerance;
+    const room = measured.paneRight - measured.paneLeft - 2 * PAGE_COLUMN_GUTTER_PX;
+    const frame = Math.min(room, BOARD_FRAME_PX);
+    return [
+      ...(Math.abs(measured.width - frame) <= tolerance
+        ? []
+        : [
+            {
+              scene,
+              width,
+              check: `the board fills its pane up to ${BOARD_FRAME_PX} pixels`,
+              columnWidth: round(measured.width),
+              expected: round(frame),
+            },
+          ]),
+      ...(isOnLane
+        ? []
+        : [
+            {
+              scene,
+              width,
+              check: "the title starts on the first lane's edge",
+              title: round(measured.title),
+              lane: measured.firstLane === null ? null : round(measured.firstLane),
+            },
+          ]),
+      ...(isCentred
+        ? []
+        : [
+            {
+              scene,
+              width,
+              check: 'the frame of the board is centred in its pane',
+              before: round(before),
+              after: round(after),
+            },
+          ]),
+    ];
   }
   const failures = [];
   const gutterEdge = measured.left + measured.gutter;
@@ -66,23 +117,6 @@ export const pageColumnFailures = ({
       gutter: round(measured.gutter),
     });
   }
-  if (kind === 'full') {
-    const isFlush =
-      Math.abs(measured.left - measured.paneLeft) <= tolerance &&
-      Math.abs(measured.right - measured.paneRight) <= tolerance;
-    return isFlush
-      ? failures
-      : [
-          ...failures,
-          {
-            scene,
-            width,
-            check: 'a full-width page fills the pane',
-            left: round(measured.left - measured.paneLeft),
-            right: round(measured.paneRight - measured.right),
-          },
-        ];
-  }
   if (measured.width > PAGE_COLUMN_FRAME_PX + tolerance) {
     failures.push({
       scene,
@@ -91,9 +125,7 @@ export const pageColumnFailures = ({
       columnWidth: round(measured.width),
     });
   }
-  const before = measured.left - measured.paneLeft;
-  const after = measured.paneRight - measured.right;
-  if (Math.abs(before - after) > tolerance) {
+  if (!isCentred) {
     failures.push({
       scene,
       width,

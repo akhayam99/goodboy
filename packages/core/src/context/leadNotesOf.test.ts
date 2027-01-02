@@ -2,6 +2,9 @@ import type { ContextSlot } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { LEAD_NOTES_BUDGETS, PREAMBLE_SLOT_TOTAL_BUDGET } from './budgets';
 import { leadNotesOf } from './leadNotesOf';
+import { NOTED_FRAME_CHARS } from './voicedTextOf';
+
+const WITH_FRAME = PREAMBLE_SLOT_TOTAL_BUDGET + NOTED_FRAME_CHARS;
 
 type SlotParams = Readonly<{
   key: string;
@@ -86,7 +89,7 @@ describe('leadNotesOf', () => {
     });
     const partOf = (key: string) => parts.find((part) => part.key === key);
 
-    expect(text.length).toBeLessThanOrEqual(PREAMBLE_SLOT_TOTAL_BUDGET);
+    expect(text.length).toBeLessThanOrEqual(WITH_FRAME);
     expect(text).toContain('- ...');
     expect(partOf('decided')?.leftOut).toEqual([]);
     expect(partOf('earlier')?.leftOut.length).toBeGreaterThan(0);

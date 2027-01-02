@@ -77,7 +77,7 @@ The numbers and the thresholds are in
 `inset` step), whether it opens on the title row, on a back row, on a session
 head or on a studio band (`PANE_RHYTHM.pageBand`), so the title does not jump
 from page to page. A session head that condenses on scroll goes back to 8px
-(`head.condensedInset`). Columns beside the page do not move: the sidebar, a
+(`head.condensedInset`). Columns beside the page do not move: a
 rail, a drawer (`drawerInset`) and the Browser address row keep the 40px first
 row, its controls centred 24px down (`PANE_RHYTHM.firstRow`). Row 1 of a split
 page (`StudioRailLayout`) uses that token too. `paneRhythm.test.ts` holds the
@@ -218,7 +218,8 @@ not overflow never inherits the fade of an outer `ScrollFade`.
 A pane whose body is a working surface (the Board, the Calendar) passes
 `width="full"` to `PaneShell`, and to the `PageColumn` of its tabs. It keeps the
 24px gutter (16px under 720px) and drops the 960px cap, so the header and the
-body share one left edge on any pane. The Branch page is not one of them: every
+body share one left edge on any pane. The Board is one frame centred in its pane,
+1440 wide at most plus two gutters (`PANE_RHYTHM.board.maxWidth`). The Branch page is not one of them: every
 tab sits on the 960px column, the head included, so nothing moves from one tab
 to the next.
 

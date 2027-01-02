@@ -64,6 +64,7 @@ export const SpeakerName = ({ meetingId, speakerKey, label, previousName, invite
         <Button
           size="xs"
           variant="quiet"
+          isFlush
           aria-label={`${SPEAKER_COPY.nameLabel}: ${label}`}
           disabled={isSaving}
           onClick={() => setIsPicking(!isPicking)}

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { selectFocusedPlace } from '../../../shared/navigation/selectFocusedPlace';
 import { useAppStore } from '../../../store';
 
 export const useStageMaximizeReset = (): void => {
@@ -9,13 +10,15 @@ export const useStageMaximizeReset = (): void => {
       ? null
       : (state.shellStageMaximized[state.currentWorkspaceId] ?? null),
   );
+  const focused = useAppStore((state) => selectFocusedPlace({ state }));
   const setMaximized = useAppStore((state) => state.setStageMaximized);
   useEffect(() => {
-    if (workspaceId === null || maximizedId === null || current === null) {
+    const front = focused ?? current;
+    if (workspaceId === null || maximizedId === null || front === null) {
       return;
     }
-    if (current !== maximizedId) {
-      setMaximized({ workspaceId, sessionId: null });
+    if (front !== maximizedId) {
+      setMaximized({ workspaceId, viewId: null });
     }
-  }, [workspaceId, maximizedId, current, setMaximized]);
+  }, [workspaceId, maximizedId, current, focused, setMaximized]);
 };

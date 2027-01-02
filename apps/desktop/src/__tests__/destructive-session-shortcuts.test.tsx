@@ -39,6 +39,11 @@ const { state } = vi.hoisted(() => {
       activeLens: {} as Record<string, string | null>,
       selectedAgentId: {} as Record<string, string | null>,
       appStudio: null,
+      shellStage: {},
+      shellStageMaximized: {},
+      openBoardWorkspaceId: null,
+      shellStageFocus: null,
+      shellStageStudios: {},
       amendStudio: vi.fn(),
       closeStudio: vi.fn(),
       sessionWorktrees: {},
@@ -237,20 +242,6 @@ describe('archive/delete session shortcuts', () => {
     expect(container.querySelector('[data-testid="delete-confirm"]')).not.toBeNull();
     expect(deleteConfirmCalls).toEqual([{ sessionId: 'session-1' }]);
     expect(archiveCalls).toEqual([]);
-  });
-
-  it('no longer listens for the removed open-session events', () => {
-    const addSpy = vi.spyOn(window, 'addEventListener');
-
-    render(<App />);
-
-    const openEventAdds = addSpy.mock.calls.filter(
-      (call) =>
-        call[0] === 'goodboy:open-archive-session' || call[0] === 'goodboy:open-delete-session',
-    );
-    expect(openEventAdds).toEqual([]);
-
-    addSpy.mockRestore();
   });
 
   it('offers Archive in place of the confirm on a session that has work in it', () => {

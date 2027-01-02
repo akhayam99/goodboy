@@ -77,9 +77,10 @@ describe('settingsPaletteEntries', () => {
 
     expect(pages.filter((entry) => entry.key.startsWith('setting:workspace:'))).toEqual([]);
     expect(pages.map((entry) => entry.label)).toEqual([
+      'Settings: About you',
       'Settings: Look and alerts',
-      'Settings: Voice and meetings',
       'Settings: Editor, terminal, git',
+      'Settings: Fido and meetings',
       'Settings: Keyboard shortcuts',
       'Settings: Storage',
       'Settings: Updates and backup',
@@ -139,17 +140,19 @@ describe('settingsPaletteEntries', () => {
   it.each([
     {
       former: 'Security findings',
-      label: 'Workspace settings: Permissions',
-      section: 'permissions',
+      label: 'Workspace settings: Initiative',
+      section: 'initiative',
     },
     {
       former: 'security-findings',
-      label: 'Workspace settings: Permissions',
-      section: 'permissions',
+      label: 'Workspace settings: Initiative',
+      section: 'initiative',
     },
     { former: 'After merge', label: 'Workspace settings: Branches', section: 'branches' },
     { former: 'Saved steps', label: 'Workspace settings: Workflows', section: 'workflows' },
     { former: 'Lead and workflows', label: 'Workspace settings: Workflows', section: 'workflows' },
+    { former: 'Permissions', label: 'Workspace settings: Initiative', section: 'initiative' },
+    { former: 'Spending', label: 'Workspace settings: Limits', section: 'limits' },
     ...['Run defaults', 'Every run', 'Runs', 'Start as', 'Workflow rules'].map((former) => ({
       former,
       label: 'Workspace settings: Initiative',
@@ -184,6 +187,16 @@ describe('settingsPaletteEntries', () => {
       former: 'General',
       label: 'Settings: Look and alerts',
       target: { scope: 'app', section: 'general' },
+    },
+    ...['Profile', 'Your profile'].map((former) => ({
+      former,
+      label: 'Settings: About you',
+      target: { scope: 'app', section: 'about-you' },
+    })),
+    {
+      former: 'Voice and meetings',
+      label: 'Settings: Fido and meetings',
+      target: { scope: 'app', section: 'voice' },
     },
     ...['Advanced', 'Git'].map((former) => ({
       former,
@@ -225,7 +238,7 @@ describe('settingsPaletteEntries', () => {
     ]);
   });
 
-  it('opens the Level row on Rules, Initiative, and the spend limit beside it', () => {
+  it('opens the Level row on Rules, Initiative, and the spend limit on Limits', () => {
     const openWorkspace = vi.fn<(params: WorkspaceOpenParams) => void>();
     const entries = entriesOf({ openWorkspace });
     for (const key of ['stops-for-ok', 'spend-limit']) {
@@ -234,7 +247,7 @@ describe('settingsPaletteEntries', () => {
 
     expect(openWorkspace.mock.calls.map(([params]) => params)).toEqual([
       { section: 'initiative', row: 'stops-for-ok' },
-      { section: 'initiative', row: 'spend-limit' },
+      { section: 'limits', row: 'spend-limit' },
     ]);
   });
 
@@ -257,5 +270,13 @@ describe('settingsPaletteEntries', () => {
     expect(placeOf('Rebuild the index')).toBe('Storage · Search');
     expect(placeOf('Order')).toBe('Models · Order');
     expect(placeOf('Name of a new branch')).toBe('Branches');
+  });
+
+  it('offers no row of a workspace while none is open', () => {
+    const offered = entriesOf({ hasWorkspace: false }).map((entry) => entry.key);
+    const owned = ['your-job', 'about-work', 'explain-more', 'reply-length', 'preferred-language'];
+
+    expect(offered).toContain(`${SETTING_ROW_KEY_PREFIX}profile-name`);
+    expect(owned.filter((key) => offered.includes(`${SETTING_ROW_KEY_PREFIX}${key}`))).toEqual([]);
   });
 });

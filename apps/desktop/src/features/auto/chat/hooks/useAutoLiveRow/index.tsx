@@ -5,7 +5,7 @@ import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import type { TranscriptInsertion } from '../../../../../shared/types/transcriptInsertion';
 import { reduceTranscript } from '../../../../chat/utils/transcript-items';
 import { isRunAskingOf } from '../../../isRunAskingOf';
-import { AutoLivePlace } from '../../AutoLivePlace';
+import { AutoLiveRowView } from '../../AutoLiveRowView';
 import { autoLiveRowOf } from '../../autoLiveRowOf';
 import { takenTurnsOf } from '../../takenTurnsOf';
 
@@ -47,13 +47,12 @@ export const useAutoLiveRow = ({ agent, view }: Params): AutoLiveRow | null => {
       isPromptTaken,
       isRunAsking,
     });
-    const key = `auto-live-${view.tree.id}`;
     return {
       phrase: facts?.phrase ?? null,
       insertion: {
-        key,
+        key: `auto-live-${view.tree.id}`,
         beforeMs: null,
-        node: <AutoLivePlace place={key} facts={facts} />,
+        node: facts === null ? null : <AutoLiveRowView facts={facts} />,
       },
     };
   }, [view, rootTurn, agent, lastItem, isPromptTaken, isRunAsking]);

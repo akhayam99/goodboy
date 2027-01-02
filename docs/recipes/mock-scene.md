@@ -25,4 +25,4 @@ Not applicable: a scene proves a mount, not a write.
 
 ## Guards
 
-`scenes.registry.test.tsx` (duplicate ids, the sorted list), `scenes.test.tsx`, the scene probe `scripts/validate-scenes.mjs` (a menu has at least two rows).
+`scenes.registry.test.tsx` (duplicate ids, the sorted list), the scene sweep (`testing/sweepScenes.tsx`), `scenes.test.tsx`, the scene probe `scripts/validate-scenes.mjs` (a menu has at least two rows).

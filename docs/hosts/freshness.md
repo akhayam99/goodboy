@@ -25,6 +25,27 @@ each with `silent: true` and one retry. A host is asked only when it can answer:
 whose request merged or closed is skipped on every host, and the five-minute
 tick also skips a mount already read with no request.
 
+### One question for twenty branches
+
+GitHub is asked once for twenty branches of a repository
+(`prefetchGithubBranches`), for a session nobody opened in this launch too:
+`SessionProjectMount` carries the repository name of its mount, and a worktree
+without one takes the name another worktree of the same project holds
+(`projectRepoSlugOf`). A batch that fails for a reason other than the network
+falls back to one request per mount. So does a mount that changed branch or
+repository while the batch was asked: the answer is for the branch it has left.
+
+When GitHub cannot be reached (`isGithubUnreachable`) the batches that answered
+are kept and the others wait 4 seconds (`ASK_AGAIN_AFTER_MS`) while the last
+answers stay on screen. Then one of them is asked again, and the rest only when
+it answered. When it did not, each mount of the rest gets that failure and no
+`gh` of its own, so a dropped connection costs one process per repository and
+one more, not two per branch. The next round is the five-minute one.
+
+A refresh the person pressed marks the branches as loading before the batch is
+asked (`showMountsLoading`) and says a network failure in one sentence
+(`githubRequestErrorOf`).
+
 ## The watch while checks run
 
 The five-minute round has a second pace beside it, the PR watch, in

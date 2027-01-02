@@ -22,7 +22,6 @@ import {
   resetStoryStore,
   stubStoryInvoke,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { WORKSPACE_OVERVIEW_SCENES } from './place';
 
 const WAIT = { timeout: 15_000 };
@@ -56,6 +55,9 @@ beforeEach(async () => {
   await openStorySqlite();
   stubStoryInvoke({
     gh_run: () => '',
+    permission_rule_list: () => [],
+    permission_audit_list: () => [],
+    folder_git_probe: () => null,
     integration_credential_has_secret: () => true,
     linear_validate_connection: { id: 'user-mara', name: 'Mara Quint' },
   });
@@ -66,14 +68,6 @@ afterEach(() => {
 });
 
 describe('the Overview scenes', () => {
-  it('registers both scenes for the capture', () => {
-    expect(Object.keys(WORKSPACE_OVERVIEW_SCENES).sort()).toEqual([
-      'workspace-overview',
-      'workspace-overview-empty',
-    ]);
-    expect(MOCK_SCENES['workspace-overview']).toBe(WORKSPACE_OVERVIEW_SCENES['workspace-overview']);
-  });
-
   it('opens on Overview, the first tab', async () => {
     const Scene = WORKSPACE_OVERVIEW_SCENES['workspace-overview'];
     render(<Scene />);

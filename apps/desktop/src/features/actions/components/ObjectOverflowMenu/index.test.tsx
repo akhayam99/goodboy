@@ -178,6 +178,65 @@ describe('ObjectOverflowMenu', () => {
     expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
   });
 
+  describe('with one verb left and isVerbWhenLone', () => {
+    const ALL_BUT_DELETE = [
+      'agent.open',
+      'agent.changes',
+      'agent.message',
+      'agent.rename',
+      'agent.stop',
+      'agent.close',
+      'agent.reopen',
+      'agent.model',
+      'agent.moveToAuto',
+      'agent.copyName',
+    ];
+
+    it('is the verb itself, which still asks before it deletes', async () => {
+      render(
+        <ObjectOverflowMenu
+          target={TARGET}
+          label="More actions"
+          isVerbWhenLone
+          omit={ALL_BUT_DELETE}
+        />,
+      );
+
+      expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
+      const verb = screen.getByRole('button', { name: 'Delete agent' });
+      expect(verb.tabIndex).toBe(0);
+      expect(verb.getAttribute('aria-haspopup')).toBe('dialog');
+      fireEvent.click(verb);
+      await screen.findByRole('dialog');
+    });
+
+    it('draws nothing when no verb is left, never an empty menu', () => {
+      const { container } = render(
+        <ObjectOverflowMenu
+          target={TARGET}
+          label="More actions"
+          isVerbWhenLone
+          omit={[...ALL_BUT_DELETE, 'agent.delete']}
+        />,
+      );
+
+      expect(container.firstChild).toBeNull();
+    });
+
+    it('stays a menu with two verbs', () => {
+      render(
+        <ObjectOverflowMenu
+          target={TARGET}
+          label="More actions"
+          isVerbWhenLone
+          omit={ALL_BUT_DELETE.filter((id) => id !== 'agent.rename')}
+        />,
+      );
+
+      screen.getByRole('button', { name: 'More actions' });
+    });
+  });
+
   it('keeps the header menu when two actions are left after the omissions', () => {
     render(
       <ObjectOverflowMenu

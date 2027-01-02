@@ -60,14 +60,14 @@ detail as a lane:
 `panelAsideWidthOf` is the aside: the detail plus its gutter while it pushes, then
 the dock, the rail and their gutter.
 
-### Studios host the same container
+### Pages use the same container
 
-`AppShell` hosts the drawer with `frame="sheet"`. Tasks and Chat register their
-drawer with the `StudioFrame` (`useStudioDrawer`), which draws one `DrawerColumn`
-with `frame="sheet"` around the band and the body, so the band and the list are the
-page container; the shell's own sheet steps aside (`data-studio-sheet-owner`). A
-studio body with no hosting frame (a mock scene) keeps `frame="none"`: a 12px top
-and bottom inset while it pushes, the right edge flush.
+`AppShell` hosts the drawer with `frame="sheet"`. Tasks, Chat and Calendar register their
+drawer with the `StudioFrame` (`useStudioDrawer`). A page alone passes it on to the shell
+(`pageDetailSlot`), which draws it beside the page as it draws the detail of a session. In a cell of a
+grid the `StudioFrame` draws it itself, inside the cell, in a `DrawerColumn` with `frame="none"`. A
+body with no frame (a mock scene) does the same: a 12px top and bottom inset while it pushes, the
+right edge flush.
 
 ## Widths
 
@@ -100,8 +100,10 @@ The drawer uses the content width after both rails and its tier's reserve
   lies over the page only below that. At 1280 a plan pushes at 536, at 1440 at 696.
 - The page keeps 464 (560 beside a reader), never less. With two sessions or more on
   the stage it keeps the stage's own minimum when that is wider (`paneMinWidthOf`, 400 px
-  a cell and 8 px a gap, read by `selectStageMinWidth` and passed as `pageMinWidth`), so
-  a new tool stacks or floats over the page before it crushes the cells.
+  a view, 320 px a tool and 8 px a gap, read by `selectStageMinWidth` and passed to `AppShell` as
+  `pageMinWidth`): a tool narrows or stacks first. When it still can't push, the page takes its own
+  minimum and the cells become one cell under a strip of names, so the dock covers the page only
+  when it would have covered a single session too.
 - The mode reads the committed width; a drag stops at the room and never flips the
   mode.
 - A Terminal or a Browser that would lie over the page opens under it instead, in the bottom
@@ -272,7 +274,9 @@ aria-label={title}>`), so no drawer repeats its name, and a `DrawerFrame` has no
   focused first is left alone. A dock that is built again with its panels, because
   the place changed, takes no focus (`useIsDockHandedOver`): only opening a tool does,
   and a panel whose code loads late still counts as built again (`DockRebuiltHold`). The ring
-  goes to the page then, unless a panel still has the focus (`useDockPanelHost`).
+  goes to the page then, unless a panel still has the focus (`useDockPanelHost`). A
+  tool that was open and is drawn again elsewhere because the page changed or a pane was
+  restored takes no focus either (`toolHold`, `HeldToolHost`): only opening or moving it does.
 - **Focus on close** returns to the opener. When a shortcut opened the drawer from
   the page body (`⌘L`, `F`), it returns to the last real control that had focus
   (`lastFocusedElement` in `packages/ui`, updated on `focusin`, never the body).

@@ -56,10 +56,11 @@ const pullRequestBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => 
     title: 'Open the pull request?',
     short: 'A pull request waits',
     code: null,
-    detail:
-      title === null
-        ? 'A Scribe wrote it. It publishes after your OK.'
-        : `${title} · A Scribe wrote it. It publishes after your OK.`,
+    detail: [
+      ...(title === null ? [] : [title]),
+      ...(pullRequest?.rule === undefined ? [] : [pullRequest.rule]),
+      'A Scribe wrote it. It publishes after your OK.',
+    ].join(' · '),
     allowLabel: 'Open the pull request',
     declineLabel: 'Not yet',
     verb: 'open pull request',
@@ -74,6 +75,7 @@ const pullRequestBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => 
 const mergeBarOf = ({ ask, delegation }: AskParams): AskBar => {
   const record = delegation === null ? null : pullRequestOfResult({ result: delegation.result });
   const sha = record?.merge?.sha ?? null;
+  const rule = record?.merge?.rule ?? null;
   const when =
     record?.merge?.state === 'turning_off'
       ? 'You said no. Auto-merge goes off when GitHub answers.'
@@ -82,10 +84,17 @@ const mergeBarOf = ({ ask, delegation }: AskParams): AskBar => {
     askId: ask.id,
     kind: 'merge',
     asker: 'The Lead asks',
-    title: `Your goal asks to merge ${ask.subject} when its checks pass`,
+    title:
+      rule === null
+        ? `Your goal asks to merge ${ask.subject} when its checks pass`
+        : `Merge ${ask.subject} when its checks pass?`,
     short: 'A merge waits',
     code: null,
-    detail: sha === null ? when : `Only commit ${sha.slice(0, 7)}. ${when}`,
+    detail: [
+      ...(rule === null ? [] : [`${rule}.`]),
+      ...(sha === null ? [] : [`Only commit ${sha.slice(0, 7)}.`]),
+      when,
+    ].join(' '),
     allowLabel: `Yes, merge ${ask.subject}`,
     declineLabel: "No, don't merge",
     verb: 'merge when checks pass',

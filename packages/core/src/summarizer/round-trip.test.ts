@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { type Database as DbInterface } from '@goodboy/db';
-import { migrate } from '@goodboy/db/migrations';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { ContextEngine } from '../context/engine';
 import { applyDecisionOpsToSession, loadDecisionLedger } from '../context/decisions-ledger-store';
 import { SLOT_KEYS, SLOT_LABELS } from '../context/slots';
 import { Summarizer, type SummarizerDeps } from './client';
-import { makeTestDatabase } from '@goodboy/db/test-helpers';
+import { makeMigratedTestDatabase } from '@goodboy/db/test-helpers';
 
-const makeDb = (): DbInterface => makeTestDatabase();
+const makeDb = (): Promise<DbInterface> => makeMigratedTestDatabase();
 
 async function seedSession(db: DbInterface, sessionId: SessionId): Promise<void> {
   const workspaceId = 'ws_round' as WorkspaceId;
@@ -42,8 +41,7 @@ async function applyDelta(
 
 describe('synthetic context engine round-trip', () => {
   it('all slots empty → summarizer fills every slot but decisions', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'sess_empty' as SessionId;
     await seedSession(db, sessionId);
     const engine = new ContextEngine({ db });
@@ -74,8 +72,7 @@ describe('synthetic context engine round-trip', () => {
   });
 
   it('partial state → summarizer updates some, leaves others alone', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'sess_partial' as SessionId;
     await seedSession(db, sessionId);
     const engine = new ContextEngine({ db });
@@ -109,8 +106,7 @@ describe('synthetic context engine round-trip', () => {
   });
 
   it('full state → empty delta keeps slots untouched', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'sess_full' as SessionId;
     await seedSession(db, sessionId);
     const engine = new ContextEngine({ db });
@@ -136,8 +132,7 @@ describe('synthetic context engine round-trip', () => {
   });
 
   it('preserves stable keys (no key drift after multiple round-trips)', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'sess_drift' as SessionId;
     await seedSession(db, sessionId);
     const engine = new ContextEngine({ db });
@@ -163,8 +158,7 @@ describe('synthetic context engine round-trip', () => {
   });
 
   it('handles oversize values without truncation', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'sess_huge' as SessionId;
     await seedSession(db, sessionId);
     const engine = new ContextEngine({ db });
@@ -188,8 +182,7 @@ describe('synthetic context engine round-trip', () => {
   });
 
   it('preserves the three-section structure of last_output_summary across a rewrite', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'sess_structured' as SessionId;
     await seedSession(db, sessionId);
     const engine = new ContextEngine({ db });
@@ -243,8 +236,7 @@ describe('synthetic context engine round-trip', () => {
   });
 
   it('consolidates decisions through operations, never a rewritten list', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'sess_decisions' as SessionId;
     await seedSession(db, sessionId);
     const engine = new ContextEngine({ db });
@@ -299,8 +291,7 @@ describe('synthetic context engine round-trip', () => {
   });
 
   it('drops summarizer-suggested keys outside the known set', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'sess_unknown_key' as SessionId;
     await seedSession(db, sessionId);
     const engine = new ContextEngine({ db });

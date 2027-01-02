@@ -1,19 +1,20 @@
 export const READING_HOLD_SCENES = ['u27-breadcrumbs-after-agent-light'];
 export const READING_HOLD_WIDTH = 1100;
 export const READING_HOLD_HEIGHT = 640;
-export const READING_HOLD_READY = '[data-glance]';
+export const READING_HOLD_READY = '[data-page-scroller]';
 export const READING_HOLD_TOLERANCE_PX = 1;
 
 export const readingHoldProbe = async () => {
   const wait = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
-  const glance = document.querySelector('[data-glance]');
-  const page = glance?.closest('.\\@container') ?? null;
-  const scroller = page?.querySelector('.mask-fade-y') ?? null;
-  const toggle = glance?.querySelector('button[data-variant="fact"]') ?? null;
+  const scroller = document.querySelector('[data-page-scroller]');
+  const toggle =
+    [...document.querySelectorAll('[data-composer-surface] button[aria-expanded]')].find(
+      (button) => button.getBoundingClientRect().width > 0 && !button.disabled,
+    ) ?? null;
   if (scroller === null || toggle === null) {
     return null;
   }
-  const rows = [...scroller.querySelectorAll('ul > *')];
+  const rows = [...scroller.querySelectorAll('li')];
   scroller.scrollTop = 120;
   await wait(500);
   const top = () => scroller.getBoundingClientRect().top;
@@ -25,11 +26,12 @@ export const readingHoldProbe = async () => {
   const start = place();
   toggle.click();
   await wait(600);
+  const isOpen = toggle.getAttribute('aria-expanded') === 'true';
   const opened = place();
   toggle.click();
   await wait(600);
   const closed = place();
-  return { isReadable: true, opened: opened - start, closed: closed - start };
+  return { isReadable: true, isOpen, opened: opened - start, closed: closed - start };
 };
 
 export const readingHoldFailures = ({
@@ -39,9 +41,13 @@ export const readingHoldFailures = ({
   tolerance = READING_HOLD_TOLERANCE_PX,
 }) => {
   if (measured === null || measured.isReadable === false) {
-    return [{ scene, width, check: 'the agent page has a transcript to read and a setting word' }];
+    return [
+      { scene, width, check: 'the agent page has a transcript to read and a setting to open' },
+    ];
   }
-  const failures = [];
+  const failures = measured.isOpen
+    ? []
+    : [{ scene, width, check: 'a press opens a setting of the composer' }];
   if (Math.abs(measured.opened) > tolerance) {
     failures.push({
       scene,

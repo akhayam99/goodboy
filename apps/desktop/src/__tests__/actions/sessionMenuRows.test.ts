@@ -15,6 +15,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../store/storyHarness';
+import { EMPTY_DRAWER_GRID } from '../../store/slices/drawer/state';
 import { bindTarget } from '../../features/actions/registry';
 import { toMenuEntries } from '../../features/actions/toMenuEntries';
 import type { ActionEnv, ActionViewing, ObjectTarget } from '../../features/actions/types';
@@ -112,5 +113,37 @@ describe('the right click list of a session', () => {
     expect(entries.every((entry) => entry.kind !== 'item' || entry.children === undefined)).toBe(
       true,
     );
+  });
+
+  it.each([
+    { name: 'a second session', other: { kind: 'leaf', id: 'session-notify-relay' } },
+    { name: 'a tool', other: { kind: 'tool', key: 'browser' } },
+  ] as const)('offers Move with the places that work beside $name', ({ other }) => {
+    seedState({ state: 'needs you, with a pull request' });
+    const workspaceId = useAppStore.getState().currentWorkspaceId;
+    if (workspaceId === null) {
+      throw new Error('the seed opens a workspace');
+    }
+    useAppStore.setState({
+      currentSessionId: SESSION,
+      appStudio: null,
+      drawerGrid: { ...EMPTY_DRAWER_GRID, stage: { keys: ['browser'] } },
+      shellStage: {
+        [workspaceId]: {
+          kind: 'split',
+          axis: 'row',
+          weights: [0.5, 0.5],
+          children: [{ kind: 'leaf', id: SESSION }, other],
+        },
+      },
+    });
+
+    const entries = drawn({});
+    const move = entries.find((entry) => entry.kind === 'item' && entry.label === 'Move');
+    const places = move?.kind === 'item' ? (move.choices ?? []) : [];
+
+    expect(places.map((place) => place.label)).toEqual(['Right']);
+    expect(labelsOf({ entries })).not.toContain('Open beside');
+    expect(labelsOf({ entries }).length).toBeLessThanOrEqual(6);
   });
 });

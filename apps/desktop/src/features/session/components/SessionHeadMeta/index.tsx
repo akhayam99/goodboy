@@ -10,6 +10,7 @@ type Props = {
   readonly model: string | null;
   readonly provider: ProviderId | null;
   readonly isProviderNamed: boolean;
+  readonly memory?: ReactNode;
   readonly place: string | null;
   readonly steps?: ReactNode;
 };
@@ -19,6 +20,7 @@ export const SessionHeadMeta = ({
   model,
   provider,
   isProviderNamed,
+  memory = null,
   place,
   steps = null,
 }: Props) => (
@@ -30,19 +32,20 @@ export const SessionHeadMeta = ({
         <span data-head-model="" className="shrink-0">
           {modelLabel(model, provider)}
           {!isProviderNamed || provider === null ? null : (
-            <span data-head-provider="" data-head-drops="third" className="@max-lg:hidden">
+            <span data-head-provider="" data-head-drops="third" className="@max-md:hidden">
               {` on ${PROVIDER_LABEL[provider]}`}
             </span>
           )}
         </span>
       </>
     )}
+    {memory}
     {steps}
     {place === null || place === '' ? null : (
       <span
         data-head-place=""
         data-head-drops="first"
-        className="flex min-w-0 items-center gap-1 @max-4xl:hidden"
+        className="flex min-w-0 items-center gap-1 @max-xl:hidden"
       >
         <HeadDivider />
         <TruncatedText className="min-w-0">{place}</TruncatedText>

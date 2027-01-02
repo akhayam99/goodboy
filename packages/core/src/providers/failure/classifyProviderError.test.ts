@@ -205,6 +205,18 @@ describe('classifyProviderError', () => {
     });
   });
 
+  it.each([
+    'Prompt is too long',
+    'API Error: 400 {"type":"error","error":{"type":"invalid_request_error","message":"prompt is too long: 204800 tokens > 200000 maximum"}}',
+    'Context limit reached · /compact or /clear to continue',
+    'Context window limit reached',
+    'Your request exceeded model token limit: 262144',
+    "Codex ran out of room in the model's context window. Start a new thread.",
+    "This model's maximum context length is 272000 tokens.",
+  ])('reads %s as a full context', (message) => {
+    expect(classifyProviderError({ message })).toEqual({ kind: 'context_full' });
+  });
+
   describe('text that only looks like a provider failure', () => {
     it.each([
       [
@@ -219,11 +231,8 @@ describe('classifyProviderError', () => {
         'a message index equal to a gateway code',
         'API Error: 400 {"type":"error","error":{"type":"invalid_request_error","message":"messages.503.content.0.image.source.base64: image cannot be empty"}}',
       ],
-      ['a full context in Claude', 'Context limit reached · /compact or /clear to continue'],
-      ['a full context window', 'Context window limit reached'],
       ['a token count in a usage line', '{"usage":{"output_tokens":401,"input_tokens":429}}'],
       ['a count at the start of a line', '503 files checked'],
-      ['a full context in Kimi', 'Your request exceeded model token limit: 262144'],
       ['too many Codex agents', 'agent thread limit reached'],
       [
         'an MCP server that needs a sign-in',

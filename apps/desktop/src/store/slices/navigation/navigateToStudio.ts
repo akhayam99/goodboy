@@ -1,3 +1,5 @@
+import { selectIsGridShown } from '../../../shared/navigation/selectIsGridShown';
+import { stagePlaceOfStudio } from '../shellStage/stagePlaceOfStudio';
 import { captureLocation } from './captureLocation';
 import { currentStack, stackKey } from './currentStack';
 import { pushEntry, replaceTop } from './history';
@@ -15,8 +17,12 @@ export const navigateToStudio = ({ set, get, studio, mode }: Params): void => {
   const stack = currentStack(state);
   const live = captureLocation({ state });
   const next = { ...live, studio, focus: EMPTY_FOCUS };
+  const isOverGrid =
+    selectIsGridShown({ state }) &&
+    stagePlaceOfStudio({ kind: live.studio?.kind ?? null }) !== null &&
+    stagePlaceOfStudio({ kind: studio.kind }) === null;
   const updated =
-    mode === 'replace' && live.studio !== null
+    mode === 'replace' && live.studio !== null && !isOverGrid
       ? replaceTop({ stack, next })
       : pushEntry({ stack, next });
   set((current) => ({

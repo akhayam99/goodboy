@@ -40,7 +40,14 @@ opens its tab and its chapter or release.
   worktree?" (Words). They share `features/settings/openGuideChapter.ts`. An id
   the Guide no longer has opens What is Goodboy; a renamed chapter keeps its old
   id as an alias in `resolveGuideChapter.ts`.
-- The Places group holds one chapter per place of the sidebar, in `RAIL_ORDER`, each
+- Start here follows one piece of work: what Goodboy is, start a session, the Lead
+  and its agents, approve, answer, stop, review and merge. Pages, Working and
+  Reference come after. A chapter never repeats a list that Settings draws.
+- A chapter that was cut keeps its id as an alias of the one that took its words
+  (`models`, `storage`, `listens`, `tips`).
+- `guideControls.test.ts` fails when a chapter names a control that is in no other
+  file of the app. `__tests__/helpers/guideControls.ts` lists them by chapter.
+- The Pages group holds one chapter per place of the sidebar, in `RAIL_ORDER`, each
   with its `place` and a lead that is the place meaning
   (`shared/navigation/placeMeaning.ts` reads `destinations.ts`). `placeChapters.ts`
   holds them, and `guideChapters.test.ts` pins the order and the lead. Each place
@@ -48,9 +55,9 @@ opens its tab and its chapter or release.
   panel reads the page's chapter from `guidePages.ts`. The chapter ids `updates` and
   `providers` keep working: `updates` is an alias of `help` in
   `resolveGuideChapter.ts`.
-- The chapter "Listens" holds one table of prefixes (`PrefixTable`, read from
+- The Keyboard shortcuts chapter ends with one table of prefixes (`PrefixTable`, read from
   `quick-actions/grammar.ts`). The chapter "Rail, Sessions and session pages"
-  restates this shell in `guideChapters.ts`, and `guideChapters.test.ts` pins
+  restates this shell in `workChapters.ts`, and `guideChapters.test.ts` pins
   its names against `COLUMN_DOORS`, the page registry and `NEW_DRAWER_FORMS`,
   and pins the word budget. The Legend draws its session marks through
   `sessionNodeOf`, so a new mark appears there without a second table. The

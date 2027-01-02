@@ -340,7 +340,7 @@ public hooks and permissions pages of the CLI. No real turn has exercised it.
 
 ## Where the user sees it
 
-- **Workspace › Rules › Permissions** shows the table in words, one column per
+- **Workspace › Rules › Initiative** shows the table in words, one column per
   provider, with the workspace and global rules. Each rule names who follows and
   who ignores it, and a deny rule ignored by a provider running agents in the
   workspace raises a warning. Remove deletes the rule (`permission_rule_delete`)
@@ -367,7 +367,7 @@ public hooks and permissions pages of the CLI. No real turn has exercised it.
 - The SQL column default of `sessions` and `workspaces` is still
   `bypassPermissions` for a row inserted without the column
 - A new session takes its workspace's default, set on **Workspace › Rules ›
-  Permissions**. A session with a Lead runs in the stricter of that default and
+  Initiative**. A session with a Lead runs in the stricter of that default and
   the mode of its level ([level.md](../auto/permissions/level.md#the-mode-a-person-chose-wins-when-it-is-stricter))
 - `stricterModeOf` in `packages/core/src/permissions/` holds the one order of
   modes, strict to loose: Read only, Don't ask, Ask first, Edits allowed, Full

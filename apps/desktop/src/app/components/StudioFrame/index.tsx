@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -16,13 +17,12 @@ import {
   PAGE_MEASURE,
   readStudioRailWidth,
   SHEET_CLASSES,
-  ShellDockContext,
-  StudioSlotContext,
   UnderTrailContext,
   useEscapeLayer,
 } from '@goodboy/ui';
 import { StudioBand } from '../../../shared/components/StudioShell/StudioBand';
 import { StudioBandContext } from '../../../shared/components/StudioShell/studioBandContext';
+import { pageDetailSlot } from '../../../shared/components/StudioShell/pageDetailSlot';
 import { studioUpSlot } from '../../../shared/components/StudioShell/studioUpSlot';
 import {
   StudioFrameContext,
@@ -36,12 +36,9 @@ import { STUDIO_META } from './studioMeta';
 import { captureStudioOpener } from './captureStudioOpener';
 import { restoreStudioOpener } from './restoreStudioOpener';
 import { StudioSkeleton } from './StudioSkeleton';
-import { ShellToolRail } from '../ShellToolRail';
 import { useAppStore } from '../../../store';
-import { selectStageMinWidth } from '../../../shared/navigation/selectStageMinWidth';
-import { selectDockDrawer } from '../../../store/slices/drawer/selectDockDrawer';
-import { drawerSizingOf } from '../../../store/slices/drawer/drawerSizingOf';
 import { drawerKey } from '../../../store/slices/drawer/drawerKey';
+import { hasSidePanelOf } from './hasSidePanelOf';
 import { calendarEntryOf } from '../../../store/slices/drawer/calendar/calendarEntryOf';
 import { DrawerHost } from '../DrawerHost';
 import type { StudioPlacement } from './studioPlacement';
@@ -51,10 +48,18 @@ type Props = {
   readonly onClose: () => void;
   readonly children: ReactNode;
   readonly placement?: StudioPlacement;
+  readonly isBoxed?: boolean;
+  readonly canLeave?: boolean;
 };
 
-export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Props) => {
-  const stageMinWidth = useAppStore((state) => selectStageMinWidth({ state }));
+export const StudioFrame = ({
+  kind,
+  onClose,
+  children,
+  placement = 'cover',
+  isBoxed = false,
+  canLeave = true,
+}: Props) => {
   const [chrome, setChrome] = useState<StudioChrome | null>(null);
   const [hostedSpec, setDrawerSpec] = useState<StudioDrawerSpec | null>(null);
   const calendarKey = useAppStore((state) => {
@@ -99,16 +104,17 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
       up();
       return;
     }
-    requestClose();
-  }, [requestClose]);
+    if (canLeave) {
+      requestClose();
+    }
+  }, [requestClose, canLeave]);
 
   useEscapeLayer(leave, !isClosing && (chrome?.isEscapeEnabled ?? true));
 
   const meta = STUDIO_META[kind];
-  const isInSlot = useContext(StudioSlotContext);
   const isOuterUnderTrail = useContext(UnderTrailContext);
-  const isDrawerHost =
-    isInSlot && placement === 'content' && 'canHostDrawer' in meta && meta.canHostDrawer;
+  const isDrawerHost = placement === 'cell' && hasSidePanelOf({ kind });
+  const isPanelInShell = isDrawerHost && !isBoxed;
   const handle = useMemo<StudioFrameHandle>(
     () => ({
       setChrome,
@@ -123,10 +129,6 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
   const isBandDrawn = isBandClose || accessory !== null;
   const isUnderTrail = isBandDrawn || isOuterUnderTrail;
 
-  const dock = useContext(ShellDockContext);
-  const dockSizing = useAppStore((state) =>
-    drawerSizingOf({ drawer: selectDockDrawer({ state }) }),
-  );
   const motion = isClosing ? 'motion-safe:animate-studio-out' : 'motion-safe:animate-studio-in';
   const isSplit = meta.page !== null && PAGE_FRAME[meta.page] === 'split';
   const bandNode = isBandDrawn ? (
@@ -173,6 +175,30 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
     </>
   );
 
+  const panel =
+    drawerSpec?.node == null ? null : (
+      <div
+        ref={drawerSpec.drawerRef}
+        data-studio-motion={isClosing ? 'out' : hasEntered ? 'settled' : 'in'}
+        className={cn('flex min-h-0 min-w-0 flex-1 flex-col', (isClosing || !hasEntered) && motion)}
+      >
+        <UnderTrailContext.Provider value={isUnderTrail}>
+          {drawerSpec.node}
+        </UnderTrailContext.Provider>
+      </div>
+    );
+  const detailKind = `studio-${kind}`;
+  const cellSpec = isPanelInShell ? null : drawerSpec;
+  const [owner] = useState(() => ({}));
+  useLayoutEffect(() => {
+    pageDetailSlot.put({
+      owner,
+      spec:
+        isPanelInShell && drawerSpec !== null ? { ...drawerSpec, node: panel, detailKind } : null,
+    });
+  });
+  useLayoutEffect(() => () => pageDetailSlot.leave({ owner }), [owner]);
+
   return (
     <StudioFrameContext.Provider value={handle}>
       <div
@@ -181,17 +207,14 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
         data-studio={kind}
         data-studio-title={title}
         data-studio-placement={placement}
-        {...(isDrawerHost && { 'data-studio-sheet-owner': '' })}
         className={cn(
           'relative flex h-full w-full min-h-0 flex-col',
-          placement === 'cover' || isDrawerHost ? 'bg-canvas' : 'bg-background',
+          placement === 'cover' ? 'bg-canvas' : 'bg-background',
           !isDrawerHost && motion,
         )}
       >
         {isDrawerHost ? (
           <DrawerColumn
-            frame="sheet"
-            hasRightInset
             main={
               <div className="flex min-h-0 min-w-0 flex-1">
                 <div
@@ -205,37 +228,18 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
                 >
                   {framed}
                 </div>
-                <ShellToolRail />
               </div>
             }
-            drawer={dock?.node ?? null}
-            dockGrid={dock?.grid ?? null}
-            pageMinWidth={stageMinWidth}
-            sizing={dockSizing}
-            detail={
-              drawerSpec?.node == null ? null : (
-                <div
-                  data-studio-motion={isClosing ? 'out' : hasEntered ? 'settled' : 'in'}
-                  className={cn(
-                    'flex min-h-0 min-w-0 flex-1 flex-col',
-                    (isClosing || !hasEntered) && motion,
-                  )}
-                >
-                  <UnderTrailContext.Provider value={isUnderTrail}>
-                    {drawerSpec.node}
-                  </UnderTrailContext.Provider>
-                </div>
-              )
-            }
-            ariaLabel={drawerSpec?.ariaLabel ?? 'Page side panel'}
+            drawer={null}
+            detail={isPanelInShell ? null : panel}
+            ariaLabel={cellSpec?.ariaLabel ?? 'Page side panel'}
             resizeLabel="Resize side panel"
-            {...(drawerSpec?.resizeLabel !== undefined && {
-              detailResizeLabel: drawerSpec.resizeLabel,
+            {...(cellSpec?.resizeLabel !== undefined && {
+              detailResizeLabel: cellSpec.resizeLabel,
             })}
-            {...(drawerSpec?.drawerKey !== undefined && { detailKey: drawerSpec.drawerKey })}
-            {...(drawerSpec?.drawerRef !== undefined && { drawerRef: drawerSpec.drawerRef })}
-            {...(drawerSpec?.sizing !== undefined && { detailSizing: drawerSpec.sizing })}
-            detailKind={`studio-${kind}`}
+            {...(cellSpec?.drawerKey !== undefined && { detailKey: cellSpec.drawerKey })}
+            {...(cellSpec?.sizing !== undefined && { detailSizing: cellSpec.sizing })}
+            detailKind={detailKind}
           />
         ) : (
           framed

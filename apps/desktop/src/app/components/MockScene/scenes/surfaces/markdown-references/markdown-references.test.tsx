@@ -14,7 +14,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { U31_MARKDOWN_REFERENCES_SCENES } from './markdown-references';
 
 beforeAll(async () => {
@@ -28,12 +27,6 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the markdown references scene', () => {
-  it('is registered once', () => {
-    expect(MOCK_SCENES['u31-markdown-references']).toBe(
-      U31_MARKDOWN_REFERENCES_SCENES['u31-markdown-references'],
-    );
-  });
-
   it('shows references as chips and keeps code literal', async () => {
     const Scene = U31_MARKDOWN_REFERENCES_SCENES['u31-markdown-references'];
     const { container } = render(<Scene />);

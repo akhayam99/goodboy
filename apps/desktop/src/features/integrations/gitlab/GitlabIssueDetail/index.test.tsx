@@ -21,7 +21,10 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('../../../../store', () => ({
-  useAppStore: <T,>(selector: (state: typeof h.store) => T) => selector(h.store),
+  useAppStore: Object.assign(<T,>(selector: (state: typeof h.store) => T) => selector(h.store), {
+    getState: () => h.store,
+    subscribe: () => () => undefined,
+  }),
 }));
 
 vi.mock('../client', async (importOriginal) => ({

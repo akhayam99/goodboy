@@ -68,7 +68,7 @@ folder` as labels.
   runs the app, by voice or typed. **Goodboy** is the app. A line about the window,
   the permissions of the Mac, updates or the agents says Goodboy; a line about what
   was heard, asked or answered says Fido. The chat of the workspace and **Ask** are
-  not Fido. **Voice and meetings** is the settings of the speech. The name is never
+  not Fido. **Fido and meetings** is the settings of the speech. The name is never
   in capitals, and the sign in key of a site is a **passkey**.
 - **Your job** is the About you field; **Role** is what an agent plays.
 - A reply is a reply on screen; turn stays in usage detail only.
@@ -207,11 +207,12 @@ A button or menu entry takes its verb from this list:
 
 ## Pages and settings
 
-- The Settings rail has one group, **This Mac**, one page per job you open
-  Settings for (`appSections.ts`). The workspace pages live on the Workspace page. iPhone
+- The Settings rail has two groups. **On this Mac** holds one page per job you open
+  Settings for (`appSections.ts`). The other has the name of the open workspace, and
+  its rows open on the Workspace page. iPhone
   stays out of the rail until a phone is paired. **Updates** is a band at the
-  top of Updates and backup, and **Secrets in saved scripts** a band of the
-  workspace's Permissions page.
+  top of Updates and backup, and **Secrets in saved scripts** a fold at the end of
+  Initiative, on the Workspace page.
 - **Models** is the workspace page with the provider order, the models by
   weight and the Lead model. The run defaults and the edit mode new sessions start in
   are in Rules, Initiative.

@@ -8,7 +8,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U24_P_DIFF_FOLDS_SCENES } from './p-diff-folds';
 
 beforeAll(async () => {
@@ -42,11 +41,6 @@ const renderScene = () => {
 const fileRail = (): HTMLElement => screen.getByRole('complementary', { name: 'Files' });
 
 describe('the u24 diff folds scene', () => {
-  it('registers under the name the plan uses', () => {
-    expect(Object.keys(U24_P_DIFF_FOLDS_SCENES)).toEqual(['branch-files-deep']);
-    expect(Object.keys(MOCK_SCENES)).toContain('branch-files-deep');
-  });
-
   it('draws 39 files in a deep tree in the file rail of the Changes entry', async () => {
     renderScene();
 

@@ -111,8 +111,9 @@ are in [layout.md](packages/ui/design/layout.md), the navigation model in
   run head swaps the chat for the run graph in the page column.
 - **Panels keep one order.** Page content, then the detail panel (an artifact, a
   check analysis), then the tool dock. The content slides to re-centre when a
-  panel opens or closes. A tool dragged to the page's foot sits in a bottom
-  region under the page instead.
+  panel opens or closes. A tool dragged to the page's foot sits in a
+  region under the page. Terminal and Browser also go left of a session or
+  above it.
 - **Tools give way in one order.** When room runs out, panes narrow first, then
   two stack in one column, then the detail lies over the page, and only then does
   everything lie over it. The page never drops under its minimum

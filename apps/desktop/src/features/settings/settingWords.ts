@@ -2,6 +2,7 @@ import { REPLY_IN_CALLS_ROW } from './replyInCallsRow';
 import { REPLY_VOICE_ROW } from './replyVoiceRow';
 import { isOffered } from '../../shared/platform/isOffered';
 import { computerWord } from '../../shared/platform/computerWord';
+import { SECRETS_ROW } from './secretsRow';
 import { VOICE_WORDS_ROW } from './voiceWordsRow';
 
 export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
@@ -57,7 +58,15 @@ export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
     'german',
     'translate',
   ],
-  'stops-for-ok': ['ask me before', 'stop asking', 'autonomy', 'level'],
+  'stops-for-ok': [
+    'ask me before',
+    'stop asking',
+    'autonomy',
+    'level',
+    'git push',
+    'stop pushing',
+    'push by itself',
+  ],
   'pull-request-from': ['open pr', 'draft pr', 'merge request'],
   'default-permission-mode': [
     'full access',
@@ -70,7 +79,16 @@ export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   merging: ['auto merge', 'merge when green', 'merge method', 'squash', 'automerge'],
   'spend-limit': ['money', 'budget', 'cost', 'how much can it spend', 'dollars', 'cap'],
   'trusted-repositories': ['trust repository', 'hooks', 'agent config'],
-  'permission-rules': ['ask me before', 'allow command', 'forbid', 'block command'],
+  'permission-rules': [
+    'ask me before',
+    'allow command',
+    'forbid',
+    'block command',
+    'git push',
+    'stop pushing',
+    'never run',
+  ],
+  [SECRETS_ROW]: ['secret', 'leaked key', 'password in a script'],
   'after-merge': ['delete branch after merge', 'clean up'],
   'reply-voice': ['style', 'formal', 'friendly', 'style note'],
   'reply-template-fixed': ['template', 'reply text'],

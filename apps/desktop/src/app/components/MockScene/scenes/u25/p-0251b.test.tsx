@@ -17,7 +17,6 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U25_P_0251B_SCENES } from './p-0251b';
 
 beforeAll(async () => {
@@ -35,12 +34,6 @@ afterEach(() => {
 });
 
 describe('the u25 transcript width scene', () => {
-  it('registers every scene by name', () => {
-    for (const [name, scene] of Object.entries(U25_P_0251B_SCENES)) {
-      expect(MOCK_SCENES[name]).toBe(scene);
-    }
-  });
-
   it('lets an assistant paragraph fill the column and indents a user card by the shared gap', () => {
     const Scene = U25_P_0251B_SCENES['transcript-width'];
     render(

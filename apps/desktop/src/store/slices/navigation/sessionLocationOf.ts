@@ -8,5 +8,10 @@ type Params = {
   readonly sessionId: SessionId;
 };
 
+const stateOnSession = ({ state, sessionId }: Params): AppState => {
+  const seen: AppState = Object.create(state, { currentSessionId: { value: sessionId } });
+  return seen;
+};
+
 export const sessionLocationOf = ({ state, sessionId }: Params): Location =>
-  captureLocation({ state: { ...state, currentSessionId: sessionId } });
+  captureLocation({ state: stateOnSession({ state, sessionId }) });

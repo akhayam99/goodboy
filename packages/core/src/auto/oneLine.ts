@@ -1,3 +1,5 @@
+import { cutAtWord } from '../cutAtWord';
+
 type Params = {
   readonly text: string;
   readonly max?: number;
@@ -10,7 +12,10 @@ export const oneLine = ({ text, max, tail }: Params): string => {
     return flat;
   }
   if (tail === undefined) {
-    return `${flat.slice(0, max)}...`;
+    return `${cutAtWord({ text: flat, max }).trimEnd()}...`;
   }
-  return `${flat.slice(0, max - tail)} ... ${flat.slice(-tail)}`;
+  const isMidWord = flat.charAt(flat.length - tail - 1) !== ' ';
+  const end = flat.slice(-tail);
+  const whole = isMidWord ? end.replace(/^\S{1,400}\s/, '') : end.trimStart();
+  return `${cutAtWord({ text: flat, max: max - tail }).trimEnd()} ... ${whole}`;
 };

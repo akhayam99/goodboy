@@ -80,7 +80,7 @@ beforeEach(async () => {
     await useAppStore.getState().openBesideOnStage({
       workspaceId: HARBORLINE,
       anchorId,
-      sessionId,
+      viewId: sessionId,
       side: 'right',
       title: '',
     });
@@ -215,7 +215,7 @@ describe('moving a stage cell with the keyboard', () => {
     const entryId = useAppStore.getState().undoStack.at(-1)?.id;
     await useAppStore.getState().closeStageCell({
       workspaceId: HARBORLINE,
-      sessionId: PAYMENTS,
+      viewId: PAYMENTS,
       title: 'Payments API',
     });
 

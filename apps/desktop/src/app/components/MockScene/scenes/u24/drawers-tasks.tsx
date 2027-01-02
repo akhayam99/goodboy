@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { AppShell, DrawerFrame, PaneShell } from '@goodboy/ui';
-import { StudioFrame } from '../../../StudioFrame';
+import { DrawerFrame, PaneShell } from '@goodboy/ui';
+import { PageCellShell } from '../PageCellShell';
 import { ScenePlacesRail } from '../ScenePlacesRail';
 import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
 import { InboxStudioLayout } from '../../../../../features/inbox/components/InboxStudio/InboxStudioLayout';
@@ -37,30 +37,24 @@ const DrawerSplitTasks = () => {
       className="[&_.w-screen]:w-full"
       style={{ width: WINDOW_WIDTH_PX }}
     >
-      <AppShell
-        leftRail={<ScenePlacesRail />}
-        main={<div />}
-        studio={
-          <StudioFrame kind="inbox" placement="content" onClose={noop}>
-            <InboxStudioLayout
-              main={
-                <PaneShell scroll="body" title="Tasks" meta={`${ROWS.length} items`}>
-                  <ul className="flex flex-col gap-2 text-ui text-foreground">
-                    {ROWS.map((row) => (
-                      <li key={row}>{row}</li>
-                    ))}
-                  </ul>
-                </PaneShell>
-              }
-              drawer={
-                <DrawerFrame title="CAS-231" icon={CONCEPT_ICONS.inbox} onClose={noop}>
-                  <p className="px-4 text-body text-foreground">{ROWS[0]}</p>
-                </DrawerFrame>
-              }
-            />
-          </StudioFrame>
-        }
-      />
+      <PageCellShell kind="inbox" leftRail={<ScenePlacesRail />}>
+        <InboxStudioLayout
+          main={
+            <PaneShell scroll="body" title="Tasks" meta={`${ROWS.length} items`}>
+              <ul className="flex flex-col gap-2 text-ui text-foreground">
+                {ROWS.map((row) => (
+                  <li key={row}>{row}</li>
+                ))}
+              </ul>
+            </PaneShell>
+          }
+          drawer={
+            <DrawerFrame title="CAS-231" icon={CONCEPT_ICONS.inbox} onClose={noop}>
+              <p className="px-4 text-body text-foreground">{ROWS[0]}</p>
+            </DrawerFrame>
+          }
+        />
+      </PageCellShell>
     </div>
   );
 };

@@ -32,6 +32,10 @@ export const askMergeAt = async ({ ctx, hold, sha, via }: Params): Promise<void>
     return;
   }
   if (merge.sha !== sha) {
-    await writeMerge({ ctx, hold, next: { state: 'asked', method, sha } });
+    await writeMerge({
+      ctx,
+      hold,
+      next: { state: 'asked', method, sha, ...(merge.rule !== undefined && { rule: merge.rule }) },
+    });
   }
 };

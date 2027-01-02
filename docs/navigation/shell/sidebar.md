@@ -22,7 +22,7 @@ profile row. They are sidebar rows (`ShellRailItem` in its `sidebar` form).
 (`profile.name`), else the name git has for the first repository of the workspace
 (`folder_git_author_name`, read by `useProfileName` and never saved), else **About you**
 with a neutral glyph. With a name it draws initials on a calm tone chosen from the name
-(`Avatar`, `look="tone"`). A click opens Rules, About you. Outside a workspace there is
+(`Avatar`, `look="tone"`). A click opens About you in Settings. Outside a workspace there is
 no profile row, and the row carries no mark.
 
 ### The Update mark

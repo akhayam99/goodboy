@@ -2,7 +2,10 @@ import type { ContextSlot } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { PREAMBLE_SLOT_TOTAL_BUDGET, SLOT_BUDGETS } from './budgets';
 import { budgetedSlotsOf } from './budgetedSlotsOf';
+import { NOTED_FRAME_CHARS } from './voicedTextOf';
 import { SLOT_KEYS } from './slots';
+
+const WITH_FRAME = PREAMBLE_SLOT_TOTAL_BUDGET + NOTED_FRAME_CHARS;
 
 type Params = {
   readonly key: string;
@@ -44,7 +47,7 @@ describe('budgetedSlotsOf', () => {
 
     expect(output).toContain(`## decisions\n${'d'.repeat(SLOT_BUDGETS.decisions)}`);
     expect(output).toContain('d\n- ...');
-    expect(output).toHaveLength(PREAMBLE_SLOT_TOTAL_BUDGET);
+    expect(output).toHaveLength(WITH_FRAME);
   });
 
   it('keeps the most recent file paths when truncating', () => {
@@ -74,7 +77,7 @@ describe('budgetedSlotsOf', () => {
       ],
     });
 
-    expect(output.length).toBeLessThanOrEqual(PREAMBLE_SLOT_TOTAL_BUDGET);
+    expect(output.length).toBeLessThanOrEqual(WITH_FRAME);
     expect(output).toContain('g'.repeat(SLOT_BUDGETS.goal));
     expect(output).toContain('d'.repeat(SLOT_BUDGETS.decisions));
     expect(output).toContain('f'.repeat(SLOT_BUDGETS.files_touched));
@@ -138,7 +141,7 @@ describe('budgetedSlotsOf', () => {
       );
       const { text, parts } = budgetedSlotsOf({ slots });
 
-      expect(text.length).toBeLessThanOrEqual(PREAMBLE_SLOT_TOTAL_BUDGET);
+      expect(text.length).toBeLessThanOrEqual(WITH_FRAME);
       parts.forEach((part) => {
         const all = slots.find((candidate) => candidate.key === part.key)?.value.split('\n') ?? [];
         const isNewestLast = part.key === 'files_touched';

@@ -18,7 +18,7 @@ export const FEATURE_CHAPTERS: Readonly<Record<string, string>> = {
   security: 'settings',
   setup: 'overview',
   start: 'kickoff',
-  storage: 'storage',
+  storage: 'settings',
   support: 'help',
   switching: 'shell',
   team: 'team',

@@ -4,6 +4,7 @@ import { selectGridTool } from '../drawer/selectGridTool';
 
 type Params = {
   readonly state: Parameters<typeof selectGridTool>[0]['state'] & Pick<AppState, 'settings'>;
+  readonly movingKey?: string;
 };
 
 export type StageFitHints = {
@@ -11,7 +12,7 @@ export type StageFitHints = {
   readonly isSidebarShown: boolean;
 };
 
-export const stageFitHintsOf = ({ state }: Params): StageFitHints => ({
-  isTerminalOpen: selectGridTool({ state, kind: 'terminal' }) !== null,
+export const stageFitHintsOf = ({ state, movingKey }: Params): StageFitHints => ({
+  isTerminalOpen: movingKey !== 'terminal' && selectGridTool({ state, kind: 'terminal' }) !== null,
   isSidebarShown: state.settings[SETTING_SIDEBAR_HIDDEN] !== '1',
 });

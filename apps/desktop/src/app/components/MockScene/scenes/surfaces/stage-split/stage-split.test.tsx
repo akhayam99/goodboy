@@ -89,7 +89,7 @@ describe('the stage scenes', () => {
     const tree = useAppStore.getState().shellStage[SESSION.workspaceId] ?? null;
 
     expect(tree === null ? 0 : paneLeavesOf({ tree }).length).toBe(count);
-    expect(document.querySelectorAll('[data-pane-cell]')).toHaveLength(count);
+    await waitFor(() => expect(document.querySelectorAll('[data-pane-cell]')).toHaveLength(count));
     expect(screen.queryByText('Something went wrong')).toBeNull();
   });
 

@@ -47,6 +47,14 @@ describe('journey: a Lead page with a pending ask, whatever the old Work switch 
     }
   });
 
+  it('names the permission rule in the push ask it holds', async () => {
+    await journey.mount({ name: 'work-lead-push-rule' });
+
+    const ask = document.querySelector('[data-push-ask]');
+    expect(ask?.textContent).toContain('A permission rule forbids "git push"');
+    expect(hasButton('Push')).toBe(true);
+  });
+
   it('keeps the dependency ask with its package', async () => {
     await journey.mount({ name: 'work-lead-dependency' });
 

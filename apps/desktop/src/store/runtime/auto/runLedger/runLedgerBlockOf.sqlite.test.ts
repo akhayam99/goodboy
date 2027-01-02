@@ -77,7 +77,7 @@ describe('the run ledger of a Lead turn', () => {
     expect(ledger).toContain('"Add the export"');
     expect(ledger).toContain('implementer');
     expect(ledger).toContain(
-      'DECIDED\n- D3 The export lives in ledger-core, never in notify-relay',
+      'DECIDED BY THE USER\n- D3 The export lives in ledger-core, never in notify-relay',
     );
     expect(text.trimEnd().endsWith(ledger.trimEnd())).toBe(true);
   });

@@ -62,12 +62,15 @@ describe('who reads the page', () => {
   });
 });
 
+const VOICES = { decided: null, ownKeys: ['goal' as const], ownHeadings: [] };
+
 describe('what a reader gets', () => {
   it.each(READERS.map((reader) => reader))('weighs what the turn sends to $label', (reader) => {
     const [shared] = contextPreambleParts({
       sharedSlots: SLOTS,
       slotFilter: reader.slots,
       isLead: reader.isLead,
+      voices: VOICES,
     });
     expect(shared?.name).toBe('shared');
 

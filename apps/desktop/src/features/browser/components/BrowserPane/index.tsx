@@ -4,6 +4,7 @@ import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useReloadSurface } from '../../../../shared/hooks/useReloadSurface';
 import { selectDockDrawer } from '../../../../store/slices/drawer/selectDockDrawer';
+import { useBrowserPage } from '../../hooks/useBrowserPage';
 import { useBrowserPane } from '../../hooks/useBrowserPane';
 import { useBrowserTools } from '../../hooks/useBrowserTools';
 import { useConsoleEntries } from '../../hooks/useConsoleEntries';
@@ -14,10 +15,12 @@ import { usePasskeyOffer } from '../../hooks/usePasskeyOffer';
 import { consoleCounts } from '../../consoleCounts';
 import { devicePresetOf } from '../../devicePresets';
 import { isOtherWindow } from '../../isOtherWindow';
+import { tabListCountOf } from '../../tabListCountOf';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { BrowserAddressRow } from './BrowserAddressRow';
 import { BrowserTabStrip } from './BrowserTabStrip';
 import { BrowserToolsDock } from '../BrowserToolsDock';
+import { browserStripGroupsOf } from './browserStripGroupsOf';
 import { BrowserNotice } from './BrowserNotice';
 import { BrowserPasskeyNotice } from './BrowserPasskeyNotice';
 import { BrowserPasskeyOffer } from './BrowserPasskeyOffer';
@@ -106,16 +109,23 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
   const passkeyOffer = usePasskeyOffer({ offer: model.passkeyOffer });
   const hasOffer = passkeyOffer.isShown && !isLent && !hasPasskeyLine;
 
+  const page = useBrowserPage({ sessionId: model.sessionId, isReload: false });
+  const hasTabsInHead =
+    isTabsInHead &&
+    (model.isDrafting ||
+      browserStripGroupsOf({ model }).some((group) => group.tabs.length > 0) ||
+      tabListCountOf({ groups: page.groups, sessionId: model.sessionId }).hasOthers);
+
   return (
     <DrawerFrame
       isDock
       title="Browser"
       titleContent={
-        isTabsInHead ? <BrowserTabStrip model={model} scope={scope} placement="head" /> : undefined
+        hasTabsInHead ? <BrowserTabStrip model={model} scope={scope} placement="head" /> : undefined
       }
       onTitleSlot={onTitleSlot}
       icon={CONCEPT_ICONS.browser}
-      count={isTabsInHead ? undefined : scope}
+      count={hasTabsInHead ? undefined : scope}
       onClose={onClose}
       scroll="self"
     >

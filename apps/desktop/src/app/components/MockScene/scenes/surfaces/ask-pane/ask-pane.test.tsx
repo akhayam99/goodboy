@@ -18,7 +18,6 @@ import {
   type StoryStore,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { SESSION } from '../../activityRunSeed';
 import { ASK_PANE_SCENES } from './ask-pane';
 
@@ -61,12 +60,6 @@ const mount = async (name: SceneName): Promise<HTMLElement> => {
 };
 
 describe('the ask pane scenes', () => {
-  it('registers every scene with the mock scene registry', () => {
-    for (const name of SCENE_NAMES) {
-      expect(MOCK_SCENES[name], name).toBeDefined();
-    }
-  });
-
   it.each(SCENE_NAMES)('%s opens the Ask panel in the dock and no Desk', async (name) => {
     await mount(name);
     expect(useAppStore.getState().drawer?.kind).toBe('ask');

@@ -4,6 +4,7 @@ import type { SliceDeps } from '../../../slice-types';
 import { committedDockGrid } from '../dockGridMemory/committedDockGrid';
 import { isExtraTerminalPanelKey } from './isExtraTerminalPanelKey';
 import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../state';
+import { isSameDockLayout } from '../isSameDockLayout';
 
 type GridParams = {
   readonly grid: DrawerGrid;
@@ -59,7 +60,8 @@ export const committedTerminalPanels = async ({
     get().undoable({
       message,
       isSilent: true,
-      isCurrent: () => (get().drawerGrid ?? EMPTY_DRAWER_GRID) === next,
+      isCurrent: () =>
+        isSameDockLayout({ first: get().drawerGrid ?? EMPTY_DRAWER_GRID, second: next }),
       undo: async () => {
         const isBack = await committedDockGrid({
           set,

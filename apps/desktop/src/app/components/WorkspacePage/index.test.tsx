@@ -51,14 +51,16 @@ const Harness = () => {
     return null;
   }
   return (
-    <WorkspacePage
-      workspace={workspace}
-      tab={studio.tab}
-      section={studio.section ?? null}
-      row={studio.row ?? null}
-      flow={studio.flow ?? null}
-      onClose={() => undefined}
-    />
+    <ToastProvider>
+      <WorkspacePage
+        workspace={workspace}
+        tab={studio.tab}
+        section={studio.section ?? null}
+        row={studio.row ?? null}
+        flow={studio.flow ?? null}
+        onClose={() => undefined}
+      />
+    </ToastProvider>
   );
 };
 
@@ -80,7 +82,13 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  stubStoryInvoke({ budget_rule_list: () => [], budget_alerts_list: () => [] });
+  stubStoryInvoke({
+    permission_rule_list: () => [],
+    permission_audit_list: () => [],
+    folder_git_probe: () => null,
+    budget_rule_list: () => [],
+    budget_alerts_list: () => [],
+  });
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace });
   useAppStore.setState({ workspaces: [workspace], currentWorkspaceId: WORKSPACE_ID });
@@ -98,6 +106,7 @@ const tabOf = ({ name }: TabParams): HTMLElement =>
   within(screen.getByRole('tablist', { name: 'Workspace sections' })).getByRole('tab', { name });
 
 const MENU = 'More for this workspace';
+const RESTORE = 'Put every rule back to default';
 
 const pickFromMenu = async (item: string): Promise<void> => {
   fireEvent.click(await screen.findByRole('button', { name: MENU }, WAIT));
@@ -150,11 +159,7 @@ describe('the Workspace page', () => {
       },
     });
     open({ tab: 'projects' });
-    render(
-      <ToastProvider>
-        <Harness />
-      </ToastProvider>,
-    );
+    render(<Harness />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Pull main in payments-api' }, WAIT));
     screen.getByText('3 behind');
@@ -214,11 +219,7 @@ describe('the Workspace page', () => {
       },
     });
     open({ tab: 'overview' });
-    render(
-      <ToastProvider>
-        <Harness />
-      </ToastProvider>,
-    );
+    render(<Harness />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Pull main in payments-api' }, WAIT));
 
@@ -333,11 +334,11 @@ describe('the Workspace page', () => {
     });
   });
 
-  it('opens the restore flow from the menu of the page and keeps it in the address', async () => {
+  it('opens the restore flow from the head of the page and keeps it in the address', async () => {
     open({ tab: 'rules' });
     render(<Harness />);
 
-    await pickFromMenu('Put every rule back to default');
+    fireEvent.click(await screen.findByRole('button', { name: RESTORE }, WAIT));
 
     expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'workspace', flow: 'restore' });
   });
@@ -357,15 +358,12 @@ describe('the Workspace page', () => {
     expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'workspace', flow: 'copy' });
   });
 
-  it('leaves the copy out while there is no other workspace', async () => {
+  it('draws the restore as a button, no menu, while there is no other workspace', async () => {
     open({ tab: 'models' });
     render(<Harness />);
 
-    fireEvent.click(await screen.findByRole('button', { name: MENU }, WAIT));
-
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
-      'Put every rule back to default',
-    ]);
+    await screen.findByRole('button', { name: RESTORE }, WAIT);
+    expect(screen.queryByRole('button', { name: MENU })).toBeNull();
   });
 
   it('puts the open findings count on the Rules tab and none when there are none', async () => {

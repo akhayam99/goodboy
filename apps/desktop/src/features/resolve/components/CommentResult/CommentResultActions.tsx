@@ -3,6 +3,7 @@ import type { SessionId } from '@goodboy/types';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
+import { ObjectActionVerb } from '../../../actions/ObjectActionVerb';
 import type { FixRunActionTarget } from '../../../actions/types';
 import type { CommentRowResultKind } from '../../commentRowResultOf';
 import { COMMENT_RESULT_COPY, OUTCOME_ACTION, applyFixesLabel } from '../../commentOutcomeCopy';
@@ -129,13 +130,16 @@ export const CommentResultActions = ({
           {OUTCOME_ACTION.retry}
         </Button>
         {reply}
-        {isInCode ? null : (
+        {isInCode || openTranscript === null ? null : (
           <ThreadOverflowMenu
             label={OUTCOME_ACTION.failedMenu}
             isDisabled={row.isStarting}
             target={target}
           />
         )}
+        {!isInCode && openTranscript === null ? (
+          <ObjectActionVerb target={target} actionId="fixRun.startOver" />
+        ) : null}
         {isInCode && openTranscript !== null ? (
           <Button variant="ghost" size="sm" onClick={openTranscript}>
             {NAMES.openTranscript}

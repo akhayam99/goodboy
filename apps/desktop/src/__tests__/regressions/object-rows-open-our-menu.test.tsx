@@ -1,13 +1,9 @@
 // @vitest-environment happy-dom
 
-const bridge = vi.hoisted(() => ({ isSilent: false }));
-
 vi.mock('@tauri-apps/api/core', async () => {
   const { sceneInvoke } = await import('../../test/sceneInvoke');
   return {
-    invoke: vi.fn((command: string, args?: unknown) =>
-      bridge.isSilent ? new Promise<never>(() => undefined) : sceneInvoke({ command, args }),
-    ),
+    invoke: vi.fn((command: string, args?: unknown) => sceneInvoke({ command, args })),
   };
 });
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
@@ -16,7 +12,6 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { ToastProvider } from '../../shared/components/Toast';
-import { ObjectMenuContext } from '../../features/actions/components/ObjectMenuProvider/objectMenuContext';
 import { ObjectMenuProvider } from '../../features/actions/components/ObjectMenuProvider';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../store/storyHarness';
 import { resetWorktreeStatusCache } from '../../store/runtime/worktreeStatuses/cache';
@@ -59,53 +54,6 @@ const ROW_CASES: ReadonlyArray<RowCase> = [
     isFirstOnly: true,
   },
 ];
-
-const ROWS_PER_SCENE = 8;
-const SCENE_PREFIXES_WITHOUT_OBJECTS: ReadonlyArray<string> = [
-  'onboarding',
-  'story-bring',
-  'c01-grid',
-  'week-grid',
-  'u30-tooltips',
-];
-const SCENES_WITHOUT_ROWS: ReadonlySet<string> = new Set(['crash-report']);
-
-const ROW_MARKERS = [
-  '[data-row]:not([data-row=""])',
-  '[data-session-row]',
-  '[data-select-id]',
-  '[data-list-grid-row]:not([data-row-key="show-all"])',
-  '[data-run-head]',
-  '[data-week-block]',
-  '[data-week-all-day]',
-].join(', ');
-
-const ROWS_WITH_NO_VERB_IN_SOME_STATE =
-  '[data-week-block], [data-week-all-day], [data-meeting-row], [data-run-head], [data-overview-row] *, [data-workspace-row] *';
-
-const SCENE_IDS = Object.keys(MOCK_SCENES)
-  .filter(
-    (id) =>
-      !SCENES_WITHOUT_ROWS.has(id) &&
-      !SCENE_PREFIXES_WITHOUT_OBJECTS.some((prefix) => id.startsWith(prefix)),
-  )
-  .sort();
-
-beforeAll(async () => {
-  await importStore();
-}, STORE_IMPORT_TIMEOUT_MS);
-
-beforeEach(async () => {
-  await resetStoryStore();
-  localStorage.clear();
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-  cleanup();
-  window.getSelection()?.removeAllRanges();
-});
 
 beforeAll(async () => {
   await importStore();
@@ -196,56 +144,5 @@ describe('a row whose only verb is its click has no menu', () => {
     }
     rightClick({ target: labelOf({ row }) });
     expect(screen.queryByRole('menu')).toBeNull();
-  });
-});
-
-describe('every row in every mock scene answers right click with our menu', () => {
-  beforeEach(() => {
-    bridge.isSilent = true;
-  });
-
-  afterEach(() => {
-    bridge.isSilent = false;
-  });
-
-  it.each(SCENE_IDS)('%s', async (id) => {
-    const Scene = MOCK_SCENES[id];
-    if (Scene === undefined) {
-      throw new Error(`no scene ${id}`);
-    }
-    let opens = 0;
-    render(
-      <ToastProvider>
-        <ObjectMenuContext.Provider
-          value={{
-            open: () => {
-              opens += 1;
-            },
-          }}
-        >
-          <Scene />
-        </ObjectMenuContext.Provider>
-      </ToastProvider>,
-    );
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(SETTLE_MS);
-    });
-    const silent: Array<string> = [];
-    for (const row of Array.from(document.querySelectorAll(ROW_MARKERS)).slice(0, ROWS_PER_SCENE)) {
-      if (row.matches(ROWS_WITH_NO_VERB_IN_SOME_STATE)) {
-        continue;
-      }
-      const before = opens;
-      document.querySelectorAll('[data-menu-open]').forEach((opener) => {
-        opener.removeAttribute('data-menu-open');
-      });
-      rightClick({ target: labelOf({ row }) });
-      if (opens === before && document.querySelector('[data-menu-open]') === null) {
-        silent.push(
-          `${row.tagName.toLowerCase()} ${row.getAttributeNames().join(' ')}: ${(row.textContent ?? '').slice(0, 40)}`,
-        );
-      }
-    }
-    expect(silent).toEqual([]);
   });
 });

@@ -19,7 +19,6 @@ import { resetWorktreeStatusCache } from '../../../../../store/runtime/worktreeS
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { sceneInvoke, clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U30_NEW_SINCE_SCENES } from './new-since';
 
 beforeAll(async () => {
@@ -56,10 +55,6 @@ const show = async () => {
 };
 
 describe('the u30 new since scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(MOCK_SCENES['u30-new-since']).toBe(U30_NEW_SINCE_SCENES['u30-new-since']);
-  });
-
   it('draws no New since bar and marks the new branch with a dot', async () => {
     const { container } = await show();
 

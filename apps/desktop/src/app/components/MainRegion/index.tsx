@@ -9,11 +9,14 @@ import { PlaceSkeleton } from '../../../shared/components/PlaceSkeleton';
 import { selectIsBoardShown } from '../../../shared/navigation/selectIsBoardShown';
 import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown';
 import { openDestination } from '../../../shared/navigation/openDestination';
+import { selectIsGridShown } from '../../../shared/navigation/selectIsGridShown';
+import { selectStageViewIds } from '../../../shared/navigation/selectStageViewIds';
+import { stagePlaceOfStudio } from '../../../store/slices/shellStage/stagePlaceOfStudio';
+import type { StagePlaceId } from '../../../store/slices/shellStage/stagePlaceIds';
 import { selectStageSessionIds } from '../../../shared/navigation/selectStageSessionIds';
 import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
 import { PanelBoundary } from '../PanelBoundary';
 import { LazyWorkspaceBoard } from './LazyWorkspaceBoard';
-import { StageSurfaces } from './stage/StageSurfaces';
 import { StageNotice } from './stage/StageNotice';
 import { useStageDropTarget } from '../../hooks/useStageDropTarget';
 import { useStageFollow } from '../../hooks/useStageFollow';
@@ -23,6 +26,8 @@ const loadDraftPane = () => import('../../../features/session/components/Session
 const loadWorkSurface = () => import('../KeepAliveWorkSurface');
 const loadHomePage = () => import('../../../features/home/HomePage');
 
+const loadStageSurfaces = () => import('./stage/StageSurfaces');
+
 const openHome = () => openDestination({ id: 'home' });
 
 const HomePage = lazyNamed({
@@ -30,13 +35,13 @@ const HomePage = lazyNamed({
   pick: ({ HomePage }) => HomePage,
 });
 
+const StageSurfaces = lazyNamed({
+  load: loadStageSurfaces,
+  pick: ({ StageSurfaces }) => StageSurfaces,
+});
 const SessionDraftPane = lazyNamed({
   load: loadDraftPane,
   pick: ({ SessionDraftPane }) => SessionDraftPane,
-});
-const KeepAliveWorkSurface = lazyNamed({
-  load: loadWorkSurface,
-  pick: ({ KeepAliveWorkSurface }) => KeepAliveWorkSurface,
 });
 
 type Props = {
@@ -48,19 +53,14 @@ type Props = {
 };
 
 type KeyParams = {
-  readonly hasSession: boolean;
+  readonly isStage: boolean;
   readonly isDraftShown: boolean;
   readonly isHomeShown: boolean;
   readonly isBoardShown: boolean;
 };
 
-const activeKeyOf = ({
-  hasSession,
-  isDraftShown,
-  isHomeShown,
-  isBoardShown,
-}: KeyParams): string => {
-  if (hasSession) {
+const activeKeyOf = ({ isStage, isDraftShown, isHomeShown, isBoardShown }: KeyParams): string => {
+  if (isStage) {
     return 'session';
   }
   if (isDraftShown) {
@@ -83,7 +83,7 @@ export const MainRegion = ({
     () =>
       onIdle({
         run: () => {
-          void Promise.all([loadWorkSurface(), loadDraftPane()]);
+          void Promise.all([loadStageSurfaces(), loadWorkSurface(), loadDraftPane()]);
         },
       }),
     [],
@@ -97,40 +97,67 @@ export const MainRegion = ({
   const stageTree = useAppStore((state) => selectStageViewTree({ state }));
   const stageIds = useAppStore(useShallow((state) => selectStageSessionIds({ state })));
   const maximizedId = useAppStore((state) => state.shellStageMaximized[workspaceId] ?? null);
-  const isStageShown = stageTree !== null && stageIds.length > 1 && maximizedId !== activeId;
+  const isStageShown = useAppStore(
+    (state) => selectIsGridShown({ state }) && (maximizedId === null || maximizedId !== activeId),
+  );
+  const soloPlace = useAppStore((state) =>
+    stagePlaceOfStudio({ kind: state.appStudio?.kind ?? null }),
+  );
+  const isBoardInCell = useAppStore(
+    (state) => isStageShown && selectStageViewIds({ state }).includes('@board'),
+  );
   const surfaceIds = Array.from(new Set([...renderedIds, ...stageIds]));
   const [frameSession, setFrameSession] = useState(currentSession);
   if (currentSession !== null && currentSession !== frameSession) {
     setFrameSession(currentSession);
   }
   const activeKey = activeKeyOf({
-    hasSession: currentSession !== null,
+    isStage: currentSession !== null || isStageShown || soloPlace !== null,
     isDraftShown,
     isHomeShown,
     isBoardShown,
   });
   const layers: ReadonlyArray<PaneLayer> = [
-    {
-      key: 'board',
-      content: (
-        <PanelBoundary leaveLabel="Open home" onLeave={openHome}>
-          <LazyWorkspaceBoard workspaceId={workspaceId} />
-        </PanelBoundary>
-      ),
-    },
+    ...(isBoardInCell
+      ? []
+      : [
+          {
+            key: 'board',
+            content: (
+              <PanelBoundary leaveLabel="Open home" onLeave={openHome}>
+                <div
+                  className="h-full w-full"
+                  {...(activeKey === 'board' && {
+                    'data-stage-surfaces': '',
+                    'data-pane-solo': '@board' satisfies StagePlaceId,
+                  })}
+                >
+                  <LazyWorkspaceBoard workspaceId={workspaceId} />
+                </div>
+              </PanelBoundary>
+            ),
+          },
+        ]),
     { key: 'empty', content: null },
-    ...(frameSession === null
+    ...(frameSession === null && !isStageShown && soloPlace === null
       ? []
       : [
           {
             key: 'session',
             content: (
-              <StageSurfaces
-                workspaceId={workspaceId}
-                tree={isStageShown ? stageTree : null}
-                activeId={activeId}
-                ids={surfaceIds}
-              />
+              <Suspense
+                fallback={
+                  <PlaceSkeleton shape="rows" page="overview" label="Loading the session" />
+                }
+              >
+                <StageSurfaces
+                  workspaceId={workspaceId}
+                  tree={isStageShown ? stageTree : null}
+                  activeId={activeId}
+                  ids={surfaceIds}
+                  soloPlace={isStageShown ? null : soloPlace}
+                />
+              </Suspense>
             ),
           },
         ]),

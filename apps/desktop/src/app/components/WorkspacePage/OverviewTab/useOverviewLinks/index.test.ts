@@ -30,7 +30,7 @@ beforeEach(async () => {
 });
 
 describe('useOverviewLinks', () => {
-  it('sends About you to its place on the Workspace page', async () => {
+  it('sends About you to its page in Settings', async () => {
     const { renderHook } = await import('@testing-library/react');
     const { useOverviewLinks } = await import('./index');
     const { result } = renderHook(() => useOverviewLinks());
@@ -38,9 +38,8 @@ describe('useOverviewLinks', () => {
     result.current.openAboutYou();
 
     expect(useAppStore.getState().appStudio).toMatchObject({
-      kind: 'workspace',
-      tab: 'rules',
-      section: 'about-you',
+      kind: 'settings',
+      focus: { scope: 'app', section: 'about-you' },
     });
   });
 });

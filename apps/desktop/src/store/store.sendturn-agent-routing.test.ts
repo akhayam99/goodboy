@@ -640,8 +640,8 @@ describe('sendTurn, agent routing', () => {
     const agents = [
       {
         ...buildAgent(AGENT_A, 0),
-        providerSessionId: 'codex-session',
-        providerSessionProviderId: 'codex',
+        providerSessionId: 'opencode-session',
+        providerSessionProviderId: 'opencode',
       },
       buildAgent(AGENT_B, 1),
     ] satisfies ReadonlyArray<Agent>;
@@ -660,20 +660,20 @@ describe('sendTurn, agent routing', () => {
     expect(runTurnSpy.mock.calls[0]?.[0]).not.toHaveProperty('resumeSessionId');
 
     (routingMod.resolveProviderForTurn as ReturnType<typeof vi.fn>).mockResolvedValue({
-      selectedProvider: 'codex',
-      selectedModel: 'gpt-5.6-terra',
+      selectedProvider: 'opencode',
+      selectedModel: 'opencode/big-pickle',
       reason: 'preference',
       fallbackUsed: false,
     });
 
     await useAppStore
       .getState()
-      .sendTurn({ sessionId: SESSION_ID, agentId: AGENT_A, content: 'use codex' });
+      .sendTurn({ sessionId: SESSION_ID, agentId: AGENT_A, content: 'use opencode' });
 
     expect(runTurnSpy.mock.calls[1]?.[0]).toEqual(
       expect.objectContaining({
-        provider: 'codex',
-        resumeSessionId: 'codex-session',
+        provider: 'opencode',
+        resumeSessionId: 'opencode-session',
       }),
     );
   });

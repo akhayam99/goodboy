@@ -169,7 +169,7 @@ place it stands in and the file it leads to.
   program the local git config names, so a pinned ssh key of a trusted
   repository keeps working ([git.md](../architecture/git.md#launching-git)). A
   CLI started there gets the same through `GIT_CONFIG_COUNT`
-- **The user sees it** in Workspace, Rules, Permissions, Trusted repositories, and as
+- **The user sees it** in Workspace, Rules, Initiative, Trusted repositories, and as
   a note at the start of a turn whose config was held back, or whose skills are
   off because of another folder (`readTurnTrustNotes`). They name the folder and what
   was found in plain words (`repoTrustFoundOf`), such as a skill by its name

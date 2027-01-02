@@ -1,9 +1,11 @@
-import { paneLeavesOf } from '@goodboy/ui';
-import { brandId, type SessionId } from '@goodboy/types';
 import { useShortcut } from '../../../shared/keyboard/useShortcut';
 import { useAppStore } from '../../../store';
-import { selectStageTree } from '../../../shared/navigation/selectStageTree';
-import { focusStageSession } from '../../../shared/navigation/focusStageSession';
+import { selectFocusedPlace } from '../../../shared/navigation/selectFocusedPlace';
+import { selectIsGridShown } from '../../../shared/navigation/selectIsGridShown';
+import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
+import { focusStageCell } from '../../../shared/shellFocus/focusStageCell';
+import { selectStagedFocus } from '../../../shared/shellFocus/selectStagedFocus';
+import { stageCellsOf } from '../../../shared/shellFocus/stageCellsOf';
 
 type StepParams = {
   readonly step: number;
@@ -11,15 +13,16 @@ type StepParams = {
 
 const stepFocus = ({ step }: StepParams): void => {
   const state = useAppStore.getState();
-  const tree = selectStageTree({ state });
-  if (tree === null || state.currentSessionId === null) {
+  if (!selectIsGridShown({ state })) {
     return;
   }
-  const ids = paneLeavesOf({ tree }).map((leaf) => leaf.id);
-  const at = ids.indexOf(state.currentSessionId);
-  const next = ids[(at + step + ids.length) % ids.length];
+  const cells = stageCellsOf({ tree: selectStageViewTree({ state }) });
+  const focused =
+    selectStagedFocus({ state }) ?? selectFocusedPlace({ state }) ?? state.currentSessionId;
+  const at = cells.findIndex((cell) => cell.id === focused);
+  const next = cells[(at + step + cells.length) % cells.length];
   if (at >= 0 && next !== undefined) {
-    focusStageSession({ sessionId: brandId<SessionId>({ value: next }) });
+    focusStageCell({ cell: next });
   }
 };
 

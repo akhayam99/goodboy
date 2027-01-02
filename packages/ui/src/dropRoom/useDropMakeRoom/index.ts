@@ -22,6 +22,7 @@ type Entry = {
   readonly width: string;
   readonly height: string;
   readonly transition: string;
+  readonly isSizedByItself: boolean;
   applied: DropRoomStyle | null;
 };
 
@@ -64,7 +65,9 @@ const putBack = ({
     return;
   }
   window.setTimeout(() => {
-    element.style.transition = entry.transition;
+    if (!dropRoomRest.isHeld({ element })) {
+      element.style.transition = entry.transition;
+    }
   }, DURATION_BASE_MS);
 };
 
@@ -76,11 +79,13 @@ export const useDropMakeRoom = ({
   isSizeGridOwned = false,
 }: Params): void => {
   const entries = useRef(new Map<HTMLElement, Entry>());
+  const ownerRef = useRef({});
   const latest = useRef({ isInstantRelease, isHandedOff, isSizeGridOwned });
   latest.current = { isInstantRelease, isHandedOff, isSizeGridOwned };
 
   useEffect(() => {
     const kept = entries.current;
+    const owner = ownerRef.current;
     const wanted = new Map<HTMLElement, DropRoom>();
     rooms.forEach((room) => {
       const element = find({ id: room.id });
@@ -89,27 +94,33 @@ export const useDropMakeRoom = ({
       }
     });
     kept.forEach((entry, element) => {
-      if (!wanted.has(element)) {
-        putBack({
-          element,
-          entry,
-          isInstant: latest.current.isInstantRelease,
-          isHandedOff: latest.current.isHandedOff,
-          isSizeGridOwned: latest.current.isSizeGridOwned,
-        });
-        kept.delete(element);
-        dropRoomRest.release({ element });
+      if (wanted.has(element)) {
+        return;
       }
+      kept.delete(element);
+      if (!dropRoomRest.isOwner({ element, owner })) {
+        return;
+      }
+      dropRoomRest.release({ element, owner });
+      putBack({
+        element,
+        entry,
+        isInstant: latest.current.isInstantRelease,
+        isHandedOff: latest.current.isHandedOff,
+        isSizeGridOwned: latest.current.isSizeGridOwned && !entry.isSizedByItself,
+      });
     });
     wanted.forEach((room, element) => {
+      const rest = dropRoomRest.restOf({ element });
       const entry: Entry = kept.get(element) ?? {
-        transform: element.style.transform,
-        width: element.style.width,
-        height: element.style.height,
-        transition: element.style.transition,
+        transform: rest?.transform ?? element.style.transform,
+        width: rest?.width ?? element.style.width,
+        height: rest?.height ?? element.style.height,
+        transition: rest === null ? element.style.transition : '',
+        isSizedByItself: room.isSizedByItself === true,
         applied: null,
       };
-      if (!kept.has(element)) {
+      if (rest === null) {
         element.style.transition = 'none';
         element.style.width = `${room.from.width}px`;
         element.style.height = `${room.from.height}px`;
@@ -124,6 +135,7 @@ export const useDropMakeRoom = ({
       kept.set(element, entry);
       dropRoomRest.hold({
         element,
+        owner,
         rest: { transform: entry.transform, width: entry.width, height: entry.height },
       });
     });
@@ -131,16 +143,20 @@ export const useDropMakeRoom = ({
 
   useEffect(() => {
     const kept = entries.current;
+    const owner = ownerRef.current;
     return () => {
       kept.forEach((entry, element) => {
+        if (!dropRoomRest.isOwner({ element, owner })) {
+          return;
+        }
+        dropRoomRest.release({ element, owner });
         putBack({
           element,
           entry,
           isInstant: latest.current.isInstantRelease,
           isHandedOff: latest.current.isHandedOff,
-          isSizeGridOwned: latest.current.isSizeGridOwned,
+          isSizeGridOwned: latest.current.isSizeGridOwned && !entry.isSizedByItself,
         });
-        dropRoomRest.release({ element });
       });
       kept.clear();
     };

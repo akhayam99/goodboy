@@ -24,10 +24,13 @@ type StateParams = {
 };
 
 const stateOf = ({ maximized = null, tree = PAIR }: StateParams) => ({
+  shellStageApart: null,
   shellStage: tree === null ? {} : { [HARBORLINE]: tree },
   currentWorkspaceId: HARBORLINE,
   currentSessionId: LEDGER,
+  openBoardWorkspaceId: null,
   drawerGrid: EMPTY_DRAWER_GRID,
+  appStudio: null,
   shellStageMaximized: { [HARBORLINE]: maximized },
 });
 

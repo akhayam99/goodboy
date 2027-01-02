@@ -15,7 +15,6 @@ import {
   storySpies,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { sceneInvoke, clearSceneInvoke } from '../../../../../test/sceneInvoke';
 import { U25_DEBUGGER_SCENES } from './debugger';
 
@@ -65,10 +64,5 @@ describe('Debugger scenes', () => {
         .getByRole('button', { name: /^payments-api \/ test/ })
         .getAttribute('aria-expanded'),
     ).toBe('false');
-  });
-  it.each(Object.keys(U25_DEBUGGER_SCENES))('%s has no accessibility violations', async (name) => {
-    const { container } = show({ name });
-    const { violations } = await runA11yCheck(container);
-    expect(violations.map((violation) => violation.id)).toEqual([]);
   });
 });

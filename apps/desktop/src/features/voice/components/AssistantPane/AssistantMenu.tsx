@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ICON_SIZE } from '@goodboy/ui';
+import { ICON_SIZE, useDockPanelMenuClaim } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
@@ -23,11 +23,16 @@ export const AssistantMenu = () => {
     void useAppStore.getState().loadVoiceThread({ workspaceId });
   }, [workspaceId, loadedFor]);
 
+  const hasPanelRows = useDockPanelMenuClaim().some(
+    (entry) => entry.kind === 'item' && !WIDTH_KEYS.has(entry.key),
+  );
+
   return (
     <ObjectOverflowMenu
       label={LABEL}
       target={{ kind: 'voice', facts: { workspaceId, hasTopic } }}
       omitPanel={WIDTH_KEYS}
+      isVerbWhenLone={!hasPanelRows}
       trigger={<CONCEPT_ICONS.more size={ICON_SIZE.control} aria-hidden />}
     />
   );

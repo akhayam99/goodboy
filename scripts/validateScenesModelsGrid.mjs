@@ -1,58 +1,83 @@
 export const MODELS_GRID_SCENES = ['settings-providers-scope'];
 export const MODELS_GRID_WIDTHS = [960, 1280];
-export const MODELS_GRID_READY = '[data-role-grid]';
+export const MODELS_GRID_READY = '[data-weight-row]';
 export const MODELS_GRID_TOLERANCE_PX = 0.5;
 
 export const modelsGridProbe = () => {
-  const rows = [...document.querySelectorAll('[data-role-grid]')].map((row) => {
-    const band = row.closest('[data-band]');
-    const edge = band === null ? window.innerWidth : band.getBoundingClientRect().right;
-    const leaves = [...row.querySelectorAll('*')].filter((leaf) => leaf.children.length === 0);
-    const right = leaves.reduce(
-      (widest, leaf) => Math.max(widest, leaf.getBoundingClientRect().right),
-      row.getBoundingClientRect().right,
+  const edgesOf = (element) => {
+    const box = element.getBoundingClientRect();
+    const column = element.closest('[data-page-column]')?.getBoundingClientRect();
+    const right = [element, ...element.querySelectorAll('*')].reduce(
+      (widest, part) => Math.max(widest, part.getBoundingClientRect().right),
+      0,
     );
     return {
-      label: (row.textContent ?? '').trim().slice(0, 40),
-      template: getComputedStyle(row).gridTemplateColumns,
-      right,
-      edge,
-      overflow: row.scrollWidth - row.clientWidth,
+      label: (element.textContent ?? '').trim().slice(0, 40),
+      left: box.left,
+      right: box.right,
+      reach: right,
+      edge: column?.right ?? window.innerWidth,
     };
-  });
+  };
+  const all = (selector) => [...document.querySelectorAll(selector)].map(edgesOf);
   const page = document.scrollingElement ?? document.documentElement;
-  return { rows, pageOverflow: page.scrollWidth - page.clientWidth };
+  return {
+    providers: all('[data-policy-row]'),
+    weights: all('[data-weight-column]'),
+    models: all('[data-weight-row]'),
+    pageOverflow: page.scrollWidth - page.clientWidth,
+  };
 };
 
 const round = (value) => Math.round(value * 10) / 10;
 
+const spreadOf = (values) => Math.max(...values) - Math.min(...values);
+
 export const modelsGridFailures = ({
   scene,
   width,
-  rows,
+  providers,
+  weights,
+  models,
   pageOverflow,
   tolerance = MODELS_GRID_TOLERANCE_PX,
 }) => {
-  if (rows.length === 0) {
-    return [{ scene, width, check: 'no model rows to measure' }];
+  const missing = Object.entries({ providers, weights, models })
+    .filter(([, rows]) => rows.length === 0)
+    .map(([name]) => name);
+  if (missing.length > 0) {
+    return [{ scene, width, check: `measured no ${missing.join(', no ')}` }];
   }
   const failures = [];
-  const templates = [...new Set(rows.map((row) => row.template))];
-  if (templates.length > 1) {
+  const isRagged =
+    spreadOf(providers.map(({ left }) => left)) > tolerance ||
+    spreadOf(providers.map(({ right }) => right)) > tolerance;
+  if (isRagged) {
     failures.push({
       scene,
       width,
-      check: 'model rows sit on different column templates',
-      templates,
+      check: 'the provider rows share both edges',
+      rows: providers.map(
+        ({ label, left, right }) => `${label}: ${round(left)} to ${round(right)}`,
+      ),
     });
   }
-  const over = rows.filter((row) => row.right > row.edge + tolerance || row.overflow > tolerance);
+  const widths = weights.map(({ left, right }) => right - left);
+  if (spreadOf(widths) > tolerance) {
+    failures.push({
+      scene,
+      width,
+      check: 'the weight columns share one width',
+      widths: widths.map(round),
+    });
+  }
+  const over = [...providers, ...models].filter(({ reach, edge }) => reach > edge + tolerance);
   if (over.length > 0) {
     failures.push({
       scene,
       width,
-      check: 'a model row runs past its band',
-      rows: over.map((row) => ({ row: row.label, right: round(row.right), edge: round(row.edge) })),
+      check: 'a model row runs past its column',
+      rows: over.map(({ label, reach, edge }) => `${label}: ${round(reach)} past ${round(edge)}`),
     });
   }
   if (pageOverflow > tolerance) {

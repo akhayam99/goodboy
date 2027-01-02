@@ -1,13 +1,12 @@
 import type { SessionId } from '@goodboy/types';
-import type { AppState } from '../../store/types';
+import { selectIsGridShown } from './selectIsGridShown';
 import { selectStageSessionIds } from './selectStageSessionIds';
+import type { StageAddress } from './stageAddress';
 
 type Params = {
-  readonly state: Pick<AppState, 'shellStage' | 'currentWorkspaceId' | 'currentSessionId'>;
+  readonly state: StageAddress;
   readonly sessionId: SessionId;
 };
 
-export const selectIsInSplit = ({ state, sessionId }: Params): boolean => {
-  const ids = selectStageSessionIds({ state });
-  return ids.length > 1 && ids.includes(sessionId);
-};
+export const selectIsInSplit = ({ state, sessionId }: Params): boolean =>
+  selectIsGridShown({ state }) && selectStageSessionIds({ state }).includes(sessionId);

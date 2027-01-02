@@ -9,6 +9,7 @@ export const ANTHROPIC_CATALOG = [
     label: 'Opus 5',
     tier: 'turn',
     contextWindow: 1_000_000,
+    autoCompactWindow: 400_000,
     presentation: {
       family: 'claude',
       group: 'Opus',
@@ -26,6 +27,7 @@ export const ANTHROPIC_CATALOG = [
     label: 'Opus 5.6',
     tier: 'turn',
     contextWindow: 1_000_000,
+    autoCompactWindow: 400_000,
     presentation: {
       family: 'claude',
       group: 'Opus',
@@ -45,6 +47,7 @@ export const ANTHROPIC_CATALOG = [
     label: 'Opus 5.5',
     tier: 'turn',
     contextWindow: 1_000_000,
+    autoCompactWindow: 400_000,
     presentation: {
       family: 'claude',
       group: 'Opus',
@@ -63,6 +66,7 @@ export const ANTHROPIC_CATALOG = [
     label: 'Fable 5.2',
     tier: 'turn',
     contextWindow: 1_000_000,
+    autoCompactWindow: 400_000,
     presentation: {
       family: 'claude',
       group: 'Fable',
@@ -81,6 +85,7 @@ export const ANTHROPIC_CATALOG = [
     label: 'Fable 5.1',
     tier: 'turn',
     contextWindow: 1_000_000,
+    autoCompactWindow: 400_000,
     presentation: {
       family: 'claude',
       group: 'Fable',
@@ -99,6 +104,7 @@ export const ANTHROPIC_CATALOG = [
     label: 'Fable 5',
     tier: 'turn',
     contextWindow: 1_000_000,
+    autoCompactWindow: 400_000,
     presentation: {
       family: 'claude',
       group: 'Fable',
@@ -116,6 +122,7 @@ export const ANTHROPIC_CATALOG = [
     label: 'Opus 4.8',
     tier: 'turn',
     contextWindow: 1_000_000,
+    autoCompactWindow: 400_000,
     presentation: {
       family: 'claude',
       group: 'Opus',
@@ -134,6 +141,7 @@ export const ANTHROPIC_CATALOG = [
     label: 'Opus 4.7',
     tier: 'turn',
     contextWindow: 1_000_000,
+    autoCompactWindow: 400_000,
     presentation: {
       family: 'claude',
       group: 'Opus',
@@ -169,6 +177,7 @@ export const ANTHROPIC_CATALOG = [
     label: 'Sonnet 5.6',
     tier: 'turn',
     contextWindow: 1_000_000,
+    autoCompactWindow: 400_000,
     presentation: {
       family: 'claude',
       group: 'Sonnet',
@@ -187,6 +196,7 @@ export const ANTHROPIC_CATALOG = [
     label: 'Sonnet 5.5',
     tier: 'turn',
     contextWindow: 1_000_000,
+    autoCompactWindow: 400_000,
     presentation: {
       family: 'claude',
       group: 'Sonnet',
@@ -205,6 +215,7 @@ export const ANTHROPIC_CATALOG = [
     label: 'Sonnet 5',
     tier: 'turn',
     contextWindow: 1_000_000,
+    autoCompactWindow: 400_000,
     presentation: {
       family: 'claude',
       group: 'Sonnet',
@@ -239,6 +250,7 @@ export const ANTHROPIC_CATALOG = [
     label: 'Haiku 5.5',
     tier: 'cheap',
     contextWindow: 1_000_000,
+    autoCompactWindow: 400_000,
     presentation: {
       family: 'claude',
       group: 'Haiku',

@@ -106,12 +106,6 @@ describe('AuthRequiredCallout', () => {
     expect(useAppStore.getState().appStudio).toBeNull();
   });
 
-  it('has no Refresh status button any more', async () => {
-    seedHealth({ providerId: 'anthropic', health: { standing: 'signed_out' } });
-    render(<AuthRequiredCallout providerId="anthropic" onRefresh={() => undefined} />);
-    expect(screen.queryByRole('button', { name: /refresh status/i })).toBeNull();
-  });
-
   it('shows the card when the breaker is open though the probe says connected', async () => {
     seedHealth({
       providerId: 'cursor',

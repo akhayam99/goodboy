@@ -20,11 +20,30 @@ export const timeZoneFor = ({ name, utcHour }) => {
   return posixZoneFor({ offsetHours: offsetHoursFor({ utcHour, localHour }) });
 };
 
+const AHEAD_OF_UTC = 'Pacific/Kiritimati';
+const BEHIND_UTC = 'Pacific/Pago_Pago';
+const SHARDS_FOR_THREE_ZONES = 3;
+
+export const zoneOfShard = ({ shard }) => {
+  const [index, count] = shard.split('/').map(Number);
+  if (count < SHARDS_FOR_THREE_ZONES) {
+    return AHEAD_OF_UTC;
+  }
+  if (index === count) {
+    return BEHIND_UTC;
+  }
+  return index === count - 1 ? 'UTC' : AHEAD_OF_UTC;
+};
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const name = process.argv[2];
-  if (name === undefined || name === '') {
+  const [name, shard] = process.argv.slice(2);
+  if (name === '--shard' && /^\d+\/\d+$/.test(shard ?? '')) {
+    console.log(zoneOfShard({ shard }));
+    process.exit(0);
+  }
+  if (name === undefined || name === '' || name === '--shard') {
     console.error(
-      'usage: node scripts/test-time-zone.mjs <zone | before-midnight | after-midnight>',
+      'usage: node scripts/test-time-zone.mjs <zone | before-midnight | after-midnight | --shard 1/12>',
     );
     process.exit(1);
   }

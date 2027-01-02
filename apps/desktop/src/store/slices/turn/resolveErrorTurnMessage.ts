@@ -60,6 +60,7 @@ export const resolveErrorTurnMessage = ({
     case 'usage_limit':
     case 'unreachable':
     case 'timeout':
+    case 'context_full':
       return message;
     case 'read_only_unheld':
       return providerFailureLineOf({ cause: classification, providerId, hasReason: true });

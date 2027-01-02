@@ -183,7 +183,10 @@ describe('one scope per track', () => {
 type DockPanelHost = NonNullable<ContextType<typeof DockPanelHostContext>>;
 
 const hostOf = (overrides: Partial<DockPanelHost> = {}): DockPanelHost => ({
-  bottomKeys: [],
+  placesOf: () => [
+    { side: 'right', isCurrent: true, target: { at: 'page' } },
+    { side: 'bottom', isCurrent: false, target: { at: 'bottom', index: 0 } },
+  ],
   isYielded: false,
   isMaximized: false,
   isHandedOver: false,
@@ -227,7 +230,7 @@ describe('the head of a docked terminal', () => {
     renderDocked({ host });
 
     const head = await headOf();
-    expect(within(head).queryByRole('button', { name: /^Move to/ })).toBeNull();
+    expect(within(head).queryByRole('button', { name: /^Move/ })).toBeNull();
     expect(within(head).queryByRole('button', { name: 'Maximize' })).toBeNull();
     expect(within(head).queryByRole('button', { name: 'Run a script' })).toBeNull();
     expect(within(head).queryAllByRole('button', { name: /^More/ })).toHaveLength(1);
@@ -237,9 +240,8 @@ describe('the head of a docked terminal', () => {
     expect(host.onMaximize).toHaveBeenCalledWith({ key: 'terminal' });
 
     fireEvent.click(within(head).getByRole('button', { name: 'More on payments-api' }));
-    fireEvent.click(
-      within(screen.getByRole('menu')).getByRole('menuitem', { name: /Move to the bottom/ }),
-    );
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Move' }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Bottom' }));
     expect(host.onMove).toHaveBeenCalledWith({
       key: 'terminal',
       unit: 'panel',
@@ -278,14 +280,14 @@ describe('the head of a docked terminal', () => {
     );
   });
 
-  it('offers Move to the right and Restore when the panel sits at the bottom and is maximized', async () => {
-    const host = hostOf({ bottomKeys: ['terminal'], isMaximized: true, isYielded: true });
+  it('offers Restore and no move while the panel is maximized', async () => {
+    const host = hostOf({ isMaximized: true, isYielded: true });
     renderDocked({ host });
 
     const head = await headOf();
     fireEvent.click(within(head).getByRole('button', { name: 'More on payments-api' }));
     const menu = screen.getByRole('menu');
-    expect(within(menu).queryByRole('menuitem', { name: /Maximize/ })).toBeNull();
+    expect(within(menu).queryByRole('menuitem', { name: /Maximize|Move/ })).toBeNull();
     fireEvent.click(within(menu).getByRole('menuitem', { name: /Restore/ }));
     expect(host.onRestore).toHaveBeenCalledTimes(1);
   });

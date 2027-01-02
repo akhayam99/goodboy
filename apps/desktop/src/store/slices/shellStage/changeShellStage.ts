@@ -1,6 +1,7 @@
 import { insertWorkspaceValueIfAbsent, replaceWorkspaceValueIfUnchanged } from '@goodboy/db';
 import type { WorkspaceId } from '@goodboy/types';
-import { paneLeavesOf, type PaneNode } from '@goodboy/ui';
+import { type PaneNode } from '@goodboy/ui';
+import { paneIsGridOf } from '@goodboy/ui/pane-grid';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { readShellStage } from './readShellStage';
 import { serializeShellStage } from './serializeShellStage';
@@ -34,7 +35,7 @@ const tryChange = async ({ workspaceId, change }: Params): Promise<Attempt> => {
   if (changed === undefined) {
     return { kind: 'settled', settled: { tree: before, before, isChanged: false } };
   }
-  const next = changed !== null && paneLeavesOf({ tree: changed }).length > 1 ? changed : null;
+  const next = paneIsGridOf({ tree: changed }) ? changed : null;
   const key = SHELL_STAGE_KEY;
   const value = serializeShellStage({ tree: next });
   const db = tauriDatabase;

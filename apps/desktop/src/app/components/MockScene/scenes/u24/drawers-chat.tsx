@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { AppShell } from '@goodboy/ui';
 import { ChatStudio } from '../../../../../features/workspace-chat/components/ChatStudio';
 import { mockChatSessions } from '../../backends/chat/mockChatSessions';
 import type { ProviderDisplayInfo } from '../../../../../features/providers/providers';
 import { useAppStore } from '../../../../../store';
 import { ScenePlacesRail } from '../ScenePlacesRail';
-import { StudioFrame } from '../../../StudioFrame';
+import { PageCellShell } from '../PageCellShell';
 import { WORKSPACE_ID, seedBoardScene } from '../BoardScene';
 import { CONSENT_CHAT_ID } from '../ChatRoomScene';
 import { installChatWorkStubs } from '../chatWorkSceneStubs';
@@ -62,15 +61,9 @@ const DrawerSplitChat = () => {
       className="[&_.w-screen]:w-full"
       style={{ width: WINDOW_WIDTH_PX }}
     >
-      <AppShell
-        leftRail={<ScenePlacesRail />}
-        main={<div />}
-        studio={
-          <StudioFrame kind="chat" placement="content" onClose={noop}>
-            <ChatStudio workspaceId={WORKSPACE_ID} chatId={CONSENT_CHAT_ID} onClose={noop} />
-          </StudioFrame>
-        }
-      />
+      <PageCellShell kind="chat" leftRail={<ScenePlacesRail />}>
+        <ChatStudio workspaceId={WORKSPACE_ID} chatId={CONSENT_CHAT_ID} onClose={noop} />
+      </PageCellShell>
     </div>
   );
 };

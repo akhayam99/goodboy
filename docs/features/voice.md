@@ -19,7 +19,7 @@ A name heard close to one of yours, such as "legger core", is written as your na
 - **Wide** puts the chat at reading width. The widen button in the head turns it on and **Narrow the chat** turns it off. Opening a session, a pull request or a task from a row narrows it, so the thing you opened is not hidden. It is not remembered after a restart.
 - **…** holds **New topic**, **Clear conversation** and the panel entries. **Clear conversation** asks right there, in the menu. Confirm deletes the phrases of this workspace for good and Cancel closes the question. You can also say "clear the Fido conversation", and it asks first.
 - The chat lists the phrases of this workspace. Phrases from before Fido had a thread have no workspace. They are not shown and not deleted.
-- The speech language is not in the chat. Set it in Settings › This Mac › Voice and meetings. Auto is the default and follows what you say. It listens for Italian and English. A short or unclear phrase leans to the language of your last phrases in the same workspace, and a clear one keeps its own. Pick another language, say one phrase in it, and Auto listens for that one too. Fido keeps your choice, and the language you last spoke, after a restart. It is separate from the meetings language.
+- The speech language is not in the chat. Set it in Settings › This Mac › Fido and meetings. Auto is the default and follows what you say. It listens for Italian and English. A short or unclear phrase leans to the language of your last phrases in the same workspace, and a clear one keeps its own. Pick another language, say one phrase in it, and Auto listens for that one too. Fido keeps your choice, and the language you last spoke, after a restart. It is separate from the meetings language.
 
 ### Click and it listens
 
@@ -82,7 +82,7 @@ Correct a word Fido got wrong and Fido learns it. You dictate "ledger core" and 
 - Fido reads your correction when you leave the field, send the text or dictate again. It learns only a name or a term that sounds like what it heard.
 - It never learns everyday words, numbers, dates, links, or anything from a text that names a password, a key or a token. A sentence you rewrite teaches it nothing.
 - Mail is left out: nothing is learned from a mail you write.
-- The list is in Settings › Voice and meetings › Words you use. You add a word by hand there, or remove one and undo it. Fido never learns a word you removed again by itself.
+- The list is in Settings › Fido and meetings › Words you use. You add a word by hand there, or remove one and undo it. Fido never learns a word you removed again by itself.
 - The list holds 200 words, and the ones you use least go first.
 - The words stay on this computer and out of a backup export. A word you dictate is part of your text, like any other.
 
@@ -188,7 +188,7 @@ Ask Fido about your work and it answers in one short line.
 
 ### Answers read aloud
 
-**Read answers aloud**, in Settings under **Voice and meetings**, speaks the answers to what you say. It is off until you turn it on.
+**Read answers aloud**, in Settings under **Fido and meetings**, speaks the answers to what you say. It is off until you turn it on.
 
 - It reads the answer, the question or the confirm that follows a spoken phrase, once. An answer to a typed phrase stays text.
 - It reads two sentences at most, and never a block of code or a list. A branch, a path, a link or a code name in a sentence is said in plain words. The full answer is on the card and in the chat.

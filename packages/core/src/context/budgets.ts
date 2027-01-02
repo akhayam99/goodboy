@@ -12,6 +12,7 @@ export const PREAMBLE_SLOT_TOTAL_BUDGET = 6_100;
 
 export const LEAD_NOTES_BUDGETS = {
   goal: SLOT_BUDGETS.goal,
+  ruled: SLOT_BUDGETS.decisions,
   decided: SLOT_BUDGETS.decisions,
   constraints: 700,
   questions: SLOT_BUDGETS.open_questions,

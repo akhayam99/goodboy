@@ -92,6 +92,7 @@ const FAST_LOCAL_WRITES: ReadonlyArray<Exception> = [
       'reviewComment.accept',
       'reviewComment.editReply',
       'reviewComment.undo',
+      'session.move',
       'session.moveAbove',
       'session.moveBelow',
       'session.moveLeft',

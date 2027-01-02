@@ -1,11 +1,14 @@
 import {
   paneLeavesOf,
   paneNormalized,
+  paneRemove,
   paneRemoveTool,
   paneToolsOf,
   type PaneNode,
 } from '@goodboy/ui';
+import { paneIsGridOf, paneIsPlaceId } from '@goodboy/ui/pane-grid';
 import { stageGuestKeyOf } from './stageGuestKeyOf';
+import { stagePlaceIdOf } from './stagePlaceIdOf';
 
 type Params = {
   readonly raw: string | null;
@@ -27,7 +30,8 @@ const isWeights = ({ value }: WeightsParams): boolean =>
   Array.isArray(value) &&
   value.every((weight) => typeof weight === 'number' && Number.isFinite(weight) && weight >= 0);
 
-const isKnownVersion = ({ version }: VersionParams): boolean => version === 1 || version === 2;
+const isKnownVersion = ({ version }: VersionParams): boolean =>
+  version === 1 || version === 2 || version === 3;
 
 const stageNodeOf = ({ value }: NodeParams): PaneNode | null => {
   if (typeof value !== 'object' || value === null) {
@@ -93,13 +97,20 @@ export const parseShellStage = ({ raw }: Params): PaneNode | null => {
     (tree, tool) => (tree === null ? null : paneRemoveTool({ tree, key: tool.key })),
     normal,
   );
-  if (known === null) {
+  const visible = paneLeavesOf({ tree: known })
+    .filter(({ id }) => paneIsPlaceId({ id }) && stagePlaceIdOf({ id }) === null)
+    .reduce<PaneNode | null>(
+      (tree, { id }) => (tree === null ? null : paneRemove({ tree, id })),
+      known,
+    );
+  if (visible === null) {
     return null;
   }
-  const ids = paneLeavesOf({ tree: known }).map((leaf) => leaf.id);
-  const keys = paneToolsOf({ tree: known }).map((tool) => tool.key);
-  if (ids.length < 2 || new Set(ids).size !== ids.length || new Set(keys).size !== keys.length) {
+  const ids = paneLeavesOf({ tree: visible }).map((leaf) => leaf.id);
+  const keys = paneToolsOf({ tree: visible }).map((tool) => tool.key);
+  const isRepeated = new Set(ids).size !== ids.length || new Set(keys).size !== keys.length;
+  if (isRepeated || !paneIsGridOf({ tree: visible })) {
     return null;
   }
-  return known;
+  return visible;
 };

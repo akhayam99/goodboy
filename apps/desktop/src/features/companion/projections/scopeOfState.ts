@@ -4,6 +4,7 @@ import type { AppState } from '../../../store/types';
 import { runFolderOf } from './runFolderOf';
 import { onceLimitsOf } from '../../../store/slices/permissions/onceLimitsOf';
 import { stageInfosOf } from '../../../store/slices/session-view/stageInfosOf';
+import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { projectById } from '../../../store/slices/projects/projectIndex';
 import { unpushedCommitsOf } from '../../branch/unpushedCommitsOf';
 import { mobileMergeFactsOf } from '../mobileConfinement';
@@ -85,6 +86,13 @@ const readyLinesIn = ({ state, live, infos }: ReadyParams): WorkspaceScope['read
   });
 };
 
+type HoldingParams = Pick<Params, 'state' | 'sessions'>;
+
+const stateHolding = ({ state, sessions }: HoldingParams): ScopeState =>
+  sessions.every((session) => sessionById(state.sessions, session.id) === session)
+    ? state
+    : { ...state, sessions };
+
 export const scopeOfState = ({
   workspace,
   state,
@@ -92,7 +100,7 @@ export const scopeOfState = ({
   isFullyLoaded,
 }: Params): WorkspaceScope => {
   const live = sessions.filter((session) => isLiveSession({ session }));
-  const infos = stageInfosOf({ state: { ...state, sessions: live }, sessions: live });
+  const infos = stageInfosOf({ state: stateHolding({ state, sessions: live }), sessions: live });
   const facts = Object.fromEntries(
     live.map((session) => [
       session.id,

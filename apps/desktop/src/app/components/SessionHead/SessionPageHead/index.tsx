@@ -7,7 +7,7 @@ import { selectIsInSplit } from '../../../../shared/navigation/selectIsInSplit';
 import { useAppStore } from '../../../../store';
 import { backOf } from '../../../../store/slices/navigation/backOf';
 import { SessionCloseButton } from '../SessionCloseButton';
-import { SessionRestoreButton } from '../SessionRestoreButton';
+import { StageRestoreButton } from '../../StageRestoreButton';
 
 type Props = {
   readonly session: Session;
@@ -30,7 +30,7 @@ export const SessionPageHead = ({ session, isConversation }: Props) => {
           end={
             isInSplit ? (
               <>
-                <SessionRestoreButton sessionId={sessionId} />
+                <StageRestoreButton viewId={sessionId} />
                 <SessionCloseButton sessionId={sessionId} />
               </>
             ) : null

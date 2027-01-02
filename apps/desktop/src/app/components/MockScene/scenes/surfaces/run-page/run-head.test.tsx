@@ -78,13 +78,13 @@ const partOf = ({ page, selector }: PartParams): HTMLElement => {
 
 const NAMES: ReadonlyArray<SceneName> = [
   'run-head-lead-1200',
-  'run-head-lead-800',
+  'run-head-lead-560',
   'run-head-lead-420',
   'run-head-agent-1200',
-  'run-head-agent-800',
+  'run-head-agent-560',
   'run-head-agent-420',
   'run-head-long-1200',
-  'run-head-long-800',
+  'run-head-long-560',
   'run-head-long-420',
 ];
 
@@ -149,7 +149,7 @@ describe('the head of a Lead and of an agent', () => {
 
   it.each([
     { name: 'run-head-agent-1200', width: '1200px' },
-    { name: 'run-head-agent-800', width: '800px' },
+    { name: 'run-head-agent-560', width: '560px' },
     { name: 'run-head-agent-420', width: '420px' },
   ] as const)('$name narrows the head and the body as one pane', async ({ name, width }) => {
     const page = await mount({ name });

@@ -1,0 +1,77 @@
+name: mac helpers
+description: >-
+  Puts the speech engine and the reply voice in the dist folder of their crate.
+  Main saves what it built under the hash of everything that goes into it, so a
+  release compiles one of them only when its code, its dependencies, its flags or
+  the toolchain changed. This action never saves a cache.
+
+outputs:
+  transcribe-key:
+    description: The key the transcribe helper is saved under.
+    value: ${{ steps.transcribe-key.outputs.key }}
+  transcribe-hit:
+    description: Whether the transcribe helper was there.
+    value: ${{ steps.transcribe.outputs.cache-hit }}
+  speak-key:
+    description: The key the speak helper is saved under.
+    value: ${{ steps.speak-key.outputs.key }}
+  speak-hit:
+    description: Whether the speak helper was there.
+    value: ${{ steps.speak.outputs.cache-hit }}
+
+runs:
+  using: composite
+  steps:
+    - name: name the transcribe helper
+      id: transcribe-key
+      shell: bash
+      env:
+        KEY: goodboy-transcribe-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/src-tauri/helpers/build-release.sh', 'apps/desktop/src-tauri/helpers/transcribe/src/**', 'apps/desktop/src-tauri/helpers/transcribe/build.rs', 'apps/desktop/src-tauri/helpers/transcribe/Cargo.toml', 'apps/desktop/src-tauri/helpers/transcribe/Cargo.lock', 'rust-toolchain.toml') }}
+      run: echo "key=$KEY" >> "$GITHUB_OUTPUT"
+
+    - name: restore the transcribe helper
+      id: transcribe
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: apps/desktop/src-tauri/helpers/transcribe/dist
+        key: ${{ steps.transcribe-key.outputs.key }}
+
+    - name: build the transcribe helper
+      if: steps.transcribe.outputs.cache-hit != 'true'
+      shell: bash
+      run: apps/desktop/src-tauri/helpers/build-release.sh transcribe
+
+    - name: name the speak helper
+      id: speak-key
+      shell: bash
+      env:
+        KEY: goodboy-speak-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/src-tauri/helpers/build-release.sh', 'apps/desktop/src-tauri/helpers/speak/src/**', 'apps/desktop/src-tauri/helpers/speak/build.rs', 'apps/desktop/src-tauri/helpers/speak/Cargo.toml', 'apps/desktop/src-tauri/helpers/speak/Cargo.lock', 'rust-toolchain.toml') }}
+      run: echo "key=$KEY" >> "$GITHUB_OUTPUT"
+
+    - name: restore the speak helper
+      id: speak
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: apps/desktop/src-tauri/helpers/speak/dist
+        key: ${{ steps.speak-key.outputs.key }}
+
+    - name: build the speak helper
+      if: steps.speak.outputs.cache-hit != 'true'
+      shell: bash
+      run: apps/desktop/src-tauri/helpers/build-release.sh speak
+
+    - name: check what each helper runs on
+      shell: bash
+      working-directory: apps/desktop/src-tauri/helpers
+      run: |
+        set -euo pipefail
+        speech="$(lipo -archs transcribe/dist/goodboy-transcribe)"
+        voice="$(lipo -archs speak/dist/goodboy-speak)"
+        if [ "$speech" != "x86_64 arm64" ] && [ "$speech" != "arm64 x86_64" ]; then
+          echo "the speech engine must run on both kinds of Mac, got: $speech" >&2
+          exit 1
+        fi
+        if [ "$voice" != "arm64" ]; then
+          echo "the reply voice helper must be arm64 only, got: $voice" >&2
+          exit 1
+        fi

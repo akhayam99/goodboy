@@ -17,16 +17,16 @@ describe('searchChapters', () => {
     const limit = hits('limit');
     expect(limit).toContain('words: Limit');
     expect(limit).toContain('providers: Limit');
-    expect(limit.indexOf('words: Limit')).toBeLessThan(limit.indexOf('providers: Limit'));
+    expect(limit.indexOf('providers: Limit')).toBeLessThan(limit.indexOf('words: Limit'));
   });
 
   it('matches every word anywhere in a point, ignoring case', () => {
-    expect(hits('MOVE to the NEXT provider')).toEqual(['models: Fallback']);
+    expect(hits('MOVE to the NEXT provider')).toEqual(['workspace-page: When one runs out']);
     expect(hits('ONTO another')).toEqual(['commits: Shape the history']);
   });
 
   it('finds a chapter by the screen it links to', () => {
-    expect(hits('open branches')).toEqual(['commits', 'storage']);
+    expect(hits('open branches')).toEqual(['commits']);
   });
 
   it('finds the rail, the tools and the rebase prompt by their names', () => {

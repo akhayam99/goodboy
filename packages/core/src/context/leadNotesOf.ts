@@ -3,7 +3,9 @@ import { LEAD_NOTES_BUDGETS, PREAMBLE_SLOT_TOTAL_BUDGET } from './budgets';
 import { shareRoomOf, type RoomPart, type SharedRoom } from './shareRoomOf';
 import { LEAD_SUMMARY_HEADINGS } from './slots';
 import { leadSectionBodyOf } from './leadSectionBodyOf';
+import { UNKNOWN_VOICES, type NoteVoices } from './noteVoices';
 import { parseSummaryDocument } from './summary-document';
+import { voicedTextOf } from './voicedTextOf';
 
 const NOTES_TITLE = 'NOTES FROM EARLIER TURNS (rewritten after every turn, the user can edit them)';
 const NOTES_HEAD = `${NOTES_TITLE}\n\n`;
@@ -12,6 +14,7 @@ export type LeadNoteKey = keyof typeof LEAD_NOTES_BUDGETS;
 
 const NOTE_PRIORITY = [
   'goal',
+  'ruled',
   'decided',
   'constraints',
   'failed',
@@ -22,6 +25,7 @@ const NOTE_PRIORITY = [
 type Params = {
   readonly slots: ReadonlyArray<ContextSlot>;
   readonly isGoalShown?: boolean;
+  readonly voices?: NoteVoices;
 };
 
 type SlotParams = {
@@ -45,14 +49,46 @@ const isLeadSummary = ({ text }: TextParams): boolean =>
     ),
   );
 
-export const leadNotesOf = ({ slots, isGoalShown = true }: Params): SharedRoom<LeadNoteKey> => {
+type OwnParams = {
+  readonly voices: NoteVoices;
+};
+
+type HeadingParams = {
+  readonly heading: string;
+};
+
+const ownNoteKeysOf = ({ voices }: OwnParams): ReadonlyArray<LeadNoteKey> => {
+  const isOwnHeading = ({ heading }: HeadingParams): boolean =>
+    voices.ownHeadings.some((own) => own.trim().toLowerCase() === heading.toLowerCase());
+  return [
+    'ruled',
+    ...(voices.ownKeys.includes('goal') ? (['goal'] as const) : []),
+    ...(voices.ownKeys.includes('open_questions') ? (['questions'] as const) : []),
+    ...(isOwnHeading({ heading: LEAD_SUMMARY_HEADINGS.constraints })
+      ? (['constraints'] as const)
+      : []),
+    ...(isOwnHeading({ heading: LEAD_SUMMARY_HEADINGS.failed }) ? (['failed'] as const) : []),
+  ];
+};
+
+export const leadNotesOf = ({
+  slots,
+  isGoalShown = true,
+  voices = UNKNOWN_VOICES,
+}: Params): SharedRoom<LeadNoteKey> => {
+  const decisions = slotValueOf({ slots, key: 'decisions' });
+  const ruled = decisions.trim() === '' ? '' : (voices.decided?.own ?? '');
+  const decided = decisions.trim() === '' ? '' : (voices.decided?.noted ?? decisions);
   const summary = slotValueOf({ slots, key: 'last_output_summary' });
   const isLead = isLeadSummary({ text: summary });
   const notes: ReadonlyArray<Omit<RoomPart<LeadNoteKey>, 'share'>> = [
     ...(isGoalShown
       ? ([{ key: 'goal', title: 'Goal', value: slotValueOf({ slots, key: 'goal' }) }] as const)
       : []),
-    { key: 'decided', title: 'Decided', value: slotValueOf({ slots, key: 'decisions' }) },
+    ...(ruled === ''
+      ? []
+      : ([{ key: 'ruled', title: 'Decided by the user', value: ruled }] as const)),
+    { key: 'decided', title: 'Decided', value: decided },
     {
       key: 'constraints',
       title: 'Constraints you stated',
@@ -81,5 +117,6 @@ export const leadNotesOf = ({ slots, isGoalShown = true }: Params): SharedRoom<L
     order: NOTE_PRIORITY,
     total: PREAMBLE_SLOT_TOTAL_BUDGET - NOTES_HEAD.length,
   });
-  return { text: `${NOTES_HEAD}${room.text}`, parts: room.parts };
+  const text = voicedTextOf({ parts: room.parts, ownKeys: ownNoteKeysOf({ voices }) });
+  return { text: `${NOTES_HEAD}${text}`, parts: room.parts };
 };

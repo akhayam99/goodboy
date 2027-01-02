@@ -78,12 +78,17 @@ const SEEDS = {
   away: seedOf({ variant: 'away' }),
 } as const satisfies Readonly<Record<Variant, () => void>>;
 
-const WorktreePlaceScene = ({ variant }: Props) => (
-  <SettingsFrame focus={{ scope: 'app', section: 'storage' }} seed={SEEDS[variant]} />
+type SceneProps = Props & {
+  readonly section?: 'devtools' | 'storage';
+};
+
+const WorktreePlaceScene = ({ variant, section = 'devtools' }: SceneProps) => (
+  <SettingsFrame focus={{ scope: 'app', section }} seed={SEEDS[variant]} />
 );
 
 export const WORKTREE_PLACE_SCENES = {
   'worktree-place-default': () => <WorktreePlaceScene variant="default" />,
   'worktree-place-chosen': () => <WorktreePlaceScene variant="chosen" />,
   'worktree-place-away': () => <WorktreePlaceScene variant="away" />,
+  'worktree-place-away-folder': () => <WorktreePlaceScene variant="away" section="storage" />,
 };

@@ -513,6 +513,23 @@ either, so only the current workspace's rows carry those decisions. The Mac
 reads the transcript of a blocked agent in the background, so the permission ask
 appears a moment after the agent blocks.
 
+The Mac builds projections only for somebody who can read them: while the
+identity file holds a phone (`priorPhoneCount` of `bridge_link_hint`) or while the
+iPhone page is open. `startCompanionProjections` asks at launch, every 5 seconds
+until the bridge answers, and again each time `bridge://phones-changed` says that a
+phone connected or was removed, whichever window did it. With no phone nothing is
+built. `scopeOfState` hands the stage of each session the state of the store itself,
+so the phone and the board share one derivation.
+
+What the Mac shows never waits for a phone. `startSessionReads`
+(`features/session/background/`) reads after the first paint, in the main window:
+the documents and the answers of every live session with one query each
+(`loadDocumentsOfSessions`, `loadAnswersOfSessions`), the chat lists, and the
+transcript of an agent that waits for an answer. Who needs the documents asks for
+them too: the board (`useBoardDocuments`), Voice before it looks up a document by
+name (`resolveWithDocuments`), and a planner turn before its prompt is built
+(`buildTurnPrompt`).
+
 While the main window is open it publishes at least every four seconds. When no
 call reached the bridge for 10 seconds (the window reloaded or closed) the
 phone gets `0x0C` with `isOpen: false` and draws "Goodboy is not open on your

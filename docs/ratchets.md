@@ -59,8 +59,9 @@ zero when none did. The maintainer lists a ledger or a section with rule
 
 - `pnpm run check:rules` runs the forbidden-pattern rules on a file list and
   prints `rules ok`, or one line per new offense with the fix. `--staged`
-  reads the index (the pre-commit hook runs it), the default reads the
-  branch diff against `origin/main`, `--all` reads the whole tree. The rule
+  reads the index (the pre-commit hook runs it), the default reads every
+  change since `origin/main`, committed or not, new files included, `--all`
+  reads the whole tree. Any other argument is an error. The rule
   table is `scripts/rules/forbiddenPatterns.mjs`; `forbidden-patterns.test.ts`
   runs the same table over the whole tree.
 - `pnpm run check:baselines` compares every `*.baseline.json`, `eslint-suppressions.json` and every
@@ -102,7 +103,9 @@ A new file at a recycled path therefore never inherits an old allowance. A key
 is read as a path when it ends in a source or config extension, relative to the
 repo root or to `apps/desktop/src`, and `@/` stands for `apps/desktop/src`.
 
-CI runs both in the `checks` job. The names lock has its own check, below.
+CI runs both in the `checks` job. The names lock has its own check, below. The typed
+lint runs in two jobs of its own (`lint:ts --part 1/2`), and each judges the entries of
+`eslint-suppressions.json` for the files it lints.
 
 ## The names lock
 
@@ -329,8 +332,9 @@ Three tests guard a value, not a count.
 ## Add or lower a ratchet
 
 - A cleanup that removes occurrences regenerates its baseline in the same
-  commit: `GOODBOY_UPDATE_BASELINE=1 pnpm --filter @goodboy/desktop exec vitest run src/__tests__/regressions/forbidden-patterns.test.ts`.
-  Read the diff: every number must fall.
+  commit: `GOODBOY_UPDATE_BASELINE=1 pnpm --filter @goodboy/desktop exec vitest run src/__tests__/regressions/<guard>.test.ts`.
+  The run puts a file back and exits with 1 when one of its counts went up,
+  unless `baseline-exceptions.json` lists the raise.
 - A new rule goes in `scripts/rules/forbiddenPatterns.mjs` with a `hint` that
   names the fix, a flagged and an allowed case in the `FIXTURES` table of
   `scripts/rules/forbiddenPatterns.test.mjs` (a rule id without a row fails

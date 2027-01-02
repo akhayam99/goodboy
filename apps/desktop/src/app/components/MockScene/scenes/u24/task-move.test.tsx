@@ -18,7 +18,6 @@ import {
 } from '../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U24_TASK_MOVE_SCENES } from './task-move';
 
 beforeAll(async () => {
@@ -65,15 +64,6 @@ const mount = async (name: string): Promise<Element> => {
 };
 
 describe('the task move scenes', () => {
-  it('registers both scenes for the capture', () => {
-    expect(Object.keys(U24_TASK_MOVE_SCENES).sort()).toEqual([
-      'taskmove-issuepage',
-      'taskmove-menu',
-    ]);
-    expect(MOCK_SCENES['taskmove-menu']).toBe(U24_TASK_MOVE_SCENES['taskmove-menu']);
-    expect(MOCK_SCENES['taskmove-issuepage']).toBe(U24_TASK_MOVE_SCENES['taskmove-issuepage']);
-  });
-
   it('taskmove-menu opens Move to on the key, with the branches the task can go to', async () => {
     await mount('taskmove-menu');
 

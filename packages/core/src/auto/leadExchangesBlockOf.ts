@@ -1,3 +1,7 @@
+import { stripControlMarkers } from '../context/marker-parsing';
+import { cutAtWord } from '../cutAtWord';
+import { quotesTextOf } from '../quotesTextOf';
+import { saidPartsOf } from '../saidPartsOf';
 import { AUTO_LEAD_EXCHANGE_CHARS, AUTO_LEAD_EXCHANGES } from './limits';
 
 export type LeadExchange = Readonly<{
@@ -36,8 +40,16 @@ const withoutBlocksOf = ({ text }: TextParams): string => {
 const clippedOf = ({ text }: TextParams): string => {
   const flat = withoutBlocksOf({ text }).trim();
   return flat.length > AUTO_LEAD_EXCHANGE_CHARS
-    ? `${flat.slice(0, AUTO_LEAD_EXCHANGE_CHARS)}...`
+    ? `${cutAtWord({ text: flat, max: AUTO_LEAD_EXCHANGE_CHARS })}...`
     : flat;
+};
+
+const exchangeWordsOf = ({ text }: TextParams): string => {
+  const { own, quotes } = saidPartsOf({ text });
+  const said = clippedOf({ text: own });
+  return [said, quotesTextOf({ quotes, max: Math.max(0, AUTO_LEAD_EXCHANGE_CHARS - said.length) })]
+    .filter((part) => part !== '')
+    .join('\n');
 };
 
 export const leadExchangesBlockOf = ({ exchanges }: LeadExchangesParams): string => {
@@ -46,10 +58,10 @@ export const leadExchangesBlockOf = ({ exchanges }: LeadExchangesParams): string
     return '';
   }
   const lines = kept.flatMap(({ user, reply }, index) => {
-    const answer = reply === null ? '' : clippedOf({ text: reply });
+    const answer = reply === null ? '' : clippedOf({ text: stripControlMarkers(reply) });
     return [
       `${index + 1}. The user wrote:`,
-      clippedOf({ text: user }),
+      exchangeWordsOf({ text: user }),
       ...(answer === '' ? [] : ['You answered:', answer]),
     ];
   });

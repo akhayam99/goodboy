@@ -1,4 +1,5 @@
 import { closedFrameOf } from '../closedFrameOf';
+import { cutAtWord } from '../cutAtWord';
 
 const EMPTY_PLACEHOLDER = '·';
 const CUT_MARK = '\n- ...';
@@ -72,7 +73,7 @@ const sentPartOf = <Key extends string>({ part, room }: CutParams<Key>): SentPar
   }
   const kept =
     count === 0
-      ? [(keptFirst[0] ?? '').slice(0, Math.max(0, lineRoom))]
+      ? [cutAtWord({ text: keptFirst[0] ?? '', max: Math.max(0, lineRoom) })]
       : keptFirst.slice(0, count);
   const rest = keptFirst.slice(count);
   const sent = isNewestLast ? kept.reverse() : kept;

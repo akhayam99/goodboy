@@ -592,6 +592,7 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/session/components/ContextDrawer/SlotSourceActions.tsx': ['contextSlot'],
   'features/session/components/MountRowMenuButton.tsx': ['mount'],
   'app/components/WorkspacePage/WorkspaceActions.tsx': ['workspacePage'],
+  'app/components/MainRegion/stage/StagePlaceActions.tsx': ['stagePlace'],
   'features/providers/components/ProviderStudio/WeightsBand/WeightModelRow.tsx': ['model'],
   'features/terminal/components/TerminalRunMenu/RunMenuRowMenu.tsx': ['savedCommand'],
   'features/workflows/components/WorkflowStudio/WorkflowEditor/EditorMenu.tsx': ['workflow'],

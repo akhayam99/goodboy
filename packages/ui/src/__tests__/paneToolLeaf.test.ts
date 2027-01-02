@@ -181,7 +181,8 @@ describe('pane tool leaf limits', () => {
       weights: [(room - 8 - 200) / (room - 8), 200 / (room - 8)],
     });
     expect(paneFitOf({ tree: column, width: 900, height: room })).toBe('fits');
-    expect(paneFitOf({ tree: column, width: 900, height: room - 20 })).toBe('short');
+    expect(paneFitOf({ tree: column, width: 900, height: 320 + 8 + 200 })).toBe('fits');
+    expect(paneFitOf({ tree: column, width: 900, height: 320 + 8 + 180 })).toBe('short');
     const wide = 400 + PANE_LIMITS.gapPx + 320;
     const row = paneWithWeights({
       tree: paneInsertToolBeside({

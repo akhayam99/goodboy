@@ -264,7 +264,12 @@ export const planTurnFallback = ({
   cliVersions,
   learned,
 }: Params): TurnFallbackPlan | null => {
-  if (attempt >= MAX_ATTEMPTS || failure === 'other' || failure === 'timeout') {
+  if (
+    attempt >= MAX_ATTEMPTS ||
+    failure === 'other' ||
+    failure === 'timeout' ||
+    failure === 'context_full'
+  ) {
     return null;
   }
   const candidateProviders = taskModelProviderPool({

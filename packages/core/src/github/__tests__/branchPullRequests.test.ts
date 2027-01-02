@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { listPrsForBranches } from '../branchPullRequests';
 import type { GhRunner } from '../gh';
+import { isGithubUnreachable } from '../isGithubUnreachable';
 
 const node = (overrides: Record<string, unknown>) => ({
   number: 1,
@@ -161,6 +162,24 @@ describe('listPrsForBranches', () => {
     });
 
     expect(result).toBeNull();
+  });
+
+  it('throws when GitHub cannot be reached, so the caller does not ask once per branch', async () => {
+    const runner: GhRunner = {
+      run: vi.fn(async () => ({
+        stdout: '',
+        stderr: 'error connecting to api.github.com',
+        exitCode: 1,
+      })),
+    };
+
+    const asked = listPrsForBranches({
+      runner,
+      repo: 'harborline/ledger-core',
+      branches: ['ak/one'],
+    });
+
+    await expect(asked).rejects.toSatisfy((error: unknown) => isGithubUnreachable({ error }));
   });
 
   it('returns null without asking for a malformed slug or no branches', async () => {

@@ -29,6 +29,7 @@ type Props = {
   readonly projects: ReadonlyArray<MailProjectRef>;
   readonly isCheckAsked: boolean;
   readonly actions: MailActions;
+  readonly onBack: () => void;
   readonly takeAct: () => boolean;
   readonly onOpen: MailOpen;
 };
@@ -40,6 +41,7 @@ export const MailReaderPane = ({
   projects,
   isCheckAsked,
   actions,
+  onBack,
   takeAct,
   onOpen,
 }: Props) => {
@@ -79,7 +81,7 @@ export const MailReaderPane = ({
   }
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <MailReaderBar entry={entry} actions={actions} onOpen={onOpen} />
+      <MailReaderBar entry={entry} actions={actions} onOpen={onOpen} onBack={onBack} />
       <ScrollFade className="min-h-0 flex-1" viewportClassName="pb-default">
         <PageColumn width="measure">
           <article className="flex w-full min-w-0 max-w-150 flex-col gap-default">

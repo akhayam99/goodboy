@@ -15,8 +15,6 @@ vi.mock('../../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { MOCK_SCENES } from '../../registry';
-import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -49,17 +47,6 @@ const mount = ({ name }: MountParams) => {
 };
 
 describe('rail order and badge scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U28_RAIL_ORDER_BADGE_SCENES).sort()).toEqual([
-      'session-tools-order',
-      'session-tools-quiet',
-      'session-tools-signal',
-    ]);
-    for (const name of Object.keys(U28_RAIL_ORDER_BADGE_SCENES)) {
-      expect(MOCK_SCENES[name]).toBe(U28_RAIL_ORDER_BADGE_SCENES[name]);
-    }
-  });
-
   it('session-tools-order reads the terminal, the browser, monitoring, ask and Fido, with no heading above them', () => {
     mount({ name: 'session-tools-order' });
 
@@ -100,15 +87,4 @@ describe('rail order and badge scenes', () => {
     );
     expect(toolbar.textContent).toBe('TerminalBrowserMonitoringAskFido');
   });
-
-  it.each(Object.keys(U28_RAIL_ORDER_BADGE_SCENES))(
-    '%s has no accessibility violation',
-    async (name) => {
-      const container = mount({ name });
-
-      const { violations } = await runA11yCheck(container);
-
-      expect(violations.map((violation) => violation.id)).toEqual([]);
-    },
-  );
 });

@@ -23,12 +23,7 @@ import { KIND_TO_ROLE } from '../../../features/session/agent-kind';
 import { contextWarningOf } from './contextLoad/contextWarningOf';
 import { lastTurnTokensOf } from './contextLoad/lastTurnTokensOf';
 import { joinDeliveryParts } from '@goodboy/core/auto';
-import {
-  buildPriorTurnsBlock,
-  contextPreambleParts,
-  getModelContextWindow,
-  PRIOR_TURNS_BUDGET_TOKENS,
-} from './preamble';
+import { buildPriorTurnsBlock, contextPreambleParts, PRIOR_TURNS_BUDGET_TOKENS } from './preamble';
 import { handoffNoticeMessage } from './handoffNoticeMessage';
 import { figmaFrameReach } from '../../../features/session/figmaLink/figmaFrameReach';
 import { FIGMA_FRAME_SLOT_KEY } from '../../../features/session/figmaLink/figmaFrameSlotKey';
@@ -38,6 +33,7 @@ import { attachmentAbsolutePathOf } from '../attachments/attachmentAbsolutePathO
 import { buildGoalAttachmentsBlock } from './turnHelpers';
 import { hintImagesForStep } from './hintImages/hintImagesForStep';
 import { resolveTurnAudience } from './turnAudience';
+import { loadNoteVoices } from '../../runtime/outsideText/loadNoteVoices';
 import { framedSlotsOf } from '../../runtime/outsideText/framedSlotsOf';
 import { briefSlotsOf } from './sharedContext/briefSlotsOf';
 import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
@@ -54,10 +50,14 @@ import type { StartedTurn } from './startTurnRun';
 import { selectBlockedModels } from '../providers/selectBlockedModels';
 import { activePlanOf } from './activePlanOf';
 import { isLeadResumeOf } from './leadResume/isLeadResumeOf';
+import { isSessionRenewalDue } from './leadResume/isSessionRenewalDue';
+import { leadMemoryNoteOf } from './leadResume/leadMemoryNoteOf';
+import { isWholeTextDue } from './leadResume/isWholeTextDue';
 import { leadResumePromptOf } from './leadResume/leadResumePromptOf';
 import { resumeSessionIdOf } from './importedHistory/resumeSessionIdOf';
 import { isHistoryReplayed } from './priorTurns/isHistoryReplayed';
 import { replayedEventsOf } from './priorTurns/replayedEventsOf';
+import { workSoFarBlockOf } from './priorTurns/workSoFarBlockOf';
 
 type Params = Readonly<{
   get: GetFn;
@@ -126,13 +126,33 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   const agentRowEarly =
     (get().sessionPhaseRuns[sessionId] ?? []).find((s) => s.id === activeAgentId) ?? null;
   const earlyAgentKind = turnAgentKind;
-  const isLeadResume = isLeadResumeOf({
+  const isLeadResumable = isLeadResumeOf({
     input: ctx.input,
     agent: agentRowEarly,
     provider,
     kind: earlyAgentKind,
   });
-  if (isLeadResume && ctx.input.leadResumeContent !== undefined) {
+  const isRenewed =
+    isLeadResumable &&
+    (await isSessionRenewalDue({ get, sessionId, agentId: activeAgentId, provider, model }));
+  const isLeadResume = isLeadResumable && !isRenewed;
+  const memoryNote = leadMemoryNoteOf({
+    input: ctx.input,
+    kind: earlyAgentKind,
+    agent: agentRowEarly,
+    provider,
+    isRenewed,
+  });
+  if (memoryNote !== null) {
+    get().appendTurnEvent(activeAgentId, sessionId, {
+      kind: 'decision_note',
+      runId: ctx.runId,
+      ...memoryNote,
+      at: ctx.now(),
+    });
+  }
+  const isNewsEnough = isLeadResume && !(await isWholeTextDue({ get, agentId: activeAgentId }));
+  if (isNewsEnough && ctx.input.leadResumeContent !== undefined) {
     resolvedPrompt = leadResumePromptOf({
       prompt: resolvedPrompt,
       content: ctx.input.content,
@@ -170,9 +190,16 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   const isFigmaStillLinked =
     get().sessionSlots[sessionId]?.find((slot) => slot.key === FIGMA_FRAME_SLOT_KEY)?.value ===
     figmaFrameUrl;
+  const voices = await loadNoteVoices({
+    get,
+    sessionId,
+    agentId: activeAgentId,
+    slots: get().sessionSlots[sessionId] ?? [],
+  });
   const contextPreamble = joinDeliveryParts({
     parts: contextPreambleParts({
       sharedSlots,
+      voices,
       contextItems: audience.items,
       isLead: confinedRole === AUTO_CONFINED_ROLE,
       figmaFrameUrl: isFigmaStillLinked ? figmaFrameUrl : null,
@@ -273,15 +300,23 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     resumeSessionId,
     isSessionLost,
   });
-  const priorTurns = isReplayed
-    ? buildPriorTurnsBlock({
-        transcripts: replayedEventsOf({
-          provider,
-          events: await fullTranscriptOf({ get, agentId: activeAgentId }),
-        }),
-        maxTokens: PRIOR_TURNS_BUDGET_TOKENS,
+  const replayedEvents = isReplayed
+    ? replayedEventsOf({
+        provider,
+        events: await fullTranscriptOf({ get, agentId: activeAgentId }),
       })
     : null;
+  const priorTurns =
+    replayedEvents === null
+      ? null
+      : buildPriorTurnsBlock({
+          transcripts: replayedEvents,
+          maxTokens: PRIOR_TURNS_BUDGET_TOKENS,
+        });
+  const workSoFar =
+    replayedEvents === null
+      ? ''
+      : workSoFarBlockOf({ events: replayedEvents, workingDir: ctx.workingDir });
 
   const agentRowForVerbosity =
     (get().sessionPhaseRuns[sessionId] ?? []).find((r) => r.id === activeAgentId) ?? null;
@@ -292,6 +327,9 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     'normal';
   const verbosityHint = verbosityDirective(effectiveVerbosity);
   const handoffMessage = resolvedPrompt;
+  if (earlyAgentKind === 'planner' && get().sessionArtifacts[sessionId] === undefined) {
+    await get().loadSessionArtifacts(sessionId);
+  }
   const currentPlan =
     earlyAgentKind === 'planner' ? activePlanOf({ get, sessionId, agentId: activeAgentId }) : null;
   const handoffBodyLayers: HandoffBodyLayers = {
@@ -301,7 +339,7 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     clusterBoundary,
     currentPlan: currentPlan === null ? '' : renderCurrentPlan(currentPlan),
     goalAttachments: goalAttachmentsBlock,
-    priorTurns: priorTurns?.text ?? '',
+    priorTurns: [priorTurns?.text ?? '', workSoFar].filter((block) => block !== '').join('\n\n'),
     verbosity: verbosityHint,
   };
   resolvedPrompt = composeHandoffBody(handoffBodyLayers);
@@ -342,7 +380,7 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
             runIds: get().agentRunHistory[activeAgentId] ?? [],
             provider,
           }),
-    window: getModelContextWindow(model),
+    model,
   });
   if (warning !== null) {
     void get()

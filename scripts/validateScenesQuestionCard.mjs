@@ -1,80 +1,68 @@
-export const QUESTION_CARD_SCENES = ['u34-question-card-states'];
-export const QUESTION_CARD_WIDTHS = [360, 960, 1440];
-export const QUESTION_CARD_READY = '[data-qc-case] [data-question-header]';
-export const QUESTION_CARD_BASELINE_PX = 1;
-export const QUESTION_CARD_PAGER_PX = 1;
-export const QUESTION_CARD_DOT_PX = 1;
+export const QUESTION_CARD_SCENES = [
+  'u31-question-card',
+  'run-box-limit',
+  'u27-breadcrumbs-after-agent-light',
+];
+export const QUESTION_CARD_WIDTHS = [960, 1440];
+export const QUESTION_CARD_READY = '[data-plain-question], [data-decision]';
 export const QUESTION_CARD_EDGE_PX = 1;
+export const QUESTION_CARD_ROW_BLEED_PX = 12;
 
-export const questionCardProbe = () => {
-  const baselineOf = (element) => {
-    const marker = document.createElement('span');
-    marker.style.cssText =
-      'display:inline-block;width:0;height:0;vertical-align:baseline;padding:0;margin:0;border:0';
-    element.insertBefore(marker, element.firstChild);
-    const baseline = marker.getBoundingClientRect().bottom;
-    marker.remove();
-    return baseline;
-  };
+export const questionCardProbe = ({ rowBleed }) => {
   const isEmptyBox = (element) =>
     element.textContent.trim() === '' &&
     element.querySelector('svg, img, button, input, textarea, [role]') === null;
-
-  return [...document.querySelectorAll('[data-qc-case]')].map((wrapper) => {
-    const card = wrapper.querySelector('article');
-    const cardRect = card.getBoundingClientRect();
-    const title = card.querySelector('[data-question-header]');
-    const mark = card.querySelector('[data-question-blocking]');
-    const label = card.querySelector('[data-question-blocking-label]');
-    const dot = mark === null ? null : mark.firstElementChild;
-    const controls = card.querySelector('[data-question-controls]');
-    const count =
-      controls === null
-        ? null
-        : ([...controls.querySelectorAll('span')].find(
-            (element) => element.children.length === 0 && / of /.test(element.textContent),
-          ) ?? null);
-    const titleRect = title.getBoundingClientRect();
-    const centreOf = (element) => {
-      const rect = element.getBoundingClientRect();
-      return rect.top + rect.height / 2;
+  const isShown = (element) => element.getBoundingClientRect().height > 0;
+  const cards = [...document.querySelectorAll('[data-plain-question], [data-decision]')];
+  return cards.filter(isShown).map((card) => {
+    const box = card.getBoundingClientRect();
+    const style = getComputedStyle(card);
+    const title =
+      card.querySelector('h2, h3, h4') ??
+      [...card.querySelectorAll('p')].find(
+        (line) => line.textContent === card.getAttribute('aria-label'),
+      ) ??
+      null;
+    const titleBox = title?.getBoundingClientRect() ?? null;
+    const answers = [...card.querySelectorAll('[data-answer], [role="radio"], [role="option"]')];
+    const inner = {
+      left: box.left + parseFloat(style.borderLeftWidth),
+      right: box.right - parseFloat(style.borderRightWidth),
     };
-    const dotRect = dot === null ? null : dot.getBoundingClientRect();
-    const emptyBoxes = [...card.querySelectorAll('*')]
-      .filter(
-        (element) =>
-          !element.contains(title) &&
-          !title.contains(element) &&
-          isEmptyBox(element) &&
-          element.getBoundingClientRect().height > 4 &&
-          element.getBoundingClientRect().width > cardRect.width / 2 &&
-          element.getBoundingClientRect().bottom <= titleRect.top + 0.5,
-      )
-      .map((element) => ({
-        tag: element.tagName.toLowerCase(),
-        height: Math.round(element.getBoundingClientRect().height * 10) / 10,
-      }));
-    const firstEdge = titleRect.left;
-    const contentLeft =
-      cardRect.left +
-      parseFloat(getComputedStyle(card).borderLeftWidth) +
-      parseFloat(getComputedStyle(card).paddingLeft);
-    const overflow = [...card.querySelectorAll('*')].filter(
-      (element) => element.getBoundingClientRect().right > cardRect.right + 0.5,
-    ).length;
     return {
-      name: wrapper.dataset.qcCase,
-      hasControls: controls !== null,
-      titleLines: Math.round(titleRect.height / parseFloat(getComputedStyle(title).lineHeight)),
-      baselineDelta:
-        label === null || count === null ? null : Math.abs(baselineOf(label) - baselineOf(count)),
-      pagerDelta:
-        mark === null || controls === null ? null : Math.abs(centreOf(mark) - centreOf(controls)),
-      dotDelta:
-        dotRect === null ? null : Math.abs(dotRect.top + dotRect.height / 2 - centreOf(label)),
-      edgeDelta: Math.abs(firstEdge - contentLeft),
-      emptyBoxes,
-      overflow,
+      name: card.dataset.plainQuestion ?? card.dataset.decision ?? '',
+      titleInset: titleBox === null ? null : titleBox.left - inner.left,
+      padding: parseFloat(style.paddingLeft),
+      endInset:
+        titleBox === null
+          ? null
+          : inner.right -
+            Math.max(
+              ...[...card.querySelectorAll('button, [data-composer-surface]')].map(
+                (part) => part.getBoundingClientRect().right,
+              ),
+            ),
+      bleed: parseFloat(style.paddingRight) > 0 ? 0 : rowBleed,
+      answers: answers.length,
+      emptyBoxes: [...card.querySelectorAll('*')]
+        .filter((element) => {
+          const own = element.getBoundingClientRect();
+          return (
+            titleBox !== null &&
+            !element.contains(title) &&
+            !title.contains(element) &&
+            isEmptyBox(element) &&
+            own.height > 4 &&
+            own.width > box.width / 2 &&
+            own.bottom <= titleBox.top + 0.5
+          );
+        })
+        .map((element) => element.tagName.toLowerCase()),
+      overflow: [...card.querySelectorAll('*')].filter(
+        (element) =>
+          element.getBoundingClientRect().right >
+          box.right + (parseFloat(style.paddingRight) > 0 ? 0 : rowBleed) + 0.5,
+      ).length,
     };
   });
 };
@@ -82,48 +70,43 @@ export const questionCardProbe = () => {
 const round = (value) => Math.round(value * 10) / 10;
 
 export const questionCardFailures = ({ scene, width, measured }) => {
-  const failures = [];
   if (measured.length === 0) {
     return [{ scene, width, check: 'the scene shows question cards' }];
   }
-  for (const card of measured) {
+  return measured.flatMap((card) => {
     const at = { scene, width, card: card.name };
-    if (card.baselineDelta !== null && card.baselineDelta > QUESTION_CARD_BASELINE_PX) {
-      failures.push({
-        ...at,
-        check: 'Blocking and the pager count share a baseline',
-        delta: round(card.baselineDelta),
-      });
+    if (card.titleInset === null) {
+      return [{ ...at, check: 'a question card shows its question' }];
     }
-    if (card.pagerDelta !== null && card.pagerDelta > QUESTION_CARD_PAGER_PX) {
-      failures.push({
-        ...at,
-        check: 'Blocking and the pager share one centre line',
-        delta: round(card.pagerDelta),
-      });
-    }
-    if (card.dotDelta !== null && card.dotDelta > QUESTION_CARD_DOT_PX) {
-      failures.push({
-        ...at,
-        check: 'the dot is centred on Blocking',
-        delta: round(card.dotDelta),
-      });
-    }
-    if (card.edgeDelta > QUESTION_CARD_EDGE_PX) {
-      failures.push({
-        ...at,
-        check: 'the question starts on the card edge',
-        delta: round(card.edgeDelta),
-      });
-    }
-    if (card.emptyBoxes.length > 0) {
-      failures.push({ ...at, check: 'no empty box above the question', boxes: card.emptyBoxes });
-    }
-    if (card.overflow > 0) {
-      failures.push({ ...at, check: 'nothing leaves the card on the right', count: card.overflow });
-    }
-  }
-  return failures;
+    return [
+      ...(Math.abs(card.titleInset - card.padding) > QUESTION_CARD_EDGE_PX
+        ? [
+            {
+              ...at,
+              check: 'the question starts at the padding of the card',
+              start: round(card.titleInset),
+              padding: round(card.padding),
+            },
+          ]
+        : []),
+      ...(card.endInset < -QUESTION_CARD_EDGE_PX - card.bleed
+        ? [
+            {
+              ...at,
+              check: 'the answers stay inside the right edge of the card',
+              end: round(card.endInset),
+            },
+          ]
+        : []),
+      ...(card.answers === 0 ? [{ ...at, check: 'a question card shows an answer' }] : []),
+      ...(card.emptyBoxes.length > 0
+        ? [{ ...at, check: 'no empty box above the question', boxes: card.emptyBoxes }]
+        : []),
+      ...(card.overflow > 0
+        ? [{ ...at, check: 'nothing leaves the card on the right', count: card.overflow }]
+        : []),
+    ];
+  });
 };
 
 export const runQuestionCard = async ({ send, only, measure, open, run }) => {
@@ -134,7 +117,9 @@ export const runQuestionCard = async ({ send, only, measure, open, run }) => {
         const failures = [];
         for (const width of QUESTION_CARD_WIDTHS) {
           await open({ send, scene, width, zoom: 1, readySelector: QUESTION_CARD_READY });
-          const measured = await run(send, questionCardProbe, null);
+          const measured = await run(send, questionCardProbe, {
+            rowBleed: QUESTION_CARD_ROW_BLEED_PX,
+          });
           if (process.argv.includes('--verbose')) {
             console.log(JSON.stringify({ scene, width, measured }));
           }

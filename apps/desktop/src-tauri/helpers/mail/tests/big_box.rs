@@ -18,7 +18,10 @@ const ALL: [Verb; 8] = [
     Verb::Draft,
 ];
 const TOO_SLOW: i32 = -1712;
+const LOOKS_PER_MAIL: usize = 2;
 const HELPER_LIMIT: Duration = Duration::from_secs(40);
+const LONG_LISTS: [&str; 3] = ["allIds", "allDates", "allSizes"];
+const LOOK: &str = "set received to item place of my allDates\n";
 const STAND_IN: &str = include_str!("stand_in.applescript");
 const FROM_THE_INDEX: [&str; 3] = ["id", "date received", "message size"];
 const FROM_THE_MAIL: [&str; 6] = [
@@ -145,15 +148,21 @@ fn asked(stand: &Stand<'_>) -> Result<Vec<String>, i32> {
 }
 
 fn asked_in_turn(stand: &Stand<'_>) -> Result<Vec<String>, i32> {
-    let mut text = stood_in(Verb::Newest)?;
+    let said = said_by(&filled(stand)?, stand)?;
+    Ok(said.split("|r").map(str::to_string).collect())
+}
+
+fn filled(stand: &Stand<'_>) -> Result<String, i32> {
     let fill = format!(
         "on run argv\n\tmy fillStandIn({}, \"{}\", {})\n",
         stand.total, stand.shape, stand.coming
     );
-    text = text.replace("on run argv\n", &fill) + STAND_IN;
+    Ok(stood_in(Verb::Newest)?.replace("on run argv\n", &fill) + STAND_IN)
+}
+
+fn said_by(text: &str, stand: &Stand<'_>) -> Result<String, i32> {
     let args = ["|", "AAAA-1", "INBOX", &stand.most.to_string()].map(str::to_string);
-    let said = run(&text, &args)?;
-    Ok(said.split("|r").map(str::to_string).collect())
+    run(text, &args)
 }
 
 fn rows_of(lines: &[String]) -> Vec<Row> {
@@ -232,8 +241,27 @@ fn a_box_of_thousands_gives_its_newest_mails_in_any_order() {
     }
 }
 
+fn copies_a_long_list(line: &str) -> bool {
+    line.contains("item")
+        && LONG_LISTS
+            .iter()
+            .any(|list| line.contains(&format!("of {list}")))
+}
+
+fn looks_and_rows(stand: &Stand<'_>) -> (usize, Vec<Row>) {
+    let counted = format!("set my looks to (my looks) + 1\n{LOOK}");
+    let text = filled(stand).unwrap().replace(LOOK, &counted).replace(
+        "return out as text",
+        "return (my looks as text) & \"|l\" & (out as text)",
+    );
+    let said = said_by(&format!("property looks : 0\n{text}"), stand).unwrap();
+    let (looks, rest) = said.split_once("|l").unwrap();
+    let lines: Vec<String> = rest.split("|r").map(str::to_string).collect();
+    (looks.parse().unwrap(), rows_of(&lines))
+}
+
 #[test]
-fn a_box_of_a_hundred_thousand_is_cut_inside_the_limit() {
+fn a_box_of_a_hundred_thousand_is_cut_by_looking_at_each_mail_about_once() {
     let stand = Stand {
         total: 100_000,
         shape: "mixed",
@@ -242,9 +270,27 @@ fn a_box_of_a_hundred_thousand_is_cut_inside_the_limit() {
     };
     let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
     let started = Instant::now();
-    let rows = rows_of(&asked_in_turn(&stand).unwrap());
+    let (looks, rows) = looks_and_rows(&stand);
+    let took = started.elapsed();
     assert_eq!((rows.len(), rows[499].id), (500, 500));
-    assert!(started.elapsed() < HELPER_LIMIT / 2);
+    assert!(looks >= stand.total, "{looks} looks");
+    assert!(looks < stand.total * LOOKS_PER_MAIL, "{looks} looks");
+    assert!(took < HELPER_LIMIT, "{took:?}");
+}
+
+#[test]
+fn no_loop_copies_a_long_list_to_read_one_mail() {
+    let script = script_of(Verb::Newest).unwrap();
+    assert!(script.contains(LOOK));
+    assert_eq!(script.lines().find(|line| copies_a_long_list(line)), None);
+    for slow in [
+        "set received to item place of allDates",
+        "set weight to item spot of allSizes",
+        "if (item (place + 1) of allIds) is wanted then",
+        "set oldest to item (item 1 of places) of allDates",
+    ] {
+        assert!(copies_a_long_list(slow), "{slow}");
+    }
 }
 
 #[test]

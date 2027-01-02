@@ -10,6 +10,7 @@ import {
   testsReadingOf,
   testsSelection,
 } from './ci-related-tests.mjs';
+import { LINT_PARTS } from './lint-ts.mjs';
 
 const WEBSITE_PATHS_READ_BY_TESTS = [
   'website/src/components/Logo.tsx',
@@ -56,7 +57,8 @@ const BASELINES_READ_BY_DOC_REFS = [
 ];
 
 export const MAX_RELATED_PATHS = 40;
-export const DESKTOP_SHARDS = 8;
+export const NEAR_STEPS = 3;
+export const DESKTOP_SHARDS = 12;
 
 export const isInertPath = ({ path }) =>
   !WEBSITE_PATHS_READ_BY_TESTS.includes(path) &&
@@ -85,7 +87,10 @@ export const isNarrowChange = ({ eventName, paths }) => {
   return live.length <= MAX_RELATED_PATHS && live.every((path) => isRelatedPath({ path }));
 };
 
-export const testScopeOf = ({ eventName, paths }) => {
+export const testScopeOf = ({ eventName, paths, isTreeTested = false }) => {
+  if (eventName === 'push' && isTreeTested) {
+    return 'none';
+  }
   if (!shouldRunTests({ eventName, paths })) {
     return 'none';
   }
@@ -106,16 +111,18 @@ export const lintScopeOf = ({ eventName, paths }) => {
 const shardsOf = ({ count }) =>
   Array.from({ length: count }, (_, index) => `${index + 1}/${count}`);
 
+export const lintPartsOf = ({ eventName, paths }) =>
+  lintScopeOf({ eventName, paths }) === 'all' ? shardsOf({ count: LINT_PARTS }) : ['changed files'];
+
 export const testPlanOf = ({ scope, selection }) => {
   const full = {
     tests: true,
     scope: 'full',
     desktopShards: shardsOf({ count: DESKTOP_SHARDS }),
-    zones: true,
     a11y: true,
   };
   if (scope === 'none') {
-    return { ...full, tests: false, scope: 'none', zones: false, a11y: false };
+    return { ...full, tests: false, scope: 'none', a11y: false };
   }
   if (scope === 'full' || selection === null) {
     return full;
@@ -132,7 +139,6 @@ export const testPlanOf = ({ scope, selection }) => {
     tests: true,
     scope: 'related',
     desktopShards: shardsOf({ count }),
-    zones: selection.zones.length > 0,
     a11y: selection.isA11yReached,
   };
 };
@@ -161,14 +167,14 @@ export const isBaselineFalling = ({ path, baseText, headText }) => {
 export const quickPlanOf = ({ paths, graphOf, isFallingOf }) => {
   const live = paths.filter((path) => !isInertPath({ path }) && !SUPPRESSIONS.test(path));
   if (live.length === 0) {
-    return { scope: 'none', isDocRefsRun: false, lines: [] };
+    return { scope: 'none', isDocRefsRun: false, lines: [], left: 0 };
   }
   const baselines = live.filter((path) => REGRESSION_BASELINE.test(path));
   const docs = live.filter((path) => !REGRESSION_BASELINE.test(path) && DOC_PATH.test(path));
   const rest = live.filter((path) => !baselines.includes(path) && !docs.includes(path));
   const isDocRefsRun =
     docs.length > 0 || baselines.some((path) => BASELINES_READ_BY_DOC_REFS.includes(path));
-  const fullPlan = { scope: 'full', isDocRefsRun, lines: [] };
+  const fullPlan = { scope: 'full', isDocRefsRun, lines: [], left: 0 };
   if (baselines.some((path) => !isFallingOf({ path }))) {
     return fullPlan;
   }
@@ -188,18 +194,19 @@ export const quickPlanOf = ({ paths, graphOf, isFallingOf }) => {
     ...readers.flatMap(({ tests }) => tests),
     ...docs.flatMap((path) => testsReadingOf({ graph, path })),
   ];
-  const related =
+  const linesWithin = ({ steps }) =>
     rest.length === 0
       ? []
-      : selectionLines({ selection: relatedSelection({ graph, changed: rest }) });
-  const lines = [
-    ...related,
+      : selectionLines({ selection: relatedSelection({ graph, changed: rest, steps }) });
+  const lines = new Set([
+    ...linesWithin({ steps: NEAR_STEPS }),
     ...selectionLines({ selection: testsSelection({ files: [...new Set(pinned)] }) }),
-  ];
+  ]);
   return {
     scope: 'related',
     isDocRefsRun,
-    lines: [...new Set(lines)],
+    lines: [...lines],
+    left: linesWithin({}).filter((line) => !lines.has(line)).length,
   };
 };
 
@@ -267,7 +274,9 @@ const runQuick = ({ base }) => {
     isFallingOf: isFallingSince({ base }),
   });
   const checks = plan.isDocRefsRun ? ['check doc-refs'] : [];
-  process.stdout.write([`scope ${plan.scope}`, ...checks, ...plan.lines].join('\n'));
+  process.stdout.write(
+    [`scope ${plan.scope}`, `left ${plan.left}`, ...checks, ...plan.lines].join('\n'),
+  );
 };
 
 const runCli = () => {
@@ -280,30 +289,25 @@ const runCli = () => {
   const paths = eventName === 'pull_request' ? readChangedPaths() : [];
   const changed = paths === null ? 'unknown' : paths.length;
   if (process.argv.includes('--lint')) {
-    const lint = lintScopeOf({ eventName, paths });
-    const files =
-      lint === 'all' ? [] : paths.filter((path) => LINTED_SOURCE.test(path) && existsSync(path));
-    console.log(`event=${eventName} changed=${changed} lint=${lint} files=${files.length}`);
-    writeOutputs({ lines: [`lint=${lint}`, 'files<<LINT_FILES_END', ...files, 'LINT_FILES_END'] });
+    printList({
+      files: (paths ?? []).filter((path) => LINTED_SOURCE.test(path) && existsSync(path)),
+    });
     return;
   }
-  const scope = testScopeOf({ eventName, paths });
-  const listFlag = ['--desktop-tests', '--zone-tests'].find((flag) => process.argv.includes(flag));
-  if (listFlag !== undefined) {
+  const isTreeTested = process.env.IS_TREE_TESTED === 'true';
+  const scope = testScopeOf({ eventName, paths, isTreeTested });
+  if (process.argv.includes('--desktop-tests')) {
     if (scope !== 'related') {
-      console.error(`ci-changes: ${listFlag} needs a related scope, this change is ${scope}`);
+      console.error(`ci-changes: --desktop-tests needs a related scope, this change is ${scope}`);
       process.exit(1);
     }
-    const selection = selectionFor({ scope, paths });
-    printList({ files: listFlag === '--desktop-tests' ? selection.desktop : selection.zones });
+    printList({ files: selectionFor({ scope, paths }).desktop });
     return;
   }
   const selection = selectionFor({ scope, paths });
   const plan = testPlanOf({ scope, selection });
   const related =
-    selection === null
-      ? ''
-      : ` desktop=${selection.desktop.length}/${selection.desktopTotal} zones=${selection.zones.length}`;
+    selection === null ? '' : ` desktop=${selection.desktop.length}/${selection.desktopTotal}`;
   console.log(
     `event=${eventName} changed=${changed} tests=${plan.tests} scope=${plan.scope} shards=${plan.desktopShards.length} a11y=${plan.a11y}${related}`,
   );
@@ -312,8 +316,8 @@ const runCli = () => {
       `tests=${plan.tests}`,
       `scope=${plan.scope}`,
       `desktop_shards=${JSON.stringify(plan.desktopShards)}`,
-      `zones=${plan.zones}`,
       `a11y=${plan.a11y}`,
+      `lint_parts=${JSON.stringify(lintPartsOf({ eventName, paths }))}`,
     ],
   });
 };

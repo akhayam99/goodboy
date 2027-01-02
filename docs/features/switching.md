@@ -39,9 +39,13 @@ While you drag, thin lines mark only the places that work, and only the ones nea
 
 Drag a pane by its head to move it the same way, or focus its grip and press an arrow key to swap it with the neighbor on that side. Close a pane and ⌘Z brings it back. The session keeps running. Opening beside, swapping and closing show no toast: the panes already show what changed.
 
-The pane that has the focus has a quiet outline. A maximized session shows a Restore icon in its head, and moving to another session puts the others back. A click that replaces the pane you are in can be undone with ⌘Z too, and a change that cannot happen says why in a short line over the panes.
+The pane that has the focus has a quiet outline. With two sessions on the page, the title of the one you last used stays dark, and a new terminal or browser tab belongs to it. A maximized session shows a Restore icon in its head, and moving to another session or page puts the others back. A click that replaces the pane you are in can be undone with ⌘Z too, and a change that cannot happen says why in a short line over the panes.
 
-When the window is too narrow for the panes, only the one you are in shows. The others wait, and come back when there is room again.
+**Terminal** and **Browser** go beside a session too, even when one session is open. Drag the tool by its head, or its button at the foot of the window, to the left or the top of the page, or choose **Move** in its menu. A session has **Move** in its own menu while it shares the page. Double click the line between two panes to give them the same size.
+
+The **Board**, **Tasks**, **Chat**, **Mail**, **Team** and **Calendar** go beside a session as well, or beside each other. Drag the sidebar row, Option-click it, or right click it and choose **Open beside**. A card you click opens in the pane of the session and the Board stays. A page opened from the sidebar takes the focus if it is already there, else it opens full and your panes wait.
+
+When the window is too narrow for the panes, the one you are in fills the page and a row above it names the others. Click a name to change pane. They all come back when there is room again.
 
 ### Now pill
 

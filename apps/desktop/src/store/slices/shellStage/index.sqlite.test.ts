@@ -71,7 +71,7 @@ const openNotifyBeside = () =>
   useAppStore.getState().openBesideOnStage({
     workspaceId: HARBORLINE,
     anchorId: LEDGER,
-    sessionId: NOTIFY,
+    viewId: NOTIFY,
     side: 'right',
     title: 'Notify relay',
   });
@@ -93,7 +93,7 @@ describe('the stage of a workspace', () => {
     const outcome = await useAppStore.getState().openBesideOnStage({
       workspaceId: HARBORLINE,
       anchorId: LEDGER,
-      sessionId: PAYMENTS,
+      viewId: PAYMENTS,
       side: 'bottom',
       title: 'Payments API',
     });
@@ -125,7 +125,7 @@ describe('the stage of a workspace', () => {
     const narrow = await useAppStore.getState().openBesideOnStage({
       workspaceId: HARBORLINE,
       anchorId: LEDGER,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       side: 'right',
       title: 'Notify relay',
       room: { width: 700, height: 700 },
@@ -140,7 +140,7 @@ describe('the stage of a workspace', () => {
     await openNotifyBeside();
     await useAppStore.getState().closeStageCell({
       workspaceId: HARBORLINE,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       title: 'Warn merchants before a payout hold',
     });
     expect(idsOnStage()).toEqual([]);
@@ -157,10 +157,10 @@ describe('the stage of a workspace', () => {
 
   it('forgets the maximized cell once it is closed', async () => {
     await openNotifyBeside();
-    useAppStore.getState().setStageMaximized({ workspaceId: HARBORLINE, sessionId: NOTIFY });
+    useAppStore.getState().setStageMaximized({ workspaceId: HARBORLINE, viewId: NOTIFY });
     await useAppStore.getState().closeStageCell({
       workspaceId: HARBORLINE,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       title: 'Warn merchants before a payout hold',
     });
     expect(useAppStore.getState().shellStageMaximized[HARBORLINE] ?? null).toBeNull();
@@ -170,13 +170,13 @@ describe('the stage of a workspace', () => {
     await openNotifyBeside();
     await useAppStore.getState().closeStageCell({
       workspaceId: HARBORLINE,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       title: 'Notify relay',
     });
     await useAppStore.getState().openBesideOnStage({
       workspaceId: HARBORLINE,
       anchorId: LEDGER,
-      sessionId: PAYMENTS,
+      viewId: PAYMENTS,
       side: 'left',
       title: 'Payments API',
     });
@@ -194,7 +194,7 @@ describe('the stage of a workspace', () => {
     try {
       await useAppStore.getState().closeStageCell({
         workspaceId: HARBORLINE,
-        sessionId: NOTIFY,
+        viewId: NOTIFY,
         title: 'Notify relay',
       });
       vi.setSystemTime(Date.now() + 60_000);
@@ -211,12 +211,14 @@ describe('the stage of a workspace', () => {
     await useAppStore.getState().openBesideOnStage({
       workspaceId: HARBORLINE,
       anchorId: NOTIFY,
-      sessionId: PAYMENTS,
+      viewId: PAYMENTS,
       side: 'right',
       title: 'Payments API',
     });
     const close = (sessionId: SessionId) =>
-      useAppStore.getState().closeStageCell({ workspaceId: HARBORLINE, sessionId, title: 'x' });
+      useAppStore
+        .getState()
+        .closeStageCell({ workspaceId: HARBORLINE, viewId: sessionId, title: 'x' });
     await close(PAYMENTS);
     const first = useAppStore.getState().undoStack.at(-1)?.id;
     await close(NOTIFY);
@@ -246,21 +248,21 @@ describe('the stage of a workspace', () => {
     await openNotifyBeside();
     await useAppStore
       .getState()
-      .showSessionOnStage({ workspaceId: HARBORLINE, targetId: NOTIFY, sessionId: PAYMENTS });
+      .showViewOnStage({ workspaceId: HARBORLINE, targetId: NOTIFY, viewId: PAYMENTS });
     expect(idsOnStage()).toEqual([LEDGER, PAYMENTS]);
 
     await useAppStore
       .getState()
-      .showSessionOnStage({ workspaceId: HARBORLINE, targetId: LEDGER, sessionId: PAYMENTS });
+      .showViewOnStage({ workspaceId: HARBORLINE, targetId: LEDGER, viewId: PAYMENTS });
     expect(idsOnStage()).toEqual([PAYMENTS, LEDGER]);
   });
 
   it('undoes a session shown in a cell when it came with a title', async () => {
     await openNotifyBeside();
-    await useAppStore.getState().showSessionOnStage({
+    await useAppStore.getState().showViewOnStage({
       workspaceId: HARBORLINE,
       targetId: NOTIFY,
-      sessionId: PAYMENTS,
+      viewId: PAYMENTS,
       title: 'Payments',
     });
     expect(idsOnStage()).toEqual([LEDGER, PAYMENTS]);
@@ -302,14 +304,14 @@ describe('the stage of a workspace', () => {
 
     await useAppStore.getState().closeStageCell({
       workspaceId: HARBORLINE,
-      sessionId: PAYMENTS,
+      viewId: PAYMENTS,
       title: 'Payments API',
     });
 
     expect(idsOnStage()).toEqual([]);
     const outcome = await useAppStore.getState().closeStageCell({
       workspaceId: HARBORLINE,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       title: 'Notify relay',
     });
     expect(outcome.isDone).toBe(false);

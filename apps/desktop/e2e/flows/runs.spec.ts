@@ -15,6 +15,7 @@ test('start a run from an issue and follow it to its first question', async ({ p
   await pressReady({ control: main.getByRole('button', { name: 'Start', exact: true }) });
   await expect(main.getByRole('heading', { name: 'New session' })).toBeVisible();
   await expect(main.getByRole('textbox', { name: 'Goal' })).toHaveValue(/post(s)? the credit/);
+  await expect(main.locator('[data-detail-card]')).toHaveCount(0);
   await pressReady({ control: main.getByRole('button', { name: 'Start', exact: true }) });
 
   await expect(main.getByRole('heading', { name: SESSION, level: 1 })).toBeVisible();

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DockCellContext } from '../dockCellContext';
 import { DockPanelHostContext, type DockPanelHost } from '../dockPanelHostContext';
+import type { DockPanelPlace } from '../dockPanelPlace';
 import { DockDragContext } from '../dockDragContext';
 import { DockTabsContext, type DockTabs } from '../dockTabsContext';
 import { Plus } from '../icons';
@@ -28,8 +29,13 @@ const tabsOf = (overrides: Partial<DockTabs> = {}): DockTabs => ({
   ...overrides,
 });
 
+const PLACES: ReadonlyArray<DockPanelPlace> = [
+  { side: 'right', isCurrent: true, target: { at: 'page' } },
+  { side: 'bottom', isCurrent: false, target: { at: 'bottom', index: 0 } },
+];
+
 const hostOf = (overrides: Partial<DockPanelHost> = {}): DockPanelHost => ({
-  bottomKeys: [],
+  placesOf: () => PLACES,
   isYielded: false,
   isMaximized: false,
   isHandedOver: false,
@@ -150,12 +156,17 @@ describe('DockPanelHead', () => {
     return screen.getByRole('menu');
   };
 
-  it('offers Move to the bottom and Maximize in one menu on a panel beside the page', () => {
+  const pickPlace = ({ name }: { readonly name: string }): void => {
+    fireEvent.click(within(openMore()).getByRole('menuitem', { name: 'Move' }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name }));
+  };
+
+  it('offers Move and Maximize in one menu on a panel beside the page', () => {
     const host = hostOf();
     headIn({ host });
 
-    expect(screen.queryByRole('button', { name: /^Move to|Maximize|Restore/ })).toBeNull();
-    fireEvent.click(within(openMore()).getByRole('menuitem', { name: /Move to the bottom/ }));
+    expect(screen.queryByRole('button', { name: /^Move|Maximize|Restore/ })).toBeNull();
+    pickPlace({ name: 'Bottom' });
     expect(host.onMove).toHaveBeenCalledWith({
       key: 'terminal',
       unit: 'panel',
@@ -166,24 +177,19 @@ describe('DockPanelHead', () => {
     expect(host.onMaximize).toHaveBeenCalledWith({ key: 'terminal' });
   });
 
-  it('offers Move to the right on a panel under the page', () => {
-    const host = hostOf({ bottomKeys: ['terminal'] });
+  it('moves nothing when the place picked is the one it has', () => {
+    const host = hostOf();
     headIn({ host });
 
-    fireEvent.click(within(openMore()).getByRole('menuitem', { name: /Move to the right/ }));
-    expect(host.onMove).toHaveBeenCalledWith({
-      key: 'terminal',
-      unit: 'panel',
-      target: { at: 'page' },
-      isKeyboard: true,
-    });
+    pickPlace({ name: 'Right' });
+    expect(host.onMove).not.toHaveBeenCalled();
   });
 
-  it('hides Move to when the region under the page is full', () => {
-    headIn({ host: hostOf({ bottomKeys: ['browser', 'ask'] }) });
+  it('hides Move when the panel has no other place', () => {
+    headIn({ host: hostOf({ placesOf: () => [] }) });
 
     const menu = openMore();
-    expect(within(menu).queryByRole('menuitem', { name: /^Move to/ })).toBeNull();
+    expect(within(menu).queryByRole('menuitem', { name: /^Move/ })).toBeNull();
     within(menu).getByRole('menuitem', { name: /Maximize/ });
   });
 
@@ -192,7 +198,7 @@ describe('DockPanelHead', () => {
     headIn({ host });
 
     const menu = openMore();
-    expect(within(menu).queryByRole('menuitem', { name: /^Move to/ })).toBeNull();
+    expect(within(menu).queryByRole('menuitem', { name: /^Move/ })).toBeNull();
     expect(within(menu).queryByRole('menuitem', { name: /Maximize/ })).toBeNull();
     fireEvent.click(within(menu).getByRole('menuitem', { name: /Restore/ }));
     expect(host.onRestore).toHaveBeenCalledTimes(1);
@@ -245,7 +251,7 @@ describe('DockPanelHead', () => {
     expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'More on the panel' }));
     const menu = screen.getByRole('menu');
-    within(menu).getByRole('menuitem', { name: /Move to the bottom/ });
+    within(menu).getByRole('menuitem', { name: 'Move' });
     within(menu).getByRole('menuitem', { name: /Maximize/ });
   });
 

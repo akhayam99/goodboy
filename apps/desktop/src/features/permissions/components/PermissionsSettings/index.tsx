@@ -12,6 +12,7 @@ import { hasIgnoredDeny } from '../../utils/providerSupport';
 import { SettingAnchor } from '../../../settings/settingRowAnchor';
 import { IgnoredDenyNotice } from './IgnoredDenyNotice';
 import { ProviderSupportTable } from './ProviderSupportTable';
+import { PERMISSION_RULES_LABEL } from '../../permissionRulesLabel';
 import { RuleRow } from './RuleRow';
 import { AddRuleForm } from './AddRuleForm';
 import { RecentDecisionsFold } from './RecentDecisionsFold';
@@ -80,8 +81,8 @@ export const PermissionsSettings = ({ workspaceId, trust, secrets }: Props) => {
       <SettingAnchor rowKey="permission-rules">
         <Band
           inset="content"
-          label="Rules"
-          ariaLabel="Rules"
+          label={PERMISSION_RULES_LABEL}
+          ariaLabel={PERMISSION_RULES_LABEL}
           headingLevel={2}
           action={
             isAdding ? undefined : (
@@ -92,7 +93,9 @@ export const PermissionsSettings = ({ workspaceId, trust, secrets }: Props) => {
           }
         >
           <p className="text-ui text-muted-foreground">
-            Only Claude agents keep to them. Read only wins over an Allow.
+            Of the agents, only Claude agents keep to them. A push, a pull request or a merge that
+            goes against one waits for you. Each one is for this workspace or for all of them. Read
+            only wins over an Allow.
           </p>
           {isAdding ? <AddRuleForm onAdd={addRule} onClose={() => setIsAdding(false)} /> : null}
           <ErrorStrip labels={['permission rules']} error={rules.error} onRetry={rules.retry} />

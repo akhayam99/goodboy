@@ -33,7 +33,7 @@ import { LEVEL_PICK_FAILED } from '../../../../shared/utils/levelPickCopy';
 import { NAMES } from '../../../../shared/utils/names';
 import { InstructionsBand } from '../../../../features/workflows/components/WorkflowRulesPanel/InstructionsBand';
 import { AskingBand } from '../../../../features/workflows/components/WorkflowRulesPanel/AskingBand';
-import { ReplyLengthBand } from '../../../../features/workflows/components/WorkflowRulesPanel/ReplyLengthBand';
+import { ReplyLengthBand } from '../../../../features/settings/components/SettingsStudio/ReplyLengthBand';
 import { SpendBand } from '../../../../features/workflows/components/WorkflowRulesPanel/SpendBand';
 import { EveryRunModels } from '../../../../features/workflows/components/EveryRun/EveryRunModels';
 import type { WorkspaceId } from '@goodboy/types';
@@ -213,7 +213,7 @@ describe('Every run', () => {
 
     expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
       'How much agents ask',
-      NAMES.spend,
+      NAMES.spendCaps,
       NAMES.howAgentsAnswer,
       'Instructions',
     ]);

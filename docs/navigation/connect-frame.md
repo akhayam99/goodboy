@@ -125,17 +125,17 @@ Bitbucket clones still name the command to run.
 What only reads goes on by itself after. What leaves this Mac never does: the
 button comes back and the person presses it.
 
-| Door                                                | Where                                                                | After                                                       |
-| --------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
-| An agent reads a tool that isn't connected          | above the message box, in every chat of the session (`ToolNeedDock`) | the read goes on, see [query-bridge.md](../query-bridge.md) |
-| The first task of setup or of an empty Board        | `FirstTask`, alone on the step while it connects                     | the issues show in the list                                 |
-| An empty Tasks page                                 | `TaskToolRows`, under the row of the tool                            | the tasks load                                              |
-| A pasted issue or a search finds no tool            | `LookupStatusRow`, in Tasks and Search                               | the lookup runs again                                       |
-| A tool refuses its key in Tasks                     | `TaskFailureLine`                                                    | the tasks load again                                        |
-| A record of a tool that was disconnected            | `FocusedTaskBody`                                                    | the record loads                                            |
-| Checks or a merge request that the token can't read | `AccessNotice`                                                       | it reads again                                              |
-| A push that GitHub refuses for `workflow`           | `PushRightNotice`, `missingPushRightOf`                              | the person pushes again                                     |
-| A Slack draft without a right that Slack names      | `SlackDraftAnswerRow`, in a chat and on the page of the thread       | the person sends again                                      |
+| Door                                                | Where                                                                                                                 | After                                                       |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| An agent reads a tool that isn't connected          | above the message box, in every chat of the session (`ToolNeedDock`), under the open card when something already asks | the read goes on, see [query-bridge.md](../query-bridge.md) |
+| The first task of setup or of an empty Board        | `FirstTask`, alone on the step while it connects                                                                      | the issues show in the list                                 |
+| An empty Tasks page                                 | `TaskToolRows`, under the row of the tool                                                                             | the tasks load                                              |
+| A pasted issue or a search finds no tool            | `LookupStatusRow`, in Tasks and Search                                                                                | the lookup runs again                                       |
+| A tool refuses its key in Tasks                     | `TaskFailureLine`                                                                                                     | the tasks load again                                        |
+| A record of a tool that was disconnected            | `FocusedTaskBody`                                                                                                     | the record loads                                            |
+| Checks or a merge request that the token can't read | `AccessNotice`                                                                                                        | it reads again                                              |
+| A push that GitHub refuses for `workflow`           | `PushRightNotice`, `missingPushRightOf`                                                                               | the person pushes again                                     |
+| A Slack draft without a right that Slack names      | `SlackDraftAnswerRow`, in a chat and on the page of the thread                                                        | the person sends again                                      |
 
 A key leaves this Mac only after a press: a paste, **Check with** the address, Enter, or
 **Use** on a saved account. Typing, leaving a field, or coming back to the window sends

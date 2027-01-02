@@ -29,6 +29,7 @@ import { BOARD_STAGES } from './boardStages';
 import { useBoardLayout } from './useBoardLayout';
 import { useBoardNavigation } from './useBoardNavigation';
 import { useArchivedSessionsLoad } from './useArchivedSessionsLoad';
+import { useBoardDocuments } from './useBoardDocuments';
 import { useBoardMotionKey } from './useBoardMotionKey';
 import { useMarkBoardShown } from './useMarkBoardShown';
 import { useBoardSelection } from './useBoardSelection';
@@ -72,6 +73,7 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
     [sessionArchive],
   );
   useArchivedSessionsLoad({ workspaceId, isReady: boardReady });
+  useBoardDocuments({ sessions, isReady: boardReady });
 
   const { byStage, infos, unplaced } = useBoardByStage({ workspaceId, groups, sessions });
   const placed = useMemo(

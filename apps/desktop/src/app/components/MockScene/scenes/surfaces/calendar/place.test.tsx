@@ -17,7 +17,6 @@ import {
   type StoryStore,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { useCallChipRecorderStore } from '../../../../../../features/calendar/chip/callChipRecorderStore';
 import { CALENDAR_PLACE_SCENES } from './place';
 
@@ -97,34 +96,6 @@ const paramsOf = ({ args }: ArgsParams): ReadonlyArray<unknown> => {
 };
 
 describe('the Calendar place scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(CALENDAR_PLACE_SCENES).sort()).toEqual([
-      'calendar-busy',
-      'calendar-day',
-      'calendar-empty',
-      'calendar-live',
-      'calendar-meeting-failed',
-      'calendar-meeting-notes',
-      'calendar-meeting-report',
-      'calendar-meeting-transcript',
-      'calendar-meeting-transcript-line',
-      'calendar-meetings-list',
-      'calendar-open',
-      'calendar-open-1280-dock',
-      'calendar-open-late',
-      'calendar-quiet',
-      'calendar-reminders',
-      'calendar-week',
-      'calendar-week-1280',
-      'calendar-week-1280-dock',
-      'calendar-week-1440',
-      'calendar-week-1440-dock',
-      'calendar-week-1728',
-      'calendar-week-1728-dock',
-    ]);
-    expect(MOCK_SCENES['calendar-day']).toBe(CALENDAR_PLACE_SCENES['calendar-day']);
-  });
-
   it('calendar-meeting-report shows the drawer on its Report tab with the report first', async () => {
     mount({ id: 'calendar-meeting-report' });
 

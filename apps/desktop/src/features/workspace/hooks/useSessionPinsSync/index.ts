@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
-import { paneLeavesOf } from '@goodboy/ui';
 import { brandId, type SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { stageTreeWithoutGone } from '../../../../store/slices/shellStage/stageTreeWithoutGone';
 
 const PINS_FOCUS_RELOAD_DEBOUNCE_MS = 400;
 
@@ -55,7 +55,7 @@ export const useSessionPinsSync = (): void => {
         return;
       }
       const known = new Set<string>(state.sessions.map((session) => session.id));
-      if (paneLeavesOf({ tree: stage }).some((leaf) => !known.has(leaf.id))) {
+      if (stageTreeWithoutGone({ tree: stage, liveIds: known }).goneCount > 0) {
         void state.reconcileShellStage({
           workspaceId,
           liveIds: Array.from(known, (id) => brandId<SessionId>({ value: id })),

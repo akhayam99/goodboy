@@ -1,4 +1,5 @@
 import { PANE_LIMITS } from './paneLimits';
+import { paneSharesOf } from './paneSharesOf';
 import type { PaneNode, PaneRect } from './paneTree';
 
 export type PaneLeafRect = PaneRect & {
@@ -26,9 +27,10 @@ const rectsIn = ({ node, rect }: NodeParams): ReadonlyArray<PaneLeafRect> => {
   }
   const gaps = PANE_LIMITS.gapPx * (node.children.length - 1);
   const room = (node.axis === 'row' ? rect.width : rect.height) - gaps;
+  const shares = paneSharesOf({ node, room });
   let cursor = node.axis === 'row' ? rect.x : rect.y;
   return node.children.flatMap((child, index) => {
-    const size = room * (node.weights[index] ?? 0);
+    const size = room * (shares[index] ?? 0);
     const childRect: PaneRect =
       node.axis === 'row'
         ? { x: cursor, y: rect.y, width: size, height: rect.height }

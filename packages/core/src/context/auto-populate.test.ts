@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Database as DbInterface } from '@goodboy/db';
 import { brandId } from '@goodboy/types';
-import { migrate } from '@goodboy/db/migrations';
 import type {
   AgentId,
   OpenQuestionStatus,
@@ -11,7 +10,7 @@ import type {
 } from '@goodboy/types';
 import { autoPopulateContext } from './auto-populate';
 import { ContextEngine } from './engine';
-import { makeTestDatabase } from '@goodboy/db/test-helpers';
+import { makeMigratedTestDatabase } from '@goodboy/db/test-helpers';
 
 type OpenQuestionRowSnapshot = {
   readonly text: string;
@@ -35,7 +34,7 @@ type OpenQuestionProvenanceRow = {
   readonly created_by_agent_id: string | null;
 };
 
-const makeDb = (): DbInterface => makeTestDatabase();
+const makeDb = (): Promise<DbInterface> => makeMigratedTestDatabase();
 
 async function seedSession(db: DbInterface, sessionId: SessionId): Promise<void> {
   const workspaceId = 'ws_ap' as WorkspaceId;
@@ -61,8 +60,7 @@ async function seedAgent(db: DbInterface, agentId: AgentId, sessionId: SessionId
 
 describe('autoPopulateContext', () => {
   it('persists files_touched + decisions + open_questions in one pass', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_ap_1' as SessionId;
     await seedSession(db, sessionId);
 
@@ -89,8 +87,7 @@ describe('autoPopulateContext', () => {
   });
 
   it('takes the id of a new open question from the id source it is given', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = brandId<SessionId>({ value: 'task_ap_newid' });
     await seedSession(db, sessionId);
 
@@ -110,8 +107,7 @@ describe('autoPopulateContext', () => {
   });
 
   it('keeps the question of an Auto child out of the open questions, files and decisions still land', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = brandId<SessionId>({ value: 'task_ap_auto_child' });
     await seedSession(db, sessionId);
 
@@ -135,8 +131,7 @@ describe('autoPopulateContext', () => {
   });
 
   it('merges into existing slots without duplicating', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_ap_2' as SessionId;
     await seedSession(db, sessionId);
     const engine = new ContextEngine({ db });
@@ -154,8 +149,7 @@ describe('autoPopulateContext', () => {
   });
 
   it('reports empty updatedSlots when nothing changes', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_ap_3' as SessionId;
     await seedSession(db, sessionId);
 
@@ -173,8 +167,7 @@ describe('autoPopulateContext', () => {
     '<<ctx-question suggestions="a | b" blocking="true">>foo `x`<</ctx-question>>',
     'Stopping.\n\n<<ctx-question suggestions="a | b" blocking="true" select="one">foo `x`\n<</ctx-question>>',
   ])('persists open questions to the open_questions table with suggestions: %s', async (text) => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_ap_q1' as SessionId;
     await seedSession(db, sessionId);
 
@@ -199,8 +192,7 @@ describe('autoPopulateContext', () => {
   });
 
   it('dedups identical open questions across turns', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_ap_q2' as SessionId;
     await seedSession(db, sessionId);
 
@@ -228,8 +220,7 @@ describe('autoPopulateContext', () => {
   });
 
   it('marks open questions answered when a resolved marker is emitted', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_ap_q3' as SessionId;
     await seedSession(db, sessionId);
 
@@ -258,8 +249,7 @@ describe('autoPopulateContext', () => {
   });
 
   it('stamps open question with agentContext (workflow + step + creator)', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_ap_prov_1' as SessionId;
     await seedSession(db, sessionId);
     const agentId = 'agent_scout_1' as AgentId;
@@ -287,8 +277,7 @@ describe('autoPopulateContext', () => {
   });
 
   it('credits the asking agent when the turn belongs to no workflow run', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_ap_prov_3' as SessionId;
     await seedSession(db, sessionId);
     const agentId = 'agent_wireframe_1' as AgentId;
@@ -316,8 +305,7 @@ describe('autoPopulateContext', () => {
   });
 
   it('leaves provenance null when no agentContext is supplied', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_ap_prov_2' as SessionId;
     await seedSession(db, sessionId);
 
@@ -341,8 +329,7 @@ describe('autoPopulateContext', () => {
   });
 
   it('skips slots whose additions are all duplicates', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_ap_4' as SessionId;
     await seedSession(db, sessionId);
     const engine = new ContextEngine({ db });
@@ -359,8 +346,7 @@ describe('autoPopulateContext', () => {
   });
 
   it('does not resurrect a question the user already answered', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     const sessionId = 'task_ap_5' as SessionId;
     await seedSession(db, sessionId);
     const assistantText = '<<ctx-question>>do we need refresh tokens?<</ctx-question>>';

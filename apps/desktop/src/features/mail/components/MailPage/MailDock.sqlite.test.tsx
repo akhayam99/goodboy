@@ -159,6 +159,14 @@ const openThe = (subject: string) =>
 const dock = () => within(screen.getByRole('region', { name: 'Next step' }));
 const box = () => dock().getByRole<HTMLInputElement>('textbox', { name: 'Ask about this mail' });
 
+const goBack = async (): Promise<void> => {
+  const [link] = await screen.findAllByRole('button', { name: 'Mail' }, WAIT);
+  if (link === undefined) {
+    throw new Error('the open mail has no way back');
+  }
+  fireEvent.click(link);
+};
+
 const askFor = (question: string) => {
   fireEvent.change(box(), { target: { value: question } });
   fireEvent.keyDown(box(), { key: 'Enter' });
@@ -290,7 +298,7 @@ describe('the next step of a mail', () => {
     askFor('By when?');
     await answersShown(2);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mail' }));
+    await goBack();
     fireEvent.click(await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT));
     const line = { name: '2 questions, last: By when?' };
     const folded = await screen.findByRole('button', line, WAIT);
@@ -493,7 +501,7 @@ describe('the next step of a mail', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Draft a reply' }));
     await waitFor(() => expect(prompts).toHaveLength(1), WAIT);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Mail' }, WAIT));
+    await goBack();
     await act(async () => endRun());
     fireEvent.click(await screen.findByRole('button', { name: 'Draft a reply' }, WAIT));
 
@@ -508,7 +516,7 @@ describe('the next step of a mail', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Put it in drafts' }, WAIT));
     await screen.findByText(/^In your drafts/, undefined, WAIT);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mail' }));
+    await goBack();
     fireEvent.click(await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT));
 
     await screen.findByRole('textbox', { name: 'Ask about this mail' }, WAIT);

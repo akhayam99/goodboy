@@ -28,6 +28,7 @@ import { selectSessionById } from '../../../store/slices/sessions/selectSessionB
 import { resolveRequestedBranchName } from '../../../store/slices/project-mounts/resolveMountNaming';
 import { useAppStore } from '../../../store/store';
 import { bridgeText } from './bridgeText';
+import { executeRulesRequest, type RulesBridgeRequest } from './rules';
 import { executeSeriesRequest, type SeriesBridgeRequest } from './series';
 import { serveHandoff } from '../../../shared/lib/serveHandoff';
 
@@ -47,7 +48,7 @@ type MountBridgeRequest = {
   readonly args: BridgeArgs;
 };
 
-type BridgeRequest = MountBridgeRequest | SeriesBridgeRequest;
+type BridgeRequest = MountBridgeRequest | SeriesBridgeRequest | RulesBridgeRequest;
 
 type MountBridgeOutcome = {
   readonly ok: boolean;
@@ -516,6 +517,9 @@ export const executeMountRequest = async (request: BridgeRequest): Promise<Mount
   try {
     if (request.provider === 'series') {
       return await executeSeriesRequest({ request });
+    }
+    if (request.provider === 'rules') {
+      return await executeRulesRequest({ request });
     }
     if (request.verb === 'create-request') {
       return await createRequest({ request });

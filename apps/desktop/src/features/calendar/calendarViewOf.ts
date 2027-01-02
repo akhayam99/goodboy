@@ -7,6 +7,7 @@ import {
 } from '@goodboy/ui';
 import type { CalendarEvent, CalendarRoleEntry, ReminderEntry } from '@goodboy/types';
 import { formatDayMonth } from '../../shared/utils/time/formatDayMonth';
+import { formatIntl } from '../../shared/utils/time/formatIntl';
 import type { MeetingState } from '../meetings/meetingStateOf';
 import { calendarLinesOf } from './calendarLinesOf';
 import { calendarWeekOf } from './calendarWeekOf';
@@ -14,7 +15,8 @@ import { calendarWindowOf, type CalendarWindow } from './calendarWindowOf';
 import type { CalendarView } from './calendarView';
 
 export type ShortRange = {
-  readonly start: string;
+  readonly month: string;
+  readonly day: string;
   readonly end: string | null;
 };
 
@@ -56,14 +58,15 @@ const rangeLabelOf = ({ days }: LabelParams): string => {
 const shortRangeOf = ({ days }: LabelParams): ShortRange => {
   const from = new Date(Number(days[0]?.key));
   const to = new Date(Number(days[days.length - 1]?.key));
-  const start = formatDayMonth({ at: from.getTime() });
+  const month = formatIntl({ at: from.getTime(), options: { month: 'short' } });
+  const day = `${from.getDate()}`;
   if (days.length < 2) {
-    return { start, end: null };
+    return { month, day, end: null };
   }
   if (from.getMonth() === to.getMonth()) {
-    return { start, end: `${to.getDate()}` };
+    return { month, day, end: `${to.getDate()}` };
   }
-  return { start, end: formatDayMonth({ at: to.getTime() }) };
+  return { month, day, end: formatDayMonth({ at: to.getTime() }) };
 };
 
 export const calendarViewOf = ({

@@ -2,6 +2,7 @@ import type { SessionId } from '@goodboy/types';
 import { deleteArtifact } from './deleteArtifact';
 import { deleteArtifactPermanently } from './deleteArtifactPermanently';
 import { isStalledArtifactRun } from './isStalledArtifactRun';
+import { loadDocumentsOfSessions } from './loadDocumentsOfSessions';
 import { loadSessionArtifacts } from './loadSessionArtifacts';
 import { markArtifactOpened } from './markArtifactOpened';
 import { regenerateSessionReport, stopSessionReport } from './regenerateSessionReport';
@@ -42,6 +43,7 @@ export const createArtifactsSlice = ({ set, get }: SliceDeps) => {
   const recoverScouts = scouts((actions) => actions.recoverArtifactScouts);
   return {
     loadSessionArtifacts: loadSessionArtifacts(set, get),
+    loadDocumentsOfSessions: loadDocumentsOfSessions({ set, get }),
     updateArtifactSource: updateArtifactSource(set),
     setArtifactStatus: setArtifactStatus(set),
     deleteArtifact: deleteArtifact(set, get),

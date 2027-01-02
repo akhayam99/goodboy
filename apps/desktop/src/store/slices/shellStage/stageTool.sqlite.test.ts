@@ -66,7 +66,7 @@ beforeEach(async () => {
   await useAppStore.getState().openBesideOnStage({
     workspaceId: HARBORLINE,
     anchorId: LEDGER,
-    sessionId: NOTIFY,
+    viewId: NOTIFY,
     side: 'right',
     title: 'Notify relay',
   });
@@ -84,6 +84,7 @@ const placeBrowser = () =>
   useAppStore.getState().placeToolOnStage({
     workspaceId: HARBORLINE,
     key: 'browser',
+    soloId: LEDGER,
     anchorId: LEDGER,
     side: 'right',
     title: 'Browser',
@@ -165,6 +166,7 @@ describe('a tool between the sessions', () => {
     const outcome = await useAppStore.getState().placeToolOnStage({
       workspaceId: HARBORLINE,
       key: 'terminal',
+      soloId: LEDGER,
       anchorId: LEDGER,
       side: 'right',
       title: 'Terminal',
@@ -181,6 +183,7 @@ describe('a tool between the sessions', () => {
     const outcome = await useAppStore.getState().placeToolOnStage({
       workspaceId: HARBORLINE,
       key: 'monitoring',
+      soloId: LEDGER,
       anchorId: LEDGER,
       side: 'right',
       title: 'Monitor',
@@ -320,20 +323,20 @@ describe('the saved stage across builds', () => {
   });
 });
 
-describe('a tool left on the stage after its sessions are gone', () => {
-  it('goes back to the dock when the stage closes', async () => {
+describe('a tool between two sessions when one of them closes', () => {
+  it('stays beside the one that is left', async () => {
     await placeBrowser();
     expect(stagedKeys()).toEqual(['browser']);
 
     const outcome = await useAppStore.getState().closeStageCell({
       workspaceId: HARBORLINE,
-      sessionId: NOTIFY,
+      viewId: NOTIFY,
       title: 'Notify relay',
     });
 
     expect(outcome.isDone).toBe(true);
-    expect(toolKeysOnStage()).toEqual([]);
-    expect(stagedKeys()).toEqual([]);
+    expect(toolKeysOnStage()).toEqual(['browser']);
+    expect(stagedKeys()).toEqual(['browser']);
     expect(
       useAppStore
         .getState()

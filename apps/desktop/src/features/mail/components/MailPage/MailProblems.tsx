@@ -5,8 +5,8 @@ import { withFullStopOf } from '../../../auto/chat/withFullStopOf';
 import { MailMacSettingsButton } from '../../connect/MailMacSettingsButton';
 import { usePressed } from '../../../../shared/hooks/usePressed';
 import { useAppStore } from '../../../../store';
-import { MAIL_NEXT_TRY } from './mailNextTry';
-import { mailProblemOf } from './mailProblemOf';
+import { MAIL_NEXT_TRY } from '../../mailNextTry';
+import { mailProblemOf } from '../../mailProblemOf';
 
 type Props = {
   readonly workspaceId: WorkspaceId;

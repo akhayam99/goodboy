@@ -1,19 +1,15 @@
-import { appendFileSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   CALL_TIMEOUT_MS,
   DevToolsTimeoutError,
   SceneNotReadyError,
   WARM_UP_TIMEOUT_MS,
-  annotationLines,
-  failingScenes,
   failureLines,
   inboxAgeFailures,
+  measureInPart,
   measureScene,
-  notReadyFailure,
-  summaryLine,
-  summaryMarkdown,
-  timeCellFailures,
+  reportOutcome,
   unmeasuredFailures,
 } from './validateScenesBrowser.mjs';
 import { browser } from './validateScenesChrome.mjs';
@@ -42,7 +38,8 @@ import {
   layerProbe,
   layerScrollMoves,
 } from './validateScenesLayers.mjs';
-import { menuRowsFailures, menuRowsProbe } from './validateScenesMenus.mjs';
+import { runActivity } from './validateScenesActivity.mjs';
+import { measureMenuRows } from './validateScenesMenus.mjs';
 import { runFitProbes } from './validateScenesFitProbes.mjs';
 import {
   HEADER_LINE_READY,
@@ -59,12 +56,9 @@ import {
   chatMeasureProbe,
 } from './validateScenesChatMeasure.mjs';
 
-const ZOOMS = [1, 1.1];
 const WIDTHS = [1440, 1200, 1024, 880, 760];
 const HEIGHT = 1000;
 const WORKFLOW_SCROLL_HEIGHT = 520;
-const STILL_CAP_PX = 1;
-const SEAM_TOLERANCE_PX = 0.05;
 const PLAN_DRAWER_SCENES = [
   { scene: 'plan-drawer-waiting', until: null },
   { scene: 'plan-drawer-drafts', until: null },
@@ -78,21 +72,11 @@ const SETTLE_MS = 500;
 const OPEN_ATTEMPTS = 3;
 const WARM_UP_SCENE = 'workspace';
 const WARM_UP_POLL_BUDGET_MS = 80_000;
-const FRAME_FALLBACK_MS = 100;
 const CLICK_PATIENCE_MS = 8000;
 const CONFIRM_VARIANTS = ['notifications', 'sessiondelete', 'chatrow', 'rich', 'activity', 'note'];
 const ARM_SETTLE_MS = 250;
 const LAYOUT_TOLERANCE_PX = 0.5;
-const MENU_SCENE_SETTLE_MS = 100;
 const FRAME_SETTLE_MS = 800;
-const MENU_PROBE_PARAMS = {
-  openMs: 1500,
-  closeMs: 800,
-  bootMs: 15_000,
-  perKind: 3,
-  maxTriggers: 60,
-  budgetMs: 40_000,
-};
 const SCENE_LIST = fileURLToPath(
   new URL('../apps/desktop/src/app/components/MockScene/scenes.txt', import.meta.url),
 );
@@ -152,7 +136,7 @@ const open = async ({
   width,
   zoom,
   height = HEIGHT,
-  readySelector = '[data-row-id]',
+  readySelector,
   settleMs = wait,
 }) => {
   await send('Emulation.setDeviceMetricsOverride', {
@@ -290,121 +274,6 @@ const planDrawerHeader = async ({ until, tolerance }) => {
   };
 };
 
-const openEveryGroup = async ({ stillCap, settleMs, frameFallbackMs }) => {
-  const frame = () =>
-    new Promise((resolvePromise) => {
-      requestAnimationFrame(resolvePromise);
-      setTimeout(resolvePromise, frameFallbackMs);
-    });
-  const drifts = [];
-  const toggles = () => [
-    ...document.querySelectorAll('[data-row-id] button[aria-expanded="false"]'),
-  ];
-  const watch = async ({ row, top }) => {
-    let drift = 0;
-    const start = performance.now();
-    while (performance.now() - start < 400) {
-      await frame();
-      drift = Math.max(drift, Math.abs(row.getBoundingClientRect().top - top));
-    }
-    return drift;
-  };
-  const visited = new Set();
-  for (
-    let next = toggles()[0];
-    next !== undefined;
-    next = toggles().find((button) => !visited.has(button.closest('[data-row-id]')?.dataset.rowId))
-  ) {
-    const row = next.closest('[data-row-id]');
-    if (row === null || visited.has(row.dataset.rowId)) break;
-    visited.add(row.dataset.rowId);
-    row.scrollIntoView({ block: 'center' });
-    await frame();
-    const top = row.getBoundingClientRect().top;
-    next.click();
-    const opening = await watch({ row, top });
-    next.click();
-    const closing = await watch({ row, top });
-    next.click();
-    await watch({ row, top });
-    drifts.push({ row: row.dataset.rowId, opening, closing });
-  }
-  await new Promise((resolvePromise) => setTimeout(resolvePromise, settleMs));
-  const transformed = [...document.querySelectorAll('[data-row-id]')]
-    .filter((row) => getComputedStyle(row).transform !== 'none')
-    .map((row) => row.dataset.rowId);
-  return {
-    transformed,
-    moved: drifts.filter((drift) => Math.max(drift.opening, drift.closing) > stillCap),
-    groups: drifts.length,
-  };
-};
-
-const railSeams = ({ tolerance }) => {
-  const rows = [...document.querySelectorAll('[data-row-id]')];
-  const toScreen = ({ element, x, y }) => {
-    const svg = element.ownerSVGElement;
-    const point = svg.createSVGPoint();
-    point.x = x;
-    point.y = y;
-    return point.matrixTransform(element.getScreenCTM());
-  };
-  const ends = (path) => {
-    const numbers = (path.getAttribute('d') ?? '').match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
-    return [
-      { x: numbers[0], y: numbers[1] },
-      { x: numbers[numbers.length - 2], y: numbers[numbers.length - 1] },
-    ].map((point) => toScreen({ element: path, ...point }));
-  };
-  const edgeXs = ({ row, edge }) => {
-    const box = row.getBoundingClientRect();
-    const fromLines = [...row.querySelectorAll('svg line')].flatMap((line) => {
-      const rect = line.getBoundingClientRect();
-      const reaches = edge === 'top' ? rect.top <= box.top + 0.5 : rect.bottom >= box.bottom - 0.5;
-      return reaches ? [rect.left + rect.width / 2] : [];
-    });
-    const fromPaths = [...row.querySelectorAll('svg path')]
-      .filter(
-        (path) =>
-          path.closest('[data-node-state]') === null && path.getAttribute('fill') === 'none',
-      )
-      .flatMap((path) =>
-        ends(path).flatMap((point) =>
-          edge === 'top' && point.y <= box.top + 0.5 ? [point.x] : [],
-        ),
-      );
-    return [...fromLines, ...fromPaths];
-  };
-  const seams = [];
-  for (let index = 0; index < rows.length - 1; index += 1) {
-    const upper = rows[index];
-    const lower = rows[index + 1];
-    if (Math.abs(upper.getBoundingClientRect().bottom - lower.getBoundingClientRect().top) > 0.5) {
-      continue;
-    }
-    const below = edgeXs({ row: lower, edge: 'top' });
-    const missing = edgeXs({ row: upper, edge: 'bottom' }).filter(
-      (x) => !below.some((other) => Math.abs(other - x) <= tolerance),
-    );
-    if (missing.length > 0) {
-      seams.push({ upper: upper.dataset.rowId, lower: lower.dataset.rowId, missing });
-    }
-  }
-  return seams;
-};
-
-const clippedTimes = () => {
-  const cells = [...document.querySelectorAll('[data-meta-column="time"]')];
-  return {
-    measured: cells.length,
-    clipped: cells.flatMap((cell) =>
-      cell.scrollWidth > cell.clientWidth + 0.5
-        ? [{ row: cell.closest('[data-row-id]')?.dataset.rowId ?? null, text: cell.textContent }]
-        : [],
-    ),
-  };
-};
-
 const wrappedAges = () => {
   const cells = [...document.querySelectorAll('[data-list-grid-cell="updated"]')];
   return {
@@ -462,45 +331,6 @@ const warmUp = async ({ send }) => {
       }
     },
   });
-};
-
-const measureActivity = async ({ send, scene }) => {
-  const failures = [];
-  for (const zoom of ZOOMS) {
-    await open({ send, scene, width: WIDTHS[0], zoom });
-    const motion = await run(send, openEveryGroup, {
-      stillCap: STILL_CAP_PX,
-      settleMs: SETTLE_MS,
-      frameFallbackMs: FRAME_FALLBACK_MS,
-    });
-    if (motion.transformed.length > 0) {
-      failures.push({ scene, zoom, check: 'row keeps a transform', rows: motion.transformed });
-    }
-    if (motion.moved.length > 0) {
-      failures.push({ scene, zoom, check: 'group row moved', rows: motion.moved });
-    }
-    failures.push(
-      ...unmeasuredFailures({
-        scene,
-        width: WIDTHS[0],
-        subject: 'group rows',
-        count: motion.groups,
-      }),
-    );
-    const seams = await run(send, railSeams, { tolerance: SEAM_TOLERANCE_PX });
-    if (seams.length > 0) {
-      failures.push({ scene, zoom, check: 'rail seam', seams });
-    }
-    console.log(
-      `${scene} at ${Math.round(zoom * 100)}%: ${motion.groups} groups, ${seams.length} seams`,
-    );
-  }
-  for (const width of WIDTHS) {
-    await open({ send, scene, width, zoom: 1 });
-    const times = await run(send, clippedTimes, null);
-    failures.push(...timeCellFailures({ scene, width, times }));
-  }
-  return { failures, wraps: 0 };
 };
 
 const measureColumns = async ({ send, scene }) => {
@@ -652,23 +482,6 @@ const measureConfirmPopover = async ({ send, variant }) => {
   return { failures, wraps: 0 };
 };
 
-const measureMenuRows = async ({ send, scene }) => {
-  const startedAt = Date.now();
-  await open({
-    send,
-    scene,
-    width: WIDTHS[0],
-    zoom: 1,
-    readySelector: '#root > *',
-    settleMs: MENU_SCENE_SETTLE_MS,
-  });
-  const probe = await run(send, menuRowsProbe, MENU_PROBE_PARAMS);
-  console.log(
-    `${scene}: ${probe.tested} of ${probe.total} menu triggers opened in ${Date.now() - startedAt}ms`,
-  );
-  return { failures: menuRowsFailures({ scene, probe }), wraps: 0, tested: probe.tested };
-};
-
 const measureFrame = async ({ send, entry }) => {
   const failures = [];
   for (const width of FRAME_WIDTHS) {
@@ -797,22 +610,6 @@ const readyOnly = async () => {
   console.log('chrome ready');
 };
 
-const reportOutcome = ({ failures, crash, startedAt }) => {
-  const scenes = failingScenes({ failures, error: crash });
-  console.log(summaryLine({ scenes, crash }));
-  if (process.env.GITHUB_ACTIONS === 'true') {
-    for (const line of annotationLines({ failures, crash })) {
-      console.log(line);
-    }
-  }
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(
-      process.env.GITHUB_STEP_SUMMARY,
-      summaryMarkdown({ scenes, crash, durationMs: Date.now() - startedAt }),
-    );
-  }
-};
-
 const main = async () => {
   if (process.argv.includes('--ready-only')) {
     await readyOnly();
@@ -824,24 +621,10 @@ const main = async () => {
   let menuTriggers = 0;
   const session = await browser();
   const { send } = session;
-  const measure = async ({ scene, task }) => {
-    try {
-      const outcome = await measureScene({ scene, task });
-      failures.push(...outcome.failures);
-      return outcome;
-    } catch (error) {
-      if (!(error instanceof SceneNotReadyError)) throw error;
-      failures.push(notReadyFailure({ error }));
-      return { failures: [], wraps: 0 };
-    }
-  };
+  const measure = measureInPart({ part: args.part, failures });
   try {
     await warmUp({ send });
-    for (const scene of only === undefined || only === 'core'
-      ? ['activity-log', 'activity-kinds-light']
-      : []) {
-      await measure({ scene, task: () => measureActivity({ send, scene }) });
-    }
+    await runActivity({ send, only, measure, open, run });
     for (const scene of only === undefined || only === 'columns' ? COLUMN_SCENES : []) {
       await measure({ scene, task: () => measureColumns({ send, scene }) });
     }
@@ -857,7 +640,7 @@ const main = async () => {
         scene: 'inbox',
         task: () => measureInbox({ send, width }),
       });
-      console.log(`inbox at ${width}: ${inbox.wraps} wraps`);
+      console.log(`inbox at ${width}: ${inbox.wraps ?? 'another part counts the'} wraps`);
     }
     for (const { scene, until } of only === undefined || only === 'plan-drawer'
       ? PLAN_DRAWER_SCENES
@@ -889,7 +672,10 @@ const main = async () => {
     }
     const sweptMenuScenes = menuScenes({ only });
     for (const scene of sweptMenuScenes) {
-      const outcome = await measure({ scene, task: () => measureMenuRows({ send, scene }) });
+      const outcome = await measure({
+        scene,
+        task: () => measureMenuRows({ send, scene, open, run }),
+      });
       menuTriggers += outcome.tested ?? 0;
     }
     if (sweptMenuScenes.length > 1 && menuTriggers === 0) {

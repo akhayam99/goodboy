@@ -22,6 +22,8 @@ export const chatMeasureProbe = () => {
     const box = element.getBoundingClientRect();
     return { left: box.left, right: box.right };
   };
+  const glyphEdges = ({ element }) =>
+    boxEdges({ element: element?.querySelector('svg') ?? element ?? null });
   const messages = document.querySelector('ol[aria-label="Messages"]');
   const room = messages === null ? null : messages.closest('section');
   if (room === null) {
@@ -31,7 +33,7 @@ export const chatMeasureProbe = () => {
   return {
     header: contentEdges({ element: room.querySelector('header [data-page-column]') }),
     title: boxEdges({ element: room.querySelector('header h1') }),
-    remove: boxEdges({ element: room.querySelector('header button[aria-label="Delete chat"]') }),
+    lastAction: glyphEdges({ element: [...room.querySelectorAll('header button')].at(-1) }),
     messages: boxEdges({ element: messages }),
     copy: boxEdges({ element: room.querySelector('button[aria-label="Copy the answer"]') }),
     composer: contentEdges({
@@ -95,7 +97,7 @@ export const chatMeasureFailures = ({
       check: 'chat header, thread and composer end on different right edges',
       edges: {
         header: probe.header.right,
-        remove: probe.remove.right,
+        lastAction: probe.lastAction.right,
         messages: probe.messages.right,
         copy: probe.copy.right,
         composer: probe.composer.right,

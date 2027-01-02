@@ -100,6 +100,13 @@ describe('the Fido more actions menu', () => {
     screen.getByRole('menuitem', { name: 'Clear conversation' });
   });
 
+  it('is the clear button itself when there is no topic to leave', async () => {
+    render(<AssistantMenu />);
+
+    await screen.findByRole('button', { name: 'Clear conversation' });
+    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
+  });
+
   it('asks in place before it clears the conversation', async () => {
     store.setState({ voiceThread: threadOf({ minutesAgo: 2 }) });
     const clear = vi.spyOn(store.getState(), 'clearVoiceTurns');

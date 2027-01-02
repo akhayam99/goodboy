@@ -49,7 +49,7 @@ export const InboxListHeader = ({
       value={scope}
       onChange={onScopeChange}
     />
-    <div data-task-search="" className="flex w-60 min-w-0">
+    <div data-task-search="" className="flex max-w-60 min-w-0 grow-4 basis-24">
       <SearchField
         inputRef={searchRef}
         value={query}
@@ -85,7 +85,7 @@ export const InboxListHeader = ({
         onClick={onClearSession}
       />
     ) : null}
-    <div data-task-view-controls="" className="flex min-w-0 flex-1 items-center justify-end gap-2">
+    <div data-task-view-controls="" className="flex shrink-0 grow items-center justify-end gap-2">
       <FilterButton
         popoverLabel="Task filters"
         activeCount={activeFilterCount}

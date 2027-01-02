@@ -1,17 +1,13 @@
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { ToolNeedCard } from '../../../../connect/ToolNeedCard';
-import { ConversationColumn } from '../../ConversationColumn';
+import { ToolNeedPlace } from './ToolNeedPlace';
 
 type Props = {
   readonly sessionId: SessionId;
+  readonly slot: HTMLElement | null;
 };
 
-export const ToolNeedDock = ({ sessionId }: Props) => {
+export const ToolNeedDock = ({ sessionId, slot }: Props) => {
   const hasNeed = useAppStore((state) => state.toolNeeds[sessionId] !== undefined);
-  return hasNeed ? (
-    <ConversationColumn className="flex flex-col gap-tight pt-2">
-      <ToolNeedCard sessionId={sessionId} />
-    </ConversationColumn>
-  ) : null;
+  return hasNeed ? <ToolNeedPlace key={sessionId} sessionId={sessionId} slot={slot} /> : null;
 };

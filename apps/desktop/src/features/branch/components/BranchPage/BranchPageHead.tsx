@@ -1,5 +1,5 @@
 import { useContext, type ComponentProps } from 'react';
-import { PANE_RHYTHM, cn } from '@goodboy/ui';
+import { PANE_RHYTHM, PaneTitleRow, cn } from '@goodboy/ui';
 import type { PullRequestHost, PullRequestState } from '@goodboy/types';
 import { CondensedHeadContext } from '../../../session/condensedHeadContext';
 import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
@@ -63,6 +63,11 @@ export const BranchPageHead = ({
   );
   return (
     <div className={cn('flex min-w-0 flex-col', PANE_RHYTHM.head.rows)}>
+      {isCondensed ? (
+        <div className="sr-only">
+          <PaneTitleRow title={pr === null || pr.title.trim() === '' ? branchName : pr.title} />
+        </div>
+      ) : null}
       <div className={cn('flex min-w-0 flex-col', PANE_RHYTHM.head.rows, isCondensed && 'hidden')}>
         <BranchHeader
           {...header}

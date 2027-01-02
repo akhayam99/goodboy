@@ -24,7 +24,7 @@ import { ToolCallCard } from '../ToolCallCard';
 import { TranscriptUsage } from './TranscriptUsage';
 import { AssistantText } from './AssistantText';
 import { LeadEditCard } from '../LeadEditCard';
-import { DecisionNoteRow } from './DecisionNoteRow';
+import { TranscriptNote } from './TranscriptNote';
 import { ProviderMovedRow } from './ProviderMovedRow';
 import { StoppedProcessesLine } from './StoppedProcessesLine';
 import { TranscriptErrorRow } from './TranscriptErrorRow';
@@ -170,7 +170,7 @@ const TranscriptCardImpl = ({
       );
     }
     case 'decision_note':
-      return <DecisionNoteRow message={item.message} />;
+      return <TranscriptNote item={item} sessionId={sessionId} agentId={agentId} />;
     case 'lead_edit':
       return <LeadEditCard item={item} sessionId={sessionId ?? null} agentId={agentId ?? null} />;
     case 'processes_stopped':

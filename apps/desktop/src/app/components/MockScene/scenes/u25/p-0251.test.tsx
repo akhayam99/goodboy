@@ -52,10 +52,6 @@ afterEach(() => {
 });
 
 describe('the p-0251 scenes', () => {
-  it('registers the scenes', () => {
-    expect(Object.keys(U25_P_0251_SCENES)).toEqual(['ask-reset', 'context-mark-read']);
-  });
-
   it('context-mark-read shows the decisions once read, with no changes group left', async () => {
     clearSceneInvoke();
     const Scene = U25_P_0251_SCENES['context-mark-read'];

@@ -1,7 +1,7 @@
 import { useAppStore } from '../../../../store';
 import { sourceNameOf } from '../../connect/sourceNameOf';
 import { CalendarProblem } from './CalendarProblem';
-import { MacAccessLostNotice } from './MacAccessLostNotice';
+import { MacAccessLostNotice } from '../../connect/MacAccessLostNotice';
 
 type Props = {
   readonly onRetry: () => Promise<void>;

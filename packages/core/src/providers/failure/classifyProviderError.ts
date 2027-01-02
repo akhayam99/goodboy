@@ -76,6 +76,16 @@ const TIMEOUT_PATTERNS = [
   /\b(?:generation|summarization) timed out/i,
 ];
 
+const CONTEXT_FULL_PATTERNS = [
+  /\bprompt is too long\b/i,
+  /\bcontext (?:window )?limit reached\b/i,
+  /\bcontext_length_exceeded\b/i,
+  /\bexceeds the context window\b/i,
+  /\bran out of room in the model['’]s context window\b/i,
+  /\bmaximum context length is \d/i,
+  /\bexceeded model token limit\b/i,
+];
+
 const USAGE_LIMIT_PATTERNS = [
   /usage limit/i,
   /\b5-hour limit reached\b/i,
@@ -157,6 +167,10 @@ export const classifyProviderError = ({ message: said }: Params): ProviderErrorC
 
   if (TIMEOUT_PATTERNS.some((pattern) => pattern.test(message))) {
     return { kind: 'timeout' };
+  }
+
+  if (CONTEXT_FULL_PATTERNS.some((pattern) => pattern.test(message))) {
+    return { kind: 'context_full' };
   }
 
   if (OUT_OF_CREDIT_PATTERN.test(message)) {

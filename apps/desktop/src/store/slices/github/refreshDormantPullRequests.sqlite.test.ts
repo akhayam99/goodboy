@@ -237,6 +237,8 @@ describe('Impact settles pull requests no live mount watches', () => {
 
     const settled = await useAppStore.getState().refreshDormantPullRequests(WORKSPACE_ID);
 
+    const hostCalls = storySpies.tauriInvoke.mock.calls.filter(([command]) => command === 'gh_run');
+    expect(hostCalls).toHaveLength(1);
     expect(settled).toBe(0);
     const outcomes = await getPullRequestOutcomes({
       db: storySqlite(),

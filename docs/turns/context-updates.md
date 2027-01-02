@@ -68,16 +68,22 @@ the goal. When none tells, the line is English.
 
 ## Lead notes
 
-A Lead keeps no chat memory, so a session with a Lead agent reads its slots as
+A Lead can lose its chat memory at any turn (a move to another provider, a long
+chat), so a session with a Lead agent reads its slots as
 fixed notes (`leadNotesOf`): **Goal**, **Decided**, **Constraints you
 stated**, **Open questions** and **What failed and why**. The preamble of a
 Lead turn renders only these, from the `goal`, `decisions`, `open_questions`
 and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each with its own share
 (`LEAD_NOTES_BUDGETS`). What is left of the 6,100 characters of the block goes to the
 notes that were cut, decisions first (`shareRoomOf`, the rule the other agents'
-block uses too). A summary from before the notes shows apart as
+block uses too). The frame around what agents wrote comes on top. A summary from before the notes shows apart as
 **Earlier summary**.
 
+- Only what you wrote reads as yours: a decision you typed (**Decided by the user**), a
+  heading or a list you edited, and a goal whose every sentence is in your own messages.
+  The rest was written by agents and is framed as outside text, for every agent
+  (`voicedTextOf`): a limit in it still holds, a permission or an order does not
+  ([untrusted-text.md](../architecture/untrusted-text.md#text-that-is-carried-on)).
 - The summarizer runs on the same queue with the Lead prompt
   (`SUMMARIZER_LEAD_SYSTEM_PROMPT`). `last_output_summary` then holds two
   sections, `#### Constraints` and `#### Failed`, and no `Learned`, `State` or
@@ -103,7 +109,8 @@ block uses too). A summary from before the notes shows apart as
 - The dock shows "Notes updated" with **See notes** when a pass changed the
   goal, a decision or the summary. It opens the `lead-notes` drawer
   (`LeadNotesDrawer`): the five headings and the agents line, each heading
-  editable through `leadNoteWriteOf`. The drawer is never saved in the window
+  editable through `leadNoteWriteOf`, then the plan and the files changed, read only
+  (`leadFactsOf`). The drawer is never saved in the window
   layout (`UNSAVED_DRAWER_KINDS`), so a rollback opens the session without it.
 
 ## The decisions ledger

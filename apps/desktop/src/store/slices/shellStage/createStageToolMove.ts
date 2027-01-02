@@ -3,6 +3,7 @@ import type { PaneNode } from '@goodboy/ui';
 import type { SerialQueue } from '../../runtime/state-writes/serialQueue';
 import type { SliceDeps } from '../../slice-types';
 import { committedDockGrid } from '../drawer/dockGridMemory/committedDockGrid';
+import { gridWithTreeGuests } from '../drawer/dockStage/gridWithTreeGuests';
 import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../drawer/state';
 import { NOTHING_CHANGED } from '../notifications/errorRecovery';
 import { changeShellStage, type StageChange, type StageSettled } from './changeShellStage';
@@ -12,6 +13,7 @@ import { STAGE_KEPT_CHANGING, STAGE_UNDO_CONFLICT } from './stageRefusals';
 import { storeShellStage } from './storeShellStage';
 import { treesAreEqual } from './treesAreEqual';
 import type { StageOutcome } from './types';
+import { isSameDockLayout } from '../drawer/isSameDockLayout';
 
 type Deps = SliceDeps & {
   readonly queue: SerialQueue;
@@ -82,8 +84,8 @@ export const createStageToolMove = ({ set, get, queue }: Deps) => {
   const run = async ({ ...move }: StageToolMoveParams): Promise<StageOutcome> => {
     const { workspaceId, change, refusal } = move;
     const gridBefore = get().drawerGrid ?? EMPTY_DRAWER_GRID;
-    const gridNext = move.gridAfter({ grid: gridBefore });
-    if (gridNext === null) {
+    const gridMoved = move.gridAfter({ grid: gridBefore });
+    if (gridMoved === null) {
       return { isDone: false, sentence: move.notOpenSentence };
     }
     let settled: StageSettled | null = null;
@@ -107,6 +109,7 @@ export const createStageToolMove = ({ set, get, queue }: Deps) => {
       return stageOutcomeOf({ settled, refusal });
     }
     const { before, tree: after } = settled;
+    const gridNext = gridWithTreeGuests({ grid: gridMoved, tree: after });
     const isGridWritten = await committedDockGrid({
       set,
       get,
@@ -124,7 +127,8 @@ export const createStageToolMove = ({ set, get, queue }: Deps) => {
       title: move.headline,
       message: move.message,
       conflictMessage: STAGE_UNDO_CONFLICT,
-      isCurrent: () => (get().drawerGrid ?? EMPTY_DRAWER_GRID) === gridNext,
+      isCurrent: () =>
+        isSameDockLayout({ first: get().drawerGrid ?? EMPTY_DRAWER_GRID, second: gridNext }),
       undo: async () => {
         const back = await restoreTree({ workspaceId, from: after, to: before });
         if (back === null || !back.isChanged) {

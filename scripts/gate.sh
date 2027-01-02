@@ -8,8 +8,6 @@ WORKERS="${GATE_WORKERS:-2}"
 LOG_DIR=.gate-logs
 TAURI_DIR=apps/desktop/src-tauri
 FORMAT_GLOB='\.(ts|tsx|js|jsx|json|md|yml|yaml)$'
-LINT_CONFIG='^(eslint\.config\.mjs|pnpm-lock\.yaml)$'
-LINT_SUPPRESSIONS='^eslint-suppressions\.json$'
 
 shared_target_dir() {
   local common
@@ -48,10 +46,6 @@ step() {
     echo "gate failed at $name: $log"
     exit 1
   fi
-}
-
-has_script() {
-  grep -q "\"$1\":" package.json
 }
 
 changed_files() {
@@ -94,66 +88,6 @@ check_website_drift() {
   pnpm --dir website exec node scripts/sync-icons.mjs --check
 }
 
-check_rust_quick() {
-  ensure_frontend_dist
-  in_tauri cargo fmt --check && in_tauri cargo check --locked
-}
-
-check_lint_ts() {
-  local files unpruned=''
-  if changed_files | grep -qE "$LINT_CONFIG"; then
-    pnpm run lint:ts
-    return $?
-  fi
-  changed_files | grep -qE "$LINT_SUPPRESSIONS" && unpruned=--pass-on-unpruned-suppressions
-  files=$(changed_files | grep -E '^(apps/desktop/src|packages/[^/]+/src|website/src)/.*\.tsx?$')
-  [ -z "$files" ] && return 0
-  echo "$files" | tr '\n' '\0' | xargs -0 node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js --no-warn-ignored $unpruned
-}
-
-run_selected() {
-  local name=$1
-  shift
-  sed -n "s#^$name ##p" | tr '\n' '\0' | xargs -0 pnpm --filter "@goodboy/$name" exec vitest run "$@" --no-passWithNoTests --maxWorkers="$WORKERS"
-}
-
-touched_paths() {
-  {
-    git diff --name-only "$MERGE_BASE"
-    git ls-files --others --exclude-standard
-  } | sort -u
-}
-
-check_full_tests() {
-  local status=0
-  pnpm turbo run test --filter='./packages/*' --continue || status=1
-  pnpm --filter @goodboy/desktop exec vitest run --project unit --no-passWithNoTests --maxWorkers="$WORKERS" || status=1
-  return $status
-}
-
-check_related_tests() {
-  local plan selection name scope status=0
-  plan=$(touched_paths | node scripts/ci-changes.mjs --quick "$MERGE_BASE") || return 1
-  echo "$plan"
-  scope=$(echo "$plan" | sed -n 's/^scope //p')
-  echo "$plan" | grep -qx 'check doc-refs' && { pnpm run check:doc-refs || status=1; }
-  [ "$scope" = none ] && return $status
-  if [ "$scope" = full ]; then
-    check_full_tests || status=1
-    return $status
-  fi
-  selection=$(echo "$plan" | grep -vE '^(scope|check) ')
-  [ -z "$selection" ] && return $status
-  for name in $(echo "$selection" | cut -d' ' -f1 | sort -u); do
-    if [ "$name" = desktop ]; then
-      echo "$selection" | run_selected desktop --project unit || status=1
-      continue
-    fi
-    echo "$selection" | run_selected "$name" || status=1
-  done
-  return $status
-}
-
 finish() {
   echo "gate ok"
   echo "gate $mode took $((SECONDS - started))s" >&2
@@ -169,26 +103,15 @@ check_baselines() {
 }
 
 if [ "$mode" = quick ]; then
-  step commits check_commits
-  has_script check:rules && step rules pnpm run check:rules --diff "$BASE_REF"
-  has_script check:baselines && step baselines check_baselines
-  has_script check:names-lock && step names-lock check_names_lock
-  step prettier check_formatting
-  step typecheck pnpm turbo run typecheck --filter="...[$MERGE_BASE]"
-  step lint-ts check_lint_ts
-  step related-tests check_related_tests
-  has_rust_changes && step rust-quick check_rust_quick
-  finish
+  node scripts/check.mjs --whole --base "$BASE_REF" && finish
+  echo "gate failed at check: $LOG_DIR/check"
+  exit 1
 fi
 
 step commits check_commits
 step prettier check_formatting
 step rules pnpm run check:rules --diff "$BASE_REF"
-if has_script check:baselines; then
-  step baselines check_baselines
-else
-  echo "gate note: check:baselines is not in this tree yet, skipped" > "$LOG_DIR/baselines.log"
-fi
+step baselines check_baselines
 step typecheck pnpm turbo run typecheck
 step website-deps pnpm install --ignore-workspace --dir website --frozen-lockfile
 step lint-ts pnpm run lint:ts

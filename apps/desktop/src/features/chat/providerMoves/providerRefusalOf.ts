@@ -36,6 +36,7 @@ export const providerRefusalOf = ({ item, routings }: Params): ProviderRefusal |
     kind === 'other' ||
     kind === 'cli_too_old' ||
     kind === 'timeout' ||
+    kind === 'context_full' ||
     kind === 'read_only_unheld'
   ) {
     return null;

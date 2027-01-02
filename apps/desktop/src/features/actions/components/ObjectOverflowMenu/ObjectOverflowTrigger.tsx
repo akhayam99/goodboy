@@ -24,6 +24,7 @@ const NO_PANEL_OMISSIONS: ReadonlySet<string> = new Set();
 
 export type ObjectOverflowMenuProps = ObjectOverflowTriggerProps & {
   readonly hideWhenEmpty?: boolean;
+  readonly isVerbWhenLone?: boolean;
   readonly minEntries?: number;
 };
 

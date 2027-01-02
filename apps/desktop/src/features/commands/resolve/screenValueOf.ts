@@ -11,6 +11,7 @@ import { shownPullRequestOf } from './shownPullRequestOf';
 import { thingValueOf } from '../answers/thingValueOf';
 import { openReportActions } from '../../meetings/report/openReportActions';
 import { exploreFilesOf } from '../map/exploreFilesOf';
+import { openChatIdOf } from '../../../store/slices/chats/openChatIdOf';
 
 type Params = {
   readonly kind: ObjectArgKind;
@@ -46,7 +47,7 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
       : teamThreadKeyOf({ workspaceId, ...thread });
   }
   if (kind === 'chat') {
-    return state.appStudio?.kind === 'chat' ? state.appStudio.chatId : null;
+    return openChatIdOf({ state });
   }
   if (kind === 'reportAction') {
     const actions = openReportActions({ state });

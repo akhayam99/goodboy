@@ -36,11 +36,7 @@ describe('PANE_RHYTHM', () => {
     expect(Object.keys(PANE_RHYTHM)).not.toContain('measure');
   });
 
-  it('keeps no key that nothing reads', () => {
-    const keys = Object.keys(PANE_RHYTHM);
-    for (const gone of ['dock', 'detail', 'rail', 'groups', 'block', 'tree', 'sessionList']) {
-      expect(keys).not.toContain(gone);
-    }
+  it('gives the nav rail its three boxes', () => {
     expect(Object.keys(PANE_RHYTHM.navRail)).toEqual(['body', 'row', 'rowTwo']);
   });
 

@@ -23,7 +23,8 @@ The top bar above, the sidebar and the page under it, and the footer bar with th
   the sidebar as `leftRail` in an `auto` column sized by a saved width (232px by default, a drag from 200 to 400px on its right
   edge, a double click resets it); the top bar toggle drops it. The grid holds the
   sidebar and the page, nothing else.
-- **The overlay slots sit inside the grid.** A studio draws inside the content
+- **The overlay slots sit inside the grid.** A studio that is not a cell page
+  ([session-rail.md](session-rail.md#a-page-beside-a-session)) draws inside the content
   sheet over the page it replaces (`AppShell`'s `studio`,
   `[data-studio-slot="content"]`), so the sidebar stays live and the drawer
   parks under it. The slot is opaque (`bg-background`, `bg-chrome` for a studio that
@@ -45,18 +46,18 @@ arrow for it. A tool beside a reader stays on screen with it
   Back brings it back with the session.
 - A parked drawer stays mounted, hidden and inert (`DrawerColumn` `isParked`), out
   of the flow, with no exit and no width change, so a draft, a scroll or a running
-  terminal survives. The session under the page widens while it is parked.
+  terminal survives. The session under the page widens while it is parked. It stays
+  mounted under the panel of a page too, a task for example (`ShellDetail`).
 - **Every dock panel keeps what it shows.** A change of page moves no panel and
   rebinds none (`dockAfterPlace`): a tool opened in one session stays on it from
   Home to the Board to another session. When that session is not the page, the
   panel's tab names it on hover (`From <session>`, `dockScopeHintsOf`).
 - At a narrow width the dock floats over the page: the page slot is its own layer
   (`data-studio-host`, `isolate`), so the dock and its scrim paint above it.
-- On a page that hosts a panel (`canHostDrawer` in `studioMeta.ts`) the panel and the dock
-  open together, ordered content, page panel, dock: `AppShell` hands the dock down through
-  `ShellDockContext` (`isDockInStudio` from `useShellRight`), and the page's
-  `DrawerColumn` puts its panel in the `detail` slot; below the push width both lie
-  over the page with a scrim.
+- On Tasks, Chat and Calendar the page's panel and the dock open together, ordered
+  content, page panel, dock: the page hands its panel to the shell (`pageDetailSlot`) and `AppShell` puts it
+  in the `detail` slot of its one `DrawerColumn`; below the push width both lie
+  over the page with a scrim. The dock stays mounted from a session to these pages.
 - Close keys read `selectDrawerPanel`, null under a studio unless a workspace tool
   shows beside it, and the history entry keeps the drawer. A workspace switch
   empties the slot.

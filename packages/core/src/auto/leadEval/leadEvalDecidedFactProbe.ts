@@ -24,7 +24,7 @@ export const leadEvalDecidedFactProbe = (): LeadEvalProbeResult => {
     }),
   });
   const failures: string[] = [];
-  if (!rebuilt.includes(`DECIDED\n- ${DECIDED_FACT}`)) {
+  if (!rebuilt.includes(`DECIDED BY THE USER\n- ${DECIDED_FACT}`)) {
     failures.push(
       'the rebuilt Lead turn has no DECIDED line, so a settled fact can be asked again',
     );

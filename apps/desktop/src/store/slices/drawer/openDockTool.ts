@@ -8,6 +8,7 @@ import { tabGroupsOf } from './dockTabs/tabGroupsOf';
 import { isWorkspaceTool } from './isWorkspaceTool';
 import { slotAfterOpen } from './slotAfterOpen';
 import { EMPTY_DRAWER_GRID, type DrawerRequest } from './state';
+import { isSameDockLayout } from './isSameDockLayout';
 
 type OpenParams = {
   readonly workspaceId: WorkspaceId;
@@ -74,7 +75,8 @@ export const openDockTool = ({ set, get }: SliceDeps) => {
     get().undoable({
       message: 'Panel opened',
       isSilent: true,
-      isCurrent: () => (get().drawerGrid ?? EMPTY_DRAWER_GRID) === next,
+      isCurrent: () =>
+        isSameDockLayout({ first: get().drawerGrid ?? EMPTY_DRAWER_GRID, second: next }),
       undo: () =>
         committedDockGrid({
           set,

@@ -5,7 +5,7 @@ import { SUMMARIZER_SYSTEM_PROMPT } from './prompt';
 export const SUMMARIZER_LEAD_SYSTEM_PROMPT = `${SUMMARIZER_SYSTEM_PROMPT}
 
 LEAD NOTES (this pass is for a Lead conversation)
-The Lead keeps no chat memory: every turn it reads these slots and nothing else about earlier turns. The rules below override the last_output_summary format and the OUTPUT schema above.
+The Lead can lose its chat memory at any turn, when it moves to another provider or its chat gets long. These slots must be enough to go on. The rules below override the last_output_summary format and the OUTPUT schema above.
 - goal: what the user wants from this conversation now, one or two sentences. It follows the user.
 - last_output_summary has exactly two sections, in this order, each opened by a level-4 heading on its own line: \`#### ${LEAD_SUMMARY_HEADINGS.constraints}\` and \`#### ${LEAD_SUMMARY_HEADINGS.failed}\`. They are the only headings allowed. Drop any \`#### Problem\`, \`#### Learned\`, \`#### State\` or \`#### Next\` heading: move what the user bound the work with into ${LEAD_SUMMARY_HEADINGS.constraints}, move lessons into ${LEAD_SUMMARY_HEADINGS.failed}, and drop status lines, because the Lead reads the live state of its agents every turn.
   - ${LEAD_SUMMARY_HEADINGS.constraints} (max ${LEAD_NOTES_BUDGETS.constraints} characters): what the user stated that binds the work, such as scope limits, forbidden approaches, deadlines, preferences, named files or repos. One bullet each, in the user's words. Sticky: drop one only when the user lifts it.

@@ -635,7 +635,7 @@ describe('the profile row', () => {
     fireEvent.click(within(rail()).getByRole('button', { name: 'About you' }));
 
     expect(navigate).toHaveBeenCalledWith({
-      studio: expect.objectContaining({ kind: 'workspace', tab: 'rules', section: 'about-you' }),
+      studio: { kind: 'settings', focus: { scope: 'app', section: 'about-you' } },
     });
   });
 });

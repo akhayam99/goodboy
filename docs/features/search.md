@@ -17,7 +17,7 @@ Move between your places from the rail on the left, in one even column, with set
 - An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks. The number on **Team** counts the threads that wait for you, with a dot when one is new.
 - Hover a place to see its key: **⌃1** to **⌃8**, **⌃9** for **Mail** and **⌃0** for **Team**.
 - After an update, a note at the foot of the sidebar can say what moved. **Close this note** hides it for good. If your saved layout cannot be read, the default one starts and the note says so.
-- **Reset panel layout**, in the menu bar and in **⌘K**, shows the sidebar and puts the panels back where they started. It leaves sessions, branches and data alone.
+- **Reset panel layout**, in the menu bar and in **⌘K**, shows the sidebar, leaves one session on the page and puts the panels back where they started. Undo in the toast brings your layout back. It leaves sessions, branches and data alone.
 
 **⌘B** hides the sidebar, and its right edge drags to resize it. The **?** at the top of a page opens Help, with the guide, what's new, the shortcuts and a way to report a bug.
 

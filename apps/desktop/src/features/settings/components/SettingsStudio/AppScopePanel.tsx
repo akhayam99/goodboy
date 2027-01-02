@@ -7,6 +7,7 @@ import { APP_SECTIONS, type AppSection } from '../../pages/appSections';
 import { BackupPage } from '../../../backup/components/BackupPage';
 import { iphoneSettingsPage } from '../../../companion/iphoneSettingsPage';
 import { useAppStore } from '../../../../store';
+import { AppAboutYouSection } from './AppAboutYouSection';
 import { AppResetSection } from './AppResetSection';
 import { AppDevToolsSection } from './AppDevToolsSection';
 import { AppGeneralSection } from './AppGeneralSection';
@@ -36,6 +37,8 @@ const SECTION_ACTIONS: Readonly<Partial<Record<PaneSection, ReactNode>>> = {
 
 const SectionBody = ({ section, isUpdatesFocused }: BodyProps) => {
   switch (section) {
+    case 'about-you':
+      return <AppAboutYouSection />;
     case 'general':
       return <AppGeneralSection />;
     case 'shortcuts':

@@ -1,10 +1,13 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { PageColumn } from '@goodboy/ui';
+import { PageColumn, cn } from '@goodboy/ui';
 import type { MountId, Session } from '@goodboy/types';
 import { JobBanner } from '../../../history/JobBanner';
 import { PushBanner } from '../../../resolve/components/ReviewFlow/PushBanner';
+import type { BranchTab } from '../../../../store/slices/navigation/types';
 import type { BranchControls } from '../../hooks/useBranchControls';
 import { BranchNotices } from '../BranchNotices';
+
+const READER_TABS: ReadonlySet<BranchTab> = new Set(['pr', 'checks', 'work']);
 
 type Props = {
   readonly session: Session;
@@ -15,6 +18,7 @@ type Props = {
   readonly isStepHidden: boolean;
   readonly isSetupOfferShown: boolean;
   readonly baseRow: ReactNode;
+  readonly tab: BranchTab;
 };
 
 export const BranchBodyTop = ({
@@ -26,8 +30,15 @@ export const BranchBodyTop = ({
   isStepHidden,
   isSetupOfferShown,
   baseRow,
+  tab,
 }: Props) => (
-  <PageColumn width="column" className="flex shrink-0 flex-col gap-tight pb-4 empty:hidden">
+  <PageColumn
+    width="column"
+    className={cn(
+      'flex shrink-0 flex-col gap-tight',
+      READER_TABS.has(tab) ? 'has-[>:not(.absolute)]:pb-default' : 'pb-default empty:hidden',
+    )}
+  >
     <PushBanner sessionId={session.id} mountId={mountId} push={push} />
     <JobBanner sessionId={session.id} worktreePath={worktreePath} />
     <BranchNotices

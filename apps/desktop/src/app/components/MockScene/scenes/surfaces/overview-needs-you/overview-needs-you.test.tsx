@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -19,7 +19,6 @@ import {
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
 import { runA11yCheck } from '../../../../../../__tests__/a11y/utils';
-import { MOCK_SCENES } from '../../../registry';
 import { U33_OVERVIEW_NEEDS_YOU_SCENES } from './overview-needs-you';
 
 const WAIT = { timeout: 15_000 };
@@ -56,10 +55,6 @@ const mount = () => {
 };
 
 describe('the u33 overview needs you scene', () => {
-  it('is registered once', () => {
-    expect(MOCK_SCENES[SCENE]).toBe(U33_OVERVIEW_NEEDS_YOU_SCENES[SCENE]);
-  });
-
   it('holds one 680px frame with no padding on it', async () => {
     const { container } = mount();
 

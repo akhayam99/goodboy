@@ -19,7 +19,6 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { cleanup, render, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { DESTINATIONS } from '../../../../../shared/navigation/destinations';
-import { MOCK_SCENES } from '../../registry';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -51,11 +50,6 @@ const mount = () => {
 };
 
 describe('the destination sheet scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U39_DESTINATIONS_SCENES)).toEqual(['u39-destinations']);
-    expect(MOCK_SCENES['u39-destinations']).toBe(U39_DESTINATIONS_SCENES['u39-destinations']);
-  });
-
   it('shows the same word for a destination in every channel that names it', async () => {
     const container = mount();
 

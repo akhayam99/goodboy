@@ -5,7 +5,7 @@ import { isOffered } from '../../../shared/platform/isOffered';
 import { offeredOnly } from '../../../shared/platform/offeredOnly';
 
 export type AppSection =
-  'general' | 'voice' | 'devtools' | 'shortcuts' | 'storage' | 'backup' | 'iphone';
+  'about-you' | 'general' | 'voice' | 'devtools' | 'shortcuts' | 'storage' | 'backup' | 'iphone';
 
 type AppSectionEntry = {
   readonly id: AppSection;
@@ -17,27 +17,35 @@ type AppSectionEntry = {
 
 const EVERY_SECTION: ReadonlyArray<AppSectionEntry> = [
   {
+    id: 'about-you',
+    label: NAMES.aboutYou,
+    concept: 'profile',
+    searchAliases: formerNamesOf(NAMES.aboutYou),
+  },
+  {
     id: 'general',
     label: NAMES.lookAndAlerts,
     concept: 'appearance',
     searchAliases: ['General'],
   },
   {
-    id: 'voice',
-    label: isOffered({ thing: 'talking' }) ? 'Voice and meetings' : 'Meetings',
-    concept: isOffered({ thing: 'talking' }) ? 'voice' : 'meetings',
-    searchAliases: [
-      ...(isOffered({ thing: 'talking' }) ? ['Voice', 'Speech', 'Microphone'] : []),
-      'Meetings',
-      'Transcripts',
-      ...(isOffered({ thing: 'talking' }) ? [NAMES.assistant] : []),
-    ],
-  },
-  {
     id: 'devtools',
     label: NAMES.editorTerminalGit,
     concept: 'terminal',
     searchAliases: ['Advanced', 'Git'],
+  },
+  {
+    id: 'voice',
+    label: isOffered({ thing: 'talking' }) ? `${NAMES.assistant} and meetings` : 'Meetings',
+    concept: isOffered({ thing: 'talking' }) ? 'voice' : 'meetings',
+    searchAliases: [
+      ...(isOffered({ thing: 'talking' })
+        ? ['Voice and meetings', 'Voice', 'Speech', 'Microphone']
+        : []),
+      'Meetings',
+      'Transcripts',
+      ...(isOffered({ thing: 'talking' }) ? [NAMES.assistant] : []),
+    ],
   },
   { id: 'shortcuts', label: NAMES.keyboardShortcuts, concept: 'shortcuts', searchAliases: [] },
   {
@@ -66,6 +74,7 @@ export const IPHONE_SECTION_ID: AppSection = 'iphone';
 const APP_SECTION_ALIASES: ReadonlyMap<string, AppSection> = new Map<string, AppSection>([
   [UPDATES_SECTION_ID, 'backup'],
   ['advanced', 'devtools'],
+  ['profile', 'about-you'],
 ]);
 
 const isAppSection = (value: string | undefined): value is AppSection =>

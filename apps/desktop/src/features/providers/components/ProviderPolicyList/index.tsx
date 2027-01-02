@@ -147,7 +147,7 @@ export const ProviderPolicyList = ({ workspaceId, providers, hasReset = false }:
                 setAnnouncement('Providers reset to the connected order, all On.');
               }}
             >
-              Back to the connected order
+              Reset the order
             </Button>
           ) : null}
         </div>

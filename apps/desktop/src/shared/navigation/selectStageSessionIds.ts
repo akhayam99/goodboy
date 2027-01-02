@@ -1,19 +1,17 @@
-import { paneLeavesOf } from '@goodboy/ui';
-import { brandId, type SessionId } from '@goodboy/types';
-import type { AppState } from '../../store/types';
-import { selectStageTree } from './selectStageTree';
+import type { SessionId } from '@goodboy/types';
+import { stagePlaceIdOf } from '../../store/slices/shellStage/stagePlaceIdOf';
+import type { StageAddress } from './stageAddress';
+import { selectStageViewIds } from './selectStageViewIds';
 
 type Params = {
-  readonly state: Pick<AppState, 'shellStage' | 'currentWorkspaceId' | 'currentSessionId'>;
+  readonly state: Omit<StageAddress, 'drawerGrid'>;
 };
 
 const NONE: ReadonlyArray<SessionId> = [];
 
 export const selectStageSessionIds = ({ state }: Params): ReadonlyArray<SessionId> => {
-  const tree = selectStageTree({ state });
-  if (tree === null || state.currentSessionId === null) {
-    return NONE;
-  }
-  const ids = paneLeavesOf({ tree }).map((leaf) => brandId<SessionId>({ value: leaf.id }));
-  return ids.includes(state.currentSessionId) ? ids : NONE;
+  const ids = selectStageViewIds({ state }).filter(
+    (id): id is SessionId => stagePlaceIdOf({ id }) === null,
+  );
+  return ids.length === 0 ? NONE : ids;
 };

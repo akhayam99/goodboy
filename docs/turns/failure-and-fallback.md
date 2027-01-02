@@ -52,6 +52,7 @@ count or a message index is not a refusal. A full context is not a rate limit.
 | Unreachable provider                | Retried once on the same model                                                            |
 | Rate limit                          | A tier down on the same provider                                                          |
 | Unavailable model, outdated CLI     | A sibling model on the same provider                                                      |
+| Full context                        | None: a new session on the same model ([below](#a-provider-that-lost-its-session))        |
 | Anything else                       | Another provider                                                                          |
 
 Candidates are connected, enabled for the session, not cooling down and runnable
@@ -106,6 +107,11 @@ also for a turn Auto delivers. The new session is stored when it opens, and a
 note in the chat says it. `isLostSessionError` knows the words of Claude and of
 the opencode family. Claude writes them in the `errors` list of its result.
 Copilot's words are not known, so there the error shows.
+
+A chat that is full (`context_full`) goes the same way, once, also when the run had
+already worked: resuming it again would fail for ever. With no session to leave, the
+message alone is too long and the error says so. The Lead gets its whole text in the
+new session. Every new session puts one line in the chat (`newSessionNoteOf`).
 
 ### Usage limit with no fallback
 

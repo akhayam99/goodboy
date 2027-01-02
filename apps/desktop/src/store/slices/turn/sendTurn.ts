@@ -22,7 +22,6 @@ import { waitingTurnRow } from '../agentQueue/waitingTurnRow';
 import { formatError } from '@goodboy/ui';
 import { releaseTurnWriteSet } from './releaseTurnWriteSet';
 import { startTurnRun } from './startTurnRun';
-import { buildTurnPrompt } from './buildTurnPrompt';
 import { buildTurnSpawn } from './buildTurnSpawn';
 import { readTurnStream } from './readTurnStream';
 import { finalizeTurnStream } from './finalizeTurnStream';
@@ -150,9 +149,9 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
       bindTurnAgent({ agentId: startCtx.activeAgentId, boundAgentId: resolvedAgentId });
     }
     const promptCtx = { ...startCtx, ...started.value };
-    const prompt = await buildTurnPrompt({ get, ctx: promptCtx }).catch((error: unknown) =>
-      closeThenDiscard({ error }),
-    );
+    const prompt = await import('./buildTurnPrompt')
+      .then(({ buildTurnPrompt }) => buildTurnPrompt({ get, ctx: promptCtx }))
+      .catch((error: unknown) => closeThenDiscard({ error }));
     const spawnCtx = { ...promptCtx, ...prompt };
     const spawn = await buildTurnSpawn({ set, get, lease, ctx: spawnCtx }).catch((error: unknown) =>
       closeThenDiscard({ error }),

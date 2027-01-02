@@ -13,7 +13,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { U26S_IMPACT_SCENES } from './ImpactScene';
 
 const WAIT = { timeout: 15_000 };
@@ -43,16 +42,6 @@ const mount = ({ id }: { readonly id: SceneId }): void => {
 };
 
 describe('the secondary Impact scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U26S_IMPACT_SCENES).sort()).toEqual([
-      'u26s-impact-agents',
-      'u26s-impact-empty',
-      'u26s-impact-overview',
-      'u26s-impact-spend',
-    ]);
-    expect(MOCK_SCENES['u26s-impact-spend']).toBe(U26S_IMPACT_SCENES['u26s-impact-spend']);
-  });
-
   it('overview names the range, the sessions done and what the range spent', async () => {
     mount({ id: 'u26s-impact-overview' });
 

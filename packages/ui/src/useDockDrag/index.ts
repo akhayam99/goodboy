@@ -219,7 +219,7 @@ export const useDockDrag = ({
   const settle = useCallback(
     ({ isHandedOff }: SettleParams): void => {
       droppingRef.current = null;
-      splitDragMove.end();
+      splitDragMove[isHandedOff ? 'land' : 'end']();
       store.set({ view: null, isHandedOff });
       setLifted(null);
     },

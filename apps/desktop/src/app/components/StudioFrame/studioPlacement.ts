@@ -1,1 +1,1 @@
-export type StudioPlacement = 'cover' | 'content';
+export type StudioPlacement = 'cover' | 'content' | 'cell';

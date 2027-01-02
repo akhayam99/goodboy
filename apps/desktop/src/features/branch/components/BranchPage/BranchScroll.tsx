@@ -21,6 +21,7 @@ export const BranchScroll = ({ sessionId, tab, view, isLoaded = true, children }
   return (
     <ScrollFade
       className="min-h-0 flex-1"
+      viewportClassName="pt-default"
       fadeSize={24}
       viewportRef={viewportRef}
       onViewportScroll={onScroll}

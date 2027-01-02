@@ -21,7 +21,6 @@ import {
 } from '../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U25_R4_REPORT_SCENES } from './r4-report-bug';
 
 const SETTLE_MS = 2_000;
@@ -57,10 +56,6 @@ const mount = async (): Promise<Element> => {
 };
 
 describe('the round 4 report scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(MOCK_SCENES['r4-report-bug']).toBe(U25_R4_REPORT_SCENES['r4-report-bug']);
-  });
-
   it('r4-report-bug opens the report beside the Report a bug button of the Help panel', async () => {
     await mount();
 

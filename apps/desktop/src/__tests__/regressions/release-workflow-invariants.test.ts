@@ -160,16 +160,28 @@ describe('release workflow guardrails', () => {
   const effectiveContents = (block: string): string =>
     contentsPermission(block) ?? contentsPermission(header) ?? 'write';
 
-  it('has exactly the build, sign, linux, attach, two windows and ready jobs', () => {
+  it('has exactly the proof, build, sign, linux, attach, two windows and ready jobs', () => {
     expect([...blocks.keys()].sort()).toEqual([
       'attach',
       'build',
       'linux',
+      'proof',
       'ready',
       'sign',
       'windows',
       'windows-attach',
     ]);
+  });
+
+  it('builds nothing before every check is proved green on the tree of the tag', () => {
+    const proof = jobBlock(blocks, 'proof');
+    expect(parseNeeds(proof)).toEqual([]);
+    expect(parseNeeds(windows)).toEqual(['proof']);
+    expect(/node scripts\/tree-proof\.mjs --release\s*$/m.test(proof)).toBe(true);
+    expect(/continue-on-error|:\s*write|\bsecrets\b/.test(proof)).toBe(false);
+    for (const [name, block] of blocks) {
+      expect(/always\(\)/.test(block), `${name} must stop when the proof fails`).toBe(false);
+    }
   });
 
   it('builds with no secret, no token and no write scope', () => {
@@ -404,8 +416,8 @@ describe('release workflow guardrails', () => {
   });
 
   it('builds linux in parallel with macos and hands its bundles to attach by artifact', () => {
-    expect(parseNeeds(build)).toEqual([]);
-    expect(parseNeeds(linux)).toEqual([]);
+    expect(parseNeeds(build)).toEqual(['proof']);
+    expect(parseNeeds(linux)).toEqual(['proof']);
     expect(/^\s*name:\s*goodboy-linux-bundles\s*$/m.test(linux)).toBe(true);
     expect(/if-no-files-found:\s*error/.test(linux)).toBe(true);
     expect(/^\s*name:\s*goodboy-linux-bundles\s*$/m.test(attach)).toBe(true);
@@ -468,7 +480,7 @@ describe('the windows jobs of a release', () => {
     for (const name of ['build', 'sign', 'linux', 'attach']) {
       expect(parseNeeds(jobBlock(blocks, name)).join(' ')).not.toContain('windows');
     }
-    expect(parseNeeds(windows)).toEqual([]);
+    expect(parseNeeds(windows)).toEqual(['proof']);
     for (const name of ['install', 'build the installer', 'install it, start it, remove it']) {
       expect(stepBlock({ block: windows, name }), name).toMatch(/^ {8}timeout-minutes: \d+$/m);
     }

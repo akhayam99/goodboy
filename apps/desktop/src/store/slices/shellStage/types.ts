@@ -1,5 +1,7 @@
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import type { DockMoveTarget, PanePath, PaneSide } from '@goodboy/ui';
+import type { StudioPlace } from '../navigation/studio';
+import type { StagePlaceId, StageViewId } from './stagePlaceIds';
 import type { ShellStageState } from './state';
 
 export type { SetFn } from '../../slice-types';
@@ -19,8 +21,8 @@ type WorkspaceParams = {
 };
 
 type OpenBesideParams = WorkspaceParams & {
-  readonly anchorId: SessionId;
-  readonly sessionId: SessionId;
+  readonly anchorId: StageViewId;
+  readonly viewId: StageViewId;
   readonly side: PaneSide;
   readonly title: string;
   readonly room?: StageRoom;
@@ -28,6 +30,7 @@ type OpenBesideParams = WorkspaceParams & {
 
 type PlaceToolParams = WorkspaceParams & {
   readonly key: string;
+  readonly soloId: StageViewId | null;
   readonly anchorId: string;
   readonly side: PaneSide;
   readonly title: string;
@@ -41,19 +44,19 @@ type ReturnToolParams = WorkspaceParams & {
 };
 
 type ShowHereParams = WorkspaceParams & {
-  readonly targetId: SessionId;
-  readonly sessionId: SessionId;
+  readonly targetId: StageViewId;
+  readonly viewId: StageViewId;
   readonly title?: string;
 };
 
 type SwapParams = WorkspaceParams & {
-  readonly first: SessionId;
-  readonly second: SessionId;
+  readonly first: StageViewId;
+  readonly second: StageViewId;
   readonly title: string;
 };
 
 type CloseCellParams = WorkspaceParams & {
-  readonly sessionId: SessionId;
+  readonly viewId: StageViewId;
   readonly title: string;
 };
 
@@ -63,11 +66,24 @@ type ResizeParams = WorkspaceParams & {
 };
 
 type MoveCellParams = WorkspaceParams & {
-  readonly sessionId: SessionId;
+  readonly viewId: StageViewId;
   readonly side: PaneSide;
 };
 
 type MaximizeParams = WorkspaceParams & {
+  readonly viewId: StageViewId | null;
+};
+
+type StageStudioParams = {
+  readonly placeId: StagePlaceId;
+  readonly studio: StudioPlace;
+};
+
+type FocusPlaceParams = {
+  readonly placeId: StagePlaceId | null;
+};
+
+type ApartParams = {
   readonly sessionId: SessionId | null;
 };
 
@@ -88,13 +104,17 @@ export type ShellStageSlice = ShellStageState & {
   openBesideOnStage(params: OpenBesideParams): Promise<StageOutcome>;
   placeToolOnStage(params: PlaceToolParams): Promise<StageOutcome>;
   returnToolFromStage(params: ReturnToolParams): Promise<StageOutcome>;
-  showSessionOnStage(params: ShowHereParams): Promise<StageOutcome>;
+  showViewOnStage(params: ShowHereParams): Promise<StageOutcome>;
   swapOnStage(params: SwapParams): Promise<StageOutcome>;
   closeStageCell(params: CloseCellParams): Promise<StageOutcome>;
   resizeStage(params: ResizeParams): Promise<StageOutcome>;
   moveStageCell(params: MoveCellParams): Promise<StageOutcome>;
   retireStageTools(params: RetireToolsParams): Promise<StageRetirement | null>;
+  clearShellStage(params: WorkspaceParams): Promise<StageRetirement | null>;
   reconcileShellStage(params: ReconcileParams): Promise<void>;
   clearShellStageNotice(params: WorkspaceParams): void;
   setStageMaximized(params: MaximizeParams): void;
+  focusStagePlace(params: FocusPlaceParams): void;
+  setStageApart(params: ApartParams): void;
+  setStageStudio(params: StageStudioParams): void;
 };

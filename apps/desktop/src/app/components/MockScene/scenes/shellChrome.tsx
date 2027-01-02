@@ -10,6 +10,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { DrawerHost } from '../../DrawerHost';
+import { ShellDetail } from '../../ShellDetail';
 import { useShellRight } from '../../../hooks/useShellRight';
 import { useSceneToolbar } from './useSceneToolbar';
 import { ShellLeft } from '../../ShellLeft';
@@ -26,6 +27,7 @@ import { shellArrangement } from '../../../shellArrangement';
 import { useSceneShell } from './useSceneShell';
 import { isDirectedScene } from '../../../../shared/utils/isDirectedScene';
 import { studioOnlyNavigate } from './studioOnlyNavigate';
+import { SceneMain } from './SceneMain';
 
 const clock = sceneClock({ anchor: '2026-09-20T09:00:00.000Z' });
 
@@ -94,6 +96,7 @@ export const seedShellChrome = ({
     markNotificationsRead: async () => undefined,
     clearNotifications: async () => undefined,
     loadArchivedSessions: async () => undefined,
+    loadDocumentsOfSessions: async () => undefined,
     ...(isDirectedScene() ? {} : { navigate: studioOnlyNavigate() }),
   });
 };
@@ -126,13 +129,21 @@ export const ShellFrame = ({
           topBar={toolbar.topBar}
           footer={toolbar.footer}
           drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
+          stageTool={<DrawerHost slot="dock" />}
           drawerSizing={shellRight.dockSizing}
+          drawerPlacement={shellRight.placement}
+          pageMinWidth={shellRight.pageMinWidth}
           dockGrid={shellRight.dockGrid}
-          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
+          detail={
+            shellRight.isDetailShown ? (
+              <ShellDetail>
+                <DrawerHost slot="detail" />
+              </ShellDetail>
+            ) : null
+          }
           {...shellRight.detailFrame}
           isDrawerParked={shellRight.isDrawerParked}
           isDetailParked={shellRight.isDetailParked}
-          isDockInStudio={shellRight.isDockInStudio}
           rightRail={shellRight.rightRail}
           leftRail={
             <ShellLeft
@@ -145,25 +156,27 @@ export const ShellFrame = ({
             hasOwnFrame ? (
               main
             ) : (
-              <SessionFrame session={session}>
-                {hasOwnTrail ? (
-                  main
-                ) : (
-                  <div
-                    data-scene-pane=""
-                    className="h-full w-full min-w-0 max-w-full"
-                    style={{ width: paneWidth }}
-                  >
-                    <SessionHeadFrame head={<SessionHead session={session} />}>
-                      <UnderTrailContext.Provider value>
-                        <SessionHeadContext.Provider value={null}>
-                          <div className="min-h-0 flex-1">{main}</div>
-                        </SessionHeadContext.Provider>
-                      </UnderTrailContext.Provider>
-                    </SessionHeadFrame>
-                  </div>
-                )}
-              </SessionFrame>
+              <SceneMain>
+                <SessionFrame session={session}>
+                  {hasOwnTrail ? (
+                    main
+                  ) : (
+                    <div
+                      data-scene-pane=""
+                      className="h-full w-full min-w-0 max-w-full"
+                      style={{ width: paneWidth }}
+                    >
+                      <SessionHeadFrame head={<SessionHead session={session} />}>
+                        <UnderTrailContext.Provider value>
+                          <SessionHeadContext.Provider value={null}>
+                            <div className="min-h-0 flex-1">{main}</div>
+                          </SessionHeadContext.Provider>
+                        </UnderTrailContext.Provider>
+                      </SessionHeadFrame>
+                    </div>
+                  )}
+                </SessionFrame>
+              </SceneMain>
             )
           }
         />

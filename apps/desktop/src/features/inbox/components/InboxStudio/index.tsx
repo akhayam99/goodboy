@@ -119,7 +119,7 @@ export const InboxStudio = ({
   const [replyFocusRequest, setReplyFocusRequest] = useState(0);
   const filteredSession = useSessionById(sessionFilter);
   const searchRef = useRef<HTMLInputElement | null>(null);
-  const detailRef = useRef<HTMLElement | null>(null);
+  const detailRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     writeInboxFilters({ workspaceId, kind: filters.kind, source: filters.source });

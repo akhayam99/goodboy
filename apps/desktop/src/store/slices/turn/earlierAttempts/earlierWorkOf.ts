@@ -1,13 +1,8 @@
+import { classifyProviderError } from '@goodboy/core/providers';
 import type { ProviderRunId, TurnEvent } from '@goodboy/types';
-import { displayPath } from '../../../../shared/utils/display-path';
+import { workOfEvents, type EarlierToolCall } from './workOfEvents';
 
-type ToolOutcome = 'finished' | 'failed' | 'unrecorded';
-
-export type EarlierToolCall = {
-  readonly toolName: string;
-  readonly input: unknown;
-  readonly outcome: ToolOutcome;
-};
+const MAX_REFUSAL_CHARS = 200;
 
 export type EarlierWork = {
   readonly attempts: number;
@@ -22,53 +17,30 @@ type Params = {
   readonly workingDir: string;
 };
 
+type TextParams = {
+  readonly text: string;
+};
+
+const isFullChatRefusal = ({ text }: TextParams): boolean =>
+  text.length <= MAX_REFUSAL_CHARS &&
+  classifyProviderError({ message: text }).kind === 'context_full';
+
 export const earlierWorkOf = ({ events, runId, workingDir }: Params): EarlierWork | null => {
   const requestIndex = events.map((event) => event.kind).lastIndexOf('user_text');
-  const runIds = new Set<ProviderRunId>();
-  const files = new Set<string>();
-  const toolCalls = new Map<string, EarlierToolCall>();
-  const texts = new Map<ProviderRunId, string>();
-  for (const event of events.slice(requestIndex + 1)) {
-    if (event.runId === runId) {
-      continue;
-    }
-    if (event.kind === 'assistant_text') {
-      texts.set(event.runId, `${texts.get(event.runId) ?? ''}${event.delta}`);
-      if (event.delta.trim() !== '') {
-        runIds.add(event.runId);
-      }
-      continue;
-    }
-    if (event.kind === 'file_edit') {
-      files.add(displayPath(event.path, workingDir));
-      runIds.add(event.runId);
-      continue;
-    }
-    if (event.kind === 'tool_call_start') {
-      toolCalls.set(`${event.runId}:${event.toolUseId}`, {
-        toolName: event.toolName,
-        input: event.input,
-        outcome: 'unrecorded',
-      });
-      runIds.add(event.runId);
-      continue;
-    }
-    if (event.kind === 'tool_call_end') {
-      const key = `${event.runId}:${event.toolUseId}`;
-      const started = toolCalls.get(key);
-      if (started !== undefined) {
-        toolCalls.set(key, { ...started, outcome: event.isError ? 'failed' : 'finished' });
-      }
-    }
-  }
-  if (runIds.size === 0) {
+  const work = workOfEvents({
+    events: events.slice(requestIndex + 1).filter((event) => event.runId !== runId),
+    workingDir,
+  });
+  const texts = [...work.texts.values()].filter((text) => !isFullChatRefusal({ text }));
+  const hasWork = work.files.length > 0 || work.toolCalls.length > 0 || texts.length > 0;
+  if (work.runIds.size === 0 || !hasWork) {
     return null;
   }
   return {
-    attempts: runIds.size,
-    files: [...files],
-    toolCalls: [...toolCalls.values()],
-    text: [...texts.values()]
+    attempts: work.runIds.size,
+    files: work.files,
+    toolCalls: work.toolCalls,
+    text: texts
       .map((text) => text.trim())
       .filter((text) => text !== '')
       .join('\n\n'),

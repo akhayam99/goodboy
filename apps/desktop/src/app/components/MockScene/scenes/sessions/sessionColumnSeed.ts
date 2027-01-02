@@ -310,6 +310,7 @@ export const seedSessionColumn = ({
       },
     },
     loadArchivedSessions: async () => undefined,
+    loadDocumentsOfSessions: async () => undefined,
   });
   return open;
 };

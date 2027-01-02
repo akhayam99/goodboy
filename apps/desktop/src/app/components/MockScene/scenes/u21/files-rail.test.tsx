@@ -8,7 +8,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U21_FILES_RAIL_SCENES } from './files-rail';
 
 beforeAll(async () => {
@@ -45,11 +44,6 @@ const renderScene = ({
 };
 
 describe('the u21 files rail scene', () => {
-  it('registers the docked scene under the name the plan uses', () => {
-    expect(Object.keys(MOCK_SCENES)).toContain('branch-files-docked');
-    expect(Object.keys(U21_FILES_RAIL_SCENES)).toEqual(['branch-files-docked']);
-  });
-
   it('opens the Changes entry in the sidebar with its six files and the tree on the right', async () => {
     renderScene({ name: 'branch-files-docked', paneWidth: 1676 });
 

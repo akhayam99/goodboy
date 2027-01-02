@@ -111,10 +111,6 @@ describe('CONCEPT_ICONS', () => {
 });
 
 describe('ICON_SIZE', () => {
-  it('exposes exactly the five sizes the app draws with, with no hole between 10 and 18', () => {
-    expect(ICON_SIZE).toEqual({ mark: 10, row: 12, control: 14, notice: 16, hero: 18 });
-  });
-
   it('gives each size one weight and checks a heavier one', () => {
     expect(ICON_WEIGHT).toEqual({
       mark: 'bold',

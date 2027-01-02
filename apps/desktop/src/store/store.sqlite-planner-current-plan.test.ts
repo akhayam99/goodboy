@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertWorkspace } from '@goodboy/db';
+import { insertArtifact, insertWorkspace } from '@goodboy/db';
 import { nextWorkspaceId, TEST_NOW } from '@goodboy/types/testing';
 import type {
   AgentId,
@@ -18,6 +18,7 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
   storySpies,
+  storySqlite,
   stubStoryInvoke,
   type StoryStore,
 } from './storyHarness';
@@ -196,6 +197,31 @@ describe('the planner is given its current plan', () => {
     expect(prompt.indexOf('[/current-plan]')).toBeLessThan(
       prompt.indexOf('Add a rollback step before the migration'),
     );
+  });
+
+  it('reads the plan from the database when nobody opened the session in this launch', async () => {
+    const planner = await startAgent('planner');
+    const { id, sessionId, agentId, kind, schemaVersion, title, sourceFormat, sourceText } =
+      planArtifact({ ...planner, status: 'active' });
+    await insertArtifact({
+      db: storySqlite(),
+      input: {
+        id,
+        sessionId,
+        agentId,
+        kind,
+        schemaVersion,
+        title,
+        sourceFormat,
+        sourceText,
+        metadata: {},
+      },
+    });
+    useAppStore.setState({ sessionArtifacts: {} });
+
+    await send({ ...planner, content: 'Add a rollback step before the migration' });
+
+    expect(promptSent()).toContain(PLAN_BODY.trim());
   });
 
   it('gives no plan layer to a planner that has not written a plan yet', async () => {

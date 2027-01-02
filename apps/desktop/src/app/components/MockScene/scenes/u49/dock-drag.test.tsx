@@ -19,11 +19,11 @@ import {
   storySpies,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U49_DOCK_DRAG_SCENES } from './dock-drag';
 
 beforeAll(async () => {
   await importStore();
+  await import('../../../../../features/monitoring/components/MonitoringStudio/MonitoringDrawer');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -43,12 +43,6 @@ afterEach(() => {
 });
 
 describe('the dock drag scenes', () => {
-  it('registers every scene with the mock scene registry', () => {
-    for (const name of Object.keys(U49_DOCK_DRAG_SCENES)) {
-      expect(MOCK_SCENES[name], name).toBeDefined();
-    }
-  });
-
   it('heads a merged cell once: one title, one close per tab, whichever tab is shown', async () => {
     const Scene = U49_DOCK_DRAG_SCENES['dock-merged-tabs'];
     if (Scene === undefined) {
@@ -67,7 +61,7 @@ describe('the dock drag scenes', () => {
     const cellOf = () => container.querySelector('[data-dock-tab-count="2"]');
     const expectOneHead = ({ shown }: { readonly shown: string }) => {
       const cell = cellOf();
-      const tabs = Array.from(cell?.querySelectorAll('[role="tab"]') ?? []);
+      const tabs = Array.from(cell?.querySelectorAll('[data-dock-tab]') ?? []);
       expect(tabs.map((tab) => tab.textContent)).toEqual(['Monitoring', 'Browser']);
       expect(cell?.querySelectorAll('[data-drawer-header] h2')).toHaveLength(0);
       expect(cell?.querySelectorAll('[data-drawer-header]')).toHaveLength(1);

@@ -10,7 +10,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { P25_STORAGE_SCENES } from './StorageSafeScenes';
 
 const WAIT = { timeout: 15_000 };
@@ -42,14 +41,6 @@ const mount = ({ id }: { readonly id: SceneId }): void => {
 };
 
 describe('the safe to remove scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(P25_STORAGE_SCENES).sort()).toEqual([
-      'p25-storage-terminal',
-      'p25-storage-undo',
-    ]);
-    expect(MOCK_SCENES['p25-storage-undo']).toBe(P25_STORAGE_SCENES['p25-storage-undo']);
-  });
-
   it('p25-storage-terminal names the shell that keeps a clean folder from the safe list', async () => {
     mount({ id: 'p25-storage-terminal' });
 

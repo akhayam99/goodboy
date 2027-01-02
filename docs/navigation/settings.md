@@ -36,9 +36,14 @@ The door, ⌘, and Search or run land on the page opened last, in memory only
 
 ### The rail is the only index
 
-One group from `settingsDirectory`: This Mac. Nothing but settings pages sits in it,
-it draws no heading, and its list is named This Mac settings. The workspace pages
-are not here: they live on the Workspace page (see `docs/features/workspace.md`).
+Two groups, each under its own heading, so what is yours and what belongs to a
+workspace never mix:
+
+- **On this Mac**, from `settingsDirectory`. Its list is named This Mac settings.
+- **In Harborline** (the open workspace), from `WORKSPACE_SETTINGS_PAGES`
+  (`features/workspace/`): Models, then the sections of Rules in their order. A row
+  has an arrow and opens the Workspace page; Back returns here. With no workspace
+  open the group is not drawn.
 
 - Every row is one 28px line (`SettingsNavRow`): a group row carries its icon, a
   page row is nested one step, and no row has a second line, a
@@ -76,15 +81,22 @@ the reading width.
 These pages sit under their heading whatever scope is active, so switching scope
 never moves a row under the pointer (`appSections.ts`).
 
-| Page                  | Id         | Holds                                                                        |
-| --------------------- | ---------- | ---------------------------------------------------------------------------- |
-| Look and alerts       | `general`  | Look, When an agent needs you, When the app opens                            |
-| Voice and meetings    | `voice`    | Talking to Fido with **Words you use**, Meetings                             |
-| Editor, terminal, git | `devtools` | Open with, Git, Terminal in Goodboy; `advanced` is its alias                 |
-| Keyboard shortcuts    |            | the shortcut groups                                                          |
-| Storage               | `storage`  | Storage, ending with the Search band                                         |
-| Updates and backup    | `backup`   | the Updates band, the update dot, Backup, Start over; `updates` is its alias |
+| Page                  | Id          | Holds                                                                                |
+| --------------------- | ----------- | ------------------------------------------------------------------------------------ |
+| About you             | `about-you` | Your name; for the open workspace, What agents know about you, How agents answer you |
+| Look and alerts       | `general`   | Look, When an agent needs you, When the app opens                                    |
+| Editor, terminal, git | `devtools`  | Open with, Git, Worktrees, Terminal in Goodboy; `advanced` is its alias              |
+| Fido and meetings     | `voice`     | Talking to Fido with **Words you use**, Meetings                                     |
+| Keyboard shortcuts    | `shortcuts` | the shortcut groups                                                                  |
+| Storage               | `storage`   | Storage, ending with the Search band                                                 |
+| Updates and backup    | `backup`    | the Updates band, the update dot, Backup, Start over; `updates` is its alias         |
 
+- A band that is saved for one workspace says so in its heading, "for Harborline"
+  (`WorkspaceMark`, also on Accounts). Two things under Initiative reach further:
+  a permission rule can be saved for all workspaces, and trusted repositories are
+  one list for the whole Mac. Both bands say it.
+- With no workspace open, search leaves out every row a workspace owns
+  (`isWorkspaceOwned`), About you's too.
 - The old `updates` id opens Updates and backup at its Updates band; a remembered
   `updates` page reopens it plain.
 - Old names stay search aliases (General, Advanced, Git, Search index), and every
@@ -94,15 +106,17 @@ never moves a row under the pointer (`appSections.ts`).
 
 ### Workspace pages moved
 
-Projects, About you, Models, Lead and workflows, Permissions, Branches, Replies and
+Projects, Models, Lead and workflows, Permissions, Branches, Replies and
 commits are no longer Settings pages. Every old way in lands on the Workspace page
 through one mapper, `workspaceAddressOf` (`features/workspace/`): Projects,
 `track-with-git`, `dev-project`, `folder-options` and `details` (with the details
 form) open the Projects tab, `models` and every model task id open the Models tab,
 `workflows` opens the Workflows tab, and the rest open Rules at its section
-(`profile` to About you, `general` to Initiative, `permissions`, `trust` and
-`security-findings` to Permissions, `branches` and `after-merge` to Branches,
-`review-replies` to Replies and commits). An unknown id opens Projects.
+(`general`, `permissions`, `trust` and `security-findings` to Initiative, lighting the
+row they meant, `spending` to Limits, `branches` and `after-merge` to Branches,
+`review-replies` to Replies and commits). An unknown id opens Projects. `about-you`
+and `profile` come the other way: `workspaceStudioOf` opens them on About you, in
+Settings.
 
 Inside Settings, `appSectionOf` opens the old `updates` id on **Updates and backup**
 and `advanced` on **Editor, terminal, git**; an unknown id opens the first page.
@@ -110,7 +124,7 @@ and `advanced` on **Editor, terminal, git**; an unknown id opens the first page.
 - `SettingsStudio` keeps a legacy `scope: 'workspace'` focus as a redirect only: it
   replaces the history entry with the Workspace page (`openWorkspacePage`) and
   remembers nothing. So do the old app links `branches` and `security-findings`.
-- `openSettings` callers, `openRunDefaults` (Rules, Initiative), the palette
+- `openSettings` callers, `openRunDefaults` (Rules, Limits), the palette
   entries (`WORKSPACE_SEARCH_PLACES`) and every anchored row in `settingRows.ts` use
   the same mapper; a regression test (`features/workspace/workspaceAddressOf.test.ts`) walks every old
   section id and every row and fails when an alias has no target.
@@ -292,10 +306,10 @@ deletes the unused ones. Artifacts never nudge on their own.
 
 ## Security findings
 
-`Secrets in saved scripts` is a fold at the end of the workspace's Permissions section
+`Secrets in saved scripts` is a fold at the end of Initiative, in the Rules of the workspace
 (`SecurityFindingsSection`, handed to `PermissionsSettings` as `secrets`). It says
 `None`, or opens by itself when something was found. The old `security-findings`
-address lands on Permissions.
+address lands on it and lights it (`SECRETS_ROW`).
 
 - It scans the text Goodboy keeps for a workspace for known token shapes
   (`scanTextForSecrets`, packages/core). Only saved scripts are scanned.

@@ -18,12 +18,16 @@ Linux job in `.github/workflows/rust.yml` never compiles the code behind
   need git 2.45 or newer. The app reads `git` through the login shell path,
   which lists the git of the Xcode tools first on a runner, so a step puts the
   Homebrew git ahead of it in `~/.zprofile` and fails when the result is older.
-- `launch` runs the unsigned binary from `check` on the oldest macOS image
-  this repository can use (`macos-15`, because GitHub no longer offers
-  `macos-14` to it). It passes when the binary writes its first
+- The last step of `check` starts the unsigned binary it built, on the oldest
+  macOS image this repository can use (`macos-15`, because GitHub no longer
+  offers `macos-14` to it). It passes when the binary writes its first
   boot breadcrumb and is still alive five seconds later. A binary that links a
   symbol the system does not have dies before that breadcrumb, so this is the
-  start check for a system older than the code assumes.
+  start check for a system older than the code assumes. It is a step and not a
+  job of its own: both ran on the same image, and a second job waits for a second
+  Mac.
+- The binaries carry no debug information (`CARGO_PROFILE_DEV_DEBUG`), which makes
+  them faster to link. A panic still names its file and line.
 
 The workflow is not a required check. It costs minutes and guards a leg that
 changes rarely, like `.github/workflows/linux-build.yml`.
@@ -38,7 +42,7 @@ changes rarely, like `.github/workflows/linux-build.yml`.
   `release.yml` makes.
   A permission that works in `tauri dev` can still be refused in the signed
   app.
-- The launch job does not ask for a permission and does not capture audio.
+- The launch step does not ask for a permission and does not capture audio.
 
 ## The rc dry run
 

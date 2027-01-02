@@ -120,7 +120,7 @@ export const ConnectionsIndex = ({ workspace }: Props) => {
         <AccountsSection
           id="tools"
           label="Code and tasks"
-          {...(workspace === null ? {} : { place: `for ${workspace.name}` })}
+          {...(workspace === null ? {} : { workspaceName: workspace.name })}
           rows={
             workspaceId === null || tools === null || tools.tiles.length === 0
               ? null

@@ -1,13 +1,10 @@
-import { useCallback, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
-  cn,
-  PANE_LIMITS,
+  DOCK_FOCUS_PAGE,
   paneGuttersOf,
   paneRectsOf,
-  paneWeightsAfterDrag,
-  paneWithWeights,
-  SplitHandle,
   usePaneSize,
+  type PaneLeafRect,
   type PaneNode,
 } from '@goodboy/ui';
 import { useLayoutMotion } from '@goodboy/ui/layout-motion';
@@ -15,41 +12,71 @@ import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import { sessionTitle } from '../../../../../shared/utils/sessionTitle';
+import { selectFocusedPlace } from '../../../../../shared/navigation/selectFocusedPlace';
+import { stagePlaceTitleOf } from '../../../../../shared/navigation/stagePlaceTitleOf';
+import { stageViewTitleOf } from '../../../../../shared/navigation/stageViewTitleOf';
+import type { StagePlaceId } from '../../../../../store/slices/shellStage/stagePlaceIds';
+import { stagePlaceIdOf } from '../../../../../store/slices/shellStage/stagePlaceIdOf';
+import { stagedKeysShownOf } from '../../../../../shared/navigation/stagedKeysShownOf';
+import { dockToolLabelOf } from '../../../../../features/session/toolPlaces/dockToolLabelOf';
+import { panelFocusKeyOf } from '../../../../../store/slices/drawer/panelFocusKeyOf';
+import { shellPanelsOf } from '../../../../../store/slices/drawer/shellPanelsOf';
+import { selectStagedFocus } from '../../../../../shared/shellFocus/selectStagedFocus';
 import { stageLabelOf } from '../stageLabelOf';
+import { StageStrip } from '../StageStrip';
+import { STAGE_STRIP_PX } from '../stageStripPx';
 import { useStageIsCrushed } from '../../../../hooks/useStageIsCrushed';
+import { useStageFramesAtRest } from '../../../../hooks/useStageFramesAtRest';
+import { StageGutters } from '../StageGutters';
+import { StagePlaceCell } from '../StagePlaceCell';
 import { StageSurface } from '../StageSurface';
 import { StageToolCell } from '../StageToolCell';
-import { stageGutterKeyOf } from './stageGutterKeyOf';
+import { stagePlaceCellsOf } from './stagePlaceCellsOf';
 import { stageLayoutFramesOf } from './stageLayoutFramesOf';
-import { writeStageGutterLive } from './writeStageGutterLive';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly tree: PaneNode | null;
   readonly activeId: SessionId | null;
   readonly ids: ReadonlyArray<SessionId>;
+  readonly soloPlace?: StagePlaceId | null;
 };
 
-type ChangeParams = {
-  readonly value: number;
+type CellParams = {
+  readonly cell: PaneLeafRect;
 };
 
-const SEPARATOR_LABEL = 'Resize the sessions';
-
-export const StageSurfaces = ({ workspaceId, tree: savedTree, activeId, ids }: Props) => {
+export const StageSurfaces = ({ workspaceId, tree, activeId, ids, soloPlace = null }: Props) => {
   const size = usePaneSize();
   const isCrushed = useStageIsCrushed({
-    tree: savedTree,
+    tree,
     width: size.width,
     height: size.height,
   });
-  const tree = isCrushed ? null : savedTree;
   const [draft, setDraft] = useState<PaneNode | null>(null);
-  const resize = useAppStore((state) => state.resizeStage);
   const sessions = useAppStore((state) => state.sessions);
   const shown = draft ?? tree;
+  const focusedTool = useAppStore((state) => selectStagedFocus({ state }));
+  const isPageFocused = useAppStore(
+    (state) => panelFocusKeyOf({ panels: shellPanelsOf({ state }) }) === DOCK_FOCUS_PAGE,
+  );
+  const focusedPlace = useAppStore((state) => selectFocusedPlace({ state }));
+  const maximizedPlace = useAppStore((state) =>
+    stagePlaceIdOf({ id: state.shellStageMaximized[workspaceId] ?? '' }),
+  );
+  const maximizedTool = useAppStore((state) => {
+    const key = state.maximizedDock ?? null;
+    return key !== null && stagedKeysShownOf({ state }).includes(key) ? key : null;
+  });
+  const wholeId = maximizedTool ?? maximizedPlace;
+  const shownAloneId = isCrushed ? (focusedTool ?? focusedPlace ?? activeId) : null;
+  const aloneId = tree === null ? null : (wholeId ?? shownAloneId);
+  const isStripShown = isCrushed && wholeId === null;
   const rootRef = useRef<HTMLElement | null>(null);
   const sizeRef = size.ref;
+  const { measure } = size;
+  const savedSignature = JSON.stringify(tree);
+  useLayoutEffect(() => measure(), [savedSignature, measure]);
   const setRoot = useCallback(
     (node: HTMLElement | null) => {
       rootRef.current = node;
@@ -58,12 +85,34 @@ export const StageSurfaces = ({ workspaceId, tree: savedTree, activeId, ids }: P
     [sizeRef],
   );
   useLayoutMotion({
-    signature: JSON.stringify(shown),
+    signature: JSON.stringify([shown, aloneId]),
     rootRef,
     framesOf: stageLayoutFramesOf,
   });
-  const rects = paneRectsOf({ tree: shown, width: size.width, height: size.height });
-  const gutters = paneGuttersOf({ tree: shown, width: size.width, height: size.height });
+  const cells = paneRectsOf({ tree: shown, width: size.width, height: size.height });
+  const views = cells.filter((cell) => !cell.isTool);
+  const sessionCount = views.filter(({ id }) => stagePlaceIdOf({ id }) === null).length;
+  const top = isStripShown ? STAGE_STRIP_PX : 0;
+  const rects =
+    aloneId === null
+      ? cells
+      : cells
+          .filter((cell) => cell.id === aloneId)
+          .map((cell) => ({
+            ...cell,
+            x: 0,
+            y: top,
+            width: size.width,
+            height: Math.max(0, size.height - top),
+          }));
+  const placeCells = stagePlaceCellsOf({ hasTree: tree !== null, soloPlace, views, rects });
+  useStageFramesAtRest({ rootRef, rects });
+  const gutters =
+    aloneId === null ? paneGuttersOf({ tree: shown, width: size.width, height: size.height }) : [];
+  const nameOf = ({ cell }: CellParams): string =>
+    cell.isTool
+      ? dockToolLabelOf({ key: cell.id })
+      : (stageViewTitleOf({ sessions, id: cell.id }) ?? '');
   return (
     <div
       ref={setRoot}
@@ -82,8 +131,11 @@ export const StageSurfaces = ({ workspaceId, tree: savedTree, activeId, ids }: P
             key={id}
             workspaceId={workspaceId}
             sessionId={id}
-            isFocused={id === activeId}
-            isVisible={isCell || (tree === null && id === activeId)}
+            isInUse={id === activeId}
+            isFocused={id === activeId && focusedPlace === null}
+            isRinged={id === activeId && isPageFocused && focusedPlace === null}
+            isQuiet={isCell && sessionCount > 1 && id !== activeId}
+            isVisible={isCell || (tree === null && soloPlace === null && id === activeId)}
             isCell={isCell}
             style={style}
             label={
@@ -98,6 +150,28 @@ export const StageSurfaces = ({ workspaceId, tree: savedTree, activeId, ids }: P
           />
         );
       })}
+      {placeCells.map(({ placeId, rect }) => (
+        <StagePlaceCell
+          key={placeId}
+          workspaceId={workspaceId}
+          placeId={placeId}
+          isFocused={tree === null || placeId === focusedPlace}
+          isRinged={placeId === focusedPlace && isPageFocused}
+          canClose={views.length > 1}
+          isCell={tree !== null}
+          isVisible={tree === null || rect !== null}
+          style={
+            rect === null
+              ? undefined
+              : { left: rect.x, top: rect.y, width: rect.width, height: rect.height }
+          }
+          label={
+            tree === null
+              ? ''
+              : stageLabelOf({ title: stagePlaceTitleOf({ placeId }), id: placeId, tree })
+          }
+        />
+      ))}
       {tree === null
         ? null
         : rects
@@ -106,74 +180,24 @@ export const StageSurfaces = ({ workspaceId, tree: savedTree, activeId, ids }: P
               <StageToolCell
                 key={rect.id}
                 toolKey={rect.id}
+                isFocused={rect.id === focusedTool}
+                isMaximized={rect.id === maximizedTool}
                 style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
               />
             ))}
-      {tree === null
-        ? null
-        : gutters.map((gutter) => {
-            const isRow = gutter.axis === 'row';
-            const min = isRow ? PANE_LIMITS.minWidthPx : PANE_LIMITS.minHeightPx;
-            const first = gutter.weights[gutter.index] ?? 0;
-            const next = gutter.weights[gutter.index + 1] ?? 0;
-            const pair = (first + next) * gutter.room;
-            const change = ({ value }: ChangeParams) =>
-              paneWithWeights({
-                tree,
-                path: gutter.path,
-                weights: paneWeightsAfterDrag({
-                  weights: gutter.weights,
-                  index: gutter.index,
-                  size: value,
-                  room: gutter.room,
-                }),
-              });
-            return (
-              <div
-                key={stageGutterKeyOf({ gutter })}
-                data-pane-gutter={stageGutterKeyOf({ gutter })}
-                style={{
-                  left: gutter.rect.x,
-                  top: gutter.rect.y,
-                  width: gutter.rect.width,
-                  height: gutter.rect.height,
-                }}
-                className={cn('absolute flex', isRow ? 'justify-center' : 'items-center')}
-              >
-                <SplitHandle
-                  side={isRow ? 'left' : 'top'}
-                  value={first * gutter.room}
-                  min={min}
-                  max={Math.max(min, pair - min)}
-                  ariaLabel={SEPARATOR_LABEL}
-                  onChange={(value) => {
-                    const root = rootRef.current;
-                    if (root !== null) {
-                      writeStageGutterLive({
-                        root,
-                        tree: change({ value }),
-                        width: size.width,
-                        height: size.height,
-                      });
-                    }
-                  }}
-                  onCommit={(value) => {
-                    const committed = change({ value });
-                    setDraft(committed);
-                    const weights = paneWeightsAfterDrag({
-                      weights: gutter.weights,
-                      index: gutter.index,
-                      size: value,
-                      room: gutter.room,
-                    });
-                    void resize({ workspaceId, path: gutter.path, weights }).then(() =>
-                      setDraft(null),
-                    );
-                  }}
-                />
-              </div>
-            );
-          })}
+      {isStripShown && aloneId !== null ? (
+        <StageStrip cells={cells} shownId={aloneId} nameOf={nameOf} />
+      ) : null}
+      {tree === null ? null : (
+        <StageGutters
+          workspaceId={workspaceId}
+          tree={tree}
+          gutters={gutters}
+          size={{ width: size.width, height: size.height }}
+          rootRef={rootRef}
+          onDraft={({ tree: next }) => setDraft(next)}
+        />
+      )}
     </div>
   );
 };

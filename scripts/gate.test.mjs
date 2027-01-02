@@ -13,10 +13,9 @@ const SKIPPED_STEPS = {
   audit: 'network advisory lookup, only on a pull request that changes the lockfile',
   'lockfile changed': 'decides whether the audit runs',
   'detect rust changes': 'the gate decides with git diff against the base',
-  'lint scope':
-    'gate:quick lints the changed files with its own git diff, the full gate lints the tree',
   'pull request title': 'the title and the number exist only on the pull request',
   'toolchain pin': 'compares workflow files, not a code check',
+  'drop the app crate from the cache': 'only before main saves the cargo cache',
   'stub frontend dist': 'ensure_frontend_dist in scripts/gate.sh',
 };
 
@@ -132,6 +131,7 @@ describe('scripts/gate.sh against the CI jobs', () => {
   for (const { workflow, job } of [
     { workflow: 'ci.yml', job: 'checks' },
     { workflow: 'ci.yml', job: 'commits' },
+    { workflow: 'ci.yml', job: 'test-packages' },
     { workflow: 'rust.yml', job: 'check' },
   ]) {
     it(`runs every command of ${workflow} ${job}`, () => {
@@ -144,6 +144,11 @@ describe('scripts/gate.sh against the CI jobs', () => {
   it('checks the formatting of changed files in CI', () => {
     const commands = ciCommands({ workflow: 'ci.yml', job: 'checks' });
     assert.ok(commands.includes('pnpm exec prettier --check'));
+  });
+
+  it('runs the lint and the a11y suite that CI shares out between jobs, whole', () => {
+    assert.match(gateText, /^step lint-ts pnpm run lint:ts$/m);
+    assert.match(gateText, /^step a11y pnpm --filter @goodboy\/desktop test:a11y /m);
   });
 
   it('checks commit messages and the pull request title in CI', () => {
@@ -186,50 +191,20 @@ describe('scripts/gate.sh against the CI jobs', () => {
     assert.equal(dir, `${dirname(common)}/apps/desktop/src-tauri/target`);
   });
 
-  it('picks the quick gate tests with the quick plan and the import graph CI uses', () => {
-    assert.match(gateText, /node scripts\/ci-changes\.mjs --quick "\$MERGE_BASE"/);
-    assert.doesNotMatch(gateText, /vitest related/);
-  });
-
-  it('runs commitlint and the baselines check against the base in the quick gate', () => {
-    const quick = gateText.slice(
-      gateText.indexOf('if [ "$mode" = quick ]; then'),
-      gateText.indexOf('\nfi\n', gateText.indexOf('if [ "$mode" = quick ]; then')),
-    );
-    assert.match(quick, /step commits check_commits/);
-    assert.match(quick, /has_script check:baselines && step baselines check_baselines/);
+  it('runs the baselines and the names lock against the base in the full gate', () => {
+    assert.match(gateText, /\nstep baselines check_baselines\n/);
     assert.match(gateText, /pnpm run check:baselines --base "\$BASE_REF"/);
-  });
-
-  it('runs the names lock check against the base in both gates', () => {
-    const quick = gateText.slice(
-      gateText.indexOf('if [ "$mode" = quick ]; then'),
-      gateText.indexOf('\nfi\n', gateText.indexOf('if [ "$mode" = quick ]; then')),
-    );
-    assert.match(quick, /has_script check:names-lock && step names-lock check_names_lock/);
     assert.match(gateText, /\nstep names-lock check_names_lock\n/);
     assert.match(gateText, /pnpm run check:names-lock --base "\$BASE_REF"/);
   });
 
-  it('runs the full unit suites when the quick plan is full', () => {
-    assert.match(gateText, /\[ "\$scope" = full \]; then\n\s+check_full_tests \|\| status=1/);
-  });
-
-  it('runs check:doc-refs when the quick plan asks for it', () => {
-    assert.match(gateText, /grep -qx 'check doc-refs' && \{ pnpm run check:doc-refs/);
-  });
-
-  it('lints only the changed files when a suppressions file changed', () => {
-    const lint = gateText.slice(gateText.indexOf('check_lint_ts() {'));
-    assert.doesNotMatch(gateText.match(/^LINT_CONFIG=.*$/m)[0], /suppressions/);
-    assert.match(
-      lint,
-      /grep -qE "\$LINT_SUPPRESSIONS" && unpruned=--pass-on-unpruned-suppressions/,
-    );
-    assert.equal(
-      lint.slice(0, lint.indexOf('\n}\n')).match(/--no-warn-ignored \$unpruned/g).length,
-      1,
-    );
+  it('hands the quick gate to the one check command, with the same base', () => {
+    const from = gateText.indexOf('if [ "$mode" = quick ]; then');
+    const quick = gateText.slice(from, gateText.indexOf('\nfi\n', from));
+    assert.match(quick, /node scripts\/check\.mjs --whole --base "\$BASE_REF" && finish/);
+    assert.match(quick, /gate failed at check/);
+    assert.match(quick, /exit 1$/);
+    assert.doesNotMatch(quick, /\bstep\b/);
   });
 
   it('prints the output contract', () => {
@@ -278,7 +253,7 @@ describe('gate wiring', () => {
   it('lets every step of checks report after an earlier step failed', () => {
     const block = workflow.slice(
       workflow.indexOf('\n  checks:\n'),
-      workflow.indexOf('\n  commits:\n'),
+      workflow.indexOf('\n  lint:\n'),
     );
     const setup = ['checkout', 'setup workspace', 'restore turbo cache', 'cache turbo'];
     const steps = block.split('\n      - name: ').slice(1);

@@ -163,15 +163,17 @@ const ROWS: ReadonlyArray<Row> = [
   {
     name: 'MenuTriggerButton',
     cell: ({ state }) => (
-      <MenuTriggerButton
-        label="More actions"
-        isOpen={false}
-        isBusy={state === 'busy'}
-        disabled={state === 'disabled'}
-        onClick={() => undefined}
-      >
-        <Ellipsis size={ICON_SIZE.row} aria-hidden />
-      </MenuTriggerButton>
+      <span inert className="inline-flex">
+        <MenuTriggerButton
+          label="More actions"
+          isOpen={false}
+          isBusy={state === 'busy'}
+          disabled={state === 'disabled'}
+          onClick={() => undefined}
+        >
+          <Ellipsis size={ICON_SIZE.row} aria-hidden />
+        </MenuTriggerButton>
+      </span>
     ),
   },
 ];

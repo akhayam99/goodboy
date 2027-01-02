@@ -35,10 +35,6 @@ afterEach(() => {
 });
 
 describe('the dictation scene', () => {
-  it('registers the voice-dictate scene', () => {
-    expect(Object.keys(VOICE_DICTATE_SCENES)).toEqual(['voice-dictate']);
-  });
-
   it('draws the dictating pill with the target name over the board', async () => {
     const Scene = VOICE_DICTATE_SCENES['voice-dictate'];
     render(<Scene />);

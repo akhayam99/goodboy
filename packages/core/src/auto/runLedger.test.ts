@@ -43,7 +43,7 @@ describe('the run ledger', () => {
       '- 2 Frontend fix: not started',
       'DONE',
       '- d2 implementer "Retry limit for the ledger part 2 in payments-api": Added the retry limit to the ledger in ledger-core, part 2, with a test and a note [report-2]',
-      'DECIDED',
+      'DECIDED BY THE USER',
       '- D3 Totals are computed in payments-api',
       'OPEN',
       '- Which currency rounds the totals?',

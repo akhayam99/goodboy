@@ -8,6 +8,8 @@ import {
 import { extractScribeText, type ExtractedScribeText } from '@goodboy/core/context';
 import type { AutoAttempt, AutoDelegation, AutoTree } from '@goodboy/db';
 import { readIsPullRequestDraftAsked } from '../../reach/readIsPullRequestDraftAsked';
+import { holdingRuleOf } from '../level/holdingRuleOf';
+import { readHoldingRules } from '../level/readHoldingRules';
 import { readPublishPermissions } from '../level/readPublishPermissions';
 import type { AgentVerbContext } from '../verbContext';
 import { holdScribePullRequest } from './holdScribePullRequest';
@@ -126,8 +128,12 @@ export const scribePublicationOf = async ({
   if (live !== null) {
     return settleOnLivePullRequest({ ctx, tree, delegation, attempt, mountId, output, live });
   }
-  if (hasText && pullRequest === 'ask') {
-    const held = await holdScribePullRequest({ ctx, delegation, attempt, mountId, output });
+  const rule = holdingRuleOf({
+    rules: await readHoldingRules({ db: ctx.db, delegation }),
+    act: { kind: 'pullRequest' },
+  });
+  if (hasText && (pullRequest === 'ask' || rule !== null)) {
+    const held = await holdScribePullRequest({ ctx, delegation, attempt, mountId, output, rule });
     if (held.kind === 'failed') {
       return held;
     }

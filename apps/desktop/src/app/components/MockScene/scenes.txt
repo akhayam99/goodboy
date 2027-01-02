@@ -614,6 +614,8 @@ glass-on-dark
 glass-on-light
 glass-solid-dark
 glass-solid-light
+grid-live
+grid-places
 guide
 guide-legend
 guide-shell
@@ -658,6 +660,8 @@ lead-live-rows
 lead-live-running
 lead-live-thinking
 lead-live-waiting
+lead-memory-moved
+lead-memory-notes
 lead-permission-edit
 lead-permission-long
 lead-permission-marked
@@ -980,14 +984,14 @@ run-graph-retry-light
 run-head-agent-1200
 run-head-agent-1200-light
 run-head-agent-420
-run-head-agent-800
+run-head-agent-560
 run-head-lead-1200
 run-head-lead-1200-light
 run-head-lead-420
-run-head-lead-800
+run-head-lead-560
 run-head-long-1200
 run-head-long-420
-run-head-long-800
+run-head-long-560
 run-head-menu
 run-head-menu-light
 run-overview-finished
@@ -1534,6 +1538,7 @@ word-hint-long-dark
 work-lead-dependency
 work-lead-plan
 work-lead-push
+work-lead-push-rule
 work-lead-working
 workflow
 workflow-studio
@@ -1552,5 +1557,6 @@ workspace-switcher-many
 workspace-switcher-one
 workspace-switcher-two
 worktree-place-away
+worktree-place-away-folder
 worktree-place-chosen
 worktree-place-default

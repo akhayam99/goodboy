@@ -290,6 +290,7 @@ async fn handle_conn(
         }
     };
     permit.succeed();
+    super::announce_phones(&ctx.app);
     let phone_key = authorized.phone_key.clone();
     let live = go_live(&ctx.live, &phone_key);
     let outcome = talk(stream, authorized, ctx.clone()).await;

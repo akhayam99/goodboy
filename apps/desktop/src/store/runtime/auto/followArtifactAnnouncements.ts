@@ -5,6 +5,7 @@ import {
   type AutoBridgeBus,
 } from '../../../features/auto/bridge/autoBridgeProtocol';
 import type { GetFn, SetFn } from '../../slice-types';
+import { readingDocuments } from '../../slices/artifacts/readingDocuments';
 import { reloadSessionArtifacts } from './reloadSessionArtifacts';
 
 type Params = {
@@ -46,7 +47,8 @@ export const followArtifactAnnouncements = ({ bus, get, set }: Params): Promise<
       }
       const isLoaded =
         state.sessionPlans[sessionId] !== undefined ||
-        state.sessionArtifacts[sessionId] !== undefined;
+        state.sessionArtifacts[sessionId] !== undefined ||
+        readingDocuments.has(sessionId);
       if (!isLoaded) {
         return;
       }

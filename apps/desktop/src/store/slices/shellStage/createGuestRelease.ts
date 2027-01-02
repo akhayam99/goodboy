@@ -1,9 +1,9 @@
 import type { WorkspaceId } from '@goodboy/types';
-import { paneToolsOf, type PaneNode } from '@goodboy/ui';
+import type { PaneNode } from '@goodboy/ui';
 import type { SliceDeps } from '../../slice-types';
 import { committedDockGrid } from '../drawer/dockGridMemory/committedDockGrid';
 import { dockGridOwner } from '../drawer/dockGridWrites';
-import { gridWithoutStageTool } from '../drawer/dockStage/gridWithoutStageTool';
+import { gridWithTreeGuests } from '../drawer/dockStage/gridWithTreeGuests';
 import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../drawer/state';
 
 type Params = {
@@ -24,12 +24,10 @@ export const createGuestRelease =
       return null;
     }
     const before = get().drawerGrid ?? EMPTY_DRAWER_GRID;
-    const onStage = paneToolsOf({ tree }).map((tool) => tool.key);
-    const stale = (before.stage?.keys ?? []).filter((key) => !onStage.includes(key));
-    if (stale.length === 0) {
+    const next = gridWithTreeGuests({ grid: before, tree });
+    if (next === before) {
       return null;
     }
-    const next = stale.reduce((grid, key) => gridWithoutStageTool({ grid, key }) ?? grid, before);
     const isReleased = await committedDockGrid({
       set,
       get,

@@ -12,6 +12,11 @@ type HarnessProps = {
   readonly isHandedOff?: boolean;
 };
 
+type PairProps = {
+  readonly first: ReadonlyArray<DropRoom>;
+  readonly second: ReadonlyArray<DropRoom>;
+};
+
 const find = ({ id }: { readonly id: string }) =>
   document.querySelector<HTMLElement>(`[data-cell="${id}"]`);
 
@@ -40,6 +45,25 @@ describe('useDropMakeRoom', () => {
     expect(cell?.style.width).toBe('200px');
     expect(cell?.style.height).toBe('300px');
     view.rerender(<Harness rooms={[]} isInstantRelease />);
+    expect(cell?.style.transform).toBe('');
+    expect(cell?.style.width).toBe('400px');
+  });
+
+  it('gives a cell its own place back after one target handed it to another', () => {
+    const Pair = ({ first, second }: PairProps) => {
+      useDropMakeRoom({ rooms: second, find, isInstantRelease: true, isHandedOff: false });
+      useDropMakeRoom({ rooms: first, find, isInstantRelease: true, isHandedOff: false });
+      return <div data-cell="a" style={{ width: 400, height: 300 }} />;
+    };
+    const other = { ...ROOM, to: { x: 90, y: 0, width: 310, height: 300 } };
+    const view = render(<Pair first={[ROOM]} second={[]} />);
+    const cell = document.querySelector<HTMLElement>('[data-cell="a"]');
+
+    view.rerender(<Pair first={[]} second={[other]} />);
+    expect(cell?.style.transform).toBe('translate(90px, 0px)');
+    expect(cell?.style.width).toBe('310px');
+
+    view.rerender(<Pair first={[]} second={[]} />);
     expect(cell?.style.transform).toBe('');
     expect(cell?.style.width).toBe('400px');
   });

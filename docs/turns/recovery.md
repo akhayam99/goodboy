@@ -140,7 +140,7 @@ its agent row still says `running`.
 A reload or a launch is not the only time a row and its process can part. A
 stream that broke, or a turn left `running`, would read running until the next
 launch. `watchLiveRuns` (`store/runtime/live-work/watchLiveRuns/`, mounted in
-`App.tsx`) compares the rows with `turn_list_live` every 15 s.
+`useBackgroundBridges`) compares the rows with `turn_list_live` every 15 s.
 
 - It starts when an agent runs or a turn is live, and stops when nothing is.
   While nothing runs there is no timer; a run still live under a finished row

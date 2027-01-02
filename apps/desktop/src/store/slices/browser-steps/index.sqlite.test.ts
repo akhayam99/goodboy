@@ -239,7 +239,7 @@ describe('the words of a page in a step', () => {
         get: store.getState,
         agentId: AGENT,
         runId: brandId({ value: 'run-2' }),
-        provider: 'anthropic',
+        isTextReplayed: false,
         workingDir: '/tmp/harborline',
       }),
       await listTurnEventsForSession(storySqlite(), FIXTURE_SESSION),

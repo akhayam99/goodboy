@@ -75,6 +75,11 @@ const PHRASES: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
   ['backup', [row('backup-export'), 'setting:app:backup']],
   ['update', [row('background-download'), 'setting:app:backup']],
   ['reopen last workspace', [row('reopen-last')]],
+  ['git push', [row('stops-for-ok')]],
+  ['stop pushing', [row('stops-for-ok')]],
+  ['forbid', [row('permission-rules')]],
+  ['security findings', [row('secrets-in-scripts')]],
+  ['mailbox', ['goto:connections']],
   ['trust repository', [row('trusted-repositories')]],
   ['start over', [row('delete-all-data')]],
 ];
@@ -107,7 +112,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the words people type to reach a setting', () => {
-  it('finds the right row in the first six for all 43 phrases', () => {
+  it('finds the right row in the first six for every phrase', () => {
     const { result } = renderHook(() => useCommandEntries(), { wrapper });
 
     const missed = PHRASES.flatMap(([query, wanted]) => {
@@ -121,9 +126,26 @@ describe('the words people type to reach a setting', () => {
       return wanted.some((key) => shown.includes(key)) ? [] : [`${query}: ${shown.join(', ')}`];
     });
 
-    expect(PHRASES).toHaveLength(43);
+    expect(PHRASES).toHaveLength(48);
     expect(missed).toEqual([]);
   });
+
+  it.each(['git push', 'stop pushing'])(
+    'puts who pushes in a run before the rules of the agents for "%s"',
+    (query) => {
+      const { result } = renderHook(() => useCommandEntries(), { wrapper });
+      const keys = rankCandidates({
+        items: result.current,
+        query,
+        frecency: EMPTY_FRECENCY,
+        now: 0,
+        limit: FIRST_ROWS,
+      }).map(({ item }) => item.key);
+
+      expect(keys[0]).toBe(row('stops-for-ok'));
+      expect(keys).toContain(row('permission-rules'));
+    },
+  );
 
   it('gives every setting words of its own', () => {
     expect(SETTING_ROWS.filter((entry) => entry.words.length === 0).map(({ key }) => key)).toEqual(

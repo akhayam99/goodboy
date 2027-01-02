@@ -1,6 +1,9 @@
 import { AFTER_MERGE_NEVER } from '../../shared/utils/afterMergeCopy';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
 import { DEFAULT_MODE_COPY } from '../../shared/copy/defaultModeCopy';
+import { PERMISSION_RULES_LABEL } from '../permissions/permissionRulesLabel';
+import { SECRETS_LABEL, SECRETS_ROW } from './secretsRow';
+import { WHAT_AGENTS_KNOW_LABEL } from './whatAgentsKnowLabel';
 import { LEVEL_SETTING_COPY } from '../workflows/levelSettingCopy';
 import { PULL_REQUEST_FROM_HELP, PULL_REQUEST_FROM_LABEL } from './pullRequestFromCopy';
 import type { WorkspaceSettingField } from './pageKeys';
@@ -44,6 +47,7 @@ export type SettingRow = {
   readonly words: ReadonlyArray<string>;
   readonly field: WorkspaceSettingField | null;
   readonly needs?: SystemThing;
+  readonly isWorkspaceOwned: boolean;
 };
 
 type RowParams = {
@@ -55,10 +59,12 @@ type RowParams = {
   readonly formerNames?: ReadonlyArray<string>;
   readonly field?: WorkspaceSettingField;
   readonly needs?: SystemThing;
+  readonly isWorkspaceOwned?: boolean;
 };
 
-const row = ({ formerNames = [], field, ...entry }: RowParams): SettingRow => ({
+const row = ({ formerNames = [], field, isWorkspaceOwned, ...entry }: RowParams): SettingRow => ({
   ...entry,
+  isWorkspaceOwned: isWorkspaceOwned ?? (entry.page.scope === 'workspace' || field !== undefined),
   formerNames: [...formerNames, ...formerNamesOf(entry.label)],
   words: SETTING_WORDS[entry.key] ?? [],
   field: field ?? null,
@@ -70,16 +76,18 @@ type FieldRowParams = {
   readonly help: string;
   readonly band: string | null;
   readonly formerNames?: ReadonlyArray<string>;
-  readonly section: RulesSection;
-};
+} & ({ readonly section: RulesSection } | { readonly page: SettingRowPage });
 
-const fieldRow = ({ field, section, ...entry }: FieldRowParams): SettingRow => {
+const fieldRow = ({ field, ...place }: FieldRowParams): SettingRow => {
   const def = fieldDef({ field });
   return row({
-    ...entry,
+    key: place.key,
+    help: place.help,
+    band: place.band,
+    ...(place.formerNames !== undefined && { formerNames: place.formerNames }),
     field,
     label: def.label,
-    page: rulesPage({ section }),
+    page: 'page' in place ? place.page : rulesPage({ section: place.section }),
   });
 };
 
@@ -94,6 +102,7 @@ const rulesPage = ({ section }: RulesPageParams): SettingRowPage => ({
 });
 
 const GENERAL: SettingRowPage = { scope: 'app', section: 'general' };
+const ABOUT_YOU: SettingRowPage = { scope: 'app', section: 'about-you' };
 const DEVTOOLS: SettingRowPage = { scope: 'app', section: 'devtools' };
 const STORAGE: SettingRowPage = { scope: 'app', section: 'storage' };
 const BACKUP: SettingRowPage = { scope: 'app', section: 'backup' };
@@ -199,11 +208,11 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   row({
     key: 'terminal-plain-renderer',
-    label: 'Draw it in a simpler way',
+    label: 'Simple terminal drawing',
     help: 'Try it if the terminal looks broken.',
     page: DEVTOOLS,
     band: 'Terminal in Goodboy',
-    formerNames: ['Simple drawing'],
+    formerNames: ['Simple drawing', 'Draw it in a simpler way'],
   }),
   row({
     key: 'check-origin',
@@ -248,7 +257,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     key: 'worktree-place',
     label: 'Folder for new worktrees',
     help: 'Worktrees you already have stay where they are.',
-    page: STORAGE,
+    page: DEVTOOLS,
     band: 'Worktrees',
   }),
   row({
@@ -349,23 +358,23 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     key: 'profile-name',
     label: 'Your name',
     help: 'Shown in the left column.',
-    page: rulesPage({ section: 'about-you' }),
+    page: ABOUT_YOU,
     band: null,
     formerNames: ['Set name', 'Profile'],
   }),
   fieldRow({
     key: 'your-job',
-    section: 'about-you',
+    page: ABOUT_YOU,
     field: 'roles',
     help: 'Agents read this by role.',
-    band: null,
+    band: WHAT_AGENTS_KNOW_LABEL,
   }),
   fieldRow({
     key: 'about-work',
-    section: 'about-you',
+    page: ABOUT_YOU,
     field: 'aboutWork',
     help: 'What you work on, in your words.',
-    band: null,
+    band: WHAT_AGENTS_KNOW_LABEL,
   }),
   row({
     key: 'instructions',
@@ -377,10 +386,10 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   fieldRow({
     key: 'explain-more',
-    section: 'about-you',
+    page: ABOUT_YOU,
     field: 'explainMore',
     help: 'Topics where agents explain more.',
-    band: null,
+    band: WHAT_AGENTS_KNOW_LABEL,
   }),
   fieldRow({
     key: 'branch-name',
@@ -400,7 +409,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   fieldRow({
     key: 'reply-length',
-    section: 'about-you',
+    page: ABOUT_YOU,
     field: 'verbosity',
     help: 'How much agents say while they work.',
     band: NAMES.howAgentsAnswer,
@@ -410,9 +419,10 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     key: 'preferred-language',
     label: 'Language',
     help: 'The language agents answer in.',
-    page: rulesPage({ section: 'about-you' }),
+    page: ABOUT_YOU,
     band: NAMES.howAgentsAnswer,
     formerNames: ['Preferred language', 'Replies'],
+    isWorkspaceOwned: true,
   }),
   row({
     key: 'stops-for-ok',
@@ -459,26 +469,35 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     key: 'spend-limit',
     label: 'Limit for each run',
     help: 'The run pauses there, and you can raise it.',
-    page: rulesPage({ section: 'initiative' }),
-    band: NAMES.spend,
-    formerNames: [NAMES.spendCap, NAMES.spendEachRun],
+    page: rulesPage({ section: 'limits' }),
+    band: null,
+    formerNames: [NAMES.spend, NAMES.spendCap, NAMES.spendEachRun],
   }),
   row({
     key: 'trusted-repositories',
     label: 'Trusted repositories',
     help: 'Which repositories may load the agent settings they ship.',
-    page: rulesPage({ section: 'permissions' }),
+    page: rulesPage({ section: 'initiative' }),
     band: 'Trusted repositories',
     formerNames: ['Trust', 'Repository agent config'],
   }),
   row({
     key: 'permission-rules',
-    label: 'Rules',
+    label: PERMISSION_RULES_LABEL,
     help: 'What agents may use, ask about or never touch.',
-    page: rulesPage({ section: 'permissions' }),
-    band: 'Rules',
-    formerNames: ['Permission rules', 'Allow list'],
+    page: rulesPage({ section: 'initiative' }),
+    band: PERMISSION_RULES_LABEL,
+    formerNames: [NAMES.permissions, 'Rules', 'Allow list'],
   }),
+  row({
+    key: SECRETS_ROW,
+    label: SECRETS_LABEL,
+    help: 'Keys or tokens in your saved scripts.',
+    page: rulesPage({ section: 'initiative' }),
+    band: null,
+    formerNames: ['Security findings'],
+  }),
+
   fieldRow({
     key: 'after-merge',
     section: 'branches',

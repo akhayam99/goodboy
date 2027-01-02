@@ -416,8 +416,13 @@ export const dockLayoutOf = ({
         }))
       : []),
   ];
+  const narrowed = { ...frame, pageMinWidth: 0 };
+  const attempts =
+    pageMinWidth === 0
+      ? tries
+      : [...tries, ...tries.map((attempt) => ({ ...attempt, frame: narrowed }))];
   const pushed = canPush
-    ? tries.reduce<FrameLayout | null>((found, attempt) => found ?? pushLayoutOf(attempt), null)
+    ? attempts.reduce<FrameLayout | null>((found, attempt) => found ?? pushLayoutOf(attempt), null)
     : null;
   if (pushed !== null) {
     return { ...pushed, railForm, rail };

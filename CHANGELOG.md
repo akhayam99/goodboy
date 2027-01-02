@@ -12,6 +12,64 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.79.0
+
+This release puts your tools and pages side by side, keeps long chats whole, and sorts the settings into one order.
+
+### New
+
+#### Tools on any side of a session
+<!-- gb area=sessions pr=3038 -->
+
+Put the Terminal or the Browser on the left, right, top or bottom of a session. Drag it there, or pick a side from its menu. What runs in it keeps running while it moves.
+
+#### Pages beside your sessions
+<!-- gb area=app pr=3038 -->
+
+Keep the Board open beside a session, and each card you click opens next to it. Mail, Team, Tasks, Chat and the Calendar can stand beside a session or beside each other. When the window is narrow, the panes that don't fit show their names, and a click switches to one.
+
+#### Move a Lead to another model
+<!-- gb area=agents pr=3038 -->
+
+Change the model or the provider of a Lead in the middle of its chat. It goes on from the plan, your decisions and answers, the files changed and the reports of its agents. **Notes**, in the menu of the Lead, shows what it goes on from.
+
+### Improved
+
+#### Long chats
+<!-- gb area=agents pr=3038 -->
+
+When a chat is over 70% full, the line under its title says so. A Lead with a long chat starts a fresh session by itself when none of its agents is at work, and keeps your goal, limits and answers.
+
+#### Keys when a chat changes provider
+<!-- gb area=providers pr=3038 -->
+
+When a chat moves to another provider, or a Lead works with an agent on another one, Goodboy hides the keys and passwords it recognizes and that provider never got. The agent can ask you for one.
+
+#### Settings in one order
+<!-- gb area=settings screen=settings/app pr=3038 -->
+
+Settings shows what is yours and what is only for the open workspace. How far agents go and the permission rules are on one page, all limits are on another, and **About you** is there too. You can connect a mailbox from **Accounts**, and the Guide starts with one piece of work, from goal to merge.
+
+#### Less waiting on GitHub
+<!-- gb area=app pr=3038 -->
+
+Goodboy asks GitHub less at launch and while you're offline. A refresh you press shows that it's working, and says so when GitHub can't be reached. The app stays quick while several agents write at once.
+
+### Fixed
+
+- Fixed a permission rule on `git push` that held your agents but not Goodboy's own push. Goodboy now asks you first and names the rule. <!-- gb area=agents pr=3038 -->
+- Fixed agents that could push, open a pull request or merge through Goodboy against your rules. <!-- gb area=agents pr=3038 -->
+- Fixed a card that moved when something new arrived in the chat while it waited for your answer. <!-- gb area=sessions pr=3038 -->
+- Fixed an agent that stayed stuck when its chat got too long for its model. <!-- gb area=agents pr=3038 -->
+- Fixed a decision an agent took from a mail or a page reading like one of yours. <!-- gb area=agents pr=3038 -->
+- Fixed a branch that said Nothing committed when git couldn't be read. <!-- gb area=sessions pr=3038 -->
+- Fixed Next offering a pull request, or the removal of a worktree, for a branch with an open request on GitLab or Bitbucket. <!-- gb area=review pr=3038 -->
+- Fixed a mailbox or a calendar that had stopped and still said Connected in Accounts. <!-- gb area=integrations pr=3038 -->
+- Fixed the title of the Calendar cut on a narrow page. <!-- gb area=app pr=3038 -->
+- Fixed menus that opened to one row or to nothing. A single action is now a button. <!-- gb area=app pr=3038 -->
+- Fixed the text of a pull request cut under the page head. <!-- gb area=review pr=3038 -->
+- Fixed the branch missing from the head of an agent's page. <!-- gb area=agents pr=3038 -->
+
 ## Goodboy v0.78.1
 
 This release gets your agents' files into the pages they work on, GitHub included.

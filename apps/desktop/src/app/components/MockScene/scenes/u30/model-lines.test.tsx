@@ -17,7 +17,6 @@ import {
   resetStoryStore,
   stubStoryInvoke,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U30_MODEL_LINES_SCENES } from './model-lines';
 
 const WAIT = { timeout: 15_000 };
@@ -48,11 +47,6 @@ afterEach(() => {
 });
 
 describe('the u30 model lines scene', () => {
-  it('registers the scene for the capture', () => {
-    const Scene = U30_MODEL_LINES_SCENES['u30-model-lines'];
-    expect(MOCK_SCENES['u30-model-lines']).toBe(Scene);
-  });
-
   it('shows no model line on the one line cards and no raw model id', async () => {
     const Scene = U30_MODEL_LINES_SCENES['u30-model-lines'];
     render(

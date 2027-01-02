@@ -61,6 +61,9 @@ export const FileHeader = ({
       restore: fileRestoreOf({ file, fileActions }),
     },
   };
+  const { onComment, restore } = target.facts;
+  const isPathOnly =
+    onOpenInEditor === null && onShowWhole === null && onComment === null && restore === null;
   const menu = useObjectMenuTrigger({ target, anchorKey: `diff-file:${file.path}` });
 
   return (
@@ -134,6 +137,7 @@ export const FileHeader = ({
             target={target}
             anchorKey={`diff-file:${file.path}`}
             label={`More for ${name}`}
+            isVerbWhenLone={isPathOnly}
           />
         )}
       </div>

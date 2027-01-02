@@ -17,10 +17,11 @@ caller asked for.
 ## The rules for every run
 
 The rules live in the **Rules** tab of the Workspace page, in **Initiative**,
-**Instructions** and **About you**. Every link to the run defaults
-(`openRunDefaults`, a search hit, the section id `general` or
-`workflow_orchestrator`) opens Rules, Initiative on the Workspace page
-(`workspaceAddressOf`), with the searched row in view (`SettingRowFocusContext`).
+**Limits** and **Instructions**. The limit chip of a start opens Rules, Limits
+(`openRunDefaults`). A search hit and the section ids `general` and
+`workflow_orchestrator` open Rules, Initiative on the Workspace page
+(`workspaceAddressOf`), or the section that holds the row they name
+(`workspaceStudioOf`), with that row in view (`SettingRowFocusContext`).
 `⌘K` finds that section by its earlier names too (Runs, Run defaults, Rules,
 Workflow rules, Start as, Every run; `WORKSPACE_SEARCH_PLACES`). Lead and workflows
 finds the **Workflows** tab. Copy settings and Put every rule back, in the menu of

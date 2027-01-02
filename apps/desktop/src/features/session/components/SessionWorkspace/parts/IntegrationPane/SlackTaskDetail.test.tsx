@@ -28,7 +28,10 @@ vi.mock('../../../../../../store', () => {
   };
   return {
     EMPTY_ARRAY: Object.freeze([]),
-    useAppStore: <T,>(selector: (value: typeof state) => T): T => selector(state),
+    useAppStore: Object.assign(<T,>(selector: (value: typeof state) => T): T => selector(state), {
+      getState: () => state,
+      subscribe: () => () => undefined,
+    }),
   };
 });
 

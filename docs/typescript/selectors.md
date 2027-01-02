@@ -44,10 +44,15 @@ of this session changes. Write the second.
 6. A selector is a pure function of the state it reads. `useAppStore` runs a
    selector again only when a top-level key it read on its last run changed
    (`store/hooks/useTrackedSelector`), so a streaming tick reaches only the
-   selectors that read `transcripts` or another changed key. A selector that
+   selectors that read `transcripts` or another changed key. The same keys
+   decide who is woken: a write looks at each watched key once and calls only the
+   hooks that read a changed one (`keyedListenersOf`), so its cost does not grow
+   with the number of mounted selectors. A selector that
    reads a module variable or the clock gets a stale value until a key it read
    changes. A selector that lists the keys of the state, or returns the whole
-   state, runs on every write.
+   state, runs on every write. A copy of the state with one key replaced
+   (`{ ...state, currentSessionId }`) lists its keys too: build it with
+   `Object.create(state, ...)`, as `sessionLocationOf` does.
 7. There is no comment that opts a selector out. If the selector is stable,
    write it so the guard sees that; if it is not, fix it.
 

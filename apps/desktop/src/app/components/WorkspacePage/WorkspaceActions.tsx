@@ -16,6 +16,7 @@ export const WorkspaceActions = ({ workspaceId, onOpenFlow }: Props) => {
     <ObjectOverflowMenu
       label="More for this workspace"
       size="control"
+      isVerbWhenLone
       target={{
         kind: 'workspacePage',
         facts: {

@@ -19,7 +19,6 @@ import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObse
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
 import { installBackends } from '../../../../../installBackends';
 import { mockRuntime } from '../../../installMockRuntime';
-import { MOCK_SCENES } from '../../../registry';
 import { CHAT_QUEUE_SCENES } from './chat-queue';
 
 const WAIT = { timeout: 15_000 };
@@ -48,11 +47,6 @@ afterEach(() => {
 });
 
 describe('the Chat queue scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(CHAT_QUEUE_SCENES)).toEqual(['chat-queue']);
-    expect(MOCK_SCENES['chat-queue']).toBe(CHAT_QUEUE_SCENES['chat-queue']);
-  });
-
   it('shows two queued messages above the box while the answer runs, and removes one', async () => {
     const Scene = CHAT_QUEUE_SCENES['chat-queue'];
     render(<Scene />);

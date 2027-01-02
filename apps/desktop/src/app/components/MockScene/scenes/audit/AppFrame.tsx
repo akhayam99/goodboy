@@ -18,12 +18,16 @@ import {
   useSessions,
 } from '../../../../../store';
 import { DrawerHost } from '../../../DrawerHost';
+import { ShellDetail } from '../../../ShellDetail';
 import { HelpPanel } from '../../../../../features/help/HelpPanel';
 import { useShellRight } from '../../../../hooks/useShellRight';
+import { usePageDetail } from '../../../../hooks/usePageDetail';
 import { selectDrawerPlacement } from '../../../../../store/slices/drawer/selectDrawerPlacement';
 import { triggerFrameView } from './frameViews';
 import { useSceneShortcuts } from '../useSceneShortcuts';
 import { openDestination } from '../../../../../shared/navigation/openDestination';
+import { SceneMain } from '../SceneMain';
+import { SceneMainRegion } from '../surfaces/stage-split/SceneMainRegion';
 
 const noop = () => undefined;
 
@@ -31,12 +35,25 @@ type Props = {
   readonly view: string;
   readonly hasPane?: boolean;
   readonly hasDraft?: boolean;
+  readonly hasGrid?: boolean;
   readonly center?: ReactNode;
 };
 
-export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Props) => {
+export const AppFrame = ({
+  view,
+  hasPane = false,
+  hasDraft = false,
+  hasGrid = false,
+  center,
+}: Props) => {
   const toolbar = useSceneToolbar();
   const shellRight = useShellRight({});
+  const hasPageDetail = usePageDetail() !== null;
+  const detail = shellRight.isDetailShown ? (
+    <ShellDetail>
+      <DrawerHost slot="detail" />
+    </ShellDetail>
+  ) : null;
   const drawerPlacement = useAppStore(selectDrawerPlacement);
   const isHelpOpen = useAppStore((state) => state.isHelpOpen);
   const currentWorkspace = useCurrentWorkspace();
@@ -106,20 +123,30 @@ export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Pr
               actions={actions}
             />
           }
-          main={<div className="relative h-full w-full">{main}</div>}
+          main={
+            hasGrid ? (
+              <SceneMainRegion />
+            ) : (
+              <SceneMain>
+                <div className="relative h-full w-full">{main}</div>
+              </SceneMain>
+            )
+          }
           studio={overlays.studio}
           rightRail={shellRight.rightRail}
           help={isHelpOpen ? <HelpPanel /> : null}
+          {...(hasPageDetail && { detail, ...shellRight.detailFrame })}
           {...(hasPane && {
             drawer: shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null,
-            detail: shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null,
+            detail,
             isDrawerParked: shellRight.isDrawerParked,
             isDetailParked: shellRight.isDetailParked,
-            isDockInStudio: shellRight.isDockInStudio,
             drawerSizing: shellRight.dockSizing,
             dockGrid: shellRight.dockGrid,
             ...shellRight.detailFrame,
             drawerPlacement,
+            stageTool: <DrawerHost slot="dock" />,
+            pageMinWidth: shellRight.pageMinWidth,
           })}
         />
       </toolbar.SlotProvider>

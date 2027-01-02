@@ -2,7 +2,7 @@
 import type { ContextSlot, IsoDateTime, ProviderRunId, TurnEvent } from '@goodboy/types';
 import { describe, expect, it, vi } from 'vitest';
 import { joinDeliveryParts } from '@goodboy/core/auto';
-import { buildPriorTurnsBlock, contextPreambleParts, getModelContextWindow } from './preamble';
+import { buildPriorTurnsBlock, contextPreambleParts } from './preamble';
 
 const buildContextPreamble = (params: Parameters<typeof contextPreambleParts>[0]): string =>
   joinDeliveryParts({ parts: contextPreambleParts(params) });
@@ -332,19 +332,5 @@ describe('buildPriorTurnsBlock', () => {
     ];
 
     expect(prior(events, 10).text).toBe('');
-  });
-});
-
-describe('getModelContextWindow', () => {
-  it('resolves model-specific windows through cli ids', () => {
-    expect(getModelContextWindow('claude-opus-4-7')).toBe(1_000_000);
-    expect(getModelContextWindow('claude-opus-4-6')).toBe(1_000_000);
-    expect(getModelContextWindow('claude-haiku-4-5')).toBe(200_000);
-    expect(getModelContextWindow('gpt-5.6-sol')).toBe(272_000);
-    expect(getModelContextWindow('gpt-5.5')).toBe(400_000);
-  });
-
-  it('unknown model → null', () => {
-    expect(getModelContextWindow('some-custom-model')).toBeNull();
   });
 });

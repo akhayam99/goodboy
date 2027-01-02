@@ -22,7 +22,6 @@ import {
   storySpies,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { DOCK_CHROME_SCENES } from './dockChrome';
 
 beforeAll(async () => {
@@ -46,12 +45,6 @@ afterEach(() => {
 });
 
 describe('the dock chrome scenes', () => {
-  it('registers every scene with the mock scene registry', () => {
-    for (const name of Object.keys(DOCK_CHROME_SCENES)) {
-      expect(MOCK_SCENES[name], name).toBeDefined();
-    }
-  });
-
   it('holds the monitor search in one row under its head', async () => {
     const Scene = DOCK_CHROME_SCENES['dock-chrome-monitor'];
     render(<Scene />);
@@ -102,8 +95,11 @@ describe('the dock chrome scenes', () => {
       expect(document.querySelectorAll('[data-terminal-tab]')).toHaveLength(1);
     });
     const region = await screen.findByRole('region', { name: 'Terminal' });
-    expect(within(region).queryByRole('button', { name: 'Move to the right' })).toBeNull();
+    expect(within(region).queryByRole('button', { name: 'Move' })).toBeNull();
     fireEvent.click(await within(region).findByRole('button', { name: /^More/ }));
-    await screen.findByRole('menuitem', { name: /Move to the right/ });
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Move' }));
+    const bottom = await screen.findByRole('menuitemradio', { name: 'Bottom' });
+    expect(bottom.getAttribute('aria-checked')).toBe('true');
+    screen.getByRole('menuitemradio', { name: 'Right' });
   });
 });

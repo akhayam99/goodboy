@@ -81,6 +81,7 @@ export type ModelDescriptor = {
   readonly id: string;
   readonly tier: ModelTier;
   readonly contextWindow: number;
+  readonly autoCompactWindow?: number;
   readonly family: ModelFamily;
   readonly subfamily: string | null;
   readonly label: string;

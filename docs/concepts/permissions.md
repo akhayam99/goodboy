@@ -14,7 +14,12 @@ workspace, project or session, and the most specific rule that fits wins.
 
 ## What a rule reaches
 
-- Rules reach Claude only. The session's permission mode reaches every
+- A rule on a command reaches the CLI of Claude only. A deny or an ask rule also reaches
+  Goodboy itself in a run, on any provider: it asks before its own push, before it opens a
+  pull request and before it turns on a merge, when a rule names the command for it
+  ([pushing.md](../auto/pushing.md#a-permission-rule-that-says-no)). Outside a run it stops
+  an agent that asks Goodboy for the same acts
+  ([rules.md](../query-bridge/rules.md#a-permission-rule-holds-a-publishing-verb)). The session's permission mode reaches every
   provider, and a mode a provider can't honor runs as a stricter one, which the
   agent's row says (`Read only · Ask first isn't available on Codex`).
 - The engine audits a call after Claude ran it. The audit log records what the
@@ -138,9 +143,13 @@ once grants. If the failed attempt already called a tool, the once grants stay
 behind and the card asks again (`answersLeftOf`). The answer paths and the Lead's delivered turn pass
 `NO_RESOLVED_ASKS`, since their text already says it.
 
-## The Permissions page
+## Where the rules are
 
-**Workspace › Rules › Permissions** lists the rules, adds one inline (`Add
-rule`: Allow or Deny, a command prefix, this workspace or all), and shows the
+**Workspace › Rules › Initiative** lists the rules, adds one inline (`Add
+rule`: Allow or Never, a command prefix, this workspace or all), and shows the
 last 50 decisions of the workspace's sessions from the audit log
 (`permission_audit_list`).
+
+A rule is for the commands an agent runs. In a run with a Lead the agents never
+push: Goodboy does ([pushing.md](../auto/pushing.md)). At level 1 or 2 of **Runs with
+a Lead** it always asks first, so search and Help answer "git push" with that row.

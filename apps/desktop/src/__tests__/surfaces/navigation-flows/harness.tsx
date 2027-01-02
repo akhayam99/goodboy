@@ -38,6 +38,7 @@ import { hydrateOnboardingFromDb } from '../../../features/onboarding/onboarding
 import { CHANGELOG_RELEASES } from '../../../features/changelog/changelogSource';
 import type { MountGithubState } from '../../../store/types';
 import { seedSessionWithMounts } from '../../helpers/seedSessionWithMounts';
+import { loadAppPages } from '../../helpers/loadAppPages';
 import { pressShortcut } from '../../helpers/pressKey';
 import { App } from '../../../App';
 import { STORAGE_KEYS } from '../../../shared/lib/storage-keys';
@@ -829,20 +830,7 @@ export const installNavigationHooks = (): void => {
   beforeAll(async () => {
     configure({ asyncUtilTimeout: WAIT.timeout });
     useAppStore = await importStore();
-    await Promise.all([
-      import('../../../features/branch/components/BranchPage'),
-      import('../../../features/settings/components/SettingsStudio'),
-      import('../../../app/components/HelpStudio'),
-      import('../../../features/workspace/components/WorkspaceLinkStudio'),
-      import('../../../features/workflows/components/WorkflowsPanel'),
-      import('../../../features/inbox/components/InboxStudio'),
-      import('../../../features/impact/components/ImpactStudio'),
-      import('../../../features/notifications/components/NotificationsStudio'),
-      import('../../../features/workspace-chat/components/ChatStudio'),
-      import('../../../store/runtime/auto/startAutoRuntime'),
-      import('../../../features/companion/commandExecutor'),
-      import('../../../features/companion/projections/startCompanionProjections'),
-    ]);
+    await loadAppPages();
   }, STORE_IMPORT_TIMEOUT_MS);
   beforeEach(async () => {
     await resetStoryStore();

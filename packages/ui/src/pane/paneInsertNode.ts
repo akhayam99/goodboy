@@ -1,6 +1,9 @@
+import { paneInsertAtRoot } from './paneInsertAtRoot';
 import { paneLeafIdOf } from './paneLeafIdOf';
 import { paneNormalized } from './paneNormalized';
+import { PANE_ROOT_ID } from './paneRootId';
 import type { PaneAnyLeaf, PaneAxis, PaneNode, PaneSide } from './paneTree';
+import { paneWeightsWithShare } from './paneWeightsWithShare';
 
 type Params = {
   readonly tree: PaneNode;
@@ -40,10 +43,7 @@ const insertIn = ({ node, anchorId, incoming, axis, isBefore }: NodeParams): Pan
     const pair = isBefore ? [incoming, anchor] : [anchor, incoming];
     return {
       ...node,
-      weights: Array.from(
-        { length: node.children.length + 1 },
-        () => 1 / (node.children.length + 1),
-      ),
+      weights: paneWeightsWithShare({ weights: node.weights, index }),
       children: node.children.flatMap((child, at) => (at === index ? pair : [child])),
     };
   }
@@ -56,12 +56,14 @@ const insertIn = ({ node, anchorId, incoming, axis, isBefore }: NodeParams): Pan
 };
 
 export const paneInsertNode = ({ tree, anchorId, incoming, side }: Params): PaneNode =>
-  paneNormalized({
-    node: insertIn({
-      node: tree,
-      anchorId,
-      incoming,
-      axis: side === 'left' || side === 'right' ? 'row' : 'column',
-      isBefore: side === 'left' || side === 'top',
-    }),
-  });
+  anchorId === PANE_ROOT_ID
+    ? paneInsertAtRoot({ tree, incoming, side })
+    : paneNormalized({
+        node: insertIn({
+          node: tree,
+          anchorId,
+          incoming,
+          axis: side === 'left' || side === 'right' ? 'row' : 'column',
+          isBefore: side === 'left' || side === 'top',
+        }),
+      });

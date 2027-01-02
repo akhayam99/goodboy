@@ -234,8 +234,16 @@ const TWO_ACCOUNTS: BrowserPasskeyAsk = {
   kind: 'choose',
   site: 'harborline.dev',
   accounts: [
-    { credentialId: 'key-dana', name: 'dana@harborline.dev', createdMs: Date.UTC(2026, 10, 3, 12) },
-    { credentialId: 'key-mara', name: 'mara@harborline.dev', createdMs: Date.UTC(2026, 10, 4, 12) },
+    {
+      credentialId: 'key-dana',
+      name: 'dana@harborline.dev',
+      createdMs: new Date(2026, 10, 3, 12).getTime(),
+    },
+    {
+      credentialId: 'key-mara',
+      name: 'mara@harborline.dev',
+      createdMs: new Date(2026, 10, 4, 12).getTime(),
+    },
   ],
 };
 
@@ -243,9 +251,13 @@ const SAME_NAMES: BrowserPasskeyAsk = {
   kind: 'choose',
   site: 'harborline.dev',
   accounts: [
-    { credentialId: 'key-one', name: '', createdMs: Date.UTC(2026, 10, 3, 12) },
-    { credentialId: 'key-two', name: '', createdMs: Date.UTC(2026, 11, 9, 12) },
-    { credentialId: 'key-mara', name: 'mara@harborline.dev', createdMs: Date.UTC(2026, 11, 9, 12) },
+    { credentialId: 'key-one', name: '', createdMs: new Date(2026, 10, 3, 12).getTime() },
+    { credentialId: 'key-two', name: '', createdMs: new Date(2026, 11, 9, 12).getTime() },
+    {
+      credentialId: 'key-mara',
+      name: 'mara@harborline.dev',
+      createdMs: new Date(2026, 11, 9, 12).getTime(),
+    },
   ],
 };
 
@@ -254,19 +266,19 @@ const TWINS: ReadonlyArray<BrowserPasskey> = [
     credentialId: 'key-old',
     site: 'harborline.dev',
     account: 'dana@harborline.dev',
-    createdMs: Date.UTC(2026, 10, 3, 12),
+    createdMs: new Date(2026, 10, 3, 12).getTime(),
   },
   {
     credentialId: 'key-new',
     site: 'harborline.dev',
     account: 'dana@harborline.dev',
-    createdMs: Date.UTC(2026, 11, 9, 12),
+    createdMs: new Date(2026, 11, 9, 12).getTime(),
   },
   {
     credentialId: 'key-other-site',
     site: 'northwind.dev',
     account: 'dana@harborline.dev',
-    createdMs: Date.UTC(2026, 11, 9, 12),
+    createdMs: new Date(2026, 11, 9, 12).getTime(),
   },
 ];
 
@@ -275,9 +287,14 @@ const PASSKEYS: ReadonlyArray<BrowserPasskey> = [
     credentialId: 'key-dana',
     site: 'harborline.dev',
     account: 'dana@harborline.dev',
-    createdMs: Date.UTC(2026, 10, 3, 12),
+    createdMs: new Date(2026, 10, 3, 12).getTime(),
   },
-  { credentialId: 'key-acme', site: 'acme.dev', account: '', createdMs: Date.UTC(2026, 11, 9, 12) },
+  {
+    credentialId: 'key-acme',
+    site: 'acme.dev',
+    account: '',
+    createdMs: new Date(2026, 11, 9, 12).getTime(),
+  },
 ];
 
 const passkeyRowOf = ({ panel, credentialId }: PasskeyRowParams) => {

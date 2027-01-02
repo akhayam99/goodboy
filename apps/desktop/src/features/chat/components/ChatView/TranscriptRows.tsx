@@ -25,8 +25,6 @@ import { SlackDraftCard } from './SlackDraftCard';
 import { dayKey, rowAnchorOf } from './lib';
 import { DayDivider } from './DayDivider';
 import { planBlockVersions } from './planBlockVersions';
-import { splitTurns } from './splitTurns';
-import { turnKeyOf } from './turnKeyOf';
 import { lastRowIndexByRun } from './lastRowIndexByRun';
 import { heightKeyOf } from './heightKeyOf';
 import { NoStepsRow } from './NoStepsRow';
@@ -38,6 +36,7 @@ import { bodylessUsageKeysOf } from './bodylessUsageKeysOf';
 import { footerPropsOf } from './footerPropsOf';
 import { insertionQueueOf, type TakeInsertionsParams } from './insertionQueueOf';
 import { isTurnStartRow } from './isTurnStartRow';
+import { useKeptTurns } from './useKeptTurns';
 
 type Props = {
   rows: ReadonlyArray<ConversationRow>;
@@ -90,6 +89,7 @@ export const TranscriptRows = ({
   newFromKey = null,
   scrollerRef,
 }: Props) => {
+  const drawTurns = useKeptTurns();
   const { rows, insertions } = usePlacedRows({ sessionId, selectedAgentId, given, added });
   const bodylessFooters = bodylessUsageKeysOf({ rows, footers: turnFooters });
   const out: ReactNode[] = [];
@@ -241,7 +241,7 @@ export const TranscriptRows = ({
     out.push(
       <li
         key={row.key}
-        ref={(element) => register({ key: row.key, element })}
+        ref={register({ key: row.key })}
         {...rowAnchorOf({ row, heightKey })}
         {...stepHead}
       >
@@ -332,13 +332,13 @@ export const TranscriptRows = ({
       </li>,
     );
   }
-  return (
-    <>
-      {splitTurns({ nodes: out, starts: turnStarts }).map((nodes, turn) => (
-        <li key={`turn-${turnKeyOf({ nodes }) ?? turn}`} data-turn="">
-          <ul className={PANE_RHYTHM.transcript.blocks}>{nodes}</ul>
-        </li>
-      ))}
-    </>
-  );
+  return drawTurns({
+    nodes: out,
+    starts: turnStarts,
+    drawTurn: ({ turnKey, nodes }) => (
+      <li key={turnKey} data-turn="">
+        <ul className={PANE_RHYTHM.transcript.blocks}>{nodes}</ul>
+      </li>
+    ),
+  });
 };

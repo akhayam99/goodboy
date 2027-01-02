@@ -14,7 +14,7 @@ vi.mock('../../../KeepAliveWorkSurface', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { paneRectsOf, StageToolHostContext, type PaneNode } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import {
@@ -203,6 +203,50 @@ describe('StageSurfaces focus border', () => {
   });
 });
 
+describe('StageSurfaces in a window too narrow for its cells', () => {
+  const narrow = (): void => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      () => new DOMRect(0, 0, 600, HEIGHT),
+    );
+  };
+
+  it('shows the session you are in under the names of all of them, and a name opens the other', async () => {
+    const [a, b] = ids;
+    if (a === undefined || b === undefined) {
+      throw new Error('the board seed needs two sessions');
+    }
+    narrow();
+    useAppStore.setState({ currentWorkspaceId: WORKSPACE_ID, currentSessionId: a });
+    render(viewOf({ tree: row(leaf({ id: a }), leaf({ id: b })), activeId: a, shown: [a, b] }));
+    await screen.findByTestId(`probe-${a}`);
+
+    const names = within(screen.getByRole('tablist', { name: 'Open on this page' }));
+    expect(names.getAllByRole('tab')).toHaveLength(2);
+    expect(boxOf(a).width).toBe(600);
+    expect(document.querySelectorAll('[role="separator"]')).toHaveLength(0);
+
+    const [, second] = names.getAllByRole('tab');
+    if (second === undefined) {
+      throw new Error('the row names both sessions');
+    }
+    fireEvent.click(second);
+    await waitFor(() => expect(useAppStore.getState().currentSessionId).toBe(b));
+  });
+
+  it('draws no names when every cell fits', async () => {
+    const [a, b] = ids;
+    if (a === undefined || b === undefined) {
+      throw new Error('the board seed needs two sessions');
+    }
+    render(viewOf({ tree: row(leaf({ id: a }), leaf({ id: b })), activeId: a, shown: [a, b] }));
+    await screen.findByTestId(`probe-${a}`);
+
+    expect(screen.queryByRole('tablist', { name: 'Open on this page' })).toBeNull();
+    expect(cellOf(a).hasAttribute('data-pane-quiet')).toBe(false);
+    expect(cellOf(b).hasAttribute('data-pane-quiet')).toBe(true);
+  });
+});
+
 describe('StageSurfaces mounting', () => {
   it('keeps every surface mounted through open, stack, swap, resize, maximize, restore, close and undo', async () => {
     const [a, b, c] = ids;
@@ -386,10 +430,10 @@ const widthIs = ({ width }: WidthParams): void => {
   }));
 };
 
-const cellCount = (): number => document.querySelectorAll('[data-pane-cell]').length;
-
-const soloId = (): string | null =>
-  document.querySelector('[data-pane-solo]')?.getAttribute('data-pane-solo') ?? null;
+const shownIds = (): ReadonlyArray<string | null> =>
+  Array.from(document.querySelectorAll('[data-pane-cell]')).map((cell) =>
+    cell.getAttribute('data-pane-cell'),
+  );
 
 describe('StageSurfaces room', () => {
   it('shows the focused cell alone while the saved tree does not fit, and both when the room is back', async () => {
@@ -407,27 +451,23 @@ describe('StageSurfaces room', () => {
       await act(async () => observers.resizeAll());
     };
 
-    expect(cellCount()).toBe(0);
-    expect(soloId()).toBe(b);
-    expect(document.querySelector('[data-stage-cells]')).toBeNull();
+    expect(shownIds()).toEqual([b]);
+    expect(boxOf(b).width).toBe(700);
 
     await resizeTo({ width: 820 });
-    expect(cellCount()).toBe(0);
-    expect(soloId()).toBe(b);
+    expect(shownIds()).toEqual([b]);
 
     await resizeTo({ width: 900 });
-    expect(cellCount()).toBe(2);
-    expect(soloId()).toBeNull();
+    expect(shownIds()).toEqual([a, b]);
 
     await resizeTo({ width: 810 });
-    expect(cellCount()).toBe(2);
+    expect(shownIds()).toEqual([a, b]);
 
     await resizeTo({ width: 700 });
-    expect(cellCount()).toBe(0);
-    expect(soloId()).toBe(b);
+    expect(shownIds()).toEqual([b]);
 
     view.rerender(viewOf({ tree, activeId: a, shown: [a, b] }));
-    expect(soloId()).toBe(a);
+    expect(shownIds()).toEqual([a]);
     expect(probeLog.mounts[a]).toBe(1);
     expect(probeLog.mounts[b]).toBe(1);
     expect(probeLog.unmounts[a] ?? 0).toBe(0);
@@ -444,7 +484,7 @@ describe('StageSurfaces gutter drag', () => {
     const tree = row(leaf({ id: a }), leaf({ id: b }));
     render(viewOf({ tree, activeId: a, shown: [a, b] }));
     await screen.findByTestId(`probe-${a}`);
-    const handle = screen.getByRole('separator', { name: 'Resize the sessions' });
+    const handle = screen.getByRole('separator', { name: 'Resize the two sides' });
     const gutter = document.querySelector<HTMLElement>('[data-pane-gutter]');
     const rendersBefore = { a: probeLog.renders[a], b: probeLog.renders[b] };
     const widthBefore = boxOf(a).width;

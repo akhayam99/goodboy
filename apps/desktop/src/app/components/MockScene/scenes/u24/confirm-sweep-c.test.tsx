@@ -8,15 +8,12 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { STORE_IMPORT_TIMEOUT_MS, importStore } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U24_CONFIRM_SWEEP_C_SCENES } from './confirm-sweep-c';
 
 beforeAll(async () => {
   await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 afterEach(cleanup);
-
-const SCENE_IDS = ['confirm-merge', 'confirm-close-pr', 'confirm-restore-backup'] as const;
 
 const slotRects = (): ReadonlyArray<string> =>
   [...document.querySelectorAll('[data-slot]')].map((node) => {
@@ -25,13 +22,6 @@ const slotRects = (): ReadonlyArray<string> =>
   });
 
 describe('the confirm sweep c scenes', () => {
-  it('registers the three scenes for the capture', () => {
-    expect(Object.keys(U24_CONFIRM_SWEEP_C_SCENES)).toEqual([...SCENE_IDS]);
-    for (const id of SCENE_IDS) {
-      expect(MOCK_SCENES[id]).toBe(U24_CONFIRM_SWEEP_C_SCENES[id]);
-    }
-  });
-
   it('merge asks beside its button in a portal and leaves the page untouched', async () => {
     const Scene = U24_CONFIRM_SWEEP_C_SCENES['confirm-merge'];
     const { container } = render(<Scene />);

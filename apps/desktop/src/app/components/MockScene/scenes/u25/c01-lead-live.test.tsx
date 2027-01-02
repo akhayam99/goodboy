@@ -6,7 +6,6 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U25_C01_LEAD_LIVE_SCENES } from './c01-lead-live';
 
 beforeAll(async () => {
@@ -20,12 +19,6 @@ afterEach(() => {
 });
 
 describe('lead live row scenes', () => {
-  it('registers every state', () => {
-    for (const [id, scene] of Object.entries(U25_C01_LEAD_LIVE_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(scene);
-    }
-  });
-
   it('shows each state with its own words and no clock, which the head has', () => {
     const Scene = U25_C01_LEAD_LIVE_SCENES['lead-live-rows'];
     const { container } = render(<Scene />);

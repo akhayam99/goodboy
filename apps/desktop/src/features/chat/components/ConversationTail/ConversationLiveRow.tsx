@@ -1,5 +1,4 @@
 import type { ConversationLive, ConversationStop } from '../../../../shared/types/conversationStop';
-import { useKeptPlace } from '../../../decisions/decisionSurfaces';
 import { NAMES } from '../../../../shared/utils/names';
 import { TailClock } from '../../../live-state/TailClock';
 import { TailGlyph } from '../../../live-state/TailGlyph';
@@ -12,9 +11,8 @@ type Props = {
 
 export const ConversationLiveRow = ({ live, stop }: Props) => {
   const sentence = live === null || stop === null ? '' : liveSentenceOf({ live, stop });
-  const isPlaceKept = useKeptPlace({ place: 'chat-live', isShown: sentence !== '' });
   if (live === null || stop === null || sentence === '') {
-    return isPlaceKept ? <div aria-hidden className="min-h-7" /> : null;
+    return null;
   }
   return (
     <div

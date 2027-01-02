@@ -1,8 +1,10 @@
+import { useContext } from 'react';
 import { Button, cn, DrawerBackLink, IconButton } from '@goodboy/ui';
 import { Check, Clock, SquareArrowOutUpRight } from '@goodboy/ui/icons';
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { requestOpenLink } from '../../../../shared/lib/requestOpenLink';
+import { StageCellCloseContext } from '../../../../shared/navigation/StageCellCloseContext';
 import { usePressed } from '../../../../shared/hooks/usePressed';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { NAMES } from '../../../../shared/utils/names';
@@ -50,6 +52,7 @@ export const TeamReaderBar = ({
   onLeave,
   onBack,
 }: Props) => {
+  const closeCell = useContext(StageCellCloseContext);
   const { pressedKey, press } = usePressed();
   const task = useAppStore(
     (state) => state.teamTasks[teamThreadKeyOf({ workspaceId, ...thread })] ?? null,
@@ -131,6 +134,7 @@ export const TeamReaderBar = ({
               />
             </>
           )}
+          {closeCell}
         </div>
       </div>
     </div>

@@ -263,7 +263,7 @@ describe('StartRun limit by kind', () => {
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'workspace',
       tab: 'rules',
-      section: 'initiative',
+      section: 'limits',
     });
   });
 

@@ -7,7 +7,11 @@ import { destinationStudioOf } from '../../store/slices/navigation/destinationSt
 import { selectIsSessionDraftShown } from '../../store/slices/sessionDraft/selectIsSessionDraftShown';
 import { isStudioOverSession } from './columnPlace';
 import type { PageDestinationId } from './destinations';
+import { stagePlaceIdOf } from '../../store/slices/shellStage/stagePlaceIdOf';
+import { stagePlaceOfStudio } from '../../store/slices/shellStage/stagePlaceOfStudio';
 import { selectColumnPlace } from './selectColumnPlace';
+import { focusStagePlace } from './focusStagePlace';
+import { selectStageViewIds } from './selectStageViewIds';
 
 type Params = {
   readonly id: PageDestinationId | 'home' | 'board';
@@ -15,6 +19,13 @@ type Params = {
 
 export const openDestination = ({ id }: Params): void => {
   const state = useAppStore.getState();
+  const placeId = stagePlaceIdOf({ id: `@${id}` });
+  const isCovered =
+    state.appStudio !== null && stagePlaceOfStudio({ kind: state.appStudio.kind }) === null;
+  if (placeId !== null && !isCovered && selectStageViewIds({ state }).includes(placeId)) {
+    focusStagePlace({ placeId });
+    return;
+  }
   if (id === 'home') {
     if (!selectIsMainEmpty({ state }) || state.appStudio !== null) {
       state.navigate({ to: HOME_PLACE, ...(state.appStudio !== null && { mode: 'replace' }) });

@@ -129,7 +129,7 @@ export const APP_VOICE_SETTINGS: ReadonlyArray<VoiceSetting> = [
   }),
   switchOf({
     key: 'plainTerminal',
-    label: 'Draw it in a simpler way',
+    label: 'Simple terminal drawing',
     read: ({ state }) => state.settings[SETTING_TERMINAL_PLAIN_RENDERER] === 'true',
     write: ({ state, isOn }) =>
       saveFlag({ state, key: SETTING_TERMINAL_PLAIN_RENDERER, value: isOn ? 'true' : 'false' }),

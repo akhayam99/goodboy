@@ -65,16 +65,16 @@ describe('the default for new sessions, in Rules and Initiative', () => {
   });
 
   it('offers a second row nowhere else in the Rules tab', async () => {
-    render(<WorkspacePageScene tab="rules" section="permissions" />);
+    render(<WorkspacePageScene tab="rules" section="limits" />);
 
-    await screen.findByRole('region', { name: 'Rules' }, WAIT);
+    await screen.findByRole('region', { name: 'Limits' }, WAIT);
     expect(screen.queryByText(DEFAULT_MODE_COPY.label)).toBeNull();
   });
 });
 
 describe('the monthly limit of an agent account, seen from Rules', () => {
   it('is one line that opens Accounts, with nothing to edit here', async () => {
-    render(<WorkspacePageScene tab="rules" section="initiative" />);
+    render(<WorkspacePageScene tab="rules" section="limits" />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Open Accounts' }, WAIT));
 

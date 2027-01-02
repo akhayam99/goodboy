@@ -103,8 +103,15 @@ describe('useArtifactExport', () => {
     });
   });
 
-  it('offers markdown affordances for a markdown artifact', () => {
+  it('labels the markdown source save as Markdown and filters on its extensions', async () => {
     const { result } = renderHook(() => useArtifactExport({ artifact }));
+    await act(async () => {
+      await result.current.saveSource();
+    });
+    expect(saveSpy).toHaveBeenCalledWith({
+      defaultPath: 'session-report-week-one.md',
+      filters: [{ name: 'Markdown', extensions: ['md', 'markdown'] }],
+    });
   });
 
   it('labels the json source save as JSON and filters on the json extension', async () => {

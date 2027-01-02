@@ -31,7 +31,7 @@ band is the one home of the policy and the priority rule.
   turn or one agent chosen by hand) runs there, and the transcript says so once
 - **New**: a provider connected later shows last, unused until turned on
 - **Keep using after the limit** keeps a provider in the order at its limit.
-  **Back to the connected order** turns every connected provider On, and shows only
+  **Reset the order** turns every connected provider On, and shows only
   after a change
 - A session reads the policy live and ignores the `enabledProviders` it stored
 

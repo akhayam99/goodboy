@@ -5,7 +5,6 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { startFooterOf } from '../../../../../../__tests__/helpers/startFooterOf';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
-import { MOCK_SCENES } from '../../../registry';
 import { TARGET_LOOK_SCENES } from './target-look';
 
 afterEach(cleanup);
@@ -16,19 +15,6 @@ const mount = ({ id }: { readonly id: keyof typeof TARGET_LOOK_SCENES }) => {
 };
 
 describe('the target look scenes', () => {
-  it('registers the scenes for the capture', () => {
-    expect(Object.keys(TARGET_LOOK_SCENES)).toEqual([
-      'target-look-lead',
-      'target-look-agent',
-      'target-look-level',
-      'target-look-footer',
-      'target-look-start',
-    ]);
-    for (const [id, Scene] of Object.entries(TARGET_LOOK_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(Scene);
-    }
-  });
-
   it('draws the Lead page with one chrome row and a model on every reply', () => {
     const { container } = mount({ id: 'target-look-lead' });
 

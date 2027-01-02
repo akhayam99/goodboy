@@ -9,12 +9,10 @@ import {
   type TerminalPanelKey,
 } from '../state';
 import { terminalPanelsOf } from './terminalPanelsOf';
+import type { StageAddress } from '../../../../shared/navigation/stageAddress';
 
 type Params = {
-  readonly state: Pick<
-    AppState,
-    'drawer' | 'drawerBack' | 'drawerGrid' | 'currentSessionId' | 'appStudio' | 'terminalPanelView'
-  >;
+  readonly state: StageAddress & Pick<AppState, 'drawer' | 'drawerBack' | 'terminalPanelView'>;
   readonly key: string;
 };
 

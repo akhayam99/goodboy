@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -18,7 +18,6 @@ import {
 } from '../../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U31_SIDEBAR_SCENES } from './sidebar';
 
 const WAIT = { timeout: 15_000 };
@@ -58,11 +57,6 @@ const mount = ({ scene = 'u31-sidebar' }: MountParams = {}) => {
 };
 
 describe('the sidebar scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U31_SIDEBAR_SCENES)).toEqual(['sidebar-drag', 'u31-sidebar']);
-    expect(MOCK_SCENES['u31-sidebar']).toBe(U31_SIDEBAR_SCENES['u31-sidebar']);
-  });
-
   it('lists the pinned and the open sessions of the drag scene', async () => {
     const { container } = mount({ scene: 'sidebar-drag' });
 

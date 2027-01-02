@@ -249,12 +249,6 @@ describe('selectNonResolverStandaloneAgents', () => {
 });
 
 describe('AGENT_KIND_PALETTE', () => {
-  it('has an entry for every AgentKind', () => {
-    for (const kind of ALL_KINDS) {
-      expect(AGENT_KIND_PALETTE[kind]).toBeDefined();
-    }
-  });
-
   it('every entry has bg, fg, and label', () => {
     for (const kind of ALL_KINDS) {
       const entry = AGENT_KIND_PALETTE[kind];
@@ -321,12 +315,6 @@ describe('agentKindPalette', () => {
 });
 
 describe('AGENT_KIND_DEFAULTS', () => {
-  it('has an entry for every AgentKind', () => {
-    for (const kind of ALL_KINDS) {
-      expect(AGENT_KIND_DEFAULTS[kind]).toBeDefined();
-    }
-  });
-
   it('scout → haiku medium, docs → haiku medium, generic → sonnet medium', () => {
     expect(kindRouting({ kind: 'scout' })).toMatchObject({ model: 'haiku-5.5', effort: 'medium' });
     expect(kindRouting({ kind: 'docs' })).toMatchObject({ model: 'haiku-5.5', effort: 'medium' });

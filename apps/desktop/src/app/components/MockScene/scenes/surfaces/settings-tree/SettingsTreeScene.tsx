@@ -1,3 +1,4 @@
+import { useAppStore } from '../../../../../../store';
 import { SettingsFrame } from '../../audit/SettingsFrame';
 import { seedStorageScene } from '../../brand/StorageScene';
 import { seedBrandSettings } from '../../brand/settingsBrandSeed';
@@ -27,6 +28,11 @@ const seedFault = seedOf({ moment: 'fault' });
 const NOW_PILL = /^(Nothing is running|\d+ sessions? running|Claude|Codex)/;
 
 const IPHONE_FOCUS = { scope: 'app', section: 'iphone' } as const;
+const seedNoWorkspace = (): void => {
+  seedBrandSettings();
+  useAppStore.setState({ currentWorkspaceId: null });
+};
+
 const GENERAL_FOCUS = { scope: 'app', section: 'general' } as const;
 
 export const U26S_SETTINGS_TREE_SCENES = {
@@ -79,5 +85,5 @@ export const U26S_SETTINGS_TREE_SCENES = {
   'u26s-settings-branches': () => (
     <WorkspaceSectionScene section="branches" seed={seedStorageScene} />
   ),
-  'u26s-settings-nows': () => <SettingsFrame focus={GENERAL_FOCUS} seed={seedBrandSettings} />,
+  'u26s-settings-nows': () => <SettingsFrame focus={GENERAL_FOCUS} seed={seedNoWorkspace} />,
 };

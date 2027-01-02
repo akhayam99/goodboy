@@ -94,6 +94,7 @@ const seedBoardMode = ({ mode }: ModeParams): void => {
     currentSessionId: null,
     archivedSessions: { [WORKSPACE_ID]: [] },
     loadArchivedSessions: async () => undefined,
+    loadDocumentsOfSessions: async () => undefined,
   });
 };
 

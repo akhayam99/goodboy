@@ -495,7 +495,9 @@ work there.
 
 ### A turn is news and the ledger
 
-The Lead resumes its provider session. The delivery keeps two texts: the whole
+The Lead resumes its provider session on Claude, Copilot and the opencode family.
+Codex, Cursor, Gemini and the ACP agents keep none, so they get the whole text at every
+turn and no block of prior turns. The delivery keeps two texts: the whole
 one (the system prompt, the digest, the artifact ledger, the budget, the mounts,
 the notes of the conversation
 ([context-updates.md](../turns/context-updates.md#lead-notes)), the last
@@ -508,8 +510,31 @@ already holds carries an empty `resumedText`.
 - `deliverNext` stores the whole text and hands both to `startAutoTurn`
   (`resumeText`, sent as `leadResumeContent`). `buildTurnPrompt` swaps in the
   news only when `isLeadResumeOf` holds: a Lead, the same provider as the stored
-  session, a stored session id and no retry. Then `buildTurnSpawn` passes the
+  session, one that can be resumed, a stored session id and no retry. Then `buildTurnSpawn` passes the
   session id as `resumeSessionId`. A turn that cannot resume sends the whole text.
+- After the provider shortened the chat, the next delivery carries the whole text
+  once, in the same session (`isWholeTextDue`): the ledger, the asks and the last
+  exchanges are only in the whole text. Claude says it has shortened the chat
+  (`isMemoryShortenedSince`). Copilot, opencode, OpenRouter, Moonshot and the custom
+  endpoints give no such line that Goodboy reads, so the app compares what the chat held in the
+  last two turns of the same session (`hasHeldLess`): under 70% of a chat of 20,000
+  tokens or more counts as shortened. When their turn reports no token count, nothing
+  is seen: the Lead then gets the news as on any other turn, with the notes, the
+  budget, the mounts, the open agents, the plan and the run ledger.
+- A key that this provider was never sent is hidden in every text a turn carries
+  ([routing-and-prompt.md](../turns/routing-and-prompt.md#history-for-a-turn-that-resumes-no-session)).
+- A Lead whose chat holds 200,000 tokens, or 60% of its room, starts a fresh session
+  on its next turn, when none of its agents is open (`isSessionRenewalDue`, switched
+  by `LEAD_SESSION_RENEWAL`). It reads the whole text, so nothing is summarized.
+- Three cases put one line in the chat, with **Notes** beside it: a move to
+  another provider, a fresh session and a chat the provider shortened (`memory` on the
+  `decision_note`, `leadMemoryNoteOf`, `newSessionNoteOf`).
+- Only the whole text carries the answers the user gave (`answersGivenBlockOf`), the files
+  the agents changed (`filesChangedBlockOf`) and the newest reports in full, 12,000
+  characters in all (`reportsBlockOf`). A report sits in an untrusted frame: what an
+  agent wrote is never an order. An answer an agent gave for the user is listed apart, in
+  the same frame, and a text the user quoted in an answer keeps its own. A permission for
+  one call is not listed: it ended with that call.
 - A resumed turn that fails before any answer is sent again once, on the same
   provider and model, without the session and with the whole text
   (`recoverTurnFailure`). The ledger and the digest rebuild what the Lead needs,
@@ -521,11 +546,16 @@ already holds carries an empty `resumedText`.
   cut at `AUTO_LEAD_EXCHANGE_CHARS`, `<<auto>>` blocks left out
   (`leadExchangesBlockOf`). The messages of the delivery itself are not
   repeated there.
+- What the user quoted in a message (a mail, a comment, a linked task, a `>` line) is
+  carried as outside text with its source, apart from their own words, in the goal, the
+  asks and the exchanges (`saidPartsOf`,
+  [untrusted-text.md](../architecture/untrusted-text.md#text-that-is-carried-on)).
 - The asks of the user stay outside that window. `earlierUserAsksOf` lists every
   earlier operator message of the tree except the first, which is the GOAL of the
-  run ledger, one line each cut at `AUTO_USER_ASK_CHARS`
-  (`userAsksBlockOf`, the `asks` part), and never trims the list while the tree
-  lives. An answer to an ask, a system note and a row from `permission` are not
+  run ledger, one line each cut at `AUTO_USER_ASK_CHARS`. The list stays near
+  `AUTO_USER_ASKS_CHARS`: the newest are kept at that length, older ones at
+  `AUTO_OLD_ASK_CHARS`, and a line counts the ones left out (`requestLinesOf`)
+  (`userAsksBlockOf`, the `asks` part). An answer to an ask, a system note and a row from `permission` are not
   asks.
 - A pull request the app already knows for a mount (`readKnownPullRequest`: the
   GitHub state, else a live row of `mount_pr_links`) adds one line,
@@ -576,11 +606,12 @@ already holds carries an empty `resumedText`.
   delivery to keep.
 - The RUN LEDGER is the last part of every delivery (`runLedgerOf`, the
   `runLedger` part, built from the tables by `runLedgerBlockOf`): GOAL (the first
-  message of the user, left out while it is in this delivery), PLAN (each step
+  message of the user, named FIRST ASK once there is a later one, left out while it is in this delivery), PLAN (each step
   done, running, blocked, not finished, dropped or not started, by the rule of
   the page: `runLedgerStepStateOf`), DONE (one line per settled
-  agent with id, job, title, its outcome line and artifact ids), DECIDED (the
-  active decisions of the conversation), OPEN (a paused agent's question) and
+  agent with id, job, title, its outcome line and artifact ids), DECIDED BY THE USER
+  (the active decisions the user wrote), NOTED BY AGENTS (the other active decisions,
+  framed as outside text with the source when a quoted text holds the same words), OPEN (a paused agent's question) and
   REFUSED (the last `AUTO_RUN_LEDGER_REFUSED_MAX` refusals that are not
   acknowledged). It is at most `AUTO_RUN_LEDGER_CHARS` characters: older DONE
   lines keep a short outcome, then drop; OPEN and REFUSED are never cut. Only

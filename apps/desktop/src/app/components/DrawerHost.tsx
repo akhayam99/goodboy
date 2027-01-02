@@ -18,6 +18,7 @@ import { ArtifactReadingDrawer } from './ArtifactReadingDrawer';
 import { readingArtifactOf } from './ArtifactReadingDrawer/readingArtifact';
 import { drawerKey } from '../../store/slices/drawer/drawerKey';
 import type { DrawerRequest } from '../../store/slices/drawer/state';
+import { HeldToolHost } from './HeldToolHost';
 import { PanelBoundary } from './PanelBoundary';
 import { renderCalendarDrawer } from './renderCalendarDrawer';
 import { renderRegisteredDrawer } from './renderRegisteredDrawer';
@@ -201,12 +202,14 @@ export const DrawerHost = ({ slot = 'top' }: Props) => {
     return null;
   }
   return (
-    <PanelBoundary key={drawerKey(drawer)} leaveLabel="Close drawer" onLeave={closeDrawer}>
-      <DockRebuiltHold>
-        <div className="contents" data-browser-session={drawer.sessionId}>
-          {renderDrawer({ drawer, isReading, closeDrawer, openDrawer })}
-        </div>
-      </DockRebuiltHold>
-    </PanelBoundary>
+    <HeldToolHost>
+      <PanelBoundary key={drawerKey(drawer)} leaveLabel="Close drawer" onLeave={closeDrawer}>
+        <DockRebuiltHold>
+          <div className="contents" data-browser-session={drawer.sessionId}>
+            {renderDrawer({ drawer, isReading, closeDrawer, openDrawer })}
+          </div>
+        </DockRebuiltHold>
+      </PanelBoundary>
+    </HeldToolHost>
   );
 };

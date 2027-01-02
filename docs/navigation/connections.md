@@ -9,8 +9,8 @@ Integrations and its former names in ⌘K.
 
 ## The index
 
-- One page, no tabs: Agents, Code and tasks (for the open workspace), Calendars,
-  and Mail only while a mailbox is connected (`ConnectionsIndex`,
+- One page, no tabs: Agents, Code and tasks (for the open workspace), Calendars
+  and Mail (`ConnectionsIndex`,
   `AccountsSection`). One scroll memory per workspace (`useScrollMemory`).
 - The head is the title. It adds a line only when no agent is ready
   (`connectionsSubtitle`).
@@ -30,6 +30,17 @@ Integrations and its former names in ⌘K.
 - The word of a row and the word in a provider page's head both come from
   `connectionStateOf`, which takes a tool's word from `toolStateOf`, the same
   word the tool page's head shows.
+- A calendar and a mailbox read Connected only while the last read of them worked.
+  - A mailbox whose password the server refused reads **Password refused** in red.
+    **Connect again** opens the guide of Mail under the row, with the address filled
+    in (`MailReconnect`). **Close** puts the draft away.
+  - A mailbox that needs the person for another reason reads **Can't read it**, and the
+    open row says why. One that Mail tries again by itself stays Connected
+    (`mailStateOf`, `isMailTriedSoon`).
+  - A calendar that failed reads **Couldn't read it**, with **Retry**. One that lost
+    the access of the system reads **Access is off**, with **Reconnect** under the row
+    (`calendarStateOf`).
+  - The row knows what Mail and Calendar last read. It checks nothing by itself.
 - A tool connects through [the connect frame](connect-frame.md).
 - Only workspace bindings count as connected tools, on the index, the door and
   the tool page alike (`workspaceBindingsOf`).
@@ -39,8 +50,8 @@ Integrations and its former names in ⌘K.
   (`CalendarAccounts`, built from the calendar connect parts). A row opens its
   calendars under it. The Calendar page still asks right there when none is
   connected ([calendar.md](../features/calendar.md#your-day-and-your-week)).
-- A mailbox row opens its settings under it (`MailRows`). There is no way to add
-  one from here.
+- A mailbox row opens its settings under it (`MailRows`). With none
+  connected the section offers to connect one (`MailAccounts`).
 
 ## Key checks
 

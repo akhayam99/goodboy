@@ -1,7 +1,6 @@
 import type { WorkspaceId } from '@goodboy/types';
-import { dockFitProbe } from '@goodboy/ui';
-import { LayoutGrid, PanelBottom, PanelRight } from '@goodboy/ui/icons';
-import { dockPlaceMoveOf } from '../../../store/slices/drawer/dockPlaceMoveOf';
+import { dockFitProbe, type PaneSide } from '@goodboy/ui';
+import { LayoutGrid, PanelBottom, PanelLeft, PanelRight, type IconGlyph } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../store';
 import { dockMovesOf, type DockMove } from '../../../store/slices/drawer/dockMovesOf';
 import {
@@ -10,6 +9,8 @@ import {
   type WorkspaceToolKind,
 } from '../../../store/slices/drawer/state';
 import { NAMES } from '../../../shared/utils/names';
+import { moveDockOrStage } from '../../session/toolPlaces/moveDockOrStage';
+import { liveToolPlacesOf } from '../../session/toolPlaces/liveToolPlacesOf';
 import { ASSISTANT_NAME } from '../../voice/ASSISTANT_NAME';
 import type { PaletteEntry, PaletteStep } from '../types';
 import { terminalPanelEntries } from './terminalPanelEntries';
@@ -43,6 +44,13 @@ const PANEL_NAMES: Readonly<Record<WorkspaceToolKind, string>> = {
   ask: 'Ask',
   assistant: ASSISTANT_NAME,
   'pull-request': 'Pull request',
+};
+
+const PLACE_ICONS: Readonly<Record<PaneSide, IconGlyph>> = {
+  left: PanelLeft,
+  right: PanelRight,
+  top: PanelBottom,
+  bottom: PanelBottom,
 };
 
 const toolOf = ({ kind }: KindParams): WorkspaceToolKind | null =>
@@ -135,21 +143,19 @@ export const dockPanelEntries = ({ grid, workspaceId }: Params): ReadonlyArray<P
   }));
   const places: ReadonlyArray<PaletteEntry> = grid.columns.flat().flatMap((panel) => {
     const kind = toolOf({ kind: panel.kind });
-    const place = kind === null ? null : dockPlaceMoveOf({ grid, kind });
-    if (kind === null || place === null) {
+    if (kind === null) {
       return [];
     }
-    return [
-      {
-        key: `dock-place:${kind}:${place.to}`,
-        label: `Move ${PANEL_NAMES[kind]} to the ${place.to}`,
+    return liveToolPlacesOf({ key: kind })
+      .filter((place) => !place.isCurrent)
+      .map(({ side, target }): PaletteEntry => ({
+        key: `dock-place:${kind}:${side}`,
+        label: `Move ${PANEL_NAMES[kind]} to the ${side}`,
         kind: 'page',
         group: 'action',
-        icon: place.to === 'bottom' ? PanelBottom : PanelRight,
-        run: () =>
-          void useAppStore.getState().moveDockPanel({ workspaceId, kind, target: place.target }),
-      },
-    ];
+        icon: PLACE_ICONS[side],
+        run: () => void moveDockOrStage({ key: kind, unit: 'panel', target }),
+      }));
   });
   return [...places, ...moves, ...terminalPanelEntries({ grid })];
 };

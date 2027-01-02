@@ -17,7 +17,7 @@ type Props = {
 const Dock = ({ isHandedOver, isLoaded }: Props) => (
   <DockPanelHostContext.Provider
     value={{
-      bottomKeys: [],
+      placesOf: undefined,
       isYielded: false,
       isMaximized: false,
       isHandedOver,

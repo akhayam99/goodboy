@@ -199,8 +199,8 @@ describe('setting rows registry', () => {
         'disconnect-workspace:workspace:projects:',
         'stops-for-ok:workspace:rules:initiative',
         'pull-request-from:workspace:rules:initiative',
-        'spend-limit:workspace:rules:initiative',
-        'preferred-language:workspace:rules:about-you',
+        'spend-limit:workspace:rules:limits',
+        'preferred-language:app:about-you',
       ]),
     );
   });
@@ -259,13 +259,12 @@ const NOT_SHOWN_AT_REST: ReadonlySet<string> = new Set([
 ]);
 
 describe('setting rows that live on the Rules tab', () => {
-  it('puts every Rules row in one of the six sections', () => {
+  it('puts every Rules row in one of the five sections', () => {
     expect([...RULES_SECTIONS].sort()).toEqual([
-      'about-you',
       'branches',
       'initiative',
       'instructions',
-      'permissions',
+      'limits',
       'review-replies',
     ]);
     expect(RULES_ROWS.map((row) => row.key)).toEqual(
@@ -274,8 +273,6 @@ describe('setting rows that live on the Rules tab', () => {
         'pull-request-from',
         'spend-limit',
         'default-permission-mode',
-        'reply-length',
-        'preferred-language',
         'branch-name',
         'instructions',
         'merging',
@@ -337,7 +334,7 @@ describe('setting rows that live on the Rules tab', () => {
     const level = SETTING_ROWS.find((row) => row.key === 'stops-for-ok');
     expect(level?.formerNames).toContain('Asks you');
     const limit = SETTING_ROWS.find((row) => row.key === 'spend-limit');
-    expect(limit?.band).toBe('Spend');
+    expect(limit?.formerNames).toContain('Spend');
     expect(rulesSectionOf(SETTING_ROWS.find((row) => row.key === 'pull-request-from')!)).toBe(
       'initiative',
     );

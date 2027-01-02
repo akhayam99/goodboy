@@ -128,8 +128,9 @@ a user sees, it means these pages:
 
 The Guide (Help in the menu bar, Search or run) explains Goodboy chapter by
 chapter, in the order a task lives. Its text is in
-`apps/desktop/src/features/settings/guide/guideChapters.ts`,
-and `placeChapters.ts` beside it for the place chapters, which follow the rail.
+`apps/desktop/src/features/settings/guide/`: `startChapters.ts`, `placeChapters.ts`
+for the place chapters, which follow the rail, `workChapters.ts` and
+`referenceChapters.ts`. `guideChapters.ts` joins them.
 
 - Find the chapter your change touches. Remove what is no longer true, add
   what is new, and keep each chapter short and plain: `guideChapters.test.ts` holds a lead to 35 words,

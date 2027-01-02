@@ -26,7 +26,9 @@ const mergeAfterTakeBack = ({ hold, turned, isNeverNow }: NextParams): ResultMer
   }
   const isTakenBackByYou = merge.state === 'on' && turned === 'was_off';
   const canAsk = isLive && !isNeverNow && !isTakenBackByYou;
-  return { state: canAsk ? 'asked' : 'off', method, sha };
+  return canAsk
+    ? { state: 'asked', method, sha, ...(merge.rule !== undefined && { rule: merge.rule }) }
+    : { state: 'off', method, sha };
 };
 
 type Params = {

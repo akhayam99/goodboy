@@ -223,6 +223,7 @@ pub async fn dispatch(
     if is_mount_dependent(&request.provider, &request.verb) {
         scope.resolved = Some(super::mount::resolve_scope_mount(app, &scope)?);
     }
+    super::rule_door::refuse(app, &scope, spec).await?;
     if creates_request(&request.provider, &request.verb) {
         if request.provider == "github" {
             let gate = super::github::gate(&scope).await;
