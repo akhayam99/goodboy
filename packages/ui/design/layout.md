@@ -218,7 +218,8 @@ not overflow never inherits the fade of an outer `ScrollFade`.
 A pane whose body is a working surface (the Board, the Calendar) passes
 `width="full"` to `PaneShell`, and to the `PageColumn` of its tabs. It keeps the
 24px gutter (16px under 720px) and drops the 960px cap, so the header and the
-body share one left edge on any pane. The Branch page is not one of them: every
+body share one left edge on any pane. The Board is one frame centred in its pane,
+1440 wide at most plus two gutters (`PANE_RHYTHM.board.maxWidth`). The Branch page is not one of them: every
 tab sits on the 960px column, the head included, so nothing moves from one tab
 to the next.
 

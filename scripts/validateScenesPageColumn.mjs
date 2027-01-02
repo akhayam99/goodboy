@@ -11,6 +11,7 @@ export const PAGE_COLUMN_WIDTHS = [1440, 1920];
 export const PAGE_COLUMN_READY = '[data-page-header], [data-session-head]';
 export const PAGE_COLUMN_FRAME_PX = 1008;
 export const PAGE_COLUMN_GUTTER_PX = 24;
+export const BOARD_FRAME_PX = 1440 + 2 * PAGE_COLUMN_GUTTER_PX;
 export const PAGE_COLUMN_TOLERANCE_PX = 1;
 
 export const pageColumnProbe = () => {
@@ -59,7 +60,20 @@ export const pageColumnFailures = ({
   if (kind === 'board') {
     const isOnLane =
       measured.firstLane !== null && Math.abs(measured.title - measured.firstLane) <= tolerance;
+    const room = measured.paneRight - measured.paneLeft - 2 * PAGE_COLUMN_GUTTER_PX;
+    const frame = Math.min(room, BOARD_FRAME_PX);
     return [
+      ...(Math.abs(measured.width - frame) <= tolerance
+        ? []
+        : [
+            {
+              scene,
+              width,
+              check: `the board fills its pane up to ${BOARD_FRAME_PX} pixels`,
+              columnWidth: round(measured.width),
+              expected: round(frame),
+            },
+          ]),
       ...(isOnLane
         ? []
         : [

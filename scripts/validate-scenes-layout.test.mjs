@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { activityFailures } from './validateScenesActivity.mjs';
 import { chatMeasureFailures } from './validateScenesChatMeasure.mjs';
 import { headerLineFailures } from './validateScenesHeaderLine.mjs';
 import { modelsGridFailures } from './validateScenesModelsGrid.mjs';
-import { pageColumnFailures } from './validateScenesPageColumn.mjs';
+import { BOARD_FRAME_PX, pageColumnFailures } from './validateScenesPageColumn.mjs';
 import { questionCardFailures } from './validateScenesQuestionCard.mjs';
 import { rowAlignFailures } from './validateScenesRowAlign.mjs';
 import { runTailFitFailures } from './validateScenesRunTailFit.mjs';
 import { titleBandFailures } from './validateScenesTitleBand.mjs';
 
+const HTML_ROOT_PX = 15;
 const AT = { scene: 'fixture', width: 1440 };
 const checksOf = (failures) => failures.map(({ check }) => check);
 
@@ -105,15 +107,20 @@ describe('titleBandFailures', () => {
     isPinned: false,
     top: 24,
     row: 32,
+    back: 0,
     lines: [],
     bottom: 32,
     tabs: [],
     toolbars: [],
   };
-  const checks = (change) =>
-    checksOf(
-      titleBandFailures({ ...AT, measured: change === null ? null : { ...band, ...change } }),
+  const sumOf = ({ top, back, row, lines, bottom, tabs, toolbars }) =>
+    [top, back, row, ...lines, bottom, ...toolbars, ...tabs.map((height) => height + 8)].reduce(
+      (sum, height) => sum + height,
+      0,
     );
+  const headOf = (change) => ({ height: sumOf({ ...band, ...change }), ...band, ...change });
+  const checks = (change) =>
+    checksOf(titleBandFailures({ ...AT, measured: change === null ? null : headOf(change) }));
 
   it('passes the bands the design allows, with a line, a toolbar or tabs', () => {
     for (const change of [
@@ -124,6 +131,7 @@ describe('titleBandFailures', () => {
       { toolbars: [36] },
       { isUnderTrail: true, top: 0 },
       { isPinned: true, top: 0, bottom: 0 },
+      { isPinned: true, top: 0, bottom: 0, back: 24, lines: [16] },
     ]) {
       assert.deepEqual(checks(change), [], JSON.stringify(change));
     }
@@ -136,7 +144,24 @@ describe('titleBandFailures', () => {
     assert.deepEqual(checks({ bottom: 16 }), ['the band of a title page ends 32 pixels under it']);
     assert.deepEqual(checks({ toolbars: [44] }), ['a toolbar row is 36 pixels']);
     assert.deepEqual(checks({ tabs: [44] }), ['a tab row is 36 pixels']);
+    assert.deepEqual(checks({ back: 32 }), ['a back row is 24 pixels']);
     assert.deepEqual(checks(null), ['the page header and its title row are on screen']);
+  });
+
+  it('fails room that no part of the header owns', () => {
+    const tall = ['the header is as tall as its parts'];
+    assert.deepEqual(checks({ height: 100 }), tall);
+    assert.deepEqual(checks({ toolbars: [36], height: 136 }), tall);
+    assert.deepEqual(checks({ tabs: [36], height: 124 }), tall);
+  });
+
+  it('holds a pinned head to everything but its top and bottom', () => {
+    const pinned = { isPinned: true, top: 0, bottom: 0 };
+    assert.deepEqual(checks({ ...pinned, row: 40 }), ['the title row is 32 pixels']);
+    assert.deepEqual(checks({ ...pinned, lines: [30] }), [
+      'a line under the title is 16 to 24 pixels',
+    ]);
+    assert.deepEqual(checks({ ...pinned, top: 36 }), ['the header is as tall as its parts']);
   });
 });
 
@@ -218,12 +243,35 @@ describe('pageColumnFailures', () => {
       'the frame of the board is centred in its pane',
     ]);
   });
+
+  it('fails a board narrower than its room or wider than its cap', () => {
+    const boardOf = ({ width, paneRight = 1920 }) => {
+      const left = (paneRight - width) / 2;
+      return column({ left, width, paneRight, title: left, firstLane: left });
+    };
+    const isWrong = [`the board fills its pane up to ${BOARD_FRAME_PX} pixels`];
+    assert.deepEqual(checks({ kind: 'board', measured: boardOf({ width: 1488 }) }), []);
+    assert.deepEqual(checks({ kind: 'board', measured: boardOf({ width: 652 }) }), isWrong);
+    assert.deepEqual(checks({ kind: 'board', measured: boardOf({ width: 1872 }) }), isWrong);
+    const narrow = boardOf({ width: 1300, paneRight: 1440 });
+    assert.deepEqual(checks({ kind: 'board', measured: narrow }), isWrong);
+  });
+
+  it('reads the cap of the board the app draws', () => {
+    const rhythm = readFileSync(
+      new URL('../packages/ui/src/paneRhythm.ts', import.meta.url),
+      'utf8',
+    );
+    const [, rem, gutters] = /maxWidth: 'max-w-\[calc\((\d+)rem\+(\d+)px\)\]'/.exec(rhythm) ?? [];
+    assert.equal(Number(rem) * HTML_ROOT_PX + Number(gutters), BOARD_FRAME_PX);
+  });
 });
 
 describe('questionCardFailures', () => {
   const card = {
     name: 'limit',
     titleInset: 16,
+    padding: 16,
     endInset: 16,
     bleed: 0,
     answers: 3,
@@ -244,11 +292,25 @@ describe('questionCardFailures', () => {
     assert.deepEqual(checks({ overflow: 2 }), ['nothing leaves the card on the right']);
     assert.deepEqual(checks({ endInset: -12, bleed: 12 }), []);
     assert.deepEqual(checks({ endInset: -12 }), [
-      'the question and its answers stay between the edges of the card',
+      'the answers stay inside the right edge of the card',
     ]);
     assert.deepEqual(checksOf(questionCardFailures({ ...AT, measured: [] })), [
       'the scene shows question cards',
     ]);
+  });
+});
+
+describe('the title of a question card', () => {
+  it('starts at the padding of the card, not before it and not after it', () => {
+    const card = { name: 'limit', endInset: 16, bleed: 0, answers: 3, emptyBoxes: [], overflow: 0 };
+    const checks = ({ titleInset, padding }) =>
+      checksOf(questionCardFailures({ ...AT, measured: [{ ...card, titleInset, padding }] }));
+    const isOff = ['the question starts at the padding of the card'];
+    assert.deepEqual(checks({ titleInset: 0, padding: 0 }), []);
+    assert.deepEqual(checks({ titleInset: 16.5, padding: 16 }), []);
+    assert.deepEqual(checks({ titleInset: 28, padding: 16 }), isOff);
+    assert.deepEqual(checks({ titleInset: 56, padding: 16 }), isOff);
+    assert.deepEqual(checks({ titleInset: -12, padding: 0 }), isOff);
   });
 });
 

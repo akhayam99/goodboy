@@ -343,11 +343,13 @@ between the two widths they disagree. Put `@container` on a wrapper.
 
 The reading column is 960 wide (`--column-max`) plus its two gutters, centred,
 one column for every reading page. The title's left edge is the column's left
-edge. The Board and the Calendar are full width with the same 24px gutter.
+edge. The Board and the Calendar are full width with the same 24px gutter; the
+Board is one frame centred in its pane, 1440 wide at most plus two gutters
+(`PANE_RHYTHM.board.maxWidth`).
 `validate-scenes --only page-column` measures the session overview, Tasks,
 Artifacts and meetings: a column over 1008 wide, one off centre or a title off
-the column edge fails, and so does a Board off centre or with its title off the
-first lane.
+the column edge fails, and so does a Board off centre, narrower than its room
+under that cap, or with its title off the first lane.
 
 ## The page layout
 
@@ -379,7 +381,9 @@ at 1100, 1440 and 1920 and fails a drift over 1px. `validate-scenes --only
 title-band` measures the parts of the band on the Board, Tasks, the meetings,
 two branch tabs and the agent transcript: 24 above (none under a studio band), a
 32px title row, lines of 16 to 24, 32 below or 16 on a `rhythm="section"` page,
-36 for each tab row or toolbar.
+24 for a back row, 36 for each tab row or toolbar. The header must be as tall as
+the sum of its parts, with 8 over the tabs. A pinned head has no padding of its
+own, so only its top and bottom are left out.
 
 The columns of a split page (`StudioRailLayout`) start on one row grid: the
 first row is 40px in every column (`data-grid-row="1"`: the rail toggle and the

@@ -32,6 +32,7 @@ export const questionCardProbe = ({ rowBleed }) => {
     return {
       name: card.dataset.plainQuestion ?? card.dataset.decision ?? '',
       titleInset: titleBox === null ? null : titleBox.left - inner.left,
+      padding: parseFloat(style.paddingLeft),
       endInset:
         titleBox === null
           ? null
@@ -78,13 +79,21 @@ export const questionCardFailures = ({ scene, width, measured }) => {
       return [{ ...at, check: 'a question card shows its question' }];
     }
     return [
-      ...(card.endInset < -QUESTION_CARD_EDGE_PX - card.bleed ||
-      card.titleInset < -QUESTION_CARD_EDGE_PX
+      ...(Math.abs(card.titleInset - card.padding) > QUESTION_CARD_EDGE_PX
         ? [
             {
               ...at,
-              check: 'the question and its answers stay between the edges of the card',
+              check: 'the question starts at the padding of the card',
               start: round(card.titleInset),
+              padding: round(card.padding),
+            },
+          ]
+        : []),
+      ...(card.endInset < -QUESTION_CARD_EDGE_PX - card.bleed
+        ? [
+            {
+              ...at,
+              check: 'the answers stay inside the right edge of the card',
               end: round(card.endInset),
             },
           ]

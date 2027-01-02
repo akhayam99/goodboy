@@ -15,6 +15,8 @@ export const TITLE_BAND_BELOW_PX = { title: 32, section: 16 };
 export const TITLE_BAND_LINE_PX = { least: 16, most: 24 };
 export const TITLE_BAND_TAB_ROW_PX = 36;
 export const TITLE_BAND_TOOLBAR_PX = 36;
+export const TITLE_BAND_BACK_PX = 24;
+export const TITLE_BAND_TABS_GAP_PX = 8;
 export const TITLE_BAND_TOLERANCE_PX = 0.5;
 
 export const titleBandProbe = () => {
@@ -27,7 +29,10 @@ export const titleBandProbe = () => {
   const pad = (side) => Number.parseFloat(style.getPropertyValue(`padding-${side}`)) || 0;
   const heightOf = (element) => element.getBoundingClientRect().height;
   const row = block.querySelector('[data-slot="pane-title-row"]');
+  const back = header.querySelector('[data-slot="page-head"] [data-slot="back"]');
   return {
+    height: heightOf(header),
+    back: back === null ? 0 : heightOf(back.parentElement),
     rhythm: header.getAttribute('data-rhythm') ?? 'title',
     isUnderTrail: header.hasAttribute('data-under-trail'),
     top: pad('top'),
@@ -35,7 +40,9 @@ export const titleBandProbe = () => {
     lines: [...block.children].filter((line) => line !== row && heightOf(line) > 0).map(heightOf),
     bottom: pad('bottom'),
     tabs: [...header.querySelectorAll('[data-slot="page-tabs"]')].map(heightOf),
-    toolbars: [...header.querySelectorAll('[data-slot="pane-toolbar"]')].map(heightOf),
+    toolbars: [...header.querySelectorAll('[data-slot="pane-toolbar"]')]
+      .filter((toolbar) => toolbar.childNodes.length > 0)
+      .map(heightOf),
     isPinned: header.hasAttribute('data-pinned'),
   };
 };
@@ -51,17 +58,18 @@ export const titleBandFailures = ({
   if (measured === null) {
     return [{ scene, width, check: 'the page header and its title row are on screen' }];
   }
-  if (measured.isPinned) {
-    return [];
-  }
   const isOff = (height, expected) => Math.abs(height - expected) > tolerance;
   const { least, most } = TITLE_BAND_LINE_PX;
   const isLineOff = (height) => height < least - tolerance || height > most + tolerance;
   const top = measured.isUnderTrail ? 0 : TITLE_BAND_TOP_PX;
   const below = TITLE_BAND_BELOW_PX[measured.rhythm];
+  const padding = measured.isPinned ? 0 : measured.top + measured.bottom;
+  const parts = [measured.back, measured.row, ...measured.lines, ...measured.toolbars];
+  const tabs = measured.tabs.map((height) => height + TITLE_BAND_TABS_GAP_PX);
+  const total = [...parts, ...tabs].reduce((sum, height) => sum + height, padding);
   const rules = [
     {
-      isBroken: isOff(measured.top, top),
+      isBroken: !measured.isPinned && isOff(measured.top, top),
       check: `the title starts ${top} pixels down`,
       found: [measured.top],
     },
@@ -76,7 +84,7 @@ export const titleBandFailures = ({
       found: measured.lines,
     },
     {
-      isBroken: isOff(measured.bottom, below),
+      isBroken: !measured.isPinned && isOff(measured.bottom, below),
       check: `the band of a ${measured.rhythm} page ends ${below} pixels under it`,
       found: [measured.bottom],
     },
@@ -89,6 +97,16 @@ export const titleBandFailures = ({
       isBroken: measured.tabs.some((height) => isOff(height, TITLE_BAND_TAB_ROW_PX)),
       check: `a tab row is ${TITLE_BAND_TAB_ROW_PX} pixels`,
       found: measured.tabs,
+    },
+    {
+      isBroken: measured.back > 0 && isOff(measured.back, TITLE_BAND_BACK_PX),
+      check: `a back row is ${TITLE_BAND_BACK_PX} pixels`,
+      found: [measured.back],
+    },
+    {
+      isBroken: isOff(measured.height, total),
+      check: 'the header is as tall as its parts',
+      found: [measured.height, total],
     },
   ];
   return rules
