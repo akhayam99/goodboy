@@ -332,7 +332,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   }, [anchorKey, agentId, writePinned, lastTurnOf, fitTail, applyFollow, measureBehind, cards]);
 
   const followContent = useCallback(() => {
-    if (!cards.isOn()) {
+    if (!cards.isOn() && !cards.isSettling()) {
       fitTail();
     }
     applyFollow();

@@ -13,6 +13,7 @@ type AskParams = {
 type CardKeeper = Pick<CardHold, 'isOn' | 'keep'> &
   Readonly<{
     askOpenedAtRef: RefObject<number | null>;
+    isSettling: () => boolean;
     note: () => void;
     noteNow: () => void;
     release: () => void;
@@ -36,6 +37,11 @@ export const useCardHold = ({ scrollerRef, settleMs }: Params): CardKeeper => {
       hold.note({ scroller: el });
     }
   }, [hold, scrollerRef]);
+
+  const isSettling = useCallback(
+    () => askOpenedAtRef.current !== null && noteTimerRef.current !== null,
+    [],
+  );
 
   const stopNoteTimer = useCallback(() => {
     if (noteTimerRef.current !== null) {
@@ -73,6 +79,7 @@ export const useCardHold = ({ scrollerRef, settleMs }: Params): CardKeeper => {
     () => ({
       askOpenedAtRef,
       isOn: hold.isOn,
+      isSettling,
       keep: hold.keep,
       note,
       noteNow,
@@ -80,6 +87,6 @@ export const useCardHold = ({ scrollerRef, settleMs }: Params): CardKeeper => {
       releaseForScroll,
       followAsk,
     }),
-    [followAsk, hold, note, noteNow, release, releaseForScroll],
+    [followAsk, hold, isSettling, note, noteNow, release, releaseForScroll],
   );
 };

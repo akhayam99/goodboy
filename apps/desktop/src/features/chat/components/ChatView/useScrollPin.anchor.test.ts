@@ -595,10 +595,13 @@ describe('useScrollPin send anchor', () => {
     { name: 'gets shorter', after: { cardHeight: 100 }, top: 140 },
     { name: 'is seen in a shorter view', after: { clientHeight: 400 }, top: 140 },
     { name: 'would be cut by a shorter view', after: { clientHeight: 300 }, top: 100 },
+    { name: 'is taller than a shorter view', after: { clientHeight: 190 }, top: -10 },
+    { name: 'grows to just under the view', after: { cardHeight: 690 }, top: 10 },
+    { name: 'grows taller than the view', after: { cardHeight: 710 }, top: -10 },
     { name: 'gets a sentence above it', after: { sentence: 40 }, top: 140 },
     { name: 'gets a line below it', after: { below: 44 }, top: 140 },
     { name: 'gets a long card below it', after: { below: 600 }, top: 140 },
-  ])('keeps an open card still, and in the view, when it $name', ({ after, top }) => {
+  ])('keeps an open card still, with its buttons in the view, when it $name', ({ after, top }) => {
     const { box, card, result, cardTop } = openCard();
     act(() => result.current.holdForAsk({ isAskOpen: true }));
     expect(cardTop()).toBe(140);
@@ -610,6 +613,57 @@ describe('useScrollPin send anchor', () => {
     act(() => growth());
 
     expect(cardTop()).toBe(top);
+  });
+
+  it('keeps an open card where it landed for a reader who went up and came back', () => {
+    const { box, card, result, cardTop } = openCard();
+    for (const move of [-300, 300]) {
+      act(() => result.current.onUserScroll());
+      box.scrollTop += move;
+      act(() => result.current.onScroll());
+    }
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    const landed = cardTop();
+    expect(landed).toBe(140);
+
+    card.above += 40;
+    box.turnHeight += 40;
+    act(() => growth());
+
+    expect(cardTop()).toBe(landed);
+  });
+
+  it('does not move the card under a scroll when the line below it has gone away', () => {
+    const { box, el, result, cardTop } = openCard();
+    act(() => result.current.jumpToLatest());
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    box.turnHeight += 200;
+    act(() => growth());
+    act(() => result.current.onUserScroll());
+    el.scrollTop += 2000;
+    act(() => result.current.onScroll());
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    box.turnHeight -= 200;
+    act(() => growth());
+
+    act(() => result.current.onUserScroll());
+    box.scrollTop -= 6;
+    act(() => result.current.onScroll());
+    const left = cardTop();
+    act(() => growth());
+    el.scrollTop = box.scrollTop;
+    expect(cardTop()).toBe(left);
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    act(() => growth());
+    expect(cardTop()).toBe(left);
   });
 
   it('keeps an open card still when the line below it goes away', () => {

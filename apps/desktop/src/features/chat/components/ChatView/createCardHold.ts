@@ -6,7 +6,7 @@ const SAME_PLACE_PX = 0.5;
 
 type Place = Readonly<{
   top: number;
-  isWhole: boolean;
+  isEndSeen: boolean;
 }>;
 
 type ScrollerParams = {
@@ -47,13 +47,11 @@ const isCardSeen = ({ box, view }: PlaceParams): boolean =>
 
 const cardPlaceOf = ({ box, view }: PlaceParams): Place => ({
   top: box.top,
-  isWhole: box.top >= view.top && box.bottom <= view.bottom,
+  isEndSeen: box.bottom <= view.bottom + SAME_PLACE_PX,
 });
 
 const cutPxOf = ({ place, box, view }: CutParams): number =>
-  place.isWhole && box.height <= view.height
-    ? Math.max(0, place.top + box.height - view.bottom)
-    : 0;
+  place.isEndSeen ? Math.max(0, place.top + box.height - view.bottom) : 0;
 
 export const createCardHold = (): CardHold => {
   let places: ReadonlyMap<string, Place> = new Map();

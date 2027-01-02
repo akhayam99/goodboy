@@ -124,8 +124,10 @@ a press can be measured.
 - What arrives above goes up. What arrives below takes the free room under the
   last line, and past that it goes under the fold with the arrow to the latest.
   What goes away leaves its room in the tail.
-- The card moves only when a shorter view would cut it, and only as far as
-  needed.
+- The card moves only when its end would go under the fold, and only as far as
+  needed. A card taller than the view keeps its end there, where its buttons are.
+- During your own scroll the tail keeps its height. Taking the room back then
+  would move the card under your fingers.
 - A new line, card or button in the chat needs nothing of its own. Put it in the
   chat (`data-chat-tail`), not between the chat and the message box: there it
   takes height from the view. `ToolNeedPlace` does this when a tool card comes
