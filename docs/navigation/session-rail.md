@@ -463,8 +463,8 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 - Maximize, Restore, Undo, Close pane and Open beside move the cells with the same motion as
   a drop (`useLayoutMotion` in `StageSurfaces`: each cell starts at its old box, bodies held),
   and a gutter drag writes the cell boxes by style with no render per move.
-- Maximize lasts while that session keeps the focus: any move of the focus to another
-  session clears it (`useStageMaximizeReset`), so coming back never finds it maximized by
+- Maximize lasts while that session or page keeps the focus: any move of the focus to another
+  cell clears it (`useStageMaximizeReset`), so coming back never finds it maximized by
   surprise. While it holds, the session head shows one **Restore the layout** icon
   (`StageRestoreButton`, ⌘⇧↵) and nothing else changes in the head.
 - Every refused stage change says its sentence in one place, the stage notice

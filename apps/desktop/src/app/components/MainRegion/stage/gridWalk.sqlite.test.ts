@@ -15,11 +15,13 @@ import { brandId, type Session, type SessionId, type WorkspaceId } from '@goodbo
 import { moveDockOrStage } from '../../../../features/session/toolPlaces/moveDockOrStage';
 import { toolPlacesOf } from '../../../../features/session/toolPlaces/toolPlacesOf';
 import { useStageFollow } from '../../../hooks/useStageFollow';
+import { useStageMaximizeReset } from '../../../hooks/useStageMaximizeReset';
 import { useSessionPinsSync } from '../../../../features/workspace/hooks/useSessionPinsSync';
 import { closeStageView } from '../../../../shared/navigation/closeStageView';
 import { closeSessionCell } from '../../../../shared/navigation/closeSessionCell';
 import { openDestination } from '../../../../shared/navigation/openDestination';
 import { openViewBeside } from '../../../../shared/navigation/openViewBeside';
+import { selectFocusedPlace } from '../../../../shared/navigation/selectFocusedPlace';
 import { stageViewKeyOf } from '../../../../shared/navigation/stageViewKeyOf';
 import { selectStageViewIds } from '../../../../shared/navigation/selectStageViewIds';
 import { selectStageViewTree } from '../../../../shared/navigation/selectStageViewTree';
@@ -356,6 +358,13 @@ const checkPage = (trail: string): void => {
     expect(homes, `${trail}: ${key} has one home`).toBeLessThanOrEqual(1);
   });
 
+  const maximizedId = now.shellStageMaximized[HARBORLINE] ?? null;
+  if (maximizedId !== null && shown.length > 1) {
+    expect(maximizedId, `${trail}: the view with the focus is the one maximized`).toBe(
+      selectFocusedPlace({ state: now }) ?? now.currentSessionId,
+    );
+  }
+
   const focus = panelFocusKeyOf({ panels: shellPanelsOf({ state: now }) });
   expect([DOCK_FOCUS_PAGE, ...openTools()], `${trail}: the outline is on something open`).toContain(
     focus,
@@ -398,6 +407,7 @@ describe('a walk of random steps over the grid', () => {
     const seeded = seededOf(seed);
     const { unmount } = renderHook(() => {
       useSessionPinsSync();
+      useStageMaximizeReset();
       useStageFollow();
     });
     state().openDrawer({ kind: 'browser', sessionId: null, payload: null });

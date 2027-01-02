@@ -13,10 +13,11 @@ export const useStageMaximizeReset = (): void => {
   const focused = useAppStore((state) => selectFocusedPlace({ state }));
   const setMaximized = useAppStore((state) => state.setStageMaximized);
   useEffect(() => {
-    if (workspaceId === null || maximizedId === null || current === null) {
+    const front = focused ?? current;
+    if (workspaceId === null || maximizedId === null || front === null) {
       return;
     }
-    if (current !== maximizedId && focused !== maximizedId) {
+    if (front !== maximizedId) {
       setMaximized({ workspaceId, viewId: null });
     }
   }, [workspaceId, maximizedId, current, focused, setMaximized]);

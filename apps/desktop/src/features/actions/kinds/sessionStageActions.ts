@@ -2,6 +2,7 @@ import { LayoutGrid, Maximize, PanelBottom, PanelLeft, PanelRight, X } from '@go
 import { type PaneSide } from '@goodboy/ui';
 import { PANE_SIDE_WORDS } from '@goodboy/ui/pane-grid';
 import { closeSessionCell } from '../../../shared/navigation/closeSessionCell';
+import { focusStageSession } from '../../../shared/navigation/focusStageSession';
 import { noteStageOutcome } from '../../../shared/navigation/noteStageOutcome';
 import { openSessionBeside } from '../../../shared/navigation/openSessionBeside';
 import type { ActionDefinition, ActionEnv } from '../types';
@@ -107,6 +108,7 @@ export const SESSION_STAGE_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>
     run: ({ facts, env }) => {
       const state = env.getState();
       if (state.currentWorkspaceId !== null) {
+        focusStageSession({ sessionId: facts.sessionId });
         state.setStageMaximized({
           workspaceId: state.currentWorkspaceId,
           viewId: facts.sessionId,
