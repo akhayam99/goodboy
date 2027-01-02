@@ -32,8 +32,16 @@ export const workSurfaceProbe = async (kind) => {
     ]);
   }
   const textLeftOf = (element) => {
+    const text = document
+      .createTreeWalker(element, NodeFilter.SHOW_TEXT, (node) =>
+        node.data.trim() === '' ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_ACCEPT,
+      )
+      .nextNode();
+    if (text === null) {
+      return null;
+    }
     const range = document.createRange();
-    range.selectNodeContents(element);
+    range.selectNodeContents(text);
     const box = range.getBoundingClientRect();
     return box.width === 0 ? null : box.left;
   };
@@ -45,18 +53,17 @@ export const workSurfaceProbe = async (kind) => {
   if (kind === 'transcript') {
     return {
       kind,
-      lines: [...document.querySelectorAll('[data-meeting-transcript] > li')].flatMap((line) => {
-        const column = line.children[1];
-        const name = column?.children[0];
-        const text = column?.children[1];
-        if (name === undefined || text === undefined) {
+      lines: [...document.querySelectorAll('[data-transcript-turn]')].flatMap((turn) => {
+        const name = turn.querySelector('[data-speaker] button, :scope > span');
+        const line = turn.querySelector('ul > li');
+        if (name === null || line === null) {
           return [];
         }
         const nameLeft = textLeftOf(name);
-        const textLeft = textLeftOf(text);
-        return nameLeft === null || textLeft === null
+        const lineLeft = textLeftOf(line);
+        return nameLeft === null || lineLeft === null
           ? []
-          : [{ label: label(text), name: nameLeft, text: textLeft }];
+          : [{ label: label(line), name: nameLeft, text: lineLeft }];
       }),
     };
   }

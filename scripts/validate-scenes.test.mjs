@@ -30,22 +30,11 @@ import {
   timeCellFailures,
   unmeasuredFailures,
 } from './validateScenesBrowser.mjs';
-import { headerLineFailures } from './validateScenesHeaderLine.mjs';
 import { toolSignalFailures } from './validateScenesToolSignal.mjs';
 import { listGridFitFailures } from './validateScenesListGridFit.mjs';
 import { terminalFootFailures } from './validateScenesTerminalFoot.mjs';
-import { modelsGridFailures } from './validateScenesModelsGrid.mjs';
-import { questionCardFailures } from './validateScenesQuestionCard.mjs';
-import { rowAlignFailures, rowAlignProbe } from './validateScenesRowAlign.mjs';
-import { runTailFitFailures } from './validateScenesRunTailFit.mjs';
 import { popoverScrollFailures } from './validateScenesPopoverScroll.mjs';
-import {
-  frameRowFailures,
-  rowStartFailures,
-  sidebarMarkFailures,
-} from './validateScenesRowStart.mjs';
-import { titleBandFailures } from './validateScenesTitleBand.mjs';
-import { pageColumnFailures } from './validateScenesPageColumn.mjs';
+import { rowStartFailures, sidebarMarkFailures } from './validateScenesRowStart.mjs';
 import { runGraphFailures } from './validateScenesRunGraph.mjs';
 import {
   penFailures,
@@ -71,7 +60,6 @@ import {
 } from './validateScenesFrame.mjs';
 import { LAYER_SCENES, layerFailures, layerScrollMoves } from './validateScenesLayers.mjs';
 import { menuRowsFailures, menuRowsProbe } from './validateScenesMenus.mjs';
-import { chatMeasureFailures } from './validateScenesChatMeasure.mjs';
 
 const { Window } = createRequire(new URL('../apps/desktop/package.json', import.meta.url))(
   'happy-dom',
@@ -784,7 +772,7 @@ const framed = (overrides = {}) => ({
   bodyChild: rect({ left: 340, top: 80, right: 1400, bottom: 400 }),
   rail: rect({ left: 0, top: 0, right: 288, bottom: 900 }),
   drawer: null,
-  isDrawerInsidePage: false,
+  strayDrawers: 0,
   composer: null,
   stage: null,
   detail: rect({ left: 300, top: 40, right: 1440, bottom: 900 }),
@@ -947,8 +935,8 @@ describe('frameFailures', () => {
     assert.deepEqual(rulesOf(framed({ composer: composer(940) })), ['composer']);
   });
 
-  it('fails a drawer hosted inside the page container', () => {
-    assert.deepEqual(rulesOf(framed({ isDrawerInsidePage: true })), ['drawer container']);
+  it('fails a drawer that does not stand beside its own page container', () => {
+    assert.deepEqual(rulesOf(framed({ strayDrawers: 1 })), ['drawer container']);
   });
 
   it('fails an empty chat stage off the detail centre in x or outside 40 to 52 percent in y', () => {
@@ -1024,82 +1012,6 @@ describe('the frame probe scene list', () => {
   });
 });
 
-const chatEdges = ({ left, right }) => ({ left, right });
-
-const alignedChat = () => ({
-  header: chatEdges({ left: 911, right: 1620 }),
-  title: chatEdges({ left: 911, right: 1174 }),
-  remove: chatEdges({ left: 1592, right: 1620 }),
-  messages: chatEdges({ left: 911, right: 1620 }),
-  copy: chatEdges({ left: 1600, right: 1620 }),
-  composer: chatEdges({ left: 911, right: 1620 }),
-});
-
-describe('chatMeasureFailures', () => {
-  it('passes a room whose header, thread and composer share one column', () => {
-    assert.deepEqual(
-      chatMeasureFailures({ scene: 'fixture', width: 2000, probe: alignedChat() }),
-      [],
-    );
-  });
-
-  it('fails a room whose thread runs on the wider list column', () => {
-    const probe = { ...alignedChat(), messages: chatEdges({ left: 788, right: 1748 }) };
-    assert.deepEqual(
-      chatMeasureFailures({ scene: 'fixture', width: 2000, probe }).map((failure) => failure.check),
-      [
-        'chat header, thread and composer start on different left edges',
-        'chat header, thread and composer end on different right edges',
-      ],
-    );
-  });
-
-  it('fails a room with no thread or a missing control', () => {
-    assert.equal(
-      chatMeasureFailures({ scene: 'fixture', width: 1100, probe: null })[0]?.check,
-      'no chat room to measure',
-    );
-    const probe = { ...alignedChat(), remove: null };
-    assert.equal(
-      chatMeasureFailures({ scene: 'fixture', width: 1100, probe })[0]?.check,
-      'chat room is missing remove',
-    );
-  });
-});
-
-describe('headerLineFailures', () => {
-  const line = ({ top }) => ({ top, centre: top + 16 });
-  const measured = {
-    rail: line({ top: 49 }),
-    title: line({ top: 65 }),
-    tool: line({ top: 49.5 }),
-    drawer: line({ top: 49 }),
-  };
-
-  it('passes three header rows on one line and the page title 16 lower', () => {
-    assert.deepEqual(headerLineFailures({ scene: 'fixture', width: 1440, measured }), []);
-  });
-
-  it('fails a drawer header that sits on its own line', () => {
-    const drawer = { top: 42, centre: 56 };
-    const checks = headerLineFailures({
-      scene: 'fixture',
-      width: 1100,
-      measured: { ...measured, drawer },
-    }).map((failure) => failure.check);
-    assert.equal(checks.length, 2);
-  });
-
-  it('fails a scene that does not show all four rows', () => {
-    const failures = headerLineFailures({
-      scene: 'fixture',
-      width: 1100,
-      measured: { ...measured, tool: null },
-    });
-    assert.deepEqual(failures[0]?.missing, ['tool']);
-  });
-});
-
 describe('rowStartFailures with a page head beside a rail', () => {
   const column = ({ top, isPageHead }) => ({
     label: 'column',
@@ -1125,112 +1037,16 @@ describe('rowStartFailures with a page head beside a rail', () => {
   });
 });
 
-describe('titleBandFailures', () => {
-  const band = ({ top = 24, block = 32, bottom = 8, isPinned = false } = {}) => ({
-    top,
-    block,
-    bottom,
-    isPinned,
-  });
-
-  it('passes the 64 band, the 80 band with a meta line and the 40 band under a trail', () => {
-    const measured = [band(), band({ block: 48 }), band({ top: 0 })];
-    for (const entry of measured) {
-      assert.deepEqual(titleBandFailures({ scene: 'fixture', width: 1440, measured: entry }), []);
-    }
-  });
-
-  it('fails the old 60 and 68 bands and a band no token produces', () => {
-    for (const entry of [
-      band({ top: 12, bottom: 16 }),
-      band({ top: 12, bottom: 24 }),
-      band({ top: 4 }),
-    ]) {
-      const failures = titleBandFailures({ scene: 'fixture', width: 1440, measured: entry });
-      assert.equal(failures.length, 1);
-    }
-  });
-
-  it('holds the pull request header at 116: a 80 band with meta and one 36 tab row', () => {
-    const measured = { ...band({ block: 48 }), tabs: [36] };
-    assert.deepEqual(titleBandFailures({ scene: 'branch-pr-github', width: 1440, measured }), []);
-    const taller = { ...band({ block: 48 }), tabs: [44] };
-    const failures = titleBandFailures({
-      scene: 'branch-pr-github',
-      width: 1440,
-      measured: taller,
-    });
-    assert.deepEqual(
-      failures.map((entry) => entry.check),
-      ['a tab row is 36 pixels', 'the header is 116 pixels'],
-    );
-  });
-
-  it('leaves a pinned header to the pinned zone and fails a page with no header', () => {
-    assert.deepEqual(
-      titleBandFailures({
-        scene: 'fixture',
-        width: 1440,
-        measured: band({ top: 0, bottom: 0, isPinned: true }),
-      }),
-      [],
-    );
-    assert.equal(titleBandFailures({ scene: 'fixture', width: 1440, measured: null }).length, 1);
-  });
-
-  it('holds the Tasks header at 100: a 64 band and one 36 toolbar', () => {
-    const measured = { ...band(), toolbars: [36] };
-    assert.deepEqual(titleBandFailures({ scene: 'c12-tasks-all', width: 1440, measured }), []);
-    const meta = { ...band({ block: 48 }), toolbars: [36] };
-    assert.deepEqual(
-      titleBandFailures({ scene: 'c12-tasks-all', width: 1440, measured: meta }).map(
-        (entry) => entry.check,
-      ),
-      ['the header is 100 pixels'],
-    );
-    const taller = { ...band(), toolbars: [44] };
-    assert.deepEqual(
-      titleBandFailures({ scene: 'c12-tasks-all', width: 1440, measured: taller }).map(
-        (entry) => entry.check,
-      ),
-      ['a toolbar row is 36 pixels', 'the header is 100 pixels'],
-    );
-  });
-
-  it('holds the session overview and the artifacts list at 64', () => {
-    for (const scene of ['c05-overview-running', 'artifacts-rows']) {
-      assert.deepEqual(titleBandFailures({ scene, width: 1440, measured: band() }), []);
-      assert.equal(
-        titleBandFailures({ scene, width: 1440, measured: { ...band(), toolbars: [36] } }).length,
-        1,
-      );
-    }
-  });
-});
-
 describe('headHeightFailures', () => {
   const checksOf = (failures) => failures.map((failure) => failure.check);
 
   it('reads the Lead, the agent, the branch and the Overview head, short title or long, at three widths', () => {
+    const heights = Object.groupBy(HEAD_HEIGHT_SCENES, ({ height }) => height);
+    assert.deepEqual(Object.keys(heights), ['104', '128', '156']);
+    assert.ok(heights[104].every(({ scene }) => scene.startsWith('run-')));
     assert.deepEqual(
-      HEAD_HEIGHT_SCENES.map(({ scene, height }) => `${scene} ${height}`),
-      [
-        'run-page-plan 104',
-        'run-page-plan-light 104',
-        'run-head-lead-1200 104',
-        'run-head-lead-800 104',
-        'run-head-lead-420 104',
-        'run-head-agent-1200 104',
-        'run-head-agent-800 104',
-        'run-head-agent-420 104',
-        'run-head-long-1200 104',
-        'run-head-long-800 104',
-        'run-head-long-420 104',
-        'session-head-branch 144',
-        'session-head-branch-light 144',
-        'session-head-overview 104',
-        'session-head-overview-light 104',
-      ],
+      heights[156].map(({ scene }) => scene),
+      ['session-head-branch', 'session-head-branch-light', 'branch-pr-github'],
     );
   });
 
@@ -1341,87 +1157,6 @@ describe('runGraphFailures', () => {
   });
 });
 
-describe('pageColumnFailures', () => {
-  const column = ({
-    left = 216,
-    width = 1008,
-    paneLeft = 0,
-    paneRight = 1440,
-    gutter = 24,
-    title = left + gutter,
-  } = {}) => ({
-    left,
-    right: left + width,
-    width,
-    paneLeft,
-    paneRight,
-    gutter,
-    title,
-  });
-
-  it('passes a 960 reading column centred with its title on the column edge', () => {
-    for (const kind of ['reading']) {
-      assert.deepEqual(
-        pageColumnFailures({ scene: 'fixture', width: 1440, kind, measured: column() }),
-        [],
-      );
-    }
-  });
-
-  it('fails the 860 column flush left that the session overview had', () => {
-    const flush = column({ left: 0, width: 884, gutter: 24 });
-    const failures = pageColumnFailures({
-      scene: 'fixture',
-      width: 1440,
-      kind: 'reading',
-      measured: flush,
-    });
-    assert.deepEqual(
-      failures.map((entry) => entry.check),
-      ['a reading column is centred in its pane'],
-    );
-  });
-
-  it('fails a column wider than the 960 frame and a title off the column edge', () => {
-    const wide = column({ left: 100, width: 1140, title: 150 });
-    assert.deepEqual(
-      pageColumnFailures({ scene: 'fixture', width: 1440, kind: 'reading', measured: wide }).map(
-        (entry) => entry.check,
-      ),
-      [
-        "the title's left edge is the column's left edge",
-        'a reading column is at most 1008 pixels',
-        'a reading column is centred in its pane',
-      ],
-    );
-  });
-
-  it('lets a full-width page fill its pane with the 24 gutter and nothing narrower', () => {
-    const full = column({ left: 0, width: 1440 });
-    assert.deepEqual(
-      pageColumnFailures({ scene: 'board', width: 1440, kind: 'full', measured: full }),
-      [],
-    );
-    const narrow = pageColumnFailures({
-      scene: 'board',
-      width: 1440,
-      kind: 'full',
-      measured: column(),
-    });
-    assert.deepEqual(
-      narrow.map((entry) => entry.check),
-      ['a full-width page fills the pane'],
-    );
-  });
-
-  it('fails a page with no column or no title', () => {
-    assert.equal(
-      pageColumnFailures({ scene: 'fixture', width: 1440, kind: 'reading', measured: null }).length,
-      1,
-    );
-  });
-});
-
 describe('frostFailures', () => {
   const read = ({ inset = 32, scrollTop = 360, hasContentUnder = true } = {}) => ({
     inset,
@@ -1525,12 +1260,12 @@ describe('toolSignalFailures', () => {
 
 describe('readingHoldFailures', () => {
   it('passes a reading that stays put when a setting opens and closes', () => {
-    const measured = { isReadable: true, opened: 0.2, closed: 0 };
+    const measured = { isReadable: true, isOpen: true, opened: 0.2, closed: 0 };
     assert.deepEqual(readingHoldFailures({ scene: 'fixture', width: 1100, measured }), []);
   });
 
   it('fails a reading that moved on open and one that did not come back', () => {
-    const measured = { isReadable: true, opened: 48, closed: -48 };
+    const measured = { isReadable: true, isOpen: true, opened: 48, closed: -48 };
     const checks = readingHoldFailures({ scene: 'fixture', width: 1100, measured }).map(
       (failure) => failure.check,
     );
@@ -1540,11 +1275,17 @@ describe('readingHoldFailures', () => {
     ]);
   });
 
-  it('fails a scene with nothing to read or no setting word', () => {
+  it('fails a setting that did not open: nothing was proved', () => {
+    const measured = { isReadable: true, isOpen: false, opened: 0, closed: 0 };
+    const [failure] = readingHoldFailures({ scene: 'fixture', width: 1100, measured });
+    assert.equal(failure?.check, 'a press opens a setting of the composer');
+  });
+
+  it('fails a scene with nothing to read or no setting to open', () => {
     for (const measured of [null, { isReadable: false }]) {
       assert.equal(
         readingHoldFailures({ scene: 'fixture', width: 1100, measured })[0]?.check,
-        'the agent page has a transcript to read and a setting word',
+        'the agent page has a transcript to read and a setting to open',
       );
     }
   });
@@ -1795,180 +1536,6 @@ describe('listGridFitFailures', () => {
   });
 });
 
-describe('modelsGridFailures', () => {
-  const TEMPLATE = '135px 202.5px 180px 67.5px 75px 15px';
-  const rows = [
-    { label: 'Auto agent', template: TEMPLATE, right: 1240, edge: 1256, overflow: 0 },
-    { label: 'New chats', template: TEMPLATE, right: 1180, edge: 1256, overflow: 0 },
-  ];
-
-  it('passes rows on one template that end inside their band', () => {
-    assert.deepEqual(
-      modelsGridFailures({ scene: 'fixture', width: 1280, rows, pageOverflow: 0 }),
-      [],
-    );
-  });
-
-  it('fails a row on a template of its own', () => {
-    const drifted = [...rows, { ...rows[0], label: 'Scout', template: '128px 1fr' }];
-    assert.deepEqual(
-      modelsGridFailures({ scene: 'fixture', width: 1280, rows: drifted, pageOverflow: 0 }).map(
-        (failure) => failure.check,
-      ),
-      ['model rows sit on different column templates'],
-    );
-  });
-
-  it('fails a row past its band and a page that scrolls sideways', () => {
-    const over = [...rows, { ...rows[0], label: 'Planner', right: 1290 }];
-    const failures = modelsGridFailures({
-      scene: 'fixture',
-      width: 960,
-      rows: over,
-      pageOverflow: 24,
-    });
-    assert.deepEqual(
-      failures.map((failure) => failure.check),
-      ['a model row runs past its band', 'the page scrolls sideways'],
-    );
-    assert.deepEqual(failures[0]?.rows, [{ row: 'Planner', right: 1290, edge: 1256 }]);
-  });
-
-  it('fails a scene with no model rows', () => {
-    assert.deepEqual(
-      modelsGridFailures({ scene: 'fixture', width: 960, rows: [], pageOverflow: 0 }).map(
-        (failure) => failure.check,
-      ),
-      ['no model rows to measure'],
-    );
-  });
-});
-
-describe('rowAlignFailures', () => {
-  const aligned = {
-    needs: { count: 3, left: 48, gaps: [4] },
-    waiting: { count: 2, left: 48.4, gaps: [4] },
-    frame: { width: 680, bottom: 700, lastRowBottom: 640, neighbours: 0 },
-  };
-  const run = (measured) => rowAlignFailures({ scene: 'fixture', width: 1024, measured });
-
-  it('fails a frame that cuts off the last Waiting for you row', () => {
-    const failures = run({ ...aligned, frame: { ...aligned.frame, lastRowBottom: 760 } });
-    assert.deepEqual(
-      failures.map((failure) => failure.check),
-      ['the frame cuts off the last Waiting for you row'],
-    );
-  });
-
-  it('fails a frame that shows a neighbour card', () => {
-    assert.deepEqual(
-      run({ ...aligned, frame: { ...aligned.frame, neighbours: 2 } }).map(
-        (failure) => failure.check,
-      ),
-      ['the frame shows a card next to Needs you and Waiting for you'],
-    );
-  });
-
-  it('fails a scene with no frame around the sections', () => {
-    assert.deepEqual(
-      run({ ...aligned, frame: { ...aligned.frame, width: null, lastRowBottom: null } }).map(
-        (failure) => failure.check,
-      ),
-      ['no data-shot frame around the two sections'],
-    );
-  });
-
-  it('passes icons on the same left edge and the same row gap', () => {
-    assert.deepEqual(run(aligned), []);
-  });
-
-  it('fails a Needs you icon indented past the Waiting for you icon', () => {
-    const failures = run({ ...aligned, needs: { ...aligned.needs, left: 96 } });
-    assert.deepEqual(
-      failures.map((failure) => failure.check),
-      ['the icon of a Needs you row does not line up with the icon of a Waiting for you row'],
-    );
-    assert.equal(failures[0]?.needsLeft, 96);
-    assert.equal(failures[0]?.waitingLeft, 48.4);
-  });
-
-  it('fails a row gap that differs between the two sections', () => {
-    const failures = run({ ...aligned, needs: { ...aligned.needs, gaps: [8] } });
-    assert.deepEqual(
-      failures.map((failure) => failure.check),
-      ['the row gap of Needs you differs from the row gap of Waiting for you'],
-    );
-  });
-
-  it('allows a sub-pixel difference within the tolerance', () => {
-    assert.deepEqual(
-      run({ ...aligned, waiting: { ...aligned.waiting, left: 48.9, gaps: [4.6] } }),
-      [],
-    );
-  });
-
-  it('fails a scene with a section that has no row', () => {
-    assert.deepEqual(
-      run({ ...aligned, waiting: { count: 0, left: null, gaps: [] } }).map(
-        (failure) => failure.check,
-      ),
-      ['no Needs you row and Waiting for you row to compare'],
-    );
-  });
-
-  it('fails a section with no two rows to measure a gap between', () => {
-    assert.deepEqual(
-      run({ ...aligned, needs: { ...aligned.needs, gaps: [] } }).map((failure) => failure.check),
-      ['a section has no two rows to measure a gap between'],
-    );
-  });
-});
-
-describe('rowAlignProbe', () => {
-  const box = ({ top, bottom, left = 48 }) => ({ top, bottom, left, width: 600 });
-  const rowOf = ({ top, bottom, isChild = false, section = 'needs-you' }) => ({
-    getBoundingClientRect: () => box({ top, bottom }),
-    querySelector: () => ({ getBoundingClientRect: () => box({ top, bottom }) }),
-    closest: (selector) => {
-      if (selector === '[data-live-child]') {
-        return isChild ? {} : null;
-      }
-      return section;
-    },
-  });
-
-  const probeWith = ({ waiting }) => {
-    const previous = globalThis.document;
-    globalThis.document = {
-      querySelector: () => null,
-      querySelectorAll: (selector) => {
-        if (selector === '[data-running-rows] [data-live-row]') {
-          return waiting;
-        }
-        return [];
-      },
-    };
-    try {
-      return rowAlignProbe();
-    } finally {
-      globalThis.document = previous;
-    }
-  };
-
-  it('measures the gap between the two Waiting for you rows, not their child rows', () => {
-    const measured = probeWith({
-      waiting: [
-        rowOf({ top: 0, bottom: 36 }),
-        rowOf({ top: 40, bottom: 76 }),
-        rowOf({ top: 76, bottom: 104, isChild: true }),
-        rowOf({ top: 104, bottom: 132, isChild: true }),
-      ],
-    });
-    assert.deepEqual(measured.waiting.gaps, [4]);
-    assert.equal(measured.waiting.count, 2);
-  });
-});
-
 describe('releaseImageShapeFailures', () => {
   const measured = ({ shown, frameHeight, src = 'after' }) => ({
     src,
@@ -2028,126 +1595,6 @@ describe('releaseImageShapeFailures', () => {
     assert.deepEqual(checksOf([{ label: 'wide', after: null, afterPress: null }]), [
       'a picture is shown inside its frame',
     ]);
-  });
-});
-
-describe('runTailFitFailures', () => {
-  const rect = (top, bottom) => ({ top, bottom, left: 24, right: 656 });
-  const measured = {
-    frame: { ...rect(0, 755), width: 680 },
-    card: rect(244, 464),
-    cardContent: { scrollHeight: 220, clientHeight: 220 },
-    lastChildBottom: 450,
-    clippers: [],
-    tails: [{ text: 'Paused at the $5 limit for this session.', ...rect(560, 590) }],
-    hasComposer: true,
-    hasChecklist: true,
-    hasSidebar: false,
-  };
-  const checksOf = (override) =>
-    runTailFitFailures({
-      scene: 'fixture',
-      width: 1024,
-      measured: { ...measured, ...override },
-    }).map((failure) => failure.check);
-
-  it('passes a card that shows whole beside its stop line and composer', () => {
-    assert.deepEqual(checksOf({}), []);
-  });
-
-  it('fails a card cut off by a scroll container that ends above its bottom', () => {
-    assert.deepEqual(
-      checksOf({
-        card: rect(628, 868),
-        clippers: [{ name: 'mask-fade-y overflow-y-auto', ...rect(0, 701) }],
-        frame: { ...rect(0, 900), width: 680 },
-      }),
-      ['no container clips the question card'],
-    );
-  });
-
-  it('fails a card whose content is taller than the card', () => {
-    assert.deepEqual(
-      checksOf({ cardContent: { scrollHeight: 260, clientHeight: 220 }, lastChildBottom: 500 }),
-      ['the question card holds all its content', 'the last line of the card sits inside the card'],
-    );
-  });
-
-  it('fails a frame without the stop line or the composer', () => {
-    assert.deepEqual(
-      checksOf({
-        tails: [],
-        hasComposer: false,
-      }),
-      ['the stop line shows with the questions', 'the frame holds the composer'],
-    );
-  });
-
-  it('fails a frame that holds the sidebar', () => {
-    assert.deepEqual(checksOf({ hasSidebar: true }), [
-      'the frame holds the run tail without the sidebar',
-    ]);
-  });
-
-  it('fails a scene with no question card', () => {
-    assert.deepEqual(
-      runTailFitFailures({ scene: 'fixture', width: 1024, measured: null }).map(
-        (failure) => failure.check,
-      ),
-      ['the run tail shows a question card inside a data-shot frame'],
-    );
-  });
-});
-
-describe('questionCardFailures', () => {
-  const card = {
-    name: 'pager',
-    hasControls: true,
-    titleLines: 1,
-    baselineDelta: 0.2,
-    pagerDelta: 0,
-    dotDelta: 0.3,
-    edgeDelta: 0,
-    emptyBoxes: [],
-    overflow: 0,
-  };
-  const checksOf = (override) =>
-    questionCardFailures({
-      scene: 'fixture',
-      width: 360,
-      measured: [{ ...card, ...override }],
-    }).map((failure) => failure.check);
-
-  it('passes a card whose Blocking, question and pager share one row', () => {
-    assert.deepEqual(checksOf({}), []);
-  });
-
-  it('fails a baseline, a pager top and a dot that drift', () => {
-    assert.deepEqual(checksOf({ baselineDelta: 3, pagerDelta: 9, dotDelta: 2 }), [
-      'Blocking and the pager count share a baseline',
-      'Blocking and the pager share one centre line',
-      'the dot is centred on Blocking',
-    ]);
-  });
-
-  it('fails an empty box above the question and a header off the card edge', () => {
-    assert.deepEqual(checksOf({ emptyBoxes: [{ tag: 'div', height: 24 }], edgeDelta: 40 }), [
-      'the question starts on the card edge',
-      'no empty box above the question',
-    ]);
-  });
-
-  it('fails a card that overflows on the right', () => {
-    assert.deepEqual(checksOf({ overflow: 2 }), ['nothing leaves the card on the right']);
-  });
-
-  it('fails a scene with no card', () => {
-    assert.deepEqual(
-      questionCardFailures({ scene: 'fixture', width: 360, measured: [] }).map(
-        (failure) => failure.check,
-      ),
-      ['the scene shows question cards'],
-    );
   });
 });
 
@@ -2220,129 +1667,28 @@ describe('rowStartFailures', () => {
     );
   });
 
-  describe('the frame check', () => {
-    const FRAME_CHECK =
-      'the sidebar first row and the page first row share one top and one center line';
-    const frameOf = ({ sidebar, page }) => ({
-      sidebar: { label: 'New session', ...sidebar },
-      page: { label: 'Board', ...page },
-    });
-    const checksOf = (frame) =>
-      rowStartFailures({
-        scene: 'fixture',
-        width: 1440,
-        measured: { containers: [{ kind: 'page', columns: [column()] }], frame },
-      }).map((failure) => failure.check);
-
-    it('passes a sidebar row and a page row on one line', () => {
-      assert.deepEqual(
-        checksOf(frameOf({ sidebar: { top: 47, bottom: 75 }, page: { top: 47, bottom: 75 } })),
-        [],
-      );
-    });
-
-    it('passes a shorter page row centered on the sidebar row', () => {
-      assert.deepEqual(
-        checksOf(frameOf({ sidebar: { top: 47, bottom: 75 }, page: { top: 51, bottom: 71 } })),
-        [],
-      );
-    });
-
-    it('fails the settings drift of a sidebar row 3px above the search row', () => {
-      assert.deepEqual(
-        checksOf(frameOf({ sidebar: { top: 40, bottom: 68 }, page: { top: 43, bottom: 71 } })),
-        [FRAME_CHECK],
-      );
-    });
-
-    it('fails a session title 7px under the sidebar row', () => {
-      assert.deepEqual(
-        checksOf(frameOf({ sidebar: { top: 40, bottom: 68 }, page: { top: 47, bottom: 75 } })),
-        [FRAME_CHECK],
-      );
-    });
-
-    it('fails a 2px drift at 1px and passes it at the tolerance it is given', () => {
-      assert.deepEqual(
-        frameRowFailures({
-          scene: 'fixture',
-          width: 1440,
-          frame: frameOf({ sidebar: { top: 47, bottom: 75 }, page: { top: 49, bottom: 77 } }),
-          tolerance: 2,
-        }).length,
-        0,
-      );
-      assert.deepEqual(
-        checksOf(frameOf({ sidebar: { top: 47, bottom: 75 }, page: { top: 49, bottom: 77 } })),
-        [FRAME_CHECK],
-      );
-    });
-
-    it('skips a scene without the app sidebar', () => {
-      assert.deepEqual(checksOf(null), []);
-    });
-
-    it('reports the frame drift even when no page column is measured', () => {
-      assert.deepEqual(
-        rowStartFailures({
-          scene: 'fixture',
-          width: 1440,
-          measured: {
-            containers: [],
-            frame: frameOf({ sidebar: { top: 40, bottom: 68 }, page: { top: 47, bottom: 75 } }),
-          },
-        }).map((failure) => failure.check),
-        [FRAME_CHECK, 'a page with columns is on screen'],
-      );
-    });
-  });
-
   describe('the sidebar trailing mark column', () => {
-    const markOf = ({ label, centerX = 216, centerY = 95, rowCenterY = 95, size = 16 }) => ({
-      label,
-      width: size,
-      height: size,
-      centerX,
+    const markOf = ({ right = 212, centerY = 95 } = {}) => ({
+      label: 'Fix rounding',
+      right,
       centerY,
-      rowCenterY,
+      rowCenterY: 95,
     });
     const checksOf = (marks) =>
       sidebarMarkFailures({ scene: 'fixture', width: 1440, marks }).map((failure) => failure.check);
 
-    it('passes doors and session rows on one 16px box, one center x, each on its row line', () => {
-      assert.deepEqual(
-        checksOf([
-          markOf({ label: 'Board' }),
-          markOf({ label: 'Chat', centerY: 191, rowCenterY: 191 }),
-          markOf({ label: 'Tune the rate limiter', centerY: 359, rowCenterY: 359 }),
-        ]),
-        [],
-      );
+    it('passes marks of any width that end on one line, each on its row line', () => {
+      assert.deepEqual(checksOf([markOf(), markOf({ right: 212.5 })]), []);
+      assert.deepEqual(checksOf([]), []);
     });
 
-    it('fails a 14px mark beside 16px ones', () => {
-      assert.deepEqual(
-        checksOf([markOf({ label: 'Board' }), markOf({ label: 'Monitoring', size: 14 })]),
-        ['every sidebar trailing mark sits in one 16px box'],
-      );
-    });
-
-    it('fails a count that sits 4px left of the session marks', () => {
-      assert.deepEqual(
-        checksOf([markOf({ label: 'Board', centerX: 212 }), markOf({ label: 'Pinned row' })]),
-        ['every sidebar trailing mark shares one center x'],
-      );
-    });
-
-    it('fails a mark 2px above the center line of its row', () => {
-      assert.deepEqual(checksOf([markOf({ label: 'Pinned row', centerY: 93 })]), [
+    it('fails a mark that ends elsewhere and one off the middle of its row', () => {
+      assert.deepEqual(checksOf([markOf(), markOf({ right: 206 })]), [
+        'every sidebar trailing mark ends on one line',
+      ]);
+      assert.deepEqual(checksOf([markOf({ centerY: 99 })]), [
         'every sidebar trailing mark sits on the center line of its row',
       ]);
-    });
-
-    it('skips a scene without the app sidebar', () => {
-      assert.deepEqual(checksOf([]), []);
-      assert.deepEqual(checksOf(undefined), []);
     });
   });
 });

@@ -1,4 +1,9 @@
-export const LIST_GRID_FIT_SCENES = ['u31-overview'];
+export const LIST_GRID_FIT_SCENES = [
+  'overview-full',
+  'artifacts-rows',
+  'c12-tasks-all',
+  'u31-questions',
+];
 export const LIST_GRID_FIT_WIDTHS = [1024, 1440];
 export const LIST_GRID_FIT_READY = '[data-list-grid-row]';
 export const LIST_GRID_FIT_TOLERANCE_PX = 0.5;

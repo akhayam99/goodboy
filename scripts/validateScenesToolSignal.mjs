@@ -19,7 +19,7 @@ export const toolSignalProbe = () => {
     return {
       name: caption?.textContent ?? '',
       signal: signal === null ? null : box(signal),
-      caption: caption === null ? null : box(caption),
+      caption: caption === null || caption.getClientRects().length === 0 ? null : box(caption),
       glyph: glyph === null ? null : box(glyph),
       glyphText: glyph?.textContent ?? '',
     };

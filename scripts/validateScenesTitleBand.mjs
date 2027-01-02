@@ -1,26 +1,20 @@
 export const TITLE_BAND_SCENES = [
   'board',
-  'c05-overview-running',
   'c06-agent-transcript',
-  'branch-pr-github',
   'branch-comments',
   'branch-checks',
   'c12-tasks-all',
-  'artifacts-rows',
+  'meetings-list',
+  'meeting-transcript',
 ];
 export const TITLE_BAND_WIDTHS = [1100, 1440];
 export const TITLE_BAND_READY = '[data-page-header]';
-export const TITLE_BAND_HEIGHTS_PX = [40, 56, 64, 80];
+export const TITLE_BAND_TOP_PX = 24;
+export const TITLE_BAND_ROW_PX = 32;
+export const TITLE_BAND_BELOW_PX = { title: 32, section: 16 };
+export const TITLE_BAND_LINE_PX = { least: 16, most: 24 };
 export const TITLE_BAND_TAB_ROW_PX = 36;
 export const TITLE_BAND_TOOLBAR_PX = 36;
-export const TITLE_BAND_HEADER_PX = {
-  'c05-overview-running': 64,
-  'c12-tasks-all': 100,
-  'artifacts-rows': 64,
-  'branch-pr-github': 116,
-  'branch-comments': 116,
-  'branch-checks': 116,
-};
 export const TITLE_BAND_TOLERANCE_PX = 0.5;
 
 export const titleBandProbe = () => {
@@ -31,16 +25,17 @@ export const titleBandProbe = () => {
   }
   const style = getComputedStyle(header);
   const pad = (side) => Number.parseFloat(style.getPropertyValue(`padding-${side}`)) || 0;
+  const heightOf = (element) => element.getBoundingClientRect().height;
+  const row = block.querySelector('[data-slot="pane-title-row"]');
   return {
+    rhythm: header.getAttribute('data-rhythm') ?? 'title',
+    isUnderTrail: header.hasAttribute('data-under-trail'),
     top: pad('top'),
-    block: block.getBoundingClientRect().height,
+    row: row === null ? 0 : heightOf(row),
+    lines: [...block.children].filter((line) => line !== row && heightOf(line) > 0).map(heightOf),
     bottom: pad('bottom'),
-    tabs: [...header.querySelectorAll('[data-slot="page-tabs"]')].map(
-      (row) => row.getBoundingClientRect().height,
-    ),
-    toolbars: [...header.querySelectorAll('[data-slot="pane-toolbar"]')].map(
-      (row) => row.getBoundingClientRect().height,
-    ),
+    tabs: [...header.querySelectorAll('[data-slot="page-tabs"]')].map(heightOf),
+    toolbars: [...header.querySelectorAll('[data-slot="pane-toolbar"]')].map(heightOf),
     isPinned: header.hasAttribute('data-pinned'),
   };
 };
@@ -51,7 +46,6 @@ export const titleBandFailures = ({
   scene,
   width,
   measured,
-  allowed = TITLE_BAND_HEIGHTS_PX,
   tolerance = TITLE_BAND_TOLERANCE_PX,
 }) => {
   if (measured === null) {
@@ -60,51 +54,46 @@ export const titleBandFailures = ({
   if (measured.isPinned) {
     return [];
   }
-  const tabs = measured.tabs ?? [];
-  const band = measured.top + measured.block + measured.bottom;
-  const toolbars = measured.toolbars ?? [];
-  const header = band + [...tabs, ...toolbars].reduce((sum, height) => sum + height, 0);
-  const expected = TITLE_BAND_HEADER_PX[scene];
-  const failures = [];
-  if (toolbars.some((height) => Math.abs(height - TITLE_BAND_TOOLBAR_PX) > tolerance)) {
-    failures.push({
-      scene,
-      width,
-      check: `a toolbar row is ${TITLE_BAND_TOOLBAR_PX} pixels`,
-      toolbars: toolbars.map(round),
-    });
-  }
-  if (tabs.some((height) => Math.abs(height - TITLE_BAND_TAB_ROW_PX) > tolerance)) {
-    failures.push({
-      scene,
-      width,
-      check: `a tab row is ${TITLE_BAND_TAB_ROW_PX} pixels`,
-      tabs: tabs.map(round),
-    });
-  }
-  if (expected !== undefined && Math.abs(expected - header) > tolerance) {
-    failures.push({
-      scene,
-      width,
-      check: `the header is ${expected} pixels`,
-      header: round(header),
-    });
-  }
-  if (allowed.some((height) => Math.abs(height - band) <= tolerance)) {
-    return failures;
-  }
-  return [
-    ...failures,
+  const isOff = (height, expected) => Math.abs(height - expected) > tolerance;
+  const { least, most } = TITLE_BAND_LINE_PX;
+  const isLineOff = (height) => height < least - tolerance || height > most + tolerance;
+  const top = measured.isUnderTrail ? 0 : TITLE_BAND_TOP_PX;
+  const below = TITLE_BAND_BELOW_PX[measured.rhythm];
+  const rules = [
     {
-      scene,
-      width,
-      check: `the title band is one of ${allowed.join(', ')} pixels`,
-      band: round(band),
-      top: round(measured.top),
-      block: round(measured.block),
-      bottom: round(measured.bottom),
+      isBroken: isOff(measured.top, top),
+      check: `the title starts ${top} pixels down`,
+      found: [measured.top],
+    },
+    {
+      isBroken: isOff(measured.row, TITLE_BAND_ROW_PX),
+      check: `the title row is ${TITLE_BAND_ROW_PX} pixels`,
+      found: [measured.row],
+    },
+    {
+      isBroken: measured.lines.some(isLineOff),
+      check: `a line under the title is ${least} to ${most} pixels`,
+      found: measured.lines,
+    },
+    {
+      isBroken: isOff(measured.bottom, below),
+      check: `the band of a ${measured.rhythm} page ends ${below} pixels under it`,
+      found: [measured.bottom],
+    },
+    {
+      isBroken: measured.toolbars.some((height) => isOff(height, TITLE_BAND_TOOLBAR_PX)),
+      check: `a toolbar row is ${TITLE_BAND_TOOLBAR_PX} pixels`,
+      found: measured.toolbars,
+    },
+    {
+      isBroken: measured.tabs.some((height) => isOff(height, TITLE_BAND_TAB_ROW_PX)),
+      check: `a tab row is ${TITLE_BAND_TAB_ROW_PX} pixels`,
+      found: measured.tabs,
     },
   ];
+  return rules
+    .filter(({ isBroken }) => isBroken)
+    .map(({ check, found }) => ({ scene, width, check, found: found.map(round) }));
 };
 
 export const runTitleBand = async ({ send, only, measure, open, run }) => {

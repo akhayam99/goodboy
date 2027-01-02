@@ -77,7 +77,7 @@ The numbers and the thresholds are in
 `inset` step), whether it opens on the title row, on a back row, on a session
 head or on a studio band (`PANE_RHYTHM.pageBand`), so the title does not jump
 from page to page. A session head that condenses on scroll goes back to 8px
-(`head.condensedInset`). Columns beside the page do not move: the sidebar, a
+(`head.condensedInset`). Columns beside the page do not move: a
 rail, a drawer (`drawerInset`) and the Browser address row keep the 40px first
 row, its controls centred 24px down (`PANE_RHYTHM.firstRow`). Row 1 of a split
 page (`StudioRailLayout`) uses that token too. `paneRhythm.test.ts` holds the

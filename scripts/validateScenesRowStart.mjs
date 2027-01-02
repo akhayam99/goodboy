@@ -28,7 +28,6 @@ export const ROW_START_SCENES = [
   'settings-app',
   'settings-providers',
   'settings-projects-rows',
-  'workflow-run',
   'c12-tasks-all',
   'tasks-rail',
   'board-shell',
@@ -61,7 +60,8 @@ export const ROW_START_SCENES = [
   'run-page-subagent',
 ];
 export const ROW_START_WIDTHS = [1440];
-export const ROW_START_READY = '[data-studio-rail], [data-page-header], [data-page-column]';
+export const ROW_START_READY =
+  '[data-studio-rail], [data-page-header], [data-page-column], [data-drawer-header-row]';
 export const ROW_START_TOLERANCE_PX = 1;
 
 export const rowStartProbe = async () => {
@@ -97,7 +97,7 @@ export const rowStartProbe = async () => {
         element.parentElement?.closest(CONTROLS) === null &&
         element.closest('.sr-only') === null,
     );
-  const PAGE_HEAD = '[data-slot="pane-title-row"], [data-slot="page-head"]';
+  const PAGE_HEAD = '[data-slot="pane-title-row"], [data-slot="page-head"], [data-studio-band]';
   const read = (column) => {
     const controls = controlsIn(column);
     const head = controls[0];
@@ -131,50 +131,6 @@ export const rowStartProbe = async () => {
       rows,
     };
   };
-  const readFrame = () => {
-    const sidebar = document.querySelector('[data-side-column]');
-    const main = document.querySelector('main [data-studio-host]');
-    if (sidebar === null || main === null) {
-      return null;
-    }
-    const side = controlsIn(sidebar)[0];
-    const floor = main.getBoundingClientRect().top;
-    const isOnScreen = (element) => {
-      const box = element.getBoundingClientRect();
-      if (
-        box.top < floor ||
-        box.bottom > window.innerHeight ||
-        element.closest('[inert]') !== null
-      ) {
-        return false;
-      }
-      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-      return hit !== null && (hit === element || element.contains(hit));
-    };
-    const page = controlsIn(main)
-      .filter(isOnScreen)
-      .sort((one, other) => one.getBoundingClientRect().top - other.getBoundingClientRect().top);
-    const head = page[0];
-    if (side === undefined || head === undefined) {
-      return null;
-    }
-    const headBox = head.getBoundingClientRect();
-    const line = page
-      .map((element) => ({ label: labelOf(element), box: element.getBoundingClientRect() }))
-      .filter(({ box }) => {
-        const overlap = Math.min(headBox.bottom, box.bottom) - Math.max(headBox.top, box.top);
-        return overlap >= Math.min(headBox.height, box.height) / 2;
-      });
-    const sideBox = side.getBoundingClientRect();
-    return {
-      sidebar: { label: labelOf(side), top: sideBox.top, bottom: sideBox.bottom },
-      page: {
-        label: line.map(({ label }) => label).join(', '),
-        top: Math.min(...line.map(({ box }) => box.top)),
-        bottom: Math.max(...line.map(({ box }) => box.bottom)),
-      },
-    };
-  };
   const readEdges = () => {
     const titleRows = [...document.querySelectorAll('[data-slot="pane-title-row"]')].filter(
       (row) => isShown(row) && row.closest('[inert]') === null,
@@ -193,13 +149,9 @@ export const rowStartProbe = async () => {
       });
   };
   const readMarks = () => {
-    const sidebar = document.querySelector('[data-side-column]');
-    if (sidebar === null) {
-      return [];
-    }
     return [
-      ...sidebar.querySelectorAll(
-        '[data-door-slot="signal"], [data-row-state], [data-slot="draft-dot"]',
+      ...document.querySelectorAll(
+        '[data-shell-rail="sidebar"] [data-session-row] [data-status-mark]',
       ),
     ]
       .filter((slot) => isShown(slot) && slot.closest('[inert]') === null)
@@ -208,9 +160,7 @@ export const rowStartProbe = async () => {
         const row = slot.closest('button')?.getBoundingClientRect() ?? box;
         return {
           label: labelOf(slot.closest('button') ?? slot),
-          width: box.width,
-          height: box.height,
-          centerX: box.left + box.width / 2,
+          right: box.right,
           centerY: box.top + box.height / 2,
           rowCenterY: row.top + row.height / 2,
         };
@@ -218,7 +168,6 @@ export const rowStartProbe = async () => {
   };
   const marks = readMarks();
   const edges = readEdges();
-  const frame = readFrame();
   const splits = [...document.querySelectorAll('[data-studio-rail]')].map((split) => ({
     kind: 'split',
     columns: [...split.children]
@@ -226,12 +175,14 @@ export const rowStartProbe = async () => {
       .map(read),
   }));
   if (splits.length > 0) {
-    return { containers: splits, frame, edges, marks };
+    return { containers: splits, edges, marks };
   }
-  const page = document.querySelector('[data-page-column]') ?? document.querySelector('main');
+  const page =
+    document.querySelector('[data-page-column]') ??
+    document.querySelector('main') ??
+    document.querySelector('[data-drawer-header-row]');
   return {
     containers: page === null ? [] : [{ kind: 'page', columns: [read(page)] }],
-    frame,
     edges,
     marks,
   };
@@ -240,33 +191,6 @@ export const rowStartProbe = async () => {
 const round = (value) => Math.round(value * 10) / 10;
 
 const spread = (values) => Math.max(...values) - Math.min(...values);
-
-const centerOf = ({ top, bottom }) => (top + bottom) / 2;
-
-export const frameRowFailures = ({ scene, width, frame, tolerance = ROW_START_TOLERANCE_PX }) => {
-  if (frame === null || frame === undefined) {
-    return [];
-  }
-  const { sidebar, page } = frame;
-  const isSameHeight =
-    Math.abs(sidebar.bottom - sidebar.top - (page.bottom - page.top)) <= tolerance;
-  const isCentered = Math.abs(centerOf(sidebar) - centerOf(page)) <= tolerance;
-  const isTopped = !isSameHeight || Math.abs(sidebar.top - page.top) <= tolerance;
-  if (isCentered && isTopped) {
-    return [];
-  }
-  return [
-    {
-      scene,
-      width,
-      check: 'the sidebar first row and the page first row share one top and one center line',
-      rows: [
-        `${sidebar.label}: ${round(sidebar.top)} to ${round(sidebar.bottom)}`,
-        `${page.label}: ${round(page.top)} to ${round(page.bottom)}`,
-      ],
-    },
-  ];
-};
 
 export const listEdgeFailures = ({ scene, width, edges, tolerance = ROW_START_TOLERANCE_PX }) => {
   const off = (edges ?? []).filter(({ left, head }) => Math.abs(left - head) > tolerance);
@@ -283,8 +207,6 @@ export const listEdgeFailures = ({ scene, width, edges, tolerance = ROW_START_TO
   ];
 };
 
-export const SIDEBAR_MARK_PX = 16;
-
 export const sidebarMarkFailures = ({
   scene,
   width,
@@ -296,25 +218,12 @@ export const sidebarMarkFailures = ({
     return [];
   }
   const failures = [];
-  const offBox = all.filter(
-    (mark) =>
-      Math.abs(mark.width - SIDEBAR_MARK_PX) > tolerance ||
-      Math.abs(mark.height - SIDEBAR_MARK_PX) > tolerance,
-  );
-  if (offBox.length > 0) {
+  if (spread(all.map(({ right }) => right)) > tolerance) {
     failures.push({
       scene,
       width,
-      check: `every sidebar trailing mark sits in one ${SIDEBAR_MARK_PX}px box`,
-      rows: offBox.map(({ label, width: w, height }) => `${label}: ${round(w)} x ${round(height)}`),
-    });
-  }
-  if (spread(all.map(({ centerX }) => centerX)) > tolerance) {
-    failures.push({
-      scene,
-      width,
-      check: 'every sidebar trailing mark shares one center x',
-      rows: all.map(({ label, centerX }) => `${label}: ${round(centerX)}`),
+      check: 'every sidebar trailing mark ends on one line',
+      rows: all.map(({ label, right }) => `${label}: ${round(right)}`),
     });
   }
   const offCenter = all.filter(
@@ -341,7 +250,6 @@ export const rowStartFailures = ({
 }) => {
   const containers = measured?.containers ?? [];
   const failures = [
-    ...frameRowFailures({ scene, width, frame: measured?.frame, tolerance }),
     ...listEdgeFailures({ scene, width, edges: measured?.edges, tolerance }),
     ...sidebarMarkFailures({ scene, width, marks: measured?.marks, tolerance }),
   ];

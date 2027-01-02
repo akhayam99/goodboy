@@ -12,7 +12,12 @@ export const menuRowsProbe = async ({
   const startedAt = performance.now();
   const isDrawn = (element) => {
     const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 && element.disabled !== true;
+    return (
+      rect.width > 0 &&
+      rect.height > 0 &&
+      element.disabled !== true &&
+      element.closest('[inert]') === null
+    );
   };
   const labelOf = (element) =>
     (element.getAttribute('aria-label') ?? (element.textContent ?? '').trim()).trim();

@@ -34,7 +34,7 @@ One size per place, so a column never mixes sizes:
 | Place                                        | Size      | Notes                                    |
 | -------------------------------------------- | --------- | ---------------------------------------- |
 | Sidebar rows (New session, places, Settings) | `row`     | `ShellRailItem` in its `sidebar` form    |
-| Sessions row trailing marks                  | `row`     | `StatusMark` glyphs in the 16px box      |
+| Sessions row trailing marks                  | `row`     | `StatusMark` glyphs ending on one edge   |
 | Footer tools (`RAIL_TOOLS`)                  | `row`     | icon beside its name, in a 28px button   |
 | Page and session header actions              | `control` | `IconButton` `sm` and `md`               |
 | List and table rows                          | `row`     | leading and trailing glyphs              |

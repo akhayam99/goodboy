@@ -320,11 +320,16 @@ page that is not a `PaneShell` starts below the head. The head is compact and
 breathes through two tokens, never per page: `PANE_RHYTHM.head.rows` (8px
 between the title row and the tabs) and `PANE_RHYTHM.head.inset` (24px above and
 8px below a session head, on the band; 8px and 8px once it condenses). The page
-is named once, by its title row. The open head is 104px on the Lead page and on
-an agent page, at every width and title length, 144px on the branch page with
-its tabs and 104px on the Overview; `validate-scenes --only head-height` reads
-them in both themes and fails a row whose text is off its centre or a head off
-the left edge of the page's content. Inside a page header the blocks (the title
+is named once, by its title row. The open head is
+the sum of its tokens: 24 above, 24 for a back row, the 32px title, its details
+line (16px, up to 24 with a chip), 8 and 36 for tabs, 8 below. So it is 104px on
+the Lead page and on an agent page, at every width and title length, 156px on
+the branch page (a back row, a line with chips, tabs) and 128px on the Overview
+and the tabs beside it (no back row, a 20px line, tabs). `validate-scenes --only
+head-height` reads them in both themes and fails a row whose text is off its
+centre or a head off the left edge of the page's content. The details line of a
+run gives up its facts in one order as it narrows: the place under 540px, the
+clock under 480, the provider under 420. Inside a page header the blocks (the title
 with its meta line, the tabs, the toolbar) sit `PANE_RHYTHM.head.block` (8px)
 apart; a title and its meta line stay one block. The gutter is 24px a side, 16px
 once the pane is under 720px wide. The gutter switch is a container query on the
@@ -339,9 +344,10 @@ between the two widths they disagree. Put `@container` on a wrapper.
 The reading column is 960 wide (`--column-max`) plus its two gutters, centred,
 one column for every reading page. The title's left edge is the column's left
 edge. The Board and the Calendar are full width with the same 24px gutter.
-`validate-scenes --only page-column` measures the session overview, Tasks and
-Artifacts: a column over 1008 wide, one off centre or a title off the column
-edge fails, and a full-width page that does not fill its pane fails.
+`validate-scenes --only page-column` measures the session overview, Tasks,
+Artifacts and meetings: a column over 1008 wide, one off centre or a title off
+the column edge fails, and so does a Board off centre or with its title off the
+first lane.
 
 ## The page layout
 
@@ -363,14 +369,17 @@ underline and no hairline, that adds 36 to the band. A
 segmented control (`SegmentedTabs`) is a filter on a list, such as Open and Resolved, and sits in
 the body toolbar. A page never stacks two boxed groups.
 
-The columns beside the page do not take the page inset: the top row of a rail
-(`data-rail-top`, `data-header-line`) and every drawer header row
-(`DrawerFrame`, `PANE_RHYTHM.drawerInset`) start 8px down, 32px tall
-(`headerRow`), and the page title sits 16px lower. `validate-scenes --only
-header-line` measures them on `r4-rail-tools-open` at 1100, 1440 and 1920 and
-fails a drift over 1px. `validate-scenes --only title-band` measures the band of
-the Board, the session overview and the agent transcript and fails a height
-outside its list (plus 36 per tab row or toolbar, which it does not count).
+The columns beside the page do not take the page inset: a page rail and every
+drawer header row (`DrawerFrame`, `DockPanelHead`, `PANE_RHYTHM.drawerInset`)
+start 8px down, 32px tall (`headerRow`), so their controls are centred 24px
+down, where the page head starts. The sidebar has an inset of its own
+(`SHELL_RAIL_EDGE_PX`). `validate-scenes --only header-line` measures the page
+head and the drawer header on a page beside the Browser and beside Fix comments
+at 1100, 1440 and 1920 and fails a drift over 1px. `validate-scenes --only
+title-band` measures the parts of the band on the Board, Tasks, the meetings,
+two branch tabs and the agent transcript: 24 above (none under a studio band), a
+32px title row, lines of 16 to 24, 32 below or 16 on a `rhythm="section"` page,
+36 for each tab row or toolbar.
 
 The columns of a split page (`StudioRailLayout`) start on one row grid: the
 first row is 40px in every column (`data-grid-row="1"`: the rail toggle and the
@@ -379,14 +388,16 @@ down), the next rows are marked `data-grid-row="2"` and `"3"`
 and never take a top offset or a sibling gap of their own. The panel head is
 the model: one row for the title, the switcher and the head actions. `validate-scenes --only row-start` measures the scenes in
 `validateScenesRowStart.mjs` at 1440 and fails a first row whose center line
-drifts over 1px between columns (a page head is left out: it starts lower), a
+drifts over 1px between columns (a page head, or the band of a studio, is left
+out: it starts lower), a
 toolbar whose controls share no center line, a grid row whose top or bottom
 differs between columns, and a list heading (`data-list-heading`) whose left
 edge is more than 1px off the title row above it; its line names how many list
 headings it compared, so a page cannot pass by measuring nothing. It waits for
 running animations to finish and skips controls hidden behind a sticky header.
-Its checks of the sidebar look for `[data-side-column]`, which nothing draws, so
-they measure nothing: do not read their pass as a proof.
+Its mark check (`sidebarMarkFailures`) holds the state marks of the sessions in
+the sidebar to one right edge, the x of the counts, and to the middle of their
+row.
 
 A page root names its kind (`page="overview"`) and `PAGE_MEASURE` in
 `packages/ui/src/frameGeometry.ts` gives the column it sits on:

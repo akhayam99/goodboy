@@ -115,8 +115,10 @@ export const frameProbe = async () => {
         (!isTopRequired || isOnTop(element)),
     ) ?? null;
   const locate = (isTopRequired) => {
-    const detailScope = document.querySelector('[data-studio-detail]') ?? sheetElement;
-    const title = firstShown('h1', detailScope, isTopRequired);
+    const detailScope = document.querySelector('[data-studio-detail]');
+    const title =
+      (detailScope === null ? null : firstShown('h1', detailScope, isTopRequired)) ??
+      firstShown('h1', sheetElement, isTopRequired);
     return {
       titleElement: title,
       headElement: title === null ? null : title.closest('[data-slot="page-head"]'),
@@ -181,12 +183,15 @@ export const frameProbe = async () => {
     bodyChild,
     rail: box(railElement),
     drawer: box(drawerElement),
-    isDrawerInsidePage: [...document.querySelectorAll('[data-container="drawer"]')].some(
-      (drawer) => {
-        const page = drawer.closest('[data-container="page"]');
-        return page !== null && !drawer.closest('aside')?.parentElement?.contains(page);
-      },
-    ),
+    strayDrawers: [...document.querySelectorAll('[data-container="drawer"]')].filter((drawer) => {
+      const aside = drawer.closest('aside');
+      const page = aside?.parentElement?.querySelector(':scope > [data-container="page"]') ?? null;
+      if (page === null || page.contains(drawer)) {
+        return true;
+      }
+      const isPushing = aside.getAttribute('data-drawer-mode') === 'push';
+      return isPushing && drawer.getBoundingClientRect().left < page.getBoundingClientRect().right;
+    }).length,
     composer: box(composerElement),
     stage: box(stageElement),
     detail: box(detailElement),
@@ -280,8 +285,11 @@ export const frameFailures = ({
       over: round(measured.composer.bottom - sheet.bottom),
     });
   }
-  if (measured.isDrawerInsidePage) {
-    fail('drawer container', { check: 'the drawer container is a sibling of the page container' });
+  if (measured.strayDrawers > 0) {
+    fail('drawer container', {
+      check: 'a drawer container stands beside its own page container, never inside or over it',
+      drawers: measured.strayDrawers,
+    });
   }
   if (measured.stage !== null && measured.detail !== null) {
     const driftX = Math.abs(centreX(measured.stage) - centreX(measured.detail));

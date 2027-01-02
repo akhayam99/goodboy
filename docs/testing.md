@@ -405,7 +405,7 @@ A layout claim is proved by geometry, here, and by no class or attribute in a un
 - every `[data-slot]` inside the page container lies inside it (a slot under a scroller may sit below the fold, and one a horizontal scroller moved out sideways, like a Board lane, is not counted);
 - no rect of the session pages or of a page rail overlaps the page head;
 - a composer's bottom is at or above the sheet bottom;
-- a `data-container="drawer"` is a sibling of its `data-container="page"`, never inside one;
+- a `data-container="drawer"` stands beside the `data-container="page"` of its own `DrawerColumn` (a studio nests one inside the page of the shell), never inside it, and a drawer that pushes never lies over it;
 - on the empty chat scene, the stage centre is on the detail centre in x and at 40 to 52 percent of the detail height in y.
 
 To add a scene, add its id to `scenes.txt` through the scene registry, then one entry to `FRAME_SCENES`: `{ scene, rail }`, where `rail` is the legacy folded-sidebar query (`&rail=1` for a scene on `WorkspaceFrame` or `BoardShellScene`, `&ctx=rail` for `frame&view=...`) or `null` when no second variant is needed. A scene with no `data-container="page"` fails the probe (wrap a bare scene in `PageSheet`, which is the real `DrawerColumn`) and an id missing from `scenes.txt` fails before any measure, because an unknown id would silently render the workspace scene. Run one scene with `pnpm validate:scenes --only frames:<text>` against `vite preview` of a mock build; the rule functions have fixtures in `scripts/validate-scenes.test.mjs`.
@@ -422,7 +422,7 @@ The probe is advisory: in the full run a finding prints as `layers advisory: ...
 
 ### Reading probe
 
-A probe proves that nothing scrolls under a reader, in a real browser, because happy-dom has no layout. `reading-hold` (`scripts/validateScenesReadingHold.mjs`) opens `u27-breadcrumbs-after-agent-light` at 1100 by 640, scrolls the transcript, opens and closes the first setting word of the status line and fails when the text under the reader moves by more than a pixel either way. Run it with `pnpm validate:scenes --only reading-hold` against `pnpm dev` in mock mode on port 5230; the failure rules have fixtures in `scripts/validate-scenes.test.mjs`.
+A probe proves that nothing scrolls under a reader, in a real browser, because happy-dom has no layout. `reading-hold` (`scripts/validateScenesReadingHold.mjs`) opens `u27-breadcrumbs-after-agent-light` at 1100 by 640, scrolls the transcript, opens and closes the first setting of the composer and fails when it does not open or the text under the reader moves by more than a pixel either way. Run it with `pnpm validate:scenes --only reading-hold` against `pnpm dev` in mock mode on port 5230; the failure rules have fixtures in `scripts/validate-scenes.test.mjs`.
 
 ### Work surface probe
 
