@@ -882,8 +882,8 @@ describe('DiffView file-level comments', () => {
   it('has no Comment on file action when the comments do not allow file level', () => {
     render(<DiffView files={[LEDGER]} comments={{ ...commentsWith([]), allowFileLevel: false }} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /^More for/ }));
-    expect(screen.queryByRole('menuitem', { name: 'Comment on this file' })).toBeNull();
+    screen.getByRole('button', { name: 'Copy path' });
+    expect(screen.queryByRole('button', { name: /^More for/ })).toBeNull();
   });
 });
 

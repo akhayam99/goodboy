@@ -39,7 +39,6 @@ export const TargetHead = ({
           type="button"
           title={runTitle}
           aria-label={`Switch run, ${runTitle}`}
-          aria-haspopup="menu"
           className="flex min-w-0 items-center gap-1 text-ui text-foreground"
         >
           <span className="truncate">{runTitle}</span>

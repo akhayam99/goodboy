@@ -1,7 +1,14 @@
 import { useMemo } from 'react';
 import { Bot, ChevronDown } from '@goodboy/ui/icons';
 import type { SessionId } from '@goodboy/types';
-import { AnchoredPopover, Button, ICON_SIZE, MENU_MAX_WIDTH, useDropdown } from '@goodboy/ui';
+import {
+  AnchoredPopover,
+  Button,
+  ICON_SIZE,
+  MENU_MAX_WIDTH,
+  Tooltip,
+  useDropdown,
+} from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { AppMenuList } from '../../../actions/AppMenuList';
 import { consoleSendTargetsOf } from '../../consoleSendTargetsOf';
@@ -16,6 +23,8 @@ type Props = {
   readonly onSend: (params: SendParams) => void;
 };
 
+const SEND_LABEL = 'Send to session';
+
 export const BrowserConsoleSendMenu = ({ sessionId, isDisabled, onSend }: Props) => {
   const sessions = useAppStore((state) => state.sessions);
   const dropdown = useDropdown({
@@ -28,6 +37,22 @@ export const BrowserConsoleSendMenu = ({ sessionId, isDisabled, onSend }: Props)
     () => consoleSendTargetsOf({ sessions, sessionId }),
     [sessions, sessionId],
   );
+  const lone = targets.length === 1 ? targets[0] : undefined;
+  if (lone !== undefined) {
+    return (
+      <Tooltip content={lone.title} anchorClassName="shrink-0">
+        <Button
+          variant="secondary"
+          size="xs"
+          disabled={isDisabled}
+          onClick={() => onSend({ sessionId: lone.sessionId })}
+        >
+          <Bot size={ICON_SIZE.row} aria-hidden />
+          {SEND_LABEL}
+        </Button>
+      </Tooltip>
+    );
+  }
   return (
     <AnchoredPopover
       dropdown={dropdown}
@@ -42,13 +67,13 @@ export const BrowserConsoleSendMenu = ({ sessionId, isDisabled, onSend }: Props)
           onClick={dropdown.toggle}
         >
           <Bot size={ICON_SIZE.row} aria-hidden />
-          Send to session
+          {SEND_LABEL}
           <ChevronDown size={ICON_SIZE.row} aria-hidden />
         </Button>
       }
     >
       <AppMenuList
-        label="Send to session"
+        label={SEND_LABEL}
         onClose={dropdown.close}
         entries={targets.map((target) => ({
           kind: 'item' as const,

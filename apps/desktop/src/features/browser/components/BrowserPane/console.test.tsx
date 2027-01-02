@@ -567,8 +567,7 @@ describe('the browser console', () => {
     const region = await openConsole();
     await waitFor(() => expect(shownLevels()).toHaveLength(4));
 
-    fireEvent.click(within(region).getByRole('button', { name: /Send to session/ }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: /This session/ }));
+    fireEvent.click(within(region).getByRole('button', { name: 'Send to session' }));
 
     const [handoff] = store.getState().outputHandoffs[IMPLEMENTER] ?? [];
     expect(handoff?.fileName).toBe('checkout-console.md');

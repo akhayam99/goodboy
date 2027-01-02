@@ -159,9 +159,7 @@ describe('usePrVerbs', () => {
 
     expect(screen.queryByRole('button', { name: 'Merge' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
-    openMenu();
-    expect(
-      screen.getAllByRole('menuitem').map((item) => item.getAttribute('data-menu-label')),
-    ).toEqual(['Copy #42']);
+    expect(screen.queryByRole('button', { name: 'More actions for #42' })).toBeNull();
+    screen.getByRole('button', { name: 'Copy #42' });
   });
 });

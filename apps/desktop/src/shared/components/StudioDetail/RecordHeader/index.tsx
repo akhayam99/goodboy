@@ -108,6 +108,7 @@ export const RecordHeader = ({
       label={`More actions for ${identifier}`}
       anchorKey={`record-header:${identifier}`}
       size="control"
+      isVerbWhenLone
     />
   );
   return (
