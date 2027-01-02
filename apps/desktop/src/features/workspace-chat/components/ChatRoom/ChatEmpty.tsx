@@ -41,7 +41,7 @@ export const ChatEmpty = ({
   return (
     <div
       data-chat-stage=""
-      className="flex min-h-0 w-full flex-1 flex-col items-center justify-center -translate-y-9"
+      className="relative bottom-11 flex min-h-0 w-full flex-1 flex-col items-center justify-center"
     >
       <div className="flex w-full flex-col items-center gap-default">
         <ChatIcon size={ICON_SIZE.control} aria-hidden className="text-muted-foreground" />
