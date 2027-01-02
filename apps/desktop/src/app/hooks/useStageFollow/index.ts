@@ -4,24 +4,34 @@ import { brandId, type SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { selectStageTree } from '../../../shared/navigation/selectStageTree';
+import { useStageUndone } from '../useStageUndone';
 import { noteStageOutcome } from '../../../shared/navigation/noteStageOutcome';
 import { sessionTitle } from '../../../shared/utils/sessionTitle';
 
 export const useStageFollow = (): void => {
+  useStageUndone();
   const tree = useAppStore((state) => selectStageTree({ state }));
-  const current = useAppStore((state) => state.currentSessionId);
+  const current = useAppStore((state) =>
+    state.appStudio === null ? state.currentSessionId : null,
+  );
   const anchorRef = useRef<string | null>(null);
   const inFlightRef = useRef(0);
   useEffect(() => {
-    if (tree === null || current === null) {
+    if (tree === null) {
       return;
     }
     const ids = paneLeavesOf({ tree }).map((leaf) => leaf.id);
+    const anchor = anchorRef.current;
+    const isInFlight = inFlightRef.current > 0;
+    if (current === null) {
+      anchorRef.current = isInFlight || ids.some((id) => id === anchor) ? anchor : null;
+      return;
+    }
     if (ids.includes(current)) {
       anchorRef.current = current;
       return;
     }
-    if (anchorRef.current === current) {
+    if (anchor === current) {
       return;
     }
     const state = useAppStore.getState();
@@ -30,8 +40,6 @@ export const useStageFollow = (): void => {
     if (workspaceId === null || session === undefined || session.workspaceId !== workspaceId) {
       return;
     }
-    const anchor = anchorRef.current;
-    const isInFlight = inFlightRef.current > 0;
     const isAnchorLive = anchor !== null && (ids.includes(anchor) || isInFlight);
     const fallback = isInFlight ? null : (ids[0] ?? null);
     const target = isAnchorLive ? anchor : fallback;

@@ -124,6 +124,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
           return false;
         }
         if (release === null) {
+          set({ shellStageUndone: { from: after, to: before } });
           return true;
         }
         const isGridBack = await committedDockGrid({
@@ -141,8 +142,10 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
             change: ({ tree: current }) =>
               treesAreEqual({ first: current, second: before }) ? after : undefined,
           });
+          return false;
         }
-        return isGridBack;
+        set({ shellStageUndone: { from: after, to: before } });
+        return true;
       },
     });
   };

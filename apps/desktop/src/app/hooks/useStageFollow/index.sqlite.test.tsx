@@ -13,7 +13,7 @@ vi.mock('../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { insertSession, insertWorkspace } from '@goodboy/db';
-import { paneLeavesOf } from '@goodboy/ui';
+import { paneLeavesOf, paneToolsOf } from '@goodboy/ui';
 import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import {
   buildStorySession,
@@ -25,6 +25,9 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { sessionPlace } from '../../../store/slices/navigation/place';
+import { dockGridOwner } from '../../../store/slices/drawer/dockGridWrites';
+import { openDestination } from '../../../shared/navigation/openDestination';
+import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
 import { useStageFollow } from '.';
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
@@ -86,6 +89,24 @@ const go = ({ sessionId }: GoParams): void => {
   act(() => useAppStore.getState().navigate({ to: sessionPlace({ sessionId }) }));
 };
 
+const toolsOnPage = (): ReadonlyArray<string> =>
+  paneToolsOf({ tree: selectStageViewTree({ state: useAppStore.getState() }) }).map(
+    (tool) => tool.key,
+  );
+
+const openBrowserBeside = async (): Promise<void> => {
+  useAppStore.getState().openDrawer({ kind: 'browser', sessionId: null, payload: null });
+  const placed = await useAppStore.getState().placeToolOnStage({
+    workspaceId: HARBORLINE,
+    key: 'browser',
+    sessionId: null,
+    anchorId: LEDGER,
+    side: 'left',
+    title: 'Browser',
+  });
+  expect(placed.isDone).toBe(true);
+};
+
 describe('useStageFollow', () => {
   it('replaces only the focused cell when two navigations land in one tick', async () => {
     renderHook(() => useStageFollow());
@@ -106,5 +127,54 @@ describe('useStageFollow', () => {
 
     expect(await useAppStore.getState().undoLastOperation({})).toBe(true);
     expect(idsOnStage()).toEqual([LEDGER, NOTIFY]);
+  });
+
+  it('goes back to the session that Undo puts back, with the tool beside it', async () => {
+    dockGridOwner.take({ workspaceId: HARBORLINE });
+    renderHook(() => useStageFollow());
+    await openBrowserBeside();
+    go({ sessionId: PAYMENTS });
+    await waitFor(() => expect(idsOnStage()).toEqual([LEDGER, PAYMENTS]));
+
+    await act(async () => {
+      await useAppStore.getState().undoLastOperation({});
+    });
+
+    expect(idsOnStage()).toEqual([LEDGER, NOTIFY]);
+    expect(useAppStore.getState().currentSessionId).toBe(NOTIFY);
+    expect(toolsOnPage()).toEqual(['browser']);
+  });
+
+  it('puts a session back in its place when Undo ran under Mail', async () => {
+    dockGridOwner.take({ workspaceId: HARBORLINE });
+    renderHook(() => useStageFollow());
+    await openBrowserBeside();
+    go({ sessionId: PAYMENTS });
+    await waitFor(() => expect(idsOnStage()).toEqual([LEDGER, PAYMENTS]));
+    act(() => openDestination({ id: 'mail' }));
+
+    await act(async () => {
+      await useAppStore.getState().undoLastOperation({});
+    });
+    expect(useAppStore.getState().appStudio?.kind).toBe('mail');
+
+    go({ sessionId: PAYMENTS });
+    await waitFor(() => expect(idsOnStage()).toContain(PAYMENTS));
+    expect(toolsOnPage()).toEqual(['browser']);
+  });
+
+  it('keeps the open session when another window takes it out of the grid', async () => {
+    renderHook(() => useStageFollow());
+
+    await act(async () => {
+      await useAppStore.getState().showSessionOnStage({
+        workspaceId: HARBORLINE,
+        targetId: NOTIFY,
+        sessionId: PAYMENTS,
+      });
+    });
+
+    expect(idsOnStage()).toEqual([LEDGER, PAYMENTS]);
+    expect(useAppStore.getState().currentSessionId).toBe(NOTIFY);
   });
 });
