@@ -61,7 +61,13 @@ export const menuRowsProbe = async ({
   const persistent = new Set(currentMenus());
   const strayMenus = () => currentMenus().filter((menu) => !persistent.has(menu));
 
-  const triggers = [...document.querySelectorAll('[aria-haspopup="menu"]')].filter(isDrawn);
+  const drawnTriggers = () =>
+    [...document.querySelectorAll('[aria-haspopup="menu"]')].filter(isDrawn);
+  const onScreenNow = (trigger) =>
+    trigger.isConnected && isDrawn(trigger)
+      ? trigger
+      : drawnTriggers().find((candidate) => labelOf(candidate) === labelOf(trigger));
+  const triggers = drawnTriggers();
   const kinds = new Map();
   for (const trigger of triggers) {
     const kind = kindOf(trigger);
@@ -82,11 +88,11 @@ export const menuRowsProbe = async ({
       isOutOfTime = true;
       break;
     }
-    if (!trigger.isConnected) continue;
     let opened = [];
-    for (let attempt = 0; attempt < 2 && opened.length === 0; attempt += 1) {
-      if (trigger.getAttribute('aria-expanded') !== 'true') {
-        trigger.click();
+    let shown = onScreenNow(trigger);
+    for (let attempt = 0; attempt < 2 && opened.length === 0 && shown !== undefined; attempt += 1) {
+      if (shown.getAttribute('aria-expanded') !== 'true') {
+        shown.click();
       }
       const openDeadline = performance.now() + openMs;
       while (performance.now() < openDeadline) {
@@ -94,7 +100,9 @@ export const menuRowsProbe = async ({
         if (opened.length > 0) break;
         await pausePage(25);
       }
+      shown = opened.length > 0 ? shown : onScreenNow(trigger);
     }
+    if (shown === undefined) continue;
     let rows = rowsIn(opened);
     let stablePolls = 0;
     const settleDeadline = performance.now() + openMs;

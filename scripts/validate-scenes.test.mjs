@@ -547,7 +547,21 @@ const buildPage = ({ menus }) => {
     window.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') close();
     });
-    document.body.append(trigger);
+    if (menu.isInert === true) {
+      const covered = document.createElement('div');
+      covered.setAttribute('inert', '');
+      covered.append(trigger);
+      document.body.append(covered);
+    } else {
+      document.body.append(trigger);
+    }
+    if (menu.isRedrawn === true) {
+      const old = document.createElement('button');
+      old.setAttribute('aria-haspopup', 'menu');
+      old.setAttribute('aria-label', menu.label);
+      trigger.replaceWith(old);
+      old.addEventListener('click', () => old.replaceWith(trigger));
+    }
     if (menu.isOpenAtLoad === true) show();
   }
   return window;
@@ -637,6 +651,21 @@ describe('menuRowsProbe', () => {
         ['Narrow', 1],
       ],
     );
+  });
+
+  it('presses the trigger on screen when the page draws it again', async () => {
+    const probe = await probePage({ menus: [{ label: 'Redrawn', items: 3, isRedrawn: true }] });
+
+    assert.deepEqual(
+      probe.results.map(({ trigger, rows }) => [trigger, rows]),
+      [['Redrawn', 3]],
+    );
+  });
+
+  it('leaves alone a trigger that nobody can reach', async () => {
+    const probe = await probePage({ menus: [{ label: 'Covered', items: 1, isInert: true }] });
+
+    assert.equal(probe.total, 0);
   });
 
   it('opens a few triggers of a kind, not hundreds', async () => {
