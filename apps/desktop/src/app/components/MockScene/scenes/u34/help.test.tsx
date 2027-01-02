@@ -19,7 +19,6 @@ import {
 } from '../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { GuideScene } from '../audit/GuideScene';
 import { U34_HELP_SCENES } from './help';
 
@@ -47,10 +46,6 @@ afterEach(() => {
 });
 
 describe('the Help scenes', () => {
-  it('registers the scene', () => {
-    Object.entries(U34_HELP_SCENES).forEach(([id, Scene]) => expect(MOCK_SCENES[id]).toBe(Scene));
-  });
-
   it('the guide scene leaves the same way as the other Help scenes', async () => {
     render(
       <ToastProvider>

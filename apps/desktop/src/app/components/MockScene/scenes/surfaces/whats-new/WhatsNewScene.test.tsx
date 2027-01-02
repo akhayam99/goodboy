@@ -15,7 +15,6 @@ import {
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U26S_WHATS_NEW_SCENES } from './WhatsNewScene';
 
 const WAIT = { timeout: 15_000 };
@@ -48,16 +47,6 @@ const mount = ({ id }: { readonly id: SceneId }): void => {
 };
 
 describe('the secondary What is new scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U26S_WHATS_NEW_SCENES).sort()).toEqual([
-      'u26s-whatsnew-release',
-      'u26s-whatsnew-search',
-    ]);
-    expect(MOCK_SCENES['u26s-whatsnew-release']).toBe(
-      U26S_WHATS_NEW_SCENES['u26s-whatsnew-release'],
-    );
-  });
-
   it('u26s-whatsnew-release dates the rows and heads the reader with its meta', async () => {
     mount({ id: 'u26s-whatsnew-release' });
 

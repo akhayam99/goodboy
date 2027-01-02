@@ -210,11 +210,6 @@ describe('the session Ask scene', () => {
     expect((idleButton as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('has no New button left in the header', async () => {
-    await renderState('answer');
-    expect(within(askPane()).queryByRole('button', { name: /^New$/ })).toBeNull();
-  });
-
   it('New question empties the transcript and keeps the old chat under Earlier', async () => {
     await renderState('followup');
     await screen.findAllByTestId('ask-turn');

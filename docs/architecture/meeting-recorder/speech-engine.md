@@ -54,9 +54,10 @@ page and for the row in Settings.
   records it in the process ledger, drains its stderr and ends it on drop.
   `link.rs` kills it after 300 seconds without an answer.
 - **The bundle.** `tauri.conf.json` copies
-  `helpers/transcribe/dist/goodboy-transcribe` to `Contents/MacOS`. It is built
-  per slice and joined with `lipo`, and the `sign` job of `release.yml` signs it
-  before `tauri bundle` runs.
+  `helpers/transcribe/dist/goodboy-transcribe` to `Contents/MacOS`.
+  `helpers/build-release.sh` builds it per slice and joins the slices with
+  `lipo`. `release.yml` takes it from the cache of `main` when nothing in it
+  changed, and its `sign` job signs it before `tauri bundle` runs.
 - **A local build.** `tauri build` needs the helper built first. In a debug
   build `GOODBOY_TRANSCRIBE_HELPER` names the helper to use.
 

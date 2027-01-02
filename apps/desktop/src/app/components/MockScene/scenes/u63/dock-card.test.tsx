@@ -16,7 +16,6 @@ import {
   storySpies,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U63_DOCK_CARD_SCENES } from './dock-card';
 
 beforeAll(async () => {
@@ -105,12 +104,6 @@ const mockFiles = ({ isFailing, status = 'ready' }: FilesParams): void => {
 };
 
 describe('the dock card scene', () => {
-  it('registers with the mock scene registry', () => {
-    for (const name of Object.keys(U63_DOCK_CARD_SCENES)) {
-      expect(MOCK_SCENES[name], name).toBeDefined();
-    }
-  });
-
   it('shows the pull request page in the dock beside the overview', async () => {
     const Scene = U63_DOCK_CARD_SCENES['dock-card-pull-request'];
     if (Scene === undefined) {

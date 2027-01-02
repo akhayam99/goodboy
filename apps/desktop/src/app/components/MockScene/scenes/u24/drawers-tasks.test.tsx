@@ -48,10 +48,6 @@ const stubColumnWidth = (width: number) => {
 };
 
 describe('the Tasks drawer split scene', () => {
-  it('registers one scene', () => {
-    expect(Object.keys(U24_DRAWERS_TASKS_SCENES)).toEqual(['drawer-split-tasks']);
-  });
-
   it('stands the record panel beside the page container inside the studio, with no band', async () => {
     stubColumnWidth(1600);
     const Scene = U24_DRAWERS_TASKS_SCENES['drawer-split-tasks'];

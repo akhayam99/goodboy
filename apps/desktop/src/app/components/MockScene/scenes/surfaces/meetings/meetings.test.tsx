@@ -53,15 +53,6 @@ const mount = ({ id }: MountParams): void => {
 };
 
 describe('the meeting scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(MEETINGS_SCENES).sort()).toEqual([
-      'meeting-notes',
-      'meeting-report',
-      'meeting-transcript',
-      'meetings-list',
-    ]);
-  });
-
   it('lists every meeting that holds notes, a transcript or a report, newest first', async () => {
     mount({ id: 'meetings-list' });
 

@@ -15,7 +15,6 @@ import {
   upsertWorkflow,
   type Database as DbInterface,
 } from '@goodboy/db';
-import { migrate } from '@goodboy/db/migrations';
 import { WORKFLOW_LIBRARY } from './library';
 import {
   restoreWorkflowLibrary,
@@ -25,15 +24,14 @@ import {
 } from './seeder';
 import { PROVIDER_CAPABILITIES } from '../providers/capabilities';
 import { normalizeAgentRole } from '../roles';
-import { makeTestDatabase } from '@goodboy/db/test-helpers';
+import { makeMigratedTestDatabase } from '@goodboy/db/test-helpers';
 
 const now = (): IsoDateTime => new Date().toISOString() as IsoDateTime;
 
-const makeDb = (): DbInterface => makeTestDatabase();
+const makeDb = (): Promise<DbInterface> => makeMigratedTestDatabase();
 
 async function setup() {
-  const db = makeDb();
-  await migrate(db);
+  const db = await makeDb();
   const workspaceId = 'ws_seed_test' as WorkspaceId;
   await insertWorkspace({
     db,

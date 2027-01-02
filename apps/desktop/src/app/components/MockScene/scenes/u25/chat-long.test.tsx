@@ -15,7 +15,6 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { TRANSCRIPT_FLOOR_PX } from '../../../../../features/chat/components/ChatView/useScrollPin';
 import { U25_CHAT_LONG_SCENES } from './chat-long';
 
@@ -50,10 +49,6 @@ describe('the delivery transcript scene', () => {
 });
 
 describe('the long transcript scene', () => {
-  it('registers under its id', () => {
-    expect(MOCK_SCENES['transcript-long']).toBe(U25_CHAT_LONG_SCENES['transcript-long']);
-  });
-
   it('mounts about 150 rows, each laid out at its real height so none resizes as it scrolls in', async () => {
     const Scene = U25_CHAT_LONG_SCENES['transcript-long'];
     const { container } = render(

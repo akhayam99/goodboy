@@ -62,16 +62,6 @@ const CALLS: ReadonlyArray<readonly [string, string]> = [
 const TWINS = ['', '-dark'] as const;
 
 describe('the reply voice scenes', () => {
-  it('registers every state with its dark twin', () => {
-    const expected = [
-      ...ROWS.map(([state]) => `reply-voice-row-${state}`),
-      ...HEADS.map(([state]) => `reply-voice-head-${state}`),
-      ...CALLS.map(([state]) => `reply-voice-call-${state}`),
-    ].flatMap((id) => TWINS.map((twin) => `${id}${twin}`));
-
-    expect(Object.keys(REPLY_VOICE_SCENES).sort()).toEqual(expected.sort());
-  });
-
   it.each(ROWS.flatMap((row) => TWINS.map((twin) => [...row, twin] as const)))(
     'draws the row %s',
     async (state, text, isOn, twin) => {

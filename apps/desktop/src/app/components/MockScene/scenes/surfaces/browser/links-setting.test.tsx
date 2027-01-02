@@ -18,7 +18,6 @@ import {
   resetStoryStore,
   storySpies,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { LINKS_SETTING_SCENES } from './links-setting';
 
 const WAIT = { timeout: 15_000 };
@@ -44,16 +43,6 @@ afterEach(() => {
 });
 
 describe('the Links setting scenes', () => {
-  it('registers the row in light and dark for the capture', () => {
-    expect(Object.keys(LINKS_SETTING_SCENES).sort()).toEqual([
-      'settings-links',
-      'settings-links-dark',
-    ]);
-    for (const [id, Scene] of Object.entries(LINKS_SETTING_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(Scene);
-    }
-  });
-
   it('shows the Links row in Open with with In Goodboy chosen', async () => {
     const Scene = LINKS_SETTING_SCENES['settings-links'];
     if (Scene === undefined) {

@@ -32,7 +32,7 @@ esac
 
 started=$SECONDS
 mkdir -p "$LOG_DIR"
-rm -f "$LOG_DIR"/*.log
+rm -f "$LOG_DIR"/*.log "$LOG_DIR/left-to-ci"
 
 if ! git rev-parse --verify --quiet "$BASE_REF^{commit}" > /dev/null; then
   echo "gate failed at base: $BASE_REF not found, run git fetch origin main"
@@ -142,7 +142,8 @@ check_related_tests() {
     check_full_tests || status=1
     return $status
   fi
-  selection=$(echo "$plan" | grep -vE '^(scope|check) ')
+  echo "$plan" | sed -n 's/^left //p' > "$LOG_DIR/left-to-ci"
+  selection=$(echo "$plan" | grep -vE '^(scope|check|left) ')
   [ -z "$selection" ] && return $status
   for name in $(echo "$selection" | cut -d' ' -f1 | sort -u); do
     if [ "$name" = desktop ]; then
@@ -157,6 +158,9 @@ check_related_tests() {
 finish() {
   echo "gate ok"
   echo "gate $mode took $((SECONDS - started))s" >&2
+  if [ "$(cat "$LOG_DIR/left-to-ci" 2> /dev/null || echo 0)" -gt 0 ]; then
+    echo "$(cat "$LOG_DIR/left-to-ci") farther tests run in CI, not here" >&2
+  fi
   exit 0
 }
 

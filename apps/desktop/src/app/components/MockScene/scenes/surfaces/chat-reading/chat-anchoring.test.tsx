@@ -19,7 +19,6 @@ import {
 import { TRANSCRIPT_FLOOR_PX } from '../../../../../../features/chat/components/ChatView/useScrollPin';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U31_CHAT_ANCHORING_SCENES } from './chat-anchoring';
 import { SENT_QUESTION } from './chatAnchoringSeed';
 
@@ -61,11 +60,6 @@ const mount = () => {
 };
 
 describe('the chat anchoring scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U31_CHAT_ANCHORING_SCENES)).toEqual(['u31-chat-anchoring']);
-    expect(MOCK_SCENES['u31-chat-anchoring']).toBe(U31_CHAT_ANCHORING_SCENES['u31-chat-anchoring']);
-  });
-
   it('frames the capture on one element that holds the pane and nothing else', async () => {
     const { container } = mount();
 

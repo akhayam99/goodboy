@@ -24,10 +24,6 @@ const bodyOf = ({ selector }: BodyParams): string => {
 };
 
 describe('the page is a solid sheet, in glass and in solid', () => {
-  it('has no see-through sheet fill left in the styles', () => {
-    expect(styles).not.toMatch(/sheet-fill|sheet-solid|@utility bg-sheet/);
-  });
-
   it.each(['AppShell.tsx', 'DrawerColumn.tsx', 'DrawerDetailGroup.tsx', 'StudioRailLayout.tsx'])(
     'paints the sheet of %s with the page background',
     (file) => {

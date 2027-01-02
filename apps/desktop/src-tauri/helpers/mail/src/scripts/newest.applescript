@@ -87,7 +87,7 @@ on run argv
 			set total to count of allIds
 			if total is 0 then return "0"
 			if most is 0 then
-				return (total as text) & mark & "f" & ((first item of allIds) as text) & mark & "f" & ((last item of allIds) as text)
+				return (total as text) & mark & "f" & ((first item of my allIds) as text) & mark & "f" & ((last item of my allIds) as text)
 			end if
 			repeat 3 times
 				try

@@ -101,9 +101,3 @@ describe('thin glass', () => {
     expect(STYLES).toContain('--material-blur-thin: blur(8px) saturate(1.2);');
   });
 });
-
-describe('scroll edge', () => {
-  it('has no shade token left behind', () => {
-    expect(STYLES).not.toContain('--color-scroll-edge');
-  });
-});

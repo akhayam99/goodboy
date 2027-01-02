@@ -19,6 +19,9 @@ concurrency:
   group: app-smoke-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  CARGO_PROFILE_DEV_DEBUG: 0
+
 jobs:
   smoke:
     name: real app, real backend
@@ -33,7 +36,7 @@ jobs:
         uses: ./.github/actions/tauri-linux-setup
         with:
           extra-packages: xvfb xauth
-          cache-key-prefix: cargo-app-smoke
+          cache-key-prefix: cargo-check
       - name: setup workspace
         uses: ./.github/actions/setup-workspace
       - name: read rust toolchain

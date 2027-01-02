@@ -7,7 +7,6 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MOCK_SCENES } from '../../registry';
 import { U24_CONFIRM_SCENES } from './confirm';
 
 afterEach(() => {
@@ -30,11 +29,6 @@ const mount = ({ variant }: MountParams): void => {
 };
 
 describe('the confirm popover scene', () => {
-  it('registers one scene for the capture', () => {
-    expect(Object.keys(U24_CONFIRM_SCENES)).toEqual(['confirmpopover']);
-    expect(MOCK_SCENES.confirmpopover).toBe(U24_CONFIRM_SCENES.confirmpopover);
-  });
-
   it('draws every variant when none is asked for', () => {
     mount({ variant: null });
 

@@ -2,20 +2,11 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { MOCK_SCENES } from '../../../registry';
 import { WEEK_GRID_PRIMITIVE_SCENES } from './primitive';
 
 afterEach(cleanup);
 
 describe('the week grid scenes', () => {
-  it('registers the dark and the light scene', () => {
-    expect(Object.keys(WEEK_GRID_PRIMITIVE_SCENES).sort()).toEqual([
-      'week-grid-dark',
-      'week-grid-light',
-    ]);
-    expect(MOCK_SCENES['week-grid-dark']).toBe(WEEK_GRID_PRIMITIVE_SCENES['week-grid-dark']);
-  });
-
   it.each(['week-grid-dark', 'week-grid-light'] as const)(
     '%s draws seven days with today marked and the busy blocks quiet',
     async (id) => {

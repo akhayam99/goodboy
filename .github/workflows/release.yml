@@ -13,8 +13,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  proof:
+    name: every check passed on this tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: refuse a tree that lacks a check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/tree-proof.mjs --release
+
   build:
     name: build unsigned universal app
+    needs: proof
     runs-on: macos-15
     timeout-minutes: 90
     permissions:
@@ -48,13 +69,9 @@ jobs:
       - name: add macos targets
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
 
-      - name: read rust toolchain
-        id: toolchain
-        run: |
-          set -euo pipefail
-          channel=$(sed -n 's/^channel *= *"\(.*\)"$/\1/p' rust-toolchain.toml)
-          test -n "$channel"
-          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+      - name: cargo key
+        id: cargo
+        uses: ./.github/actions/cargo-key
 
       - name: restore cargo cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -63,9 +80,9 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'rust-toolchain.toml') }}
+          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-${{ steps.cargo.outputs.hash }}
           restore-keys: |
-            cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-
+            cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-
 
       - name: install
         run: pnpm install --frozen-lockfile
@@ -73,38 +90,8 @@ jobs:
       - name: build workspace deps
         run: pnpm turbo run build --filter=@goodboy/desktop^...
 
-      - name: build speech engine helper (universal)
-        working-directory: apps/desktop/src-tauri/helpers/transcribe
-        env:
-          GGML_NATIVE: 'OFF'
-          CMAKE_OSX_DEPLOYMENT_TARGET: '13.0'
-          MACOSX_DEPLOYMENT_TARGET: '13.0'
-        run: |
-          set -euo pipefail
-          GGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 \
-            cargo build --release --locked --features metal --target aarch64-apple-darwin
-          GGML_AVX2=ON GGML_FMA=ON GGML_F16C=ON GGML_AVX512=OFF \
-            cargo build --release --locked --features whisper --target x86_64-apple-darwin
-          mkdir -p dist
-          lipo -create -output dist/goodboy-transcribe \
-            target/aarch64-apple-darwin/release/goodboy-transcribe \
-            target/x86_64-apple-darwin/release/goodboy-transcribe
-          lipo -info dist/goodboy-transcribe
-
-      - name: build reply voice helper (arm64 only)
-        working-directory: apps/desktop/src-tauri/helpers/speak
-        env:
-          MACOSX_DEPLOYMENT_TARGET: '13.0'
-        run: |
-          set -euo pipefail
-          cargo build --release --locked --target aarch64-apple-darwin
-          mkdir -p dist
-          cp target/aarch64-apple-darwin/release/goodboy-speak dist/goodboy-speak
-          slices="$(lipo -archs dist/goodboy-speak)"
-          if [ "$slices" != "arm64" ]; then
-            echo "the reply voice helper must be arm64 only, got: $slices" >&2
-            exit 1
-          fi
+      - name: speech engine and reply voice helpers
+        uses: ./.github/actions/mac-helpers
 
       - name: build goodboy mail (universal)
         working-directory: apps/desktop/src-tauri/helpers/mail
@@ -324,6 +311,7 @@ jobs:
 
   linux:
     name: build linux bundles
+    needs: proof
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -354,13 +342,9 @@ jobs:
           toolchain: 1.98.1
           components: rustfmt, clippy
 
-      - name: read rust toolchain
-        id: toolchain
-        run: |
-          set -euo pipefail
-          channel=$(sed -n 's/^channel *= *"\(.*\)"$/\1/p' rust-toolchain.toml)
-          test -n "$channel"
-          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+      - name: cargo key
+        id: cargo
+        uses: ./.github/actions/cargo-key
 
       - name: restore cargo cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -369,9 +353,9 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'rust-toolchain.toml') }}
+          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-${{ steps.cargo.outputs.hash }}
           restore-keys: |
-            cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.channel }}-
+            cargo-release-${{ runner.os }}-${{ runner.arch }}-${{ steps.cargo.outputs.channel }}-
 
       - name: install
         run: pnpm install --frozen-lockfile
@@ -472,6 +456,7 @@ jobs:
 
   windows:
     name: build the windows installer
+    needs: proof
     runs-on: windows-latest
     timeout-minutes: 80
     continue-on-error: true

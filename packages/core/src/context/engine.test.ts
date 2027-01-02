@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { type Database as DbInterface } from '@goodboy/db';
-import { migrate } from '@goodboy/db/migrations';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { ContextEngine } from './engine';
 import { InvalidSlotKeyError, serializeSlots, SLOT_KEYS, SLOT_LABELS } from './slots';
-import { makeTestDatabase } from '@goodboy/db/test-helpers';
+import { makeMigratedTestDatabase } from '@goodboy/db/test-helpers';
 
-const makeDb = (): DbInterface => makeTestDatabase();
+const makeDb = (): Promise<DbInterface> => makeMigratedTestDatabase();
 
 async function seedSession(db: DbInterface, sessionId: SessionId): Promise<void> {
   const workspaceId = 'ws_ctx' as WorkspaceId;
@@ -51,8 +50,7 @@ describe('serializeSlots', () => {
 
 describe('ContextEngine', () => {
   it('rejects unknown slot keys', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     await seedSession(db, 'sess_1' as SessionId);
     const engine = new ContextEngine({ db });
 
@@ -62,8 +60,7 @@ describe('ContextEngine', () => {
   });
 
   it('round-trips slots through the db', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     await seedSession(db, 'sess_2' as SessionId);
     const engine = new ContextEngine({ db });
 
@@ -83,8 +80,7 @@ describe('ContextEngine', () => {
   });
 
   it('keeps slot content visible even when enabled is toggled off (legacy flag is a no-op)', async () => {
-    const db = makeDb();
-    await migrate(db);
+    const db = await makeDb();
     await seedSession(db, 'sess_3' as SessionId);
     const engine = new ContextEngine({ db });
 

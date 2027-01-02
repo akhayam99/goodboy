@@ -45,17 +45,4 @@ describe('the action run line scenes', () => {
     expect(screen.getAllByText(/Base branch was modified/)).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: 'Retry' })).toHaveLength(1);
   });
-
-  it('registers every state in both themes', () => {
-    expect(Object.keys(ACTION_RUN_LINE_SCENES)).toEqual([
-      'action-run-idle',
-      'action-run-idle-light',
-      'action-run-busy',
-      'action-run-busy-light',
-      'action-run-done',
-      'action-run-done-light',
-      'action-run-failed',
-      'action-run-failed-light',
-    ]);
-  });
 });

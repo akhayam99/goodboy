@@ -17,7 +17,6 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U37_MONITORING_BRANCH_SCENES } from './monitoring-branch';
 
 let store: StoryStore;
@@ -52,10 +51,6 @@ const hasMonitorRow = (pid: number): boolean =>
   document.querySelector(`[data-monitor-row="${pid}"]`) !== null;
 
 describe('the u37 monitoring branch scene', () => {
-  it('registers the scene', () => {
-    expect(MOCK_SCENES['u37-monitoring-branch']).toBeDefined();
-  });
-
   it('opens the Monitoring panel with the ports of the workspace', async () => {
     renderScene();
 

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { LINT_ROOT_GROUPS, lintRunsOf } from './lint-ts.mjs';
+import { LINT_PARTS, LINT_ROOT_GROUPS, lintGroupsOf, lintRunsOf } from './lint-ts.mjs';
 
 const REPO_ROOT = join(fileURLToPath(import.meta.url), '..', '..');
 const ESLINT_BIN = join(REPO_ROOT, 'node_modules', 'eslint', 'bin', 'eslint.js');
@@ -157,6 +157,16 @@ describe('lint:ts bare conditions and loose compares', () => {
       assert.ok(run.includes('--prune-suppressions'));
       assert.equal(run.includes('-c'), false);
     });
+  });
+
+  it('shares every root group out between the parts, each group once', () => {
+    const parts = Array.from({ length: LINT_PARTS }, (_, index) =>
+      lintGroupsOf({ part: `${index + 1}/${LINT_PARTS}` }),
+    );
+    assert.deepEqual(parts.flat(), LINT_ROOT_GROUPS);
+    assert.ok(parts.every((groups) => groups.length > 0));
+    assert.throws(() => lintGroupsOf({ part: '3/2' }), /--part takes/);
+    assert.throws(() => lintGroupsOf({ part: '1/3' }), /--part takes/);
   });
 
   it('keeps one suppressions file for every rule', () => {

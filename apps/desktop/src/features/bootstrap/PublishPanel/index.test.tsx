@@ -569,7 +569,7 @@ type VersionParams = Partial<SecretVersion> & Pick<SecretVersion, 'blob'>;
 const versionOf = ({ blob, ...rest }: VersionParams): SecretVersion => ({
   blob,
   commit: 'a1b2c3d'.padEnd(40, '0'),
-  date: Date.UTC(2026, 2, 12, 12) / 1000,
+  date: new Date(2026, 2, 12, 12).getTime() / 1000,
   title: 'Add registry',
   held: null,
   hint: null,

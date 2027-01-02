@@ -1,10 +1,29 @@
 import { describe, expect, it } from 'vitest';
+import { ratioToReference } from '@goodboy/types/testing';
 import { mailRowsOf } from './mailRowsOf';
 import { MAIL_CONTEXT } from './testing/MAIL_CONTEXT';
 import { mailOf } from './testing/mailOf';
 
-const BUDGET_MS = 250;
-const MONTH_BUDGET_MS = 1500;
+const SAMPLES = 5;
+const MOST_FOR_TWICE_THE_TEXT = 3;
+const PLAIN_SORTS = 10;
+const MOST_TIMES_THE_PLAIN_SORTS = 7;
+
+type MailsParams = {
+  readonly text: string;
+};
+
+const hostileMailsOf = ({ text }: MailsParams) => [
+  mailOf({ id: 'a', from: 'no-reply@unknown.example', subject: `Re: ${text}`, text }),
+  mailOf({ id: 'b', subject: text, text }),
+];
+
+const sortTimeOf = ({ text }: MailsParams): number => {
+  const mails = hostileMailsOf({ text });
+  const startedAt = performance.now();
+  mailRowsOf({ mails, context: MAIL_CONTEXT });
+  return performance.now() - startedAt;
+};
 
 describe('mail rules in time', () => {
   it.each([
@@ -28,20 +47,18 @@ describe('mail rules in time', () => {
     ['deadlines', 'deadline within 30 '.repeat(5_000)],
     ['presses', 'click to sign '.repeat(7_000)],
     ['offers', 'use code BF2026XX 20% off '.repeat(4_000)],
-  ])('stays fast on repeated %s', (_, text) => {
-    const from = 'no-reply@unknown.example';
-    const start = performance.now();
-    mailRowsOf({
-      mails: [
-        mailOf({ id: 'a', from, subject: `Re: ${text}`, text }),
-        mailOf({ id: 'b', subject: text, text }),
-      ],
-      context: MAIL_CONTEXT,
-    });
-    expect(performance.now() - start).toBeLessThan(BUDGET_MS);
+  ])('takes about twice as long for twice the text of repeated %s', (_, text) => {
+    const once: Array<number> = [];
+    const twice: Array<number> = [];
+    for (let sample = 0; sample < SAMPLES; sample += 1) {
+      once.push(sortTimeOf({ text }));
+      twice.push(sortTimeOf({ text: text + text }));
+    }
+
+    expect(Math.min(...twice) / Math.min(...once)).toBeLessThan(MOST_FOR_TWICE_THE_TEXT);
   });
 
-  it('sorts three thousand mails of a month in time', () => {
+  it('sorts three thousand mails of a month in a few times ten plain sorts of them', async () => {
     const mails = Array.from({ length: 3000 }, (_, index) =>
       mailOf({
         id: `${index}`,
@@ -52,8 +69,22 @@ describe('mail rules in time', () => {
         hoursAgo: (3000 - index) / 5,
       }),
     );
-    const start = performance.now();
-    expect(mailRowsOf({ mails, context: MAIL_CONTEXT }).length).toBeGreaterThan(200);
-    expect(performance.now() - start).toBeLessThan(MONTH_BUDGET_MS);
+    const plainSort = () => {
+      const byTopic = new Map<string, Array<string>>();
+      for (const mail of mails) {
+        const topic = mail.subject.toLowerCase().replace(/^(?:re|fwd?):\s*/, '');
+        const words = `${topic} ${mail.text}`.match(/[a-z]+/g) ?? [];
+        byTopic.set(topic, [...(byTopic.get(topic) ?? []), words.join(' ')]);
+      }
+      return [...byTopic.entries()].sort(([left], [right]) => left.localeCompare(right, 'en'));
+    };
+    const { ratio, detail } = await ratioToReference({
+      subject: () => {
+        expect(mailRowsOf({ mails, context: MAIL_CONTEXT }).length).toBeGreaterThan(200);
+      },
+      reference: () => Array.from({ length: PLAIN_SORTS }, plainSort),
+    });
+
+    expect(ratio, detail).toBeLessThan(MOST_TIMES_THE_PLAIN_SORTS);
   });
 });

@@ -7,17 +7,9 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MOCK_SCENES } from '../../registry';
 import { U24_CONFIRM_SWEEP_A_SCENES } from './confirm-sweep-a';
 
 afterEach(cleanup);
-
-const SCENE_IDS = [
-  'confirm-session-delete',
-  'confirm-chat-delete',
-  'confirm-worktree-remove',
-  'confirm-action-panel',
-] as const;
 
 const slotRects = (): ReadonlyArray<string> =>
   [...document.querySelectorAll('[data-slot]')].map((node) => {
@@ -26,13 +18,6 @@ const slotRects = (): ReadonlyArray<string> =>
   });
 
 describe('the confirm sweep a scenes', () => {
-  it('registers the four scenes for the capture', () => {
-    expect(Object.keys(U24_CONFIRM_SWEEP_A_SCENES)).toEqual([...SCENE_IDS]);
-    for (const id of SCENE_IDS) {
-      expect(MOCK_SCENES[id]).toBe(U24_CONFIRM_SWEEP_A_SCENES[id]);
-    }
-  });
-
   it('session delete asks in a portal popover and leaves the page untouched', () => {
     const Scene = U24_CONFIRM_SWEEP_A_SCENES['confirm-session-delete'];
     const { container } = render(<Scene />);

@@ -43,10 +43,6 @@ const renderScene = (lead: string | null) => {
 };
 
 describe('the u24 composer scene', () => {
-  it('registers the agent lead scene', () => {
-    expect(Object.keys(U24_P_COMPOSER_SCENES)).toEqual(['agentlead']);
-  });
-
   it.each([
     ['stopped', true, false],
     ['context', false, true],

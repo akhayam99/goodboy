@@ -16,7 +16,6 @@ import {
   storySpies,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../registry';
 import { U37_COMPOSER_SCENES } from './composers';
 
 const SETTLE_MS = 2_000;
@@ -67,12 +66,6 @@ const composerBoxes = (): ReadonlyArray<HTMLElement> =>
   );
 
 describe('the u37 composer scenes', () => {
-  it('registers every scene in the mock registry', () => {
-    for (const name of Object.keys(U37_COMPOSER_SCENES)) {
-      expect(MOCK_SCENES[name], name).toBeDefined();
-    }
-  });
-
   it.each(SCENE_NAMES)(
     '%s draws a composer with its model picker in the footer',
     async (name) => {

@@ -19,7 +19,6 @@ import {
   resetStoryStore,
   stubStoryInvoke,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { WORKSPACE_PAGE_SCENES } from './place';
 
 const WAIT = { timeout: 15_000 };
@@ -49,15 +48,6 @@ afterEach(() => {
 });
 
 describe('the Workspace page scenes', () => {
-  it('registers the scenes for the capture', () => {
-    expect(Object.keys(WORKSPACE_PAGE_SCENES).sort()).toEqual([
-      'workspace-page',
-      'workspace-page-models',
-      'workspace-rules',
-    ]);
-    expect(MOCK_SCENES['workspace-page']).toBe(WORKSPACE_PAGE_SCENES['workspace-page']);
-  });
-
   it('opens on Projects with the Workspace door lit', async () => {
     const Scene = WORKSPACE_PAGE_SCENES['workspace-page'];
     render(<Scene />);

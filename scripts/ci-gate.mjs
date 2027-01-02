@@ -1,10 +1,10 @@
 import { fileURLToPath } from 'node:url';
 
-const REQUIRED_JOBS = ['changes', 'checks', 'test-desktop', 'test-time-zones', 'test-packages'];
+const REQUIRED_JOBS = ['changes', 'checks', 'lint', 'test-desktop', 'test-packages', 'test-a11y'];
 const SKIP_OUTPUTS = {
   'test-desktop': ['tests'],
-  'test-time-zones': ['tests', 'zones'],
   'test-packages': ['tests'],
+  'test-a11y': ['tests', 'a11y'],
 };
 
 export const evaluateGate = ({ needs }) => {

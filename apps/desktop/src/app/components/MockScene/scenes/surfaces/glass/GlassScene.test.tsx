@@ -19,7 +19,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../../registry';
 import { GLASS_SCENES } from './GlassScene';
 
 beforeAll(async () => {
@@ -35,18 +34,6 @@ afterEach(cleanup);
 const rootMaterial = (): string | null => document.documentElement.getAttribute('data-material');
 
 describe('the glass scenes', () => {
-  it('registers glass on and off in both themes for the capture', () => {
-    expect(Object.keys(GLASS_SCENES)).toEqual([
-      'glass-solid-dark',
-      'glass-on-dark',
-      'glass-solid-light',
-      'glass-on-light',
-    ]);
-    for (const [id, Scene] of Object.entries(GLASS_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(Scene);
-    }
-  });
-
   it.each([
     ['glass-solid-dark', null, null],
     ['glass-on-dark', 'glass', null],

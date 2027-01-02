@@ -2,17 +2,11 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { MOCK_SCENES } from '../../registry';
 import { U23_SCALES_SCENES } from './scales';
 
 afterEach(cleanup);
 
 describe('the scale scenes', () => {
-  it('registers both scene ids', () => {
-    expect(MOCK_SCENES['design-scale-ladders']).toBe(U23_SCALES_SCENES['design-scale-ladders']);
-    expect(MOCK_SCENES['design-controls-scale']).toBe(U23_SCALES_SCENES['design-controls-scale']);
-  });
-
   it('draws the four icon rungs, the four text roles, the six row heights and the six gaps by token name', () => {
     const Scene = U23_SCALES_SCENES['design-scale-ladders'];
     render(<Scene />);

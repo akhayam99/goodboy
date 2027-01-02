@@ -50,10 +50,6 @@ const stubColumnWidth = (width: number) => {
 };
 
 describe('the Chat drawer split scene', () => {
-  it('registers one scene', () => {
-    expect(Object.keys(U24_DRAWERS_CHAT_SCENES)).toEqual(['drawer-split-chat']);
-  });
-
   it('hosts the work panel in the chat studio sheet, closed until work starts', async () => {
     stubColumnWidth(1200);
     const Scene = U24_DRAWERS_CHAT_SCENES['drawer-split-chat'];

@@ -19,7 +19,6 @@ import {
 } from '../../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { ADDED_PROVIDER_SCENES } from './added-provider';
 
 const WAIT = { timeout: 15_000 };
@@ -61,12 +60,6 @@ const mount = ({ id }: MountParams) => {
 };
 
 describe('added provider scenes', () => {
-  it('registers every scene', () => {
-    for (const id of Object.keys(ADDED_PROVIDER_SCENES)) {
-      expect(MOCK_SCENES[id]).toBeDefined();
-    }
-  });
-
   it('opens the picker with one row for each model that is on', async () => {
     mount({ id: 'added-provider-picker' });
 

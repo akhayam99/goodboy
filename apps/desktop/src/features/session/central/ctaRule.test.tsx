@@ -35,10 +35,9 @@ import {
 } from '../../../store/storyHarness';
 import { sceneInvoke, clearSceneInvoke } from '../../../test/sceneInvoke';
 import { U24_AUTO_CHAT_SCENES } from '../../../app/components/MockScene/scenes/u24/auto-chat';
-import { U26_CENTRAL_SCENES } from '../../../app/components/MockScene/scenes/u26/central';
 import { U33_OVERVIEW_NEEDS_YOU_SCENES } from '../../../app/components/MockScene/scenes/surfaces/overview-needs-you/overview-needs-you';
 
-const COLUMN_SCENES = [U26_CENTRAL_SCENES, U33_OVERVIEW_NEEDS_YOU_SCENES];
+const COLUMN_SCENES = [U33_OVERVIEW_NEEDS_YOU_SCENES];
 
 const ALLOWED_VARIANTS: ReadonlySet<string> = new Set(['primary', 'secondary', 'quiet']);
 
@@ -87,8 +86,7 @@ type ButtonParams = {
 };
 
 const isActionButton = ({ button }: ButtonParams): boolean =>
-  button.closest('[data-search-field]') === null &&
-  (button.hasAttribute('data-variant') || button.closest('[data-action-card]') !== null);
+  button.closest('[data-search-field]') === null && button.hasAttribute('data-variant');
 
 const isTileCardControl = ({ button }: ButtonParams): boolean =>
   button.closest('[data-needs-you-question]') !== null && button.dataset.variant === 'ghost';
@@ -106,6 +104,12 @@ const cases = COLUMN_SCENES.flatMap((scenes) =>
 );
 
 describe('the CTA rule of the central column', () => {
+  it.each(cases)('$name: has buttons to hold the rule on', (params) => {
+    const { container } = show(params);
+
+    expect(buttonsOf({ root: container })).not.toHaveLength(0);
+  });
+
   it.each(cases)('$name: every button is a small Button and the overflow is 28px', (params) => {
     const { container } = show(params);
     const buttons = buttonsOf({ root: container });
@@ -147,49 +151,10 @@ describe('the CTA rule of the central column', () => {
     },
   );
 
-  it.each(cases)('$name: a Needs you row after the first holds at most one verb', (params) => {
-    const { container } = show(params);
-
-    const rows = container.querySelectorAll('[data-overview-card="needs-you"] [data-action-card]');
-    for (const card of [...rows].slice(1)) {
-      expect(card.querySelectorAll('button').length).toBeLessThanOrEqual(1);
-    }
-  });
-
-  it.each(cases)('$name: every card holds at most two secondary buttons', (params) => {
-    const { container } = show(params);
-
-    for (const card of container.querySelectorAll('[data-action-card]')) {
-      expect(card.querySelectorAll('[data-variant="secondary"]').length).toBeLessThanOrEqual(2);
-    }
-  });
-
-  it.each(cases)('$name: the buttons of a card are children of one header-actions', (params) => {
-    const { container } = show(params);
-
-    for (const card of container.querySelectorAll('[data-action-card]')) {
-      const groups = card.querySelectorAll('[data-slot="header-actions"]');
-      expect(groups).toHaveLength(1);
-      for (const button of card.querySelectorAll('button')) {
-        expect(groups[0]?.contains(button)).toBe(true);
-      }
-    }
-  });
-
   it.each(cases)('$name: no link in an action slot', (params) => {
     const { container } = show(params);
 
     expect(container.querySelectorAll('[data-slot="header-actions"] a')).toHaveLength(0);
-  });
-
-  it.each(cases)('$name: every card ends its actions on its right edge', (params) => {
-    const { container } = show(params);
-
-    for (const card of container.querySelectorAll('[data-action-card]')) {
-      const actions = card.querySelector('[data-slot="header-actions"]');
-      expect(actions?.parentElement).toBe(card);
-      expect(actions?.nextElementSibling).toBeNull();
-    }
   });
 
   it('leaves the one primary of the Auto chat to the next step that revises the plan', async () => {

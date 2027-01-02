@@ -18,7 +18,6 @@ import {
 import { runA11yCheck } from '../../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../../test/sceneInvoke';
 import { clearGuideChapter } from '../../../../../../shared/navigation/guideChapterRequest';
-import { MOCK_SCENES } from '../../../registry';
 import { U26S_GUIDE_SCENES } from './GuideChapterScene';
 
 const SETTLE_MS = 2_000;
@@ -69,15 +68,6 @@ const mount = async ({ id }: MountParams): Promise<Element> => {
 const rail = () => within(screen.getByRole('navigation', { name: 'Guide chapters' }));
 
 describe('the secondary Guide scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U26S_GUIDE_SCENES).sort()).toEqual([
-      'u26s-guide-chapter',
-      'u26s-guide-monitoring',
-      'u26s-guide-search',
-    ]);
-    Object.entries(U26S_GUIDE_SCENES).forEach(([id, Scene]) => expect(MOCK_SCENES[id]).toBe(Scene));
-  });
-
   it('u26s-guide-chapter opens Commits on its own page in the framed studio', async () => {
     await mount({ id: 'u26s-guide-chapter' });
 

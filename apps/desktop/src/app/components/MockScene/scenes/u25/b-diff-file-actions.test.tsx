@@ -8,7 +8,6 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
-import { MOCK_SCENES } from '../../registry';
 import { U25_B_DIFF_FILE_ACTIONS_SCENES } from './b-diff-file-actions';
 
 beforeAll(async () => {
@@ -25,12 +24,6 @@ afterEach(() => {
 });
 
 describe('the diff file actions scenes', () => {
-  it('registers every scene', () => {
-    for (const [id, scene] of Object.entries(U25_B_DIFF_FILE_ACTIONS_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(scene);
-    }
-  });
-
   it('puts every file action behind one button, and the same list on a right click', () => {
     const Scene = U25_B_DIFF_FILE_ACTIONS_SCENES['file-actions-header'];
     render(

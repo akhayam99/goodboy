@@ -9,6 +9,8 @@ const EXCEPTIONS_FILE = 'baseline-exceptions.json';
 const SUPPRESSIONS_PATHSPEC = 'eslint-suppressions*.json';
 const SUPPRESSIONS_NAME = /^eslint-suppressions[a-z-]*\.json$/;
 const ALLOWED_ROOT = 'apps/desktop/src/__tests__';
+const ALLOWED_TEXT = 'const ALLOWED';
+const NO_MATCH = 1;
 const SEPARATOR = ' > ';
 
 const flatten = ({ value, trail }) => {
@@ -514,27 +516,31 @@ const readHead = ({ path }) => {
   return existsSync(full) ? readFileSync(full, 'utf8') : null;
 };
 
-const readBaseFrom =
-  ({ base, root }) =>
-  ({ path }) => {
-    try {
-      return git({ args: ['show', `${base}:${path}`], root });
-    } catch {
-      return null;
-    }
-  };
+const gitShowOrNull = ({ base, path }) => {
+  try {
+    return git({ args: ['show', `${base}:${path}`] });
+  } catch {
+    return null;
+  }
+};
 
-const existedAtBaseFrom =
-  ({ base }) =>
-  ({ path }) =>
-    pathCandidates({ path }).some((candidate) => {
-      try {
-        git({ args: ['cat-file', '-e', `${base}:${candidate}`] });
-        return true;
-      } catch {
-        return false;
-      }
-    });
+const readBaseFrom = ({ base }) => {
+  const known = new Map();
+  return ({ path }) => {
+    if (!known.has(path)) {
+      known.set(path, gitShowOrNull({ base, path }));
+    }
+    return known.get(path);
+  };
+};
+
+const existedAtBaseFrom = ({ base }) => {
+  let known = null;
+  return ({ path }) => {
+    known ??= new Set(baseTrackedFiles({ base, pathspec: '.' }));
+    return pathCandidates({ path }).some((candidate) => known.has(candidate));
+  };
+};
 
 const fileExistsAtHead = ({ path }) =>
   pathCandidates({ path }).some((candidate) => existsSync(join(REPO_ROOT, candidate)));
@@ -549,15 +555,31 @@ const baseTrackedFiles = ({ base, pathspec, root }) =>
     .split('\0')
     .filter((path) => path !== '');
 
+const baseFilesHolding = ({ base, text, pathspec, root }) => {
+  try {
+    return git({
+      args: ['grep', '--files-with-matches', '-z', '--fixed-strings', text, base, '--', pathspec],
+      root,
+    })
+      .split('\0')
+      .filter((entry) => entry !== '')
+      .map((entry) => entry.slice(base.length + 1));
+  } catch (error) {
+    if (error.status === NO_MATCH) {
+      return [];
+    }
+    throw error;
+  }
+};
+
 const BASELINE_NAME = /\.baseline\.json$/;
 
 export const discoverBaseFiles = ({ base, root = REPO_ROOT }) => {
   const baselines = baseTrackedFiles({ base, pathspec: '.', root })
     .filter((path) => BASELINE_NAME.test(path) || SUPPRESSIONS_NAME.test(path))
     .map((path) => ({ path, kind: 'json' }));
-  const allowlists = baseTrackedFiles({ base, pathspec: ALLOWED_ROOT, root })
+  const allowlists = baseFilesHolding({ base, text: ALLOWED_TEXT, pathspec: ALLOWED_ROOT, root })
     .filter((path) => /\.tsx?$/.test(path))
-    .filter((path) => readBaseFrom({ base, root })({ path })?.includes('const ALLOWED') === true)
     .map((path) => ({ path, kind: 'allowed' }));
   return [...baselines, ...allowlists];
 };
@@ -572,7 +594,7 @@ export const discoverFiles = () => {
   }));
   const allowlists = trackedFiles({ pathspec: ALLOWED_ROOT })
     .filter((path) => /\.tsx?$/.test(path))
-    .filter((path) => readHead({ path })?.includes('const ALLOWED') === true)
+    .filter((path) => readHead({ path })?.includes(ALLOWED_TEXT) === true)
     .map((path) => ({ path, kind: 'allowed' }));
   return [...baselines, ...allowlists];
 };

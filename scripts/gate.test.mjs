@@ -13,10 +13,9 @@ const SKIPPED_STEPS = {
   audit: 'network advisory lookup, only on a pull request that changes the lockfile',
   'lockfile changed': 'decides whether the audit runs',
   'detect rust changes': 'the gate decides with git diff against the base',
-  'lint scope':
-    'gate:quick lints the changed files with its own git diff, the full gate lints the tree',
   'pull request title': 'the title and the number exist only on the pull request',
   'toolchain pin': 'compares workflow files, not a code check',
+  'drop the app crate from the cache': 'only before main saves the cargo cache',
   'stub frontend dist': 'ensure_frontend_dist in scripts/gate.sh',
 };
 
@@ -132,6 +131,7 @@ describe('scripts/gate.sh against the CI jobs', () => {
   for (const { workflow, job } of [
     { workflow: 'ci.yml', job: 'checks' },
     { workflow: 'ci.yml', job: 'commits' },
+    { workflow: 'ci.yml', job: 'test-packages' },
     { workflow: 'rust.yml', job: 'check' },
   ]) {
     it(`runs every command of ${workflow} ${job}`, () => {
@@ -144,6 +144,11 @@ describe('scripts/gate.sh against the CI jobs', () => {
   it('checks the formatting of changed files in CI', () => {
     const commands = ciCommands({ workflow: 'ci.yml', job: 'checks' });
     assert.ok(commands.includes('pnpm exec prettier --check'));
+  });
+
+  it('runs the lint and the a11y suite that CI shares out between jobs, whole', () => {
+    assert.match(gateText, /^step lint-ts pnpm run lint:ts$/m);
+    assert.match(gateText, /^step a11y pnpm --filter @goodboy\/desktop test:a11y /m);
   });
 
   it('checks commit messages and the pull request title in CI', () => {
@@ -278,7 +283,7 @@ describe('gate wiring', () => {
   it('lets every step of checks report after an earlier step failed', () => {
     const block = workflow.slice(
       workflow.indexOf('\n  checks:\n'),
-      workflow.indexOf('\n  commits:\n'),
+      workflow.indexOf('\n  lint:\n'),
     );
     const setup = ['checkout', 'setup workspace', 'restore turbo cache', 'cache turbo'];
     const steps = block.split('\n      - name: ').slice(1);

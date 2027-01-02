@@ -2,7 +2,6 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { runA11yCheck } from '../../../../../../__tests__/a11y/utils';
 import { U31_TEXT_LEVELS_SCENES } from './text-levels';
 import {
   LEVELS_GROUP,
@@ -43,11 +42,5 @@ describe('the text levels scene', () => {
       screen.getByText(run.state);
     }
     screen.getByText(LEVELS_HYPHEN);
-  });
-
-  it('has no accessibility violations', async () => {
-    const { container } = mount();
-    const { violations } = await runA11yCheck(container);
-    expect(violations.map((violation) => violation.id)).toEqual([]);
   });
 });

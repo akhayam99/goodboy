@@ -41,10 +41,6 @@ const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
 ];
 
 describe('the voice from any page scenes', () => {
-  it('registers the top bar pill scene only', () => {
-    expect(Object.keys(VOICE_ANYWHERE_SCENES).sort()).toEqual(EXPECTED.map(([id]) => id).sort());
-  });
-
   it.each(EXPECTED)('draws %s as the card over the board', async (id, text) => {
     const Scene = VOICE_ANYWHERE_SCENES[id];
     render(<Scene />);

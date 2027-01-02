@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { listContextSlotsForSession, upsertContextSlot } from '@goodboy/db';
-import { migrate } from '@goodboy/db/migrations';
-import { makeTestDatabase } from '@goodboy/db/test-helpers';
+import { makeMigratedTestDatabase } from '@goodboy/db/test-helpers';
 import type { AgentId, SessionId, WorkspaceId } from '@goodboy/types';
 import { applyDecisionOpsToSession, loadDecisionLedger } from './decisions-ledger-store';
 import { autoPopulateContext } from './auto-populate';
@@ -10,8 +9,7 @@ import { parseDecisionOps } from '../summarizer/decision-ops';
 const SESSION = 'session_ledger' as SessionId;
 
 const makeSession = async () => {
-  const db = makeTestDatabase();
-  await migrate(db);
+  const db = await makeMigratedTestDatabase();
   const workspaceId = 'ws_ledger' as WorkspaceId;
   await db.execute(
     'INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',

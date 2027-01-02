@@ -7,7 +7,6 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
 } from '../../../../../store/storyHarness';
-import { MOCK_SCENES } from '../../registry';
 import { U25_C01_TAIL_SCENES } from './c01-tail';
 
 beforeAll(async () => {
@@ -21,12 +20,6 @@ afterEach(() => {
 });
 
 describe('c01 tail scenes', () => {
-  it('registers every state', () => {
-    for (const [id, scene] of Object.entries(U25_C01_TAIL_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(scene);
-    }
-  });
-
   it('puts the working phrase last with its clock from the turn start', () => {
     const Scene = U25_C01_TAIL_SCENES['c01-tail-working'];
     render(<Scene />);

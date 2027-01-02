@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
 import {
@@ -16,7 +16,6 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../../../store/storyHarness';
-import { runA11yCheck } from '../../../../../../__tests__/a11y/utils';
 import { U23P24_DATABASE_RECOVERY_SCENES } from './database-recovery';
 
 const SCENE = 'u23p24-database-recovery';
@@ -49,13 +48,5 @@ describe('the database recovery scene', () => {
     screen.getByRole('button', { name: 'Retry' });
     fireEvent.click(screen.getByRole('button', { name: 'Start with a new database' }));
     screen.getByRole('group', { name: 'Move the database aside?' });
-  });
-
-  it('has no accessibility violation', async () => {
-    const container = mount();
-
-    const { violations } = await runA11yCheck(container);
-
-    expect(violations.map((violation) => violation.id)).toEqual([]);
   });
 });

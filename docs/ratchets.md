@@ -102,7 +102,9 @@ A new file at a recycled path therefore never inherits an old allowance. A key
 is read as a path when it ends in a source or config extension, relative to the
 repo root or to `apps/desktop/src`, and `@/` stands for `apps/desktop/src`.
 
-CI runs both in the `checks` job. The names lock has its own check, below.
+CI runs both in the `checks` job. The names lock has its own check, below. The typed
+lint runs in two jobs of its own (`lint:ts --part 1/2`), and each judges the entries of
+`eslint-suppressions.json` for the files it lints.
 
 ## The names lock
 

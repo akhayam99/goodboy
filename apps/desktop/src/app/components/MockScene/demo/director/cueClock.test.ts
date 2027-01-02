@@ -19,7 +19,6 @@ import { storyChangePlanCues } from './storyChangePlanCues';
 import { storyDraftCues } from './storyDraftCues';
 import { storyStartCues } from './storyStartCues';
 import { storyWorkCues } from './storyWorkCues';
-import { TEXT_SENTENCE_MS } from './textCuesEndMs';
 
 const MAX_SCRIPT_MS = 6500;
 
@@ -32,10 +31,6 @@ const FLOWS: ReadonlyArray<readonly [string, () => ReadonlyArray<DemoCue>]> = [
 ];
 
 describe('the agent scripts a visitor waits on', () => {
-  it('streams a sentence every 600 ms', () => {
-    expect(TEXT_SENTENCE_MS).toBe(600);
-  });
-
   it.each(FLOWS)('plays %s under the cap without being squeezed', (_name, cuesOf) => {
     const times = cuesOf().map((cue) => cue.atMs);
 

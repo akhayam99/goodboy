@@ -46,7 +46,7 @@ jobs:
         uses: ./.github/actions/tauri-linux-setup
         with:
           extra-packages: patchelf xdg-utils dpkg-dev
-          cache-key-prefix: cargo-linux-bundle
+          cache-key-prefix: cargo-release
 
       - name: setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

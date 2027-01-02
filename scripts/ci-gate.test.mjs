@@ -8,17 +8,19 @@ import { evaluateGate } from './ci-gate.mjs';
 const needs = ({
   changes = 'success',
   tests = 'true',
-  zonesWanted = 'true',
   checks = 'success',
+  lint = 'success',
   desktop = 'success',
-  zones = 'success',
   packages = 'success',
+  a11yWanted = 'true',
+  a11y = 'success',
 }) => ({
-  changes: { result: changes, outputs: { tests, zones: zonesWanted } },
+  changes: { result: changes, outputs: { tests, a11y: a11yWanted } },
   checks: { result: checks, outputs: {} },
+  lint: { result: lint, outputs: {} },
   'test-desktop': { result: desktop, outputs: {} },
-  'test-time-zones': { result: zones, outputs: {} },
   'test-packages': { result: packages, outputs: {} },
+  'test-a11y': { result: a11y, outputs: {} },
 });
 
 describe('evaluateGate', () => {
@@ -31,7 +33,6 @@ describe('evaluateGate', () => {
       needs: needs({
         changes: 'failure',
         desktop: 'skipped',
-        zones: 'skipped',
         packages: 'skipped',
         tests: '',
       }),
@@ -39,33 +40,20 @@ describe('evaluateGate', () => {
     assert.equal(result.isGreen, false);
   });
 
-  it('is red when a time zone run failed', () => {
-    const result = evaluateGate({ needs: needs({ zones: 'failure' }) });
-    assert.equal(result.isGreen, false);
-    assert.match(result.failures.join(' '), /test-time-zones: failure/);
-  });
-
-  it('is red when a time zone run was skipped although changes wanted the tests', () => {
+  it('lets a11y be skipped only when changes did not want it', () => {
+    const skipped = { a11y: 'skipped' };
+    assert.equal(evaluateGate({ needs: needs({ ...skipped, a11yWanted: 'false' }) }).isGreen, true);
+    assert.equal(evaluateGate({ needs: needs(skipped) }).isGreen, false);
     assert.equal(
-      evaluateGate({ needs: needs({ tests: 'true', zones: 'skipped' }) }).isGreen,
+      evaluateGate({ needs: needs({ a11yWanted: 'false', desktop: 'skipped' }) }).isGreen,
       false,
     );
   });
 
-  it('is green when the time zone runs are skipped because no related test reads a scene', () => {
+  it('is red when the lint failed or was skipped', () => {
+    assert.equal(evaluateGate({ needs: needs({ lint: 'failure' }) }).isGreen, false);
     assert.equal(
-      evaluateGate({ needs: needs({ zonesWanted: 'false', zones: 'skipped' }) }).isGreen,
-      true,
-    );
-  });
-
-  it('never lets the zones output excuse a skipped desktop or packages job', () => {
-    assert.equal(
-      evaluateGate({ needs: needs({ zonesWanted: 'false', desktop: 'skipped' }) }).isGreen,
-      false,
-    );
-    assert.equal(
-      evaluateGate({ needs: needs({ zonesWanted: 'false', packages: 'skipped' }) }).isGreen,
+      evaluateGate({ needs: needs({ lint: 'skipped', tests: 'false' }) }).isGreen,
       false,
     );
   });
@@ -86,7 +74,7 @@ describe('evaluateGate', () => {
 
   it('is green on a docs-only change, where the tests are skipped by changes', () => {
     const result = evaluateGate({
-      needs: needs({ tests: 'false', desktop: 'skipped', zones: 'skipped', packages: 'skipped' }),
+      needs: needs({ tests: 'false', desktop: 'skipped', packages: 'skipped' }),
     });
     assert.equal(result.isGreen, true);
   });
@@ -109,7 +97,6 @@ describe('evaluateGate', () => {
           tests: 'false',
           checks: 'skipped',
           desktop: 'skipped',
-          zones: 'skipped',
           packages: 'skipped',
         }),
       }).isGreen,
@@ -124,7 +111,6 @@ describe('evaluateGate', () => {
           tests: 'false',
           checks: 'failure',
           desktop: 'skipped',
-          zones: 'skipped',
           packages: 'skipped',
         }),
       }).isGreen,
@@ -141,28 +127,28 @@ describe('evaluateGate', () => {
 
 describe('evaluateGate over every needs key', () => {
   it('is red when changes gave no tests output and the test jobs were skipped', () => {
-    const missing = needs({ desktop: 'skipped', zones: 'skipped', packages: 'skipped' });
+    const missing = needs({ desktop: 'skipped', packages: 'skipped' });
     delete missing.changes.outputs.tests;
     assert.equal(evaluateGate({ needs: missing }).isGreen, false);
     assert.equal(
       evaluateGate({
-        needs: needs({ tests: '', desktop: 'skipped', zones: 'skipped', packages: 'skipped' }),
+        needs: needs({ tests: '', desktop: 'skipped', packages: 'skipped' }),
       }).isGreen,
       false,
     );
   });
 
   it('judges a job that is not in the required list too', () => {
-    const extra = { ...needs({}), lint: { result: 'failure', outputs: {} } };
+    const extra = { ...needs({}), audit: { result: 'failure', outputs: {} } };
     const result = evaluateGate({ needs: extra });
     assert.equal(result.isGreen, false);
-    assert.match(result.failures.join(' '), /lint: failure/);
+    assert.match(result.failures.join(' '), /audit: failure/);
   });
 
   it('never accepts a skipped job that is not a test job', () => {
     const extra = {
-      ...needs({ tests: 'false', desktop: 'skipped', zones: 'skipped', packages: 'skipped' }),
-      lint: { result: 'skipped', outputs: {} },
+      ...needs({ tests: 'false', desktop: 'skipped', packages: 'skipped' }),
+      audit: { result: 'skipped', outputs: {} },
     };
     assert.equal(evaluateGate({ needs: extra }).isGreen, false);
   });

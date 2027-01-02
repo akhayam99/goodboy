@@ -355,7 +355,7 @@ webview menu and its Reload are suppressed, and a blank area opens nothing.
   `isRunClaimed` set anywhere but the controls hook.
 - `object-rows-open-our-menu.test.tsx` right clicks every row type in its scenes and
   fails on a row that opens no menu.
-- The second part of the same test scans every mock scene: each element that
+- The scene sweep (`MockScene/testing/sweepScenes.tsx`) scans every mock scene: each element that
   carries `data-row`, `data-session-row`, `data-select-id`, `data-list-grid-row`,
   `data-run-head`, `data-week-block` or `data-week-all-day` must ask the menu
   provider to open on a right click. It holds no baseline and starts at zero, so a

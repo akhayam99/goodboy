@@ -22,7 +22,6 @@ import {
 } from '../../../../../../store/storyHarness';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U31_NEXT_STEP_SCENES } from './next-step';
 
 const WAIT = { timeout: 15_000 };
@@ -59,11 +58,6 @@ const mount = () => {
 };
 
 describe('the next step scene', () => {
-  it('registers the scene for the capture', () => {
-    expect(Object.keys(U31_NEXT_STEP_SCENES)).toEqual(['u31-next-step']);
-    expect(MOCK_SCENES['u31-next-step']).toBe(U31_NEXT_STEP_SCENES['u31-next-step']);
-  });
-
   it('frames the capture on one element whose padding sits on an inner element', async () => {
     const { container } = mount();
 

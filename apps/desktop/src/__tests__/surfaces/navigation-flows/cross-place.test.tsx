@@ -11,7 +11,7 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { selectIsAskOpen } from '../../../store/slices/ask/selectIsAskOpen';
 import { brandId } from '@goodboy/types';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type {
   ArtifactId,
@@ -49,10 +49,6 @@ import {
 } from './harness';
 
 installNavigationHooks();
-
-beforeAll(async () => {
-  await import('../../../features/session/components/SessionWorkspace/parts/FilesPane');
-});
 
 const door = (id: string): HTMLElement => {
   const found = document.querySelector<HTMLElement>(

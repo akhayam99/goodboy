@@ -17,7 +17,6 @@ import {
 } from '../../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { U26S_UPDATE_CARD_SCENES } from './UpdateCardScene';
 
 const SETTLE_MS = 2_000;
@@ -83,22 +82,7 @@ type OnPageParams = {
 const onPage = ({ elements }: OnPageParams): ReadonlyArray<HTMLElement> =>
   elements.filter((element) => element.closest('[role="dialog"]') === null);
 
-const pill = (): HTMLElement => {
-  const element = document.querySelector<HTMLElement>('[data-update-pill]');
-  if (element === null) {
-    throw new Error('the Goodboy row has no update pill');
-  }
-  return element;
-};
-
 describe('the update card scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U26S_UPDATE_CARD_SCENES).sort()).toEqual([...SCENE_IDS].sort());
-    Object.entries(U26S_UPDATE_CARD_SCENES).forEach(([id, Scene]) =>
-      expect(MOCK_SCENES[id]).toBe(Scene),
-    );
-  });
-
   it('u26s-update-available opens the card from the pill with Update now', async () => {
     await mount({ id: 'u26s-update-available' });
 

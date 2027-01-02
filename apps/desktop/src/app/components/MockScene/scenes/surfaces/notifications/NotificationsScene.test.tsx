@@ -50,17 +50,6 @@ const mount = ({ id }: { readonly id: SceneId }): void => {
 };
 
 describe('the secondary Notifications scenes', () => {
-  it('registers every scene for the capture', () => {
-    expect(Object.keys(U26S_NOTIFICATIONS_SCENES).sort()).toEqual([
-      'u26s-notifications-header-menu',
-      'u26s-notifications-row-menu',
-      'u26s-notifications-rows',
-    ]);
-    expect(MOCK_SCENES['u26s-notifications-rows']).toBe(
-      U26S_NOTIFICATIONS_SCENES['u26s-notifications-rows'],
-    );
-  });
-
   it('u26s-notifications-rows boots without a repo check read, so no error row reaches the list', async () => {
     mount({ id: 'u26s-notifications-rows' });
 

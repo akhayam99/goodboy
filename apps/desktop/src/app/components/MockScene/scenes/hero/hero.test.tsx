@@ -60,10 +60,6 @@ const show = ({ id = 'hero-chat' }: ShowParams = {}) => {
 };
 
 describe('the hero scene', () => {
-  it('registers the chat hero and the two desk heroes', () => {
-    expect(Object.keys(HERO_SCENES)).toEqual(['hero-chat', 'hero-desk', 'hero-desk-glass']);
-  });
-
   it('shows the agents card with all three agents done', async () => {
     const { container } = show();
 

@@ -10,6 +10,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, render } from '@testing-library/react';
 import { ToastProvider } from '../../shared/components/Toast';
 import { MOCK_SCENES } from '../../app/components/MockScene/registry';
+import { sceneShareOf } from '../../test/sceneShareOf';
 import { expectBaseline } from './baseline';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../store/storyHarness';
 
@@ -46,8 +47,17 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const SCENE_IDS = sceneShareOf({
+  ids: Object.keys(MOCK_SCENES).sort(),
+  share: process.env['GOODBOY_SCENE_SHARE'],
+});
+
 describe('a11y, every mock scene', () => {
-  it.each(Object.entries(MOCK_SCENES))('scene %s', async (key, Scene) => {
+  it.each(SCENE_IDS)('scene %s', async (key) => {
+    const Scene = MOCK_SCENES[key];
+    if (Scene === undefined) {
+      throw new Error(`no scene ${key}`);
+    }
     const { container } = render(
       <ToastProvider>
         <Scene />

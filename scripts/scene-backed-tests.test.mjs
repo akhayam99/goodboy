@@ -10,6 +10,7 @@ describe('isSceneBacked', () => {
     assert.equal(isSceneBacked({ source: "import { x } from '../MockScene/scenes/a';" }), true);
     assert.equal(isSceneBacked({ source: "import { y } from './centralColumnSeed';" }), true);
     assert.equal(isSceneBacked({ source: "import { sceneClock } from './sceneClock';" }), true);
+    assert.equal(isSceneBacked({ source: "sweepScenes({ share: '1/2' });" }), true);
   });
 
   it('leaves out a test that touches no scene', () => {

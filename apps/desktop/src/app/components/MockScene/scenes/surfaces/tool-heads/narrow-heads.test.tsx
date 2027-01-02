@@ -17,7 +17,6 @@ import {
   storySpies,
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { MOCK_SCENES } from '../../../registry';
 import { NARROW_HEADS_SCENES } from './narrow-heads';
 
 const WAIT = { timeout: 15_000 };
@@ -98,16 +97,6 @@ const paneOf = ({ id }: MountParams): HTMLElement => {
 };
 
 describe('the narrow tool head scenes', () => {
-  it('registers the light and dark scenes', () => {
-    expect(Object.keys(NARROW_HEADS_SCENES).sort()).toEqual([
-      'tool-heads-narrow',
-      'tool-heads-narrow-dark',
-    ]);
-    for (const [id, Scene] of Object.entries(NARROW_HEADS_SCENES)) {
-      expect(MOCK_SCENES[id]).toBe(Scene);
-    }
-  });
-
   it.each(['tool-heads-narrow', 'tool-heads-narrow-dark'])(
     'keeps each narrow head to its tab, its menu and Close, with the dock keys in the menu (%s)',
     async (id) => {
