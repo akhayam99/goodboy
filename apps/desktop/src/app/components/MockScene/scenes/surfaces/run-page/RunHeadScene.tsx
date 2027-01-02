@@ -4,7 +4,7 @@ import { agentHeadSceneOf, leadHeadSceneOf, longHeadSceneOf } from './runHeadSce
 
 type Props = {
   readonly head: 'lead' | 'agent' | 'long';
-  readonly paneWidth: 1200 | 800 | 420;
+  readonly paneWidth: 1200 | 560 | 420;
   readonly theme?: 'dark' | 'light';
 };
 
