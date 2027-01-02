@@ -30,6 +30,22 @@ describe('keysIn', () => {
     expect(masked({ text })).toBe('api_key: [redacted]\nthen call it with [redacted]');
   });
 
+  it('leaves the text between a private key with no end and the next one', () => {
+    const begin = ['-----BEGIN', 'PRIVATE KEY-----'].join(' ');
+    const end = ['-----END', 'PRIVATE KEY-----'].join(' ');
+    const text = `${begin}\nMIIEvQ0123\n(the rest is lost)\n${begin}\nMIIEvQ4567\n${end}`;
+    expect(masked({ text })).toBe('[redacted]\n(the rest is lost)\n[redacted]');
+  });
+
+  it.each(['-----BEGIN PRIVATE KEY-----', 'token', 'token:', 'key**__', 'bearer ', 'key=....!'])(
+    'reads a long text made of %s in no time',
+    (part) => {
+      const startedAt = performance.now();
+      keysIn({ text: part.repeat(20_000) });
+      expect(performance.now() - startedAt).toBeLessThan(2_000);
+    },
+  );
+
   it('keeps all the plain sentences whole in one text', () => {
     const text = plain.join('\n');
     expect(masked({ text })).toBe(text);

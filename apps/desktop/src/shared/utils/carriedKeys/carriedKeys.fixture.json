@@ -497,6 +497,56 @@
       "name": "a passphrase with digits",
       "text": "passphrase: %s",
       "key": "7gT9<+>x2Lp4"
+    },
+    {
+      "name": "a private key in a service account file",
+      "text": "{\"private_key\": \"%s\\n\"}",
+      "key": "-----BEGIN <+>PRIVATE KEY-----\\nMIIEvQIBADANBgkqh0123\\nkiG9w0BAQEFAASC==\\n-----END <+>PRIVATE KEY-----"
+    },
+    {
+      "name": "a private key with headers",
+      "text": "use\n%s\nfor the deploy",
+      "key": "-----BEGIN <+>RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,0123456789ABCDEF\n\nMIIEowIBAAKCAQEA0123456789\n-----END <+>RSA PRIVATE KEY-----"
+    },
+    {
+      "name": "a quoted private key",
+      "text": "> %s\n> for the deploy",
+      "key": "-----BEGIN <+>PRIVATE KEY-----\n> MIIEvQIBADANBgkqh0123\n> kiG9w0BAQEFAASC==\n> -----END <+>PRIVATE KEY-----"
+    },
+    {
+      "name": "a private key in json cut in the middle",
+      "text": "{\"private_key\": \"%s",
+      "key": "-----BEGIN <+>PRIVATE KEY-----\\nMIIEvQIBADANBgkqh0123"
+    },
+    {
+      "name": "a bold label with the colon inside",
+      "text": "**API key:** %s",
+      "key": "7f3a<+>9b2c1d8e4f60"
+    },
+    {
+      "name": "a bold label with the colon outside",
+      "text": "**Token**: %s",
+      "key": "7f3a<+>9b2c1d8e4f60"
+    },
+    {
+      "name": "a bold label and a bold key",
+      "text": "**Token: %s**",
+      "key": "7f3a<+>9b2c1d8e4f60"
+    },
+    {
+      "name": "a label in italics",
+      "text": "_Password_: %s",
+      "key": "9fj2<+>kd81mq77"
+    },
+    {
+      "name": "a password in json inside json",
+      "text": "{\\\"password\\\":\\\"%s\\\"}",
+      "key": "9fj2<+>kd81mq77"
+    },
+    {
+      "name": "a bearer header in json inside json",
+      "text": "{\\\"Authorization\\\":\\\"Bearer %s\\\"}",
+      "key": "b7e1<+>92ac44d0f3"
     }
   ]
 }
